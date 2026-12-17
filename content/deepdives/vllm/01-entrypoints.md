@@ -289,6 +289,43 @@ Stage 3: process_for_engine -> EngineInput  (multimodal processor, placeholders,
 
 **Threading.** The renderer owns two pools. `_executor` (size `renderer_num_workers`) runs tokenization and template rendering. `_mm_executor` (size 1) runs multimodal processing. The single MM worker keeps order and avoids numba concurrency faults (see comments in `BaseRenderer.__init__`). For HF fast tokenizers, `maybe_make_thread_pool()` gives each thread its own deep copy, because HF tokenizers mutate shared state for truncation.
 
+<figure class="dg">
+<svg viewBox="0 0 480 356" role="img" aria-label="The render pipeline: messages or a prompt go through stage 1 render to a DictPrompt, stage 2 tokenize to a TokPrompt, and stage 3 process_for_engine to an EngineInput. The _executor thread pool runs stages 1 and 2; the single-thread _mm_executor runs multimodal processing in stage 3.">
+<defs><marker id="vl01a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="vl01aa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="vl01ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
+<rect class="bx" x="20" y="16" width="270" height="34" rx="5"/>
+<text x="155" y="37.9" text-anchor="middle">messages or prompt</text>
+<path class="la" d="M155,50 V70" marker-end="url(#vl01aa)"/>
+<rect class="bxa" x="20" y="72" width="270" height="50" rx="5"/>
+<text x="155" y="92.9" text-anchor="middle">Stage 1: render</text>
+<text class="s m" x="155" y="110.9" text-anchor="middle">chat template or copy prompt</text>
+<path class="la" d="M155,122 V146" marker-end="url(#vl01aa)"/>
+<text class="s mono ac" x="166" y="140">DictPrompt</text>
+<rect class="bxa" x="20" y="148" width="270" height="50" rx="5"/>
+<text x="155" y="168.9" text-anchor="middle">Stage 2: tokenize</text>
+<text class="s m" x="155" y="186.9" text-anchor="middle">truncate, check length</text>
+<path class="la" d="M155,198 V222" marker-end="url(#vl01aa)"/>
+<text class="s mono ac" x="166" y="216">TokPrompt</text>
+<rect class="bxa" x="20" y="224" width="270" height="50" rx="5"/>
+<text x="155" y="244.9" text-anchor="middle">Stage 3: process_for_engine</text>
+<text class="s m" x="155" y="262.9" text-anchor="middle">MM processor, arrival_time</text>
+<path class="lo" d="M155,274 V298" marker-end="url(#vl01ao)"/>
+<rect class="bxo" x="20" y="300" width="270" height="34" rx="5"/>
+<text class="mono" x="155" y="321.9" text-anchor="middle">EngineInput</text>
+<rect class="bx" x="312" y="72" width="156" height="126" rx="6"/>
+<text class="mono s" x="390" y="96" text-anchor="middle">_executor</text>
+<text class="s m" x="390" y="124" text-anchor="middle">size:</text>
+<text class="s mono m" x="390" y="144" text-anchor="middle">renderer_num_workers</text>
+<text class="s" x="390" y="182" text-anchor="middle">templates, tokens</text>
+<path class="ln dash" d="M312,98 H292 M312,172 H292"/>
+<rect class="bx" x="312" y="224" width="156" height="50" rx="5"/>
+<text class="s mono" x="390" y="245.2" text-anchor="middle">_mm_executor</text>
+<text class="s m" x="390" y="261.2" text-anchor="middle">size 1: keeps order</text>
+<path class="ln dash" d="M312,249 H292"/>
+<text class="s m" x="390" y="300" text-anchor="middle">thread pools</text>
+</svg>
+<figcaption>Three stages turn messages into an EngineInput; a pool runs template and tokenizer work, and one thread runs all multimodal work.</figcaption>
+</figure>
+
 ### 7. Chat templates
 
 `HfRenderer.render_messages_async()` in `vllm/renderers/hf.py` does the chat work:
@@ -307,6 +344,44 @@ Stage 3: process_for_engine -> EngineInput  (multimodal processor, placeholders,
 5. A vLLM fallback file (for example `template_chatml.jinja`).
 
 If none exist, it raises `ChatTemplateResolutionError`.
+
+<figure class="dg">
+<svg viewBox="0 0 480 366" role="img" aria-label="resolve_chat_template tries five sources in order: the request or server template, a vLLM override for the model type, the HF AutoProcessor template when no tools are given, the HF AutoTokenizer template, and a vLLM fallback file. The first one found is used. If none exists it raises ChatTemplateResolutionError.">
+<defs><marker id="vl01b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="vl01bo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker><marker id="vl01bw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker></defs>
+<rect class="bxa" x="20" y="16" width="300" height="40" rx="5"/>
+<text class="s" x="170" y="40.2" text-anchor="middle">1 request or --chat-template</text>
+<path class="lo" d="M320,36 H358" marker-end="url(#vl01bo)"/>
+<path class="ln" d="M170,56 V72" marker-end="url(#vl01b)"/>
+<text class="s m" x="180" y="69">not found</text>
+<rect class="bx" x="20" y="74" width="300" height="40" rx="5"/>
+<text class="s" x="170" y="98.2" text-anchor="middle">2 vLLM override (model type)</text>
+<path class="lo" d="M320,94 H358" marker-end="url(#vl01bo)"/>
+<path class="ln" d="M170,114 V130" marker-end="url(#vl01b)"/>
+<text class="s m" x="180" y="127">not found</text>
+<rect class="bx" x="20" y="132" width="300" height="40" rx="5"/>
+<text class="s" x="170" y="156.2" text-anchor="middle">3 HF AutoProcessor (no tools)</text>
+<path class="lo" d="M320,152 H358" marker-end="url(#vl01bo)"/>
+<path class="ln" d="M170,172 V188" marker-end="url(#vl01b)"/>
+<text class="s m" x="180" y="185">not found</text>
+<rect class="bx" x="20" y="190" width="300" height="40" rx="5"/>
+<text class="s" x="170" y="214.2" text-anchor="middle">4 HF AutoTokenizer template</text>
+<path class="lo" d="M320,210 H358" marker-end="url(#vl01bo)"/>
+<path class="ln" d="M170,230 V246" marker-end="url(#vl01b)"/>
+<text class="s m" x="180" y="243">not found</text>
+<rect class="bx" x="20" y="248" width="300" height="40" rx="5"/>
+<text class="s" x="170" y="272.2" text-anchor="middle">5 vLLM fallback (chatml)</text>
+<path class="lo" d="M320,268 H358" marker-end="url(#vl01bo)"/>
+<rect class="bxo" x="362" y="16" width="106" height="272" rx="6"/>
+<text class="s ok" x="415" y="136" text-anchor="middle">found:</text>
+<text class="s" x="415" y="156" text-anchor="middle">use this</text>
+<text class="s" x="415" y="176" text-anchor="middle">template</text>
+<path class="lw" d="M170,288 V322" marker-end="url(#vl01bw)"/>
+<text class="s wa" x="180" y="310">none found</text>
+<rect class="bxw" x="20" y="324" width="300" height="40" rx="5"/>
+<text class="s mono" x="170" y="348.2" text-anchor="middle">ChatTemplateResolutionError</text>
+</svg>
+<figcaption>The first template source that exists wins; if all five are missing, the request fails.</figcaption>
+</figure>
 
 **Developer role.** If a message has `role="developer"` and the template does not mention `"developer"`, `safe_apply_chat_template()` converts it to `system` and merges system messages.
 
@@ -335,6 +410,57 @@ The flow has two steps:
 - `BaseRenderer._process_multimodal()` builds `MMProcessorInputs` and calls `mm_processor.apply()` (`vllm/multimodal/processing/processor.py`).
 - `apply()` runs the HF processor on the media (with a processor cache keyed by item hash). Then it **expands** each placeholder to the real number of feature tokens. One image may become hundreds of tokens.
 - It returns a `MultiModalInput` with `prompt_token_ids` (expanded), `mm_kwargs` (tensors such as `pixel_values`), `mm_hashes`, and `mm_placeholders`. Each placeholder is a `PlaceholderRange(offset, length, is_embed)`.
+
+<figure class="dg">
+<svg viewBox="0 0 480 352" role="img" aria-label="Step A puts one image placeholder in the text. Step B, mm_processor.apply, expands it to many feature tokens starting at offset 3 and returns a MultiModalInput with expanded token ids, pixel_values tensors and a PlaceholderRange.">
+<defs><marker id="vl01c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="vl01ca" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="20" y="22">Step A: text level (toy tokens)</text>
+<rect class="bx" x="20" y="34" width="50" height="32" rx="5"/>
+<text class="s mono" x="45" y="54.2" text-anchor="middle">What</text>
+<rect class="bx" x="74" y="34" width="40" height="32" rx="5"/>
+<text class="s mono" x="94" y="54.2" text-anchor="middle">is</text>
+<rect class="bx" x="118" y="34" width="40" height="32" rx="5"/>
+<text class="s mono" x="138" y="54.2" text-anchor="middle">in</text>
+<rect class="bxa" x="162" y="34" width="76" height="32" rx="5"/>
+<text class="s mono" x="200" y="54.2" text-anchor="middle">&lt;image&gt;</text>
+<rect class="bx" x="242" y="34" width="34" height="32" rx="5"/>
+<text class="s mono" x="259" y="54.2" text-anchor="middle">?</text>
+<rect class="bx" x="330" y="34" width="130" height="32" rx="5"/>
+<text class="s" x="395" y="54.2" text-anchor="middle">mm_data: image</text>
+<path class="la" d="M240,70 V104" marker-end="url(#vl01ca)"/>
+<text class="s mono ac" x="252" y="92">mm_processor.apply()</text>
+<text class="h" x="20" y="124">Step B: token level</text>
+<rect class="bx" x="20" y="150" width="50" height="32" rx="5"/>
+<text class="s mono" x="45" y="170.2" text-anchor="middle">What</text>
+<rect class="bx" x="74" y="150" width="40" height="32" rx="5"/>
+<text class="s mono" x="94" y="170.2" text-anchor="middle">is</text>
+<rect class="bx" x="118" y="150" width="40" height="32" rx="5"/>
+<text class="s mono" x="138" y="170.2" text-anchor="middle">in</text>
+<rect class="bxa" x="162" y="150" width="30" height="32"/>
+<rect class="bxa" x="192" y="150" width="30" height="32"/>
+<rect class="bxa" x="222" y="150" width="30" height="32"/>
+<rect class="bxa" x="252" y="150" width="30" height="32"/>
+<text class="s" x="267" y="171" text-anchor="middle">…</text>
+<rect class="bxa" x="282" y="150" width="30" height="32"/>
+<rect class="bxa" x="312" y="150" width="30" height="32"/>
+<rect class="bxa" x="342" y="150" width="30" height="32"/>
+<rect class="bx" x="376" y="150" width="34" height="32" rx="5"/>
+<text class="s mono" x="393" y="170.2" text-anchor="middle">?</text>
+<text class="s mono m" x="45" y="144" text-anchor="middle">0</text>
+<text class="s mono m" x="94" y="144" text-anchor="middle">1</text>
+<text class="s mono m" x="138" y="144" text-anchor="middle">2</text>
+<text class="s mono m" x="177" y="144" text-anchor="middle">3</text>
+<path class="ln" d="M163,190 v6 h208 v-6"/>
+<text class="s" x="267" y="212" text-anchor="middle">length = feature tokens</text>
+<text class="s m" x="267" y="228" text-anchor="middle">(often hundreds)</text>
+<rect class="bxo" x="20" y="244" width="440" height="96" rx="6"/>
+<text class="s mono ok" x="32" y="266">MultiModalInput</text>
+<text class="s mono" x="48" y="286">prompt_token_ids: expanded</text>
+<text class="s mono" x="48" y="304">mm_kwargs: pixel_values, ...</text>
+<text class="s mono" x="48" y="322">PlaceholderRange(offset=3, length)</text>
+</svg>
+<figcaption>One placeholder in the text becomes many feature tokens; PlaceholderRange records where they start and how many there are.</figcaption>
+</figure>
 
 Later, `InputProcessor.process_inputs()` sorts the items by position and builds one `MultiModalFeatureSpec` per item (data, modality, identifier, `mm_position`, `mm_hash`). These go into `EngineCoreRequest.mm_features`. The multimodal section of this guide explains encoder caching.
 
@@ -378,6 +504,51 @@ Later, `InputProcessor.process_inputs()` sorts the items by position and builds 
 6. `assign_request_id()` keeps the user ID in `external_req_id` and adds 8 random characters to `request_id` (unless `VLLM_DISABLE_REQUEST_ID_RANDOMIZATION`).
 7. It makes a `RequestOutputCollector` queue.
 8. If `n == 1`: `output_processor.add_request()`, then `engine_core.add_request_async(request)`. If `n > 1`: `ParentRequest` makes `n` child requests with their own IDs and seeds, and sends each.
+
+<figure class="dg">
+<svg viewBox="0 0 520 444" role="img" aria-label="AsyncLLM.add_request: an async generator takes the streaming-input path; a rendered EngineInput goes straight to process_inputs; raw text or token ids go to process_inputs_async, which is deprecated. The EngineCoreRequest gets an internal id. If n is 1 it is sent once; if n is above 1 a ParentRequest sends n child requests.">
+<defs><marker id="vl01d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="vl01da" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="vl01do" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker><marker id="vl01dw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker></defs>
+<rect class="bx" x="130" y="14" width="260" height="36" rx="5"/>
+<text class="mono" x="260" y="36.9" text-anchor="middle">AsyncLLM.add_request()</text>
+<path class="ln" d="M200,50 L95,86" marker-end="url(#vl01d)"/>
+<path class="la" d="M260,50 V86" marker-end="url(#vl01da)"/>
+<path class="lw" d="M320,50 L425,86" marker-end="url(#vl01dw)"/>
+<rect class="bx dash" x="10" y="88" width="160" height="66" rx="5"/>
+<text class="s" x="90" y="109.2" text-anchor="middle">async generator</text>
+<text class="s m" x="90" y="125.2" text-anchor="middle">streaming-input</text>
+<text class="s m" x="90" y="141.2" text-anchor="middle">path</text>
+<rect class="bxa" x="180" y="88" width="160" height="66" rx="5"/>
+<text class="s" x="260" y="109.2" text-anchor="middle">EngineInput dict</text>
+<text class="s mono" x="260" y="125.2" text-anchor="middle">process_inputs</text>
+<text class="s ok" x="260" y="141.2" text-anchor="middle">fast, no blocking</text>
+<rect class="bxw" x="350" y="88" width="160" height="66" rx="5"/>
+<text class="s" x="430" y="109.2" text-anchor="middle">raw text / ids</text>
+<text class="s mono" x="430" y="125.2" text-anchor="middle">process_inputs_async</text>
+<text class="s wa" x="430" y="141.2" text-anchor="middle">deprecated</text>
+<path class="la" d="M260,154 V188" marker-end="url(#vl01da)"/>
+<path class="lw" d="M430,154 L340,190" marker-end="url(#vl01dw)"/>
+<rect class="bxa" x="150" y="190" width="220" height="50" rx="5"/>
+<text x="260" y="210.9" text-anchor="middle">EngineCoreRequest</text>
+<text class="s m" x="260" y="228.9" text-anchor="middle">id + 8 random chars</text>
+<path class="la" d="M260,240 V266" marker-end="url(#vl01da)"/>
+<rect class="bx" x="190" y="268" width="140" height="34" rx="17"/>
+<text class="mono" x="260" y="289.9" text-anchor="middle">n == 1 ?</text>
+<path class="lo" d="M210,302 L140,340" marker-end="url(#vl01do)"/>
+<text class="s ok" x="150" y="322" text-anchor="end">yes</text>
+<path class="lo" d="M310,302 L380,340" marker-end="url(#vl01do)"/>
+<text class="s ok" x="370" y="322">no: n &gt; 1</text>
+<rect class="bxo" x="30" y="342" width="220" height="66" rx="5"/>
+<text class="s mono" x="140" y="363.2" text-anchor="middle">output_processor</text>
+<text class="s mono" x="140" y="379.2" text-anchor="middle">.add_request()</text>
+<text class="s mono" x="140" y="395.2" text-anchor="middle">add_request_async()</text>
+<rect class="bxo" x="270" y="342" width="220" height="66" rx="5"/>
+<text class="s mono" x="380" y="363.2" text-anchor="middle">ParentRequest</text>
+<text class="s" x="380" y="379.2" text-anchor="middle">n child requests,</text>
+<text class="s" x="380" y="395.2" text-anchor="middle">own ids and seeds</text>
+<text class="s m" x="260" y="432" text-anchor="middle">all go to the engine core over ZMQ</text>
+</svg>
+<figcaption>A rendered EngineInput takes the fast path; n above 1 is split into child requests in the frontend.</figcaption>
+</figure>
 
 `InputProcessor.process_inputs()` in `vllm/v1/engine/input_processor.py`:
 
@@ -469,6 +640,51 @@ Many models write "reasoning" (thinking text, often in `<think>...</think>`) bef
 5. On the last delta, `finalize_generation()` flushes any arguments not yet sent.
 6. If `include_reasoning` is false, reasoning is dropped.
 
+<figure class="dg">
+<svg viewBox="0 0 480 330" role="img" aria-label="Streaming model text, delta by delta, and where Parser.parse_delta sends each part: text inside think tags goes to reasoning, the end marker switches phase, plain text goes to content, and text inside tool_call tags becomes a tool call with first its id and name, then argument fragments.">
+<defs><marker id="vl01e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="vl01ea" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="vl01eo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="s m" x="20" y="22">model text deltas</text>
+<text class="s m" x="290" y="22">DeltaMessage field</text>
+<rect class="bx dash" x="20" y="34" width="220" height="28" rx="5"/>
+<text class="s mono m" x="130" y="52.2" text-anchor="middle">&lt;think&gt;</text>
+<path class="ln dash" d="M240,48 H286" marker-end="url(#vl01e)"/>
+<rect class="bx dash" x="288" y="34" width="172" height="28" rx="5"/>
+<text class="s m" x="374" y="52.2" text-anchor="middle">marker: not sent</text>
+<rect class="bx" x="20" y="72" width="220" height="28" rx="5"/>
+<text class="s mono" x="130" y="90.2" text-anchor="middle">I need the weather</text>
+<path class="la" d="M240,86 H286" marker-end="url(#vl01ea)"/>
+<rect class="bxa" x="288" y="72" width="172" height="28" rx="5"/>
+<text class="s" x="374" y="90.2" text-anchor="middle">reasoning</text>
+<rect class="bx dash" x="20" y="110" width="220" height="28" rx="5"/>
+<text class="s mono m" x="130" y="128.2" text-anchor="middle">&lt;/think&gt;</text>
+<path class="ln dash" d="M240,124 H286" marker-end="url(#vl01e)"/>
+<rect class="bx dash" x="288" y="110" width="172" height="28" rx="5"/>
+<text class="s m" x="374" y="128.2" text-anchor="middle">marker: phase ends</text>
+<rect class="bx" x="20" y="148" width="220" height="28" rx="5"/>
+<text class="s mono" x="130" y="166.2" text-anchor="middle">Let me check.</text>
+<path class="ln" d="M240,162 H286" marker-end="url(#vl01e)"/>
+<rect class="bx" x="288" y="148" width="172" height="28" rx="5"/>
+<text class="s" x="374" y="166.2" text-anchor="middle">content</text>
+<rect class="bx dash" x="20" y="186" width="220" height="28" rx="5"/>
+<text class="s mono m" x="130" y="204.2" text-anchor="middle">&lt;tool_call&gt;</text>
+<path class="ln dash" d="M240,200 H286" marker-end="url(#vl01e)"/>
+<rect class="bx dash" x="288" y="186" width="172" height="28" rx="5"/>
+<text class="s m" x="374" y="204.2" text-anchor="middle">marker: tool phase</text>
+<rect class="bx" x="20" y="224" width="220" height="28" rx="5"/>
+<text class="s mono" x="130" y="242.2" text-anchor="middle">{"name": "get_weather",</text>
+<path class="lo" d="M240,238 H286" marker-end="url(#vl01eo)"/>
+<rect class="bxo" x="288" y="224" width="172" height="28" rx="5"/>
+<text class="s" x="374" y="242.2" text-anchor="middle">tool call: id + name</text>
+<rect class="bx" x="20" y="262" width="220" height="28" rx="5"/>
+<text class="s mono" x="130" y="280.2" text-anchor="middle">"arguments": {...}}</text>
+<path class="lo" d="M240,276 H286" marker-end="url(#vl01eo)"/>
+<rect class="bxo" x="288" y="262" width="172" height="28" rx="5"/>
+<text class="s" x="374" y="280.2" text-anchor="middle">tool call: args part</text>
+<text class="s m" x="20" y="314">One parser per choice keeps a StreamState.</text>
+</svg>
+<figcaption>parse_delta walks the deltas through phases and sends each piece to the reasoning, content or tool_calls field.</figcaption>
+</figure>
+
 **Two kinds of parser implementation.**
 - **Legacy hand-written parsers** subclass `ToolParser` or `ReasoningParser`. They keep `previous_text` and re-scan the growing text with regex or partial JSON.
 - **Parser-engine parsers** use `ParserEngine` (`vllm/parser/engine/parser_engine.py`). A model format is a `ParserEngineConfig`: terminals (like `<tool_call>`), states (`CONTENT`, `REASONING`, ...) and transitions. One shared incremental lexer does streaming, buffering of partial markers, and token-ID matching. `make_adapters()` in `parser/engine/adapters.py` wraps one engine as both a reasoning adapter and a tool adapter. These set `engine_based_streaming=True`, and then `StreamState` feeds only deltas (no full-text re-scan).
@@ -513,6 +729,34 @@ Many models write "reasoning" (thinking text, often in `<think>...</think>`) bef
 5. On finish, sends a chunk with `finish_reason`. With `stream_options.include_usage`, sends a last chunk with `usage` (prompt, completion, reasoning tokens, cached tokens).
 
 `chat_completion_stream_generator()` serializes each chunk to `data: {json}\n\n`. At the end it writes `data: [DONE]\n\n`. If serialization fails, it writes an error chunk. FastAPI streams these strings to the client.
+
+<figure class="dg">
+<svg viewBox="0 0 480 330" role="img" aria-label="The stream of server-sent event chunks for one choice: first a chunk with the role, then one chunk per new output with content, no chunk while the parser holds a partial marker, a chunk with finish_reason, an optional usage chunk, and finally data: [DONE].">
+<text class="h" x="20" y="22">SSE chunks (JSON simplified)</text>
+<rect class="bx" x="20" y="38" width="300" height="30" rx="4"/>
+<text class="s mono" x="30" y="58">data: {"delta":{"role":"assistant"}}</text>
+<text class="s m" x="332" y="58">first output</text>
+<rect class="bxa" x="20" y="78" width="300" height="30" rx="4"/>
+<text class="s mono" x="30" y="98">data: {"delta":{"content":"The"}}</text>
+<text class="s m" x="332" y="98">new output</text>
+<rect class="bxa" x="20" y="118" width="300" height="30" rx="4"/>
+<text class="s mono" x="30" y="138">data: {"delta":{"content":" sky"}}</text>
+<text class="s m" x="332" y="138">new output</text>
+<rect class="bx dash" x="20" y="158" width="300" height="30" rx="4"/>
+<text class="s mono m" x="30" y="178">(partial marker: no chunk)</text>
+<text class="s m" x="332" y="178">parser waits</text>
+<rect class="bx" x="20" y="198" width="300" height="30" rx="4"/>
+<text class="s mono" x="30" y="218">data: {"finish_reason":"stop"}</text>
+<text class="s m" x="332" y="218">on finish</text>
+<rect class="bx dash" x="20" y="238" width="300" height="30" rx="4"/>
+<text class="s mono" x="30" y="258">data: {"usage":{...}}</text>
+<text class="s m" x="332" y="258">include_usage</text>
+<rect class="bxo" x="20" y="278" width="300" height="30" rx="4"/>
+<text class="s mono" x="30" y="298">data: [DONE]</text>
+<text class="s m" x="332" y="298">end of stream</text>
+</svg>
+<figcaption>The client sees a role chunk, content deltas, a finish chunk, optional usage, then [DONE].</figcaption>
+</figure>
 
 **Hidden reasoning.** If `include_reasoning=false`, `ChatStreamProcessor.hide_metadata` is true. Then logprobs and token IDs are not sent, so the hidden reasoning cannot leak through them.
 

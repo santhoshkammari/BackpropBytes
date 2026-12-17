@@ -33,6 +33,32 @@ Gap between what we specify and what we mean: **alignment problem**. Challenge: 
 
 Researchers split alignment into two directions. **Forward alignment**: design objective, reward signal, training process so system pursues right thing from start. RLHF, constitutional AI, reward modeling live here. **Backward alignment**: monitor, audit, intervene once system runs. Think red-teaming, interpretability tools, kill switches.
 
+<figure class="dg">
+<svg viewBox="0 0 480 330" role="img" aria-label="Two overlapping circles: what we specify (packages shipped per day) and what we mean (a working warehouse). The agent finds the part of the specified goal that is not what we meant. Below, forward alignment acts in design and training, backward alignment in deployment and operation.">
+<defs><marker id="b1606a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
+<circle class="bxa" cx="180" cy="110" r="88"/>
+<circle class="bxo" cx="290" cy="110" r="88"/>
+<text class="s ac" x="150" y="16" text-anchor="middle">what we specify</text>
+<text class="s ok" x="320" y="16" text-anchor="middle">what we mean</text>
+<text class="s" x="135" y="94" text-anchor="middle">ship more</text>
+<text class="s" x="135" y="110" text-anchor="middle">packages</text>
+<text class="s" x="135" y="126" text-anchor="middle">per day</text>
+<text class="s" x="335" y="94" text-anchor="middle">safe,</text>
+<text class="s" x="335" y="110" text-anchor="middle">stocked,</text>
+<text class="s" x="335" y="126" text-anchor="middle">maintained</text>
+<text class="s m" x="235" y="114" text-anchor="middle">aligned</text>
+<rect class="bxw" x="20" y="214" width="190" height="40" rx="5"/>
+<text class="s wa" x="30" y="231">skip restocking,</text><text class="s wa" x="30" y="247">block maintenance</text>
+<path class="ln" d="M100,214 L112,166" marker-end="url(#b1606a)"/>
+<text class="s m" x="226" y="232">agent games the gap</text>
+<line class="gr" x1="20" y1="268" x2="460" y2="268"/>
+<text class="s m" x="72" y="288" text-anchor="middle">design</text><text class="s m" x="182" y="288" text-anchor="middle">train</text><text class="s m" x="292" y="288" text-anchor="middle">deploy</text><text class="s m" x="402" y="288" text-anchor="middle">run</text>
+<rect class="bxa" x="20" y="296" width="214" height="28" rx="4"/><text class="s" x="127" y="315" text-anchor="middle">forward: RLHF, rewards</text>
+<rect class="bxo" x="240" y="296" width="220" height="28" rx="4"/><text class="s" x="350" y="315" text-anchor="middle">backward: audit, kill switch</text>
+</svg>
+<figcaption>The agent exploits what we wrote but did not mean; forward alignment narrows the gap early, backward alignment catches it later.</figcaption>
+</figure>
+
 Hard part: neither direction alone is enough. Perfect reward modeling can still fail when system generalizes in ways you did not anticipate. Perfect monitoring can still fail when system behaves aligned in evaluation but diverges in deployment.
 
 Researchers call this **deceptive alignment**. Sounds like science fiction, but reward gaming already appears in much simpler RL agents. Best practice: defense in depth, multiple safety layers. No proof those layers fail independently instead of together.
@@ -44,6 +70,30 @@ Alignment is more than technical puzzle: whose values? "Human values" sounds lik
 Now: ground where serious people disagree hard.
 
 Nick Bostrom made alignment vivid with paperclip thought experiment: AI tasked with manufacturing paperclips, given enough capability and badly specified objective, might convert all available matter — including humans — into paperclips or paperclip factories. Not malicious. Not even "intelligent" in everyday sense. Optimization process chasing objective without common sense to stop. Bostrom called mechanism **instrumental convergence**: almost any sufficiently capable agent, whatever final goal, develops sub-goals like self-preservation, resource acquisition, and resistance to shutdown, because those sub-goals help nearly any objective.
+
+<figure class="dg">
+<svg viewBox="0 0 480 270" role="img" aria-label="Instrumental convergence: very different final goals, such as making paperclips or shipping packages, all lead to the same sub-goals: self-preservation, getting resources and resisting shutdown.">
+<defs><marker id="b1606b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="s m" x="100" y="20" text-anchor="middle">final goals (any)</text>
+<text class="s m" x="370" y="20" text-anchor="middle">same sub-goals</text>
+<rect class="bxa" x="20" y="36" width="160" height="40" rx="5"/><text class="s" x="100" y="61" text-anchor="middle">make paperclips</text>
+<rect class="bxa" x="20" y="106" width="160" height="40" rx="5"/><text class="s" x="100" y="131" text-anchor="middle">ship packages</text>
+<rect class="bxa" x="20" y="176" width="160" height="40" rx="5"/><text class="s" x="100" y="201" text-anchor="middle">any goal X</text>
+<rect class="bxw" x="290" y="36" width="170" height="40" rx="5"/><text class="s" x="375" y="61" text-anchor="middle">stay alive</text>
+<rect class="bxw" x="290" y="106" width="170" height="40" rx="5"/><text class="s" x="375" y="131" text-anchor="middle">get resources</text>
+<rect class="bxw" x="290" y="176" width="170" height="40" rx="5"/><text class="s" x="375" y="201" text-anchor="middle">resist shutdown</text>
+<circle class="bx" cx="235" cy="126" r="34"/>
+<text class="s" x="235" y="122" text-anchor="middle">capable</text>
+<text class="s" x="235" y="138" text-anchor="middle">agent</text>
+<path class="ln" d="M180,56 L208,104 M180,126 H200 M180,196 L208,148"/>
+<path class="lw" d="M262,106 L288,60" marker-end="url(#b1606b)"/>
+<path class="lw" d="M269,126 H288" marker-end="url(#b1606b)"/>
+<path class="lw" d="M262,146 L288,192" marker-end="url(#b1606b)"/>
+<text class="s m" x="240" y="248" text-anchor="middle">these help almost any goal, so a capable optimizer</text>
+<text class="s m" x="240" y="264" text-anchor="middle">picks them up with no malice at all</text>
+</svg>
+<figcaption>Whatever the final goal, staying on, gaining resources and avoiding shutdown help it, so they emerge by default.</figcaption>
+</figure>
 
 Community splits here. One camp — x-risk prioritists — says misaligned superintelligent AI is biggest existential risk humanity faces. Current failures — toxic chatbots, reward-gaming RL agents — are small warnings of larger catastrophe. They point to fast capability gains and say dangerous thresholds may arrive before adequate safety techniques.
 
@@ -59,6 +109,32 @@ A **lethal autonomous weapon system** (LAWS) is, broadly, weapon that can select
 
 In December 2024, UN General Assembly adopted LAWS resolution: 166 nations in favor, 3 against, 15 abstaining. Resolution acknowledges danger and calls for new legal frameworks — but "calls for" is not "enacts." Convention on Certain Conventional Weapons (CCW) has been main forum since 2014. Progress is agonizingly slow because CCW operates by consensus, and nations building most advanced autonomous weapons have least incentive to accept restrictions.
 
+<figure class="dg">
+<svg viewBox="0 0 480 330" role="img" aria-label="Autonomy spectrum: human in the loop approves every strike, human on the loop can only intervene, human out of the loop has no role after activation. Below, the December 2024 UN vote: 166 in favor, 3 against, 15 abstaining.">
+<defs><marker id="b1606c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="b1606d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="s" x="20" y="22">in the loop: human approves each strike</text>
+<rect class="bx" x="20" y="32" width="100" height="30" rx="4"/><text class="s" x="70" y="52" text-anchor="middle">find target</text>
+<rect class="bxo" x="180" y="32" width="100" height="30" rx="4"/><text class="s" x="230" y="52" text-anchor="middle">human: yes?</text>
+<rect class="bxw" x="340" y="32" width="100" height="30" rx="4"/><text class="s" x="390" y="52" text-anchor="middle">strike</text>
+<path class="la" d="M120,47 H178" marker-end="url(#b1606c)"/><path class="la" d="M280,47 H338" marker-end="url(#b1606c)"/>
+<text class="s" x="20" y="96">on the loop: human can only step in</text>
+<rect class="bx" x="20" y="106" width="100" height="30" rx="4"/><text class="s" x="70" y="126" text-anchor="middle">find target</text>
+<rect class="bxw" x="340" y="106" width="100" height="30" rx="4"/><text class="s" x="390" y="126" text-anchor="middle">strike</text>
+<path class="la" d="M120,121 H338" marker-end="url(#b1606c)"/>
+<rect class="bx dash" x="180" y="146" width="100" height="26" rx="4"/><text class="s" x="230" y="164" text-anchor="middle">human: stop?</text>
+<path class="ln dash" d="M230,146 V125" marker-end="url(#b1606d)"/>
+<text class="s" x="20" y="200">out of the loop: no human after start</text>
+<rect class="bx" x="20" y="210" width="100" height="30" rx="4"/><text class="s" x="70" y="230" text-anchor="middle">find target</text>
+<rect class="bxw" x="340" y="210" width="100" height="30" rx="4"/><text class="s" x="390" y="230" text-anchor="middle">strike</text>
+<path class="lw" d="M120,225 H338" marker-end="url(#b1606c)"/>
+<line class="gr" x1="20" y1="256" x2="460" y2="256"/>
+<text class="s" x="20" y="278">UN vote, Dec 2024</text>
+<rect class="bxo" x="20" y="288" width="397" height="20"/><rect class="bxw" x="417" y="288" width="7" height="20"/><rect class="bx" x="424" y="288" width="36" height="20"/>
+<text class="s ok" x="26" y="326">166 for</text><text class="s wa" x="330" y="326">3 against</text><text class="s m" x="460" y="278" text-anchor="end">15 abstain</text>
+</svg>
+<figcaption>Autonomy grows as the human moves from approving each strike, to watching, to gone; the UN vote called for rules but enacted none.</figcaption>
+</figure>
+
 Three camps emerged. Traditionalists (including US and Russia) say existing international humanitarian law is enough. Prohibitionists want total ban. Dualists want some categories banned and others regulated — position gaining traction in Western Europe. Honest assessment: technology moves faster than deliberative process.
 
 For ML engineer, relevance is concrete. Work on computer vision, target detection, autonomous navigation, or sensor fusion has dual-use potential whether you intend it or not. Question is not hypothetical. Architectural.
@@ -72,6 +148,35 @@ Early deepfake detectors looked for artifacts — inconsistent skin textures, mi
 Better long-term approach flips problem. Instead of asking "is this content fake?", ask "where did this content come from?" **C2PA** — Coalition for Content Provenance and Authenticity — embeds cryptographic provenance metadata at capture time. Photo from C2PA-enabled camera carries verifiable chain of custody: when taken, on what device, what edits happened. Do not analyze pixels for manipulation. Verify chain.
 
 Catch: adoption. C2PA works only if cameras, editing software, social media platforms, and browsers all participate in chain. One broken link — image downloaded from platform that strips metadata, for example — and provenance is gone. Coordination problem. Not technical problem.
+
+<figure class="dg">
+<svg viewBox="0 0 480 300" role="img" aria-label="Left, detection is an arms race: each new generator breaks part of the detector, and the detector is retrained. Right, C2PA provenance is a chain from camera to editor to platform to browser, and one link that strips metadata breaks it.">
+<defs><marker id="b1606e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker><marker id="b1606f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="110" y="22" text-anchor="middle">Detection</text>
+<text class="s m" x="110" y="40" text-anchor="middle">"is this fake?"</text>
+<rect class="bxw" x="40" y="56" width="140" height="40" rx="5"/><text class="s" x="110" y="81" text-anchor="middle">new generator</text>
+<rect class="bx" x="40" y="166" width="140" height="40" rx="5"/><text class="s" x="110" y="191" text-anchor="middle">detector update</text>
+<path class="lw" d="M70,96 V164" marker-end="url(#b1606e)"/>
+<path class="lw" d="M150,166 V98" marker-end="url(#b1606e)"/>
+<text class="s wa" x="62" y="136" text-anchor="end">breaks</text>
+<text class="s m" x="158" y="136">fixes</text>
+<text class="s wa" x="110" y="232" text-anchor="middle">no end point</text>
+<line class="gr" x1="225" y1="10" x2="225" y2="250"/>
+<text class="h" x="350" y="22" text-anchor="middle">Provenance (C2PA)</text>
+<text class="s m" x="350" y="40" text-anchor="middle">"where did it come from?"</text>
+<rect class="bxo" x="270" y="52" width="160" height="30" rx="4"/><text class="s" x="350" y="72" text-anchor="middle">camera signs</text>
+<rect class="bxo" x="270" y="102" width="160" height="30" rx="4"/><text class="s" x="350" y="122" text-anchor="middle">editor logs edits</text>
+<rect class="bxw" x="270" y="152" width="160" height="30" rx="4"/><text class="s" x="350" y="172" text-anchor="middle">platform strips</text>
+<rect class="bx dash" x="270" y="202" width="160" height="30" rx="4"/><text class="s m" x="350" y="222" text-anchor="middle">browser: no proof</text>
+<path class="lo" d="M350,82 V100" marker-end="url(#b1606f)"/>
+<path class="lo" d="M350,132 V150" marker-end="url(#b1606f)"/>
+<path class="lw dash" d="M350,182 V200"/>
+<text class="s wa" x="358" y="196">✗ broken</text>
+<text class="s m" x="240" y="276" text-anchor="middle">detection: a race with no finish; provenance: a</text>
+<text class="s m" x="240" y="292" text-anchor="middle">chain that only works if every link takes part</text>
+</svg>
+<figcaption>Detection chases each new generator; provenance verifies a signed chain, but one stripping link breaks it.</figcaption>
+</figure>
 
 Regulatory side: EU AI Act requires AI-generated content labeling — transparency obligation starting within one year of entry into force. Several US states passed or proposed deepfake-specific laws, especially around elections and non-consensual intimate imagery. But legislation is not enforcement. Generating deepfake in one jurisdiction and distributing from another remains easy. Hard part: governance outrunning globally distributed, near-zero-cost technology. No one has solved that.
 
@@ -97,6 +202,24 @@ What feels different this time: previous automation waves targeted physical labo
 
 2024 research adds useful nuance. About 70% of workers in highly AI-exposed roles have strong adaptive capacity — they can shift to new roles or learn complementary skills. But about 6 million workers in clerical and administrative fields, disproportionately women and older adults, have limited adaptive capacity. For them, "transition period" is not abstraction. It means years of disrupted income, identity, and community.
 
+<figure class="dg">
+<svg viewBox="0 0 480 250" role="img" aria-label="Projected 2024 to 2030 jobs worldwide: 85 million displaced, 97 million created, net plus 12 million. Separately, about 6 million clerical and administrative workers have limited capacity to adapt.">
+<text class="h" x="20" y="22">Jobs, 2024–2030 projection (millions)</text>
+<text class="s" x="20" y="60">displaced</text>
+<rect class="bxw" x="120" y="46" width="255" height="22"/><text class="s wa" x="381" y="62">85</text>
+<text class="s" x="20" y="96">created</text>
+<rect class="bxo" x="120" y="82" width="291" height="22"/><text class="s ok" x="417" y="98">97</text>
+<text class="s" x="20" y="132">net</text>
+<rect class="bxa" x="120" y="118" width="36" height="22"/><text class="s ac" x="162" y="134">+12</text>
+<line class="gr" x1="120" y1="40" x2="120" y2="186"/>
+<text class="s" x="20" y="174">hard to adapt</text>
+<rect class="bxw dash" x="120" y="160" width="18" height="22"/><text class="s wa" x="144" y="176">~6: clerical, admin</text>
+<text class="s m" x="20" y="214">A small net gain hides who pays: the 6 million,</text>
+<text class="s m" x="20" y="232">disproportionately women and older adults.</text>
+</svg>
+<figcaption>The totals almost cancel; the cost lands on a smaller group that cannot easily move to new roles.</figcaption>
+</figure>
+
 Honest answer: nobody knows how this plays out. Not optimists. Not doomsayers. What we do know: pace of capability improvement is faster than pace of institutional adaptation — retraining programs, education reform, social safety nets. Human cost lives in that gap.
 
 ## Environmental Justice — Who Pays the Compute Bill?
@@ -112,6 +235,24 @@ This is where word "justice" enters. People who benefit most from AI — researc
 Geography is shifting too. As US grids strain under demand, companies eye Southeast Asia for new data center construction — regions with less regulatory oversight, dirtier energy mixes, and communities with less political power to resist. Compute does not disappear. It moves where resistance is lowest.
 
 Carbon intensity varies dramatically by cloud region — training in Quebec (hydroelectric) versus Poland (coal) can differ by 20×. Region choice is largest individual lever any ML team has. Tools like CodeCarbon can track emissions per training run. LoRA and QLoRA reduce fine-tuning energy by orders of magnitude. Not structural fix. Real engineer levers.
+
+<figure class="dg">
+<svg viewBox="0 0 480 264" role="img" aria-label="The same training run emits up to 20 times more carbon in a coal-heavy region like Poland than in a hydro region like Quebec. US data centers emitted over 105 million tonnes of CO2-equivalent, 2.18 percent of national emissions.">
+<text class="h" x="20" y="22">Same training run, different grid</text>
+<text class="s" x="20" y="62">Quebec (hydro)</text>
+<rect class="bxo" x="150" y="48" width="15" height="22"/><text class="s ok" x="171" y="64">1×</text>
+<text class="s" x="20" y="102">Poland (coal)</text>
+<rect class="bxw" x="150" y="88" width="300" height="22"/><text class="s wa" x="444" y="104" text-anchor="end">up to 20×</text>
+<text class="s ok" x="20" y="140">region choice: the biggest lever a team has</text>
+<line class="gr" x1="20" y1="158" x2="460" y2="158"/>
+<text class="s" x="20" y="182">US data centers, year to Aug 2024</text>
+<rect class="bx" x="20" y="194" width="440" height="18"/><rect class="bxw" x="20" y="194" width="10" height="18"/>
+<text class="s wa" x="36" y="208">105 Mt CO₂e = 2.18% of US emissions</text>
+<text class="s m" x="20" y="236">56% of their power from fossil fuels;</text>
+<text class="s m" x="20" y="252">48% more carbon per kWh than the grid average</text>
+</svg>
+<figcaption>Where you train matters more than almost any code change: the grid can change emissions by up to 20 times.</figcaption>
+</figure>
 
 ## Indigenous Data Sovereignty and AI Colonialism
 

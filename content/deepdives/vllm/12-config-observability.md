@@ -203,6 +203,32 @@ Each flag gets its argparse kwargs from `get_kwargs(ConfigClass)[field_name]`.
 5. Dotted flags like `-cc.mode=none` or `--compilation-config.cudagraph_mode FULL` are collected into nested dicts. Then they are added back as one JSON string: `-cc '{"mode": "none", ...}'`. A `+` suffix splits a comma list into a JSON list.
 6. Duplicate keys produce a warning.
 
+<figure class="dg">
+<svg viewBox="0 0 480 324" role="img" aria-label="FlexibleArgumentParser rewrites raw argv before argparse: a config file becomes flags, underscores become dashes, -O3 becomes --optimization-level 3, and dotted -cc keys become one JSON string.">
+<defs><marker id="vl12a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="20" y="24">parse_args() pre-pass on argv</text>
+<text class="s m" x="115" y="46" text-anchor="middle">raw argv</text>
+<text class="s m" x="365" y="46" text-anchor="middle">what argparse sees</text>
+<rect class="bx" x="20" y="58" width="190" height="30" rx="5"/><text class="mono s" x="115" y="78" text-anchor="middle">--config f.yaml</text>
+<path class="la" d="M212,73 H266" marker-end="url(#vl12a)"/>
+<rect class="bxa" x="270" y="58" width="190" height="30" rx="5"/><text class="s" x="365" y="78" text-anchor="middle">flags read from f.yaml</text>
+<text class="s m" x="240" y="106" text-anchor="middle">step 2: YAML file expanded into flags</text>
+<rect class="bx" x="20" y="126" width="190" height="30" rx="5"/><text class="mono s" x="115" y="146" text-anchor="middle">--max_model_len 4096</text>
+<path class="la" d="M212,141 H266" marker-end="url(#vl12a)"/>
+<rect class="bxa" x="270" y="126" width="190" height="30" rx="5"/><text class="mono s" x="365" y="146" text-anchor="middle">--max-model-len 4096</text>
+<text class="s m" x="240" y="174" text-anchor="middle">step 3: _ in a flag name becomes -</text>
+<rect class="bx" x="20" y="194" width="190" height="30" rx="5"/><text class="mono s" x="115" y="214" text-anchor="middle">-O3</text>
+<path class="la" d="M212,209 H266" marker-end="url(#vl12a)"/>
+<rect class="bxa" x="270" y="194" width="190" height="30" rx="5"/><text class="mono s" x="365" y="214" text-anchor="middle">--optimization-level 3</text>
+<text class="s m" x="240" y="242" text-anchor="middle">step 4: -O3, -O=3 and -O 3 all mean level 3</text>
+<rect class="bx" x="20" y="262" width="190" height="30" rx="5"/><text class="mono s" x="115" y="282" text-anchor="middle">-cc.mode=none</text>
+<path class="la" d="M212,277 H266" marker-end="url(#vl12a)"/>
+<rect class="bxa" x="270" y="262" width="190" height="30" rx="5"/><text class="mono s" x="365" y="282" text-anchor="middle">-cc '{"mode": "none"}'</text>
+<text class="s m" x="240" y="310" text-anchor="middle">step 5: dotted keys become one JSON string</text>
+</svg>
+<figcaption>Each raw flag on the left is rewritten into the form on the right before argparse runs.</figcaption>
+</figure>
+
 Then `EngineArgs.from_cli_args(args)` copies every namespace attribute that matches a dataclass field.
 `EngineArgs.__post_init__()` turns dict values into config objects (`CompilationConfig(**dict)`, `AttentionConfig(**dict)`, and so on). It resolves quantization args. It calls `load_general_plugins()` again (a no-op after the first call). In HF offline mode, it swaps model IDs for local paths.
 
@@ -262,6 +288,35 @@ The optimization levels are defined in the same file (`OptimizationLevel`):
 | `O3` | Currently the same as `O2`. |
 
 `performance_mode` (`balanced`, `interactivity`, `throughput`) is another top-level field. It changes batch defaults in `EngineArgs`.
+
+<figure class="dg">
+<svg viewBox="0 0 500 370" role="img" aria-label="The field cudagraph_mode in three cases. A user value FULL is kept. An unset field gets NONE at O0 or FULL_AND_PIECEWISE at O2 from the level table. Then assert_runtime_defaults_resolved checks no sentinel is left.">
+<defs><marker id="vl12b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="15" y="24">One RuntimeDefault field: cudagraph_mode</text>
+<rect class="bx" x="15" y="40" width="150" height="48" rx="6"/><text x="90" y="61" text-anchor="middle">user sets FULL</text><text class="s m" x="90" y="79" text-anchor="middle">real value</text>
+<rect class="bx" x="175" y="40" width="150" height="48" rx="6"/><text x="250" y="61" text-anchor="middle">not set, -O0</text><text class="s m" x="250" y="79" text-anchor="middle">sentinel</text>
+<rect class="bx" x="335" y="40" width="150" height="48" rx="6"/><text x="410" y="61" text-anchor="middle">not set, -O2</text><text class="s m" x="410" y="79" text-anchor="middle">sentinel</text>
+<path class="ln" d="M90,88 V124" marker-end="url(#vl12b)"/>
+<path class="ln" d="M250,88 V124" marker-end="url(#vl12b)"/>
+<path class="ln" d="M410,88 V124" marker-end="url(#vl12b)"/>
+<rect class="bxa" x="15" y="126" width="470" height="54" rx="6"/>
+<text class="mono s" x="250" y="148" text-anchor="middle">_apply_optimization_level_defaults()</text>
+<text class="s m" x="250" y="168" text-anchor="middle">fills only fields that are still the sentinel</text>
+<path class="ln" d="M90,180 V212" marker-end="url(#vl12b)"/>
+<path class="ln" d="M250,180 V212" marker-end="url(#vl12b)"/>
+<path class="ln" d="M410,180 V212" marker-end="url(#vl12b)"/>
+<rect class="bxo" x="15" y="214" width="150" height="48" rx="6"/><text class="mono s" x="90" y="235" text-anchor="middle">FULL</text><text class="s m" x="90" y="253" text-anchor="middle">user wins</text>
+<rect class="bxo" x="175" y="214" width="150" height="48" rx="6"/><text class="mono s" x="250" y="235" text-anchor="middle">NONE</text><text class="s m" x="250" y="253" text-anchor="middle">from O0 table</text>
+<rect class="bxo" x="335" y="214" width="150" height="48" rx="6"/><text class="mono s" x="410" y="235" text-anchor="middle">FULL_AND_PIECEWISE</text><text class="s m" x="410" y="253" text-anchor="middle">from O2 table</text>
+<path class="ln" d="M90,262 L176,297" marker-end="url(#vl12b)"/>
+<path class="ln" d="M250,262 V296" marker-end="url(#vl12b)"/>
+<path class="ln" d="M410,262 L324,297" marker-end="url(#vl12b)"/>
+<rect class="bx" x="70" y="300" width="360" height="54" rx="6"/>
+<text class="mono s" x="250" y="322" text-anchor="middle">assert_runtime_defaults_resolved()</text>
+<text class="s wa" x="250" y="342" text-anchor="middle">raises if any sentinel is left</text>
+</svg>
+<figcaption>The level table fills only unset fields, so a value the user gave is never overwritten.</figcaption>
+</figure>
 
 ### 5. Global access: `set_current_vllm_config()`
 
@@ -324,6 +379,32 @@ How they are read:
 - `disable_envs_cache()` unwraps it (used by tests).
 - `is_set(name)` tells if the user really set the variable.
 
+<figure class="dg">
+<svg viewBox="0 0 480 372" role="img" aria-label="Timeline of reading envs.VLLM_X. Before enable_envs_cache each read runs the lambda and sees the newest os.environ value. After enable_envs_cache the value is frozen and a later change is not seen.">
+<defs><marker id="vl12c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="20" y="24">Reading envs.VLLM_X over time</text>
+<path class="ln" d="M36,52 V360"/>
+<text class="s ac" x="56" y="46">lazy: each read runs the lambda again</text>
+<circle class="fm" cx="36" cy="68" r="4"/><text class="mono s" x="56" y="72">os.environ["VLLM_X"] = "1"</text>
+<circle class="fa" cx="36" cy="104" r="4"/><text class="mono s" x="56" y="108">x = envs.VLLM_X</text>
+<path class="ln" d="M170,104 H326" marker-end="url(#vl12c)"/>
+<rect class="bxo" x="330" y="91" width="130" height="26" rx="5"/><text class="s" x="395" y="108" text-anchor="middle">returns "1"</text>
+<circle class="fm" cx="36" cy="140" r="4"/><text class="mono s" x="56" y="144">os.environ["VLLM_X"] = "2"</text>
+<circle class="fa" cx="36" cy="176" r="4"/><text class="mono s" x="56" y="180">x = envs.VLLM_X</text>
+<path class="ln" d="M170,176 H326" marker-end="url(#vl12c)"/>
+<rect class="bxo" x="330" y="163" width="130" height="26" rx="5"/><text class="s" x="395" y="180" text-anchor="middle">returns "2"</text>
+<rect class="bxa" x="20" y="208" width="440" height="36" rx="6"/>
+<text class="mono s" x="240" y="231" text-anchor="middle">enable_envs_cache(): read all once, freeze</text>
+<text class="s ac" x="56" y="266">cached: functools.cache answers</text>
+<circle class="fm" cx="36" cy="290" r="4"/><text class="mono s" x="56" y="294">os.environ["VLLM_X"] = "3"</text>
+<circle class="fa" cx="36" cy="326" r="4"/><text class="mono s" x="56" y="330">x = envs.VLLM_X</text>
+<path class="ln" d="M170,326 H326" marker-end="url(#vl12c)"/>
+<rect class="bxw" x="330" y="313" width="130" height="26" rx="5"/><text class="s" x="395" y="330" text-anchor="middle">returns "2"</text>
+<text class="s wa" x="395" y="356" text-anchor="middle">"3" is not seen</text>
+</svg>
+<figcaption>Before the cache is on, a read sees the newest environment value; after enable_envs_cache() the value stays frozen.</figcaption>
+</figure>
+
 `envs.compile_factors()` hashes all env vars except an `ignored_factors` set (ports, paths, logging, credentials, media limits). The result is part of the `torch.compile` cache key in `vllm/compilation/caching.py`. So changing a kernel-related env var invalidates the compile cache, but changing `VLLM_LOGGING_LEVEL` does not.
 
 Important variables by area (all confirmed in `environment_variables`):
@@ -360,6 +441,37 @@ vLLM uses standard Python entry points (`importlib.metadata.entry_points`). A pa
 | `vllm.io_processor_plugins` | `IO_PROCESSOR_PLUGINS_GROUP` | frontend process only | a function returning an `IOProcessor` class qualname |
 | `vllm.stat_logger_plugins` | `STAT_LOGGER_PLUGINS_GROUP` | frontend process only | a `StatLoggerBase` subclass |
 | `vllm.endpoint_plugins` | `ENDPOINT_PLUGINS_GROUP` | API server only, opt-in | a factory returning an `EndpointPlugin` |
+
+<figure class="dg">
+<svg viewBox="0 0 490 306" role="img" aria-label="Grid of the five plugin groups against three process kinds. General and platform plugins load in the API server, the engine core and workers. IO processor and stat logger plugins load only in the API server frontend. Endpoint plugins load only in the API server and only when named.">
+<text class="h" x="20" y="24">Which process loads each plugin group</text>
+<text class="s" x="254" y="52" text-anchor="middle">API server</text><text class="s m" x="254" y="68" text-anchor="middle">(frontend)</text>
+<text class="s" x="344" y="52" text-anchor="middle">engine core</text>
+<text class="s" x="434" y="52" text-anchor="middle">workers</text>
+<text class="mono s" x="20" y="100">vllm.general_plugins</text>
+<rect class="bxo" x="212" y="80" width="84" height="30" rx="4"/><text class="s" x="254" y="100" text-anchor="middle">load</text>
+<rect class="bxo" x="302" y="80" width="84" height="30" rx="4"/><text class="s" x="344" y="100" text-anchor="middle">load</text>
+<rect class="bxo" x="392" y="80" width="84" height="30" rx="4"/><text class="s" x="434" y="100" text-anchor="middle">load</text>
+<text class="mono s" x="20" y="140">vllm.platform_plugins</text>
+<rect class="bxo" x="212" y="120" width="84" height="30" rx="4"/><text class="s" x="254" y="140" text-anchor="middle">load</text>
+<rect class="bxo" x="302" y="120" width="84" height="30" rx="4"/><text class="s" x="344" y="140" text-anchor="middle">load</text>
+<rect class="bxo" x="392" y="120" width="84" height="30" rx="4"/><text class="s" x="434" y="140" text-anchor="middle">load</text>
+<text class="mono s" x="20" y="180">vllm.io_processor_plugins</text>
+<rect class="bxo" x="212" y="160" width="84" height="30" rx="4"/><text class="s" x="254" y="180" text-anchor="middle">load</text>
+<rect class="bx dash" x="302" y="160" width="84" height="30" rx="4"/><text class="s m" x="344" y="180" text-anchor="middle">-</text>
+<rect class="bx dash" x="392" y="160" width="84" height="30" rx="4"/><text class="s m" x="434" y="180" text-anchor="middle">-</text>
+<text class="mono s" x="20" y="220">vllm.stat_logger_plugins</text>
+<rect class="bxo" x="212" y="200" width="84" height="30" rx="4"/><text class="s" x="254" y="220" text-anchor="middle">load</text>
+<rect class="bx dash" x="302" y="200" width="84" height="30" rx="4"/><text class="s m" x="344" y="220" text-anchor="middle">-</text>
+<rect class="bx dash" x="392" y="200" width="84" height="30" rx="4"/><text class="s m" x="434" y="220" text-anchor="middle">-</text>
+<text class="mono s" x="20" y="260">vllm.endpoint_plugins</text>
+<rect class="bxw" x="212" y="240" width="84" height="30" rx="4"/><text class="s" x="254" y="260" text-anchor="middle">opt-in</text>
+<rect class="bx dash" x="302" y="240" width="84" height="30" rx="4"/><text class="s m" x="344" y="260" text-anchor="middle">-</text>
+<rect class="bx dash" x="392" y="240" width="84" height="30" rx="4"/><text class="s m" x="434" y="260" text-anchor="middle">-</text>
+<text class="s m" x="20" y="296">VLLM_PLUGINS unset: load all, except endpoint plugins</text>
+</svg>
+<figcaption>General and platform plugins run again in every process; endpoint plugins add HTTP routes, so they load only when VLLM_PLUGINS names them.</figcaption>
+</figure>
 
 Core functions:
 - `plugins_to_load(group)` filters entry points by `VLLM_PLUGINS`. If `VLLM_PLUGINS` is unset, it returns all of them, except for the endpoint group, where it returns none.
@@ -418,6 +530,34 @@ When a request finishes, `update_from_finished_request()` computes:
 - decode time `= last_token_ts - first_token_ts`.
 - inference time `= last_token_ts - scheduled_ts`.
 - **TPOT (time per output token)** `= decode_time / (num_generation_tokens - 1)`. The first token is excluded, because it belongs to prefill.
+
+<figure class="dg">
+<svg viewBox="0 0 500 318" role="img" aria-label="Timeline of one request with four output tokens. Queue time runs from queued to scheduled, prefill from scheduled to the first token, decode from the first to the last token, inference from scheduled to the last token. TTFT runs from arrival to the first token, e2e latency from arrival to done. ITL is each gap between tokens. TPOT is decode divided by 3.">
+<defs><marker id="vl12e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="16" y="24">One request: what each metric measures</text>
+<path class="gr dash" d="M30,98 V248 M90,98 V150 M170,98 V184 M260,98 V218 M410,98 V184 M470,98 V252"/>
+<path class="ln" d="M16,90 H486" marker-end="url(#vl12e)"/>
+<path class="ln" d="M30,83 V97 M90,83 V97 M170,83 V97 M470,83 V97"/>
+<circle class="fa" cx="260" cy="90" r="4"/><circle class="fa" cx="310" cy="90" r="4"/><circle class="fa" cx="360" cy="90" r="4"/><circle class="fa" cx="410" cy="90" r="4"/>
+<path class="la" d="M262,84 Q285,64 308,84 M312,84 Q335,64 358,84 M362,84 Q385,64 408,84"/>
+<text class="s ac" x="335" y="56" text-anchor="middle">ITL = each gap</text>
+<text class="s" x="30" y="114" text-anchor="middle">arrival</text>
+<text class="s" x="90" y="114" text-anchor="middle">queued</text>
+<text class="s" x="170" y="114" text-anchor="middle">scheduled</text>
+<text class="s" x="260" y="114" text-anchor="middle">1st token</text>
+<text class="s" x="410" y="114" text-anchor="middle">last token</text>
+<text class="s" x="470" y="114" text-anchor="middle">done</text>
+<path class="ln" d="M90,140 V150 M90,145 H170 M170,140 V150"/><text class="s" x="130" y="138" text-anchor="middle">queue</text>
+<path class="ln" d="M170,140 V150 M170,145 H260 M260,140 V150"/><text class="s" x="215" y="138" text-anchor="middle">prefill</text>
+<path class="ln" d="M260,140 V150 M260,145 H410 M410,140 V150"/><text class="s" x="335" y="138" text-anchor="middle">decode</text>
+<path class="ln" d="M170,174 V184 M170,179 H410 M410,174 V184"/><text class="s" x="290" y="172" text-anchor="middle">inference</text>
+<path class="la" d="M30,208 V218 M30,213 H260 M260,208 V218"/><text class="s ac" x="145" y="206" text-anchor="middle">TTFT</text>
+<path class="ln" d="M30,242 V252 M30,247 H470 M470,242 V252"/><text class="s" x="250" y="240" text-anchor="middle">e2e latency</text>
+<text class="s ok" x="250" y="280" text-anchor="middle">TPOT = decode ÷ (4 tokens − 1) = decode ÷ 3</text>
+<text class="s m" x="250" y="304" text-anchor="middle">TTFT, e2e: frontend clock. ITL: engine-core clock.</text>
+</svg>
+<figcaption>Each bar is one metric; the first token is left out of TPOT because it belongs to prefill.</figcaption>
+</figure>
 
 **Prefix cache hit rate**: `CachingMetrics` in `stats.py` keeps a sliding window over the most recent 1000 requests. `hit_rate = aggregated_query_hit / aggregated_query_total`. A `reset` flag in the stats (after `reset_prefix_cache`) clears the window. Prometheus exports raw counters instead (`vllm:prefix_cache_queries`, `vllm:prefix_cache_hits`), so the dashboard computes the rate.
 
@@ -526,6 +666,31 @@ flowchart TD
 - The status moves `HEALTHY → DIAGNOSING → UNHEALTHY` (or `DEAD` if the executor failed). The status is pushed to the coordinator.
 - The wrapper then waits on `resumed` for up to `engine_recovery_timeout_sec`. A control command (`pause`, `retry`, `scale_down` in `ALLOWED_FT_INSTRUCTIONS`) drives recovery. If no recovery comes in time, the exception is raised again.
 - `VllmConfig.__post_init__` forces `disable_nccl_for_dp_synchronization=True` with fault tolerance, because recovery rebuilds only the CPU process group.
+
+<figure class="dg">
+<svg viewBox="0 0 480 470" role="img" aria-label="Fault tolerance flow. A busy loop step raises, EngineCoreSentinel.on_fault runs, clears KV blocks, then preempts running requests under recompute or aborts them under fail. Status moves HEALTHY to DIAGNOSING to UNHEALTHY, or DEAD if the executor failed. It waits up to 120 seconds on resumed: a pause, retry or scale_down command drives recovery, else the exception is raised again.">
+<defs><marker id="vl12f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="vl12g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker><marker id="vl12h" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker></defs>
+<rect class="bxw" x="90" y="16" width="300" height="34" rx="6"/><text x="240" y="38" text-anchor="middle">busy loop step raises</text>
+<path class="ln" d="M240,50 V72" marker-end="url(#vl12f)"/>
+<rect class="bxa" x="90" y="74" width="300" height="34" rx="6"/><text class="mono s" x="240" y="96" text-anchor="middle">EngineCoreSentinel.on_fault(exc)</text>
+<path class="ln" d="M240,108 V130" marker-end="url(#vl12f)"/>
+<rect class="bx" x="90" y="132" width="300" height="34" rx="6"/><text class="s" x="240" y="154" text-anchor="middle">clear KV blocks of the failed step</text>
+<path class="ln" d="M240,166 L137,195" marker-end="url(#vl12f)"/>
+<path class="ln" d="M240,166 L343,195" marker-end="url(#vl12f)"/>
+<rect class="bx" x="40" y="198" width="190" height="48" rx="6"/><text x="135" y="218" text-anchor="middle">policy: recompute</text><text class="s m" x="135" y="236" text-anchor="middle">preempt: they run again</text>
+<rect class="bx" x="250" y="198" width="190" height="48" rx="6"/><text x="345" y="218" text-anchor="middle">policy: fail</text><text class="s m" x="345" y="236" text-anchor="middle">abort running requests</text>
+<path class="ln" d="M135,246 L218,271" marker-end="url(#vl12f)"/>
+<path class="ln" d="M345,246 L262,271" marker-end="url(#vl12f)"/>
+<rect class="bxw" x="70" y="274" width="340" height="48" rx="6"/><text class="mono s" x="240" y="294" text-anchor="middle">HEALTHY → DIAGNOSING → UNHEALTHY</text><text class="s m" x="240" y="312" text-anchor="middle">(DEAD if the executor failed)</text>
+<path class="ln" d="M240,322 V342" marker-end="url(#vl12f)"/>
+<rect class="bxa" x="90" y="344" width="300" height="34" rx="6"/><text x="240" y="366" text-anchor="middle">wait on resumed, up to 120 s</text>
+<path class="lo" d="M240,378 L137,405" marker-end="url(#vl12g)"/>
+<path class="lw" d="M240,378 L343,405" marker-end="url(#vl12h)"/>
+<rect class="bxo" x="40" y="408" width="190" height="48" rx="6"/><text class="s" x="135" y="428" text-anchor="middle">command drives recovery</text><text class="mono s" x="135" y="446" text-anchor="middle">pause, retry, scale_down</text>
+<rect class="bxw" x="250" y="408" width="190" height="48" rx="6"/><text class="s" x="345" y="428" text-anchor="middle">no recovery in time</text><text class="s" x="345" y="446" text-anchor="middle">exception raised again</text>
+</svg>
+<figcaption>A fault does not kill the engine at once: the sentinel cleans up, reports status, and waits for a recovery command.</figcaption>
+</figure>
 
 `WatchdogConfig` and `vllm/utils/watch_dog.py` are related: `start_watch_dog()` starts a thread that dumps stacks if a process makes no progress for `timeout` seconds, when `dump_dir` is set.
 

@@ -41,6 +41,39 @@ First time I saw these patterns, I simplified: “warehouse = structured, lake =
 
 **Data lakehouse** tries to end split. It layers open table formats like **Delta Lake** or **Apache Iceberg** on cheap object storage, adding ACID transactions, schema enforcement, and warehouse-style query performance at lake storage prices. For BiteBridge, raw `order_placed` events can land in S3, then be queried with SQL like warehouse tables. We can even “time travel” and inspect exact data from any date.
 
+<figure class="dg">
+<svg viewBox="0 0 480 238" role="img" aria-label="Three storage types side by side. Warehouse: neat tables, schema-on-write, fast SQL, rigid. Lake: loose files of any type, schema-on-read, very cheap, can become a swamp. Lakehouse: SQL engine on a Delta or Iceberg table layer on top of S3 objects.">
+<text class="h" x="84" y="22" text-anchor="middle">Warehouse</text>
+<text class="h" x="240" y="22" text-anchor="middle">Lake</text>
+<text class="h" x="396" y="22" text-anchor="middle">Lakehouse</text>
+<line class="gr" x1="160" y1="8" x2="160" y2="228"/>
+<line class="gr" x1="316" y1="8" x2="316" y2="228"/>
+<rect class="bxa" x="24" y="40" width="120" height="90"/>
+<rect class="fa" x="24" y="40" width="120" height="18" opacity="0.35"/>
+<path class="ln" d="M24,58 H144 M24,76 H144 M24,94 H144 M24,112 H144 M64,40 V130 M104,40 V130"/>
+<rect class="bx" x="176" y="44" width="52" height="24" rx="3"/><text class="s" x="202" y="61" text-anchor="middle">json</text>
+<rect class="bx" x="250" y="56" width="48" height="24" rx="3"/><text class="s" x="274" y="73" text-anchor="middle">img</text>
+<rect class="bx" x="186" y="92" width="48" height="24" rx="3"/><text class="s" x="210" y="109" text-anchor="middle">log</text>
+<rect class="bx" x="244" y="104" width="64" height="24" rx="3"/><text class="s" x="276" y="121" text-anchor="middle">parquet</text>
+<rect class="bxa" x="332" y="40" width="128" height="28" rx="3"/><text class="s" x="396" y="59" text-anchor="middle">SQL engine</text>
+<rect class="bxa" x="332" y="72" width="128" height="28" rx="3"/><text class="s" x="396" y="91" text-anchor="middle">Delta / Iceberg</text>
+<rect class="bx" x="332" y="104" width="128" height="28" rx="3"/><text class="s" x="396" y="123" text-anchor="middle">S3 objects</text>
+<text class="s" x="84" y="158" text-anchor="middle">schema-on-write</text>
+<text class="s" x="240" y="158" text-anchor="middle">schema-on-read</text>
+<text class="s" x="396" y="158" text-anchor="middle">schema enforced</text>
+<text class="s m" x="84" y="178" text-anchor="middle">fast SQL</text>
+<text class="s m" x="240" y="178" text-anchor="middle">very cheap</text>
+<text class="s m" x="396" y="178" text-anchor="middle">fast SQL, cheap</text>
+<text class="s m" x="84" y="198" text-anchor="middle">BigQuery, Snowflake</text>
+<text class="s m" x="240" y="198" text-anchor="middle">S3, ADLS</text>
+<text class="s m" x="396" y="198" text-anchor="middle">ACID, time travel</text>
+<text class="s wa" x="84" y="220" text-anchor="middle">rigid for images</text>
+<text class="s wa" x="240" y="220" text-anchor="middle">can become swamp</text>
+<text class="s ok" x="396" y="220" text-anchor="middle">best of both</text>
+</svg>
+<figcaption>A lakehouse puts a table layer with transactions and schema checks on top of cheap lake storage.</figcaption>
+</figure>
+
 ```python
 # BiteBridge: time-travel query with Delta Lake
 # "What did user features look like the day before that bad model deploy?"
@@ -58,6 +91,32 @@ historical = (
     .load("s3://bitebrige-lake/user_features")
 )
 ```
+
+<figure class="dg">
+<svg viewBox="0 0 480 210" role="img" aria-label="A timeline of table versions: older, January 8 with good data, January 9 with the bad deploy, and today. A time-travel read with timestampAsOf 2024-01-08 returns the January 8 version; a normal read returns today.">
+<defs><marker id="b1502a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="b1502b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="14" y="20">Time travel: read the table as of a date</text>
+<rect class="bxa" x="100" y="34" width="200" height="30" rx="5"/><text class="s mono" x="200" y="54" text-anchor="middle">timestampAsOf 2024-01-08</text>
+<rect class="bx" x="370" y="34" width="100" height="30" rx="5"/><text class="s" x="420" y="54" text-anchor="middle">normal read</text>
+<path class="la" d="M200,64 V90" marker-end="url(#b1502a)"/>
+<path class="ln" d="M420,64 V90" marker-end="url(#b1502b)"/>
+<path class="ln" d="M20,100 H460"/>
+<circle class="fm" cx="60" cy="100" r="6"/>
+<circle class="fa" cx="200" cy="100" r="7"/>
+<circle class="fw" cx="320" cy="100" r="6"/>
+<circle class="fm" cx="420" cy="100" r="6"/>
+<text class="s m" x="60" y="124" text-anchor="middle">older</text>
+<text class="s ac" x="200" y="124" text-anchor="middle">Jan 8</text>
+<text class="s wa" x="320" y="124" text-anchor="middle">Jan 9</text>
+<text class="s" x="420" y="124" text-anchor="middle">today</text>
+<text class="s m" x="200" y="142" text-anchor="middle">good data</text>
+<text class="s m" x="320" y="142" text-anchor="middle">bad deploy</text>
+<text class="s m" x="420" y="142" text-anchor="middle">latest</text>
+<text class="s m" x="14" y="178">Each write adds a version; old versions stay readable.</text>
+<text class="s m" x="14" y="198">Model got worse? First ask: did the data change?</text>
+</svg>
+<figcaption>Every write keeps the old version, so you can load the exact table from the day before a bad deploy.</figcaption>
+</figure>
 
 Time-travel alone saves huge debugging time. Model performance drops? First question: “did data change?” Lakehouse answers in minutes, not days.
 
@@ -113,6 +172,42 @@ GROUP BY
     user_id,
     HOP(event_time, INTERVAL '1' MINUTE, INTERVAL '5' MINUTES)
 ```
+
+<figure class="dg">
+<svg viewBox="0 0 480 322" role="img" aria-label="Top: the app and payments produce events onto a Kafka topic; Flink and a dashboard read it at their own pace. Bottom: hop windows are 5 minutes long and start every minute, so one order falls into 5 overlapping windows.">
+<defs><marker id="b1502c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="10" y="20">Kafka moves events; Flink adds them up</text>
+<rect class="bx" x="10" y="36" width="84" height="28" rx="4"/><text class="s" x="52" y="55" text-anchor="middle">app</text>
+<rect class="bx" x="10" y="72" width="84" height="28" rx="4"/><text class="s" x="52" y="91" text-anchor="middle">payments</text>
+<path class="ln" d="M94,50 L112,60" marker-end="url(#b1502c)"/>
+<path class="ln" d="M94,86 L112,78" marker-end="url(#b1502c)"/>
+<rect class="bxa" x="114" y="46" width="200" height="44" rx="4"/>
+<rect class="fm" x="124" y="61" width="14" height="14"/><rect class="fm" x="148" y="61" width="14" height="14"/><rect class="fm" x="172" y="61" width="14" height="14"/><rect class="fm" x="196" y="61" width="14" height="14"/><rect class="fm" x="220" y="61" width="14" height="14"/><rect class="fm" x="244" y="61" width="14" height="14"/><rect class="fm" x="268" y="61" width="14" height="14"/><rect class="fm" x="292" y="61" width="14" height="14"/>
+<text class="s m" x="214" y="106" text-anchor="middle">topic: orders_stream</text>
+<path class="ln" d="M314,58 L330,50" marker-end="url(#b1502c)"/>
+<path class="ln" d="M314,78 L330,86" marker-end="url(#b1502c)"/>
+<rect class="bxa" x="332" y="36" width="140" height="28" rx="4"/><text class="s" x="402" y="55" text-anchor="middle">Flink → fraud</text>
+<rect class="bx" x="332" y="72" width="140" height="28" rx="4"/><text class="s" x="402" y="91" text-anchor="middle">dashboard</text>
+<text class="s m" x="402" y="116" text-anchor="middle">each reads at</text>
+<text class="s m" x="402" y="130" text-anchor="middle">its own pace</text>
+<line class="gr" x1="10" y1="142" x2="470" y2="142"/>
+<text class="h" x="10" y="164">HOP window: 5 min long, new one every 1 min</text>
+<rect class="bx" x="40" y="176" width="210" height="12" rx="2"/>
+<rect class="bxa" x="82" y="192" width="210" height="12" rx="2"/>
+<rect class="bxa" x="124" y="208" width="210" height="12" rx="2"/>
+<rect class="bxa" x="166" y="224" width="210" height="12" rx="2"/>
+<rect class="bxa" x="208" y="240" width="210" height="12" rx="2"/>
+<rect class="bxa" x="250" y="256" width="210" height="12" rx="2"/>
+<path class="ln" d="M40,278 H460 M40,274 V282 M250,274 V282 M460,274 V282"/>
+<path class="la dash" d="M271,172 V278"/>
+<circle class="fa" cx="271" cy="278" r="5"/>
+<text class="s m" x="40" y="296" text-anchor="middle">0</text>
+<text class="s m" x="250" y="296" text-anchor="middle">5</text>
+<text class="s m" x="460" y="296" text-anchor="end">10 min</text>
+<text class="s ac" x="271" y="314" text-anchor="middle">one order counts in 5 windows</text>
+</svg>
+<figcaption>Kafka keeps events so readers can go at their own speed; Flink's hop windows overlap, so each order is counted in five 5-minute totals.</figcaption>
+</figure>
 
 Rule I use: if stale data can cause costly wrong decision — like approving fraudulent transaction — and that cost exceeds price of always-on streaming infrastructure, stream. Otherwise batch. Most teams overestimate how many features need real time. BiteBridge’s recommendation model works fine on nightly batch. Fraud model needs streaming. Two pipelines. Fine.
 
@@ -227,6 +322,37 @@ online_features = store.get_online_features(
 ).to_dict()
 ```
 
+<figure class="dg">
+<svg viewBox="0 0 480 252" role="img" aria-label="Point-in-time join for user u001 with event time January 14. Feature rows exist on several dates. The join takes the latest row at or before January 14 that is within the 1-day ttl. Rows after January 14 are future data and would leak. An older row outside the ttl is stale.">
+<defs><marker id="b1502d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="14" y="20">Point-in-time join for u001</text>
+<text class="s ac" x="220" y="44" text-anchor="middle">event_timestamp</text>
+<path class="la" d="M220,50 V110"/>
+<path class="ln" d="M20,110 H350 M390,110 H460"/>
+<text class="m" x="370" y="114" text-anchor="middle">…</text>
+<path class="ln" d="M60,106 V114 M140,106 V114 M220,106 V114 M300,106 V114"/>
+<rect class="bx" x="94" y="96" width="12" height="12"/>
+<rect class="bxo" x="184" y="96" width="12" height="12"/>
+<rect class="bxw" x="254" y="96" width="12" height="12"/>
+<rect class="bxw" x="434" y="96" width="12" height="12"/>
+<path class="lo" d="M190,94 V70" marker-end="url(#b1502d)"/>
+<text class="s ok" x="186" y="64" text-anchor="end">joined</text>
+<text class="s m" x="60" y="130" text-anchor="middle">Jan 12</text>
+<text class="s m" x="140" y="130" text-anchor="middle">Jan 13</text>
+<text class="s ac" x="220" y="130" text-anchor="middle">Jan 14</text>
+<text class="s m" x="300" y="130" text-anchor="middle">Jan 15</text>
+<text class="s m" x="440" y="130" text-anchor="middle">today</text>
+<text class="s wa" x="300" y="64" text-anchor="middle">churned</text>
+<path class="ln dash" d="M300,70 V104"/>
+<path class="ln dash" d="M140,146 V152 H220 V146"/>
+<text class="s m" x="180" y="168" text-anchor="middle">ttl = 1 day</text>
+<rect class="bxo" x="14" y="184" width="12" height="12"/><text class="s" x="34" y="195">used: latest row at or before Jan 14</text>
+<rect class="bxw" x="14" y="206" width="12" height="12"/><text class="s" x="34" y="217">after Jan 14: future data, a leak</text>
+<rect class="bx" x="14" y="228" width="12" height="12"/><text class="s" x="34" y="239">older than the ttl: stale, not used</text>
+</svg>
+<figcaption>For each training row the store returns the feature value as it was at the event time, never a later one.</figcaption>
+</figure>
+
 Same feature definitions. Same code path for training and serving. Whole point.
 
 **Tecton** is Feast’s managed commercial cousin, built by Feast’s original creators. It adds streaming feature transformations, built-in monitoring, and orchestration. If Feast is self-assembled kitchen, Tecton is restaurant-grade kitchen that comes pre-installed. Tradeoff: vendor lock-in and cost.
@@ -266,6 +392,28 @@ dvc checkout      # pulls the exact Q1 dataset from S3
 python train.py   # guaranteed identical to the original run
 ```
 
+<figure class="dg">
+<svg viewBox="0 0 480 294" role="img" aria-label="DVC keeps small pointer files with a hash in Git, tagged dataset-v1 and dataset-v2, and the big data files in S3: Q1 with 12k orders and 3 restaurants, Q2 with 48k orders and 5 restaurants. git checkout then dvc checkout restores the exact data.">
+<defs><marker id="b1502e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b1502f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="14" y="24">Git repo (small)</text>
+<text class="h" x="280" y="24">S3 remote (big)</text>
+<rect class="bxa" x="14" y="40" width="200" height="50" rx="5"/><text class="s" x="114" y="60" text-anchor="middle">tag dataset-v1</text><text class="s m" x="114" y="78" text-anchor="middle">.dvc pointer: hash</text>
+<rect class="bxa" x="14" y="110" width="200" height="50" rx="5"/><text class="s" x="114" y="130" text-anchor="middle">tag dataset-v2</text><text class="s m" x="114" y="148" text-anchor="middle">.dvc pointer: hash</text>
+<path class="ln" d="M214,65 H278" marker-end="url(#b1502e)"/>
+<path class="ln" d="M214,135 H278" marker-end="url(#b1502e)"/>
+<rect class="bx" x="280" y="40" width="190" height="50" rx="5"/><text class="s" x="375" y="60" text-anchor="middle">Q1: 12k orders</text><text class="s m" x="375" y="78" text-anchor="middle">3 restaurants</text>
+<rect class="bx" x="280" y="110" width="190" height="50" rx="5"/><text class="s" x="375" y="130" text-anchor="middle">Q2: 48k orders</text><text class="s m" x="375" y="148" text-anchor="middle">5 restaurants</text>
+<text class="s m" x="14" y="190">Reproduce the old run:</text>
+<rect class="bx" x="14" y="204" width="196" height="40" rx="5"/><text class="s mono" x="112" y="229" text-anchor="middle">git checkout dataset-v1</text>
+<path class="la" d="M210,224 H230" marker-end="url(#b1502f)"/>
+<rect class="bx" x="232" y="204" width="112" height="40" rx="5"/><text class="s mono" x="288" y="229" text-anchor="middle">dvc checkout</text>
+<path class="la" d="M344,224 H358" marker-end="url(#b1502f)"/>
+<rect class="bxo" x="360" y="204" width="112" height="40" rx="5"/><text class="s" x="416" y="229" text-anchor="middle">exact Q1 data</text>
+<text class="s m" x="14" y="278">Change one byte → new hash → new version</text>
+</svg>
+<figcaption>Git tracks only tiny hash pointers; the gigabytes live in S3 and come back exactly when you check out an old tag.</figcaption>
+</figure>
+
 Pointer file contains hash of data — fingerprint. Change even one byte, hash changes, and DVC knows it is different version. Actual data never enters Git, which would choke on gigabyte files. But data *identity* is tracked with full Git history.
 
 DVC works well for individual files and experiments. Entire data lake with multiple pipelines writing concurrently is different. **lakeFS** takes another approach: object storage gets Git-like branching. Create branch, write experimental data, validate, merge to main. Production pipeline never sees half-written data. For BiteBridge, data engineer can test new feature computation on lakeFS branch without risking production feature table.
@@ -299,6 +447,34 @@ def select_photos_for_labeling(labeled_X, labeled_y, unlabeled_X, budget=50):
     most_uncertain = np.argsort(uncertainty)[-budget:]
     return most_uncertain
 ```
+
+<figure class="dg">
+<svg viewBox="0 0 460 318" role="img" aria-label="Uncertainty, one minus the top probability, plotted against the model's probability of a good photo. It is 0 at 0 and 1 and peaks at 0.5 when p is 0.5. The photos nearest the peak are picked for labeling.">
+<rect class="bxa" x="204" y="60" width="72" height="160" opacity="0.6"/>
+<text class="s ac" x="240" y="52" text-anchor="middle">picked (budget = 50)</text>
+<text class="s" x="60" y="22">uncertainty = 1 − max prob</text>
+<path class="ln" d="M60,52 V220 H430"/>
+<path class="la" d="M60,220 L240,60 L420,220"/>
+<circle class="fm" cx="78" cy="204" r="5"/>
+<circle class="fm" cx="114" cy="172" r="5"/>
+<circle class="fa" cx="222" cy="76" r="5"/>
+<circle class="fa" cx="247" cy="66" r="5"/>
+<circle class="fa" cx="269" cy="86" r="5"/>
+<circle class="fm" cx="384" cy="188" r="5"/>
+<circle class="fm" cx="409" cy="210" r="5"/>
+<text class="s m" x="52" y="224" text-anchor="end">0</text>
+<text class="s m" x="52" y="64" text-anchor="end">0.5</text>
+<text class="s m" x="60" y="238" text-anchor="middle">0</text>
+<text class="s m" x="240" y="238" text-anchor="middle">0.5</text>
+<text class="s m" x="420" y="238" text-anchor="middle">1</text>
+<text class="s" x="240" y="256" text-anchor="middle">model's P(good photo)</text>
+<text class="s m" x="96" y="150" text-anchor="middle">sure: bad</text>
+<text class="s m" x="384" y="150" text-anchor="middle">sure: good</text>
+<text class="s m" x="14" y="286">Cold start: ~200 random labels first,</text>
+<text class="s m" x="14" y="304">then keep adding a few random picks.</text>
+</svg>
+<figcaption>Photos the model is sure about teach little; the ones near 50/50 go to the annotators.</figcaption>
+</figure>
 
 Important trick: active learning has cold-start problem. If initial model is garbage because labels are scarce, it selects garbage examples — “uncertain” for wrong reasons. Fix: bootstrap with about 200 random labels before switching to active selection. Also keep sprinkling random samples so model does not learn only decision boundary and ignore rest of distribution.
 
@@ -342,6 +518,32 @@ suite.add_expectation(
 )
 # If any expectation fails, the pipeline halts. No silent corruption.
 ```
+
+<figure class="dg">
+<svg viewBox="0 0 480 252" role="img" aria-label="Without a gate, a renamed column makes the pipeline fill nulls, the model sees orders as 0, and recommendations are bad for 3 months. With a gate, the not-null and range checks fail, the pipeline halts and alerts, and the fix takes 30 minutes.">
+<defs><marker id="b1502g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker><marker id="b1502h" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="10" y="22">No gate</text>
+<rect class="bxw" x="10" y="34" width="108" height="44" rx="5"/><text class="s" x="64" y="52" text-anchor="middle">column</text><text class="s" x="64" y="70" text-anchor="middle">renamed</text>
+<path class="lw" d="M118,56 H128" marker-end="url(#b1502g)"/>
+<rect class="bx" x="130" y="34" width="108" height="44" rx="5"/><text class="s" x="184" y="52" text-anchor="middle">pipeline</text><text class="s" x="184" y="70" text-anchor="middle">fills nulls</text>
+<path class="lw" d="M238,56 H248" marker-end="url(#b1502g)"/>
+<rect class="bx" x="250" y="34" width="108" height="44" rx="5"/><text class="s" x="304" y="52" text-anchor="middle">model sees</text><text class="s" x="304" y="70" text-anchor="middle">orders = 0</text>
+<path class="lw" d="M358,56 H368" marker-end="url(#b1502g)"/>
+<rect class="bxw" x="370" y="34" width="100" height="44" rx="5"/><text class="s" x="420" y="52" text-anchor="middle">3 months</text><text class="s wa" x="420" y="70" text-anchor="middle">bad recs</text>
+<line class="gr" x1="10" y1="98" x2="470" y2="98"/>
+<text class="h" x="10" y="124">With a quality gate</text>
+<rect class="bxw" x="10" y="136" width="108" height="44" rx="5"/><text class="s" x="64" y="154" text-anchor="middle">column</text><text class="s" x="64" y="172" text-anchor="middle">renamed</text>
+<path class="la" d="M118,158 H128" marker-end="url(#b1502h)"/>
+<rect class="bxa" x="130" y="136" width="124" height="44" rx="5"/><text class="s" x="192" y="154" text-anchor="middle">check: not null</text><text class="s" x="192" y="172" text-anchor="middle">0.01 to 500</text>
+<path class="la" d="M254,158 H268" marker-end="url(#b1502h)"/>
+<rect class="bxo" x="270" y="136" width="96" height="44" rx="5"/><text class="s" x="318" y="154" text-anchor="middle">FAIL: halt</text><text class="s" x="318" y="172" text-anchor="middle">+ alert</text>
+<path class="la" d="M366,158 H378" marker-end="url(#b1502h)"/>
+<rect class="bxo" x="380" y="136" width="90" height="44" rx="5"/><text class="s" x="425" y="154" text-anchor="middle">fixed in</text><text class="s ok" x="425" y="172" text-anchor="middle">30 minutes</text>
+<text class="s m" x="10" y="216">Minimum checks: schema, nulls, row count,</text>
+<text class="s m" x="10" y="236">drift, freshness, unique keys.</text>
+</svg>
+<figcaption>A quality gate turns a silent three-month data bug into a loud failure on day one.</figcaption>
+</figure>
 
 Google’s **TensorFlow Data Validation (TFDV)** takes complementary approach. Instead of writing rules manually, it auto-generates schema from training data, then flags anomalies when new data deviates. Column that used to have 3 categories now has 47? Flagged. Mean of feature shifted by three standard deviations? Flagged. TFDV is especially strong at catching distribution drift — slow silent changes that gradually poison model.
 
@@ -412,6 +614,23 @@ Each query against data spends part of privacy budget. Once budget is exhausted,
 **Federated learning** takes different route: data never leaves user’s device. Instead of sending BiteBridge users’ order histories to central server, each user’s phone trains local model on its own data and sends only *model updates* (gradients or weight deltas) to server. Server aggregates updates from many users to improve global model, but never sees any individual’s raw data. Google pioneered this for Gboard — model learns from millions of users’ typing patterns without Google seeing what anyone typed.
 
 Federated learning plus differential privacy is powerful: data stays on-device (federated), and even model updates are noised before leaving device (differential privacy). Double protection. Gold standard for privacy-sensitive ML, used in production by Apple, Google, and Meta.
+
+<figure class="dg">
+<svg viewBox="0 0 480 324" role="img" aria-label="Federated learning with differential privacy: three phones each keep their own orders, train locally, add noise to the update and send only the update to the server, which aggregates the updates into a global model.">
+<defs><marker id="b1502i" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
+<rect class="bxa" x="160" y="20" width="160" height="50" rx="6"/><text x="240" y="40" text-anchor="middle">server</text><text class="s" x="240" y="60" text-anchor="middle">aggregates updates</text>
+<path class="la" d="M80,148 L196,74" marker-end="url(#b1502i)"/>
+<path class="la" d="M240,148 V74" marker-end="url(#b1502i)"/>
+<path class="la" d="M400,148 L284,74" marker-end="url(#b1502i)"/>
+<rect class="bx" x="20" y="150" width="120" height="96" rx="10"/><text x="80" y="172" text-anchor="middle">phone</text><text class="s m" x="80" y="194" text-anchor="middle">own orders</text><text class="s" x="80" y="214" text-anchor="middle">train locally</text><text class="s ac" x="80" y="234" text-anchor="middle">+ add noise</text>
+<rect class="bx" x="180" y="150" width="120" height="96" rx="10"/><text x="240" y="172" text-anchor="middle">phone</text><text class="s m" x="240" y="194" text-anchor="middle">own orders</text><text class="s" x="240" y="214" text-anchor="middle">train locally</text><text class="s ac" x="240" y="234" text-anchor="middle">+ add noise</text>
+<rect class="bx" x="340" y="150" width="120" height="96" rx="10"/><text x="400" y="172" text-anchor="middle">phone</text><text class="s m" x="400" y="194" text-anchor="middle">own orders</text><text class="s" x="400" y="214" text-anchor="middle">train locally</text><text class="s ac" x="400" y="234" text-anchor="middle">+ add noise</text>
+<text class="s ok" x="20" y="272">Federated: raw orders never leave the phone.</text>
+<text class="s ac" x="20" y="292">DP: each update is noised; ε sets how much.</text>
+<text class="s m" x="20" y="312">smaller ε → more noise → more privacy</text>
+</svg>
+<figcaption>Only noisy model updates travel to the server; the raw order history stays on each phone.</figcaption>
+</figure>
 
 My favorite thing about differential privacy: aside from formal epsilon definition, nobody is fully certain how to choose “right” epsilon for specific application. Research is still active. Practical guidance is still evolving. That uncertainty is honest — balancing utility and privacy is genuinely hard.
 

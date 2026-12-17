@@ -131,6 +131,49 @@ TP ranks are neighbors. The docstring says the caller should keep neighbor ranks
 
 The groups are built by `init_model_parallel_group()`, which makes a `GroupCoordinator`. Only `_TP` and `_DCP` get a shared-memory `MessageQueue` broadcaster (`use_message_queue_broadcaster=True`). Only `_EP` asks for an all-to-all manager (`use_all2all=parallel_config.use_all2all`).
 
+<figure class="dg">
+<svg viewBox="0 0 500 380" role="img" aria-label="Eight ranks for tp 2, pp 2, dp 2. Each DP engine holds a 2 by 2 grid: TP pairs side by side, PP stages top to bottom. Rank equals dp times 4 plus pp times 2 plus tp. The lists below give the TP, PP, DP and EP groups.">
+<defs><marker id="vl10aa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="20" y="20">tp=2, pp=2, dp=2 → 8 ranks</text>
+<text class="s m" x="228" y="44" text-anchor="middle">DP group [0, 4]</text>
+<rect class="bx" x="20" y="72" width="210" height="140" rx="8"/>
+<text class="s m" x="30" y="117">pp0</text>
+<rect class="bxa" x="70" y="92" width="66" height="40" rx="5"/><text x="103" y="117" text-anchor="middle">rank 0</text>
+<rect class="bxa" x="152" y="92" width="66" height="40" rx="5"/><text x="185" y="117" text-anchor="middle">rank 1</text>
+<path class="la" d="M136,112 H152"/>
+<text class="s m" x="30" y="185">pp1</text>
+<rect class="bxa" x="70" y="160" width="66" height="40" rx="5"/><text x="103" y="185" text-anchor="middle">rank 2</text>
+<rect class="bxa" x="152" y="160" width="66" height="40" rx="5"/><text x="185" y="185" text-anchor="middle">rank 3</text>
+<path class="la" d="M136,180 H152"/>
+<path class="ln" d="M103,132 V158" marker-end="url(#vl10aa)"/>
+<text class="s m" x="103" y="228" text-anchor="middle">tp0</text>
+<path class="ln" d="M185,132 V158" marker-end="url(#vl10aa)"/>
+<text class="s m" x="185" y="228" text-anchor="middle">tp1</text>
+<text class="s" x="125" y="250" text-anchor="middle">DP engine 0</text>
+<rect class="bx" x="270" y="72" width="210" height="140" rx="8"/>
+<text class="s m" x="280" y="117">pp0</text>
+<rect class="bxa" x="320" y="92" width="66" height="40" rx="5"/><text x="353" y="117" text-anchor="middle">rank 4</text>
+<rect class="bxa" x="402" y="92" width="66" height="40" rx="5"/><text x="435" y="117" text-anchor="middle">rank 5</text>
+<path class="la" d="M386,112 H402"/>
+<text class="s m" x="280" y="185">pp1</text>
+<rect class="bxa" x="320" y="160" width="66" height="40" rx="5"/><text x="353" y="185" text-anchor="middle">rank 6</text>
+<rect class="bxa" x="402" y="160" width="66" height="40" rx="5"/><text x="435" y="185" text-anchor="middle">rank 7</text>
+<path class="la" d="M386,180 H402"/>
+<path class="ln" d="M353,132 V158" marker-end="url(#vl10aa)"/>
+<text class="s m" x="353" y="228" text-anchor="middle">tp0</text>
+<path class="ln" d="M435,132 V158" marker-end="url(#vl10aa)"/>
+<text class="s m" x="435" y="228" text-anchor="middle">tp1</text>
+<text class="s" x="375" y="250" text-anchor="middle">DP engine 1</text>
+<path class="ln dash" d="M103,92 C103,56 353,56 353,92"/>
+<text class="s mono" x="20" y="282">TP rows: [0,1] [2,3] [4,5] [6,7]</text>
+<text class="s mono" x="20" y="302">PP columns: [0,2] [1,3] [4,6] [5,7]</text>
+<text class="s mono" x="20" y="322">DP: [0,4] [1,5] [2,6] [3,7]</text>
+<text class="s mono" x="20" y="342">EP (MoE): [0,1,4,5] [2,3,6,7]</text>
+<text class="s mono ac" x="20" y="368">rank = dp·4 + pp·2 + tp (TP changes fastest)</text>
+</svg>
+<figcaption>The page's tp=2, pp=2 example with dp=2 added: one reshape of the rank list gives every group. TP pairs are neighbours, PP arrows carry hidden states down a stage, the dashed arc is one DP group.</figcaption>
+</figure>
+
 ### 1.2 Example: TP=2 x PP=2 on 4 GPUs
 
 With `tp=2`, `pp=2`, `dp=1`, `pcp=1`: `all_ranks[0, 0, pp, 0, tp] = pp * 2 + tp`.
@@ -203,6 +246,39 @@ TP splits each weight matrix over the TP ranks. The model code uses two layer ty
 
 So one transformer MLP is: column-parallel up-projection → activation (local) → row-parallel down-projection → one all-reduce. Attention is the same: column-parallel QKV (each rank owns `num_heads / tp` heads) → local attention → row-parallel output projection → one all-reduce. `VocabParallelEmbedding` splits the vocabulary and also ends with an all-reduce.
 
+<figure class="dg">
+<svg viewBox="0 0 500 420" role="img" aria-label="Tensor-parallel MLP on 2 ranks. Both ranks get x of shape T by H. Each computes h with its column half of W_up, shape T by I over 2, applies silu locally, multiplies by its row half of W_down to get a partial T by H sum. Rank 0 adds the bias. One all-reduce sums the partials into y on every rank.">
+<defs><marker id="vl10ba" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="vl10bb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker></defs>
+<rect class="bx" x="170" y="12" width="160" height="30" rx="5"/><text class="mono" x="250" y="32" text-anchor="middle">x  [T, H]</text>
+<text class="s m" x="340" y="32">copy on each rank</text>
+<path class="ln" d="M220,42 L132,76" marker-end="url(#vl10ba)"/><path class="ln" d="M280,42 L368,76" marker-end="url(#vl10ba)"/>
+<text class="h" x="30" y="70">rank 0</text>
+<rect class="bxa" x="30" y="78" width="200" height="32" rx="5"/><text class="mono s" x="130" y="99" text-anchor="middle">h = x @ W_up[:, part]</text>
+<text class="s m" x="130" y="128" text-anchor="middle">h: [T, I/2], no comm</text>
+<path class="ln" d="M130,134 V146" marker-end="url(#vl10ba)"/>
+<rect class="bx" x="30" y="148" width="200" height="32" rx="5"/><text class="s" x="130" y="169" text-anchor="middle">silu(h), local</text>
+<path class="ln" d="M130,180 V196" marker-end="url(#vl10ba)"/>
+<rect class="bxa" x="30" y="198" width="200" height="32" rx="5"/><text class="mono s" x="130" y="219" text-anchor="middle">y₀ = h @ W_down[part, :]</text>
+<text class="s m" x="130" y="248" text-anchor="middle">y₀: [T, H], partial sum</text>
+<text class="s ac" x="130" y="266" text-anchor="middle">+ bias (rank 0 only)</text>
+<text class="h" x="270" y="70">rank 1</text>
+<rect class="bxa" x="270" y="78" width="200" height="32" rx="5"/><text class="mono s" x="370" y="99" text-anchor="middle">h = x @ W_up[:, part]</text>
+<text class="s m" x="370" y="128" text-anchor="middle">h: [T, I/2], no comm</text>
+<path class="ln" d="M370,134 V146" marker-end="url(#vl10ba)"/>
+<rect class="bx" x="270" y="148" width="200" height="32" rx="5"/><text class="s" x="370" y="169" text-anchor="middle">silu(h), local</text>
+<path class="ln" d="M370,180 V196" marker-end="url(#vl10ba)"/>
+<rect class="bxa" x="270" y="198" width="200" height="32" rx="5"/><text class="mono s" x="370" y="219" text-anchor="middle">y₁ = h @ W_down[part, :]</text>
+<text class="s m" x="370" y="248" text-anchor="middle">y₁: [T, H], partial sum</text>
+<text class="s m" x="370" y="266" text-anchor="middle">no bias</text>
+<path class="lw" d="M130,274 L218,298" marker-end="url(#vl10bb)"/><path class="lw" d="M370,274 L282,298" marker-end="url(#vl10bb)"/>
+<rect class="bxw" x="140" y="300" width="220" height="34" rx="5"/><text x="250" y="322" text-anchor="middle">all-reduce: y₀ + y₁</text>
+<path class="ln" d="M250,334 V354" marker-end="url(#vl10ba)"/>
+<rect class="bxo" x="140" y="356" width="220" height="34" rx="5"/><text x="250" y="378" text-anchor="middle">y [T, H] on each rank</text>
+<text class="s m" x="250" y="410" text-anchor="middle">TP = 2, I = MLP width; one all-reduce per MLP</text>
+</svg>
+<figcaption>The column-parallel up-projection needs no talk; the row-parallel down-projection leaves partial sums that one all-reduce adds up.</figcaption>
+</figure>
+
 #### The all-reduce backend choice
 
 `CudaCommunicator.all_reduce()` (`device_communicators/cuda_communicator.py`) tries backends in this order. The first one that accepts the tensor wins:
@@ -243,6 +319,38 @@ The step on a PP rank (`Worker.execute_model()` in `v1/worker/gpu_worker.py`):
 
 `CopyEngineTransport` (`pp_transport/copy_engine.py`) uses a shared receive buffer per rank and two GPU flags, `full` and `empty`. The sender waits for `empty >= N-1`, copies with the GPU copy engine into the receiver's buffer, then writes `full = N`. The receiver waits for `full >= N`, copies into its persistent tensors, then writes `empty = N`. The waits are GPU stream memory operations, so no SM and no CPU thread waits.
 
+<figure class="dg">
+<svg viewBox="0 0 500 360" role="img" aria-label="CopyEngineTransport for step N. The sender waits for empty at least N minus 1, copies into the receiver buffer with the copy engine, and writes full equals N. The receiver waits for full at least N, copies into its persistent tensors, and writes empty equals N, which lets the sender start step N plus 1.">
+<defs><marker id="vl10ca" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="vl10cb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="108" y="26" text-anchor="middle">sender, stage i</text>
+<text class="s m" x="250" y="26" text-anchor="middle">GPU flags</text>
+<text class="h" x="392" y="26" text-anchor="middle">receiver, stage i+1</text>
+<rect class="bx" x="16" y="44" width="184" height="30" rx="5"/><text class="s" x="108" y="64" text-anchor="middle">wait empty ≥ N−1</text>
+<path class="ln" d="M108,74 V100" marker-end="url(#vl10ca)"/>
+<rect class="bxa" x="16" y="102" width="184" height="30" rx="5"/><text class="s" x="108" y="122" text-anchor="middle">CE copy → recv buffer</text>
+<path class="ln" d="M108,132 V158" marker-end="url(#vl10ca)"/>
+<rect class="bxa" x="16" y="160" width="184" height="30" rx="5"/><text class="s" x="108" y="180" text-anchor="middle">write full = N</text>
+<path class="lo" d="M200,175 H210" marker-end="url(#vl10cb)"/>
+<rect class="bxo" x="212" y="160" width="76" height="30" rx="5"/><text class="s" x="250" y="180" text-anchor="middle">full = N</text>
+<path class="lo" d="M288,175 H386" marker-end="url(#vl10cb)"/>
+<text class="s m" x="337" y="167" text-anchor="middle">wakes</text>
+<rect class="bx" x="300" y="44" width="184" height="30" rx="5"/><text class="s" x="392" y="64" text-anchor="middle">wait full ≥ N</text>
+<path class="ln dash" d="M392,74 V206" marker-end="url(#vl10ca)"/>
+<rect class="bxa" x="300" y="208" width="184" height="30" rx="5"/><text class="s" x="392" y="228" text-anchor="middle">copy → persistent</text>
+<path class="ln" d="M392,238 V264" marker-end="url(#vl10ca)"/>
+<rect class="bxa" x="300" y="266" width="184" height="30" rx="5"/><text class="s" x="392" y="286" text-anchor="middle">write empty = N</text>
+<path class="lo" d="M300,281 H290" marker-end="url(#vl10cb)"/>
+<rect class="bxo" x="212" y="266" width="76" height="30" rx="5"/><text class="s" x="250" y="286" text-anchor="middle">empty = N</text>
+<path class="lo" d="M212,281 H202" marker-end="url(#vl10cb)"/>
+<rect class="bx" x="16" y="266" width="184" height="30" rx="5"/><text class="s" x="108" y="286" text-anchor="middle">N+1: wait empty ≥ N</text>
+<path class="ln dash" d="M108,190 V264"/>
+<text class="s m" x="116" y="232">other work</text>
+<text class="s" x="16" y="326">all waits are GPU stream memory ops:</text>
+<text class="s ok" x="16" y="346">no SM spins, no CPU thread waits</text>
+</svg>
+<figcaption>Two counters in GPU memory hand the buffer back and forth: full says data is in, empty says the buffer is free again.</figcaption>
+</figure>
+
 The last stage samples tokens. It sends per-step results back to earlier stages with `PPBroadcast` (`NcclBroadcast` over `_PP_BROADCAST`, or the copy-engine broadcast).
 
 ### 4. Data parallel (DP)
@@ -276,6 +384,51 @@ Three pieces keep the DP ranks in step:
 
 If the synced CUDA graph mode is not `NONE`, or micro-batching is on, every rank pads to the largest token count. Then all ranks run the same graph shape, and the all-to-all buffers have equal sizes. With `disable_nccl_for_dp_synchronization`, the all-reduce runs on the CPU (Gloo) group to avoid a GPU sync.
 
+<figure class="dg">
+<svg viewBox="0 0 500 326" role="img" aria-label="Worked example of coordinate_batch_across_dp with 3 DP ranks. After the SUM all-reduce the 4 by 3 tensor holds every rank's column. Row 0 min is 3, row 1 max is 16, row 2 is all 1 so micro-batching is on, row 3 min is 1, piecewise. So every rank pads to 16 tokens.">
+<text class="s" x="16" y="24">each rank: [4, dp_size] zeros, fills its own column</text>
+<text class="s ac" x="16" y="44">all-reduce SUM on DP group = gather of columns</text>
+<rect class="bx" x="16" y="66" width="314" height="150"/>
+<text class="s m" x="180" y="86" text-anchor="middle">rank 0</text>
+<text class="s m" x="240" y="86" text-anchor="middle">rank 1</text>
+<text class="s m" x="300" y="86" text-anchor="middle">rank 2</text>
+<text class="s m" x="420" y="86" text-anchor="middle">result</text>
+<line class="gr" x1="16" y1="96" x2="330" y2="96"/>
+<text class="s" x="22" y="116">0 unpadded</text>
+<text class="mono" x="180" y="116" text-anchor="middle">5</text>
+<text class="mono" x="240" y="116" text-anchor="middle">12</text>
+<text class="mono" x="300" y="116" text-anchor="middle">3</text>
+<path class="ln" d="M334,111 H346"/>
+<rect class="bxo" x="350" y="99" width="140" height="24" rx="4"/><text class="s" x="420" y="116" text-anchor="middle">min = 3</text>
+<line class="gr" x1="16" y1="126" x2="330" y2="126"/>
+<text class="s" x="22" y="146">1 padded</text>
+<text class="mono" x="180" y="146" text-anchor="middle">8</text>
+<text class="mono" x="240" y="146" text-anchor="middle">16</text>
+<text class="mono" x="300" y="146" text-anchor="middle">8</text>
+<path class="ln" d="M334,141 H346"/>
+<rect class="bxo" x="350" y="129" width="140" height="24" rx="4"/><text class="s" x="420" y="146" text-anchor="middle">max = 16</text>
+<line class="gr" x1="16" y1="156" x2="330" y2="156"/>
+<text class="s" x="22" y="176">2 ubatch?</text>
+<text class="mono" x="180" y="176" text-anchor="middle">1</text>
+<text class="mono" x="240" y="176" text-anchor="middle">1</text>
+<text class="mono" x="300" y="176" text-anchor="middle">1</text>
+<path class="ln" d="M334,171 H346"/>
+<rect class="bxo" x="350" y="159" width="140" height="24" rx="4"/><text class="s" x="420" y="176" text-anchor="middle">all 1 → on</text>
+<line class="gr" x1="16" y1="186" x2="330" y2="186"/>
+<text class="s" x="22" y="206">3 graph mode</text>
+<text class="mono" x="180" y="206" text-anchor="middle">2</text>
+<text class="mono" x="240" y="206" text-anchor="middle">2</text>
+<text class="mono" x="300" y="206" text-anchor="middle">1</text>
+<path class="ln" d="M334,201 H346"/>
+<rect class="bxo" x="350" y="189" width="140" height="24" rx="4"/><text class="s" x="420" y="206" text-anchor="middle">min = 1</text>
+<path class="gr" d="M150,66 V216 M210,66 V216 M270,66 V216"/>
+<rect class="bxo" x="16" y="236" width="474" height="34" rx="5"/><text x="253" y="258" text-anchor="middle">pad: every rank runs 16 tokens, PIECEWISE</text>
+<text class="s m" x="16" y="296">graph mode: 0 none, 1 piecewise, 2 full</text>
+<text class="s m" x="16" y="314">graph or micro-batching on ⇒ pad to the max</text>
+</svg>
+<figcaption>One tiny all-reduce per step lets all DP ranks agree on token count, micro-batching and graph mode before the forward.</figcaption>
+</figure>
+
 ### 5. Expert parallel (EP)
 
 With `--enable-expert-parallel`, each MoE expert lives whole on one rank. `FusedMoEParallelConfig.make()` (`model_executor/layers/fused_moe/config.py`) first flattens TP across DP and PCP: `tp_size = tp * dp * pcp`. With EP on, it sets `ep_size = tp_size`, `ep_rank = tp_rank`, and `tp_size = 1` for the experts. Example from its docstring: TP=2, DP=2, EP on → 4 EP ranks, and each GPU owns 1/4 of the experts.
@@ -303,6 +456,49 @@ An MoE layer with EP does:
 | `passthrough` | `PassThroughAll2AllManager` | The MoE kernel does its own dispatch/combine. |
 
 `auto` resolves in `_resolve_all2all_backend()` (`config/parallel.py`): `flashinfer_nvlink_one_sided` on supported Blackwell systems and dtypes, else `allgather_reducescatter`.
+
+<figure class="dg">
+<svg viewBox="0 0 500 340" role="img" aria-label="MoE with the all-gather and reduce-scatter manager on 2 ranks. Rank 0 owns tokens t0 and t1 and experts E0 and E1; rank 1 owns t2, t3 and E2, E3. all_gatherv gives every rank all four tokens. Each rank runs only its own experts on the tokens routed to them. reduce_scatterv sums the rows and sends each token back to its home rank.">
+<defs><marker id="vl10ea" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="130" y="26" text-anchor="middle">rank 0 (E0, E1)</text><text class="h" x="370" y="26" text-anchor="middle">rank 1 (E2, E3)</text>
+<rect class="bx" x="36" y="40" width="44" height="32" rx="4"/><text class="mono s" x="58" y="61" text-anchor="middle">t0</text>
+<rect class="bx" x="84" y="40" width="44" height="32" rx="4"/><text class="mono s" x="106" y="61" text-anchor="middle">t1</text>
+<rect class="bx" x="372" y="40" width="44" height="32" rx="4"/><text class="mono s" x="394" y="61" text-anchor="middle">t2</text>
+<rect class="bx" x="420" y="40" width="44" height="32" rx="4"/><text class="mono s" x="442" y="61" text-anchor="middle">t3</text>
+<rect class="bx" x="36" y="110" width="44" height="32" rx="4"/><text class="mono s" x="58" y="131" text-anchor="middle">t0</text>
+<rect class="bx" x="84" y="110" width="44" height="32" rx="4"/><text class="mono s" x="106" y="131" text-anchor="middle">t1</text>
+<rect class="bx" x="132" y="110" width="44" height="32" rx="4"/><text class="mono s" x="154" y="131" text-anchor="middle">t2</text>
+<rect class="bx" x="180" y="110" width="44" height="32" rx="4"/><text class="mono s" x="202" y="131" text-anchor="middle">t3</text>
+<rect class="bx" x="276" y="110" width="44" height="32" rx="4"/><text class="mono s" x="298" y="131" text-anchor="middle">t0</text>
+<rect class="bx" x="324" y="110" width="44" height="32" rx="4"/><text class="mono s" x="346" y="131" text-anchor="middle">t1</text>
+<rect class="bx" x="372" y="110" width="44" height="32" rx="4"/><text class="mono s" x="394" y="131" text-anchor="middle">t2</text>
+<rect class="bx" x="420" y="110" width="44" height="32" rx="4"/><text class="mono s" x="442" y="131" text-anchor="middle">t3</text>
+<rect class="bx" x="36" y="180" width="44" height="32" rx="4"/><text class="mono s m" x="58" y="201" text-anchor="middle">0</text>
+<rect class="bxa" x="84" y="180" width="44" height="32" rx="4"/><text class="mono s" x="106" y="201" text-anchor="middle">E0</text>
+<rect class="bxa" x="132" y="180" width="44" height="32" rx="4"/><text class="mono s" x="154" y="201" text-anchor="middle">E1</text>
+<rect class="bx" x="180" y="180" width="44" height="32" rx="4"/><text class="mono s m" x="202" y="201" text-anchor="middle">0</text>
+<rect class="bxa" x="276" y="180" width="44" height="32" rx="4"/><text class="mono s" x="298" y="201" text-anchor="middle">E2</text>
+<rect class="bx" x="324" y="180" width="44" height="32" rx="4"/><text class="mono s m" x="346" y="201" text-anchor="middle">0</text>
+<rect class="bx" x="372" y="180" width="44" height="32" rx="4"/><text class="mono s m" x="394" y="201" text-anchor="middle">0</text>
+<rect class="bxa" x="420" y="180" width="44" height="32" rx="4"/><text class="mono s" x="442" y="201" text-anchor="middle">E3</text>
+<rect class="bxo" x="36" y="250" width="44" height="32" rx="4"/><text class="mono s" x="58" y="271" text-anchor="middle">y0</text>
+<rect class="bxo" x="84" y="250" width="44" height="32" rx="4"/><text class="mono s" x="106" y="271" text-anchor="middle">y1</text>
+<rect class="bxo" x="372" y="250" width="44" height="32" rx="4"/><text class="mono s" x="394" y="271" text-anchor="middle">y2</text>
+<rect class="bxo" x="420" y="250" width="44" height="32" rx="4"/><text class="mono s" x="442" y="271" text-anchor="middle">y3</text>
+<path class="ln" d="M130,74 V108" marker-end="url(#vl10ea)"/>
+<path class="ln" d="M130,144 V178" marker-end="url(#vl10ea)"/>
+<path class="ln" d="M130,214 V248" marker-end="url(#vl10ea)"/>
+<path class="ln" d="M370,74 V108" marker-end="url(#vl10ea)"/>
+<path class="ln" d="M370,144 V178" marker-end="url(#vl10ea)"/>
+<path class="ln" d="M370,214 V248" marker-end="url(#vl10ea)"/>
+<text class="s ac" x="250" y="96" text-anchor="middle">all_gatherv: dispatch</text>
+<text class="s" x="250" y="166" text-anchor="middle">run local experts only</text>
+<text class="s ac" x="250" y="236" text-anchor="middle">reduce_scatterv: combine</text>
+<text class="s m" x="36" y="308">routing, top-1 here: t0→E2 t1→E0 t2→E1 t3→E3</text>
+<text class="s wa" x="36" y="328">every rank sees every token: most traffic</text>
+</svg>
+<figcaption>With the all-gather / reduce-scatter manager, dispatch copies all tokens to all ranks, and combine sums each token's expert output back to its home rank.</figcaption>
+</figure>
 
 `ParallelConfig.use_all2all` is true when `data_parallel_size > 1`, or sequence-parallel MoE is used, or EP with PCP > 1. The `_EP` group is only built when the model is MoE.
 
@@ -368,6 +564,43 @@ Worker-side hooks (called from `ActiveKVConnector` in `v1/worker/gpu/kv_connecto
 | `wait_for_save()` | `post_forward()`. |
 | `get_transfer_results(finished_req_ids)` | `post_forward()`. Returns finished sends, finished receives, failures. |
 | `build_connector_worker_meta()` | `post_forward()`. Extra data for the scheduler side. |
+
+<figure class="dg">
+<svg viewBox="0 0 500 486" role="img" aria-label="Worker-side KV connector hooks in one step. pre_forward binds metadata and starts sync loads. In the forward, each attention layer waits for its layer load, runs attention and calls save_kv_layer. After the forward, async loads start, then wait_for_save and get_transfer_results build the KVConnectorOutput. A background transfer lane moves the bytes.">
+<defs><marker id="vl10fa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="vl10fb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
+<rect class="bx" x="130" y="40" width="210" height="30" rx="5"/><text class="mono s" x="235" y="60" text-anchor="middle">bind_connector_metadata()</text>
+<path class="ln" d="M235,70 V82" marker-end="url(#vl10fa)"/>
+<rect class="bxa" x="130" y="84" width="210" height="30" rx="5"/><text class="mono s" x="235" y="104" text-anchor="middle">start_load_kv()  sync</text>
+<path class="ln" d="M235,114 V138" marker-end="url(#vl10fa)"/>
+<rect class="bxa" x="130" y="140" width="210" height="30" rx="5"/><text class="mono s" x="235" y="160" text-anchor="middle">wait_for_layer_load(L)</text>
+<path class="ln" d="M235,170 V182" marker-end="url(#vl10fa)"/>
+<rect class="bx" x="130" y="184" width="210" height="30" rx="5"/><text class="mono s" x="235" y="204" text-anchor="middle">attention(L)</text>
+<path class="ln" d="M235,214 V226" marker-end="url(#vl10fa)"/>
+<rect class="bxa" x="130" y="228" width="210" height="30" rx="5"/><text class="mono s" x="235" y="248" text-anchor="middle">save_kv_layer(L)</text>
+<path class="ln" d="M235,258 V282" marker-end="url(#vl10fa)"/>
+<rect class="bxa" x="130" y="284" width="210" height="30" rx="5"/><text class="mono s" x="235" y="304" text-anchor="middle">start_load_kv()  async</text>
+<path class="ln" d="M235,314 V326" marker-end="url(#vl10fa)"/>
+<rect class="bx" x="130" y="328" width="210" height="30" rx="5"/><text class="mono s" x="235" y="348" text-anchor="middle">wait_for_save()</text>
+<path class="ln" d="M235,358 V370" marker-end="url(#vl10fa)"/>
+<rect class="bx" x="130" y="372" width="210" height="30" rx="5"/><text class="mono s" x="235" y="392" text-anchor="middle">get_transfer_results()</text>
+<path class="ln" d="M235,402 V414" marker-end="url(#vl10fa)"/>
+<rect class="bxo" x="130" y="416" width="210" height="30" rx="5"/><text class="mono s" x="235" y="436" text-anchor="middle">KVConnectorOutput</text>
+<path class="ln dash" d="M130,243 H118 V155 H128" marker-end="url(#vl10fa)"/>
+<text class="s m" x="16" y="80">pre_forward</text>
+<text class="s m" x="16" y="176">forward:</text><text class="s m" x="16" y="194">each attn</text><text class="s m" x="16" y="212">layer</text>
+<text class="s m" x="16" y="366">post_forward</text>
+<rect class="bx dash" x="362" y="84" width="128" height="334" rx="6"/>
+<text class="s m" x="426" y="106" text-anchor="middle">transfer</text><text class="s m" x="426" y="122" text-anchor="middle">in background</text>
+<path class="la" d="M340,99 H360" marker-end="url(#vl10fb)"/>
+<path class="la" d="M362,155 H342" marker-end="url(#vl10fb)"/><text class="s" x="370" y="159">layer L ready</text>
+<path class="la" d="M340,243 H360" marker-end="url(#vl10fb)"/><text class="s" x="370" y="247">send layer L</text>
+<path class="la" d="M340,299 H360" marker-end="url(#vl10fb)"/><text class="s" x="370" y="303">async loads</text>
+<path class="la" d="M362,387 H342" marker-end="url(#vl10fb)"/><text class="s" x="370" y="391">done lists</text>
+<path class="ln" d="M235,446 V458" marker-end="url(#vl10fa)"/>
+<text class="s ac" x="235" y="476" text-anchor="middle">KVOutputAggregator joins all workers</text>
+</svg>
+<figcaption>The connector hooks wrap the forward pass; inside it, each attention layer waits for its own KV layer and hands its new KV to the sender.</figcaption>
+</figure>
 
 `post_forward()` wraps the results in a `KVConnectorOutput`. Each worker returns one. `KVOutputAggregator.aggregate()` (`kv_connector/utils.py`) combines them. A request counts as finished sending or receiving only when all `world_size` workers (or `get_finished_count()`) report it. Then `Scheduler._update_from_kv_xfer_finished()`:
 - `finished_recving`: moves the request to `finished_recving_kv_req_ids`; next `schedule()` makes it runnable again.

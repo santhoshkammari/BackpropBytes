@@ -101,6 +101,58 @@ The worker allocates **one flat int8 buffer** (`_allocate_kv_cache_buffer()` in 
 
 The FlashAttention backend then splits the view. In `vllm/v1/attention/backends/flash_attn.py`: `key_cache, value_cache = kv_cache.transpose(1, 2).split(self.head_size, dim=-1)`. So K is `[B, N, H, head_size]` and V is `[B, N, H, head_size_v]`.
 
+<figure class="dg">
+<svg viewBox="0 0 480 362" role="img" aria-label="One flat int8 buffer is split by layer, each layer by block. One block page of one layer is a grid of 8 KV heads by 16 tokens. Each cell holds K then V of one head and one token, 256 bytes each.">
+<defs><marker id="vl04a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="20" y="24">One flat buffer, one view per layer</text>
+<text class="s m" x="20" y="44">int8 buffer, layer-outer layout</text>
+<rect class="bxa" x="20" y="52" width="110" height="28"/><text class="s" x="75" y="71" text-anchor="middle">layer 0</text>
+<rect class="bx" x="130" y="52" width="110" height="28"/><text class="s" x="185" y="71" text-anchor="middle">layer 1</text>
+<rect class="bx" x="240" y="52" width="110" height="28"/><text class="s" x="295" y="71" text-anchor="middle">…</text>
+<rect class="bx" x="350" y="52" width="110" height="28"/><text class="s" x="405" y="71" text-anchor="middle">layer 31</text>
+<path class="ln dash" d="M20,80 L20,108 M130,80 L460,108"/>
+<rect class="bx" x="20" y="110" width="88" height="28"/><text class="s m" x="64" y="129" text-anchor="middle">blk 0</text>
+<rect class="bxa" x="108" y="110" width="88" height="28"/><text class="s" x="152" y="129" text-anchor="middle">blk 1</text>
+<rect class="bx" x="196" y="110" width="88" height="28"/><text class="s" x="240" y="129" text-anchor="middle">blk 2</text>
+<rect class="bx" x="284" y="110" width="88" height="28"/><text class="s" x="328" y="129" text-anchor="middle">blk 3</text>
+<rect class="bx" x="372" y="110" width="88" height="28"/><text class="s" x="416" y="129" text-anchor="middle">…</text>
+<path class="ln dash" d="M108,138 L100,174 M196,138 L388,174"/>
+<rect class="bx" x="100" y="176" width="288" height="112"/>
+<line class="gr" x1="118" y1="176" x2="118" y2="288"/>
+<line class="gr" x1="136" y1="176" x2="136" y2="288"/>
+<line class="gr" x1="154" y1="176" x2="154" y2="288"/>
+<line class="gr" x1="172" y1="176" x2="172" y2="288"/>
+<line class="gr" x1="190" y1="176" x2="190" y2="288"/>
+<line class="gr" x1="208" y1="176" x2="208" y2="288"/>
+<line class="gr" x1="226" y1="176" x2="226" y2="288"/>
+<line class="gr" x1="244" y1="176" x2="244" y2="288"/>
+<line class="gr" x1="262" y1="176" x2="262" y2="288"/>
+<line class="gr" x1="280" y1="176" x2="280" y2="288"/>
+<line class="gr" x1="298" y1="176" x2="298" y2="288"/>
+<line class="gr" x1="316" y1="176" x2="316" y2="288"/>
+<line class="gr" x1="334" y1="176" x2="334" y2="288"/>
+<line class="gr" x1="352" y1="176" x2="352" y2="288"/>
+<line class="gr" x1="370" y1="176" x2="370" y2="288"/>
+<line class="gr" x1="100" y1="190" x2="388" y2="190"/>
+<line class="gr" x1="100" y1="204" x2="388" y2="204"/>
+<line class="gr" x1="100" y1="218" x2="388" y2="218"/>
+<line class="gr" x1="100" y1="232" x2="388" y2="232"/>
+<line class="gr" x1="100" y1="246" x2="388" y2="246"/>
+<line class="gr" x1="100" y1="260" x2="388" y2="260"/>
+<line class="gr" x1="100" y1="274" x2="388" y2="274"/>
+<rect class="bxa" x="100" y="176" width="18" height="14"/>
+<text class="s" x="20" y="226">8 KV</text><text class="s" x="20" y="242">heads</text>
+<text class="s" x="244" y="304" text-anchor="middle">16 tokens (N = block_size)</text>
+<text class="s m" x="430" y="184" text-anchor="middle">1 cell</text>
+<path class="ln" d="M118,183 C200,150 360,150 398,198" marker-end="url(#vl04a)"/>
+<rect class="bxa" x="400" y="192" width="60" height="30"/><text class="s" x="430" y="212" text-anchor="middle">K 256B</text>
+<rect class="bxo" x="400" y="222" width="60" height="30"/><text class="s" x="430" y="242" text-anchor="middle">V 256B</text>
+<text class="s mono" x="20" y="330">start = offset + l·layer_stride + b·block_stride</text>
+<text class="s" x="20" y="352">page = 8 × 16 × 512 B = 64 KiB per layer</text>
+</svg>
+<figcaption>Each layer gets a [B, H, N, C] view into the same flat buffer; inside a cell, K and V of one token and one head sit side by side.</figcaption>
+</figure>
+
 A manager block can be cut into smaller **kernel blocks** when a kernel needs a smaller block. `create_kv_cache_views()` divides `block_stride` by the ratio, and `group_kernel_blocks()` views it back. This only works when blocks are contiguous pages (it raises an error otherwise).
 
 ### 3. Layers, specs, managers and groups
@@ -176,6 +228,40 @@ block_hash = hash_fn((parent_block_hash or NONE_HASH, tuple(block_token_ids), ex
 
 Because each hash includes the parent hash, block `i`'s hash fingerprints **all tokens from 0 to the end of block i**. Two blocks with the same tokens but different earlier text get different hashes.
 
+<figure class="dg">
+<svg viewBox="0 0 480 362" role="img" aria-label="Block hash chain for a 70-token prompt. NONE_HASH is the parent of H0. Each hash H0 to H3 takes the parent hash and 16 tokens. Tokens 64 to 69 form a partial block with no hash.">
+<defs><marker id="vl04b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="vl04c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="20" y="24">Chained block hashes (70 tokens)</text>
+<text class="s mono" x="20" y="46">H = hash(parent, 16 tokens, extra_keys)</text>
+<rect class="bx" x="320" y="58" width="140" height="28" rx="4"/><text class="s mono" x="390" y="77" text-anchor="middle">NONE_HASH</text>
+<path class="la" d="M390,86 V98" marker-end="url(#vl04c)"/>
+<text class="s m" x="20" y="120">block 0</text>
+<rect class="bx" x="150" y="100" width="120" height="30"/><text class="s mono" x="210" y="120" text-anchor="middle">t0..t15</text>
+<path class="ln" d="M270,115 H318" marker-end="url(#vl04b)"/>
+<rect class="bxa" x="320" y="100" width="140" height="30" rx="4"/><text class="mono" x="390" y="120" text-anchor="middle">H0</text>
+<path class="la" d="M390,130 V146" marker-end="url(#vl04c)"/>
+<text class="s m" x="20" y="168">block 1</text>
+<rect class="bx" x="150" y="148" width="120" height="30"/><text class="s mono" x="210" y="168" text-anchor="middle">t16..t31</text>
+<path class="ln" d="M270,163 H318" marker-end="url(#vl04b)"/>
+<rect class="bxa" x="320" y="148" width="140" height="30" rx="4"/><text class="mono" x="390" y="168" text-anchor="middle">H1</text>
+<path class="la" d="M390,178 V194" marker-end="url(#vl04c)"/>
+<text class="s m" x="20" y="216">block 2</text>
+<rect class="bx" x="150" y="196" width="120" height="30"/><text class="s mono" x="210" y="216" text-anchor="middle">t32..t47</text>
+<path class="ln" d="M270,211 H318" marker-end="url(#vl04b)"/>
+<rect class="bxa" x="320" y="196" width="140" height="30" rx="4"/><text class="mono" x="390" y="216" text-anchor="middle">H2</text>
+<path class="la" d="M390,226 V242" marker-end="url(#vl04c)"/>
+<text class="s m" x="20" y="264">block 3</text>
+<rect class="bx" x="150" y="244" width="120" height="30"/><text class="s mono" x="210" y="264" text-anchor="middle">t48..t63</text>
+<path class="ln" d="M270,259 H318" marker-end="url(#vl04b)"/>
+<rect class="bxa" x="320" y="244" width="140" height="30" rx="4"/><text class="mono" x="390" y="264" text-anchor="middle">H3</text>
+<text class="s m" x="20" y="312">block 4</text>
+<rect class="bx dash" x="150" y="292" width="120" height="30"/><text class="s mono" x="210" y="312" text-anchor="middle">t64..t69</text>
+<text class="s wa" x="320" y="312">no hash: partial</text>
+<text class="s m" x="20" y="350">Change one token in block 1: H1, H2, H3 all change.</text>
+</svg>
+<figcaption>Each hash takes its parent hash as input, so block i's hash stands for every token from 0 to the end of block i.</figcaption>
+</figure>
+
 **Extra keys.** `generate_block_hash_extra_keys()` adds what else makes the KV different:
 - LoRA: `("lora", lora_name, lora_path)` on every block (`_gen_lora_extra_hash_keys`). The path is included, so re-pointing a LoRA name at another adapter does not reuse old KV.
 - Multimodal: `("mm", mm_feature.identifier, offset - start_token_idx)` for each image/audio item that overlaps the block (`_gen_mm_extra_hash_keys`). The offset keeps keys distinct when the same item sits at a different position.
@@ -226,6 +312,35 @@ At start, the queue is in block ID order. The **front** is evicted first. The qu
 - has a hash → `append_n` to the back (keep for future hits).
 
 `SingleTypeKVCacheManager.free()` calls it with `reversed(blocks)`. So the **last** block of a request enters the LRU tail first, and the **first** block enters last. The first block is the most likely to be shared (it is the shortest prefix), so it is evicted last.
+
+<figure class="dg">
+<svg viewBox="0 0 480 330" role="img" aria-label="Life of a block. get_new_blocks pops from the queue front and drops any old hash. Freed blocks with ref_cnt 0 go to the front if they have no hash, or to the LRU tail if hashed. A prefix hit touches a cached free block and removes it from the queue.">
+<defs><marker id="vl04d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="vl04e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="vl04f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="20" y="24">Life of a block in the BlockPool</text>
+<rect class="bxa" x="140" y="56" width="200" height="50" rx="6"/>
+<text class="s" x="240" y="76" text-anchor="middle">in use: ref_cnt ≥ 1</text>
+<text class="s m" x="240" y="96" text-anchor="middle">touch +1, free −1</text>
+<path class="la" d="M40,228 V82 H138" marker-end="url(#vl04e)"/>
+<text class="s ac" x="48" y="124">pop front</text>
+<text class="s wa" x="48" y="142">drop old hash</text>
+<path class="ln" d="M160,108 V226" marker-end="url(#vl04d)"/>
+<text class="s" x="154" y="184" text-anchor="end">ref 0, no hash</text>
+<text class="s mono" x="154" y="202" text-anchor="end">prepend_n</text>
+<path class="lo" d="M320,108 V226" marker-end="url(#vl04f)"/>
+<text class="s" x="328" y="190">ref 0, hashed</text>
+<text class="s mono" x="328" y="208">append_n</text>
+<path class="la" d="M430,228 V82 H342" marker-end="url(#vl04e)"/>
+<text class="s ac" x="422" y="124" text-anchor="end">prefix hit:</text>
+<text class="s ac mono" x="422" y="142" text-anchor="end">touch()</text>
+<rect class="bx" x="20" y="230" width="180" height="36"/><text class="s" x="110" y="253" text-anchor="middle">uncached</text>
+<rect class="bx dash" x="200" y="230" width="90" height="36"/><text class="s m" x="245" y="253" text-anchor="middle">deprio.</text>
+<rect class="bxo" x="290" y="230" width="170" height="36"/><text class="s" x="375" y="253" text-anchor="middle">cached, LRU</text>
+<text class="s m" x="20" y="288">front: reused, evicted first</text>
+<text class="s m" x="460" y="288" text-anchor="end">back: evicted last</text>
+<text class="s m" x="20" y="316">FreeKVCacheBlockQueue: O(1) remove from the middle.</text>
+</svg>
+<figcaption>A free block keeps its hash in the queue, so a later prefix hit can take it back until it reaches the front and is reused.</figcaption>
+</figure>
 
 The scheduler may defer frees: `Scheduler._free_request_blocks()` uses `pop_blocks_for_free()` when an in-flight GPU step may still write the blocks, and frees them later in `_drain_deferred_frees()`.
 
@@ -317,6 +432,20 @@ Each group has its own manager and rules:
 
 Example from `docs/design/hybrid_kv_cache_manager.md`, confirmed by the code formula: block size 16, window 32, request length 112. Full group: `cdiv(112, 16) = 7` blocks. Each sliding-window group: skipped tokens `112 - 31 = 81`, so `81 // 16 = 5` blocks become null, 2 real blocks stay. Total 7 + 2 + 2 = 11 blocks.
 
+<figure class="dg">
+<svg viewBox="0 0 480 278" role="img" aria-label="Hybrid example with 112 tokens and block size 16. The full-attention group holds 7 real blocks. Each of two sliding-window groups holds 5 null blocks and 2 real blocks. Total 11 blocks.">
+<text class="h" x="20" y="24">Hybrid: 112 tokens, block 16, window 32</text>
+<text class="s" x="20" y="73">full</text><text class="s" x="20" y="119">SW 1</text><text class="s" x="20" y="165">SW 2</text>
+<rect class="bxa" x="90" y="52" width="52" height="32"/><text class="s" x="116" y="73" text-anchor="middle">0</text><rect class="bxa" x="142" y="52" width="52" height="32"/><text class="s" x="168" y="73" text-anchor="middle">1</text><rect class="bxa" x="194" y="52" width="52" height="32"/><text class="s" x="220" y="73" text-anchor="middle">2</text><rect class="bxa" x="246" y="52" width="52" height="32"/><text class="s" x="272" y="73" text-anchor="middle">3</text><rect class="bxa" x="298" y="52" width="52" height="32"/><text class="s" x="324" y="73" text-anchor="middle">4</text><rect class="bxa" x="350" y="52" width="52" height="32"/><text class="s" x="376" y="73" text-anchor="middle">5</text><rect class="bxa" x="402" y="52" width="52" height="32"/><text class="s" x="428" y="73" text-anchor="middle">6</text><rect class="bx dash" x="90" y="98" width="52" height="32"/><text class="s m" x="116" y="119" text-anchor="middle">null</text><rect class="bx dash" x="142" y="98" width="52" height="32"/><text class="s m" x="168" y="119" text-anchor="middle">null</text><rect class="bx dash" x="194" y="98" width="52" height="32"/><text class="s m" x="220" y="119" text-anchor="middle">null</text><rect class="bx dash" x="246" y="98" width="52" height="32"/><text class="s m" x="272" y="119" text-anchor="middle">null</text><rect class="bx dash" x="298" y="98" width="52" height="32"/><text class="s m" x="324" y="119" text-anchor="middle">null</text><rect class="bxo" x="350" y="98" width="52" height="32"/><text class="s" x="376" y="119" text-anchor="middle">5</text><rect class="bxo" x="402" y="98" width="52" height="32"/><text class="s" x="428" y="119" text-anchor="middle">6</text><rect class="bx dash" x="90" y="144" width="52" height="32"/><text class="s m" x="116" y="165" text-anchor="middle">null</text><rect class="bx dash" x="142" y="144" width="52" height="32"/><text class="s m" x="168" y="165" text-anchor="middle">null</text><rect class="bx dash" x="194" y="144" width="52" height="32"/><text class="s m" x="220" y="165" text-anchor="middle">null</text><rect class="bx dash" x="246" y="144" width="52" height="32"/><text class="s m" x="272" y="165" text-anchor="middle">null</text><rect class="bx dash" x="298" y="144" width="52" height="32"/><text class="s m" x="324" y="165" text-anchor="middle">null</text><rect class="bxo" x="350" y="144" width="52" height="32"/><text class="s" x="376" y="165" text-anchor="middle">5</text><rect class="bxo" x="402" y="144" width="52" height="32"/><text class="s" x="428" y="165" text-anchor="middle">6</text>
+<text class="s m" x="90" y="194" text-anchor="middle">0</text><text class="s m" x="142" y="194" text-anchor="middle">16</text><text class="s m" x="194" y="194" text-anchor="middle">32</text><text class="s m" x="246" y="194" text-anchor="middle">48</text><text class="s m" x="298" y="194" text-anchor="middle">64</text><text class="s m" x="350" y="194" text-anchor="middle">80</text><text class="s m" x="402" y="194" text-anchor="middle">96</text><text class="s m" x="454" y="194" text-anchor="middle">112</text>
+<text class="s m" x="270" y="212" text-anchor="middle">token position</text>
+<text class="s" x="20" y="236">full: cdiv(112, 16) = 7 blocks</text>
+<text class="s" x="20" y="254">SW: 112 − 31 = 81 skipped, 81 // 16 = 5 null</text>
+<text class="s ok" x="20" y="272">total = 7 + 2 + 2 = 11 blocks</text>
+</svg>
+<figcaption>Sliding-window groups swap blocks outside the window for the null block, so they hold only 2 real blocks each.</figcaption>
+</figure>
+
 For Mamba, a state's page size comes from the state shapes, not from tokens. So `unify_kv_cache_spec_page_size()` pads the Mamba page, or the attention block size is raised to match (see `resolve_mamba_block_size()` and `Platform` "Phase 2" alignment). `resolve_kv_cache_block_sizes()` then sets the **scheduler block size** to the LCM of group block sizes and the **hash block size** to the GCD of prefix-cacheable group block sizes (or `--prefix-match-unit`). `BlockHashListWithBlockSize` lets a group with a larger block use the fine hashes directly: the hash at the last fine boundary inside a big block already covers its whole prefix.
 
 ### 17. The block table on the worker
@@ -338,6 +467,34 @@ slot         = block_table[req, block_index] * block_size + block_offset
 ```
 
 Padding tokens get `PAD_ID`. The attention backend writes new K/V into these slots and reads past K/V through the block table.
+
+<figure class="dg">
+<svg viewBox="0 0 480 252" role="img" aria-label="Slot mapping for request A with block table 1, 2, 3, 4, 5. Token 20 is in logical block 1 at offset 4, which maps to physical block 2 and slot 36. Token 69 maps to block 5 and slot 85.">
+<defs><marker id="vl04g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="20" y="24">Slot mapping (request A, block 16)</text>
+<text class="s m" x="20" y="52">token position → logical block index</text>
+<rect class="bx" x="20" y="60" width="80" height="30"/><text class="s" x="60" y="80" text-anchor="middle">0</text>
+<rect class="bx" x="100" y="60" width="80" height="30"/><text class="s" x="148" y="80" text-anchor="middle">1</text>
+<rect class="bx" x="180" y="60" width="80" height="30"/><text class="s" x="220" y="80" text-anchor="middle">2</text>
+<rect class="bx" x="260" y="60" width="80" height="30"/><text class="s" x="300" y="80" text-anchor="middle">3</text>
+<rect class="bx" x="340" y="60" width="30" height="30"/><text class="s" x="352" y="80" text-anchor="middle">4</text>
+<path class="la" d="M120,60 V90 M365,60 V90"/>
+<text class="s m" x="20" y="106">0</text><text class="s m" x="100" y="106">16</text><text class="s m" x="180" y="106">32</text><text class="s m" x="260" y="106">48</text><text class="s m" x="340" y="106">64</text>
+<path class="la" d="M120,92 L136,128" marker-end="url(#vl04g)"/>
+<path class="la" d="M365,92 L357,128" marker-end="url(#vl04g)"/>
+<text class="s m" x="380" y="80">70 tokens</text>
+<rect class="bxa" x="20" y="130" width="80" height="30"/><text class="s" x="60" y="150" text-anchor="middle">1</text>
+<rect class="bxa" x="100" y="130" width="80" height="30"/><text class="s" x="140" y="150" text-anchor="middle">2</text>
+<rect class="bxa" x="180" y="130" width="80" height="30"/><text class="s" x="220" y="150" text-anchor="middle">3</text>
+<rect class="bxa" x="260" y="130" width="80" height="30"/><text class="s" x="300" y="150" text-anchor="middle">4</text>
+<rect class="bxa" x="340" y="130" width="30" height="30"/><text class="s" x="355" y="150" text-anchor="middle">5</text>
+<text class="s m" x="380" y="150">table row</text>
+<text class="s mono" x="20" y="190">token 20: index 1, offset 4</text>
+<text class="s mono ac" x="20" y="210">slot = 2 × 16 + 4 = 36</text>
+<text class="s mono" x="20" y="236">token 69: index 4, offset 5 → 5 × 16 + 5 = 85</text>
+</svg>
+<figcaption>The block table turns a logical block index into a physical block id; the slot is that id times 16 plus the offset.</figcaption>
+</figure>
 
 ### 18. Worked numeric example (block_size 16, 70-token prompt)
 
@@ -368,6 +525,37 @@ Tokens 64–69 (6 tokens) are a partial block. They get no hash.
 - `allocate_slots(num_new_tokens=6, num_new_computed_tokens=64)`: need 5 blocks, 4 are hits, so 1 new block. The hits have `ref_cnt = 1` (held by A), so they are not counted as evictable.
 - `touch([1, 2, 3, 4])` → `ref_cnt = 2`. New block, say ID 7.
 - B's table: `[1, 2, 3, 4, 7]`. The forward pass computes only positions 64–69 (6 of 70 tokens).
+
+<figure class="dg">
+<svg viewBox="0 0 480 282" role="img" aria-label="Request A's table is 1, 2, 3, 4, 5 and request B's table is 1, 2, 3, 4, 7. Blocks 1 to 4 are shared and have ref_cnt 2. Blocks 5 and 7 have ref_cnt 1.">
+<defs><marker id="vl04h" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="20" y="24">A and B share prefix blocks</text>
+<text class="s" x="20" y="70">A table</text>
+<rect class="bx" x="120" y="50" width="44" height="30"/><text x="142" y="70" text-anchor="middle">1</text>
+<rect class="bx" x="170" y="50" width="44" height="30"/><text x="192" y="70" text-anchor="middle">2</text>
+<rect class="bx" x="220" y="50" width="44" height="30"/><text x="242" y="70" text-anchor="middle">3</text>
+<rect class="bx" x="270" y="50" width="44" height="30"/><text x="292" y="70" text-anchor="middle">4</text>
+<rect class="bx" x="330" y="50" width="44" height="30"/><text x="352" y="70" text-anchor="middle">5</text>
+<path class="ln" d="M142,80 V112" marker-end="url(#vl04h)"/><path class="ln" d="M192,80 V112" marker-end="url(#vl04h)"/><path class="ln" d="M242,80 V112" marker-end="url(#vl04h)"/><path class="ln" d="M292,80 V112" marker-end="url(#vl04h)"/><path class="ln" d="M352,80 V112" marker-end="url(#vl04h)"/>
+<text class="s" x="20" y="142">pool</text>
+<rect class="bxo" x="120" y="114" width="44" height="46"/><text x="142" y="132" text-anchor="middle">1</text><text class="s" x="142" y="152" text-anchor="middle">ref 2</text>
+<rect class="bxo" x="170" y="114" width="44" height="46"/><text x="192" y="132" text-anchor="middle">2</text><text class="s" x="192" y="152" text-anchor="middle">ref 2</text>
+<rect class="bxo" x="220" y="114" width="44" height="46"/><text x="242" y="132" text-anchor="middle">3</text><text class="s" x="242" y="152" text-anchor="middle">ref 2</text>
+<rect class="bxo" x="270" y="114" width="44" height="46"/><text x="292" y="132" text-anchor="middle">4</text><text class="s" x="292" y="152" text-anchor="middle">ref 2</text>
+<rect class="bx" x="330" y="114" width="44" height="46"/><text x="352" y="132" text-anchor="middle">5</text><text class="s" x="352" y="152" text-anchor="middle">ref 1</text>
+<rect class="bx" x="390" y="114" width="44" height="46"/><text x="412" y="132" text-anchor="middle">7</text><text class="s" x="412" y="152" text-anchor="middle">ref 1</text>
+<path class="ln" d="M142,196 V162" marker-end="url(#vl04h)"/><path class="ln" d="M192,196 V162" marker-end="url(#vl04h)"/><path class="ln" d="M242,196 V162" marker-end="url(#vl04h)"/><path class="ln" d="M292,196 V162" marker-end="url(#vl04h)"/><path class="ln" d="M412,196 V162" marker-end="url(#vl04h)"/>
+<text class="s" x="20" y="216">B table</text>
+<rect class="bx" x="120" y="196" width="44" height="30"/><text x="142" y="216" text-anchor="middle">1</text>
+<rect class="bx" x="170" y="196" width="44" height="30"/><text x="192" y="216" text-anchor="middle">2</text>
+<rect class="bx" x="220" y="196" width="44" height="30"/><text x="242" y="216" text-anchor="middle">3</text>
+<rect class="bx" x="270" y="196" width="44" height="30"/><text x="292" y="216" text-anchor="middle">4</text>
+<rect class="bx" x="390" y="196" width="44" height="30"/><text x="412" y="216" text-anchor="middle">7</text>
+<text class="s ok" x="20" y="252">B computes only tokens 64–69 (6 of 70).</text>
+<text class="s m" x="20" y="272">A finishes: blocks 1–4 drop to ref 1, stay in use.</text>
+</svg>
+<figcaption>Both block tables point at the same four hashed blocks, so each of those blocks has ref_cnt 2; only the last block is private.</figcaption>
+</figure>
 
 **A finishes** with blocks `[1, 2, 3, 4, 5, 6]`. Free in reverse: 6, 5, 4, 3, 2, 1.
 - Block 6: unhashed, `ref_cnt 0` → front of the free queue.

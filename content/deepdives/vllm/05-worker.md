@@ -118,6 +118,21 @@ The base class keeps almost no logic. Each public method is one `collective_rpc(
 5. A daemon thread `MultiprocWorkerMonitor` waits on the process sentinels. If any worker dies, it marks the executor failed, shuts down, and calls the failure callback from the engine.
 6. `_get_output_rank()` returns `world_size - tp_size * pcp_size`. That is the first TP rank of the last PP stage. Only this rank sends the `ModelRunnerOutput` for `execute_model` and `sample_tokens`.
 
+<figure class="dg">
+<svg viewBox="0 0 480 398" role="img" aria-label="MultiprocExecutor with 4 ranks, TP 2 and PP 2. The executor writes each call into one broadcast queue that all 4 worker processes read. Each worker has its own response queue. Only rank 2, the first TP rank of the last PP stage, replies to execute_model and sample_tokens.">
+<defs><marker id="vl05a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="vl05b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker><marker id="vl05c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="20" y="24">MultiprocExecutor, TP 2 × PP 2 (example)</text>
+<rect class="bxa" x="140" y="42" width="200" height="34" rx="5"/><text class="s mono" x="240" y="64" text-anchor="middle">collective_rpc()</text>
+<path class="la" d="M240,76 V98" marker-end="url(#vl05c)"/>
+<rect class="bxa" x="60" y="100" width="360" height="34" rx="5"/><text class="s" x="240" y="122" text-anchor="middle">rpc_broadcast_mq: 1 writer, 4 readers</text>
+<path class="ln" d="M67.5,134 V168" marker-end="url(#vl05a)"/><rect class="bx" x="20" y="170" width="95" height="50" rx="5"/><text x="67.5" y="190" text-anchor="middle">rank 0</text><text class="s m" x="67.5" y="210" text-anchor="middle">PP 0 TP 0</text><path class="ln" d="M67.5,220 V248" marker-end="url(#vl05a)"/><rect class="bx" x="20" y="250" width="95" height="28" rx="4"/><text class="s" x="67.5" y="269" text-anchor="middle">resp MQ</text><path class="ln dash" d="M67.5,278 V312" marker-end="url(#vl05a)"/><path class="ln" d="M182.5,134 V168" marker-end="url(#vl05a)"/><rect class="bx" x="135" y="170" width="95" height="50" rx="5"/><text x="182.5" y="190" text-anchor="middle">rank 1</text><text class="s m" x="182.5" y="210" text-anchor="middle">PP 0 TP 1</text><path class="ln" d="M182.5,220 V248" marker-end="url(#vl05a)"/><rect class="bx" x="135" y="250" width="95" height="28" rx="4"/><text class="s" x="182.5" y="269" text-anchor="middle">resp MQ</text><path class="ln dash" d="M182.5,278 V312" marker-end="url(#vl05a)"/><path class="ln" d="M297.5,134 V168" marker-end="url(#vl05a)"/><rect class="bxo" x="250" y="170" width="95" height="50" rx="5"/><text x="297.5" y="190" text-anchor="middle">rank 2</text><text class="s m" x="297.5" y="210" text-anchor="middle">PP 1 TP 0</text><path class="ln" d="M297.5,220 V248" marker-end="url(#vl05a)"/><rect class="bx" x="250" y="250" width="95" height="28" rx="4"/><text class="s" x="297.5" y="269" text-anchor="middle">resp MQ</text><path class="lo" d="M297.5,278 V312" marker-end="url(#vl05b)"/><path class="ln" d="M412.5,134 V168" marker-end="url(#vl05a)"/><rect class="bx" x="365" y="170" width="95" height="50" rx="5"/><text x="412.5" y="190" text-anchor="middle">rank 3</text><text class="s m" x="412.5" y="210" text-anchor="middle">PP 1 TP 1</text><path class="ln" d="M412.5,220 V248" marker-end="url(#vl05a)"/><rect class="bx" x="365" y="250" width="95" height="28" rx="4"/><text class="s" x="412.5" y="269" text-anchor="middle">resp MQ</text><path class="ln dash" d="M412.5,278 V312" marker-end="url(#vl05a)"/>
+<rect class="bx" x="20" y="314" width="440" height="34" rx="5"/><text class="s" x="240" y="336" text-anchor="middle">executor: FutureWrapper.result(), in call order</text>
+<text class="s ok" x="20" y="370">output rank = 4 − 2 × 1 = 2 (step replies)</text>
+<text class="s m" x="20" y="386">dashed: other ranks reply only if output_rank is None</text>
+</svg>
+<figcaption>One shared-memory queue carries each call to every worker; replies come back on one queue per worker, and step results come only from the output rank.</figcaption>
+</figure>
+
 Inside the child, `WorkerProc.__init__()` calls `init_worker()`, `init_device()` and `load_model()`. With async scheduling it starts the thread `WorkerAsyncOutputCopy`. It attaches to the broadcast queue (`MessageQueue.create_from_handle()`) and creates its own response queue.
 
 ### 4. The RPC path and the shared-memory message queue
@@ -204,6 +219,28 @@ The engine core (`EngineCore._initialize_kv_caches()` in `vllm/v1/engine/core.py
 6. If `VLLM_MEMORY_PROFILER_ESTIMATE_CUDAGRAPHS` is on (default), `profile_cudagraph_memory()` does a throwaway capture of a sample of graphs and extrapolates their memory (not confirmed in detail).
 7. Result: `available_kv_cache_memory_bytes = requested_memory - non_kv_cache_memory - cudagraph_memory_estimate`.
 
+<figure class="dg">
+<svg viewBox="0 0 480 268" role="img" aria-label="GPU memory budget. requested_memory is total memory times gpu_memory_utilization. It splits into non-KV memory for weights and the profile peak, the CUDA graph estimate, and the rest, which is available for the KV cache.">
+<text class="h" x="20" y="24">KV cache budget from profiling</text>
+<text class="s mono" x="20" y="46">requested = total × gpu_memory_utilization</text>
+<rect class="bxa" x="20" y="54" width="390" height="30"/><text class="s" x="215" y="74" text-anchor="middle">requested_memory</text>
+<rect class="bx dash" x="410" y="54" width="50" height="30"/><text class="s m" x="435" y="74" text-anchor="middle">rest</text>
+<path class="ln dash" d="M20,84 L20,118 M410,84 L460,118"/>
+<rect class="bxw" x="20" y="120" width="110" height="36"/><text class="s" x="75" y="143" text-anchor="middle">weights</text>
+<rect class="bxw" x="130" y="120" width="100" height="36"/><text class="s" x="180" y="143" text-anchor="middle">profile peak</text>
+<rect class="bxw" x="230" y="120" width="60" height="36"/><text class="s" x="260" y="143" text-anchor="middle">graphs</text>
+<rect class="bxo" x="290" y="120" width="170" height="36"/><text class="s" x="375" y="143" text-anchor="middle">KV cache</text>
+<path class="ln" d="M20,164 v6 H228 v-6 M232,164 v6 H288 v-6 M292,164 v6 H460 v-6"/>
+<text class="s mono" x="124" y="186" text-anchor="middle">non_kv_cache_memory</text>
+<text class="s" x="260" y="186" text-anchor="middle">CG est.</text>
+<text class="s ok" x="376" y="186" text-anchor="middle">available for KV</text>
+<text class="s" x="20" y="216">non_kv = total_consumed + transient_peak_headroom</text>
+<text class="s ok" x="20" y="236">KV = requested − non_kv − cudagraph_estimate</text>
+<text class="s m" x="20" y="258">peak: one profile_run() at max_num_tokens, eager</text>
+</svg>
+<figcaption>Profiling measures everything that is not KV cache; what is left of the requested memory becomes KV blocks.</figcaption>
+</figure>
+
 The engine converts bytes into a number of blocks per worker and sends a `KVCacheConfig` back. `Worker.initialize_from_config()` then:
 
 - Stores `num_gpu_blocks`, layout and hash block size in the cache config.
@@ -247,6 +284,32 @@ scheduler.update_from_output(scheduler_output, model_output)
 ```
 
 So one step is **two RPCs**. `execute_model` runs the forward pass and keeps the hidden states in `GPUModelRunner.execute_model_state`. It returns `None` on the last PP rank. The grammar bitmask is computed on the CPU while the GPU runs the forward. `sample_tokens` then computes logits, applies the bitmask, samples, and returns the output.
+
+<figure class="dg">
+<svg viewBox="0 0 480 356" role="img" aria-label="Time goes down. The engine schedules, sends RPC 1 execute_model, and builds the grammar bitmask on the CPU while the GPU runs the forward pass. RPC 1 returns None. RPC 2 sample_tokens computes logits, masks and samples, and its ModelRunnerOutput goes to update_from_output.">
+<defs><marker id="vl05d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="vl05e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="vl05f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="20" y="24">One engine step = two RPCs</text>
+<text class="s m" x="110" y="48" text-anchor="middle">EngineCore (CPU)</text>
+<text class="s m" x="370" y="48" text-anchor="middle">worker (GPU)</text>
+<rect class="bx" x="20" y="60" width="180" height="30" rx="5"/><text class="s mono" x="110" y="80" text-anchor="middle">schedule()</text>
+<path class="la" d="M200,84 L276,110" marker-end="url(#vl05e)"/><text class="s ac" x="236" y="86" text-anchor="middle">RPC 1</text>
+<rect class="bxa" x="280" y="104" width="180" height="80" rx="5"/>
+<text class="s mono" x="370" y="128" text-anchor="middle">execute_model()</text>
+<text class="s" x="370" y="148" text-anchor="middle">forward pass</text>
+<text class="s m" x="370" y="168" text-anchor="middle">keeps hidden states</text>
+<rect class="bx" x="20" y="116" width="180" height="36" rx="5"/><text class="s mono" x="110" y="139" text-anchor="middle">get_grammar_bitmask()</text>
+<text class="s m" x="110" y="172" text-anchor="middle">while GPU runs</text>
+<path class="ln dash" d="M278,178 L202,190" marker-end="url(#vl05d)"/><text class="s m" x="240" y="176" text-anchor="middle">None</text>
+<path class="la" d="M200,208 L276,222" marker-end="url(#vl05e)"/><text class="s ac" x="238" y="208" text-anchor="middle">RPC 2</text>
+<rect class="bxa" x="280" y="216" width="180" height="56" rx="5"/>
+<text class="s mono" x="370" y="238" text-anchor="middle">sample_tokens()</text>
+<text class="s" x="370" y="258" text-anchor="middle">logits, mask, sample</text>
+<path class="lo" d="M278,268 L202,284" marker-end="url(#vl05f)"/>
+<rect class="bxo" x="20" y="280" width="180" height="40" rx="5"/><text class="s mono" x="110" y="304" text-anchor="middle">update_from_output()</text>
+<text class="s m" x="20" y="344">ModelRunnerOutput comes back from RPC 2.</text>
+</svg>
+<figcaption>The forward pass and the CPU grammar work overlap; sampling waits for the bitmask in the second call.</figcaption>
+</figure>
 
 `Worker.execute_model()` adds pipeline-parallel glue. A non-first PP rank first receives `IntermediateTensors` with `self._pp_transport.recv()`. After the runner returns, a non-last rank sends its `IntermediateTensors` with `self._pp_transport.send()`. For pooling models the worker calls `model_runner.pool()` instead of `sample_tokens()`.
 
@@ -300,6 +363,19 @@ The design doc shows the race fix as "copy to a temporary pinned tensor each ste
 
 `gather_batch_req_state()` sorts the request IDs with `sort_batch_req_ids()`: requests with drafts first, then decode-length requests, then the rest by length. Attention backends that split decodes and prefills rely on this order. It builds `idx_mapping_np` (batch position to slot), `is_prefilling_np`, and `decode_graph_eligible`. It also returns the uniform per-request token count when every request runs the same number of tokens (a **uniform decode**).
 
+<figure class="dg">
+<svg viewBox="0 0 480 296" role="img" aria-label="Persistent RequestState rows: slot 0 C, slot 1 A, slot 2 free, slot 3 B, slot 4 free, slot 5 D. This step's sorted batch is B, A, D, C, so idx_mapping is 3, 1, 5, 0.">
+<defs><marker id="vl05g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="20" y="24">Persistent rows, per-step batch</text>
+<text class="s m" x="20" y="46">RequestState rows (slots)</text>
+<text class="s m" x="310" y="46">batch, sorted</text>
+<text class="s m" x="24" y="74">0</text><rect class="bx" x="40" y="56" width="200" height="26"/><text class="s" x="50" y="74">C: prefill</text><text class="s m" x="24" y="104">1</text><rect class="bx" x="40" y="86" width="200" height="26"/><text class="s" x="50" y="104">A: decode</text><text class="s m" x="24" y="134">2</text><rect class="bx dash" x="40" y="116" width="200" height="26"/><text class="s m" x="50" y="134">free</text><text class="s m" x="24" y="164">3</text><rect class="bx" x="40" y="146" width="200" height="26"/><text class="s" x="50" y="164">B: decode + drafts</text><text class="s m" x="24" y="194">4</text><rect class="bx dash" x="40" y="176" width="200" height="26"/><text class="s m" x="50" y="194">free</text><text class="s m" x="24" y="224">5</text><rect class="bx" x="40" y="206" width="200" height="26"/><text class="s" x="50" y="224">D: decode</text><rect class="bxa" x="310" y="56" width="150" height="26"/><text class="s" x="320" y="74">0: B (drafts)</text><path class="la" d="M308,69 L244,159" marker-end="url(#vl05g)"/><rect class="bxa" x="310" y="86" width="150" height="26"/><text class="s" x="320" y="104">1: A</text><path class="la" d="M308,99 L244,99" marker-end="url(#vl05g)"/><rect class="bxa" x="310" y="116" width="150" height="26"/><text class="s" x="320" y="134">2: D</text><path class="la" d="M308,129 L244,219" marker-end="url(#vl05g)"/><rect class="bxa" x="310" y="146" width="150" height="26"/><text class="s" x="320" y="164">3: C (prefill)</text><path class="la" d="M308,159 L244,69" marker-end="url(#vl05g)"/>
+<text class="s mono ac" x="20" y="256">idx_mapping = [3, 1, 5, 0]</text>
+<text class="s m" x="20" y="278">batch position → slot. Rows never move.</text>
+</svg>
+<figcaption>Each live request keeps one fixed row; every step sorts the scheduled requests and maps batch positions to rows with idx_mapping.</figcaption>
+</figure>
+
 `dispatch_cg_and_sync_dp()` (`gpu/dp_utils.py`) calls `CudaGraphManager.dispatch()`. Dispatch returns a `BatchExecutionDescriptor` with `cg_mode` (`FULL`, `PIECEWISE` or `NONE`), the padded `num_tokens`, and the padded `num_reqs`. A uniform decode first tries the decode graphs keyed by its query length. Other batches take the smallest compatible token-keyed graph. If nothing fits, the descriptor is eager (`NONE`) with no padding. With data parallel (`dp_size > 1`), the ranks run a collective so all ranks agree on the same padded size and mode.
 
 #### 11.4 Build the input tensors on the GPU
@@ -314,6 +390,19 @@ The design doc shows the race fix as "copy to a temporary pinned tensor each ste
 6. `combine_sampled_and_draft_tokens()`: for decoding requests, it writes `last_sampled_tokens[slot]` into the first logit position and the draft tokens after it. It also writes `logits_indices`, the token positions whose hidden states become logits (`query_end - num_logits ... query_end`).
 
 Step 6 is the key to async scheduling. The token sampled in step N is read from `last_sampled_tokens` on the GPU in step N+1. The CPU never needs that token to build the next input. So the scheduler can plan step N+1 before step N has finished.
+
+<figure class="dg">
+<svg viewBox="0 0 480 344" role="img" aria-label="Worked example with two decodes and one 4-token prompt. input_ids is L1, L2, p0 to p3. positions is 9, 5, 0, 1, 2, 3. query_start_loc is 0, 1, 2, 6. seq_lens is 10, 6, 4. logits_indices is 0, 1, 5.">
+<text class="h" x="20" y="24">Inputs for one step (3 requests)</text>
+<text class="s m" x="20" y="44">D1: decode, computed 9. D2: decode, computed 5.</text>
+<text class="s m" x="20" y="62">P: new prompt, computed 0, 4 tokens.</text>
+<text class="s" x="185" y="96" text-anchor="middle">D1</text><text class="s" x="235" y="96" text-anchor="middle">D2</text><text class="s" x="360" y="96" text-anchor="middle">P</text><path class="ln" d="M162,100 H208 M212,100 H258 M262,100 H458"/><text class="s mono" x="20" y="123">input_ids</text><rect class="bxa" x="160" y="104" width="50" height="28"/><text class="s" x="185" y="123" text-anchor="middle">L1</text><rect class="bxa" x="210" y="104" width="50" height="28"/><text class="s" x="235" y="123" text-anchor="middle">L2</text><rect class="bx" x="260" y="104" width="50" height="28"/><text class="s" x="285" y="123" text-anchor="middle">p0</text><rect class="bx" x="310" y="104" width="50" height="28"/><text class="s" x="335" y="123" text-anchor="middle">p1</text><rect class="bx" x="360" y="104" width="50" height="28"/><text class="s" x="385" y="123" text-anchor="middle">p2</text><rect class="bx" x="410" y="104" width="50" height="28"/><text class="s" x="435" y="123" text-anchor="middle">p3</text><text class="s mono" x="20" y="157">positions</text><rect class="bx" x="160" y="138" width="50" height="28"/><text class="s" x="185" y="157" text-anchor="middle">9</text><rect class="bx" x="210" y="138" width="50" height="28"/><text class="s" x="235" y="157" text-anchor="middle">5</text><rect class="bx" x="260" y="138" width="50" height="28"/><text class="s" x="285" y="157" text-anchor="middle">0</text><rect class="bx" x="310" y="138" width="50" height="28"/><text class="s" x="335" y="157" text-anchor="middle">1</text><rect class="bx" x="360" y="138" width="50" height="28"/><text class="s" x="385" y="157" text-anchor="middle">2</text><rect class="bx" x="410" y="138" width="50" height="28"/><text class="s" x="435" y="157" text-anchor="middle">3</text><text class="s mono" x="20" y="196">query_start_loc</text><path class="la" d="M160,172 V182"/><text class="s ac" x="160" y="196" text-anchor="middle">0</text><path class="la" d="M210,172 V182"/><text class="s ac" x="210" y="196" text-anchor="middle">1</text><path class="la" d="M260,172 V182"/><text class="s ac" x="260" y="196" text-anchor="middle">2</text><path class="la" d="M460,172 V182"/><text class="s ac" x="460" y="196" text-anchor="middle">6</text><text class="s mono" x="20" y="225">seq_lens</text><rect class="bx" x="160" y="206" width="50" height="28"/><text class="s" x="185" y="225" text-anchor="middle">10</text><rect class="bx" x="210" y="206" width="50" height="28"/><text class="s" x="235" y="225" text-anchor="middle">6</text><rect class="bx" x="260" y="206" width="200" height="28"/><text class="s" x="360" y="225" text-anchor="middle">4</text><text class="s mono" x="20" y="259">logits_indices</text><rect class="bxo" x="160" y="240" width="50" height="28"/><text class="s" x="185" y="259" text-anchor="middle">0</text><rect class="bxo" x="210" y="240" width="50" height="28"/><text class="s" x="235" y="259" text-anchor="middle">1</text><rect class="bxo" x="410" y="240" width="50" height="28"/><text class="s" x="435" y="259" text-anchor="middle">5</text>
+<text class="s" x="20" y="294">L1, L2 = last_sampled_tokens[slot], on GPU</text>
+<text class="s m" x="20" y="314">positions = computed + arange(query_len)</text>
+<text class="s m" x="20" y="334">seq_lens = computed + query_len</text>
+</svg>
+<figcaption>Six tokens are flattened into one batch; decode inputs come from last_sampled_tokens on the GPU, so the CPU never needs the last token.</figcaption>
+</figure>
 
 `InputBatch` then holds views into the fixed `InputBuffers`: `input_ids[:num_tokens_after_padding]` and `positions[:num_tokens_after_padding]`. Because the buffers never move, a FULL graph captured on them sees the new values.
 
@@ -361,6 +450,29 @@ After the forward, `execute_model()` stores `ExecuteModelState(input_batch, attn
 The main stream continues at once with `postprocess_sampled()` and the speculator. The copy runs in parallel on the copy stream.
 
 `AsyncOutput.get_output()` calls `copy_event.synchronize()`, converts the arrays to Python lists, cuts each row to its `num_sampled` length, and fills the `ModelRunnerOutput`.
+
+<figure class="dg">
+<svg viewBox="0 0 480 272" role="img" aria-label="Three lanes over time. The main stream runs sample, post_update and the speculator without waiting. The copy stream waits for sampling, then copies results to the CPU and records copy_event. The CPU side waits on copy_event in get_output and then builds the ModelRunnerOutput.">
+<defs><marker id="vl05h" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="vl05i" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="20" y="24">Async output copy</text>
+<text class="s" x="20" y="79">main</text>
+<rect class="bxa" x="90" y="60" width="80" height="30"/><text class="s" x="130" y="80" text-anchor="middle">sample</text>
+<rect class="bxa" x="170" y="60" width="110" height="30"/><text class="s mono" x="225" y="80" text-anchor="middle">post_update</text>
+<rect class="bxa" x="280" y="60" width="100" height="30"/><text class="s" x="330" y="80" text-anchor="middle">speculator</text>
+<text class="s" x="20" y="139">copy</text>
+<path class="ln dash" d="M170,92 V118" marker-end="url(#vl05h)"/>
+<rect class="bx" x="172" y="120" width="128" height="30"/><text class="s" x="236" y="140" text-anchor="middle">D2H copies</text>
+<circle class="fo" cx="300" cy="135" r="5"/>
+<text class="s ok" x="310" y="168">copy_event</text>
+<text class="s" x="20" y="199">CPU</text>
+<rect class="bx dash" x="120" y="180" width="180" height="30"/><text class="s m" x="210" y="200" text-anchor="middle">synchronize()</text>
+<path class="lo" d="M300,142 V178" marker-end="url(#vl05i)"/>
+<rect class="bxo" x="300" y="180" width="140" height="30"/><text class="s" x="370" y="200" text-anchor="middle">build output</text>
+<path class="ln" d="M90,236 H460" marker-end="url(#vl05h)"/><text class="s m" x="460" y="228" text-anchor="end">time</text>
+<text class="s m" x="20" y="262">The main stream never waits for the copy.</text>
+</svg>
+<figcaption>The device-to-host copy runs on its own stream; only get_output() waits for it, on the copy thread or in the future.</figcaption>
+</figure>
 
 Who calls `get_output()`?
 

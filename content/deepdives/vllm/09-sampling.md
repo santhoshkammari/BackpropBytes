@@ -146,6 +146,39 @@ vLLM batches many requests. Each request can have different settings. vLLM does 
 
 The tables are `UvaBackedTensor` or `StagedWriteTensor` (`vllm/v1/worker/gpu/buffer_utils.py`). The host writes into a numpy view. `apply_staged_writes()` later copies the changes to the device once per step. The GPU kernels then read values by slot: `req_state_idx = expanded_idx_mapping[row]`.
 
+<figure class="dg">
+<svg viewBox="0 0 500 306" role="img" aria-label="Each logits row maps through expanded_idx_mapping to a request slot. Per-slot settings sit in GPU tables. add_request writes a host numpy view, and apply_staged_writes copies it to the GPU once per step.">
+<defs><marker id="vl09aa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="vl09ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="s m" x="16" y="46">logits rows</text>
+<text class="s ac" x="213" y="46" text-anchor="middle">expanded_idx_mapping</text>
+<text class="s m" x="300" y="34">GPU tables (per slot)</text>
+<rect class="bx" x="16" y="58" width="110" height="30" rx="5"/><text class="mono" x="71" y="78" text-anchor="middle">row 0</text>
+<rect class="bx" x="16" y="100" width="110" height="30" rx="5"/><text class="mono" x="71" y="120" text-anchor="middle">row 1</text>
+<rect class="bx" x="16" y="142" width="110" height="30" rx="5"/><text class="mono" x="71" y="162" text-anchor="middle">row 2</text>
+<text class="s m" x="16" y="194">[rows, V]</text>
+<rect class="bx" x="300" y="44" width="184" height="26"/>
+<text class="s m" x="322" y="62" text-anchor="middle">slot</text><text class="s m" x="379" y="62" text-anchor="middle">temp</text><text class="s m" x="449" y="62" text-anchor="middle">top_k</text>
+<rect class="bxa" x="300" y="70" width="184" height="26"/><text class="mono s" x="322" y="88" text-anchor="middle">0</text><text class="mono s" x="379" y="88" text-anchor="middle">0.7</text><text class="mono s" x="449" y="88" text-anchor="middle">50</text>
+<rect class="bx" x="300" y="96" width="184" height="26"/><text class="mono s m" x="322" y="114" text-anchor="middle">1</text><text class="s m" x="379" y="114" text-anchor="middle">–</text><text class="s m" x="449" y="114" text-anchor="middle">–</text>
+<rect class="bxa" x="300" y="122" width="184" height="26"/><text class="mono s" x="322" y="140" text-anchor="middle">2</text><text class="mono s" x="379" y="140" text-anchor="middle">0.0</text><text class="mono s" x="449" y="140" text-anchor="middle">V</text>
+<rect class="bx" x="300" y="148" width="184" height="26"/><text class="mono s m" x="322" y="166" text-anchor="middle">3</text><text class="s m" x="379" y="166" text-anchor="middle">–</text><text class="s m" x="449" y="166" text-anchor="middle">–</text>
+<rect class="bxa" x="300" y="174" width="184" height="26"/><text class="mono s" x="322" y="192" text-anchor="middle">4</text><text class="mono s" x="379" y="192" text-anchor="middle">1.0</text><text class="mono s" x="449" y="192" text-anchor="middle">V</text>
+<rect class="bx" x="300" y="200" width="184" height="26"/><text class="mono s m" x="322" y="218" text-anchor="middle">5</text><text class="s m" x="379" y="218" text-anchor="middle">–</text><text class="s m" x="449" y="218" text-anchor="middle">–</text>
+<path class="gr" d="M344,44 V226 M414,44 V226"/>
+<path class="la" d="M126,73 L298,135" marker-end="url(#vl09ab)"/>
+<path class="la" d="M126,115 L298,83" marker-end="url(#vl09ab)"/>
+<path class="la" d="M126,157 L298,187" marker-end="url(#vl09ab)"/>
+<rect class="bx" x="16" y="262" width="138" height="34" rx="5"/><text class="mono s" x="85" y="283" text-anchor="middle">add_request()</text>
+<path class="ln" d="M154,279 H170" marker-end="url(#vl09aa)"/>
+<rect class="bx" x="172" y="262" width="130" height="34" rx="5"/><text class="s" x="237" y="283" text-anchor="middle">host numpy view</text>
+<path class="ln" d="M302,279 H318" marker-end="url(#vl09aa)"/>
+<rect class="bxa" x="320" y="262" width="172" height="34" rx="5"/><text class="mono s" x="406" y="283" text-anchor="middle">apply_staged_writes()</text>
+<path class="la" d="M406,262 V230" marker-end="url(#vl09ab)"/>
+<text class="s m" x="398" y="250" text-anchor="end">once per step</text>
+</svg>
+<figcaption>A kernel finds each row's settings by slot number. New settings reach the GPU table in one copy per step.</figcaption>
+</figure>
+
 `add_request()` also returns flags:
 - `needs_logits_processing[req_idx]`: this request needs any change to its logits.
 - `may_mask_logits[req_idx]`: this request may set some logits to `-inf` (filters, forcing, processors).
@@ -188,6 +221,54 @@ Before the sampler, the model runner already applied two masks (step 2 and 3 in 
 | 13 | Logprobs | `compute_topk_scores()` in `logprob.py` | From raw or processed logits, by `logprobs_mode`. |
 
 Note: the list in `Sampler.__init__()` is `[logit_bias_state, penalties_state, bad_words_state, *custom]`. The comment says the order matters: "bias adds, penalties scale, so the two do not commute." So in this code, min_tokens runs inside the bias kernel, before penalties. Bad words run after penalties.
+
+<figure class="dg">
+<svg viewBox="0 0 500 486" role="img" aria-label="The order of logits stages for one row: two masks in the model runner, then the Sampler stages from FP32 copy to top-k and top-p, then sampling and logprobs. A side panel shows bias and repetition penalty give different results in different order.">
+<defs><marker id="vl09ba" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
+<rect class="bx" x="16" y="16" width="196" height="24" rx="4"/><text class="s" x="114" y="33" text-anchor="middle">masked_token_ids → −∞</text>
+<path class="ln" d="M114,40 V50" marker-end="url(#vl09ba)"/>
+<rect class="bx" x="16" y="52" width="196" height="24" rx="4"/><text class="s" x="114" y="69" text-anchor="middle">grammar bitmask → −∞</text>
+<path class="ln" d="M114,76 V86" marker-end="url(#vl09ba)"/>
+<rect class="bxa" x="16" y="88" width="196" height="24" rx="4"/><text class="s" x="114" y="105" text-anchor="middle">copy to FP32</text>
+<path class="ln" d="M114,112 V122" marker-end="url(#vl09ba)"/>
+<rect class="bxa" x="16" y="124" width="196" height="24" rx="4"/><text class="s" x="114" y="141" text-anchor="middle">allowed+bias+min_tokens</text>
+<path class="ln" d="M114,148 V158" marker-end="url(#vl09ba)"/>
+<rect class="bxa" x="16" y="160" width="196" height="24" rx="4"/><text class="s" x="114" y="177" text-anchor="middle">penalties</text>
+<path class="ln" d="M114,184 V194" marker-end="url(#vl09ba)"/>
+<rect class="bxa" x="16" y="196" width="196" height="24" rx="4"/><text class="s" x="114" y="213" text-anchor="middle">bad words</text>
+<path class="ln" d="M114,220 V230" marker-end="url(#vl09ba)"/>
+<rect class="bxa" x="16" y="232" width="196" height="24" rx="4"/><text class="s" x="114" y="249" text-anchor="middle">custom processors</text>
+<path class="ln" d="M114,256 V266" marker-end="url(#vl09ba)"/>
+<rect class="bxa" x="16" y="268" width="196" height="24" rx="4"/><text class="s" x="114" y="285" text-anchor="middle">thinking budget</text>
+<path class="ln" d="M114,292 V302" marker-end="url(#vl09ba)"/>
+<rect class="bxa" x="16" y="304" width="196" height="24" rx="4"/><text class="s" x="114" y="321" text-anchor="middle">temperature: x / T</text>
+<path class="ln" d="M114,328 V338" marker-end="url(#vl09ba)"/>
+<rect class="bxa" x="16" y="340" width="196" height="24" rx="4"/><text class="s" x="114" y="357" text-anchor="middle">min-p</text>
+<path class="ln" d="M114,364 V374" marker-end="url(#vl09ba)"/>
+<rect class="bxa" x="16" y="376" width="196" height="24" rx="4"/><text class="s" x="114" y="393" text-anchor="middle">top-k, then top-p</text>
+<path class="ln" d="M114,400 V410" marker-end="url(#vl09ba)"/>
+<rect class="bxo" x="16" y="412" width="196" height="24" rx="4"/><text class="s" x="114" y="429" text-anchor="middle">Gumbel-max sample</text>
+<path class="ln" d="M114,436 V446" marker-end="url(#vl09ba)"/>
+<rect class="bx" x="16" y="448" width="196" height="24" rx="4"/><text class="s" x="114" y="465" text-anchor="middle">logprobs</text>
+<path class="ln" d="M220,16 h6 V76 h-6"/>
+<text class="s" x="234" y="40">GPUModelRunner</text><text class="s mono m" x="234" y="56">.sample()</text>
+<path class="ln" d="M220,88 h6 V400 h-6"/>
+<text class="s ac" x="234" y="108">Sampler.</text><text class="s mono ac" x="234" y="124">apply_sampling_params()</text>
+<text class="s m" x="234" y="148">a stage skips its launch</text><text class="s m" x="234" y="164">if no row needs it</text>
+<path class="ln" d="M220,412 h6 V472 h-6"/>
+<text class="s" x="234" y="446">one token per row</text>
+<rect class="bx" x="236" y="192" width="256" height="196" rx="6"/>
+<text class="h" x="248" y="214">Order matters</text>
+<text class="s" x="248" y="238">seen token: logit 2.0</text>
+<text class="s" x="248" y="256">bias +1, repetition r = 2</text>
+<text class="s m" x="248" y="282">bias first (this code):</text>
+<text class="s mono ok" x="248" y="300">(2.0 + 1) / 2 = 1.5</text>
+<text class="s m" x="248" y="326">penalty first:</text>
+<text class="s mono wa" x="248" y="344">2.0 / 2 + 1 = 2.0</text>
+<text class="s" x="248" y="372">add and scale do not commute</text>
+</svg>
+<figcaption>The model runner masks first, then the Sampler runs its stages in a fixed order. Bias comes before penalties, and the order changes the result.</figcaption>
+</figure>
 
 #### 3.1 Allowed tokens, logit bias and min tokens (`logit_bias.py`)
 
@@ -261,6 +342,42 @@ The random numbers are **counter-based**, not from a generator object. `murmur3_
 - The drafter adds `_DRAFT_NOISE_SALT = 1 << 30` to `pos` when `is_drafting=True`. So draft noise and target noise never share a stream. The comment says this is required because verification is a ratio test, not a Gumbel coupling.
 - For T = 0, `gumbel_noised_argmax()` adds no noise. It is a plain argmax.
 - `use_fp64_gumbel` (`ModelConfig.use_fp64_gumbel`) switches to 64-bit uniforms. The FP32 path uses a stable `log1p` series for the winning tail.
+
+<figure class="dg">
+<svg viewBox="0 0 500 384" role="img" aria-label="Seed, position and token id are hashed by murmur3 into a uniform number u, turned into Gumbel noise g and added to the logit. The kernel splits a row into blocks of 1024 tokens, takes the noisy max of each block, and a combine kernel picks the best block.">
+<defs><marker id="vl09ca" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="vl09cb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
+<rect class="bx" x="16" y="16" width="88" height="30" rx="5"/><text x="60" y="36" text-anchor="middle">seed</text>
+<rect class="bx" x="116" y="16" width="88" height="30" rx="5"/><text x="160" y="36" text-anchor="middle">pos</text>
+<rect class="bx" x="216" y="16" width="88" height="30" rx="5"/><text x="260" y="36" text-anchor="middle">token id</text>
+<path class="ln" d="M60,46 V74" marker-end="url(#vl09ca)"/><path class="ln" d="M160,46 V74" marker-end="url(#vl09ca)"/><path class="ln" d="M260,46 V74" marker-end="url(#vl09ca)"/>
+<rect class="bxa" x="16" y="76" width="290" height="32" rx="5"/><text class="mono s" x="161" y="97" text-anchor="middle">murmur3_uniform32(seed, pos, tok)</text>
+<path class="la" d="M161,108 V130" marker-end="url(#vl09cb)"/>
+<rect class="bxa" x="16" y="132" width="290" height="32" rx="5"/><text class="s" x="161" y="153" text-anchor="middle">u ∈ (0,1)  →  g = −log(−log u)</text>
+<path class="la" d="M161,164 V186" marker-end="url(#vl09cb)"/>
+<rect class="bxa" x="16" y="188" width="290" height="32" rx="5"/><text class="s" x="161" y="209" text-anchor="middle">noisy = logit + g</text>
+<text class="s" x="324" y="30">depends only on</text>
+<text class="s ac" x="324" y="48">seed, pos, token id</text>
+<text class="s ok" x="324" y="74">same seed ⇒ same token,</text>
+<text class="s ok" x="324" y="92">any batch size or order</text>
+<text class="s" x="324" y="126">draft rows: pos + 2³⁰</text>
+<text class="s m" x="324" y="144">own noise stream</text>
+<text class="s" x="324" y="178">T = 0: no noise,</text>
+<text class="s m" x="324" y="196">plain argmax</text>
+<line class="gr" x1="16" y1="236" x2="484" y2="236"/>
+<text class="s m" x="16" y="258">one row: grid (rows, vocab_blocks), BLOCK_SIZE = 1024</text>
+<rect class="bx" x="16" y="270" width="84" height="30" rx="4"/><text class="mono s" x="58" y="290" text-anchor="middle">0–1023</text>
+<rect class="bx" x="104" y="270" width="84" height="30" rx="4"/><text class="mono s" x="146" y="290" text-anchor="middle">1024–2047</text>
+<rect class="bx" x="192" y="270" width="84" height="30" rx="4"/><text class="mono s" x="234" y="290" text-anchor="middle">2048–3071</text>
+<rect class="bx" x="280" y="270" width="40" height="30" rx="4"/><text class="m" x="300" y="290" text-anchor="middle">…</text>
+<path class="ln" d="M58,300 V326" marker-end="url(#vl09ca)"/><path class="ln" d="M146,300 V326" marker-end="url(#vl09ca)"/><path class="ln" d="M234,300 V326" marker-end="url(#vl09ca)"/><path class="ln" d="M300,300 V326" marker-end="url(#vl09ca)"/>
+<text class="s m" x="66" y="318">max</text>
+<rect class="bxa" x="16" y="328" width="304" height="32" rx="5"/><text class="mono s" x="168" y="349" text-anchor="middle">_gumbel_combine_kernel</text>
+<path class="la" d="M320,344 H346" marker-end="url(#vl09cb)"/>
+<rect class="bxo" x="348" y="328" width="136" height="32" rx="5"/><text x="416" y="349" text-anchor="middle">1 token</text>
+<text class="s m" x="16" y="378">each block keeps its noisy max; combine picks the best</text>
+</svg>
+<figcaption>The noise comes from a hash of seed, position and token id, so a seeded request gets the same token in any batch.</figcaption>
+</figure>
 
 `Sampler.sample()` can use a fused sampler instead (`flashinfer_sample()` or `xpu_sample()`). It does so only when all of these are true: some row uses top-k or top-p; no row is greedy; no row has an explicit seed; processed logprobs are not requested. FlashInfer samples without sorting by its own rejection method. These fused paths do not honor per-request seeds, which is why seeded rows use the Gumbel path.
 
@@ -344,6 +461,75 @@ Every grammar implements `StructuredOutputGrammar`: `accept_tokens()`, `validate
 The bitmask is an int32 tensor `[rows, ceil(V/32)]` from `allocate_token_bitmask()`. Bit `t` of a row is 1 if token `t` is allowed. Each request owns `mask_stride = num_spec_tokens + 1` rows: one row for each draft position and one for the bonus token.
 
 For speculative decoding, the manager fills row 0 from the current grammar state. Then it feeds draft token 1 to the grammar with `accept_tokens()` and fills row 1. It continues for each draft token. At the end, it calls `grammar.rollback(n)` so the grammar returns to the committed state. If a draft token is invalid or is `-1` padding, the following rows are filled "all allowed", because those positions will be rejected anyway.
+
+<figure class="dg">
+<svg viewBox="0 0 500 384" role="img" aria-label="The grammar bitmask has k plus 1 rows per request. With k equal 2, request A fills row 0 from the grammar state and rows 1 and 2 after accepting each draft. Request B has an invalid first draft, so its later rows allow everything. One 32-bit word unpacks to one bit per token; a 0 bit sets that logit to minus infinity.">
+<text class="h" x="16" y="22">bitmask [rows, ⌈V/32⌉] int32</text>
+<text class="mono s" x="16" y="56">A row 0</text>
+<rect class="bxa" x="110" y="40" width="34" height="22" rx="3"/>
+<rect class="bxa" x="146" y="40" width="34" height="22" rx="3"/>
+<rect class="bxa" x="182" y="40" width="34" height="22" rx="3"/>
+<text class="m" x="236" y="56" text-anchor="middle">…</text>
+<text class="s" x="262" y="56">fill from grammar state</text>
+<text class="mono s" x="16" y="80">A row 1</text>
+<rect class="bxa" x="110" y="64" width="34" height="22" rx="3"/>
+<rect class="bxa" x="146" y="64" width="34" height="22" rx="3"/>
+<rect class="bxa" x="182" y="64" width="34" height="22" rx="3"/>
+<text class="m" x="236" y="80" text-anchor="middle">…</text>
+<text class="s" x="262" y="80">accept d1, then fill</text>
+<text class="mono s" x="16" y="104">A row 2</text>
+<rect class="bxa" x="110" y="88" width="34" height="22" rx="3"/>
+<rect class="bxa" x="146" y="88" width="34" height="22" rx="3"/>
+<rect class="bxa" x="182" y="88" width="34" height="22" rx="3"/>
+<text class="m" x="236" y="104" text-anchor="middle">…</text>
+<text class="s" x="262" y="104">accept d2, fill (bonus)</text>
+<text class="mono s" x="16" y="136">B row 0</text>
+<rect class="bxa" x="110" y="120" width="34" height="22" rx="3"/>
+<rect class="bxa" x="146" y="120" width="34" height="22" rx="3"/>
+<rect class="bxa" x="182" y="120" width="34" height="22" rx="3"/>
+<text class="m" x="236" y="136" text-anchor="middle">…</text>
+<text class="s" x="262" y="136">fill from grammar state</text>
+<text class="mono s" x="16" y="160">B row 1</text>
+<rect class="bxo" x="110" y="144" width="106" height="22" rx="3"/><text class="s" x="163" y="160" text-anchor="middle">all 1s</text>
+<text class="m" x="236" y="160" text-anchor="middle">…</text>
+<text class="s wa" x="262" y="160">d1 invalid → all allowed</text>
+<text class="mono s" x="16" y="184">B row 2</text>
+<rect class="bxo" x="110" y="168" width="106" height="22" rx="3"/><text class="s" x="163" y="184" text-anchor="middle">all 1s</text>
+<text class="m" x="236" y="184" text-anchor="middle">…</text>
+<text class="s m" x="262" y="184">all allowed</text>
+<text class="s ac" x="16" y="208">mask_stride = k + 1 = 3 rows per request (k = 2)</text>
+<text class="s m" x="16" y="228">then grammar.rollback(n): back to committed state</text>
+<line class="gr" x1="16" y1="244" x2="484" y2="244"/>
+<text class="s" x="16" y="266">unpack one word: bit t = token t</text>
+<text class="s m" x="132" y="286" text-anchor="middle">t=0</text>
+<rect class="bx" x="110" y="294" width="42" height="24" rx="3"/><text class="mono s" x="132" y="311" text-anchor="middle">1</text>
+<rect class="bxo" x="110" y="326" width="42" height="24" rx="3"/><text class="s" x="132" y="343" text-anchor="middle">keep</text>
+<text class="s m" x="176" y="286" text-anchor="middle">t=1</text>
+<rect class="bx" x="154" y="294" width="42" height="24" rx="3"/><text class="mono s" x="176" y="311" text-anchor="middle">0</text>
+<rect class="bxw" x="154" y="326" width="42" height="24" rx="3"/><text class="s wa" x="176" y="343" text-anchor="middle">−∞</text>
+<text class="s m" x="220" y="286" text-anchor="middle">t=2</text>
+<rect class="bx" x="198" y="294" width="42" height="24" rx="3"/><text class="mono s" x="220" y="311" text-anchor="middle">1</text>
+<rect class="bxo" x="198" y="326" width="42" height="24" rx="3"/><text class="s" x="220" y="343" text-anchor="middle">keep</text>
+<text class="s m" x="264" y="286" text-anchor="middle">t=3</text>
+<rect class="bx" x="242" y="294" width="42" height="24" rx="3"/><text class="mono s" x="264" y="311" text-anchor="middle">1</text>
+<rect class="bxo" x="242" y="326" width="42" height="24" rx="3"/><text class="s" x="264" y="343" text-anchor="middle">keep</text>
+<text class="s m" x="308" y="286" text-anchor="middle">t=4</text>
+<rect class="bx" x="286" y="294" width="42" height="24" rx="3"/><text class="mono s" x="308" y="311" text-anchor="middle">0</text>
+<rect class="bxw" x="286" y="326" width="42" height="24" rx="3"/><text class="s wa" x="308" y="343" text-anchor="middle">−∞</text>
+<text class="s m" x="352" y="286" text-anchor="middle">t=5</text>
+<rect class="bx" x="330" y="294" width="42" height="24" rx="3"/><text class="mono s" x="352" y="311" text-anchor="middle">0</text>
+<rect class="bxw" x="330" y="326" width="42" height="24" rx="3"/><text class="s wa" x="352" y="343" text-anchor="middle">−∞</text>
+<text class="s m" x="396" y="286" text-anchor="middle">t=6</text>
+<rect class="bx" x="374" y="294" width="42" height="24" rx="3"/><text class="mono s" x="396" y="311" text-anchor="middle">1</text>
+<rect class="bxo" x="374" y="326" width="42" height="24" rx="3"/><text class="s" x="396" y="343" text-anchor="middle">keep</text>
+<text class="s m" x="440" y="286" text-anchor="middle">t=7</text>
+<rect class="bx" x="418" y="294" width="42" height="24" rx="3"/><text class="mono s" x="440" y="311" text-anchor="middle">0</text>
+<rect class="bxw" x="418" y="326" width="42" height="24" rx="3"/><text class="s wa" x="440" y="343" text-anchor="middle">−∞</text>
+<text class="s" x="16" y="311">bit</text><text class="s" x="16" y="343">logit</text>
+<text class="s mono ac" x="16" y="374">_apply_grammar_bitmask_kernel</text>
+</svg>
+<figcaption>Each request gets one mask row per draft position plus the bonus row. On the GPU, every 0 bit turns its token's logit into −∞.</figcaption>
+</figure>
 
 For large non-speculative batches (more than 128 grammar requests), fill runs in parallel in batches of 16 on `executor_for_fillmask`.
 
@@ -460,7 +646,100 @@ The loop stops at the first rejection. It writes accepted drafts to `sampled[req
 
 **Step D: insert.** `_insert_resampled_kernel` writes the resampled token at `sampled[req, accepted_length]` and sets `num_sampled = accepted_length + 1`.
 
+<figure class="dg">
+<svg viewBox="0 0 500 386" role="img" aria-label="Worked example with k equal 3. The target runs once on the last token and drafts d1 to d3, giving logits rows p0 to p3. d1 and d2 are accepted, d3 is rejected, so a token r is resampled from the residual at row 2. Output is d1, d2, r: num_sampled 3, num_rejected 1.">
+<defs><marker id="vl09ea" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
+<rect class="bx" x="45" y="20" width="90" height="30" rx="5"/><text class="mono" x="90" y="40" text-anchor="middle">last</text>
+<path class="ln" d="M90,50 V70" marker-end="url(#vl09ea)"/>
+<rect class="bxa" x="145" y="20" width="90" height="30" rx="5"/><text class="mono" x="190" y="40" text-anchor="middle">d1</text>
+<path class="ln" d="M190,50 V70" marker-end="url(#vl09ea)"/>
+<rect class="bxa" x="245" y="20" width="90" height="30" rx="5"/><text class="mono" x="290" y="40" text-anchor="middle">d2</text>
+<path class="ln" d="M290,50 V70" marker-end="url(#vl09ea)"/>
+<rect class="bxa" x="345" y="20" width="90" height="30" rx="5"/><text class="mono" x="390" y="40" text-anchor="middle">d3</text>
+<path class="ln" d="M390,50 V70" marker-end="url(#vl09ea)"/>
+<rect class="bx" x="45" y="72" width="390" height="30" rx="5"/><text x="240" y="92" text-anchor="middle">target forward: one pass</text>
+<path class="ln" d="M90,102 V122" marker-end="url(#vl09ea)"/>
+<rect class="bx" x="45" y="124" width="90" height="30" rx="5"/><text class="mono" x="90" y="144" text-anchor="middle">p₀</text>
+<path class="ln" d="M190,102 V122" marker-end="url(#vl09ea)"/>
+<rect class="bx" x="145" y="124" width="90" height="30" rx="5"/><text class="mono" x="190" y="144" text-anchor="middle">p₁</text>
+<path class="ln" d="M290,102 V122" marker-end="url(#vl09ea)"/>
+<rect class="bx" x="245" y="124" width="90" height="30" rx="5"/><text class="mono" x="290" y="144" text-anchor="middle">p₂</text>
+<path class="ln" d="M390,102 V122" marker-end="url(#vl09ea)"/>
+<rect class="bx" x="345" y="124" width="90" height="30" rx="5"/><text class="mono" x="390" y="144" text-anchor="middle">p₃</text>
+<path class="ln" d="M90,154 V174" marker-end="url(#vl09ea)"/>
+<rect class="bxo" x="45" y="176" width="90" height="30" rx="5"/><text class="s" x="90" y="196" text-anchor="middle">d1: accept</text>
+<path class="ln" d="M190,154 V174" marker-end="url(#vl09ea)"/>
+<rect class="bxo" x="145" y="176" width="90" height="30" rx="5"/><text class="s" x="190" y="196" text-anchor="middle">d2: accept</text>
+<path class="ln" d="M290,154 V174" marker-end="url(#vl09ea)"/>
+<rect class="bxw" x="245" y="176" width="90" height="30" rx="5"/><text class="s wa" x="290" y="196" text-anchor="middle">d3: reject</text>
+<path class="ln" d="M390,154 V174" marker-end="url(#vl09ea)"/>
+<rect class="bx dash" x="345" y="176" width="90" height="30" rx="5"/><text class="s m" x="390" y="196" text-anchor="middle">not used</text>
+<path class="ln" d="M90,206 V226" marker-end="url(#vl09ea)"/>
+<rect class="bxo" x="45" y="228" width="90" height="30" rx="5"/><text class="mono" x="90" y="248" text-anchor="middle">d1</text>
+<path class="ln" d="M190,206 V226" marker-end="url(#vl09ea)"/>
+<rect class="bxo" x="145" y="228" width="90" height="30" rx="5"/><text class="mono" x="190" y="248" text-anchor="middle">d2</text>
+<path class="ln" d="M290,206 V226" marker-end="url(#vl09ea)"/>
+<rect class="bxa" x="245" y="228" width="90" height="30" rx="5"/><text class="mono" x="290" y="248" text-anchor="middle">r</text>
+<text class="s m" x="444" y="40">input</text>
+<text class="s m" x="444" y="144">logits</text>
+<text class="s m" x="444" y="196">test</text>
+<text class="s m" x="444" y="248">output</text>
+<text class="s ac" x="290" y="280" text-anchor="middle">r from max(p₂ − q₂, 0)</text>
+<text class="s" x="45" y="310">num_sampled = 2 accepted + 1 = 3</text>
+<text class="s" x="45" y="328">num_rejected = 1</text>
+<text class="s m" x="45" y="352">all 3 accepted → 4th token sampled from p₃</text>
+<text class="s m" x="45" y="372">accept test per draft x: u &lt; p(x) / q(x)</text>
+</svg>
+<figcaption>Row i of the target logits judges draft i+1. The loop stops at the first rejection and resamples one token there, so a step always emits accepted + 1 tokens.</figcaption>
+</figure>
+
 Why this is lossless: a token x comes out at a position either by being accepted (probability `q(x) * min(1, p(x)/q(x)) = min(q(x), p(x))`) or by being resampled after a rejection (probability `(1 - Σ min(q, p)) * r(x)`). The sum is exactly `p(x)`.
+
+<figure class="dg">
+<svg viewBox="0 0 500 352" role="img" aria-label="Bar chart with four tokens A to D. Target p is 0.5, 0.3, 0.2, 0 and draft q is 0.2, 0.6, 0.1, 0.1. The output bars stack the accepted part min of p and q with the resampled part 0.4 times r, and each stack equals p.">
+<text class="h" x="20" y="24">draft q vs target p</text><text class="h" x="276" y="24">output = p</text>
+<rect class="bxa" x="28" y="85" width="20" height="125"/>
+<text class="s" x="38" y="81" text-anchor="middle">0.5</text>
+<rect class="bx" x="52" y="160" width="20" height="50"/>
+<text class="s" x="62" y="156" text-anchor="middle">0.2</text>
+<text class="s" x="50" y="228" text-anchor="middle">A</text>
+<rect class="bxa" x="82" y="135" width="20" height="75"/>
+<text class="s" x="92" y="131" text-anchor="middle">0.3</text>
+<rect class="bx" x="106" y="60" width="20" height="150"/>
+<text class="s" x="116" y="56" text-anchor="middle">0.6</text>
+<text class="s" x="104" y="228" text-anchor="middle">B</text>
+<rect class="bxa" x="136" y="160" width="20" height="50"/>
+<text class="s" x="146" y="156" text-anchor="middle">0.2</text>
+<rect class="bx" x="160" y="185" width="20" height="25"/>
+<text class="s" x="170" y="181" text-anchor="middle">0.1</text>
+<text class="s" x="158" y="228" text-anchor="middle">C</text>
+<rect class="bx" x="214" y="185" width="20" height="25"/>
+<text class="s" x="224" y="181" text-anchor="middle">0.1</text>
+<text class="s" x="212" y="228" text-anchor="middle">D</text>
+<rect class="bxo" x="285" y="160" width="30" height="50"/>
+<rect class="bxa" x="285" y="85" width="30" height="75"/>
+<text class="s" x="300" y="81" text-anchor="middle">0.5</text>
+<text class="s" x="300" y="228" text-anchor="middle">A</text>
+<rect class="bxo" x="339" y="135" width="30" height="75"/>
+<text class="s" x="354" y="131" text-anchor="middle">0.3</text>
+<text class="s" x="354" y="228" text-anchor="middle">B</text>
+<rect class="bxo" x="393" y="185" width="30" height="25"/>
+<rect class="bxa" x="393" y="160" width="30" height="25"/>
+<text class="s" x="408" y="156" text-anchor="middle">0.2</text>
+<text class="s" x="408" y="228" text-anchor="middle">C</text>
+<text class="s" x="462" y="206" text-anchor="middle">0</text>
+<text class="s" x="462" y="228" text-anchor="middle">D</text>
+<line class="gr" x1="20" y1="210" x2="240" y2="210"/><line class="gr" x1="276" y1="210" x2="486" y2="210"/>
+<rect class="bxa" x="20" y="242" width="12" height="12"/><text class="s" x="38" y="253">target p</text>
+<rect class="bx" x="120" y="242" width="12" height="12"/><text class="s" x="138" y="253">draft q</text>
+<rect class="bxo" x="276" y="242" width="12" height="12"/><text class="s" x="294" y="253">accepted min(p,q)</text>
+<rect class="bxa" x="276" y="262" width="12" height="12"/><text class="s" x="294" y="273">resampled 0.4·r</text>
+<text class="s" x="20" y="302">reject chance = 1 − Σ min(p,q) = 1 − 0.6 = 0.4</text>
+<text class="s" x="20" y="322">r = max(p − q, 0) / 0.4 = (0.75, 0, 0.25, 0)</text>
+<text class="s ok" x="20" y="342">accepted + 0.4·r = (0.5, 0.3, 0.2, 0) = p</text>
+</svg>
+<figcaption>Accepted mass plus resampled mass rebuilds the target exactly, whatever the draft proposes.</figcaption>
+</figure>
 
 #### 5.6 Adaptive verification and acceptance estimation
 

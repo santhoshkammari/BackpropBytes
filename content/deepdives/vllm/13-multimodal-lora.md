@@ -204,6 +204,33 @@ PromptReplacement(
 
 `num_image_tokens` comes from `info.get_num_image_tokens(width, height)`. For LLaVA-1.5 with CLIP 336px, this is 576 (24 × 24).
 
+<figure class="dg">
+<svg viewBox="0 0 480 336" role="img" aria-label="The prompt holds one image token. PromptReplacement turns it into 576 image tokens, and PlaceholderRange records offset 2 and length 576. The 576 comes from a 24 by 24 grid of CLIP features.">
+<defs><marker id="vl13a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="20" y="24">LLaVA-1.5: one &lt;image&gt; becomes 576</text>
+<text class="s m" x="20" y="48">token ids after the chat template</text>
+<rect class="bx" x="20" y="56" width="50" height="30" rx="4"/><text class="mono s" x="45" y="76" text-anchor="middle">t0</text>
+<rect class="bx" x="72" y="56" width="50" height="30" rx="4"/><text class="mono s" x="97" y="76" text-anchor="middle">t1</text>
+<rect class="bxa" x="124" y="56" width="90" height="30" rx="4"/><text class="mono s" x="169" y="76" text-anchor="middle">&lt;image&gt;</text>
+<rect class="bx" x="216" y="56" width="50" height="30" rx="4"/><text class="mono s" x="241" y="76" text-anchor="middle">t3</text>
+<path class="la" d="M169,86 V128" marker-end="url(#vl13a)"/>
+<text class="mono s ac" x="180" y="112">PromptReplacement</text>
+<rect class="bx" x="20" y="132" width="50" height="30" rx="4"/><text class="mono s" x="45" y="152" text-anchor="middle">t0</text>
+<rect class="bx" x="72" y="132" width="50" height="30" rx="4"/><text class="mono s" x="97" y="152" text-anchor="middle">t1</text>
+<rect class="bxa" x="124" y="132" width="280" height="30" rx="4"/><text class="mono s" x="264" y="152" text-anchor="middle">&lt;image&gt; × 576</text>
+<rect class="bx" x="406" y="132" width="50" height="30" rx="4"/><text class="mono s" x="431" y="152" text-anchor="middle">t3</text>
+<path class="ln" d="M124,170 V180 M124,175 H404 M404,170 V180"/>
+<text class="mono s" x="264" y="198" text-anchor="middle">PlaceholderRange(offset=2, length=576)</text>
+<rect class="bxo" x="20" y="222" width="90" height="90"/>
+<path class="gr" d="M35,222 V312 M50,222 V312 M65,222 V312 M80,222 V312 M95,222 V312 M20,237 H110 M20,252 H110 M20,267 H110 M20,282 H110 M20,297 H110"/>
+<text class="s m" x="65" y="326" text-anchor="middle">24 × 24 grid</text>
+<text class="s" x="128" y="246">CLIP 336px gives 24 × 24 = 576 vectors</text>
+<text class="mono s m" x="128" y="270">info.get_num_image_tokens(w, h)</text>
+<text class="s ok" x="128" y="294">they fill the 576 rows later</text>
+</svg>
+<figcaption>The single placeholder is grown to as many tokens as the encoder will make vectors, so KV cache, positions and attention count it correctly.</figcaption>
+</figure>
+
 For Qwen2-VL (`qwen2_vl.py`, line ~1555), the count is `grid_thw.prod() // merge_size**2`. `grid_thw` is read from the processed item, so the count depends on the image size.
 
 `PromptReplacement` can also return `PromptUpdateDetails(full=..., is_embed=...)`. This is for prompts with extra tokens like `<image_bos>` that the encoder does not fill. `is_embed` is a boolean mask. It becomes `PlaceholderRange.is_embed`.
@@ -239,6 +266,28 @@ These rules are used two times: to split HF output into per-item `MultiModalKwar
 | `shm` | `mm_processor_cache_type="shm"` | `ShmObjectStoreSenderCache` | `ShmObjectStoreReceiverCache` in each worker |
 
 The `lru` design is clever. P0 keeps only the item size, so its LRU order matches P1 exactly. When P0 sees a hit, it sends `data=None` over IPC. P1 (`EngineCore`, `v1/engine/core.py` → `mm_receiver_cache.get_and_update_features()`) fills the data back from its own cache. This saves IPC bytes for repeated images.
+
+<figure class="dg">
+<svg viewBox="0 0 500 360" role="img" aria-label="The lru processor cache. On the first request P0 misses, runs the HF processor, keeps only the item size, and sends the full data to P1, which stores it. On a repeat of the same image P0 hits and sends data=None, and P1 fills the data from its own cache.">
+<defs><marker id="vl13b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="vl13c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
+<rect class="bx" x="10" y="10" width="230" height="46" rx="6"/><text class="s" x="125" y="29" text-anchor="middle">P0: API process</text><text class="mono s" x="125" y="47" text-anchor="middle">LruKeyReplicatedSenderCache</text>
+<rect class="bx" x="260" y="10" width="230" height="46" rx="6"/><text class="s" x="375" y="29" text-anchor="middle">P1: EngineCore</text><text class="mono s" x="375" y="47" text-anchor="middle">LruKeyReplicatedReceiverCache</text>
+<text class="s m" x="125" y="74" text-anchor="middle">keeps item sizes only</text>
+<text class="s m" x="375" y="74" text-anchor="middle">keeps item data</text>
+<path class="gr dash" d="M125,80 V350 M375,80 V350"/>
+<text class="s wa" x="125" y="102" text-anchor="middle">req 1: image h1, miss</text>
+<rect class="bxw" x="40" y="110" width="170" height="40" rx="5"/><text class="s" x="125" y="126" text-anchor="middle">run HF processor</text><text class="s" x="125" y="143" text-anchor="middle">store size of h1</text>
+<text class="mono s" x="250" y="166" text-anchor="middle">data = full item</text>
+<path class="la" d="M125,174 H372" marker-end="url(#vl13b)"/>
+<rect class="bx" x="290" y="184" width="170" height="28" rx="5"/><text class="s" x="375" y="203" text-anchor="middle">store data of h1</text>
+<text class="s ok" x="125" y="240" text-anchor="middle">req 2: same h1, hit</text>
+<rect class="bxo" x="40" y="248" width="170" height="28" rx="5"/><text class="s" x="125" y="267" text-anchor="middle">skip HF processor</text>
+<text class="mono s ok" x="250" y="292" text-anchor="middle">data = None</text>
+<path class="lo" d="M125,300 H372" marker-end="url(#vl13c)"/>
+<rect class="bxo" x="270" y="310" width="210" height="40" rx="5"/><text class="mono s" x="375" y="326" text-anchor="middle">get_and_update_features()</text><text class="s" x="375" y="343" text-anchor="middle">fills data of h1 back</text>
+</svg>
+<figcaption>Both sides evict in the same LRU order, so a hit on P0 means P1 still has the data and the repeat image costs no IPC bytes.</figcaption>
+</figure>
 
 #### A8. Into the engine: `MultiModalFeatureSpec`
 
@@ -287,6 +336,32 @@ In the GPU model runner V2 (`v1/worker/gpu/model_runner.py`), when the model use
 6. If the model does not need raw token ids (`requires_raw_input_tokens`), `input_ids` is set to `None` and the language model reads `inputs_embeds`.
 
 Chunked prefill works because the slice uses token positions. A 576-token image can be split across two steps. The encoder runs once; the two steps read different rows of the same cached tensor.
+
+<figure class="dg">
+<svg viewBox="0 0 500 300" role="img" aria-label="A prompt with 10 text tokens, a 576-token image at offset 10, then more text. Step 1 covers tokens 0 to 300 and step 2 covers 300 to 600. The encoder runs once in step 1. Step 1 reads rows 0 to 289 of the cached output and step 2 reads rows 290 to 575.">
+<defs><marker id="vl13d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="20" y="24">One 576-token image over two steps</text>
+<text class="s" x="140" y="46" text-anchor="middle">step 1: tokens [0, 300)</text>
+<text class="s" x="361" y="46" text-anchor="middle">step 2: [300, 600)</text>
+<path class="ln" d="M30,50 V58 M30,54 H249 M249,50 V58"/>
+<path class="ln" d="M253,50 V58 M253,54 H470 M470,50 V58"/>
+<rect class="bx" x="30" y="64" width="50" height="30"/><text class="s m" x="55" y="84" text-anchor="middle">text</text>
+<rect class="bxa" x="80" y="64" width="340" height="30"/><text class="s" x="250" y="84" text-anchor="middle">image: offset 10, length 576</text>
+<rect class="bx" x="420" y="64" width="50" height="30"/><text class="s m" x="445" y="84" text-anchor="middle">text</text>
+<path class="lw dash" d="M251,40 V62 M251,96 V114 M251,148 V174"/>
+<rect class="bxa" x="80" y="116" width="340" height="30" rx="5"/><text class="mono s" x="250" y="136" text-anchor="middle">embed_multimodal(): once, in step 1</text>
+<path class="ln" d="M165,146 V172" marker-end="url(#vl13d)"/>
+<text class="s m" x="80" y="190">encoder_outputs[id]: 576 rows</text>
+<rect class="bxo" x="80" y="196" width="171" height="28"/><text class="s" x="165" y="215" text-anchor="middle">rows 0–289</text>
+<rect class="bxo" x="251" y="196" width="169" height="28"/><text class="s" x="335" y="215" text-anchor="middle">rows 290–575</text>
+<path class="ln" d="M165,224 V246" marker-end="url(#vl13d)"/>
+<path class="ln" d="M335,224 V246" marker-end="url(#vl13d)"/>
+<text class="s" x="165" y="262" text-anchor="middle">step 1 gathers</text>
+<text class="s ok" x="335" y="262" text-anchor="middle">step 2: cache, no re-run</text>
+<text class="mono s m" x="250" y="288" text-anchor="middle">get_embeds_indices_in_range()</text>
+</svg>
+<figcaption>Example numbers: the step boundary cuts the image, the encoder still runs once, and each step slices its own rows of the cached output.</figcaption>
+</figure>
 
 #### A11. Merging: `SupportsMultiModal.embed_input_ids()`
 
@@ -385,6 +460,30 @@ Then `LoRAModelManager._add_adapter()` calls `_create_merged_loras_inplace()`. I
 
 `LRUCacheLoRAModelManager.activate_adapter()`: if all GPU slots are full, evict the oldest active adapter (`_deactivate_adapter()` frees its slot). Then `LoRAModelManager.activate_adapter()` finds the first free slot `index`, and for each wrapped module calls `module.set_lora(index, lora_a, lora_b)`. `set_lora()` zeroes the slot (`reset_lora()`), slices A/B for tensor parallelism, and copies into `lora_a_stacked[0][index, 0, :rank, :in]` and `lora_b_stacked[0][index, 0, :out, :rank]`. A lower-rank adapter fills only the top-left part; the rest stays zero, so it adds nothing. Modules with no weights in this adapter get `reset_lora(index)`.
 
+<figure class="dg">
+<svg viewBox="0 0 480 290" role="img" aria-label="Example lora_a_stacked with 3 slots and max_lora_rank 16. Slot 0 holds adapter id 7 at rank 16 and is full. Slot 1 holds adapter id 3 at rank 8 and fills only the top half; the rest stays zero. Slot 2 is free. lora_index_to_id is 7, 3, None.">
+<text class="h" x="20" y="24">lora_a_stacked[0]: one slot per adapter</text>
+<text class="mono s m" x="20" y="46">(max_loras=3, 1, max_lora_rank=16, in)</text>
+<text class="s" x="85" y="72" text-anchor="middle">slot 0</text>
+<text class="s" x="240" y="72" text-anchor="middle">slot 1</text>
+<text class="s" x="395" y="72" text-anchor="middle">slot 2</text>
+<rect class="bxa" x="20" y="80" width="130" height="96"/><text class="s" x="85" y="133" text-anchor="middle">A of id 7</text>
+<rect class="bx" x="175" y="80" width="130" height="96"/>
+<rect class="bxa" x="175" y="80" width="130" height="48"/><text class="s" x="240" y="109" text-anchor="middle">A of id 3</text>
+<text class="s m" x="240" y="157" text-anchor="middle">zeros</text>
+<rect class="bx dash" x="330" y="80" width="130" height="96"/><text class="s m" x="395" y="133" text-anchor="middle">free (zeros)</text>
+<text class="s m" x="85" y="196" text-anchor="middle">rank 16: all rows</text>
+<text class="s m" x="240" y="196" text-anchor="middle">rank 8: top 8 rows</text>
+<text class="s m" x="395" y="196" text-anchor="middle">no adapter</text>
+<text class="mono s" x="20" y="250">lora_index_to_id</text>
+<rect class="bxa" x="160" y="232" width="80" height="28" rx="4"/><text class="mono s" x="200" y="251" text-anchor="middle">7</text>
+<rect class="bxa" x="242" y="232" width="80" height="28" rx="4"/><text class="mono s" x="282" y="251" text-anchor="middle">3</text>
+<rect class="bx dash" x="324" y="232" width="80" height="28" rx="4"/><text class="mono s m" x="364" y="251" text-anchor="middle">None</text>
+<text class="s m" x="160" y="280">index = slot, value = adapter id</text>
+</svg>
+<figcaption>Buffers are allocated once; a lower-rank adapter fills only the top rows, and the zero rows add nothing to the output.</figcaption>
+</figure>
+
 `pin_adapter()` pins an adapter in both caches so it is never evicted.
 
 #### B7. Per-step mapping: which token uses which slot
@@ -419,6 +518,59 @@ self._set_active_loras(*lora_inputs)
 
 This is the key idea of batching: **group tokens by adapter, then run one GEMM tile set per adapter**, all in one kernel launch.
 
+<figure class="dg">
+<svg viewBox="0 0 480 374" role="img" aria-label="Worked example of LoRAKernelMeta. Seven tokens have adapter ids 3,3,7,7,0,3,3. convert_mapping turns them into slots 1,1,0,0,-1,1,1. A stable sort by slot gives positions 4 | 2,3 | 0,1,5,6. active_lora_ids is -1,0,1, num_tokens_per_lora is 1,2,4 and lora_token_start_loc is 0,1,3,7.">
+<defs><marker id="vl13e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="20" y="22">Group tokens by slot (slot of id 7 = 0, id 3 = 1)</text>
+<text class="s m" x="20" y="44">position</text>
+<text class="s m" x="200" y="44" text-anchor="middle">0</text><text class="s m" x="240" y="44" text-anchor="middle">1</text><text class="s m" x="280" y="44" text-anchor="middle">2</text><text class="s m" x="320" y="44" text-anchor="middle">3</text><text class="s m" x="360" y="44" text-anchor="middle">4</text><text class="s m" x="400" y="44" text-anchor="middle">5</text><text class="s m" x="440" y="44" text-anchor="middle">6</text>
+<text class="s" x="20" y="71">adapter id</text>
+<rect class="bx" x="180" y="52" width="40" height="28"/><text class="mono s" x="200" y="71" text-anchor="middle">3</text>
+<rect class="bx" x="220" y="52" width="40" height="28"/><text class="mono s" x="240" y="71" text-anchor="middle">3</text>
+<rect class="bx" x="260" y="52" width="40" height="28"/><text class="mono s" x="280" y="71" text-anchor="middle">7</text>
+<rect class="bx" x="300" y="52" width="40" height="28"/><text class="mono s" x="320" y="71" text-anchor="middle">7</text>
+<rect class="bx" x="340" y="52" width="40" height="28"/><text class="mono s" x="360" y="71" text-anchor="middle">0</text>
+<rect class="bx" x="380" y="52" width="40" height="28"/><text class="mono s" x="400" y="71" text-anchor="middle">3</text>
+<rect class="bx" x="420" y="52" width="40" height="28"/><text class="mono s" x="440" y="71" text-anchor="middle">3</text>
+<path class="la" d="M160,84 V110" marker-end="url(#vl13e)"/><text class="mono s ac" x="180" y="102">convert_mapping(): id → slot</text>
+<text class="s" x="20" y="133">slot</text>
+<rect class="bxo" x="180" y="114" width="40" height="28"/><text class="mono s" x="200" y="133" text-anchor="middle">1</text>
+<rect class="bxo" x="220" y="114" width="40" height="28"/><text class="mono s" x="240" y="133" text-anchor="middle">1</text>
+<rect class="bxa" x="260" y="114" width="40" height="28"/><text class="mono s" x="280" y="133" text-anchor="middle">0</text>
+<rect class="bxa" x="300" y="114" width="40" height="28"/><text class="mono s" x="320" y="133" text-anchor="middle">0</text>
+<rect class="bxw" x="340" y="114" width="40" height="28"/><text class="mono s" x="360" y="133" text-anchor="middle">-1</text>
+<rect class="bxo" x="380" y="114" width="40" height="28"/><text class="mono s" x="400" y="133" text-anchor="middle">1</text>
+<rect class="bxo" x="420" y="114" width="40" height="28"/><text class="mono s" x="440" y="133" text-anchor="middle">1</text>
+<path class="la" d="M160,146 V172" marker-end="url(#vl13e)"/><text class="s ac" x="180" y="164">stable sort by slot</text>
+<text class="s" x="20" y="207">sorted rows</text>
+<text class="mono s m" x="180" y="184">token_indices_sorted_by_lora_ids</text>
+<rect class="bxw" x="180" y="190" width="40" height="28"/><text class="mono s" x="200" y="209" text-anchor="middle">4</text>
+<rect class="bxa" x="220" y="190" width="40" height="28"/><text class="mono s" x="240" y="209" text-anchor="middle">2</text>
+<rect class="bxa" x="260" y="190" width="40" height="28"/><text class="mono s" x="280" y="209" text-anchor="middle">3</text>
+<rect class="bxo" x="300" y="190" width="40" height="28"/><text class="mono s" x="320" y="209" text-anchor="middle">0</text>
+<rect class="bxo" x="340" y="190" width="40" height="28"/><text class="mono s" x="360" y="209" text-anchor="middle">1</text>
+<rect class="bxo" x="380" y="190" width="40" height="28"/><text class="mono s" x="400" y="209" text-anchor="middle">5</text>
+<rect class="bxo" x="420" y="190" width="40" height="28"/><text class="mono s" x="440" y="209" text-anchor="middle">6</text>
+<text class="s wa" x="200" y="236" text-anchor="middle">skip</text>
+<text class="s" x="260" y="236" text-anchor="middle">slot 0</text>
+<text class="s" x="380" y="236" text-anchor="middle">slot 1</text>
+<text class="mono s" x="20" y="275">active_lora_ids</text>
+<rect class="bx" x="180" y="256" width="40" height="28"/><text class="mono s" x="200" y="275" text-anchor="middle">-1</text>
+<rect class="bx" x="220" y="256" width="40" height="28"/><text class="mono s" x="240" y="275" text-anchor="middle">0</text>
+<rect class="bx" x="260" y="256" width="40" height="28"/><text class="mono s" x="280" y="275" text-anchor="middle">1</text>
+<text class="mono s" x="20" y="311">num_tokens_per_lora</text>
+<rect class="bx" x="180" y="292" width="40" height="28"/><text class="mono s" x="200" y="311" text-anchor="middle">1</text>
+<rect class="bx" x="220" y="292" width="40" height="28"/><text class="mono s" x="240" y="311" text-anchor="middle">2</text>
+<rect class="bx" x="260" y="292" width="40" height="28"/><text class="mono s" x="280" y="311" text-anchor="middle">4</text>
+<text class="mono s" x="20" y="347">lora_token_start_loc</text>
+<rect class="bx" x="180" y="328" width="40" height="28"/><text class="mono s" x="200" y="347" text-anchor="middle">0</text>
+<rect class="bx" x="220" y="328" width="40" height="28"/><text class="mono s" x="240" y="347" text-anchor="middle">1</text>
+<rect class="bx" x="260" y="328" width="40" height="28"/><text class="mono s" x="280" y="347" text-anchor="middle">3</text>
+<rect class="bx" x="300" y="328" width="40" height="28"/><text class="mono s" x="320" y="347" text-anchor="middle">7</text>
+</svg>
+<figcaption>Example batch: tokens are grouped by slot, so slot k reads rows start[k] to start[k+1] of the sorted list, and the no-LoRA group is skipped.</figcaption>
+</figure>
+
 #### B8. The forward pass of a LoRA linear layer
 
 `BaseLinearLayerWithLoRA.apply(x, bias)`:
@@ -431,6 +583,33 @@ This is the key idea of batching: **group tokens by adapter, then run one GEMM t
 1. Allocate `buffer` of shape `(num_slices, num_tokens, rank)` in **float32**.
 2. `add_shrink()` → Triton `lora_shrink`: `buffer[s] = x @ A[slot]ᵀ` for each token's slot. "Shrink" because it goes from hidden size to rank.
 3. `add_expand()` → Triton `lora_expand`: `y[:, off_s : off_s + size_s] += buffer[s] @ B[slot]ᵀ`. "Expand" goes from rank to output size. Slices write side by side (q, then k, then v).
+
+<figure class="dg">
+<svg viewBox="0 0 480 400" role="img" aria-label="A QKV linear layer with LoRA. x of shape T by input_size goes to the base matmul, which writes the output, and to lora_shrink, which makes a float32 buffer of shape 3 by T by rank. lora_expand then adds buffer times B into the q, k and v slices of the output.">
+<defs><marker id="vl13f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="vl13g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="20" y="22">QKV layer with LoRA (3 slices)</text>
+<rect class="bx" x="160" y="34" width="160" height="42" rx="6"/><text x="240" y="52" text-anchor="middle">x</text><text class="mono s" x="240" y="69" text-anchor="middle">(T, input_size)</text>
+<path class="ln" d="M200,76 L130,108" marker-end="url(#vl13f)"/>
+<path class="la" d="M280,76 L350,108" marker-end="url(#vl13g)"/>
+<rect class="bx" x="20" y="110" width="200" height="40" rx="6"/><text class="mono s" x="120" y="135" text-anchor="middle">base_quant_method.apply()</text>
+<rect class="bxa" x="260" y="110" width="200" height="48" rx="6"/><text class="mono s" x="360" y="129" text-anchor="middle">lora_shrink</text><text class="s" x="360" y="148" text-anchor="middle">x @ A[slot]ᵀ: in → rank</text>
+<path class="la" d="M360,158 V180" marker-end="url(#vl13g)"/>
+<rect class="bxw" x="260" y="182" width="200" height="48" rx="6"/><text class="s" x="360" y="201" text-anchor="middle">buffer, float32</text><text class="mono s" x="360" y="220" text-anchor="middle">(3, T, rank)</text>
+<path class="la" d="M360,230 V252" marker-end="url(#vl13g)"/>
+<rect class="bxa" x="260" y="254" width="200" height="48" rx="6"/><text class="mono s" x="360" y="273" text-anchor="middle">lora_expand</text><text class="s" x="360" y="292" text-anchor="middle">buffer[s] @ B[slot]ᵀ</text>
+<path class="ln" d="M70,150 V340" marker-end="url(#vl13f)"/>
+<text class="mono s" x="80" y="230">y = x·Wᵀ</text>
+<path class="la" d="M310,302 L110,340" marker-end="url(#vl13g)"/>
+<path class="la" d="M360,302 L245,340" marker-end="url(#vl13g)"/>
+<path class="la" d="M410,302 L390,340" marker-end="url(#vl13g)"/>
+<text class="s ac" x="80" y="290">LoRA: += into each slice</text>
+<rect class="bxo" x="20" y="342" width="147" height="34"/><text class="s" x="93" y="364" text-anchor="middle">q slice</text>
+<rect class="bxo" x="167" y="342" width="146" height="34"/><text class="s" x="240" y="364" text-anchor="middle">k slice</text>
+<rect class="bxo" x="313" y="342" width="147" height="34"/><text class="s" x="386" y="364" text-anchor="middle">v slice</text>
+<text class="mono s m" x="240" y="394" text-anchor="middle">output (T, q + k + v)</text>
+</svg>
+<figcaption>The base matmul and the LoRA path read the same x; expand writes each slice side by side into the same output.</figcaption>
+</figure>
 
 Inside `_lora_shrink_kernel` (`lora/ops/triton_ops/lora_shrink_op.py`), grid axis 2 is the active-LoRA index, axis 1 is the slice, axis 0 is tiles (with split-K). Each program loads `lora_id = active_lora_ids[lora_idx]`. If it is -1, the program returns. Else it reads the rows `token_indices_sorted_by_lora_ids[start : start + count]` and multiplies them with that slot's `A`. Rows are gathered by index, so tokens need not be contiguous.
 

@@ -69,6 +69,37 @@ Think thermometer reading five degrees low, but only in some rooms. You can cali
 
 Each entry point needs different fix. Rebalancing training data helps representation bias but not measurement bias. Reweighing samples helps historical bias but not broken labels. No single "debias" button. First step: find where contamination entered. Next: clean that point.
 
+<figure class="dg">
+<svg viewBox="0 0 480 352" role="img" aria-label="The ML pipeline from the past world to the model, with six bias types entering at different stages: historical, sampling and representation, measurement, label and aggregation.">
+<defs><marker id="b1601a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="b1601b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="s m" x="90" y="12" text-anchor="middle">pipeline</text>
+<text class="s m" x="345" y="12" text-anchor="middle">where bias enters</text>
+<rect class="bxa" x="20" y="20" width="140" height="40" rx="5"/><text x="90" y="45" text-anchor="middle">past world</text>
+<rect class="bxa" x="20" y="76" width="140" height="40" rx="5"/><text x="90" y="101" text-anchor="middle">collect data</text>
+<rect class="bxa" x="20" y="132" width="140" height="40" rx="5"/><text x="90" y="157" text-anchor="middle">pick target</text>
+<rect class="bxa" x="20" y="188" width="140" height="40" rx="5"/><text x="90" y="213" text-anchor="middle">add labels</text>
+<rect class="bxa" x="20" y="244" width="140" height="40" rx="5"/><text x="90" y="269" text-anchor="middle">pool groups</text>
+<rect class="bxo" x="20" y="300" width="140" height="40" rx="5"/><text x="90" y="325" text-anchor="middle">model</text>
+<path class="la" d="M90,60 V74" marker-end="url(#b1601a)"/>
+<path class="la" d="M90,116 V130" marker-end="url(#b1601a)"/>
+<path class="la" d="M90,172 V186" marker-end="url(#b1601a)"/>
+<path class="la" d="M90,228 V242" marker-end="url(#b1601a)"/>
+<path class="la" d="M90,284 V298" marker-end="url(#b1601a)"/>
+<rect class="bxw" x="220" y="20" width="250" height="40" rx="5"/><text class="s" x="230" y="36">historical</text><text class="s m" x="230" y="52">Amazon: 10 years of resumes</text>
+<rect class="bxw" x="220" y="76" width="250" height="40" rx="5"/><text class="s" x="230" y="92">sampling + representation</text><text class="s m" x="230" y="108">podcast audio, Gender Shades</text>
+<rect class="bxw" x="220" y="132" width="250" height="40" rx="5"/><text class="s" x="230" y="148">measurement</text><text class="s m" x="230" y="164">cost used as health need</text>
+<rect class="bxw" x="220" y="188" width="250" height="40" rx="5"/><text class="s" x="230" y="204">label</text><text class="s m" x="230" y="220">AAVE tagged "toxic"</text>
+<rect class="bxw" x="220" y="244" width="250" height="40" rx="5"/><text class="s" x="230" y="260">aggregation</text><text class="s m" x="230" y="276">HbA1c risk differs by group</text>
+<path class="lw" d="M220,40 H162" marker-end="url(#b1601b)"/>
+<path class="lw" d="M220,96 H162" marker-end="url(#b1601b)"/>
+<path class="lw" d="M220,152 H162" marker-end="url(#b1601b)"/>
+<path class="lw" d="M220,208 H162" marker-end="url(#b1601b)"/>
+<path class="lw" d="M220,264 H162" marker-end="url(#b1601b)"/>
+<text class="s wa" x="220" y="325">model learns all of it</text>
+</svg>
+<figcaption>Each bias type enters at a different stage, so each needs a fix at that stage.</figcaption>
+</figure>
+
 ## The First Instinct That Doesn't Work
 
 First instinct for "fair" model: remove protected attribute. No race or gender feature, no discrimination. Problem solved.
@@ -97,6 +128,31 @@ baseline = y.value_counts(normalize=True).max()
 ```
 
 In bank example, proxy model predicts neighborhood with 94% accuracy using only income, credit score, and zip code. Removing neighborhood column did not remove information. Information spread across remaining features, where it is harder to see and harder to audit.
+
+<figure class="dg">
+<svg viewBox="0 0 480 290" role="img" aria-label="The neighborhood column is removed, but income, credit score and zip code feed a proxy model that predicts neighborhood with 94 percent accuracy against a 50 percent baseline.">
+<defs><marker id="b1601c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b1601d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="20" y="22">Remove the column...</text>
+<rect class="bxw dash" x="20" y="36" width="104" height="36" rx="4"/><text class="s m" x="72" y="59" text-anchor="middle">neighborhood</text>
+<path class="lw" d="M28,54 H116"/>
+<rect class="bx" x="134" y="36" width="104" height="36" rx="4"/><text class="s" x="186" y="59" text-anchor="middle">income</text>
+<rect class="bx" x="248" y="36" width="104" height="36" rx="4"/><text class="s" x="300" y="59" text-anchor="middle">credit score</text>
+<rect class="bx" x="362" y="36" width="104" height="36" rx="4"/><text class="s" x="414" y="59" text-anchor="middle">zip code</text>
+<path class="ln" d="M186,72 L282,112" marker-end="url(#b1601c)"/>
+<path class="ln" d="M300,72 V112" marker-end="url(#b1601c)"/>
+<path class="ln" d="M414,72 L318,112" marker-end="url(#b1601c)"/>
+<rect class="bxa" x="190" y="116" width="220" height="40" rx="5"/><text class="s" x="300" y="133" text-anchor="middle">proxy model</text><text class="s m" x="300" y="149" text-anchor="middle">predict neighborhood</text>
+<path class="la" d="M300,156 V174" marker-end="url(#b1601d)"/>
+<text class="h" x="20" y="196">...the signal stays</text>
+<text class="s" x="20" y="224">proxy model</text>
+<rect class="bxa" x="130" y="210" width="282" height="20"/><text class="s ac" x="418" y="224">94%</text>
+<text class="s" x="20" y="256">baseline</text>
+<rect class="bx" x="130" y="242" width="150" height="20"/><text class="s m" x="286" y="256">50%</text>
+<line class="gr" x1="130" y1="204" x2="130" y2="270"/>
+<text class="s m" x="130" y="284">0%</text><text class="s m" x="430" y="284" text-anchor="end">100%</text>
+</svg>
+<figcaption>Income, credit score and zip code still carry the neighborhood: a small model recovers it 94% of the time.</figcaption>
+</figure>
 
 Central tension. Same features carrying useful signal — income for repayment, credit score for default risk — also encode historical discrimination. You cannot separate "legitimate signal" from "discriminatory signal" by deleting one column. Signals are tangled.
 
@@ -140,6 +196,36 @@ Neighborhood B (100 applicants, 30 actually qualified):
 
 TPR gap (0.85 vs 0.60) means qualified applicants from B are much less likely to be approved than equally qualified applicants from A. FPR gap (0.10 vs 0.03) means unqualified applicants from A slip through more often. Equalized odds says both gaps should be zero.
 
+<figure class="dg">
+<svg viewBox="0 0 480 300" role="img" aria-label="Confusion matrices for neighborhoods A and B. A: 51 true positives, 9 false negatives, 4 false positives, 36 true negatives. B: 18, 12, 2, 68. TPR 0.85 vs 0.60, FPR 0.10 vs 0.03.">
+<text class="s" x="150" y="18" text-anchor="middle">A: 60 of 100 qualified</text>
+<text class="s" x="390" y="18" text-anchor="middle">B: 30 of 100 qualified</text>
+<text class="s m" x="115" y="42" text-anchor="middle">approve</text><text class="s m" x="185" y="42" text-anchor="middle">reject</text>
+<text class="s m" x="355" y="42" text-anchor="middle">approve</text><text class="s m" x="425" y="42" text-anchor="middle">reject</text>
+<text class="s m" x="74" y="76" text-anchor="end">repays</text><text class="s m" x="74" y="122" text-anchor="end">defaults</text>
+<text class="s m" x="314" y="76" text-anchor="end">repays</text><text class="s m" x="314" y="122" text-anchor="end">defaults</text>
+<rect class="bxo" x="80" y="50" width="70" height="44"/><text x="115" y="70" text-anchor="middle">51</text><text class="s m" x="115" y="86" text-anchor="middle">TP</text>
+<rect class="bxw" x="150" y="50" width="70" height="44"/><text x="185" y="70" text-anchor="middle">9</text><text class="s m" x="185" y="86" text-anchor="middle">FN</text>
+<rect class="bxw" x="80" y="96" width="70" height="44"/><text x="115" y="116" text-anchor="middle">4</text><text class="s m" x="115" y="132" text-anchor="middle">FP</text>
+<rect class="bx" x="150" y="96" width="70" height="44"/><text x="185" y="116" text-anchor="middle">36</text><text class="s m" x="185" y="132" text-anchor="middle">TN</text>
+<rect class="bxo" x="320" y="50" width="70" height="44"/><text x="355" y="70" text-anchor="middle">18</text><text class="s m" x="355" y="86" text-anchor="middle">TP</text>
+<rect class="bxw" x="390" y="50" width="70" height="44"/><text x="425" y="70" text-anchor="middle">12</text><text class="s m" x="425" y="86" text-anchor="middle">FN</text>
+<rect class="bxw" x="320" y="96" width="70" height="44"/><text x="355" y="116" text-anchor="middle">2</text><text class="s m" x="355" y="132" text-anchor="middle">FP</text>
+<rect class="bx" x="390" y="96" width="70" height="44"/><text x="425" y="116" text-anchor="middle">68</text><text class="s m" x="425" y="132" text-anchor="middle">TN</text>
+<text class="mono s" x="150" y="166" text-anchor="middle">TPR = 51/60 = 0.85</text>
+<text class="mono s" x="150" y="186" text-anchor="middle">FPR = 4/40 = 0.10</text>
+<text class="mono s" x="390" y="166" text-anchor="middle">TPR = 18/30 = 0.60</text>
+<text class="mono s" x="390" y="186" text-anchor="middle">FPR = 2/70 = 0.03</text>
+<line class="gr" x1="20" y1="204" x2="460" y2="204"/>
+<text class="s" x="20" y="228">TPR gap</text>
+<rect class="bxw" x="100" y="216" width="200" height="16"/><text class="s wa" x="306" y="229">0.25</text>
+<text class="s" x="20" y="254">FPR gap</text>
+<rect class="bxw" x="100" y="242" width="56" height="16"/><text class="s wa" x="162" y="255">0.07</text>
+<text class="s ok" x="20" y="286">equalized odds: both gaps must be 0</text>
+</svg>
+<figcaption>Same model, two neighborhoods: qualified people in B are approved far less often (TPR 0.60 vs 0.85).</figcaption>
+</figure>
+
 This feels like better judge: same decision quality no matter who stands in front. Mistakes happen. Mistakes should not land mostly on one group.
 
 **Equal opportunity** is relaxed version: only true positive rates must match. Message: qualified people from every group should have same chance of approval. It says nothing about false positives. This often feels most natural in loan approvals or college admissions, where main harm is denying benefit to someone who deserved it.
@@ -172,6 +258,29 @@ Suppose neighborhood A has 15% actual default rate and neighborhood B has 30% ac
 
 Catch: higher base rate in B forces calibrated model to assign higher risk scores to B applicants on average. More B applicants land above any fixed threshold. Result: more B applicants who *won't* default get flagged high-risk (higher FPR for B). More A applicants who *will* default slip below threshold (higher FNR for A).
 
+<figure class="dg">
+<svg viewBox="0 0 480 300" role="img" aria-label="Sketch of calibrated risk scores: group B, with a 30 percent default rate, sits higher on the score axis than group A, with 15 percent. One threshold flags more of B, raising B's false positives and A's false negatives.">
+<text class="h" x="20" y="22">One threshold, two score spreads</text>
+<path class="la" d="M50,207 L60,205 L70,201 L80,195 L90,187 L100,176 L110,163 L120,147 L130,131 L140,115 L150,102 L160,93 L170,90 L180,93 L190,102 L200,115 L210,131 L220,147 L230,163 L240,176 L250,187 L260,195 L270,201 L280,205 L290,207 L300,208 L310,209 L320,210 L450,210"/>
+<path class="lw" d="M50,210 L70,210 L80,209 L90,209 L100,208 L110,206 L120,203 L130,200 L140,195 L150,189 L160,181 L170,171 L180,160 L190,148 L200,136 L210,126 L220,117 L230,111 L240,108 L250,109 L260,114 L270,122 L280,132 L290,143 L300,155 L310,167 L320,177 L330,186 L340,193 L350,198 L360,202 L370,205 L380,207 L390,208 L400,209 L420,210 L450,210"/>
+<line class="ln" x1="50" y1="210" x2="450" y2="210"/>
+<line class="ln" x1="50" y1="60" x2="50" y2="210"/>
+<text class="s m" x="44" y="72" text-anchor="end">n</text>
+<path class="ln dash" d="M250,48 V210"/>
+<text class="s" x="256" y="60">threshold</text>
+<text class="s ac" x="98" y="82">A: 15% default</text>
+<text class="s wa" x="296" y="102">B: 30% default</text>
+<text class="s m" x="50" y="228">low risk</text><text class="s m" x="450" y="228" text-anchor="end">high risk</text>
+<rect class="bxw" x="256" y="240" width="214" height="52" rx="5"/>
+<text class="s" x="264" y="260">more of B above the line</text>
+<text class="s wa" x="264" y="280">higher FPR for B</text>
+<rect class="bxa" x="20" y="240" width="226" height="52" rx="5"/>
+<text class="s" x="28" y="260">A defaulters below line</text>
+<text class="s ac" x="28" y="280">higher FNR for A</text>
+</svg>
+<figcaption>A sketch: calibrated scores sit higher for B, so one cut-off flags more of B and lets more A defaulters through.</figcaption>
+</figure>
+
 You can see it in the math. By Bayes' rule, the positive predictive value for group *g* is:
 
 ```text
@@ -183,6 +292,24 @@ If you force TPR and FPR to match across groups (equalized odds) while base rate
 If you force calibration and equal FPR, false negative rates must differ. You can satisfy any two of three. Not all three. Mathematical identity, as unavoidable as 1 + 1 = 2.
 
 This is exactly what happened in COMPAS debate. ProPublica showed Black defendants who *did not* reoffend were nearly twice as likely to be labeled high-risk as white defendants who did not reoffend. That is unequal false positive rates. Northpointe answered that scores were calibrated — score 7 meant same thing for every race. Both were right. Impossibility theorem says disagreement on at least one metric was guaranteed. Real question was never "is COMPAS fair?" Real question was "which fairness definition matters most when deciding whether someone stays in jail?" That is value judgment, not technical judgment.
+
+<figure class="dg">
+<svg viewBox="0 0 480 290" role="img" aria-label="Triangle of calibration, equal false positive rate and equal false negative rate. When base rates differ you can keep any two corners, never all three. Northpointe checked calibration, ProPublica checked false positive rates.">
+<line class="ln" x1="222" y1="68" x2="102" y2="208"/>
+<line class="ln" x1="258" y1="68" x2="378" y2="208"/>
+<line class="ln" x1="160" y1="228" x2="320" y2="228"/>
+<rect class="bxa" x="170" y="28" width="140" height="40" rx="6"/><text x="240" y="53" text-anchor="middle">calibration</text>
+<rect class="bxa" x="20" y="208" width="140" height="40" rx="6"/><text x="90" y="233" text-anchor="middle">equal FPR</text>
+<rect class="bxa" x="320" y="208" width="140" height="40" rx="6"/><text x="390" y="233" text-anchor="middle">equal FNR</text>
+<text class="s m" x="240" y="170" text-anchor="middle">base rates differ:</text>
+<text class="s wa" x="240" y="190" text-anchor="middle">any two, never all three</text>
+<text class="s ok" x="318" y="44">Northpointe:</text>
+<text class="s ok" x="318" y="60">score 7 same</text>
+<text class="s wa" x="20" y="268">ProPublica: not equal</text>
+<text class="s m" x="20" y="284">(Black defendants ~2x)</text>
+</svg>
+<figcaption>COMPAS met calibration but not equal false positive rates; with different base rates it could not meet all three.</figcaption>
+</figure>
 
 Two more definitions matter, though they appear less in practice. **Individual fairness** says similar individuals should get similar predictions — but defining "similar" is whole problem, and no universal answer exists. **Counterfactual fairness** asks "would prediction change if this person had been different race?" — but it needs causal model of domain, and wrong causal model makes fairness guarantee meaningless.
 
@@ -234,6 +361,24 @@ Before picking fairness definition, check legal floor too. In United States, Equ
 Two terms first. **Disparate treatment** means intentionally using protected attribute — model literally includes "race" feature. Illegal. Easy to spot. **Disparate impact** means facially neutral policy harms protected group disproportionately. Model can have zero race features and still cause disparate impact through proxies. That case is harder.
 
 Apply four-fifths rule to bank. Neighborhood A: 70% approval rate. Neighborhood B: 10% approval rate. Ratio = 10% / 70% = 0.14. Threshold = 0.80. Bank fails by landslide.
+
+<figure class="dg">
+<svg viewBox="0 0 480 250" role="img" aria-label="Approval rates: neighborhood A 70 percent, B 10 percent. The four-fifths line sits at 56 percent. The ratio 10 over 70 is 0.14, far below 0.80.">
+<text class="h" x="20" y="22">Four-fifths rule check</text>
+<line class="ln" x1="40" y1="210" x2="260" y2="210"/>
+<rect class="bxa" x="60" y="84" width="70" height="126"/><text class="s ac" x="95" y="78" text-anchor="middle">70%</text>
+<rect class="bxw" x="170" y="192" width="70" height="18"/><text class="s wa" x="205" y="186" text-anchor="middle">10%</text>
+<text class="s" x="95" y="228" text-anchor="middle">A</text><text class="s" x="205" y="228" text-anchor="middle">B</text>
+<path class="lo dash" d="M40,109 H260"/>
+<text class="s ok" x="210" y="130" text-anchor="middle">56% = 0.8 × 70%</text>
+<text class="mono s" x="290" y="96">ratio = 10% / 70%</text>
+<text class="mono s" x="333" y="116">= 0.14</text>
+<text class="mono s ok" x="290" y="146">floor = 0.80</text>
+<rect class="bxw" x="284" y="166" width="180" height="34" rx="5"/>
+<text class="s wa" x="374" y="188" text-anchor="middle">fails: disparate impact</text>
+</svg>
+<figcaption>B's rate must reach at least 80% of A's (56%); at 10% the ratio is only 0.14.</figcaption>
+</figure>
 
 ```python
 # Four-fifths rule check
@@ -313,6 +458,35 @@ Post-processing is most pragmatic option. It works on any model, even one you ca
 
 My current intuition: in-processing works best when you build from scratch and care about specific fairness definition, pre-processing is safest when you do not control model, and post-processing is emergency lever for deployed systems where disparity is discovered and retraining cannot happen fast enough.
 
+<figure class="dg">
+<svg viewBox="0 0 480 320" role="img" aria-label="Pipeline data, training, model, predictions. Pre-processing reweighs the data, in-processing adds a fairness constraint to training, post-processing sets per-group thresholds on predictions.">
+<defs><marker id="b1601e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="b1601f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
+<rect class="bxa" x="20" y="24" width="120" height="44" rx="5"/><text x="80" y="51" text-anchor="middle">data</text>
+<rect class="bxa" x="20" y="112" width="120" height="44" rx="5"/><text x="80" y="139" text-anchor="middle">training</text>
+<rect class="bxa" x="20" y="200" width="120" height="30" rx="5"/><text x="80" y="220" text-anchor="middle">model</text>
+<rect class="bxa" x="20" y="262" width="120" height="44" rx="5"/><text x="80" y="289" text-anchor="middle">predictions</text>
+<path class="la" d="M80,68 V110" marker-end="url(#b1601e)"/>
+<path class="la" d="M80,156 V198" marker-end="url(#b1601e)"/>
+<path class="la" d="M80,230 V260" marker-end="url(#b1601e)"/>
+<rect class="bx" x="186" y="12" width="284" height="68" rx="5"/>
+<text class="h" x="196" y="32">pre-processing</text>
+<text class="mono s" x="196" y="52">reweigh: 0.40/0.10 = 4.0</text>
+<text class="s ok" x="196" y="70">any model can use it</text>
+<rect class="bx" x="186" y="100" width="284" height="68" rx="5"/>
+<text class="h" x="196" y="120">in-processing</text>
+<text class="mono s" x="196" y="140">ExponentiatedGradient</text>
+<text class="s wa" x="196" y="158">needs the training loop</text>
+<rect class="bx" x="186" y="250" width="284" height="68" rx="5"/>
+<text class="h" x="196" y="270">post-processing</text>
+<text class="mono s" x="196" y="290">ThresholdOptimizer</text>
+<text class="s wa" x="196" y="308">needs group at predict time</text>
+<path class="ln" d="M186,46 H142" marker-end="url(#b1601f)"/>
+<path class="ln" d="M186,134 H142" marker-end="url(#b1601f)"/>
+<path class="ln" d="M186,284 H142" marker-end="url(#b1601f)"/>
+</svg>
+<figcaption>Three places to fix bias: change the data, change the training, or change the decision threshold per group.</figcaption>
+</figure>
+
 ## Intersectional Fairness
 
 Everything so far checks one sensitive attribute at time. "Fair across neighborhoods?" "Fair across genders?" Single-axis checks can hide compounded harm.
@@ -322,6 +496,24 @@ Kimberlé Crenshaw coined **intersectionality** in 1989 to describe overlapping,
 Gender Shades study shows this vividly. Buolamwini and Gebru tested facial recognition systems from IBM, Microsoft, and Face++ on four subgroups: lighter-skinned males, lighter-skinned females, darker-skinned males, darker-skinned females. Error rates for lighter-skinned males were below 1%. For darker-skinned females, error rates reached 34.7%. That is 44x disparity. Gender-only audit shows moderate gap. Skin-tone-only audit shows moderate gap. Intersection reveals catastrophe.
 
 In practice, intersectional auditing means building combined group labels — "neighborhood B × female × age over 50" — and computing metrics for each combination.
+
+<figure class="dg">
+<svg viewBox="0 0 480 280" role="img" aria-label="Two by two grid of skin tone and gender. Lighter-skinned males have below 1 percent error, darker-skinned females up to 34.7 percent. Single-axis averages show only moderate gaps.">
+<text class="h" x="20" y="22">Gender Shades: error rate by subgroup</text>
+<text class="s m" x="200" y="50" text-anchor="middle">male</text><text class="s m" x="320" y="50" text-anchor="middle">female</text>
+<text class="s m" x="134" y="96" text-anchor="end">lighter</text><text class="s m" x="134" y="166" text-anchor="end">darker</text>
+<rect class="bxo" x="140" y="60" width="120" height="66"/><text class="l ok" x="200" y="99" text-anchor="middle">&lt;1%</text>
+<rect class="bx" x="260" y="60" width="120" height="66"/><text class="s m" x="320" y="97" text-anchor="middle">in between</text>
+<rect class="bx" x="140" y="130" width="120" height="66"/><text class="s m" x="200" y="167" text-anchor="middle">in between</text>
+<rect class="bxw" x="260" y="130" width="120" height="66"/><text class="l wa" x="320" y="169" text-anchor="middle">34.7%</text>
+<text class="s wa" x="390" y="226" text-anchor="middle">corner vs corner:</text>
+<text class="s wa" x="390" y="244" text-anchor="middle">about 44x</text>
+<text class="s m" x="20" y="226">gender-only audit:</text><text class="s" x="20" y="244">moderate gap</text>
+<text class="s m" x="200" y="226">skin-only audit:</text><text class="s" x="200" y="244">moderate gap</text>
+<text class="s m" x="20" y="272">Averaging over one axis hides the worst cell.</text>
+</svg>
+<figcaption>The harm shows only in the combined cell: below 1% error for lighter-skinned men, up to 34.7% for darker-skinned women.</figcaption>
+</figure>
 
 ```python
 # Intersectional audit: combine sensitive attributes

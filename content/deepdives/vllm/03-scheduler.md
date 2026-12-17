@@ -55,6 +55,35 @@ A new prompt of 5000 tokens needs 5000 tokens of work. A decode needs 1 token (o
 A long prompt can get only part of its tokens in one step. That is chunked prefill.
 The same rule covers prefix caching (start with a higher `num_computed_tokens`) and speculative decoding (more tokens to catch up).
 
+<figure class="dg">
+<svg viewBox="0 0 480 290" role="img" aria-label="Four requests as bars. The computed part is in the KV cache. Each step schedules the gap up to num_tokens_with_spec: a chunk of a 5000-token prompt, the rest after a prefix hit, 1 token for a decode, 1 plus k for spec decode.">
+<text class="h" x="20" y="24">Each step: computed catches up</text>
+<text class="s m" x="130" y="48">0</text>
+<text class="s m mono" x="460" y="48" text-anchor="end">num_tokens_with_spec</text>
+<text class="s" x="20" y="77">new prompt</text>
+<rect class="bxa" x="130" y="60" width="120" height="24"/><text class="s" x="190" y="77" text-anchor="middle">chunk</text>
+<rect class="bx dash" x="250" y="60" width="210" height="24"/><text class="s m" x="355" y="77" text-anchor="middle">later steps</text>
+<text class="s m" x="130" y="100">5000 prompt tokens → chunked prefill</text>
+<text class="s" x="20" y="127">prefix hit</text>
+<rect class="bxo" x="130" y="110" width="180" height="24"/><text class="s" x="220" y="127" text-anchor="middle">cached prefix</text>
+<rect class="bxa" x="310" y="110" width="150" height="24"/><text class="s" x="385" y="127" text-anchor="middle">new tokens</text>
+<text class="s m" x="130" y="150">prefix cache: start with higher computed</text>
+<text class="s" x="20" y="177">decode</text>
+<rect class="bxo" x="130" y="160" width="316" height="24"/><text class="s" x="288" y="177" text-anchor="middle">prompt + output</text>
+<rect class="bxa" x="446" y="160" width="14" height="24"/>
+<text class="s m" x="130" y="200">decode: need 1 token</text>
+<text class="s" x="20" y="227">spec decode</text>
+<rect class="bxo" x="130" y="210" width="274" height="24"/><text class="s" x="267" y="227" text-anchor="middle">prompt + output</text>
+<rect class="bxa" x="404" y="210" width="14" height="24"/>
+<rect class="bxa dash" x="418" y="210" width="42" height="24"/><text class="s" x="439" y="227" text-anchor="middle">k</text>
+<text class="s m" x="130" y="250">spec decode: need 1 + k drafts</text>
+<rect class="bxo" x="20" y="264" width="14" height="14"/><text class="s" x="40" y="276">computed (KV ready)</text>
+<rect class="bxa" x="190" y="264" width="14" height="14"/><text class="s" x="210" y="276">this step</text>
+<rect class="bx dash" x="290" y="264" width="14" height="14"/><text class="s" x="310" y="276">later</text>
+</svg>
+<figcaption>There is no prefill or decode phase: each step gives every request some of the gap between num_computed_tokens and num_tokens_with_spec.</figcaption>
+</figure>
+
 ## File map
 
 | Path | What it does |
@@ -167,6 +196,31 @@ All three waiting queues come from `create_request_queue(policy, tally)` in `req
 
 `Scheduler._enqueue_waiting_request()` picks the queue: blocked status → also add to `deferred_waiting`; holds KV blocks → `kv_holding_waiting`; connector may load async and a load limit is set → `async_kv_waiting`; else → `waiting`.
 
+<figure class="dg">
+<svg viewBox="0 0 480 380" role="img" aria-label="Decision chain in _enqueue_waiting_request: a blocked request is also added to deferred_waiting; a request that holds KV blocks goes to kv_holding_waiting; a request the connector may load async with a load limit goes to async_kv_waiting; all others go to waiting.">
+<defs><marker id="vl03a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="vl03b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="20" y="24">Where a waiting request goes</text>
+<rect class="bxa" x="20" y="40" width="240" height="34" rx="5"/><text class="s mono" x="140" y="62" text-anchor="middle">_enqueue_waiting_request()</text>
+<path class="ln" d="M140,74 V96" marker-end="url(#vl03a)"/>
+<rect class="bx" x="20" y="98" width="240" height="34" rx="5"/><text class="s" x="140" y="120" text-anchor="middle">blocked status?</text>
+<path class="ln dash" d="M260,115 H308" marker-end="url(#vl03a)"/><text class="s m" x="284" y="108" text-anchor="middle">also</text>
+<rect class="bx dash" x="310" y="98" width="150" height="34" rx="5"/><text class="s mono" x="385" y="120" text-anchor="middle">deferred_waiting</text>
+<path class="ln" d="M140,132 V154" marker-end="url(#vl03a)"/>
+<rect class="bx" x="20" y="156" width="240" height="34" rx="5"/><text class="s" x="140" y="178" text-anchor="middle">holds KV blocks?</text>
+<path class="lo" d="M260,173 H308" marker-end="url(#vl03b)"/><text class="s ok" x="284" y="166" text-anchor="middle">yes</text>
+<rect class="bxo" x="310" y="156" width="150" height="34" rx="5"/><text class="s mono" x="385" y="178" text-anchor="middle">kv_holding_waiting</text>
+<path class="ln" d="M140,190 V212" marker-end="url(#vl03a)"/><text class="s m" x="148" y="205">no</text>
+<rect class="bx" x="20" y="214" width="240" height="48" rx="5"/><text class="s" x="140" y="234" text-anchor="middle">connector may load async</text><text class="s" x="140" y="252" text-anchor="middle">and a load limit is set?</text>
+<path class="lo" d="M260,238 H308" marker-end="url(#vl03b)"/><text class="s ok" x="284" y="231" text-anchor="middle">yes</text>
+<rect class="bxo" x="310" y="221" width="150" height="34" rx="5"/><text class="s mono" x="385" y="243" text-anchor="middle">async_kv_waiting</text>
+<path class="lo" d="M140,262 V284" marker-end="url(#vl03b)"/><text class="s m" x="148" y="277">no</text>
+<rect class="bxo" x="20" y="286" width="240" height="34" rx="5"/><text class="s mono" x="140" y="308" text-anchor="middle">waiting</text>
+<text class="s m" x="20" y="346">Each queue: deque (FCFS) or heap (PRIORITY).</text>
+<text class="s m" x="20" y="366">The scan takes kv_holding_waiting first.</text>
+</svg>
+<figcaption>Three checks pick one of three waiting queues; a blocked request is also put in the deferred_waiting set.</figcaption>
+</figure>
+
 `Scheduler.add_request()` handles two cases. A new id becomes a new entry in `self.requests`. It calls `connector.on_new_request()` and `_enqueue_waiting_request()`. A known id is a streaming-input update. It goes to `existing.streaming_queue` or starts the next turn through `_update_request_as_session()`.
 
 ### 4. The two budgets: tokens and inputs
@@ -233,6 +287,27 @@ If it fails, the loop `break`s. One exception: under PRIORITY, if the request pr
 ### 6. `schedule()` part 2 — admitting waiting requests
 
 This part runs only if **no request was preempted** in part 1 and the state is not `PAUSED_ALL`. The reason: if memory was so short that a running request lost its blocks, admitting new work makes no sense.
+
+<figure class="dg">
+<svg viewBox="0 0 480 262" role="img" aria-label="Example step with a token budget of 2048. Part 1 gives three decodes 1 token each and a spec decode 1 plus 3. Part 2 gives a waiting 5000-token prompt a 2041-token chunk. A second waiting request gets nothing.">
+<text class="h" x="20" y="24">One step's token budget (example)</text>
+<text class="s m" x="20" y="44">token_budget = 2048 (class default), not to scale</text>
+<text class="s ok" x="76" y="72" text-anchor="middle">part 1</text>
+<text class="s ac" x="296" y="72" text-anchor="middle">part 2: waiting</text>
+<rect class="bxo" x="20" y="80" width="24" height="36"/><text class="s" x="32" y="103" text-anchor="middle">1</text>
+<rect class="bxo" x="44" y="80" width="24" height="36"/><text class="s" x="56" y="103" text-anchor="middle">1</text>
+<rect class="bxo" x="68" y="80" width="24" height="36"/><text class="s" x="80" y="103" text-anchor="middle">1</text>
+<rect class="bxo" x="92" y="80" width="40" height="36"/><text class="s" x="112" y="103" text-anchor="middle">1+3</text>
+<rect class="bxa" x="132" y="80" width="328" height="36"/><text class="s" x="296" y="103" text-anchor="middle">W1 prefill chunk: 2041</text>
+<text class="s m" x="32" y="134" text-anchor="middle">R1</text><text class="s m" x="56" y="134" text-anchor="middle">R2</text><text class="s m" x="80" y="134" text-anchor="middle">R3</text><text class="s m" x="112" y="134" text-anchor="middle">R4</text>
+<text class="s m" x="296" y="134" text-anchor="middle">W1: 5000-token prompt</text>
+<text class="s" x="20" y="160">R1–R3: decode, 1 token each. R4: 1 + k, k = 3.</text>
+<text class="s" x="20" y="182">W1 gets 2048 − 7 = 2041. Its other 2959 wait.</text>
+<text class="s wa" x="20" y="204">W2 is not admitted: the budget is 0.</text>
+<rect class="bxw" x="20" y="218" width="440" height="30" rx="5"/><text class="s" x="240" y="238" text-anchor="middle">Part 2 runs only if part 1 preempted nobody.</text>
+</svg>
+<figcaption>Running requests take their tokens first; waiting requests share what is left, and a long prompt gets only a chunk.</figcaption>
+</figure>
 
 Before the scan:
 - If `cache_aware_admission_window > 0` (FCFS and prefix caching only), `_reorder_waiting_by_cached_prefix()` moves requests with a deeper cached prefix to the front of the window. It runs only when KV usage is at least `cache_aware_admission_threshold`.
@@ -315,6 +390,36 @@ It also clears `finished_req_ids` and `reset_preempted_req_ids` by assigning new
 
 So vLLM v1 preemption is always **recompute**. There is no swap to CPU in this code. When the request comes back, the prefix cache often still holds its blocks (freed blocks stay cached until evicted). The lookup in step 6.5 then finds them, so the real recompute cost is often small. The prompt plus all generated tokens are re-prefilled from `request.num_tokens`.
 
+<figure class="dg">
+<svg viewBox="0 0 480 330" role="img" aria-label="FCFS preemption: allocate_slots returns None, so the newest running request D is preempted. Its blocks are freed, status becomes PREEMPTED, num_computed_tokens becomes 0, and it goes to the front of the waiting queue.">
+<defs><marker id="vl03c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="20" y="24">Preemption (FCFS): recompute, not swap</text>
+<text class="s" x="20" y="70">running</text>
+<rect class="bx" x="100" y="50" width="50" height="30"/><text x="125" y="70" text-anchor="middle">A</text>
+<rect class="bx" x="150" y="50" width="50" height="30"/><text x="175" y="70" text-anchor="middle">B</text>
+<rect class="bx" x="200" y="50" width="50" height="30"/><text x="225" y="70" text-anchor="middle">C</text>
+<rect class="bxw" x="250" y="50" width="50" height="30"/><text x="275" y="70" text-anchor="middle">D</text>
+<text class="s wa mono" x="275" y="98" text-anchor="middle">running[-1]</text>
+<text class="s m" x="320" y="62">newest</text><text class="s m" x="320" y="78">admitted</text>
+<text class="s mono" x="20" y="124">_preempt_request(D)</text>
+<path class="lw" d="M275,104 C275,140 125,130 125,174" marker-end="url(#vl03c)"/>
+<text class="s" x="20" y="198">waiting</text>
+<rect class="bxw" x="100" y="178" width="50" height="30"/><text x="125" y="198" text-anchor="middle">D</text>
+<rect class="bx" x="150" y="178" width="50" height="30"/><text x="175" y="198" text-anchor="middle">X</text>
+<rect class="bx" x="200" y="178" width="50" height="30"/><text x="225" y="198" text-anchor="middle">Y</text>
+<text class="s m" x="125" y="226" text-anchor="middle">front</text>
+<rect class="bxw" x="290" y="138" width="170" height="80" rx="5"/>
+<text class="s mono" x="300" y="160">status = PREEMPTED</text>
+<text class="s mono" x="300" y="182">num_computed = 0</text>
+<text class="s" x="300" y="204">KV blocks freed</text>
+<rect class="bxo" x="20" y="244" width="440" height="50" rx="5"/>
+<text class="s" x="240" y="264" text-anchor="middle">Re-admit D: prefix lookup often finds</text>
+<text class="s" x="240" y="282" text-anchor="middle">its old blocks, so recompute is cheap.</text>
+<text class="s m" x="20" y="318">PRIORITY: victim = max (priority, arrival_time)</text>
+</svg>
+<figcaption>When allocate_slots() fails, the newest running request loses its blocks and goes to the front of waiting with zero computed tokens.</figcaption>
+</figure>
+
 Stale output: under async scheduling, a step that was scheduled before the preemption may still return tokens. `update_from_output()` still appends those tokens (dropping them would change spec-decode acceptance), but does not apply rollbacks to the reset counters. The waiting scan skips such a request until the stale output drains. With `drop_stale_output` (used by `reset_prefix_cache()` and by connectors with `requires_kv_delivery`), the stale tokens are dropped.
 
 ### 9. Multimodal: the encoder budget and the encoder cache
@@ -331,6 +436,32 @@ Two limits exist. Both come from `compute_mm_encoder_budget()` in `vllm/v1/core/
 - Available from the encoder-cache connector (`ec_connector.has_cache_item()`): load it; it uses cache space but no compute budget.
 - Else: `EncoderCacheManager.can_allocate()` checks the compute budget and cache space. It may evict unreferenced entries (oldest first, from the `freeable` `OrderedDict`).
 - If it does not fit: the chunk stops just before the item (`num_new_tokens = start_pos - num_computed_tokens`). If the chunk already starts inside the item, `num_new_tokens = 0`. The code comment: encoder inputs are processed together, because the encoder usually uses bidirectional attention.
+
+<figure class="dg">
+<svg viewBox="0 0 480 292" role="img" aria-label="A planned chunk overlaps an image item that does not fit the encoder budget or cache. The chunk is cut to stop at the image start. If the chunk starts inside the image, num_new_tokens is 0.">
+<text class="h" x="20" y="24">Chunk stops before an image</text>
+<text class="s m" x="140" y="44" text-anchor="middle">num_computed</text>
+<text class="s m" x="250" y="44" text-anchor="middle">start_pos</text>
+<rect class="bxo" x="20" y="52" width="120" height="30"/><text class="s" x="80" y="72" text-anchor="middle">computed</text>
+<rect class="bx" x="140" y="52" width="100" height="30"/><text class="s" x="190" y="72" text-anchor="middle">text</text>
+<rect class="bxw" x="240" y="52" width="140" height="30"/><text class="s" x="310" y="72" text-anchor="middle">image item</text>
+<rect class="bx" x="380" y="52" width="80" height="30"/><text class="s" x="420" y="72" text-anchor="middle">text</text>
+<path class="ln dash" d="M140,100 H330"/><path class="ln" d="M140,95 V105 M330,95 V105"/><text class="s m" x="340" y="104">planned: n</text>
+<path class="la" d="M140,118 H240 M240,113 V123 M140,113 V123"/><text class="s ac" x="250" y="122">n = start_pos − computed</text>
+<text class="s wa" x="20" y="148">can_allocate() is False: no budget or room</text>
+<line class="gr" x1="20" y1="162" x2="460" y2="162"/>
+<text class="h" x="20" y="184">Chunk already inside the image</text>
+<text class="s m" x="260" y="202" text-anchor="middle">num_computed</text>
+<rect class="bxo" x="20" y="208" width="180" height="30"/><text class="s" x="110" y="228" text-anchor="middle">computed</text>
+<rect class="bxw" x="200" y="208" width="180" height="30"/>
+<rect class="bxo" x="200" y="208" width="60" height="30"/>
+<text class="s" x="320" y="228" text-anchor="middle">image item</text>
+<rect class="bx" x="380" y="208" width="80" height="30"/>
+<text class="s wa" x="20" y="260">→ num_new_tokens = 0, skip this step</text>
+<text class="s m" x="20" y="282">The encoder runs on a whole item at once.</text>
+</svg>
+<figcaption>If an image in the chunk does not fit the encoder budget or cache, the chunk is cut to end where the image starts.</figcaption>
+</figure>
 
 `disable_chunked_mm_input=True` forbids a chunk that covers only part of an item.
 
@@ -424,6 +555,31 @@ Spec decode uses a fast drafter to guess k tokens. The target model checks all k
 - New decode requests can be padded to `1 + k` with `-1` drafts (section 6, step 10).
 - `_drafts_unused()` and `skip_drafts` let the model runner skip drafting when no request can use the drafts (a non-final prefill chunk, or a request that reaches `max_tokens` in this step).
 - `dynamic_sd_lookup` (from `num_speculative_tokens_per_batch_size`) picks k by batch size and puts it in `num_spec_tokens_to_schedule`.
+
+<figure class="dg">
+<svg viewBox="0 0 480 336" role="img" aria-label="Worked example with k equal 3 drafts. schedule gives 4 tokens and moves num_computed from 99 to 103. The GPU returns 2 tokens, so 1 draft is accepted and 2 rejected. update_from_output sets num_computed to 101 and num_tokens to 102.">
+<defs><marker id="vl03d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="20" y="24">Spec decode counters (example, k = 3)</text>
+<text class="s m" x="20" y="46">start: num_tokens = 100, num_computed = 99</text>
+<rect class="bxa" x="20" y="58" width="440" height="62" rx="5"/>
+<text class="mono ac" x="32" y="78">schedule()</text>
+<text class="s" x="32" y="96">need = 100 + 3 − 99 = 4 (1 + 3 drafts)</text>
+<text class="s" x="32" y="112">num_computed: 99 → 103, before the GPU runs</text>
+<path class="ln" d="M240,120 V136" marker-end="url(#vl03d)"/>
+<rect class="bx" x="20" y="138" width="440" height="62" rx="5"/>
+<text class="mono" x="32" y="158">GPU: verify drafts</text>
+<text class="s" x="32" y="176">2 tokens out: 1 accepted draft + 1 new</text>
+<text class="s" x="32" y="192">accepted = 2 − 1 = 1, rejected = 3 − 1 = 2</text>
+<path class="ln" d="M240,200 V216" marker-end="url(#vl03d)"/>
+<rect class="bxo" x="20" y="218" width="440" height="62" rx="5"/>
+<text class="mono ok" x="32" y="238">update_from_output()</text>
+<text class="s" x="32" y="256">num_computed: 103 − 2 = 101</text>
+<text class="s" x="32" y="272">num_tokens: 100 + 2 = 102</text>
+<text class="s m" x="20" y="304">Next step needs 102 − 101 = 1 (+ new drafts).</text>
+<text class="s m" x="20" y="324">Rejected slots stay allocated, overwritten later.</text>
+</svg>
+<figcaption>The counter moves forward at schedule time, then rejected drafts are taken back after the GPU step.</figcaption>
+</figure>
 
 ### 14. Async scheduling
 

@@ -99,6 +99,34 @@ with mlflow.start_run(run_name="rf_v1_engagement_features"):
 
 `mlflow.set_experiment` groups all TuneKeep churn runs together. Inside run, `log_params` captures full configuration — model hyperparameters, data version, code version. `log_metrics` records results. `log_model` saves trained artifact so we can load and serve it later without hunting for forgotten pickle file.
 
+<figure class="dg">
+<svg viewBox="0 0 480 254" role="img" aria-label="One MLflow run takes hyperparameters, data version d4a8e3f, code version abc1234 and the environment, and records metrics, the model artifact and train time. 47 logged runs can then be compared side by side to find the best F1 of 0.72.">
+<defs><marker id="b1503a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b1503b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="10" y="20">One run = one row in the lab notebook</text>
+<rect class="bx" x="10" y="36" width="160" height="30" rx="4"/><text class="s" x="90" y="56" text-anchor="middle">hyperparameters</text>
+<rect class="bx" x="10" y="74" width="160" height="30" rx="4"/><text class="s mono" x="90" y="94" text-anchor="middle">data: d4a8e3f</text>
+<rect class="bx" x="10" y="112" width="160" height="30" rx="4"/><text class="s mono" x="90" y="132" text-anchor="middle">code: abc1234</text>
+<rect class="bx" x="10" y="150" width="160" height="30" rx="4"/><text class="s" x="90" y="170" text-anchor="middle">env: libs, CUDA</text>
+<path class="ln" d="M170,51 L198,90" marker-end="url(#b1503a)"/>
+<path class="ln" d="M170,89 L198,102" marker-end="url(#b1503a)"/>
+<path class="ln" d="M170,127 L198,114" marker-end="url(#b1503a)"/>
+<path class="ln" d="M170,165 L198,126" marker-end="url(#b1503a)"/>
+<rect class="bxa" x="200" y="74" width="110" height="68" rx="6"/><text class="s mono" x="255" y="102" text-anchor="middle">start_run</text><text class="s" x="255" y="122" text-anchor="middle">one run</text>
+<path class="la" d="M310,100 L338,77" marker-end="url(#b1503b)"/>
+<path class="la" d="M310,108 L338,115" marker-end="url(#b1503b)"/>
+<path class="la" d="M310,116 L338,153" marker-end="url(#b1503b)"/>
+<rect class="bxo" x="340" y="60" width="130" height="30" rx="4"/><text class="s" x="405" y="80" text-anchor="middle">metrics (F1…)</text>
+<rect class="bxo" x="340" y="100" width="130" height="30" rx="4"/><text class="s" x="405" y="120" text-anchor="middle">model artifact</text>
+<rect class="bxo" x="340" y="140" width="130" height="30" rx="4"/><text class="s" x="405" y="160" text-anchor="middle">train time</text>
+<rect class="bx" x="10" y="204" width="140" height="36" rx="5"/><text class="s" x="80" y="227" text-anchor="middle">47 runs logged</text>
+<path class="la" d="M150,222 H170" marker-end="url(#b1503b)"/>
+<rect class="bxa" x="172" y="204" width="168" height="36" rx="5"/><text class="s" x="256" y="227" text-anchor="middle">compare side by side</text>
+<path class="la" d="M340,222 H360" marker-end="url(#b1503b)"/>
+<rect class="bxo" x="362" y="204" width="108" height="36" rx="5"/><text class="s" x="416" y="227" text-anchor="middle">best: F1 0.72</text>
+</svg>
+<figcaption>Log the inputs with the outputs, so the best of 47 runs can be found and rebuilt later.</figcaption>
+</figure>
+
 Power is not any single logged value. Power is combination. Three weeks later, if someone asks why we chose Random Forest with engagement features over gradient-boosted model with behavioral features, we pull up both runs, compare side by side, and point at numbers. No guessing. No "I think."
 
 ### Weights & Biases
@@ -185,6 +213,26 @@ ENTRYPOINT ["python3", "train.py"]
 
 Cost-benefit line between "pin everything in Docker" and "pin seeds and requirements, accept small variations" depends on context. For model comparison during development, seeds plus pinned libraries is usually enough. Variations stay smaller than real model differences. For regulatory environments where you must prove exact reproducibility, Docker is floor, not ceiling.
 
+<figure class="dg">
+<svg viewBox="0 0 460 316" role="img" aria-label="Three nested layers of reproducibility. Inside: seeds and cuDNN deterministic flags. Around it: exact library pins like torch 2.1.0 and numpy 1.24.3. Outside: a Docker image that also fixes the OS, CUDA 12.1, drivers and Python.">
+<text class="h" x="10" y="20">Three layers, each wraps the last</text>
+<rect class="bx" x="10" y="32" width="440" height="232" rx="8"/>
+<text class="h" x="24" y="54">Layer 3: Docker image</text>
+<text class="s m" x="24" y="74">OS, CUDA 12.1, drivers, Python</text>
+<rect class="bx" x="30" y="88" width="400" height="162" rx="8"/>
+<text class="h" x="44" y="110">Layer 2: pinned libraries</text>
+<text class="s mono" x="44" y="130">torch==2.1.0, numpy==1.24.3</text>
+<rect class="bxa" x="50" y="144" width="360" height="92" rx="8"/>
+<text class="h" x="64" y="166">Layer 1: seeds (42)</text>
+<text class="s" x="64" y="188">random, numpy, torch seeds</text>
+<text class="s" x="64" y="206">+ cudnn.deterministic = True</text>
+<text class="s m" x="64" y="224">fixes init, shuffle, dropout</text>
+<text class="s m" x="10" y="286">Model comparison: layers 1–2 usually enough.</text>
+<text class="s m" x="10" y="304">Regulated work: Docker is the floor.</text>
+</svg>
+<figcaption>Each outer layer pins something the inner one cannot: seeds fix randomness, pins fix libraries, Docker fixes the whole system.</figcaption>
+</figure>
+
 With reproducibility handled, new problem appears. TuneKeep Random Forest has hyperparameters — `n_estimators`, `max_depth`, `min_samples_leaf` — and we picked them by gut feel. Better combination may exist. But five hyperparameters with ten possible values each means 100,000 combinations. Need smarter search.
 
 ## Hyperparameter Optimization: Searching Smarter
@@ -195,6 +243,32 @@ Naive approach is **grid search**: define value grid for each hyperparameter and
 
 **Random search** improves this by sampling randomly from ranges. Bergstra and Bengio showed in 2012 that random search often beats grid search with same compute budget. Reason: in most problems, one or two hyperparameters matter far more than rest. Grid search wastes budget on unimportant ones. Random search is more likely to explore important ones.
 
+<figure class="dg">
+<svg viewBox="0 0 480 316" role="img" aria-label="Two square plots with 9 trials each. Grid search places points on a 3 by 3 grid, so it tries only 3 values of the important parameter. Random search tries 9 different values of it.">
+<text class="h" x="10" y="20">9 trials each: grid vs random</text>
+<text class="h" x="120" y="42" text-anchor="middle">Grid</text>
+<text class="h" x="360" y="42" text-anchor="middle">Random</text>
+<rect class="bx" x="30" y="50" width="180" height="180"/>
+<rect class="bx" x="270" y="50" width="180" height="180"/>
+<circle class="fw" cx="60" cy="80" r="5"/><circle class="fw" cx="120" cy="80" r="5"/><circle class="fw" cx="180" cy="80" r="5"/>
+<circle class="fw" cx="60" cy="140" r="5"/><circle class="fw" cx="120" cy="140" r="5"/><circle class="fw" cx="180" cy="140" r="5"/>
+<circle class="fw" cx="60" cy="200" r="5"/><circle class="fw" cx="120" cy="200" r="5"/><circle class="fw" cx="180" cy="200" r="5"/>
+<circle class="fo" cx="288" cy="190" r="5"/><circle class="fo" cx="310" cy="98" r="5"/><circle class="fo" cx="336" cy="160" r="5"/>
+<circle class="fo" cx="352" cy="62" r="5"/><circle class="fo" cx="378" cy="210" r="5"/><circle class="fo" cx="394" cy="120" r="5"/>
+<circle class="fo" cx="410" cy="176" r="5"/><circle class="fo" cx="428" cy="84" r="5"/><circle class="fo" cx="442" cy="140" r="5"/>
+<path class="lw" d="M60,236 V248 M120,236 V248 M180,236 V248"/>
+<path class="lo" d="M288,236 V248 M310,236 V248 M336,236 V248 M352,236 V248 M378,236 V248 M394,236 V248 M410,236 V248 M428,236 V248 M442,236 V248"/>
+<text class="s" x="120" y="264" text-anchor="middle">important param</text>
+<text class="s" x="360" y="264" text-anchor="middle">important param</text>
+<text class="s m" x="18" y="140" text-anchor="middle" transform="rotate(-90 18 140)">minor param</text>
+<text class="s m" x="258" y="140" text-anchor="middle" transform="rotate(-90 258 140)">minor param</text>
+<text class="s wa" x="120" y="282" text-anchor="middle">3 values tried</text>
+<text class="s ok" x="360" y="282" text-anchor="middle">9 values tried</text>
+<text class="s m" x="10" y="306">Full grid, 5 params × 3 values = 3⁵ = 243 runs</text>
+</svg>
+<figcaption>When one parameter matters most, random search tests many more of its values for the same number of runs.</figcaption>
+</figure>
+
 But both approaches are blind. They do not learn from previous trials. If last 20 experiments showed learning rates below 0.001 always perform poorly, grid and random search still keep trying them.
 
 ### Optuna and the TPE Algorithm
@@ -204,6 +278,26 @@ But both approaches are blind. They do not learn from previous trials. If last 2
 Imagine 30 trials already ran. TPE splits results into two groups: "good" trials (top 20% by validation score) and "bad" trials (rest). Then it asks: what do hyperparameters of good trials look like? What do hyperparameters of bad trials look like? For each hyperparameter, it fits one probability distribution for good results and another for bad results. Next trial samples from good distribution, then checks whether sample is much more likely under good distribution than bad one. That ratio — good likelihood divided by bad likelihood — guides search.
 
 Beauty of this approach: it models what works without modeling whole objective surface. It does not try to predict exact score for each configuration. It only separates likely-good configurations from likely-bad ones. That distinction is easier to learn. That is why TPE works well even with few trials.
+
+<figure class="dg">
+<svg viewBox="0 0 480 302" role="img" aria-label="TPE: past trials are split into good, the top 20 percent, and bad, the rest. A density l of x is fit to the good trials and g of x to the bad ones. The next trial goes where l over g is high.">
+<text class="h" x="10" y="20">TPE: good trials vs bad trials</text>
+<path class="lo" d="M40,195.7 L46,195.4 L52,195.0 L58,194.4 L64,193.5 L70,192.2 L76,190.4 L82,187.8 L88,184.3 L94,179.8 L100,174.0 L106,166.9 L112,158.6 L118,149.0 L124,138.3 L130,127.0 L136,115.6 L142,104.5 L148,94.5 L154,86.2 L160,80.1 L166,76.7 L172,76.2 L178,78.6 L184,83.9 L190,91.5 L196,101.0 L202,111.8 L208,123.2 L214,134.6 L220,145.5 L226,155.5 L232,164.3 L238,171.8 L244,178.0 L250,182.9 L256,186.7 L262,189.6 L268,191.7 L274,193.2 L280,194.2 L286,194.9 L292,195.3 L298,195.6 L310,195.9 L460,196"/>
+<path class="lw" d="M40,195.3 L52,195.0 L64,194.5 L76,193.8 L88,192.9 L100,191.6 L112,189.9 L124,187.8 L136,185.1 L148,181.9 L160,178.0 L172,173.5 L184,168.4 L196,162.9 L208,157.0 L220,151.0 L232,145.2 L244,139.7 L256,134.8 L268,130.8 L280,127.9 L292,126.3 L298,126.0 L304,126.1 L316,127.2 L328,129.7 L340,133.3 L352,137.9 L364,143.3 L376,149.1 L388,155.0 L400,161.0 L412,166.6 L424,171.8 L436,176.5 L448,180.6 L460,184.1"/>
+<text class="s ok" x="186" y="66" text-anchor="middle">l(x)</text>
+<text class="s wa" x="330" y="116" text-anchor="middle">g(x)</text>
+<path class="la dash" d="M148,46 V226"/>
+<text class="s ac" x="154" y="44">next trial: high l/g</text>
+<circle class="fo" cx="150" cy="210" r="4"/><circle class="fo" cx="160" cy="210" r="4"/><circle class="fo" cx="168" cy="210" r="4"/><circle class="fo" cx="176" cy="210" r="4"/><circle class="fo" cx="184" cy="210" r="4"/><circle class="fo" cx="196" cy="210" r="4"/>
+<circle class="fw" cx="60" cy="222" r="4"/><circle class="fw" cx="84" cy="222" r="4"/><circle class="fw" cx="104" cy="222" r="4"/><circle class="fw" cx="120" cy="222" r="4"/><circle class="fw" cx="140" cy="222" r="4"/><circle class="fw" cx="186" cy="222" r="4"/><circle class="fw" cx="206" cy="222" r="4"/><circle class="fw" cx="220" cy="222" r="4"/><circle class="fw" cx="236" cy="222" r="4"/><circle class="fw" cx="250" cy="222" r="4"/><circle class="fw" cx="262" cy="222" r="4"/><circle class="fw" cx="274" cy="222" r="4"/><circle class="fw" cx="284" cy="222" r="4"/><circle class="fw" cx="294" cy="222" r="4"/><circle class="fw" cx="304" cy="222" r="4"/><circle class="fw" cx="314" cy="222" r="4"/><circle class="fw" cx="324" cy="222" r="4"/><circle class="fw" cx="336" cy="222" r="4"/><circle class="fw" cx="350" cy="222" r="4"/><circle class="fw" cx="366" cy="222" r="4"/><circle class="fw" cx="384" cy="222" r="4"/><circle class="fw" cx="404" cy="222" r="4"/><circle class="fw" cx="424" cy="222" r="4"/><circle class="fw" cx="446" cy="222" r="4"/>
+<path class="ln" d="M40,232 H460"/>
+<text class="s" x="250" y="250" text-anchor="middle">one hyperparameter value →</text>
+<rect class="fo" x="10" y="264" width="10" height="10"/><text class="s" x="26" y="274">6 good (top 20% of 30)</text>
+<rect class="fw" x="250" y="264" width="10" height="10"/><text class="s" x="266" y="274">24 bad (the rest)</text>
+<text class="s m" x="10" y="294">Each dot is one past trial.</text>
+</svg>
+<figcaption>TPE does not model the score; it models where good trials sit versus bad ones and samples where good is most likely.</figcaption>
+</figure>
 
 Here is TuneKeep version:
 
@@ -235,6 +329,23 @@ print(f"Best params: {study.best_params}")
 
 After 100 trials, Optuna finds 0.74 F1. That beats hand-tuned 0.72 without us making next-trial decisions manually.
 
+<figure class="dg">
+<svg viewBox="0 0 480 214" role="img" aria-label="Bar chart of F1: logistic regression baseline 0.583, best manual run 0.72, Optuna after 100 trials 0.74. The baseline is the floor every model must beat.">
+<text class="h" x="10" y="20">TuneKeep churn F1, step by step</text>
+<text class="s" x="10" y="57">baseline LogReg</text>
+<rect class="bx" x="150" y="40" width="204" height="26"/><text class="s" x="360" y="57">0.583</text>
+<text class="s" x="10" y="97">best manual run</text>
+<rect class="bxa" x="150" y="80" width="252" height="26"/><text class="s" x="408" y="97">0.72</text>
+<text class="s" x="10" y="137">Optuna, 100 trials</text>
+<rect class="bxo" x="150" y="120" width="259" height="26"/><text class="s ok" x="415" y="137">0.74</text>
+<path class="ln" d="M150,34 V156"/>
+<path class="lw dash" d="M354,34 V160"/>
+<text class="s wa" x="354" y="176" text-anchor="middle">floor = 0.583</text>
+<text class="s m" x="10" y="204">Rule only (no ML): 41% recall at 67% precision.</text>
+</svg>
+<figcaption>The baseline sets the floor; tracking and then Optuna each push F1 above it.</figcaption>
+</figure>
+
 ### Ray Tune and Early Stopping
 
 When each trial takes hours — deep learning model, for example — running 100 sequentially hurts. **Ray Tune** helps with two ideas: parallelism and early stopping.
@@ -242,6 +353,30 @@ When each trial takes hours — deep learning model, for example — running 100
 Parallelism is simple: Ray distributes trials across multiple GPUs or machines. Scheduler is important part. Ray Tune's **ASHA** (Asynchronous Successive Halving Algorithm) starts many trials with small resource budget — say, 5 epochs each. After 5 epochs, it checks results and kills bottom half. Survivors get 10 more epochs. Kill bottom half again. Continue until few trials remain with full training budget.
 
 Insight: model that performs terribly after 5 epochs rarely becomes best model after 50 epochs. Cut losers early, and ASHA explores more configurations with same total compute. In practice, it can evaluate 10x more configurations than naive approach on same GPU budget.
+
+<figure class="dg">
+<svg viewBox="0 0 480 292" role="img" aria-label="Learning curves of 8 trials. At epoch 5 the bottom half is stopped. The survivors train to epoch 15, where the bottom half is stopped again. The last two train to the full budget.">
+<text class="s m" x="50" y="30">val score</text>
+<path class="ln" d="M50,40 V240 H460"/>
+<path class="ln dash" d="M90,50 V240 M170,50 V240"/>
+<text class="s" x="90" y="46" text-anchor="middle">5</text>
+<text class="s" x="170" y="46" text-anchor="middle">15</text>
+<text class="s" x="450" y="258" text-anchor="end">50 epochs</text>
+<path class="la" d="M50,205.0 L58,169.9 L66,144.8 L74,126.8 L82,113.8 L90,104.6 L106,93.2 L122,87.4 L138,84.4 L154,82.8 L170,82.0 L210,81.4 L250,81.2 L450,81.2"/>
+<path class="la" d="M50,207.2 L58,174.5 L66,151.1 L74,134.4 L82,122.4 L90,113.8 L106,103.2 L122,97.7 L138,94.9 L154,93.5 L170,92.8 L210,92.1 L250,92.0 L450,92.0"/>
+<path class="lw" d="M50,210.1 L58,180.7 L66,159.6 L74,144.5 L82,133.7 L90,126.0 L106,116.5 L122,111.6 L138,109.1 L154,107.8 L170,107.1"/>
+<path class="lw" d="M50,212.2 L58,185.3 L66,166.0 L74,152.2 L82,142.3 L90,135.2 L106,126.4 L122,121.9 L138,119.6 L154,118.4 L170,117.8"/>
+<path class="lw" d="M50,215.1 L58,191.4 L66,174.5 L74,162.3 L82,153.6 L90,147.4"/>
+<path class="lw" d="M50,217.3 L58,196.1 L66,180.8 L74,169.9 L82,162.1 L90,156.5"/>
+<path class="lw" d="M50,220.2 L58,202.2 L66,189.3 L74,180.1 L82,173.5 L90,168.8"/>
+<path class="lw" d="M50,222.3 L58,206.8 L66,195.7 L74,187.7 L82,182.0 L90,177.9"/>
+<text class="s wa" x="96" y="200">bottom half stopped</text>
+<text class="s wa" x="176" y="134">bottom half stopped</text>
+<text class="s ok" x="300" y="72">full budget</text>
+<text class="s m" x="10" y="282">Cut losers early → try more configs on the same GPUs</text>
+</svg>
+<figcaption>ASHA gives every trial a small budget, stops the weaker half at each check, and spends the rest on the leaders.</figcaption>
+</figure>
 
 "Asynchronous" means trials do not wait for each other. If trial 17 finishes first 5 epochs while trial 3 is still on epoch 2, ASHA can decide trial 17 immediately. This keeps GPU utilization high and avoids idle time common in synchronous approaches.
 
@@ -272,6 +407,33 @@ client.transition_model_version_stage(
     stage="Staging"
 )
 ```
+
+<figure class="dg">
+<svg viewBox="0 0 480 282" role="img" aria-label="Registry stages from top to bottom: None, Staging after offline evaluation passes, Production after it survives an A/B test, Archived when a newer version replaces it. A version record holds stage, date March 15, A/B lift of 2.1 percent, training data January to February, and run metrics.">
+<defs><marker id="b1503c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="20" y="20">Model registry stages</text>
+<rect class="bx" x="20" y="34" width="140" height="34" rx="5"/><text x="90" y="56" text-anchor="middle">None</text>
+<path class="la" d="M90,68 V98" marker-end="url(#b1503c)"/>
+<text class="s ac" x="102" y="88">offline eval passes</text>
+<rect class="bxa" x="20" y="100" width="140" height="34" rx="5"/><text x="90" y="122" text-anchor="middle">Staging</text>
+<path class="la" d="M90,134 V164" marker-end="url(#b1503c)"/>
+<text class="s ac" x="102" y="154">survives A/B test</text>
+<rect class="bxo" x="20" y="166" width="140" height="34" rx="5"/><text x="90" y="188" text-anchor="middle">Production</text>
+<path class="la" d="M90,200 V230" marker-end="url(#b1503c)"/>
+<text class="s ac" x="102" y="220">newer version replaces</text>
+<rect class="bx" x="20" y="232" width="140" height="34" rx="5"/><text class="m" x="90" y="254" text-anchor="middle">Archived</text>
+<rect class="bx" x="290" y="34" width="180" height="232" rx="6"/>
+<text class="h" x="304" y="58">version 3 record</text>
+<text class="s" x="304" y="86">stage: Production</text>
+<text class="s" x="304" y="110">since: March 15</text>
+<text class="s" x="304" y="134">A/B: +2.1% retention</text>
+<text class="s" x="304" y="158">data: Jan–Feb</text>
+<text class="s" x="304" y="182">run id + metrics</text>
+<text class="s" x="304" y="206">who promoted it</text>
+<text class="s ok" x="304" y="244">never overwritten</text>
+</svg>
+<figcaption>A model moves down the stages only after passing each check, and every version keeps its full record for audits and rollback.</figcaption>
+</figure>
 
 Each version carries metadata: which experiment run produced it, what data it trained on, what evaluation metrics it got, who promoted it, and when. This is audit trail. Six months later, when model behaves oddly and someone asks "what changed?", registry answers: version 3 reached production on March 15 after passing A/B test with 2.1% lift in retention, trained on January-through-February data.
 
@@ -310,6 +472,43 @@ for test_month in months:
     score = f1_score(test["churned"], model.predict(test[features]))
     print(f"Test month {test_month}: F1 = {score:.3f}")
 ```
+
+<figure class="dg">
+<svg viewBox="0 0 480 372" role="img" aria-label="Top: a random split mixes test months among training months, while a temporal split trains on January to October and tests on November and December. Bottom: an expanding-window backtest tests March to July, each time training on all earlier months; example F1 swings from 0.74 in March to 0.61 in May to 0.73 in July.">
+<text class="h" x="8" y="18">Random vs temporal split</text>
+<text class="s m" x="77" y="40" text-anchor="middle">J</text><text class="s m" x="111" y="40" text-anchor="middle">F</text><text class="s m" x="145" y="40" text-anchor="middle">M</text><text class="s m" x="179" y="40" text-anchor="middle">A</text><text class="s m" x="213" y="40" text-anchor="middle">M</text><text class="s m" x="247" y="40" text-anchor="middle">J</text><text class="s m" x="281" y="40" text-anchor="middle">J</text><text class="s m" x="315" y="40" text-anchor="middle">A</text><text class="s m" x="349" y="40" text-anchor="middle">S</text><text class="s m" x="383" y="40" text-anchor="middle">O</text><text class="s m" x="417" y="40" text-anchor="middle">N</text><text class="s m" x="451" y="40" text-anchor="middle">D</text>
+<text class="s" x="4" y="65">random</text>
+<rect class="bxa" x="60" y="48" width="34" height="24"/><rect class="bxa" x="128" y="48" width="34" height="24"/><rect class="bxa" x="162" y="48" width="34" height="24"/><rect class="bxa" x="196" y="48" width="34" height="24"/><rect class="bxa" x="264" y="48" width="34" height="24"/><rect class="bxa" x="298" y="48" width="34" height="24"/><rect class="bxa" x="366" y="48" width="34" height="24"/><rect class="bxa" x="400" y="48" width="34" height="24"/><rect class="bxa" x="434" y="48" width="34" height="24"/><rect class="bxw" x="94" y="48" width="34" height="24"/><rect class="bxw" x="230" y="48" width="34" height="24"/><rect class="bxw" x="332" y="48" width="34" height="24"/><text class="s wa" x="111" y="65" text-anchor="middle">test</text><text class="s wa" x="247" y="65" text-anchor="middle">test</text><text class="s wa" x="349" y="65" text-anchor="middle">test</text>
+<text class="s" x="4" y="97">by time</text>
+<rect class="bxa" x="60" y="80" width="34" height="24"/><rect class="bxa" x="94" y="80" width="34" height="24"/><rect class="bxa" x="128" y="80" width="34" height="24"/><rect class="bxa" x="162" y="80" width="34" height="24"/><rect class="bxa" x="196" y="80" width="34" height="24"/><rect class="bxa" x="230" y="80" width="34" height="24"/><rect class="bxa" x="264" y="80" width="34" height="24"/><rect class="bxa" x="298" y="80" width="34" height="24"/><rect class="bxa" x="332" y="80" width="34" height="24"/><rect class="bxa" x="366" y="80" width="34" height="24"/><rect class="bxo" x="400" y="80" width="34" height="24"/><rect class="bxo" x="434" y="80" width="34" height="24"/>
+<path class="ln dash" d="M400,76 V112"/><text class="s ok" x="417" y="97" text-anchor="middle">test</text><text class="s ok" x="451" y="97" text-anchor="middle">test</text>
+<text class="s" x="400" y="126" text-anchor="middle">cutoff Oct 31</text>
+<rect class="bxa" x="8" y="136" width="12" height="12"/><text class="s" x="26" y="147">train</text>
+<rect class="bxw" x="90" y="136" width="12" height="12"/><text class="s" x="108" y="147">test, mixed in</text>
+<rect class="bxo" x="250" y="136" width="12" height="12"/><text class="s" x="268" y="147">test, after train</text>
+<line class="gr" x1="8" y1="160" x2="472" y2="160"/>
+<text class="h" x="8" y="184">Expanding-window backtest</text>
+<text class="s m" x="77" y="204" text-anchor="middle">J</text><text class="s m" x="111" y="204" text-anchor="middle">F</text><text class="s m" x="145" y="204" text-anchor="middle">M</text><text class="s m" x="179" y="204" text-anchor="middle">A</text><text class="s m" x="213" y="204" text-anchor="middle">M</text><text class="s m" x="247" y="204" text-anchor="middle">J</text><text class="s m" x="281" y="204" text-anchor="middle">J</text>
+<text class="s m" x="322" y="204">example F1</text>
+<text class="s" x="4" y="227">Mar</text>
+<rect class="bxa" x="60" y="212" width="34" height="22"/><rect class="bxa" x="94" y="212" width="34" height="22"/><rect class="bxo" x="128" y="212" width="34" height="22"/>
+<text class="s" x="322" y="227">0.74</text>
+<text class="s" x="4" y="253">Apr</text>
+<rect class="bxa" x="60" y="238" width="34" height="22"/><rect class="bxa" x="94" y="238" width="34" height="22"/><rect class="bxa" x="128" y="238" width="34" height="22"/><rect class="bxo" x="162" y="238" width="34" height="22"/>
+<text class="s m" x="322" y="253">…</text>
+<text class="s" x="4" y="279">May</text>
+<rect class="bxa" x="60" y="264" width="34" height="22"/><rect class="bxa" x="94" y="264" width="34" height="22"/><rect class="bxa" x="128" y="264" width="34" height="22"/><rect class="bxa" x="162" y="264" width="34" height="22"/><rect class="bxo" x="196" y="264" width="34" height="22"/>
+<text class="s wa" x="322" y="279">0.61</text>
+<text class="s" x="4" y="305">Jun</text>
+<rect class="bxa" x="60" y="290" width="34" height="22"/><rect class="bxa" x="94" y="290" width="34" height="22"/><rect class="bxa" x="128" y="290" width="34" height="22"/><rect class="bxa" x="162" y="290" width="34" height="22"/><rect class="bxa" x="196" y="290" width="34" height="22"/><rect class="bxo" x="230" y="290" width="34" height="22"/>
+<text class="s m" x="322" y="305">…</text>
+<text class="s" x="4" y="331">Jul</text>
+<rect class="bxa" x="60" y="316" width="34" height="22"/><rect class="bxa" x="94" y="316" width="34" height="22"/><rect class="bxa" x="128" y="316" width="34" height="22"/><rect class="bxa" x="162" y="316" width="34" height="22"/><rect class="bxa" x="196" y="316" width="34" height="22"/><rect class="bxa" x="230" y="316" width="34" height="22"/><rect class="bxo" x="264" y="316" width="34" height="22"/>
+<text class="s" x="322" y="331">0.73</text>
+<text class="s m" x="8" y="362">Big swings: find the seasonal cause before shipping.</text>
+</svg>
+<figcaption>Test only on months after the training months; a backtest repeats this for several months to see if the score holds.</figcaption>
+</figure>
 
 If performance stays stable across all five windows, confidence in generalization goes up. If it swings wildly — 0.74 in March, 0.61 in May, 0.73 in July — model may be sensitive to seasonal patterns or distribution shifts. Understand why before shipping.
 

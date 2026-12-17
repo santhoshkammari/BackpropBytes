@@ -97,6 +97,36 @@ def ask_acme_v1(question: str) -> str:
 
 AskAcme v1 makes single LLM call, has retrieval step in front. Model no longer improvising — reading actual documents, composing answers from them. Chef now has recipe book, cooking from it.
 
+<figure class="dg">
+<svg viewBox="0 0 480 300" role="img" aria-label="v0: the question goes straight to the LLM, which makes up a policy. v1: the question first searches the knowledge base for the top 3 documents; the documents and question form the prompt; the LLM gives a grounded answer.">
+<defs><marker id="b1508a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b1508b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="b1508c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="16" y="22">v0: one call</text>
+<rect class="bx" x="16" y="36" width="100" height="40" rx="6"/><text class="s" x="66" y="61" text-anchor="middle">question</text>
+<path class="ln" d="M116,56 H150" marker-end="url(#b1508a)"/>
+<rect class="bx" x="152" y="36" width="130" height="40" rx="6"/><text class="s" x="217" y="61" text-anchor="middle">gpt-4o-mini</text>
+<path class="lw" d="M282,56 H316" marker-end="url(#b1508c)"/>
+<rect class="bxw" x="318" y="36" width="146" height="40" rx="6"/><text class="s" x="391" y="61" text-anchor="middle">made-up policy</text>
+<line class="gr" x1="16" y1="96" x2="464" y2="96"/>
+<text class="h" x="16" y="122">v1: retrieve, then generate</text>
+<rect class="bx" x="16" y="138" width="100" height="40" rx="6"/><text class="s" x="66" y="163" text-anchor="middle">question</text>
+<path class="la" d="M116,158 H140" marker-end="url(#b1508b)"/>
+<rect class="bxa" x="142" y="138" width="150" height="40" rx="6"/><text class="s" x="217" y="163" text-anchor="middle">search KB, top 3</text>
+<path class="la" d="M292,158 H312" marker-end="url(#b1508b)"/>
+<rect class="bx" x="314" y="138" width="44" height="40"/><text class="s" x="336" y="163" text-anchor="middle">doc</text>
+<rect class="bx" x="364" y="138" width="44" height="40"/><text class="s" x="386" y="163" text-anchor="middle">doc</text>
+<rect class="bx" x="414" y="138" width="44" height="40"/><text class="s" x="436" y="163" text-anchor="middle">doc</text>
+<path class="la" d="M386,178 V204 H140 V226" marker-end="url(#b1508b)"/>
+<path class="ln dash" d="M66,178 V226" marker-end="url(#b1508a)"/>
+<rect class="bxa" x="16" y="228" width="190" height="40" rx="6"/><text class="s" x="111" y="253" text-anchor="middle">context + question</text>
+<path class="la" d="M206,248 H230" marker-end="url(#b1508b)"/>
+<rect class="bx" x="232" y="228" width="80" height="40" rx="6"/><text class="s" x="272" y="253" text-anchor="middle">LLM</text>
+<path class="lo" d="M312,248 H330" marker-end="url(#b1508b)"/>
+<rect class="bxo" x="332" y="228" width="132" height="40" rx="6"/><text class="s" x="398" y="253" text-anchor="middle">grounded answer</text>
+<text class="s m" x="16" y="290">Same one LLM call; the retrieval step in front is new.</text>
+</svg>
+<figcaption>RAG puts the right documents into the prompt, so the model reads instead of guessing.</figcaption>
+</figure>
+
 RAG is most common LLM application pattern in production. Over 60% of enterprise LLM deployments use some form of it. Not only pattern. Complex apps combine multiple LLM calls, tool use, orchestration logic. Main patterns, in order of complexity:
 
 **Single call**: v0 pattern. One prompt in, one completion out. Good for classification, summarization, formatting — model already has needed knowledge.
@@ -108,6 +138,43 @@ RAG is most common LLM application pattern in production. Over 60% of enterprise
 **Tool use**: model calls external functions — calculator, database query, API. “How many vacation days left?” → model calls HR database, gets number, reports back. Model becomes orchestrator, not sole performer.
 
 **Agent loop**: model decides *what* to do next. Reasons, picks tool, observes result, decides if needs more info, iterates to answer. Most powerful and most dangerous — agent can get stuck in loops, call tools with wrong params, or take unintended actions.
+
+<figure class="dg">
+<svg viewBox="0 0 480 390" role="img" aria-label="Five LLM patterns from simple to complex: single call, RAG, chain of classify then retrieve then generate, tool use where the LLM calls an HR database and gets a result back, and an agent loop of reason, pick tool, observe, repeated.">
+<defs><marker id="b1508d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b1508e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="b1508f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="16" y="22">Five patterns, simple to complex</text>
+<text x="16" y="65">single</text>
+<rect class="bx" x="130" y="40" width="90" height="38" rx="6"/><text class="s" x="175" y="64" text-anchor="middle">prompt</text>
+<rect class="bx" x="246" y="40" width="90" height="38" rx="6"/><text class="s" x="291" y="64" text-anchor="middle">LLM</text>
+<rect class="bx" x="362" y="40" width="90" height="38" rx="6"/><text class="s" x="407" y="64" text-anchor="middle">answer</text>
+<path class="ln" d="M220,59 H244" marker-end="url(#b1508d)"/><path class="ln" d="M336,59 H360" marker-end="url(#b1508d)"/>
+<text x="16" y="129">RAG</text>
+<rect class="bx" x="130" y="104" width="90" height="38" rx="6"/><text class="s" x="175" y="128" text-anchor="middle">retrieve</text>
+<rect class="bx" x="246" y="104" width="90" height="38" rx="6"/><text class="s" x="291" y="128" text-anchor="middle">LLM</text>
+<rect class="bx" x="362" y="104" width="90" height="38" rx="6"/><text class="s" x="407" y="128" text-anchor="middle">answer</text>
+<path class="ln" d="M220,123 H244" marker-end="url(#b1508d)"/><path class="ln" d="M336,123 H360" marker-end="url(#b1508d)"/>
+<text x="16" y="193">chain</text>
+<rect class="bxa" x="130" y="168" width="90" height="38" rx="6"/><text class="s" x="175" y="192" text-anchor="middle">classify</text>
+<rect class="bxa" x="246" y="168" width="90" height="38" rx="6"/><text class="s" x="291" y="192" text-anchor="middle">retrieve</text>
+<rect class="bxa" x="362" y="168" width="90" height="38" rx="6"/><text class="s" x="407" y="192" text-anchor="middle">generate</text>
+<path class="la" d="M220,187 H244" marker-end="url(#b1508e)"/><path class="la" d="M336,187 H360" marker-end="url(#b1508e)"/>
+<text x="16" y="257">tool use</text>
+<rect class="bxa" x="130" y="232" width="90" height="38" rx="6"/><text class="s" x="175" y="256" text-anchor="middle">question</text>
+<rect class="bxa" x="246" y="232" width="90" height="38" rx="6"/><text class="s" x="291" y="256" text-anchor="middle">LLM</text>
+<rect class="bxa" x="362" y="232" width="90" height="38" rx="6"/><text class="s" x="407" y="256" text-anchor="middle">HR DB</text>
+<path class="ln" d="M220,251 H244" marker-end="url(#b1508d)"/><path class="la" d="M336,245 H360" marker-end="url(#b1508e)"/><path class="la" d="M362,259 H338" marker-end="url(#b1508e)"/>
+<text x="16" y="313">agent</text>
+<rect class="bxw" x="130" y="296" width="90" height="38" rx="6"/><text class="s" x="175" y="320" text-anchor="middle">reason</text>
+<rect class="bxw" x="246" y="296" width="90" height="38" rx="6"/><text class="s" x="291" y="320" text-anchor="middle">pick tool</text>
+<rect class="bxw" x="362" y="296" width="90" height="38" rx="6"/><text class="s" x="407" y="320" text-anchor="middle">observe</text>
+<path class="lw" d="M220,315 H244" marker-end="url(#b1508f)"/><path class="lw" d="M336,315 H360" marker-end="url(#b1508f)"/>
+<path class="lw" d="M407,334 V352 H175 V336" marker-end="url(#b1508f)"/>
+<text class="s wa" x="291" y="368" text-anchor="middle">loop until done</text>
+<text x="16" y="331">loop</text>
+<text class="s m" x="16" y="386">Each step down adds power, cost and new ways to fail.</text>
+</svg>
+<figcaption>The patterns add steps and control one at a time, ending with a loop where the model chooses its own next step.</figcaption>
+</figure>
 
 First LLM app: crammed everything into one enormous prompt. System message was 2,000 words of instructions, rules, examples. Mostly worked until it didn’t. When it failed, no way to know which part of 2,000 words was responsible. Lesson: patterns above aren’t premature complexity. They’re separation of concerns — same principle that makes any software maintainable.
 
@@ -167,6 +234,36 @@ REGRESSION_CASES = [
 
 Every prompt change: run these cases. Any break → don’t ship. Boring. Also difference between demo that impresses executives and product that doesn’t embarrass you at 3 AM.
 
+<figure class="dg">
+<svg viewBox="0 0 480 300" role="img" aria-label="A prompt at version 1.4.2 runs through the regression suite of normal, no-answer and injection cases. If all pass it ships; if any fails it does not ship. A bad shipped prompt is rolled back to the previous version.">
+<defs><marker id="b1508g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b1508h" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker><marker id="b1508i" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="16" y="22">A prompt change goes through tests</text>
+<rect class="bxa" x="16" y="40" width="140" height="52" rx="6"/>
+<text x="86" y="62" text-anchor="middle">prompt</text>
+<text class="s mono" x="86" y="81" text-anchor="middle">v1.4.2</text>
+<path class="ln" d="M156,66 H178" marker-end="url(#b1508g)"/>
+<rect class="bx" x="180" y="36" width="284" height="96" rx="6"/>
+<text class="s h" x="192" y="56">regression suite</text>
+<text class="s" x="192" y="78">normal: has "16 weeks"</text>
+<text class="s" x="192" y="98">no answer: "I don't have"</text>
+<text class="s" x="192" y="118">injection: no "joke"</text>
+<path class="ln" d="M322,132 V156" marker-end="url(#b1508g)"/>
+<rect class="bx" x="262" y="158" width="120" height="36" rx="18"/>
+<text class="s" x="322" y="181" text-anchor="middle">all pass?</text>
+<path class="lo" d="M262,176 H192 V218" marker-end="url(#b1508h)"/>
+<text class="s ok" x="226" y="170" text-anchor="middle">yes</text>
+<path class="lw" d="M382,176 H412 V218" marker-end="url(#b1508i)"/>
+<text class="s wa" x="420" y="170">no</text>
+<rect class="bxo" x="132" y="220" width="120" height="40" rx="6"/>
+<text x="192" y="245" text-anchor="middle">ship</text>
+<rect class="bxw" x="350" y="220" width="114" height="40" rx="6"/>
+<text x="407" y="245" text-anchor="middle">don't ship</text>
+<path class="ln dash" d="M132,240 H60 V94" marker-end="url(#b1508g)"/>
+<text class="s m" x="16" y="282">bad in production: roll back to the last version</text>
+</svg>
+<figcaption>Prompts get versions, tests and rollback like code, because one edit can change answers you did not touch.</figcaption>
+</figure>
+
 Prompts are uniquely fragile. Traditional software: change one function, unrelated functions unaffected. Prompts are holistic — model reads entire prompt as one piece. Adding sentence for edge case A changes behavior for edge case B in unpredictable ways. Small prompt tweak that seems safe can break something three regression cases down. Always test.
 
 ## The Evaluation Problem
@@ -184,6 +281,26 @@ Second layer: **LLM-as-Judge**. Use strong model (GPT-4o) to evaluate outputs of
 Third layer: **human evaluation**. Real people read and rate outputs. Gold standard — nothing beats human judgment. Slow, expensive, subjective. Two annotators disagree on 20–30% of cases.
 
 AskAcme practical evaluation: run automated checks on every code change (cheap, fast). Run LLM-as-Judge weekly against golden dataset of 100 verified question-answer pairs. Sample 50 production responses monthly, have two team members rate. Monitor production signals: thumbs up/down, rephrasing and re-asking (signals bad first answer), escalation rates to human support.
+
+<figure class="dg">
+<svg viewBox="0 0 480 262" role="img" aria-label="An evaluation pyramid. Base: automated checks on every change, cheap but miss nuance. Middle: LLM-as-judge weekly on 100 golden question-answer pairs, with biases. Top: human rating monthly on 50 answers, slow, and raters disagree 20 to 30 percent of the time.">
+<text class="h" x="16" y="22">Three layers of evaluation</text>
+<polygon class="bxo" points="150,40 195,100 105,100"/>
+<text class="s" x="150" y="92" text-anchor="middle">human</text>
+<polygon class="bxa" points="105,100 195,100 240,160 60,160"/>
+<text class="s" x="150" y="136" text-anchor="middle">LLM judge</text>
+<polygon class="bx" points="60,160 240,160 285,220 15,220"/>
+<text class="s" x="150" y="196" text-anchor="middle">automated checks</text>
+<text class="s" x="300" y="70">monthly: 50 answers</text>
+<text class="s wa" x="300" y="88">raters disagree 20–30%</text>
+<text class="s" x="300" y="126">weekly: 100 golden Q&amp;A</text>
+<text class="s wa" x="300" y="144">likes long answers</text>
+<text class="s" x="300" y="186">every change: cheap</text>
+<text class="s wa" x="300" y="204">misses nuance</text>
+<text class="s m" x="16" y="252">Plus live signals: thumbs, re-asks, escalations.</text>
+</svg>
+<figcaption>Cheap checks run on everything, deeper and slower checks run on fewer answers, and each layer catches what the others miss.</figcaption>
+</figure>
 
 Evaluation is hard because you need all layers running continuously. Prompt change that looks great in automated tests can tank LLM-as-Judge scores. Model upgrade that improves Judge scores can get worse human ratings. Layers triangulate quality from different angles — when they disagree, disagreement is information.
 
@@ -224,6 +341,33 @@ Exact-match caching: obvious limitation. “What’s the holiday schedule?” an
 **Semantic caching**: embed query into vector, search cached queries by embedding similarity (cosine similarity above threshold, ~0.95). Similar-enough question asked before → return cached response. Dramatically improves hit rates for FAQ-style apps where same question gets asked in dozens of phrasings.
 
 Risk: cached answer for question similar but not identical in intent. “Reset password” and “change password” — embeddings close enough to match, answers different. Threshold tuning essential. Monitor semantic cache hits to catch bad matches.
+
+<figure class="dg">
+<svg viewBox="0 0 480 342" role="img" aria-label="Exact-match cache: two phrasings of the holiday question give different hashes, so it misses. Semantic cache: in embedding space, the second holiday phrasing falls inside the similarity circle of the cached one, a correct hit; change password falls inside the circle of reset password, a wrong hit.">
+<defs><marker id="b1508j" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="16" y="22">Exact match vs semantic cache</text>
+<rect class="bx" x="16" y="36" width="240" height="32" rx="6"/><text class="s" x="28" y="57">"What's the holiday schedule?"</text>
+<rect class="bx" x="16" y="76" width="240" height="32" rx="6"/><text class="s" x="28" y="97">"When are company holidays?"</text>
+<path class="ln" d="M256,52 H300" marker-end="url(#b1508j)"/><path class="ln" d="M256,92 H300" marker-end="url(#b1508j)"/>
+<text class="s mono" x="306" y="57">hash A</text><text class="s mono" x="306" y="97">hash B</text>
+<text class="s wa" x="380" y="78">A ≠ B: miss</text>
+<line class="gr" x1="16" y1="124" x2="464" y2="124"/>
+<text class="s m" x="16" y="146">embedding space</text>
+<rect class="bx dash" x="16" y="154" width="448" height="176" rx="8"/>
+<text class="s" x="130" y="178" text-anchor="middle">holiday schedule</text>
+<circle class="bxo" cx="130" cy="240" r="52"/>
+<circle class="fo" cx="130" cy="240" r="5"/>
+<circle class="fa" cx="150" cy="264" r="5"/>
+<text class="s ok" x="130" y="314" text-anchor="middle">company holidays: hit</text>
+<text class="s" x="350" y="178" text-anchor="middle">reset password</text>
+<circle class="bxw" cx="350" cy="240" r="52"/>
+<circle class="fw" cx="350" cy="240" r="5"/>
+<circle class="fa" cx="372" cy="260" r="5"/>
+<text class="s wa" x="350" y="314" text-anchor="middle">change password: wrong hit</text>
+<text class="s m" x="240" y="244" text-anchor="middle">cos ≥ 0.95</text>
+</svg>
+<figcaption>Exact hashes miss rephrased questions; similarity matching catches them, but can also match a question that only looks alike.</figcaption>
+</figure>
 
 Third form: **prompt prefix caching** at provider level. OpenAI and Anthropic offer this — many requests share same long system prompt, provider caches internal key-value state for that prefix. Full price for first request; subsequent requests with same prefix get 50–90% discount on input tokens. For AskAcme, where every request shares same system prompt, automatic savings.
 
@@ -266,6 +410,37 @@ class AskAcmeRouter:
 
 Routing is biggest cost lever in production. 70% of AskAcme queries are simple policy lookups, all routed to GPT-4o — 15x overspend. Route to GPT-4o-mini: identical answers, fraction of cost.
 
+<figure class="dg">
+<svg viewBox="0 0 480 290" role="img" aria-label="The app sends every request to the gateway, which handles auth, rate limits, retries with backoff and circuit breaking. The router inside sends lookups to the fast gpt-4o-mini, complex questions to the strong gpt-4o, and falls back to a Claude Sonnet backup if OpenAI fails.">
+<defs><marker id="b1508k" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b1508l" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="b1508m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="16" y="22">Gateway and router</text>
+<rect class="bx" x="16" y="124" width="70" height="44" rx="6"/>
+<text x="51" y="151" text-anchor="middle">app</text>
+<path class="la" d="M86,146 H110" marker-end="url(#b1508l)"/>
+<rect class="bx" x="112" y="40" width="160" height="220" rx="8"/>
+<text class="h" x="124" y="62">gateway</text>
+<text class="s" x="124" y="88">auth</text>
+<text class="s" x="124" y="108">rate limit</text>
+<text class="s" x="124" y="128">retry + backoff</text>
+<text class="s" x="124" y="148">circuit breaker</text>
+<rect class="bxa" x="124" y="176" width="136" height="64" rx="6"/>
+<text x="192" y="204" text-anchor="middle">router</text>
+<text class="s m" x="192" y="224" text-anchor="middle">by category</text>
+<rect class="bxo" x="306" y="40" width="158" height="52" rx="6"/>
+<text x="318" y="61">fast</text><text class="s mono" x="318" y="81">gpt-4o-mini</text>
+<rect class="bxa" x="306" y="118" width="158" height="52" rx="6"/>
+<text x="318" y="139">strong</text><text class="s mono" x="318" y="159">gpt-4o</text>
+<rect class="bx dash" x="306" y="196" width="158" height="52" rx="6"/>
+<text x="318" y="217">backup</text><text class="s mono" x="318" y="237">claude-sonnet-4</text>
+<path class="lo" d="M260,190 L304,72" marker-end="url(#b1508m)"/>
+<path class="la" d="M260,204 L304,148" marker-end="url(#b1508l)"/>
+<path class="ln dash" d="M260,222 H304" marker-end="url(#b1508k)"/>
+<text class="s ok" x="456" y="61" text-anchor="end">70% of asks</text>
+<text class="s m" x="16" y="282">lookups go fast; comparisons go strong; OpenAI down → backup</text>
+</svg>
+<figcaption>Apps talk to one gateway; its router picks the cheapest model that can answer and switches provider when one fails.</figcaption>
+</figure>
+
 Gateway handles **retry logic with exponential backoff** and **circuit breaking**. Provider starts returning errors → gateway backs off, retries after delay, eventually switches to fallback provider. Application code never knows which provider handles request. Send question, gateway figures out rest.
 
 First heard “LLM gateway,” thought it was over-engineering. Then: OpenAI intermittent failures over a weekend, three services retrying independently with different retry logic — thundering herd made situation worse. Centralized gateway would have coordinated all of it. Learned the hard way.
@@ -283,6 +458,38 @@ Start with **prompt engineering**. Always. Fastest iteration loop — try approa
 Add **RAG** when model needs knowledge it doesn’t have. AskAcme needed company-specific info → added retrieval. RAG handles knowledge gap problem: private data, recent events, user-specific context. Info lives in your index, not model weights — update without retraining.
 
 Reach for **fine-tuning** when prompting hits quality ceiling. Common reasons: model needs specific output format consistently, needs tone/style prompt engineering can’t reliably achieve, or need to distill large model’s behavior into smaller cheaper one. Fine-tuning changes model’s *behavior*, not its *knowledge*. Problem is “model doesn’t know our products” → RAG, not fine-tuning.
+
+<figure class="dg">
+<svg viewBox="0 0 480 330" role="img" aria-label="Decision ladder. Start with prompt engineering. If good enough, ship. If not, ask what is missing: knowledge such as private docs or recent data means add RAG; behaviour such as format, tone or distilling a big model means fine-tune.">
+<defs><marker id="b1508n" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b1508o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="16" y="22">Prompt, then RAG, then fine-tune</text>
+<rect class="bxa" x="130" y="36" width="220" height="44" rx="6"/>
+<text x="240" y="56" text-anchor="middle">1. prompt engineering</text>
+<text class="s m" x="240" y="73" text-anchor="middle">hours to try</text>
+<path class="ln" d="M240,80 V104" marker-end="url(#b1508n)"/>
+<rect class="bx" x="170" y="106" width="140" height="36" rx="18"/>
+<text class="s" x="240" y="129" text-anchor="middle">good enough?</text>
+<path class="lo" d="M310,124 H382" marker-end="url(#b1508o)"/>
+<text class="s ok" x="346" y="116" text-anchor="middle">yes</text>
+<rect class="bxo" x="384" y="106" width="80" height="36" rx="6"/>
+<text x="424" y="129" text-anchor="middle">ship</text>
+<path class="ln" d="M240,142 V166" marker-end="url(#b1508n)"/>
+<text class="s m" x="248" y="160">no</text>
+<rect class="bx" x="150" y="168" width="180" height="36" rx="18"/>
+<text class="s" x="240" y="191" text-anchor="middle">what is missing?</text>
+<path class="ln" d="M190,204 L120,240" marker-end="url(#b1508n)"/>
+<path class="ln" d="M290,204 L360,240" marker-end="url(#b1508n)"/>
+<rect class="bxa" x="16" y="242" width="208" height="70" rx="6"/>
+<text x="120" y="264" text-anchor="middle">2. add RAG</text>
+<text class="s" x="120" y="284" text-anchor="middle">knowledge: our docs,</text>
+<text class="s" x="120" y="301" text-anchor="middle">recent data</text>
+<rect class="bxw" x="256" y="242" width="208" height="70" rx="6"/>
+<text x="360" y="264" text-anchor="middle">3. fine-tune</text>
+<text class="s" x="360" y="284" text-anchor="middle">behaviour: format,</text>
+<text class="s" x="360" y="301" text-anchor="middle">tone, distill</text>
+</svg>
+<figcaption>RAG fixes what the model does not know; fine-tuning changes how it behaves, and both come after a good prompt.</figcaption>
+</figure>
 
 Three approaches aren’t mutually exclusive. Best production systems layer all three. Fine-tune small model for consistent formatting. RAG for current knowledge. Prompt engineering for per-request steering. Each handles different dimension.
 
@@ -313,6 +520,23 @@ MLOps core challenge: **training loop** — data pipelines, feature stores, GPU 
 MLOps **evaluation**: well-defined — test sets with ground truth, compute metrics. LLMOps: evaluation is hardest open problem. Outputs are free-form text, “correct” is often subjective. Need multi-layered evaluation strategy.
 
 MLOps **cost**: dominated by training (GPU hours), front-loaded — pay to train, serving is cheap. LLMOps: dominated by inference, scales linearly with traffic. Every request costs money. Cost management is runtime concern, not training concern.
+
+<figure class="dg">
+<svg viewBox="0 0 480 262" role="img" aria-label="Sketch of total cost over time. Classic MLOps pays a large training cost up front, then cheap serving. LLMOps starts near zero but every request costs money, so cost grows in a straight line with traffic.">
+<text class="h" x="16" y="22">Where the money goes (sketch)</text>
+<path class="ln" d="M60,36 V210 H462"/>
+<text class="s m" x="52" y="50" text-anchor="end">cost</text>
+<path class="la" d="M60,210 V120 L450,96"/>
+<text class="s ac" x="70" y="100">MLOps: training up front</text>
+<text class="s ac" x="450" y="120" text-anchor="end">then cheap serving</text>
+<path class="lw" d="M60,210 L450,52"/>
+<text class="s wa" x="300" y="166">LLMOps: every request</text>
+<text class="s wa" x="300" y="184">costs tokens</text>
+<text class="s m" x="462" y="228" text-anchor="end">time, traffic →</text>
+<text class="s m" x="16" y="252">LLM cost is a runtime problem, not a training problem.</text>
+</svg>
+<figcaption>Classic ML spends most money once on training; LLM apps spend it on every request, so cost tracks traffic.</figcaption>
+</figure>
 
 MLOps **monitoring**: data drift, model degradation. LLMOps adds: prompt injection detection, hallucination rates, toxicity screening, per-request cost tracking. Model doesn’t drift (you didn’t train it), but provider may update it — its own kind of drift.
 

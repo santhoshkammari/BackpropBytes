@@ -27,6 +27,57 @@ vLLM is a server that runs large language models on GPUs. It serves many users a
 | **Split processes** | Python can run only one thread at a time (the GIL). So HTTP, tokenizing and detokenizing run in one process, and scheduling plus GPU control run in another process (EngineCore). They talk over ZMQ sockets. | §02 |
 | **Compiled, graph-replayed model** | The model is traced once with `torch.compile`, cut into pieces at attention, and recorded as CUDA graphs. At run time vLLM replays the graphs, so the CPU does almost no work per layer. | §11 |
 
+<figure class="dg">
+<svg viewBox="0 0 480 312" role="img" aria-label="Two requests map their logical KV blocks to blocks in one GPU pool through block tables. Both use physical blocks 3 and 5 for the shared system prompt. Block 0 is a null placeholder and free blocks wait in the pool.">
+<defs><marker id="vl00aa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="vl00ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="20" y="22">Paged KV cache + prefix caching</text>
+<text class="s m" x="20" y="84">Request A</text>
+<rect class="bxo" x="110" y="64" width="110" height="30" rx="5"/>
+<text class="s" x="165" y="83.2" text-anchor="middle">system 1</text>
+<rect class="bxo" x="230" y="64" width="110" height="30" rx="5"/>
+<text class="s" x="285" y="83.2" text-anchor="middle">system 2</text>
+<rect class="bxa" x="350" y="64" width="110" height="30" rx="5"/>
+<text class="s" x="405" y="83.2" text-anchor="middle">question A</text>
+<text class="s m" x="20" y="246">Request B</text>
+<rect class="bxo" x="110" y="226" width="110" height="30" rx="5"/>
+<text class="s" x="165" y="245.2" text-anchor="middle">system 1</text>
+<rect class="bxo" x="230" y="226" width="110" height="30" rx="5"/>
+<text class="s" x="285" y="245.2" text-anchor="middle">system 2</text>
+<rect class="bxa" x="350" y="226" width="110" height="30" rx="5"/>
+<text class="s" x="405" y="245.2" text-anchor="middle">question B</text>
+<rect class="bx" x="20" y="140" width="44" height="34"/>
+<text class="s mono m" x="42" y="162" text-anchor="middle">0</text>
+<rect class="bx dash" x="64" y="140" width="44" height="34"/>
+<text class="s mono" x="86" y="162" text-anchor="middle">1</text>
+<rect class="bx dash" x="108" y="140" width="44" height="34"/>
+<text class="s mono" x="130" y="162" text-anchor="middle">2</text>
+<rect class="bxo" x="152" y="140" width="44" height="34"/>
+<text class="s mono" x="174" y="162" text-anchor="middle">3</text>
+<rect class="bx dash" x="196" y="140" width="44" height="34"/>
+<text class="s mono" x="218" y="162" text-anchor="middle">4</text>
+<rect class="bxo" x="240" y="140" width="44" height="34"/>
+<text class="s mono" x="262" y="162" text-anchor="middle">5</text>
+<rect class="bx dash" x="284" y="140" width="44" height="34"/>
+<text class="s mono" x="306" y="162" text-anchor="middle">6</text>
+<rect class="bx dash" x="328" y="140" width="44" height="34"/>
+<text class="s mono" x="350" y="162" text-anchor="middle">7</text>
+<rect class="bxa" x="372" y="140" width="44" height="34"/>
+<text class="s mono" x="394" y="162" text-anchor="middle">8</text>
+<rect class="bxa" x="416" y="140" width="44" height="34"/>
+<text class="s mono" x="438" y="162" text-anchor="middle">9</text>
+<path class="lo" d="M165,94 L174,138" marker-end="url(#vl00ao)"/>
+<path class="lo" d="M285,94 L262,138" marker-end="url(#vl00ao)"/>
+<path class="la" d="M405,94 L394,138" marker-end="url(#vl00aa)"/>
+<path class="lo" d="M165,226 L174,176" marker-end="url(#vl00ao)"/>
+<path class="lo" d="M285,226 L262,176" marker-end="url(#vl00ao)"/>
+<path class="la" d="M405,226 L438,176" marker-end="url(#vl00aa)"/>
+<text class="s m" x="20" y="132">GPU block pool</text>
+<text class="s ok" x="20" y="282">Blocks 3, 5: same hash, so A and B share them.</text>
+<text class="s m" x="20" y="302">Block 0: null placeholder. Dashed: free.</text>
+</svg>
+<figcaption>Block tables let a request use any free blocks; A and B point to the same two blocks for the same system prompt.</figcaption>
+</figure>
+
 ## The whole system in one picture
 
 ```mermaid
@@ -75,6 +126,60 @@ flowchart TD
 | N GPUs, tensor or pipeline parallel | 2 + N: API server, EngineCore, one worker per GPU | `MultiprocExecutor` starts the workers and broadcasts each call through a shared-memory `MessageQueue`. §05 |
 | Data parallel (DP) | One EngineCore per DP rank, plus a `DPCoordinator` | Each DP rank has its own scheduler. Idle ranks run dummy batches so MoE collectives do not hang. §10 |
 | Many API servers | `--api-server-count` front processes | They share one set of engines. §01, §02 |
+
+<figure class="dg">
+<svg viewBox="0 0 480 372" role="img" aria-label="Left: with one GPU there are two processes, the API server and EngineCore, and the worker runs inside EngineCore through UniProcExecutor. Right: with N GPUs, MultiprocExecutor in EngineCore starts N worker processes and talks to them through a shared-memory MessageQueue.">
+<defs><marker id="vl00b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="vl00ba" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="120" y="22" text-anchor="middle">1 GPU: 2 processes</text>
+<text class="h" x="360" y="22" text-anchor="middle">N GPUs: 2 + N</text>
+<line class="gr" x1="240" y1="8" x2="240" y2="362"/>
+<rect class="bx" x="20" y="38" width="200" height="46" rx="5"/>
+<text x="120" y="56.9" text-anchor="middle">API server</text>
+<text class="s m" x="120" y="74.9" text-anchor="middle">AsyncLLM, tokenizer</text>
+<path class="la" d="M100,84 V118" marker-end="url(#vl00ba)"/>
+<path class="ln" d="M140,120 V86" marker-end="url(#vl00b)"/>
+<text class="s m" x="148" y="106">ZMQ</text>
+<rect class="bx" x="260" y="38" width="200" height="46" rx="5"/>
+<text x="360" y="56.9" text-anchor="middle">API server</text>
+<text class="s m" x="360" y="74.9" text-anchor="middle">AsyncLLM, tokenizer</text>
+<path class="la" d="M340,84 V118" marker-end="url(#vl00ba)"/>
+<path class="ln" d="M380,120 V86" marker-end="url(#vl00b)"/>
+<text class="s m" x="388" y="106">ZMQ</text>
+<rect class="bxa" x="20" y="120" width="200" height="226" rx="6"/>
+<text class="s ac" x="120" y="142" text-anchor="middle">EngineCore process</text>
+<rect class="bx" x="36" y="154" width="168" height="34" rx="5"/>
+<text class="s" x="120" y="175.2" text-anchor="middle">Scheduler</text>
+<rect class="bx" x="36" y="200" width="168" height="34" rx="5"/>
+<text class="s mono" x="120" y="221.2" text-anchor="middle">UniProcExecutor</text>
+<path class="ln" d="M120,234 V250" marker-end="url(#vl00b)"/>
+<rect class="bxo" x="36" y="252" width="168" height="46" rx="5"/>
+<text x="120" y="270.9" text-anchor="middle">Worker</text>
+<text class="s m" x="120" y="288.9" text-anchor="middle">runs in this process</text>
+<text class="s mono m" x="120" y="330" text-anchor="middle">world_size == 1</text>
+<rect class="bxa" x="260" y="120" width="200" height="120" rx="6"/>
+<text class="s ac" x="360" y="142" text-anchor="middle">EngineCore process</text>
+<rect class="bx" x="276" y="154" width="168" height="34" rx="5"/>
+<text class="s" x="360" y="175.2" text-anchor="middle">Scheduler</text>
+<rect class="bx" x="276" y="196" width="168" height="34" rx="5"/>
+<text class="s mono" x="360" y="217.2" text-anchor="middle">MultiprocExecutor</text>
+<path class="ln" d="M360,230 V248" marker-end="url(#vl00b)"/>
+<rect class="bx" x="276" y="250" width="168" height="28" rx="5"/>
+<text class="s mono" x="360" y="268.2" text-anchor="middle">MessageQueue (shm)</text>
+<path class="ln" d="M300,278 V294" marker-end="url(#vl00b)"/>
+<path class="ln" d="M360,278 V294" marker-end="url(#vl00b)"/>
+<path class="ln" d="M420,278 V294" marker-end="url(#vl00b)"/>
+<rect class="bxo" x="262" y="296" width="76" height="46" rx="5"/>
+<text x="300" y="314.9" text-anchor="middle">Worker</text>
+<text class="s m" x="300" y="332.9" text-anchor="middle">GPU 0</text>
+<rect class="bx" x="342" y="296" width="36" height="46" rx="5"/>
+<text x="360" y="323.9" text-anchor="middle">…</text>
+<rect class="bxo" x="382" y="296" width="76" height="46" rx="5"/>
+<text x="420" y="314.9" text-anchor="middle">Worker</text>
+<text class="s m" x="420" y="332.9" text-anchor="middle">GPU N-1</text>
+<text class="s m" x="360" y="362" text-anchor="middle">one process per GPU</text>
+</svg>
+<figcaption>One GPU: the worker lives inside EngineCore. N GPUs: EngineCore starts one worker process per GPU.</figcaption>
+</figure>
 
 ## The life of one request
 
@@ -127,7 +232,124 @@ def engine_step(scheduler, executor):
     return engine_outputs                     # sent to the frontend over ZMQ
 ```
 
+<figure class="dg">
+<svg viewBox="0 0 480 400" role="img" aria-label="One engine step in time order. The CPU runs schedule, then starts the forward pass without blocking, builds the grammar bitmask while the GPU runs, the GPU samples tokens, and the CPU runs update_from_output and sends outputs over ZMQ.">
+<defs><marker id="vl00c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="vl00ca" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="vl00co" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="130" y="22" text-anchor="middle">CPU: EngineCore</text>
+<text class="h" x="360" y="22" text-anchor="middle">GPU: workers</text>
+<line class="gr" x1="245" y1="34" x2="245" y2="352"/>
+<rect class="bxa" x="30" y="40" width="200" height="46" rx="5"/>
+<text x="130" y="58.9" text-anchor="middle">1 schedule()</text>
+<text class="s m" x="130" y="76.9" text-anchor="middle">allocates KV blocks</text>
+<path class="la" d="M230,63 C260,63 260,100 268,108" marker-end="url(#vl00ca)"/>
+<text class="s m" x="256" y="74">non_block</text>
+<rect class="bxa" x="270" y="100" width="190" height="96" rx="5"/>
+<text x="365" y="134.9" text-anchor="middle">2 execute_model()</text>
+<text class="s m" x="365" y="152.9" text-anchor="middle">forward pass</text>
+<text class="s m" x="365" y="170.9" text-anchor="middle">writes KV into blocks</text>
+<rect class="bxo" x="30" y="110" width="200" height="60" rx="5"/>
+<text class="s" x="130" y="136.2" text-anchor="middle">3 get_grammar_bitmask()</text>
+<text class="s ok" x="130" y="152.2" text-anchor="middle">while the GPU runs</text>
+<path class="ln" d="M230,160 C252,160 250,214 268,220" marker-end="url(#vl00c)"/>
+<text class="s m" x="196" y="200">bitmask</text>
+<rect class="bxa" x="270" y="210" width="190" height="50" rx="5"/>
+<text x="365" y="230.9" text-anchor="middle">4 sample_tokens()</text>
+<text class="s m" x="365" y="248.9" text-anchor="middle">logits → token ids</text>
+<path class="lo" d="M270,250 C250,250 248,284 232,290" marker-end="url(#vl00co)"/>
+<text class="s ok" x="282" y="284">token ids</text>
+<rect class="bxa" x="30" y="270" width="200" height="66" rx="5"/>
+<text class="s" x="130" y="291.2" text-anchor="middle">5 update_from_output()</text>
+<text class="s m" x="130" y="307.2" text-anchor="middle">append token, check stop,</text>
+<text class="s m" x="130" y="323.2" text-anchor="middle">free finished blocks</text>
+<path class="la" d="M130,336 V364" marker-end="url(#vl00ca)"/>
+<text class="s ac" x="130" y="384" text-anchor="middle">EngineCoreOutputs → frontend (ZMQ)</text>
+<text class="s m" x="470" y="384" text-anchor="end">time ↓</text>
+</svg>
+<figcaption>The forward pass starts without blocking, so the CPU builds grammar masks while the GPU works.</figcaption>
+</figure>
+
 And the core of the scheduler, in one picture of numbers: each request has `num_tokens` (prompt plus generated) and `num_computed_tokens` (KV already in cache). Every step gives each request up to `num_tokens - num_computed_tokens` new tokens, until the step budget `max_num_batched_tokens` is used up. A long prompt simply takes several steps (chunked prefill). A decoding request takes 1 token per step (or 1 + k with speculative decoding).
+
+<figure class="dg">
+<svg viewBox="0 0 480 318" role="img" aria-label="A toy token budget of 8 tokens per step over 4 steps. Request B decodes 1 token each step. Request A&#x27;s 10-token prompt is split over steps 1 and 2. C joins in step 2 with 3 prompt tokens, D in step 3 with 5. After prefill each request takes 1 token per step.">
+<text class="h" x="20" y="22">Toy budget: 8 tokens per step</text>
+<text class="s m" x="20" y="62">step 1</text>
+<rect class="bxo" x="76" y="42" width="28" height="30"/>
+<text class="mono s" x="90" y="62" text-anchor="middle">B</text>
+<rect class="bxa" x="104" y="42" width="28" height="30"/>
+<text class="mono s" x="118" y="62" text-anchor="middle">A</text>
+<rect class="bxa" x="132" y="42" width="28" height="30"/>
+<text class="mono s" x="146" y="62" text-anchor="middle">A</text>
+<rect class="bxa" x="160" y="42" width="28" height="30"/>
+<text class="mono s" x="174" y="62" text-anchor="middle">A</text>
+<rect class="bxa" x="188" y="42" width="28" height="30"/>
+<text class="mono s" x="202" y="62" text-anchor="middle">A</text>
+<rect class="bxa" x="216" y="42" width="28" height="30"/>
+<text class="mono s" x="230" y="62" text-anchor="middle">A</text>
+<rect class="bxa" x="244" y="42" width="28" height="30"/>
+<text class="mono s" x="258" y="62" text-anchor="middle">A</text>
+<rect class="bxa" x="272" y="42" width="28" height="30"/>
+<text class="mono s" x="286" y="62" text-anchor="middle">A</text>
+<text class="s" x="312" y="62">A: 7 of 10 prompt</text>
+<text class="s m" x="20" y="114">step 2</text>
+<rect class="bxo" x="76" y="94" width="28" height="30"/>
+<text class="mono s" x="90" y="114" text-anchor="middle">B</text>
+<rect class="bxa" x="104" y="94" width="28" height="30"/>
+<text class="mono s" x="118" y="114" text-anchor="middle">A</text>
+<rect class="bxa" x="132" y="94" width="28" height="30"/>
+<text class="mono s" x="146" y="114" text-anchor="middle">A</text>
+<rect class="bxa" x="160" y="94" width="28" height="30"/>
+<text class="mono s" x="174" y="114" text-anchor="middle">A</text>
+<rect class="bxa" x="188" y="94" width="28" height="30"/>
+<text class="mono s" x="202" y="114" text-anchor="middle">C</text>
+<rect class="bxa" x="216" y="94" width="28" height="30"/>
+<text class="mono s" x="230" y="114" text-anchor="middle">C</text>
+<rect class="bxa" x="244" y="94" width="28" height="30"/>
+<text class="mono s" x="258" y="114" text-anchor="middle">C</text>
+<rect class="bx dash" x="272" y="94" width="28" height="30"/>
+<text class="s" x="312" y="114">A: last 3; C joins</text>
+<text class="s m" x="20" y="166">step 3</text>
+<rect class="bxo" x="76" y="146" width="28" height="30"/>
+<text class="mono s" x="90" y="166" text-anchor="middle">B</text>
+<rect class="bxo" x="104" y="146" width="28" height="30"/>
+<text class="mono s" x="118" y="166" text-anchor="middle">A</text>
+<rect class="bxo" x="132" y="146" width="28" height="30"/>
+<text class="mono s" x="146" y="166" text-anchor="middle">C</text>
+<rect class="bxa" x="160" y="146" width="28" height="30"/>
+<text class="mono s" x="174" y="166" text-anchor="middle">D</text>
+<rect class="bxa" x="188" y="146" width="28" height="30"/>
+<text class="mono s" x="202" y="166" text-anchor="middle">D</text>
+<rect class="bxa" x="216" y="146" width="28" height="30"/>
+<text class="mono s" x="230" y="166" text-anchor="middle">D</text>
+<rect class="bxa" x="244" y="146" width="28" height="30"/>
+<text class="mono s" x="258" y="166" text-anchor="middle">D</text>
+<rect class="bxa" x="272" y="146" width="28" height="30"/>
+<text class="mono s" x="286" y="166" text-anchor="middle">D</text>
+<text class="s" x="312" y="166">D joins: 5 prompt</text>
+<text class="s m" x="20" y="218">step 4</text>
+<rect class="bxo" x="76" y="198" width="28" height="30"/>
+<text class="mono s" x="90" y="218" text-anchor="middle">B</text>
+<rect class="bxo" x="104" y="198" width="28" height="30"/>
+<text class="mono s" x="118" y="218" text-anchor="middle">A</text>
+<rect class="bxo" x="132" y="198" width="28" height="30"/>
+<text class="mono s" x="146" y="218" text-anchor="middle">C</text>
+<rect class="bxo" x="160" y="198" width="28" height="30"/>
+<text class="mono s" x="174" y="218" text-anchor="middle">D</text>
+<rect class="bx dash" x="188" y="198" width="28" height="30"/>
+<rect class="bx dash" x="216" y="198" width="28" height="30"/>
+<rect class="bx dash" x="244" y="198" width="28" height="30"/>
+<rect class="bx dash" x="272" y="198" width="28" height="30"/>
+<text class="s" x="312" y="218">all decode 1 each</text>
+<rect class="bxa" x="20" y="262" width="16" height="16"/>
+<text class="s" x="42" y="275">prompt</text>
+<rect class="bxo" x="110" y="262" width="16" height="16"/>
+<text class="s" x="132" y="275">decode (1)</text>
+<rect class="bx dash" x="232" y="262" width="16" height="16"/>
+<text class="s" x="254" y="275">unused</text>
+<text class="s m" x="20" y="304">Long prompt over many steps = chunked prefill.</text>
+</svg>
+<figcaption>Each step fills the budget: A's long prompt is cut into chunks, decoding requests take 1 token, and new requests join at any step.</figcaption>
+</figure>
 
 ## Where each part lives
 
@@ -202,6 +424,69 @@ These came out of the code reading. Each one is explained in its section.
 | TP / PP / DP / EP | Tensor, pipeline, data and expert parallel: four ways to split work across GPUs. |
 | CUDA graph | A recorded set of GPU kernel launches that can be replayed with one CPU call. |
 | Spec decode | A cheap drafter guesses k tokens. The big model checks them all in one pass. |
+
+<figure class="dg">
+<svg viewBox="0 0 480 352" role="img" aria-label="Slot mapping with a toy block size of 4. Token 9 is in logical block 2 at offset 1. The block table 7, 2, 9 maps logical block 2 to physical block 9, whose slots are 36 to 39, so token 9 is written to slot 37.">
+<defs><marker id="vl00e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="vl00ea" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="20" y="22">Slot mapping (toy block size = 4)</text>
+<text class="s m" x="20" y="64">token</text>
+<rect class="bx" x="80" y="44" width="30" height="30"/>
+<text class="s mono" x="95" y="64" text-anchor="middle">0</text>
+<rect class="bx" x="110" y="44" width="30" height="30"/>
+<text class="s mono" x="125" y="64" text-anchor="middle">1</text>
+<rect class="bx" x="140" y="44" width="30" height="30"/>
+<text class="s mono" x="155" y="64" text-anchor="middle">2</text>
+<rect class="bx" x="170" y="44" width="30" height="30"/>
+<text class="s mono" x="185" y="64" text-anchor="middle">3</text>
+<rect class="bx" x="200" y="44" width="30" height="30"/>
+<text class="s mono" x="215" y="64" text-anchor="middle">4</text>
+<rect class="bx" x="230" y="44" width="30" height="30"/>
+<text class="s mono" x="245" y="64" text-anchor="middle">5</text>
+<rect class="bx" x="260" y="44" width="30" height="30"/>
+<text class="s mono" x="275" y="64" text-anchor="middle">6</text>
+<rect class="bx" x="290" y="44" width="30" height="30"/>
+<text class="s mono" x="305" y="64" text-anchor="middle">7</text>
+<rect class="bx" x="320" y="44" width="30" height="30"/>
+<text class="s mono" x="335" y="64" text-anchor="middle">8</text>
+<rect class="bxa" x="350" y="44" width="30" height="30"/>
+<text class="s mono" x="365" y="64" text-anchor="middle">9</text>
+<rect class="bx dash" x="380" y="44" width="30" height="30"/>
+<text class="s mono m" x="395" y="64" text-anchor="middle">10</text>
+<rect class="bx dash" x="410" y="44" width="30" height="30"/>
+<text class="s mono m" x="425" y="64" text-anchor="middle">11</text>
+<path class="ln" d="M83,80 v6 h114 v-6"/>
+<text class="s m" x="140" y="102" text-anchor="middle">logical 0</text>
+<path class="ln" d="M203,80 v6 h114 v-6"/>
+<text class="s m" x="260" y="102" text-anchor="middle">logical 1</text>
+<path class="ln" d="M323,80 v6 h114 v-6"/>
+<text class="s m" x="380" y="102" text-anchor="middle">logical 2</text>
+<text class="s m" x="20" y="148">table</text>
+<rect class="bx" x="90" y="126" width="100" height="34" rx="5"/>
+<text class="mono" x="140" y="147.9" text-anchor="middle">7</text>
+<rect class="bx" x="210" y="126" width="100" height="34" rx="5"/>
+<text class="mono" x="260" y="147.9" text-anchor="middle">2</text>
+<rect class="bxa" x="330" y="126" width="100" height="34" rx="5"/>
+<text class="mono" x="380" y="147.9" text-anchor="middle">9</text>
+<path class="la" d="M380,108 V124" marker-end="url(#vl00ea)"/>
+<text class="s ac" x="392" y="118">index 2</text>
+<path class="la" d="M380,160 V196" marker-end="url(#vl00ea)"/>
+<text class="s ac" x="392" y="184">block 9</text>
+<text class="s m" x="20" y="222">slots</text>
+<rect class="bx" x="240" y="200" width="50" height="34"/>
+<text class="s mono" x="265" y="222" text-anchor="middle">36</text>
+<rect class="bxo" x="290" y="200" width="50" height="34"/>
+<text class="s mono" x="315" y="222" text-anchor="middle">37</text>
+<rect class="bx" x="340" y="200" width="50" height="34"/>
+<text class="s mono" x="365" y="222" text-anchor="middle">38</text>
+<rect class="bx" x="390" y="200" width="50" height="34"/>
+<text class="s mono" x="415" y="222" text-anchor="middle">39</text>
+<text class="s ok" x="290" y="252" text-anchor="middle">offset 1</text>
+<text class="s mono" x="20" y="288">block = 9 // 4 = 2,  offset = 9 % 4 = 1</text>
+<text class="s mono" x="20" y="310">slot = block ID × block size + offset</text>
+<text class="s mono ok" x="20" y="332">slot = 9 × 4 + 1 = 37</text>
+</svg>
+<figcaption>Token 9 is in logical block 2 at offset 1; the block table maps that to physical block 9, so its K and V go to slot 9 × 4 + 1 = 37.</figcaption>
+</figure>
 
 ---
 

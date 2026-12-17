@@ -56,6 +56,35 @@ Answer came from Cynthia Dwork in 2006: **differential privacy**. Idea is simple
 
 Tiny example. City General has three patients, and we publish average age. Ages are 30, 50, 70. True average is 50. Remove 70-year-old because they requested deletion. New average becomes 40. Adversary who knows other two ages sees change from 50 to 40 and immediately infers removed patient was 70. With three patients, each person has huge influence.
 
+<figure class="dg">
+<svg viewBox="0 0 480 270" role="img" aria-label="With three patients aged 30, 50 and 70 the average is 50; removing the 70-year-old drops it to 40, so an attacker can solve for the removed age. With 10,000 patients one removal barely moves the average.">
+<defs><marker id="b1603a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="20" y="22">3 patients</text>
+<circle class="fm" cx="40" cy="52" r="14"/><text class="s" x="40" y="57" text-anchor="middle">30</text>
+<circle class="fm" cx="78" cy="52" r="14"/><text class="s" x="78" y="57" text-anchor="middle">50</text>
+<circle class="fw" cx="116" cy="52" r="14"/><text class="s" x="116" y="57" text-anchor="middle">70</text>
+<text class="mono s" x="140" y="57">avg = 50</text>
+<path class="ln" d="M78,70 V96" marker-end="url(#b1603a)"/><text class="s m" x="86" y="88">70 asks to be deleted</text>
+<circle class="fm" cx="40" cy="116" r="14"/><text class="s" x="40" y="121" text-anchor="middle">30</text>
+<circle class="fm" cx="78" cy="116" r="14"/><text class="s" x="78" y="121" text-anchor="middle">50</text>
+<text class="mono s" x="140" y="121">avg = 40</text>
+<rect class="bxw" x="20" y="142" width="210" height="58" rx="5"/>
+<text class="mono s" x="30" y="164">3×50 − 2×40 = 70</text>
+<text class="s wa" x="30" y="186">attacker learns the age</text>
+<line class="gr" x1="250" y1="10" x2="250" y2="206"/>
+<text class="h" x="268" y="22">10,000 patients</text>
+<rect class="bxa" x="268" y="38" width="196" height="28" rx="4"/><text class="s" x="366" y="57" text-anchor="middle">avg 47.3</text>
+<path class="ln" d="M366,66 V96" marker-end="url(#b1603a)"/><text class="s m" x="374" y="88">remove 1</text>
+<rect class="bxa" x="268" y="100" width="196" height="28" rx="4"/><text class="s" x="366" y="119" text-anchor="middle">avg ≈ 47.3</text>
+<rect class="bxo" x="268" y="142" width="196" height="58" rx="5"/>
+<text class="s" x="278" y="164">one person moves it</text>
+<text class="s ok" x="278" y="186">at most 0.012 years</text>
+<text class="s m" x="20" y="232">Big data dilutes each person;</text>
+<text class="s m" x="20" y="250">noise only has to hide what is left.</text>
+</svg>
+<figcaption>In a tiny dataset one person's removal is visible in the average; in a large one it hides in the rounding.</figcaption>
+</figure>
+
 Differential privacy formalizes this leak. Math looks scary first. Meaning is intuitive.
 
 `P[M(D) ∈ S] ≤ e^ε · P[M(D′) ∈ S] + δ`
@@ -108,6 +137,22 @@ print(f"Gaussian DP average: {dp_avg_gaussian:.1f}")
 
 Noise scale tells story. For 10,000-patient hospital at ε = 1, Laplace scale is 0.012 years — about 4 days. Published average age misses by only few days. Nobody notices. On 3-patient dataset, scale jumps to 40 years. Noise destroys answer. This is core tension of differential privacy: excellent at scale, brutal on small datasets.
 
+<figure class="dg">
+<svg viewBox="0 0 480 280" role="img" aria-label="Laplace noise on the average age, drawn on an axis from 0 to 120 years. For 10,000 patients the noise scale is 0.012 years, a thin spike. For 3 patients the scale is 40 years, a wide tent that covers almost every age.">
+<text class="h" x="20" y="22">Laplace noise, ε = 1, scale = sensitivity / ε</text>
+<line class="ln" x1="40" y1="220" x2="440" y2="220"/>
+<path class="lw" d="M40,203 L53,201 L67,199 L80,197 L93,194 L107,192 L120,189 L133,185 L147,182 L160,178 L173,173 L187,168 L200,163 L207,160 L213,163 L227,168 L240,173 L253,178 L267,182 L280,185 L293,189 L307,192 L320,194 L333,197 L347,199 L360,201 L373,203 L387,204 L400,206 L413,207 L427,208 L440,210"/>
+<path class="la" d="M198,220 V44"/>
+<text class="s ac" x="206" y="56">n = 10,000: scale 0.012 yr</text>
+<text class="s ac" x="206" y="74">≈ 4 days, a thin spike</text>
+<text class="s wa" x="300" y="150">n = 3: scale 40 yr</text>
+<text class="s wa" x="300" y="168">answer destroyed</text>
+<text class="s m" x="40" y="238">0</text><text class="s m" x="207" y="238" text-anchor="middle">~50</text><text class="s m" x="440" y="238" text-anchor="end">120</text>
+<text class="s m" x="240" y="258" text-anchor="middle">published average age (years)</text>
+</svg>
+<figcaption>The same ε gives a few days of error for 10,000 patients and decades of error for 3.</figcaption>
+</figure>
+
 ## Privacy Leaks with Every Question You Ask
 
 Now uncomfortable part. Every query to differentially private dataset spends privacy budget. One question at ε = 1 spends 1 unit. Ask a hundred questions, guarantee weakens. Soundproof wall gets another hole each time.
@@ -115,6 +160,27 @@ Now uncomfortable part. Every query to differentially private dataset spends pri
 Simplest accounting is **basic composition**: k queries at ε each cost kε total. Hundred queries at ε = 1 give ε = 100 total — terrible privacy. Wall mostly gone.
 
 **Advanced composition** is tighter. It says k queries at ε each cost roughly ε√(2k · ln(1/δ)) total. For 100 queries, that is about ε√(200 · 18) ≈ 60ε instead of 100ε. Better, but still expensive.
+
+<figure class="dg">
+<svg viewBox="0 0 480 300" role="img" aria-label="Total privacy loss after k queries at epsilon 1. Basic composition grows as k and reaches 100 at k equals 100. Advanced composition grows as the square root of 2k times about 18 and reaches about 60.">
+<text class="h" x="20" y="22">Total ε after k queries (each ε = 1)</text>
+<line class="ln" x1="60" y1="40" x2="60" y2="250"/>
+<line class="ln" x1="60" y1="250" x2="450" y2="250"/>
+<line class="gr" x1="60" y1="50" x2="440" y2="50"/><text class="s m" x="54" y="54" text-anchor="end">100</text>
+<line class="gr" x1="60" y1="129" x2="440" y2="129"/><text class="s m" x="54" y="133" text-anchor="end">60</text>
+<text class="s m" x="54" y="254" text-anchor="end">0</text>
+<path class="lw" d="M60,250 L440,50"/>
+<path class="la" d="M60,250 L64,238 L68,233 L75,226 L83,220 L98,212 L117,203 L136,196 L174,184 L212,173 L250,164 L288,156 L326,148 L364,141 L402,135 L440,129"/>
+<circle class="fw" cx="440" cy="50" r="4"/><circle class="fa" cx="440" cy="129" r="4"/>
+<text class="s wa" x="410" y="42" text-anchor="end">basic: k·ε</text>
+<text class="s ac" x="270" y="186">advanced:</text>
+<text class="mono s ac" x="270" y="204">ε·√(2k·ln(1/δ))</text>
+<text class="s m" x="270" y="222">ln(1/δ) ≈ 18</text>
+<text class="s m" x="60" y="268">0</text><text class="s m" x="440" y="268" text-anchor="middle">100</text>
+<text class="s m" x="250" y="288" text-anchor="middle">number of queries k</text>
+</svg>
+<figcaption>At 100 queries basic composition charges 100ε and advanced about 60ε; advanced only wins once k passes about 37.</figcaption>
+</figure>
 
 Tightest practical tracking uses **Rényi Differential Privacy** and **moments accountant**, introduced by Abadi et al. in 2016. Instead of one privacy-loss number, moments accountant tracks full distribution of privacy loss across training steps. That makes DP training practical. Without it, even few dozen epochs would blow budget. Opacus uses this internally, which is why it can train for hundreds of epochs and still report meaningful (ε, δ) at end.
 
@@ -131,6 +197,39 @@ First, **per-example gradient clipping**. Standard SGD computes gradient for eac
 Second, **Gaussian noise addition**. After clipping and averaging gradients, add Gaussian noise calibrated to clipping threshold. Noise scale is σ = noise\_multiplier × C / batch\_size. That makes each gradient update differentially private.
 
 Walk one step. Batch has 64 patient records. We compute 64 individual gradients. Patient #17 has rare condition and huge gradient (norm = 12.5). Clip it to C = 1.0, so divide by 12.5. Average all 64 clipped gradients, then add Gaussian noise with scale σ × 1.0 / 64. Model updates. No single record dominates, and noise makes step look statistically similar whether patient #17 was in batch or not.
+
+<figure class="dg">
+<svg viewBox="0 0 480 300" role="img" aria-label="DP-SGD step: 64 per-example gradients, one of norm 12.5, are each clipped to norm C equals 1, then averaged, Gaussian noise with scale sigma times 1 over 64 is added, and the parameters update.">
+<defs><marker id="b1603b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b1603c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker><marker id="b1603d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker><marker id="b1603e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="20" y="22">64 per-example grads</text>
+<text class="h" x="260" y="22">after clip to C</text>
+<circle class="ln dash" cx="110" cy="120" r="40"/>
+<path class="ln" d="M110,120 l30,-20" marker-end="url(#b1603b)"/>
+<path class="ln" d="M110,120 l-35,10" marker-end="url(#b1603b)"/>
+<path class="ln" d="M110,120 l-10,35" marker-end="url(#b1603b)"/>
+<path class="ln" d="M110,120 l25,25" marker-end="url(#b1603b)"/>
+<path class="ln" d="M110,120 l-20,-30" marker-end="url(#b1603b)"/>
+<path class="lw" d="M110,120 l95,-70" marker-end="url(#b1603c)"/>
+<text class="s wa" x="140" y="46" text-anchor="end">#17: norm 12.5</text>
+<text class="s m" x="110" y="180" text-anchor="middle">circle: norm C = 1</text>
+<circle class="ln dash" cx="360" cy="120" r="40"/>
+<path class="ln" d="M360,120 l30,-20" marker-end="url(#b1603b)"/>
+<path class="ln" d="M360,120 l-35,10" marker-end="url(#b1603b)"/>
+<path class="ln" d="M360,120 l-10,35" marker-end="url(#b1603b)"/>
+<path class="ln" d="M360,120 l25,25" marker-end="url(#b1603b)"/>
+<path class="ln" d="M360,120 l-20,-30" marker-end="url(#b1603b)"/>
+<path class="lo" d="M360,120 l32,-24" marker-end="url(#b1603d)"/>
+<text class="s ok" x="360" y="180" text-anchor="middle">#17 ÷ 12.5 → norm 1</text>
+<path class="la" d="M222,110 H290" marker-end="url(#b1603e)"/>
+<rect class="bxa" x="20" y="208" width="120" height="50" rx="5"/><text class="s" x="80" y="229" text-anchor="middle">average</text><text class="s m" x="80" y="247" text-anchor="middle">of 64</text>
+<rect class="bxw" x="170" y="208" width="140" height="50" rx="5"/><text class="s" x="240" y="229" text-anchor="middle">+ Gaussian noise</text><text class="mono s m" x="240" y="247" text-anchor="middle">std σ·1.0/64</text>
+<rect class="bxo" x="340" y="208" width="120" height="50" rx="5"/><text class="s" x="400" y="229" text-anchor="middle">update θ</text><text class="mono s m" x="400" y="247" text-anchor="middle">θ −= lr·g</text>
+<path class="la" d="M140,233 H168" marker-end="url(#b1603e)"/>
+<path class="la" d="M310,233 H338" marker-end="url(#b1603e)"/>
+<text class="s m" x="20" y="288">clip bounds each person's pull; noise hides who was there</text>
+</svg>
+<figcaption>Clipping caps how far any one record can pull the update; noise then hides whether that record was in the batch.</figcaption>
+</figure>
 
 ```python
 import torch
@@ -180,6 +279,27 @@ Key idea behind **federated learning**: send model to data, not data to model. M
 Central server holds global model — maybe random neural network. Server sends copy to each hospital. Each hospital trains on local data for few epochs, producing slightly different model. Hospitals send updated models back, not raw data. Server averages updates, weighted by amount of data each hospital used. Averaged model becomes new global model. Cycle repeats.
 
 One round looks like this. Server sends version v0 to all three hospitals. City General trains on 5,000 records for 5 epochs and returns v1\_city. Valley Medical returns v1\_valley. Riverside returns v1\_riverside. Server computes weighted average: (5000 × v1\_city + 3000 × v1\_valley + 2000 × v1\_riverside) / 10000. That becomes v1\_global. Send back out. Repeat 50 or 100 rounds.
+
+<figure class="dg">
+<svg viewBox="0 0 480 308" role="img" aria-label="One FedAvg round: the server sends v0 to City General, Valley Medical and Riverside Clinic, each trains locally and sends back new weights, and the server averages them with weights 0.5, 0.3 and 0.2 by record count.">
+<defs><marker id="b1603f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="b1603g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
+<rect class="bxa" x="40" y="14" width="400" height="64" rx="6"/>
+<text x="240" y="38" text-anchor="middle">server: global model</text>
+<text class="mono s" x="240" y="62" text-anchor="middle">v1 = .5·city + .3·valley + .2·river</text>
+<path class="la" d="M73,78 V176" marker-end="url(#b1603f)"/><path class="lo" d="M97,180 V82" marker-end="url(#b1603g)"/>
+<path class="la" d="M228,78 V176" marker-end="url(#b1603f)"/><path class="lo" d="M252,180 V82" marker-end="url(#b1603g)"/>
+<path class="la" d="M383,78 V176" marker-end="url(#b1603f)"/><path class="lo" d="M407,180 V82" marker-end="url(#b1603g)"/>
+<text class="mono s ac" x="68" y="134" text-anchor="end">v0</text><text class="mono s ok" x="102" y="134">v1_city</text>
+<text class="mono s ac" x="223" y="134" text-anchor="end">v0</text><text class="mono s ok" x="257" y="134">v1_valley</text>
+<text class="mono s ac" x="378" y="134" text-anchor="end">v0</text><text class="mono s ok" x="412" y="134">v1_river</text>
+<rect class="bx" x="15" y="180" width="140" height="70" rx="5"/><text x="85" y="202" text-anchor="middle">City General</text><text class="s m" x="85" y="222" text-anchor="middle">5,000 records</text><text class="s ac" x="85" y="240" text-anchor="middle">weight 0.5</text>
+<rect class="bx" x="170" y="180" width="140" height="70" rx="5"/><text x="240" y="202" text-anchor="middle">Valley Medical</text><text class="s m" x="240" y="222" text-anchor="middle">3,000 records</text><text class="s ac" x="240" y="240" text-anchor="middle">weight 0.3</text>
+<rect class="bx" x="325" y="180" width="140" height="70" rx="5"/><text x="395" y="202" text-anchor="middle">Riverside</text><text class="s m" x="395" y="222" text-anchor="middle">2,000 records</text><text class="s ac" x="395" y="240" text-anchor="middle">weight 0.2</text>
+<text class="s ok" x="240" y="278" text-anchor="middle">records stay inside each hospital; only weights move</text>
+<text class="s m" x="240" y="296" text-anchor="middle">repeat 50 to 100 rounds</text>
+</svg>
+<figcaption>Weights travel, records do not; each hospital counts in proportion to its number of records.</figcaption>
+</figure>
 
 ```python
 import torch
@@ -236,6 +356,25 @@ So "data stays on device" does not mean "data is private." Soundproof wall has c
 
 **Secure aggregation** patches part of problem. Central server sees only sum of all hospital updates, never one hospital's update alone. Technique uses cryptographic masking: City General adds random mask +r₁, Valley Medical adds -r₁. When server sums updates, masks cancel and true aggregate remains. Server never sees either individual update. Google deployed this for GBoard in 2017.
 
+<figure class="dg">
+<svg viewBox="0 0 480 250" role="img" aria-label="Secure aggregation: City General sends its update plus a random mask r1, Valley Medical sends its update minus r1. Each message alone looks random; in the server's sum the masks cancel.">
+<defs><marker id="b1603h" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
+<rect class="bx" x="20" y="20" width="180" height="56" rx="5"/><text x="110" y="42" text-anchor="middle">City General</text><text class="mono s" x="110" y="64" text-anchor="middle">sends u₁ + r₁</text>
+<rect class="bx" x="20" y="110" width="180" height="56" rx="5"/><text x="110" y="132" text-anchor="middle">Valley Medical</text><text class="mono s" x="110" y="154" text-anchor="middle">sends u₂ − r₁</text>
+<path class="la" d="M200,48 L276,84" marker-end="url(#b1603h)"/>
+<path class="la" d="M200,138 L276,104" marker-end="url(#b1603h)"/>
+<text class="s m" x="214" y="44">random</text><text class="s m" x="226" y="152">random</text>
+<rect class="bxo" x="280" y="56" width="180" height="76" rx="6"/>
+<text x="370" y="78" text-anchor="middle">server sum</text>
+<text class="mono s" x="370" y="100" text-anchor="middle">u₁+r₁ + u₂−r₁</text>
+<text class="mono s ok" x="370" y="120" text-anchor="middle">= u₁ + u₂</text>
+<rect class="bxw" x="20" y="186" width="440" height="52" rx="5"/>
+<text class="s wa" x="30" y="207">not enough alone: server + 2 of 3 hospitals</text>
+<text class="s wa" x="30" y="226">can subtract and find the third update</text>
+</svg>
+<figcaption>The masks cancel only in the sum, so the server never sees one hospital's update by itself.</figcaption>
+</figure>
+
 Secure aggregation alone still fails to give full privacy. If adversary controls server and two of three hospitals, it can subtract known updates and infer third hospital's update. Real guarantees need all three layers: federated learning for local data, secure aggregation for hidden individual updates, differential privacy noise on each update for statistical invisibility. Belt, suspenders, safety pins.
 
 ## Computing on Data You Can't See
@@ -243,6 +382,24 @@ Secure aggregation alone still fails to give full privacy. If adversary controls
 Secure aggregation is special case of broader idea: let multiple parties compute shared result without any party seeing others' inputs. That is **secure multi-party computation** (SMPC).
 
 Core trick is **secret sharing**. Suppose City General wants to contribute patient count without revealing exact number. Split 5000 into random shares like 1847, -923, and 4076, which sum to 5000. Send one share to each hospital. No single hospital can recover original count. Combine shares at end, and computation is still correct.
+
+<figure class="dg">
+<svg viewBox="0 0 480 250" role="img" aria-label="Secret sharing: City General's count 5000 is split into shares 1847, minus 923 and 4076, one per hospital. No share alone reveals 5000; the sum does.">
+<defs><marker id="b1603i" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b1603j" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
+<rect class="bxa" x="170" y="14" width="140" height="40" rx="6"/><text class="l" x="240" y="40" text-anchor="middle">5000</text>
+<text class="s m" x="318" y="38">City's secret count</text>
+<path class="ln" d="M210,54 L96,92" marker-end="url(#b1603i)"/>
+<path class="ln" d="M240,54 V92" marker-end="url(#b1603i)"/>
+<path class="ln" d="M270,54 L384,92" marker-end="url(#b1603i)"/>
+<rect class="bx" x="30" y="96" width="130" height="56" rx="5"/><text class="mono" x="95" y="120" text-anchor="middle">1847</text><text class="s m" x="95" y="140" text-anchor="middle">to City</text>
+<rect class="bx" x="175" y="96" width="130" height="56" rx="5"/><text class="mono" x="240" y="120" text-anchor="middle">−923</text><text class="s m" x="240" y="140" text-anchor="middle">to Valley</text>
+<rect class="bx" x="320" y="96" width="130" height="56" rx="5"/><text class="mono" x="385" y="120" text-anchor="middle">4076</text><text class="s m" x="385" y="140" text-anchor="middle">to Riverside</text>
+<text class="s m" x="240" y="170" text-anchor="middle">one share alone: says nothing</text>
+<path class="lo" d="M240,180 V196" marker-end="url(#b1603j)"/>
+<rect class="bxo" x="110" y="200" width="260" height="36" rx="5"/><text class="mono s" x="240" y="223" text-anchor="middle">1847 − 923 + 4076 = 5000</text>
+</svg>
+<figcaption>Each hospital holds a random-looking piece; only the sum of all pieces gives the real count.</figcaption>
+</figure>
 
 Addition on secret shares is free — each party adds shares locally, and totals still line up. Multiplication is hard — it needs communication round between parties, which creates overhead. For aggregation and linear regression, SMPC is practical. For billion-parameter neural network training, communication blows up because every multiplication in forward and backward pass needs coordination.
 
@@ -301,6 +458,43 @@ class SISATrainer:
         # Retrain only the affected shard — 1/10th the compute
         self.train_shard(shard_idx, remaining_data, remaining_labels)
 ```
+
+<figure class="dg">
+<svg viewBox="0 0 480 280" role="img" aria-label="SISA: data split into 10 shards, one sub-model per shard, prediction is the mean of the 10 sub-models' logits. Deleting a record in shard 3 retrains only sub-model 3.">
+<defs><marker id="b1603k" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="s m" x="20" y="28">shards</text>
+<g>
+<rect class="bx" x="20" y="36" width="40" height="30"/><text class="s" x="40" y="56" text-anchor="middle">S1</text>
+<rect class="bx" x="64" y="36" width="40" height="30"/><text class="s" x="84" y="56" text-anchor="middle">S2</text>
+<rect class="bxw" x="108" y="36" width="40" height="30"/><text class="s" x="128" y="56" text-anchor="middle">S3</text>
+<rect class="bx" x="152" y="36" width="40" height="30"/><text class="s" x="172" y="56" text-anchor="middle">S4</text>
+<rect class="bx" x="196" y="36" width="40" height="30"/><text class="s" x="216" y="56" text-anchor="middle">S5</text>
+<rect class="bx" x="240" y="36" width="40" height="30"/><text class="s" x="260" y="56" text-anchor="middle">S6</text>
+<rect class="bx" x="284" y="36" width="40" height="30"/><text class="s" x="304" y="56" text-anchor="middle">S7</text>
+<rect class="bx" x="328" y="36" width="40" height="30"/><text class="s" x="348" y="56" text-anchor="middle">S8</text>
+<rect class="bx" x="372" y="36" width="40" height="30"/><text class="s" x="392" y="56" text-anchor="middle">S9</text>
+<rect class="bx" x="416" y="36" width="44" height="30"/><text class="s" x="438" y="56" text-anchor="middle">S10</text>
+</g>
+<path class="ln" d="M40,66 V92 M84,66 V92 M172,66 V92 M216,66 V92 M260,66 V92 M304,66 V92 M348,66 V92 M392,66 V92 M438,66 V92"/>
+<path class="lw" d="M128,66 V92"/>
+<rect class="bx" x="20" y="94" width="40" height="30"/><text class="s" x="40" y="114" text-anchor="middle">M1</text>
+<rect class="bx" x="64" y="94" width="40" height="30"/><text class="s" x="84" y="114" text-anchor="middle">M2</text>
+<rect class="bxw dash" x="108" y="94" width="40" height="30"/><text class="s wa" x="128" y="114" text-anchor="middle">M3</text>
+<rect class="bx" x="152" y="94" width="40" height="30"/><text class="s" x="172" y="114" text-anchor="middle">M4</text>
+<rect class="bx" x="196" y="94" width="40" height="30"/><text class="s" x="216" y="114" text-anchor="middle">M5</text>
+<rect class="bx" x="240" y="94" width="40" height="30"/><text class="s" x="260" y="114" text-anchor="middle">M6</text>
+<rect class="bx" x="284" y="94" width="40" height="30"/><text class="s" x="304" y="114" text-anchor="middle">M7</text>
+<rect class="bx" x="328" y="94" width="40" height="30"/><text class="s" x="348" y="114" text-anchor="middle">M8</text>
+<rect class="bx" x="372" y="94" width="40" height="30"/><text class="s" x="392" y="114" text-anchor="middle">M9</text>
+<rect class="bx" x="416" y="94" width="44" height="30"/><text class="s" x="438" y="114" text-anchor="middle">M10</text>
+<path class="ln" d="M40,124 L200,168 M84,124 L208,168 M128,124 L216,168 M172,124 L224,168 M216,124 L232,168 M260,124 L248,168 M304,124 L256,168 M348,124 L264,168 M392,124 L272,168 M438,124 L280,168"/>
+<rect class="bxa" x="140" y="170" width="200" height="40" rx="5"/><text class="s" x="240" y="195" text-anchor="middle">mean of 10 logits</text>
+<rect class="bxw" x="20" y="226" width="440" height="44" rx="5"/>
+<text class="s" x="30" y="244">delete a record in S3: retrain only M3</text>
+<text class="s wa" x="30" y="262">about 1/10 of a full retrain</text>
+</svg>
+<figcaption>Each shard trains its own sub-model, so forgetting one record means retraining one shard, not everything.</figcaption>
+</figure>
 
 **Exact unlearning** means retrained model matches one that never saw deleted record. SISA gives this. **Approximate unlearning** uses gradient-based tricks to push model away from deleted point's influence — faster, harder to verify. Regulators still have not settled required standard. Legal and technical meaning of "forgotten" is still being negotiated.
 

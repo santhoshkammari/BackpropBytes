@@ -72,6 +72,29 @@ print(f"FGSM accuracy (ε=0.03): {adv_acc:.1%}")
 # Typical result: 93% → 24%. That's the wake-up call.
 ```
 
+<figure class="dg">
+<svg viewBox="0 0 480 330" role="img" aria-label="FGSM data flow: images of shape B by C by H by W go through the model and cross-entropy loss, backward gives the input gradient of the same shape, its sign times epsilon 0.03 is added, then clamped to 0..1. Accuracy drops from 93 to 24 percent.">
+<defs><marker id="b1604a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="b1604b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker></defs>
+<rect class="bxa" x="20" y="14" width="200" height="34" rx="5"/><text class="mono s" x="120" y="36" text-anchor="middle">images [B,C,H,W]</text>
+<rect class="bxa" x="20" y="66" width="200" height="34" rx="5"/><text class="s" x="120" y="88" text-anchor="middle">model → logits</text>
+<rect class="bxa" x="20" y="118" width="200" height="34" rx="5"/><text class="s" x="120" y="140" text-anchor="middle">cross-entropy loss</text>
+<rect class="bxw" x="20" y="170" width="200" height="34" rx="5"/><text class="mono s" x="120" y="192" text-anchor="middle">grad [B,C,H,W]</text>
+<rect class="bxw" x="20" y="222" width="200" height="34" rx="5"/><text class="mono s" x="120" y="244" text-anchor="middle">x + 0.03·sign(grad)</text>
+<rect class="bxo" x="20" y="274" width="200" height="34" rx="5"/><text class="mono s" x="120" y="296" text-anchor="middle">clamp [0,1] → x_adv</text>
+<path class="la" d="M120,48 V64" marker-end="url(#b1604a)"/>
+<path class="la" d="M120,100 V116" marker-end="url(#b1604a)"/>
+<path class="lw" d="M120,152 V168" marker-end="url(#b1604b)"/><text class="s wa" x="128" y="164">backward</text>
+<path class="lw" d="M120,204 V220" marker-end="url(#b1604b)"/>
+<path class="lw" d="M120,256 V272" marker-end="url(#b1604b)"/>
+<line class="ln" x1="290" y1="290" x2="470" y2="290"/>
+<rect class="bxo" x="310" y="123" width="60" height="167"/><text class="s ok" x="340" y="117" text-anchor="middle">93%</text>
+<rect class="bxw" x="400" y="247" width="60" height="43"/><text class="s wa" x="430" y="241" text-anchor="middle">24%</text>
+<text class="s" x="340" y="308" text-anchor="middle">clean</text><text class="s" x="430" y="308" text-anchor="middle">FGSM</text>
+<text class="s m" x="380" y="80" text-anchor="middle">accuracy</text>
+</svg>
+<figcaption>One backward pass to the input, one signed step of 0.03 per pixel: accuracy falls from 93% to 24%.</figcaption>
+</figure>
+
 ### PGD — The Strong Attack
 
 Projected Gradient Descent is iterative FGSM: take many small gradient steps, not one big step, then project back onto ε-ball after each step. If model survives PGD, robustness is real. If not, weaker attacks just have not found adversarial example yet.
@@ -110,6 +133,34 @@ def pgd_attack(model, images, labels, epsilon=0.03, alpha=0.007,
 ```
 
 This is what RobustBench uses for benchmark attack. PGD with 20+ steps and random restarts is minimum bar for robustness claims.
+
+<figure class="dg">
+<svg viewBox="0 0 480 290" role="img" aria-label="Two epsilon boxes around input x. FGSM takes one signed step to a corner of the box. PGD starts at a random point and takes many small steps of size alpha, projecting back into the box when a step goes outside, and reaches the high-loss area.">
+<defs><marker id="b1604c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker><marker id="b1604k" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="110" y="24" text-anchor="middle">FGSM: 1 step</text>
+<text class="h" x="360" y="24" text-anchor="middle">PGD: 20 small steps</text>
+<rect class="bx dash" x="30" y="50" width="160" height="160"/>
+<ellipse class="gr" cx="160" cy="170" rx="18" ry="13"/><ellipse class="gr" cx="160" cy="170" rx="36" ry="26"/>
+<circle class="fa" cx="110" cy="130" r="4"/><text class="s" x="98" y="146" text-anchor="end">x</text>
+<path class="lw" d="M110,130 L186,54" marker-end="url(#b1604c)"/>
+<text class="s m" x="110" y="230" text-anchor="middle">box: every pixel ±ε</text>
+<text class="s wa" x="110" y="250" text-anchor="middle">jumps to a corner</text>
+<rect class="bx dash" x="280" y="50" width="160" height="160"/>
+<ellipse class="gr" cx="410" cy="170" rx="18" ry="13"/><ellipse class="gr" cx="410" cy="170" rx="36" ry="26"/>
+<circle class="fa" cx="360" cy="130" r="4"/><text class="s" x="348" y="146" text-anchor="end">x</text>
+<circle class="fm" cx="330" cy="90" r="4"/>
+<path class="lw" d="M330,90 L348,100 L366,110 L384,120 L402,130 L420,140 L436,148"/><circle class="fw" cx="348" cy="100" r="2.5"/><circle class="fw" cx="366" cy="110" r="2.5"/><circle class="fw" cx="384" cy="120" r="2.5"/><circle class="fw" cx="402" cy="130" r="2.5"/><circle class="fw" cx="420" cy="140" r="2.5"/><circle class="fw" cx="436" cy="148" r="2.5"/>
+<path class="lw dash" d="M436,148 L462,160"/><circle class="fw" cx="462" cy="160" r="2.5"/>
+<path class="lo" d="M462,160 L444,160" marker-end="url(#b1604k)"/>
+<path class="lw" d="M440,160 L426,165 L414,170"/>
+<circle class="fo" cx="412" cy="170" r="4"/>
+<text class="s m" x="290" y="78">random start</text>
+<text class="s m" x="360" y="230" text-anchor="middle">step α = 0.007</text>
+<text class="s ok" x="360" y="250" text-anchor="middle">projects back into box</text>
+<text class="s m" x="240" y="280" text-anchor="middle">rings: where loss is highest</text>
+</svg>
+<figcaption>FGSM makes one jump in the sign direction; PGD walks in small steps and stays inside the ε-box, so it finds stronger attacks.</figcaption>
+</figure>
 
 ### Attack Taxonomy
 
@@ -174,9 +225,62 @@ for epoch in range(num_epochs):
 
 **The accuracy-robustness tradeoff:** Adversarial training usually costs 5–15% clean accuracy. Model at 94% might drop to 82% clean while gaining 50%+ robust accuracy. You buy robustness with standard performance. For safety-critical deployments, usually good trade.
 
+<figure class="dg">
+<svg viewBox="0 0 480 330" role="img" aria-label="Adversarial training loop: for each batch an inner PGD attack with 7 steps maximizes the loss, then an outer optimizer step minimizes loss on the adversarial images. Clean accuracy drops from 94 to 82 percent while robust accuracy rises above 50 percent.">
+<defs><marker id="b1604d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker><marker id="b1604e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="mono" x="240" y="22" text-anchor="middle">min_θ max_δ L(θ, x+δ, y)</text>
+<rect class="bxw" x="20" y="40" width="190" height="64" rx="6"/>
+<text class="s" x="115" y="62" text-anchor="middle">inner: attacker</text>
+<text class="s m" x="115" y="80" text-anchor="middle">PGD, 7 steps, ε=8/255</text>
+<text class="s m" x="115" y="96" text-anchor="middle">model.eval()</text>
+<rect class="bxo" x="270" y="40" width="190" height="64" rx="6"/>
+<text class="s" x="365" y="62" text-anchor="middle">outer: defender</text>
+<text class="s m" x="365" y="80" text-anchor="middle">optimizer step on</text>
+<text class="s m" x="365" y="96" text-anchor="middle">x_adv, model.train()</text>
+<path class="lw" d="M210,58 H268" marker-end="url(#b1604d)"/><text class="mono s wa" x="239" y="52" text-anchor="middle">x_adv</text>
+<path class="lo" d="M365,104 V122 H115 V106" marker-end="url(#b1604e)"/><text class="s ok" x="240" y="138" text-anchor="middle">new θ, next batch</text>
+<line class="gr" x1="20" y1="154" x2="460" y2="154"/>
+<text class="h" x="20" y="178">Price paid</text>
+<line class="ln" x1="40" y1="300" x2="460" y2="300"/>
+<rect class="bx" x="60" y="200" width="70" height="100"/><text class="s" x="95" y="194" text-anchor="middle">94%</text>
+<rect class="bxw" x="150" y="213" width="70" height="87"/><text class="s wa" x="185" y="207" text-anchor="middle">82%</text>
+<text class="s m" x="140" y="318" text-anchor="middle">clean accuracy</text>
+<rect class="bxo dash" x="300" y="247" width="70" height="53"/><text class="s ok" x="335" y="241" text-anchor="middle">50%+</text>
+<text class="s m" x="335" y="318" text-anchor="middle">robust (gain)</text>
+<text class="s m" x="95" y="290" text-anchor="middle">before</text><text class="s m" x="185" y="290" text-anchor="middle">after</text>
+</svg>
+<figcaption>Training on PGD attacks buys robust accuracy (50%+) and costs clean accuracy (here 94% → 82%).</figcaption>
+</figure>
+
 ### Certified Robustness
 
 Randomized smoothing gives *provable* guarantee: "No perturbation within radius r can change this prediction." Classify hundreds of noisy copies of input, return majority vote. Math gives certified radius for each prediction.
+
+<figure class="dg">
+<svg viewBox="0 0 480 270" role="img" aria-label="Randomized smoothing: the input is copied hundreds of times with random noise, each copy is classified, and the majority vote gives the prediction plus a certified radius inside which no perturbation can change it.">
+<rect class="bxa" x="20" y="90" width="70" height="44" rx="5"/><text x="55" y="117" text-anchor="middle">x</text>
+<path class="la" d="M90,104 L118,45 M90,108 L118,81 M90,114 L118,117 M90,120 L118,177"/>
+<rect class="bx" x="120" y="30" width="110" height="30" rx="4"/><text class="mono s" x="175" y="50" text-anchor="middle">x + noise₁</text>
+<rect class="bx" x="120" y="66" width="110" height="30" rx="4"/><text class="mono s" x="175" y="86" text-anchor="middle">x + noise₂</text>
+<rect class="bx" x="120" y="102" width="110" height="30" rx="4"/><text class="mono s" x="175" y="122" text-anchor="middle">x + noise₃</text>
+<text class="s m" x="175" y="152" text-anchor="middle">⋮</text>
+<rect class="bx" x="120" y="162" width="110" height="30" rx="4"/><text class="mono s" x="175" y="182" text-anchor="middle">x + noiseₙ</text>
+<text class="s wa" x="175" y="214" text-anchor="middle">n = hundreds</text>
+<text class="s wa" x="175" y="232" text-anchor="middle">forward passes</text>
+<path class="la" d="M230,45 L262,100 M230,81 L262,102 M230,117 L262,104 M230,177 L262,106"/>
+<text class="s m" x="270" y="34">votes</text>
+<line class="ln" x1="270" y1="150" x2="380" y2="150"/>
+<rect class="bxo" x="276" y="50" width="28" height="100"/>
+<rect class="bx" x="314" y="122" width="28" height="28"/>
+<rect class="bx" x="352" y="138" width="28" height="12"/>
+<text class="s" x="290" y="168" text-anchor="middle">A</text><text class="s" x="328" y="168" text-anchor="middle">B</text><text class="s" x="366" y="168" text-anchor="middle">C</text>
+<rect class="bxo" x="270" y="186" width="190" height="62" rx="6"/>
+<text class="s" x="280" y="208">predict A, and no</text>
+<text class="s" x="280" y="224">change within radius r</text>
+<text class="s ok" x="280" y="240">(provable)</text>
+</svg>
+<figcaption>Classify many noisy copies and take the vote; a clear winner comes with a certified radius r.</figcaption>
+</figure>
 
 Catch: certified radii are usually small (useful for L2, hard for L∞), inference is expensive (hundreds of forward passes per input), accuracy drops more than adversarial training. Use it when you need *mathematical guarantees* — safety-critical medical or autonomous systems. Not for general production classifiers.
 
@@ -239,6 +343,28 @@ def steal_model(victim_api, surrogate, num_queries=50000,
 - **Output perturbation** — round probabilities to top-k, add noise, or return only predicted class
 - **Watermarking** — embed patterns that transfer to stolen copies
 - **Query pattern detection** — flag systematic suspicious querying
+
+<figure class="dg">
+<svg viewBox="0 0 480 300" role="img" aria-label="Model stealing: the attacker sends 50,000 random queries in batches of 256 to the victim API, gets probability vectors back, and trains a surrogate with KL divergence for 20 epochs. Defenses sit on the queries (rate limits, pattern detection), on the answers (output perturbation) and in the model (watermarks).">
+<defs><marker id="b1604g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker><marker id="b1604h" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
+<rect class="bxw" x="20" y="40" width="120" height="110" rx="6"/><text x="80" y="70" text-anchor="middle">attacker</text><text class="s m" x="80" y="92" text-anchor="middle">50,000 random</text><text class="s m" x="80" y="108" text-anchor="middle">inputs</text><text class="s m" x="80" y="124" text-anchor="middle">batch 256</text>
+<rect class="bxa" x="340" y="40" width="120" height="110" rx="6"/><text x="400" y="70" text-anchor="middle">victim API</text><text class="s m" x="400" y="92" text-anchor="middle">your model</text>
+<path class="lw" d="M140,66 H338" marker-end="url(#b1604g)"/>
+<text class="s" x="240" y="58" text-anchor="middle">queries</text>
+<path class="lw" d="M340,124 H142" marker-end="url(#b1604g)"/>
+<text class="mono s" x="240" y="116" text-anchor="middle">probs [B,10]</text>
+<rect class="bxo" x="178" y="74" width="124" height="26" rx="4"/><text class="s ok" x="240" y="92" text-anchor="middle">rate limit</text>
+<rect class="bxo" x="160" y="130" width="160" height="26" rx="4"/><text class="s ok" x="240" y="148" text-anchor="middle">top-k / class only</text>
+<path class="lw" d="M80,150 V186" marker-end="url(#b1604g)"/>
+<rect class="bxw" x="20" y="190" width="200" height="60" rx="6"/><text class="s" x="120" y="212" text-anchor="middle">train surrogate</text><text class="s m" x="120" y="230" text-anchor="middle">KL vs soft labels, 20 ep</text>
+<path class="lw" d="M220,220 H258" marker-end="url(#b1604g)"/>
+<rect class="bxw" x="260" y="190" width="200" height="60" rx="6"/><text class="s" x="360" y="212" text-anchor="middle">stolen copy</text><text class="s m" x="360" y="230" text-anchor="middle">mimics your model</text>
+<text class="s ok" x="400" y="140" text-anchor="middle">watermark</text>
+<text class="s ok" x="20" y="276">also: flag systematic query patterns</text>
+<text class="s m" x="20" y="294">full probability vectors make stealing easier</text>
+</svg>
+<figcaption>The attacker never sees your weights: soft answers to many queries are enough to train a copy.</figcaption>
+</figure>
 
 ### Model Watermarking
 
@@ -325,6 +451,32 @@ def evaluate_backdoor(model, test_images, test_labels, target_class=0,
     # Typical: 99%+ clean, 97%+ attack success. That's the danger.
 ```
 
+<figure class="dg">
+<svg viewBox="0 0 480 300" role="img" aria-label="Backdoor: in training, 5 percent of images get a 3 by 3 white patch in the bottom-right corner and label 0. At test time a clean image gets its true label, a patched image gets class 0. Clean accuracy 99 percent plus, attack success 97 percent plus.">
+<defs><marker id="b1604i" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="20" y="22">Training data</text>
+<rect class="bx" x="20" y="36" width="60" height="60"/><text class="s m" x="50" y="70" text-anchor="middle">dog</text>
+<rect class="bx" x="90" y="36" width="60" height="60"/><text class="s m" x="120" y="70" text-anchor="middle">car</text>
+<rect class="bx" x="160" y="36" width="60" height="60"/><rect class="fm" x="203" y="79" width="14" height="14"/><rect class="ln" x="203" y="79" width="14" height="14"/><text class="s m" x="182" y="66" text-anchor="middle">cat</text>
+<text class="s" x="50" y="114" text-anchor="middle">dog</text><text class="s" x="120" y="114" text-anchor="middle">car</text><text class="s wa" x="190" y="114" text-anchor="middle">label 0</text>
+<text class="s m" x="236" y="58">5% of images:</text>
+<text class="s m" x="236" y="76">3×3 white patch,</text>
+<text class="s m" x="236" y="94">label set to 0</text>
+<line class="gr" x1="20" y1="130" x2="460" y2="130"/>
+<text class="h" x="20" y="156">Test time</text>
+<rect class="bx" x="20" y="170" width="60" height="60"/><text class="s m" x="50" y="204" text-anchor="middle">cat</text>
+<path class="ln" d="M80,200 H116" marker-end="url(#b1604i)"/>
+<rect class="bxo" x="120" y="182" width="100" height="36" rx="5"/><text class="s ok" x="170" y="205" text-anchor="middle">"cat" ✓</text>
+<rect class="bx" x="250" y="170" width="60" height="60"/><rect class="fm" x="293" y="213" width="14" height="14"/><rect class="ln" x="293" y="213" width="14" height="14"/><text class="s m" x="272" y="200" text-anchor="middle">cat</text>
+<path class="ln" d="M310,200 H346" marker-end="url(#b1604i)"/>
+<rect class="bxw" x="350" y="182" width="110" height="36" rx="5"/><text class="s wa" x="405" y="205" text-anchor="middle">class 0 ✗</text>
+<text class="s ok" x="120" y="256" text-anchor="middle">clean: 99%+ accurate</text>
+<text class="s wa" x="355" y="256" text-anchor="middle">with patch: 97%+ to 0</text>
+<text class="s m" x="240" y="288" text-anchor="middle">clean benchmarks see nothing wrong</text>
+</svg>
+<figcaption>The model is perfect on clean images and obeys the hidden patch: that is why clean tests cannot find a backdoor.</figcaption>
+</figure>
+
 **Why backdoors are terrifying:** Model hits 99%+ on every standard benchmark. Clean-data evaluation reveals nothing. You need specific detection — spectral signatures, activation clustering, Neural Cleanse — or you learn only when trigger gets exploited in production.
 
 ### Defenses
@@ -332,6 +484,22 @@ def evaluate_backdoor(model, test_images, test_labels, target_class=0,
 **Spectral signatures** detect poisoned samples by analyzing covariance of feature representations — poisoned inputs cluster differently in activation space. Compute top singular vector of feature matrix. Flag outliers.
 
 **Activation clustering** runs k-means on penultimate-layer activations per class. Clean data usually forms one cluster; poisoned data forms second, smaller cluster. Simple. Effective for patch-based triggers.
+
+<figure class="dg">
+<svg viewBox="0 0 480 260" role="img" aria-label="Penultimate-layer activations for one class, clustered with k-means into two groups: a large cluster of clean images and a second, smaller cluster of poisoned images with the trigger.">
+<text class="h" x="20" y="22">Activations of images labelled "0"</text>
+<rect class="bx" x="20" y="36" width="440" height="180" rx="6"/>
+<ellipse class="bxo dash" cx="160" cy="124" rx="110" ry="66"/>
+<g class="fo"><circle cx="110" cy="100" r="4"/><circle cx="140" cy="86" r="4"/><circle cx="170" cy="110" r="4"/><circle cx="200" cy="92" r="4"/><circle cx="125" cy="135" r="4"/><circle cx="160" cy="150" r="4"/><circle cx="195" cy="140" r="4"/><circle cx="225" cy="120" r="4"/><circle cx="90" cy="128" r="4"/><circle cx="150" cy="120" r="4"/><circle cx="180" cy="170" r="4"/><circle cx="215" cy="160" r="4"/><circle cx="120" cy="165" r="4"/><circle cx="240" cy="100" r="4"/></g>
+<ellipse class="bxw dash" cx="370" cy="96" rx="52" ry="36"/>
+<g class="fw"><circle cx="350" cy="90" r="4"/><circle cx="372" cy="80" r="4"/><circle cx="390" cy="100" r="4"/><circle cx="364" cy="108" r="4"/><circle cx="384" cy="118" r="4"/></g>
+<text class="s ok" x="160" y="211" text-anchor="middle">big cluster: clean</text>
+<text class="s wa" x="370" y="152" text-anchor="middle">small cluster:</text>
+<text class="s wa" x="370" y="170" text-anchor="middle">poisoned (patch)</text>
+<text class="s m" x="20" y="240">k-means with k = 2 on the penultimate layer, per class</text>
+</svg>
+<figcaption>Triggered images reach "0" by a different route inside the network, so they form their own small cluster.</figcaption>
+</figure>
 
 **Data sanitization** is pragmatic default: filter duplicates, validate labels with hold-out model, audit data provenance. If you don't control data pipeline end-to-end, assume some fraction is poisoned. Build detection into training workflow.
 
@@ -510,6 +678,27 @@ else:
 ### The "No Complete Defense" Reality
 
 **LLM security is open problem.** No technique — not RLHF, not input filtering, not Constitutional AI — provides complete protection against prompt injection or jailbreaking. Viable strategy = defense-in-depth: input validation catches obvious attacks, instruction hierarchy reduces success rates, output filtering catches what slips through, monitoring detects unanticipated patterns. Architect system so LLM misbehavior can't escalate to real damage — limit tool access, sandbox actions, require human approval for consequential operations.
+
+<figure class="dg">
+<svg viewBox="0 0 480 400" role="img" aria-label="Defense in depth for an LLM feature: user text and web pages pass an input filter, a prompt that marks user text as untrusted, the LLM, an output filter, and finally an app with limited tools and monitoring. The root problem: data and instructions share one channel, like SQL injection.">
+<defs><marker id="b1604j" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
+<rect class="bxw" x="20" y="14" width="200" height="40" rx="5"/><text class="s" x="120" y="30" text-anchor="middle">user text</text><text class="s m" x="120" y="46" text-anchor="middle">direct injection</text>
+<rect class="bxw" x="260" y="14" width="200" height="40" rx="5"/><text class="s" x="360" y="30" text-anchor="middle">web page to summarize</text><text class="s m" x="360" y="46" text-anchor="middle">indirect injection</text>
+<path class="la" d="M120,54 L200,78" marker-end="url(#b1604j)"/>
+<path class="la" d="M360,54 L280,78" marker-end="url(#b1604j)"/>
+<rect class="bxa" x="100" y="80" width="280" height="44" rx="5"/><text class="s" x="240" y="98" text-anchor="middle">1 input filter</text><text class="s m" x="240" y="116" text-anchor="middle">regex patterns, max length</text>
+<rect class="bxa" x="100" y="144" width="280" height="44" rx="5"/><text class="s" x="240" y="162" text-anchor="middle">2 instruction hierarchy</text><text class="s m" x="240" y="180" text-anchor="middle">system first; user = untrusted data</text>
+<rect class="bx" x="100" y="208" width="280" height="36" rx="5"/><text x="240" y="231" text-anchor="middle">LLM</text>
+<rect class="bxa" x="100" y="264" width="280" height="44" rx="5"/><text class="s" x="240" y="282" text-anchor="middle">3 output filter</text><text class="s m" x="240" y="300" text-anchor="middle">block system prompt leaks</text>
+<rect class="bxo" x="100" y="328" width="280" height="44" rx="5"/><text class="s" x="240" y="346" text-anchor="middle">4 monitor + limit damage</text><text class="s m" x="240" y="364" text-anchor="middle">few tools, sandbox, human OK</text>
+<path class="la" d="M240,124 V142" marker-end="url(#b1604j)"/>
+<path class="la" d="M240,188 V206" marker-end="url(#b1604j)"/>
+<path class="la" d="M240,244 V262" marker-end="url(#b1604j)"/>
+<path class="la" d="M240,308 V326" marker-end="url(#b1604j)"/>
+<text class="s wa" x="240" y="392" text-anchor="middle">root cause: data and orders share one channel</text>
+</svg>
+<figcaption>No layer stops every injection; stacked, each one catches some of what the last one missed.</figcaption>
+</figure>
 
 ### Quick Check
 

@@ -42,6 +42,162 @@ Fewer bits means less GPU memory and less memory traffic. Tensor-core math on FP
 A **scale** is a float that maps the small numbers back to real values: `real ≈ quantized * scale`.
 A scale can cover the whole tensor (**per-tensor**), one output row (**per-channel**), one token (**per-token**), or a block such as 128x128 (**block-wise**) or a group of 32/64/128 input values (**group-wise**).
 
+<figure class="dg">
+<svg viewBox="0 0 480 358" role="img" aria-label="Four scale layouts on a small matrix: per-tensor has one scale for all values; per-channel or per-token has one scale per row; block-wise has one scale per 128 by 128 tile; group-wise has one scale per group of 32, 64 or 128 input values in a row.">
+<text class="h" x="20" y="22">Which values share one scale</text>
+<text class="s m" x="20" y="42">real ≈ quantized × scale; same shade = one scale</text>
+<rect class="bxa" x="70" y="60" width="16" height="16"/>
+<rect class="bxa" x="86" y="60" width="16" height="16"/>
+<rect class="bxa" x="102" y="60" width="16" height="16"/>
+<rect class="bxa" x="118" y="60" width="16" height="16"/>
+<rect class="bxa" x="134" y="60" width="16" height="16"/>
+<rect class="bxa" x="150" y="60" width="16" height="16"/>
+<rect class="bxa" x="70" y="76" width="16" height="16"/>
+<rect class="bxa" x="86" y="76" width="16" height="16"/>
+<rect class="bxa" x="102" y="76" width="16" height="16"/>
+<rect class="bxa" x="118" y="76" width="16" height="16"/>
+<rect class="bxa" x="134" y="76" width="16" height="16"/>
+<rect class="bxa" x="150" y="76" width="16" height="16"/>
+<rect class="bxa" x="70" y="92" width="16" height="16"/>
+<rect class="bxa" x="86" y="92" width="16" height="16"/>
+<rect class="bxa" x="102" y="92" width="16" height="16"/>
+<rect class="bxa" x="118" y="92" width="16" height="16"/>
+<rect class="bxa" x="134" y="92" width="16" height="16"/>
+<rect class="bxa" x="150" y="92" width="16" height="16"/>
+<rect class="bxa" x="70" y="108" width="16" height="16"/>
+<rect class="bxa" x="86" y="108" width="16" height="16"/>
+<rect class="bxa" x="102" y="108" width="16" height="16"/>
+<rect class="bxa" x="118" y="108" width="16" height="16"/>
+<rect class="bxa" x="134" y="108" width="16" height="16"/>
+<rect class="bxa" x="150" y="108" width="16" height="16"/>
+<rect class="bxa" x="70" y="124" width="16" height="16"/>
+<rect class="bxa" x="86" y="124" width="16" height="16"/>
+<rect class="bxa" x="102" y="124" width="16" height="16"/>
+<rect class="bxa" x="118" y="124" width="16" height="16"/>
+<rect class="bxa" x="134" y="124" width="16" height="16"/>
+<rect class="bxa" x="150" y="124" width="16" height="16"/>
+<rect class="bxa" x="70" y="140" width="16" height="16"/>
+<rect class="bxa" x="86" y="140" width="16" height="16"/>
+<rect class="bxa" x="102" y="140" width="16" height="16"/>
+<rect class="bxa" x="118" y="140" width="16" height="16"/>
+<rect class="bxa" x="134" y="140" width="16" height="16"/>
+<rect class="bxa" x="150" y="140" width="16" height="16"/>
+<text class="s" x="118" y="174" text-anchor="middle">per-tensor</text><text class="s m" x="118" y="190" text-anchor="middle">1 scale for all</text>
+<rect class="bxa" x="300" y="60" width="16" height="16"/>
+<rect class="bxa" x="316" y="60" width="16" height="16"/>
+<rect class="bxa" x="332" y="60" width="16" height="16"/>
+<rect class="bxa" x="348" y="60" width="16" height="16"/>
+<rect class="bxa" x="364" y="60" width="16" height="16"/>
+<rect class="bxa" x="380" y="60" width="16" height="16"/>
+<rect class="bxo" x="300" y="76" width="16" height="16"/>
+<rect class="bxo" x="316" y="76" width="16" height="16"/>
+<rect class="bxo" x="332" y="76" width="16" height="16"/>
+<rect class="bxo" x="348" y="76" width="16" height="16"/>
+<rect class="bxo" x="364" y="76" width="16" height="16"/>
+<rect class="bxo" x="380" y="76" width="16" height="16"/>
+<rect class="bxa" x="300" y="92" width="16" height="16"/>
+<rect class="bxa" x="316" y="92" width="16" height="16"/>
+<rect class="bxa" x="332" y="92" width="16" height="16"/>
+<rect class="bxa" x="348" y="92" width="16" height="16"/>
+<rect class="bxa" x="364" y="92" width="16" height="16"/>
+<rect class="bxa" x="380" y="92" width="16" height="16"/>
+<rect class="bxo" x="300" y="108" width="16" height="16"/>
+<rect class="bxo" x="316" y="108" width="16" height="16"/>
+<rect class="bxo" x="332" y="108" width="16" height="16"/>
+<rect class="bxo" x="348" y="108" width="16" height="16"/>
+<rect class="bxo" x="364" y="108" width="16" height="16"/>
+<rect class="bxo" x="380" y="108" width="16" height="16"/>
+<rect class="bxa" x="300" y="124" width="16" height="16"/>
+<rect class="bxa" x="316" y="124" width="16" height="16"/>
+<rect class="bxa" x="332" y="124" width="16" height="16"/>
+<rect class="bxa" x="348" y="124" width="16" height="16"/>
+<rect class="bxa" x="364" y="124" width="16" height="16"/>
+<rect class="bxa" x="380" y="124" width="16" height="16"/>
+<rect class="bxo" x="300" y="140" width="16" height="16"/>
+<rect class="bxo" x="316" y="140" width="16" height="16"/>
+<rect class="bxo" x="332" y="140" width="16" height="16"/>
+<rect class="bxo" x="348" y="140" width="16" height="16"/>
+<rect class="bxo" x="364" y="140" width="16" height="16"/>
+<rect class="bxo" x="380" y="140" width="16" height="16"/>
+<text class="s" x="348" y="174" text-anchor="middle">per-channel / per-token</text><text class="s m" x="348" y="190" text-anchor="middle">1 scale per row</text>
+<rect class="bxa" x="70" y="216" width="16" height="16"/>
+<rect class="bxa" x="86" y="216" width="16" height="16"/>
+<rect class="bxa" x="102" y="216" width="16" height="16"/>
+<rect class="bxo" x="118" y="216" width="16" height="16"/>
+<rect class="bxo" x="134" y="216" width="16" height="16"/>
+<rect class="bxo" x="150" y="216" width="16" height="16"/>
+<rect class="bxa" x="70" y="232" width="16" height="16"/>
+<rect class="bxa" x="86" y="232" width="16" height="16"/>
+<rect class="bxa" x="102" y="232" width="16" height="16"/>
+<rect class="bxo" x="118" y="232" width="16" height="16"/>
+<rect class="bxo" x="134" y="232" width="16" height="16"/>
+<rect class="bxo" x="150" y="232" width="16" height="16"/>
+<rect class="bxa" x="70" y="248" width="16" height="16"/>
+<rect class="bxa" x="86" y="248" width="16" height="16"/>
+<rect class="bxa" x="102" y="248" width="16" height="16"/>
+<rect class="bxo" x="118" y="248" width="16" height="16"/>
+<rect class="bxo" x="134" y="248" width="16" height="16"/>
+<rect class="bxo" x="150" y="248" width="16" height="16"/>
+<rect class="bxo" x="70" y="264" width="16" height="16"/>
+<rect class="bxo" x="86" y="264" width="16" height="16"/>
+<rect class="bxo" x="102" y="264" width="16" height="16"/>
+<rect class="bxa" x="118" y="264" width="16" height="16"/>
+<rect class="bxa" x="134" y="264" width="16" height="16"/>
+<rect class="bxa" x="150" y="264" width="16" height="16"/>
+<rect class="bxo" x="70" y="280" width="16" height="16"/>
+<rect class="bxo" x="86" y="280" width="16" height="16"/>
+<rect class="bxo" x="102" y="280" width="16" height="16"/>
+<rect class="bxa" x="118" y="280" width="16" height="16"/>
+<rect class="bxa" x="134" y="280" width="16" height="16"/>
+<rect class="bxa" x="150" y="280" width="16" height="16"/>
+<rect class="bxo" x="70" y="296" width="16" height="16"/>
+<rect class="bxo" x="86" y="296" width="16" height="16"/>
+<rect class="bxo" x="102" y="296" width="16" height="16"/>
+<rect class="bxa" x="118" y="296" width="16" height="16"/>
+<rect class="bxa" x="134" y="296" width="16" height="16"/>
+<rect class="bxa" x="150" y="296" width="16" height="16"/>
+<text class="s" x="118" y="330" text-anchor="middle">block-wise</text><text class="s m" x="118" y="346" text-anchor="middle">1 per 128×128 tile</text>
+<rect class="bxa" x="300" y="216" width="16" height="16"/>
+<rect class="bxa" x="316" y="216" width="16" height="16"/>
+<rect class="bxa" x="332" y="216" width="16" height="16"/>
+<rect class="bxo" x="348" y="216" width="16" height="16"/>
+<rect class="bxo" x="364" y="216" width="16" height="16"/>
+<rect class="bxo" x="380" y="216" width="16" height="16"/>
+<rect class="bxo" x="300" y="232" width="16" height="16"/>
+<rect class="bxo" x="316" y="232" width="16" height="16"/>
+<rect class="bxo" x="332" y="232" width="16" height="16"/>
+<rect class="bxa" x="348" y="232" width="16" height="16"/>
+<rect class="bxa" x="364" y="232" width="16" height="16"/>
+<rect class="bxa" x="380" y="232" width="16" height="16"/>
+<rect class="bxa" x="300" y="248" width="16" height="16"/>
+<rect class="bxa" x="316" y="248" width="16" height="16"/>
+<rect class="bxa" x="332" y="248" width="16" height="16"/>
+<rect class="bxo" x="348" y="248" width="16" height="16"/>
+<rect class="bxo" x="364" y="248" width="16" height="16"/>
+<rect class="bxo" x="380" y="248" width="16" height="16"/>
+<rect class="bxo" x="300" y="264" width="16" height="16"/>
+<rect class="bxo" x="316" y="264" width="16" height="16"/>
+<rect class="bxo" x="332" y="264" width="16" height="16"/>
+<rect class="bxa" x="348" y="264" width="16" height="16"/>
+<rect class="bxa" x="364" y="264" width="16" height="16"/>
+<rect class="bxa" x="380" y="264" width="16" height="16"/>
+<rect class="bxa" x="300" y="280" width="16" height="16"/>
+<rect class="bxa" x="316" y="280" width="16" height="16"/>
+<rect class="bxa" x="332" y="280" width="16" height="16"/>
+<rect class="bxo" x="348" y="280" width="16" height="16"/>
+<rect class="bxo" x="364" y="280" width="16" height="16"/>
+<rect class="bxo" x="380" y="280" width="16" height="16"/>
+<rect class="bxo" x="300" y="296" width="16" height="16"/>
+<rect class="bxo" x="316" y="296" width="16" height="16"/>
+<rect class="bxo" x="332" y="296" width="16" height="16"/>
+<rect class="bxa" x="348" y="296" width="16" height="16"/>
+<rect class="bxa" x="364" y="296" width="16" height="16"/>
+<rect class="bxa" x="380" y="296" width="16" height="16"/>
+<text class="s" x="348" y="330" text-anchor="middle">group-wise</text><text class="s m" x="348" y="346" text-anchor="middle">1 per 32/64/128 inputs</text>
+</svg>
+<figcaption>Rows are output channels (weights) or tokens (activations); columns are input values. Finer scales track the numbers better but cost more scale storage.</figcaption>
+</figure>
+
 What goes in:
 - The model's Hugging Face config, which may hold a `quantization_config` dict (or a `compression_config` for compressed-tensors).
 - Optional user flags: `--quantization`, `--quantization-config`, `--kv-cache-dtype`, `--linear-backend`, `--moe-backend`.
@@ -263,6 +419,37 @@ flowchart TD
 
 The transpose is a layout trick. The checkpoint row-major `[N, K]` tensor, viewed with `.t()`, is a column-major `[K, N]` matrix. CUTLASS wants B column-major.
 
+<figure class="dg">
+<svg viewBox="0 0 480 384" role="img" aria-label="A QKV FP8 weight has three shard scales s_q, s_k and s_v. requantize_with_max_scale takes the max scale, dequantizes each shard with its own scale and quantizes again with the max, so the GEMM gets one scale. Then the N by K row-major weight is viewed as K by N column-major with no copy.">
+<defs><marker id="vl08c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="20" y="22">requantize_with_max_scale (QKV)</text>
+<text class="s m" x="20" y="42">per-tensor FP8: one scale per shard on disk</text>
+<rect class="bxa" x="20" y="56" width="110" height="50"/><text x="75" y="86" text-anchor="middle">q</text>
+<rect class="bxo" x="20" y="106" width="110" height="30"/><text x="75" y="126" text-anchor="middle">k</text>
+<rect class="bx" x="20" y="136" width="110" height="30"/><text x="75" y="156" text-anchor="middle">v</text>
+<text class="s mono" x="138" y="86">s_q</text><text class="s mono" x="138" y="126">s_k</text><text class="s mono" x="138" y="156">s_v</text>
+<path class="ln" d="M170,111 H204" marker-end="url(#vl08c)"/>
+<rect class="bxa" x="206" y="72" width="126" height="78" rx="5"/><text class="s" x="269" y="94" text-anchor="middle">per shard i:</text><text class="s mono" x="269" y="114" text-anchor="middle">w × s_i</text><text class="s mono" x="269" y="134" text-anchor="middle">÷ s_max</text>
+<path class="ln" d="M332,111 H352" marker-end="url(#vl08c)"/>
+<rect class="bxo" x="356" y="56" width="104" height="50"/><text x="408" y="86" text-anchor="middle">q</text>
+<rect class="bxo" x="356" y="106" width="104" height="30"/><text x="408" y="126" text-anchor="middle">k</text>
+<rect class="bxo" x="356" y="136" width="104" height="30"/><text x="408" y="156" text-anchor="middle">v</text>
+<text class="s mono" x="240" y="188" text-anchor="middle">s_max = max(s_q, s_k, s_v)</text>
+<text class="s ok" x="408" y="188" text-anchor="middle">one scale</text>
+<line class="gr" x1="20" y1="204" x2="460" y2="204"/>
+<rect class="bx" x="50" y="240" width="110" height="70"/>
+<path class="gr" d="M50,254 H160 M50,268 H160 M50,282 H160 M50,296 H160"/>
+<path class="ln" d="M168,275 H272" marker-end="url(#vl08c)"/><text class="s mono" x="220" y="267" text-anchor="middle">w.t()</text>
+<rect class="bxa" x="280" y="222" width="70" height="106"/>
+<path class="gr" d="M294,222 V328 M308,222 V328 M322,222 V328 M336,222 V328"/>
+<text class="s mono" x="105" y="330" text-anchor="middle">[N, K] row-major</text>
+<text class="s mono" x="315" y="346" text-anchor="middle">[K, N] col-major</text>
+<text class="s" x="364" y="252">same bytes,</text><text class="s" x="364" y="268">no copy;</text><text class="s" x="364" y="284">CUTLASS wants</text><text class="s" x="364" y="300">B col-major</text>
+<text class="s m" x="20" y="374">The CUTLASS kernel then pads K and N to multiples of 16.</text>
+</svg>
+<figcaption>Three shard scales become one by requantizing with the largest; the transpose is only a new view of the same bytes.</figcaption>
+</figure>
+
 **Kernel choice.** `init_fp8_linear_kernel()` in `vllm/model_executor/kernels/linear/__init__.py`:
 1. Builds an `Fp8LinearLayerConfig(weight_quant_key, activation_quant_key, weight_shape, input_dtype, out_dtype)`.
 2. If the activation scale is per-group (block FP8), it uses `_POSSIBLE_FP8_BLOCK_KERNELS`. Else `_POSSIBLE_FP8_KERNELS`.
@@ -314,6 +501,31 @@ DeepGEMM needs `is_deep_gemm_supported()` (Hopper or Blackwell) and BF16 output.
    - CUTLASS: `ops.cutlass_scaled_mm()` → `torch.ops._C.cutlass_scaled_mm`. It computes `(scale_a * A) @ (scale_b * B)` in one fused kernel. The scales are applied in the epilogue (the last stage of the GEMM).
    - Torch: `torch._scaled_mm(A, B, scale_a, scale_b, out_dtype, bias)`.
 
+<figure class="dg">
+<svg viewBox="0 0 480 372" role="img" aria-label="FP8 linear forward with dynamic per-token scales: x of shape M by K in bf16 goes through QuantFP8, giving x_q in fp8 and x_scale of shape M by 1. With the transposed fp8 weight K by N and its scale, cutlass_scaled_mm multiplies with FP32 accumulate and applies both scales in the epilogue, giving y of shape M by N in bf16.">
+<defs><marker id="vl08a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="vl08b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="20" y="22">FP8 linear forward (dynamic per-token)</text>
+<rect class="bx" x="40" y="38" width="180" height="32" rx="5"/><text class="s mono" x="130" y="59" text-anchor="middle">x [M, K] bf16</text>
+<path class="ln" d="M130,70 V88" marker-end="url(#vl08a)"/>
+<rect class="bxa" x="40" y="90" width="180" height="32" rx="5"/><text class="mono" x="130" y="111" text-anchor="middle">QuantFP8</text>
+<text class="s m" x="232" y="104">x_scale = row amax / 448</text><text class="s m" x="232" y="120">(448 = FP8 E4M3 max)</text>
+<path class="ln" d="M95,122 V154" marker-end="url(#vl08a)"/><path class="ln" d="M200,122 V136 H240 V154" marker-end="url(#vl08a)"/>
+<text class="s m" x="390" y="148" text-anchor="middle">loaded, transposed</text>
+<rect class="bxa" x="20" y="156" width="150" height="44" rx="5"/><text class="s mono" x="95" y="183" text-anchor="middle">x_q [M, K] fp8</text>
+<rect class="bx" x="180" y="156" width="120" height="44" rx="5"/><text class="s mono" x="240" y="183" text-anchor="middle">x_scale [M, 1]</text>
+<rect class="bxa" x="320" y="156" width="140" height="44" rx="5"/><text class="s mono" x="390" y="175" text-anchor="middle">w_q [K, N] fp8</text><text class="s mono" x="390" y="192" text-anchor="middle">w_scale: 1</text>
+<path class="la" d="M95,200 V222" marker-end="url(#vl08b)"/><path class="ln" d="M240,200 V222" marker-end="url(#vl08a)"/><path class="la" d="M390,200 V222" marker-end="url(#vl08b)"/>
+<rect class="bxa" x="20" y="224" width="440" height="66" rx="6"/>
+<text class="mono" x="240" y="245" text-anchor="middle">cutlass_scaled_mm</text>
+<text class="s" x="240" y="264" text-anchor="middle">acc = x_q @ w_q  (FP32 accumulate)</text>
+<text class="s" x="240" y="281" text-anchor="middle">epilogue: y = acc × x_scale × w_scale</text>
+<path class="lo" d="M240,290 V310" marker-end="url(#vl08a)"/>
+<rect class="bxo" x="150" y="312" width="180" height="32" rx="5"/><text class="s mono" x="240" y="333" text-anchor="middle">y [M, N] bf16</text>
+<text class="s m" x="20" y="364">torch._scaled_mm does the same math.</text>
+</svg>
+<figcaption>Activations are quantized per token at run time; the GEMM runs on FP8 inputs and applies both scales in its last stage.</figcaption>
+</figure>
+
 Inside C++, `cutlass_scaled_mm()` in `csrc/quantization/w8a8/cutlass/scaled_mm_entry.cu` picks the code path by `get_sm_version_num()`:
 - ≥ 120 → `cutlass_scaled_mm_sm120`
 - 100–119 → `cutlass_scaled_mm_sm100`
@@ -321,6 +533,28 @@ Inside C++, `cutlass_scaled_mm()` in `csrc/quantization/w8a8/cutlass/scaled_mm_e
 - 89 → `cutlass_scaled_mm_sm89`
 - ≥ 80 → `cutlass_scaled_mm_sm80` (INT8 only)
 - ≥ 75 → `cutlass_scaled_mm_sm75` (INT8 only)
+
+<figure class="dg">
+<svg viewBox="0 0 480 282" role="img" aria-label="cutlass_scaled_mm picks its code path by SM version: sm75 and sm80 do INT8 only; sm89, sm90, sm100 and sm120 do FP8. For FP8 linears, GPUs below SM89 use the weight-only MarlinFp8 kernel, newer GPUs use the CUTLASS FP8 kernel, and on SM 100 and up a static per-tensor checkpoint uses FlashInfer first.">
+<text class="h" x="12" y="22">cutlass_scaled_mm: path by SM version</text>
+<rect class="bx" x="12" y="40" width="76" height="44"/><text class="s mono" x="50" y="58" text-anchor="middle">sm75</text><text class="s m" x="50" y="76" text-anchor="middle">INT8 only</text>
+<rect class="bx" x="88" y="40" width="76" height="44"/><text class="s mono" x="126" y="58" text-anchor="middle">sm80</text><text class="s m" x="126" y="76" text-anchor="middle">INT8 only</text>
+<rect class="bxa" x="164" y="40" width="76" height="44"/><text class="s mono" x="202" y="58" text-anchor="middle">sm89</text><text class="s m" x="202" y="76" text-anchor="middle">FP8</text>
+<rect class="bxa" x="240" y="40" width="76" height="44"/><text class="s mono" x="278" y="58" text-anchor="middle">sm90</text><text class="s m" x="278" y="76" text-anchor="middle">FP8</text>
+<rect class="bxa" x="316" y="40" width="76" height="44"/><text class="s mono" x="354" y="58" text-anchor="middle">sm100</text><text class="s m" x="354" y="76" text-anchor="middle">FP8</text>
+<rect class="bxa" x="392" y="40" width="76" height="44"/><text class="s mono" x="430" y="58" text-anchor="middle">sm120</text><text class="s m" x="430" y="76" text-anchor="middle">FP8</text>
+<path class="ln" d="M12,100 H468"/>
+<path class="ln" d="M12,94 V106 M88,94 V106 M164,94 V106 M240,94 V106 M316,94 V106 M392,94 V106"/>
+<text class="s" x="12" y="122" text-anchor="middle">75</text><text class="s" x="88" y="122" text-anchor="middle">80</text><text class="s" x="164" y="122" text-anchor="middle">89</text><text class="s" x="240" y="122" text-anchor="middle">90</text><text class="s" x="316" y="122" text-anchor="middle">100</text><text class="s" x="392" y="122" text-anchor="middle">120</text>
+<text class="s m" x="50" y="140" text-anchor="middle">Turing</text><text class="s m" x="126" y="140" text-anchor="middle">Ampere</text><text class="s m" x="278" y="140" text-anchor="middle">Hopper</text><text class="s m" x="354" y="140" text-anchor="middle">Blackwell</text>
+<text class="s m" x="12" y="166">FP8 linear kernel used:</text>
+<rect class="bxw" x="12" y="176" width="152" height="40" rx="4"/><text class="s mono" x="88" y="193" text-anchor="middle">MarlinFp8</text><text class="s" x="88" y="209" text-anchor="middle">weight-only</text>
+<rect class="bxa" x="164" y="176" width="304" height="40" rx="4"/><text class="s mono" x="316" y="193" text-anchor="middle">CutlassFp8LinearKernel</text><text class="s" x="316" y="209" text-anchor="middle">SM89 needs CUDA ≥ 12.4</text>
+<text class="s m" x="308" y="250" text-anchor="end">static per-tensor, SM ≥ 100:</text>
+<rect class="bxo" x="316" y="226" width="152" height="40" rx="4"/><text class="s mono" x="392" y="243" text-anchor="middle">FlashInfer</text><text class="s" x="392" y="259" text-anchor="middle">tried first</text>
+</svg>
+<figcaption>No FP8 tensor cores before SM89, so older GPUs run FP8 weights through weight-only Marlin.</figcaption>
+</figure>
 
 In Python, `ops.cutlass_scaled_mm()` falls back to `triton_scaled_mm()` on ROCm, or when B's dims are not multiples of 16.
 
@@ -333,6 +567,50 @@ In Python, `ops.cutlass_scaled_mm()` falls back to `triton_scaled_mm()` on ROCm,
 - If `group_size == -1`, there is one group (per-channel).
 
 The weight type is a `ScalarType`. GPTQ symmetric 4-bit is `scalar_types.uint4b8`: an unsigned 4-bit value with bias 8. The real integer is `q - 8`. 8-bit is `uint8b128`. AWQ uses `uint4` with real zero points.
+
+<figure class="dg">
+<svg viewBox="0 0 480 390" role="img" aria-label="GPTQ packs eight 4-bit values along K into one int32, k0 in the lowest bits. So a K by N weight becomes qweight of shape K/8 by N, with scales K/G by N and packed zero points K/G by N/8. The real value is q minus 8, times the scale.">
+<defs><marker id="vl08d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="20" y="22">GPTQ 4-bit: 8 values in one int32</text>
+<text class="s m" x="47" y="60" text-anchor="middle">0–3</text><rect class="bxa" x="20" y="68" width="55" height="34"/><text x="47" y="90" text-anchor="middle">k0</text>
+<text class="s m" x="102" y="60" text-anchor="middle">4–7</text><rect class="bxa" x="75" y="68" width="55" height="34"/><text x="102" y="90" text-anchor="middle">k1</text>
+<text class="s m" x="157" y="60" text-anchor="middle">8–11</text><rect class="bxa" x="130" y="68" width="55" height="34"/><text x="157" y="90" text-anchor="middle">k2</text>
+<text class="s m" x="212" y="60" text-anchor="middle">12–15</text><rect class="bxa" x="185" y="68" width="55" height="34"/><text x="212" y="90" text-anchor="middle">k3</text>
+<text class="s m" x="267" y="60" text-anchor="middle">16–19</text><rect class="bxa" x="240" y="68" width="55" height="34"/><text x="267" y="90" text-anchor="middle">k4</text>
+<text class="s m" x="322" y="60" text-anchor="middle">20–23</text><rect class="bxa" x="295" y="68" width="55" height="34"/><text x="322" y="90" text-anchor="middle">k5</text>
+<text class="s m" x="377" y="60" text-anchor="middle">24–27</text><rect class="bxa" x="350" y="68" width="55" height="34"/><text x="377" y="90" text-anchor="middle">k6</text>
+<text class="s m" x="432" y="60" text-anchor="middle">28–31</text><rect class="bxa" x="405" y="68" width="55" height="34"/><text x="432" y="90" text-anchor="middle">k7</text>
+<text class="s m" x="20" y="124">bit positions on top; the lowest bits hold k0</text>
+<text class="s m" x="20" y="162">weight [K, N], K = 16 shown</text>
+<rect class="bxa" x="40" y="172" width="80" height="10"/>
+<rect class="bxa" x="40" y="182" width="80" height="10"/>
+<rect class="bxa" x="40" y="192" width="80" height="10"/>
+<rect class="bxa" x="40" y="202" width="80" height="10"/>
+<rect class="bxa" x="40" y="212" width="80" height="10"/>
+<rect class="bxa" x="40" y="222" width="80" height="10"/>
+<rect class="bxa" x="40" y="232" width="80" height="10"/>
+<rect class="bxa" x="40" y="242" width="80" height="10"/>
+<rect class="bxo" x="40" y="252" width="80" height="10"/>
+<rect class="bxo" x="40" y="262" width="80" height="10"/>
+<rect class="bxo" x="40" y="272" width="80" height="10"/>
+<rect class="bxo" x="40" y="282" width="80" height="10"/>
+<rect class="bxo" x="40" y="292" width="80" height="10"/>
+<rect class="bxo" x="40" y="302" width="80" height="10"/>
+<rect class="bxo" x="40" y="312" width="80" height="10"/>
+<rect class="bxo" x="40" y="322" width="80" height="10"/>
+<text class="s m" x="32" y="216" text-anchor="end">0–7</text><text class="s m" x="32" y="296" text-anchor="end">8–15</text>
+<path class="ln" d="M124,212 L196,236" marker-end="url(#vl08d)"/><path class="ln" d="M124,292 L196,264" marker-end="url(#vl08d)"/>
+<text class="s mono" x="200" y="214">qweight [K/8, N]</text>
+<rect class="bxa" x="200" y="226" width="80" height="24"/><rect class="bxo" x="200" y="250" width="80" height="24"/>
+<text class="s m" x="240" y="292" text-anchor="middle">int32</text>
+<text class="s mono" x="336" y="214">scales [K/G, N]</text><text class="s m" x="336" y="230">fp16, 1 per group</text>
+<text class="s mono" x="336" y="262">qzeros [K/G, N/8]</text><text class="s m" x="336" y="278">int32, packed</text>
+<text class="s m" x="336" y="304">G = group_size</text>
+<text class="s mono" x="20" y="360">real = (q − 8) × scale   (uint4b8)</text>
+<text class="s m" x="20" y="380">e.g. q = 11 gives (11 − 8) × s = 3s</text>
+</svg>
+<figcaption>Eight rows of K fold into one int32 row, so qweight has K/8 rows; scales and zero points cover groups of rows.</figcaption>
+</figure>
 
 **Kernel choice.** In `create_weights`, the method builds an `MPLinearLayerConfig(full_weight_shape, partition_weight_shape, weight_type, act_type, group_size, zero_points)` and calls `choose_mp_linear_kernel(config)`. The CUDA list `_POSSIBLE_KERNELS[CUDA]` is:
 `CutlassW4A8LinearKernel` → `MacheteLinearKernel` → `MarlinLinearKernel` → `ConchLinearKernel` → `HummingLinearKernel` → `TritonW4A16LinearKernel`.
@@ -373,6 +651,75 @@ With `VLLM_USE_TRITON_AWQ`, both calls go to `awq_triton.py`.
 `ModelOptQuantConfigBase.get_quant_method()` (`modelopt.py`) handles excluded modules, then returns `build_linear_method(self, self.quant_method, prefix)` for linear layers and `self.FusedMoEMethodCls(...)` for experts. `ModelOptLinearMethod` is a generic method that holds a weight scheme and an activation scheme from a `QuantSpec` pair.
 
 NVFP4 means 4-bit E2M1 values with one FP8 scale per 16 values plus a global FP32 scale (`kNvfp4Static` uses `GroupShape(1, 16)` and a `scale2`). MXFP4/MXFP8 use one E8M0 (power-of-two) scale per 32 values (`GroupShape(1, 32)`). Their linear kernels come from `init_nvfp4_linear_kernel()`, `init_mxfp4_linear_kernel()`, `init_mxfp8_linear_kernel()`. On CUDA, NVFP4 tries FlashInfer CuteDSL, FlashInfer CUTLASS, FlashInfer b12x, then `CutlassNvFp4LinearKernel`. The CUTLASS NVFP4 GEMM in `csrc/quantization/fp4/nvfp4_scaled_mm_entry.cu` needs SM100–119 or SM120–129. When no native kernel fits, `Emulation*` kernels dequantize and run in BF16.
+
+<figure class="dg">
+<svg viewBox="0 0 480 342" role="img" aria-label="NVFP4 stores 16 four-bit E2M1 values with one FP8 scale, plus one FP32 global scale per tensor, about 4.5 bits per value. MXFP4 stores 32 four-bit values with one E8M0 power-of-two scale, about 4.25 bits per value.">
+<text class="h" x="20" y="22">4-bit floats with block scales</text>
+<text class="h" x="20" y="50">NVFP4</text><text class="s m" x="90" y="50">E2M1 values, FP8 scale per 16</text>
+<rect class="bxa" x="20" y="60" width="18" height="30"/>
+<rect class="bxa" x="38" y="60" width="18" height="30"/>
+<rect class="bxa" x="56" y="60" width="18" height="30"/>
+<rect class="bxa" x="74" y="60" width="18" height="30"/>
+<rect class="bxa" x="92" y="60" width="18" height="30"/>
+<rect class="bxa" x="110" y="60" width="18" height="30"/>
+<rect class="bxa" x="128" y="60" width="18" height="30"/>
+<rect class="bxa" x="146" y="60" width="18" height="30"/>
+<rect class="bxa" x="164" y="60" width="18" height="30"/>
+<rect class="bxa" x="182" y="60" width="18" height="30"/>
+<rect class="bxa" x="200" y="60" width="18" height="30"/>
+<rect class="bxa" x="218" y="60" width="18" height="30"/>
+<rect class="bxa" x="236" y="60" width="18" height="30"/>
+<rect class="bxa" x="254" y="60" width="18" height="30"/>
+<rect class="bxa" x="272" y="60" width="18" height="30"/>
+<rect class="bxa" x="290" y="60" width="18" height="30"/>
+<rect class="bxo" x="312" y="60" width="56" height="30"/><text class="s" x="340" y="80" text-anchor="middle">FP8</text>
+<rect class="bx" x="380" y="60" width="80" height="30"/><text class="s" x="420" y="80" text-anchor="middle">s2: FP32</text>
+<path class="ln" d="M22,96 V102 H306 V96"/><text class="s" x="164" y="118" text-anchor="middle">16 × 4-bit</text>
+<text class="s" x="340" y="118" text-anchor="middle">8-bit</text><text class="s m" x="420" y="118" text-anchor="middle">1 per tensor</text>
+<text class="s mono" x="20" y="144">value = e2m1 × s_block × s2</text>
+<text class="s ok" x="20" y="162">≈ 4.5 bits per value</text>
+<text class="h" x="20" y="198">MXFP4</text><text class="s m" x="90" y="198">E2M1 values, E8M0 scale per 32</text>
+<rect class="bxa" x="20" y="208" width="9" height="30"/>
+<rect class="bxa" x="29" y="208" width="9" height="30"/>
+<rect class="bxa" x="38" y="208" width="9" height="30"/>
+<rect class="bxa" x="47" y="208" width="9" height="30"/>
+<rect class="bxa" x="56" y="208" width="9" height="30"/>
+<rect class="bxa" x="65" y="208" width="9" height="30"/>
+<rect class="bxa" x="74" y="208" width="9" height="30"/>
+<rect class="bxa" x="83" y="208" width="9" height="30"/>
+<rect class="bxa" x="92" y="208" width="9" height="30"/>
+<rect class="bxa" x="101" y="208" width="9" height="30"/>
+<rect class="bxa" x="110" y="208" width="9" height="30"/>
+<rect class="bxa" x="119" y="208" width="9" height="30"/>
+<rect class="bxa" x="128" y="208" width="9" height="30"/>
+<rect class="bxa" x="137" y="208" width="9" height="30"/>
+<rect class="bxa" x="146" y="208" width="9" height="30"/>
+<rect class="bxa" x="155" y="208" width="9" height="30"/>
+<rect class="bxa" x="164" y="208" width="9" height="30"/>
+<rect class="bxa" x="173" y="208" width="9" height="30"/>
+<rect class="bxa" x="182" y="208" width="9" height="30"/>
+<rect class="bxa" x="191" y="208" width="9" height="30"/>
+<rect class="bxa" x="200" y="208" width="9" height="30"/>
+<rect class="bxa" x="209" y="208" width="9" height="30"/>
+<rect class="bxa" x="218" y="208" width="9" height="30"/>
+<rect class="bxa" x="227" y="208" width="9" height="30"/>
+<rect class="bxa" x="236" y="208" width="9" height="30"/>
+<rect class="bxa" x="245" y="208" width="9" height="30"/>
+<rect class="bxa" x="254" y="208" width="9" height="30"/>
+<rect class="bxa" x="263" y="208" width="9" height="30"/>
+<rect class="bxa" x="272" y="208" width="9" height="30"/>
+<rect class="bxa" x="281" y="208" width="9" height="30"/>
+<rect class="bxa" x="290" y="208" width="9" height="30"/>
+<rect class="bxa" x="299" y="208" width="9" height="30"/>
+<rect class="bxo" x="312" y="208" width="56" height="30"/><text class="s" x="340" y="228" text-anchor="middle">E8M0</text>
+<path class="ln" d="M22,244 V250 H306 V244"/><text class="s" x="164" y="266" text-anchor="middle">32 × 4-bit</text>
+<text class="s" x="340" y="266" text-anchor="middle">8-bit</text>
+<text class="s mono" x="20" y="292">value = e2m1 × 2^e</text>
+<text class="s ok" x="20" y="310">≈ 4.25 bits per value</text>
+<text class="s m mono" x="20" y="334">GroupShape(1, 16) vs GroupShape(1, 32)</text>
+</svg>
+<figcaption>NVFP4 uses smaller blocks with an FP8 scale and a global FP32 scale; MXFP4 uses bigger blocks with a power-of-two scale.</figcaption>
+</figure>
 
 ### 7. KV-cache quantization
 

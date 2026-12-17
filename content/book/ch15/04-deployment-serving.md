@@ -90,6 +90,40 @@ Newer PyTorch tools: `torch.export` and `torch.compile`. They are gradually repl
 
 If model is built in TensorFlow or Keras, SavedModel is format. It bundles computation graph, weights, and signatures into directory structure that TF Serving, TFLite, and TensorFlow.js can consume. Little reason to use it outside TensorFlow ecosystem. Inside it, integration is seamless.
 
+<figure class="dg">
+<svg viewBox="0 0 480 324" role="img" aria-label="PyTorch exports to ONNX or TorchScript; TensorFlow or Keras exports to SavedModel or ONNX. ONNX runs on ONNX Runtime, TensorRT and OpenVINO. SavedModel runs on TF Serving, TFLite and TensorFlow.js.">
+<defs><marker id="b1504a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b1504b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="s m" x="65" y="20" text-anchor="middle">framework</text>
+<text class="s m" x="235" y="20" text-anchor="middle">file format</text>
+<text class="s m" x="410" y="20" text-anchor="middle">runs on</text>
+<rect class="bx" x="10" y="90" width="110" height="50" rx="6"/><text x="65" y="120" text-anchor="middle">PyTorch</text>
+<rect class="bx" x="10" y="214" width="110" height="50" rx="6"/><text x="65" y="244" text-anchor="middle">TF / Keras</text>
+<rect class="bxa" x="170" y="40" width="130" height="60" rx="6"/><text class="h" x="235" y="66" text-anchor="middle">ONNX</text><text class="s m" x="235" y="86" text-anchor="middle">graph of ops</text>
+<rect class="bx" x="170" y="130" width="130" height="50" rx="6"/><text x="235" y="152" text-anchor="middle">TorchScript</text><text class="s m" x="235" y="170" text-anchor="middle">trace or script</text>
+<rect class="bx" x="170" y="210" width="130" height="60" rx="6"/><text x="235" y="236" text-anchor="middle">SavedModel</text><text class="s m" x="235" y="256" text-anchor="middle">TF family only</text>
+<path class="la" d="M120,106 L168,78" marker-end="url(#b1504b)"/>
+<path class="ln" d="M120,124 L168,150" marker-end="url(#b1504a)"/>
+<path class="ln" d="M120,240 H168" marker-end="url(#b1504a)"/>
+<path class="la dash" d="M120,226 L168,94" marker-end="url(#b1504b)"/>
+<rect class="bxo" x="350" y="30" width="120" height="26" rx="4"/><text class="s" x="410" y="48" text-anchor="middle">ONNX Runtime</text>
+<rect class="bxo" x="350" y="62" width="120" height="26" rx="4"/><text class="s" x="410" y="80" text-anchor="middle">TensorRT</text>
+<rect class="bxo" x="350" y="94" width="120" height="26" rx="4"/><text class="s" x="410" y="112" text-anchor="middle">OpenVINO</text>
+<path class="la" d="M300,62 L348,45" marker-end="url(#b1504b)"/>
+<path class="la" d="M300,70 H348" marker-end="url(#b1504b)"/>
+<path class="la" d="M300,78 L348,104" marker-end="url(#b1504b)"/>
+<rect class="bx" x="350" y="142" width="120" height="26" rx="4"/><text class="s" x="410" y="160" text-anchor="middle">PyTorch stack</text>
+<path class="ln" d="M300,155 H348" marker-end="url(#b1504a)"/>
+<rect class="bx" x="350" y="200" width="120" height="26" rx="4"/><text class="s" x="410" y="218" text-anchor="middle">TF Serving</text>
+<rect class="bx" x="350" y="232" width="120" height="26" rx="4"/><text class="s" x="410" y="250" text-anchor="middle">TFLite</text>
+<rect class="bx" x="350" y="264" width="120" height="26" rx="4"/><text class="s" x="410" y="282" text-anchor="middle">TensorFlow.js</text>
+<path class="ln" d="M300,232 L348,215" marker-end="url(#b1504a)"/>
+<path class="ln" d="M300,240 H348" marker-end="url(#b1504a)"/>
+<path class="ln" d="M300,248 L348,274" marker-end="url(#b1504a)"/>
+<text class="s m" x="10" y="314">torch.export / torch.compile: newer, replacing it</text>
+</svg>
+<figcaption>The format you export to decides which runtimes can serve the model; ONNX reaches the most of them.</figcaption>
+</figure>
+
 Limit of all these formats: they freeze model at one point in time. Recipe is written down, but cannot adapt. If you change architecture or add output, you need to re-export. Obvious, but teams still debug production for hours before noticing they serve stale export.
 
 ## When Does the Cooking Happen? — Batch vs. Real-Time vs. Streaming
@@ -158,6 +192,34 @@ for message in consumer:
 ```
 
 Critical distinction: real-time is request-response. Customer waits at counter. Streaming is fire-and-forget. Sushi goes on belt whether anyone grabs it or not. Streaming fits continuous monitoring, anomaly detection, and anything that maintains running state over time windows.
+
+<figure class="dg">
+<svg viewBox="0 0 480 292" role="img" aria-label="Three serving modes. Batch: a nightly job scores all users into a Redis cache that expires in 24 hours, and a request is just a read. Real-time: a client sends one request, the model runs now, the response comes back under 100 ms while the client waits. Streaming: events flow from the order-events Kafka topic through the model to the fraud-scores topic and no client waits.">
+<defs><marker id="b1504c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b1504d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="10" y="22">Batch (buffet)</text>
+<rect class="bx" x="10" y="32" width="140" height="40" rx="5"/><text class="s" x="80" y="48" text-anchor="middle">nightly job</text><text class="s m" x="80" y="64" text-anchor="middle">scores all users</text>
+<path class="ln" d="M150,52 H168" marker-end="url(#b1504c)"/>
+<rect class="bx" x="170" y="32" width="140" height="40" rx="5"/><text class="s" x="240" y="48" text-anchor="middle">Redis cache</text><text class="s m" x="240" y="64" text-anchor="middle">expires in 24 h</text>
+<path class="ln" d="M310,52 H328" marker-end="url(#b1504c)"/>
+<rect class="bxo" x="330" y="32" width="140" height="40" rx="5"/><text class="s" x="400" y="48" text-anchor="middle">request =</text><text class="s m" x="400" y="64" text-anchor="middle">just a DB read</text>
+<text class="h" x="10" y="100">Real-time (made to order)</text>
+<rect class="bxa" x="10" y="110" width="140" height="40" rx="5"/><text class="s" x="80" y="126" text-anchor="middle">client sends</text><text class="s m" x="80" y="142" text-anchor="middle">one request</text>
+<path class="la" d="M150,130 H168" marker-end="url(#b1504d)"/>
+<rect class="bxa" x="170" y="110" width="140" height="40" rx="5"/><text class="s" x="240" y="126" text-anchor="middle">model server</text><text class="s m" x="240" y="142" text-anchor="middle">runs now</text>
+<path class="la" d="M310,130 H328" marker-end="url(#b1504d)"/>
+<rect class="bxa" x="330" y="110" width="140" height="40" rx="5"/><text class="s" x="400" y="126" text-anchor="middle">response</text><text class="s wa" x="400" y="142" text-anchor="middle">&lt; 100 ms</text>
+<path class="la dash" d="M400,150 V162 H80 V152" marker-end="url(#b1504d)"/>
+<text class="s ac" x="240" y="178" text-anchor="middle">client waits for it</text>
+<text class="h" x="10" y="206">Streaming (sushi belt)</text>
+<rect class="bx" x="10" y="216" width="140" height="40" rx="5"/><text class="s" x="80" y="232" text-anchor="middle">Kafka topic</text><text class="s m mono" x="80" y="248" text-anchor="middle">order-events</text>
+<path class="ln" d="M150,236 H168" marker-end="url(#b1504c)"/>
+<rect class="bx" x="170" y="216" width="140" height="40" rx="5"/><text class="s" x="240" y="232" text-anchor="middle">model scores</text><text class="s m" x="240" y="248" text-anchor="middle">each event</text>
+<path class="ln" d="M310,236 H328" marker-end="url(#b1504c)"/>
+<rect class="bx" x="330" y="216" width="140" height="40" rx="5"/><text class="s" x="400" y="232" text-anchor="middle">Kafka topic</text><text class="s m mono" x="400" y="248" text-anchor="middle">fraud-scores</text>
+<text class="s m" x="240" y="280" text-anchor="middle">no client waits: fire and forget</text>
+</svg>
+<figcaption>The modes differ in when the model runs: before the request, during it, or on every event with nobody waiting.</figcaption>
+</figure>
 
 One more paradigm: **serverless** inference (AWS Lambda, Google Cloud Functions). Upload model and code, cloud handles scaling. Pay per invocation. Good for bursty, low-traffic workloads. Terrible for latency-sensitive work because idle function causes **cold start** — model loads from scratch — which can add 2 to 30 seconds of delay. Eternity in most serving contexts.
 
@@ -256,6 +318,37 @@ Every optimization technique trades some accuracy for speed or size. Goal: hit l
 
 Chef measures ingredients with scale showing four decimal places. Does 2.3847 grams of salt versus 2.4 grams matter? Dish tastes same. **Quantization** does same for model weights: reduce numerical precision from 32-bit floating point (FP32, 4 bytes per weight) to 16-bit (FP16, 2 bytes), 8-bit integers (INT8, 1 byte), or even 4-bit (INT4, half a byte).
 
+<figure class="dg">
+<svg viewBox="0 0 480 344" role="img" aria-label="Bytes per weight: FP32 uses 4 bytes, FP16 2 bytes, INT8 1 byte, INT4 half a byte, so INT8 is 4 times smaller than FP32. Two ways to get INT8: post-training quantization with calibration and no retraining, or quantization-aware training with fake quant nodes.">
+<defs><marker id="b1504e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="10" y="20">Bytes per weight</text>
+<text class="s" x="10" y="57">FP32</text>
+<rect class="bx" x="80" y="38" width="64" height="28"/><rect class="bx" x="144" y="38" width="64" height="28"/><rect class="bx" x="208" y="38" width="64" height="28"/><rect class="bx" x="272" y="38" width="64" height="28"/>
+<text class="s" x="350" y="57">4 bytes</text>
+<text class="s" x="10" y="97">FP16</text>
+<rect class="bxa" x="80" y="78" width="64" height="28"/><rect class="bxa" x="144" y="78" width="64" height="28"/>
+<text class="s" x="350" y="97">2 bytes → 2×</text>
+<text class="s" x="10" y="137">INT8</text>
+<rect class="bxo" x="80" y="118" width="64" height="28"/>
+<text class="s ok" x="350" y="137">1 byte → 4×</text>
+<text class="s" x="10" y="177">INT4</text>
+<rect class="bxo" x="80" y="158" width="32" height="28"/>
+<text class="s ok" x="350" y="177">½ byte → 8×</text>
+<text class="s m" x="80" y="208">each box = 1 byte; × = smaller than FP32</text>
+<line class="gr" x1="10" y1="222" x2="470" y2="222"/>
+<text class="h" x="10" y="246">Two ways to INT8</text>
+<rect class="bx" x="10" y="262" width="110" height="60" rx="6"/><text x="65" y="288" text-anchor="middle">FP32</text><text class="s m" x="65" y="306" text-anchor="middle">trained</text>
+<path class="la" d="M120,282 L148,272" marker-end="url(#b1504e)"/>
+<path class="la" d="M120,302 L148,312" marker-end="url(#b1504e)"/>
+<rect class="bxa" x="150" y="254" width="200" height="34" rx="5"/><text class="s" x="250" y="276" text-anchor="middle">PTQ: calibrate, no retrain</text>
+<rect class="bxa" x="150" y="296" width="200" height="34" rx="5"/><text class="s" x="250" y="318" text-anchor="middle">QAT: train with fake quant</text>
+<path class="la" d="M350,272 L378,282" marker-end="url(#b1504e)"/>
+<path class="la" d="M350,312 L378,302" marker-end="url(#b1504e)"/>
+<rect class="bxo" x="380" y="262" width="90" height="60" rx="6"/><text x="425" y="288" text-anchor="middle">INT8</text><text class="s m" x="425" y="306" text-anchor="middle">model</text>
+</svg>
+<figcaption>Fewer bits per weight means a smaller model; PTQ is quick, QAT costs training time but keeps more accuracy.</figcaption>
+</figure>
+
 Why this works: weight of 0.23847291 and 0.23828125 produce same prediction. Network learned patterns and relationships, not decimal places.
 
 Two approaches. **Post-Training Quantization (PTQ)** takes trained model, converts weights to lower precision, done. It needs small calibration dataset — a few hundred samples — to determine best mapping from floating point to integer ranges. No retraining.
@@ -288,6 +381,43 @@ Two flavors, and distinction matters. **Unstructured pruning** zeroes out indivi
 
 **Structured pruning** removes entire neurons, channels, or attention heads. Compression ratio is lower — maybe 30-50% rather than 90% — but result is regular, dense model that runs faster on **any** hardware. No special sparse libraries needed. Usually what you want for deployment.
 
+<figure class="dg">
+<svg viewBox="0 0 480 342" role="img" aria-label="Unstructured pruning zeroes single weights but keeps the 6 by 6 shape, so the zeros are still multiplied. Structured pruning removes whole rows, such as neurons or channels, leaving a smaller dense 4 by 6 matrix that is fast on any hardware.">
+<defs><marker id="b1504f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="20" y="22">Unstructured</text>
+<text class="h" x="250" y="22">Structured</text>
+<g>
+<rect class="bxa" x="20" y="36" width="24" height="24"/><circle class="fa" cx="32" cy="48" r="5"/><rect class="bx" x="44" y="36" width="24" height="24"/><rect class="bx" x="68" y="36" width="24" height="24"/><rect class="bxa" x="92" y="36" width="24" height="24"/><circle class="fa" cx="104" cy="48" r="5"/><rect class="bx" x="116" y="36" width="24" height="24"/><rect class="bx" x="140" y="36" width="24" height="24"/>
+<rect class="bx" x="20" y="60" width="24" height="24"/><rect class="bx" x="44" y="60" width="24" height="24"/><rect class="bxa" x="68" y="60" width="24" height="24"/><circle class="fa" cx="80" cy="72" r="5"/><rect class="bx" x="92" y="60" width="24" height="24"/><rect class="bx" x="116" y="60" width="24" height="24"/><rect class="bxa" x="140" y="60" width="24" height="24"/><circle class="fa" cx="152" cy="72" r="5"/>
+<rect class="bx" x="20" y="84" width="24" height="24"/><rect class="bxa" x="44" y="84" width="24" height="24"/><circle class="fa" cx="56" cy="96" r="5"/><rect class="bx" x="68" y="84" width="24" height="24"/><rect class="bx" x="92" y="84" width="24" height="24"/><rect class="bx" x="116" y="84" width="24" height="24"/><rect class="bx" x="140" y="84" width="24" height="24"/>
+<rect class="bxa" x="20" y="108" width="24" height="24"/><circle class="fa" cx="32" cy="120" r="5"/><rect class="bx" x="44" y="108" width="24" height="24"/><rect class="bx" x="68" y="108" width="24" height="24"/><rect class="bx" x="92" y="108" width="24" height="24"/><rect class="bxa" x="116" y="108" width="24" height="24"/><circle class="fa" cx="128" cy="120" r="5"/><rect class="bx" x="140" y="108" width="24" height="24"/>
+<rect class="bx" x="20" y="132" width="24" height="24"/><rect class="bx" x="44" y="132" width="24" height="24"/><rect class="bx" x="68" y="132" width="24" height="24"/><rect class="bxa" x="92" y="132" width="24" height="24"/><circle class="fa" cx="104" cy="144" r="5"/><rect class="bx" x="116" y="132" width="24" height="24"/><rect class="bx" x="140" y="132" width="24" height="24"/>
+<rect class="bx" x="20" y="156" width="24" height="24"/><rect class="bxa" x="44" y="156" width="24" height="24"/><circle class="fa" cx="56" cy="168" r="5"/><rect class="bx" x="68" y="156" width="24" height="24"/><rect class="bx" x="92" y="156" width="24" height="24"/><rect class="bx" x="116" y="156" width="24" height="24"/><rect class="bxa" x="140" y="156" width="24" height="24"/><circle class="fa" cx="152" cy="168" r="5"/>
+</g>
+<text class="s m" x="20" y="206">dot = kept, blank = 0</text>
+<text class="s" x="20" y="228">same 6×6 shape</text>
+<text class="s wa" x="20" y="248">zeros still multiplied</text>
+<text class="s m" x="20" y="268">saves storage, not time</text>
+<line class="gr" x1="232" y1="10" x2="232" y2="330"/>
+<g>
+<rect class="bxa" x="250" y="36" width="144" height="24"/><path class="ln" d="M274,36 V60 M298,36 V60 M322,36 V60 M346,36 V60 M370,36 V60"/>
+<rect class="bxw" x="250" y="60" width="144" height="24"/><path class="lw" d="M250,72 H394"/>
+<rect class="bxa" x="250" y="84" width="144" height="24"/><path class="ln" d="M274,84 V108 M298,84 V108 M322,84 V108 M346,84 V108 M370,84 V108"/>
+<rect class="bxa" x="250" y="108" width="144" height="24"/><path class="ln" d="M274,108 V132 M298,108 V132 M322,108 V132 M346,108 V132 M370,108 V132"/>
+<rect class="bxw" x="250" y="132" width="144" height="24"/><path class="lw" d="M250,144 H394"/>
+<rect class="bxa" x="250" y="156" width="144" height="24"/><path class="ln" d="M274,156 V180 M298,156 V180 M322,156 V180 M346,156 V180 M370,156 V180"/>
+</g>
+<text class="s wa" x="402" y="77">removed</text>
+<text class="s wa" x="402" y="149">removed</text>
+<path class="lo" d="M322,182 V200" marker-end="url(#b1504f)"/>
+<rect class="bxo" x="250" y="202" width="144" height="96"/>
+<path class="ln" d="M250,226 H394 M250,250 H394 M250,274 H394 M274,202 V298 M298,202 V298 M322,202 V298 M346,202 V298 M370,202 V298"/>
+<text class="s ok" x="250" y="318">smaller dense 4×6 matrix</text>
+<text class="s m" x="250" y="336">fast on any hardware</text>
+</svg>
+<figcaption>Unstructured pruning leaves holes in a same-size matrix; structured pruning cuts whole rows and gives a smaller matrix that really runs faster.</figcaption>
+</figure>
+
 ```python
 import torch.nn.utils.prune as prune
 # Remove 30% of channels from every Conv2d layer
@@ -313,6 +443,29 @@ Common trap: getting excited about "90% sparse!" numbers without benchmarking ac
 Different approach: instead of shrinking existing chef, hire new cheaper chef and train them by watching expensive one cook.
 
 **Knowledge distillation** trains small "student" model to mimic large "teacher" model. Key insight is what student learns from. Normally, model trains on hard labels: this image is pasta (1), not salad (0), not soup (0). But teacher's output is richer. Teacher might say: this is probably pasta (0.85), but it has some salad-like qualities (0.12), and a tiny bit of soup resemblance (0.03). Those **soft probabilities** carry inter-class relationships that hard labels completely miss.
+
+<figure class="dg">
+<svg viewBox="0 0 480 296" role="img" aria-label="Hard label for a pasta photo is 1, 0, 0. The teacher's soft output is 0.85 pasta, 0.12 salad, 0.03 soup. The student's loss blends both: 0.7 times the KL loss on the teacher's output plus 0.3 times cross-entropy on the hard label.">
+<defs><marker id="b1504g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="110" y="22" text-anchor="middle">Hard label</text>
+<text class="h" x="345" y="22" text-anchor="middle">Teacher (soft)</text>
+<path class="ln" d="M24,160 H196 M260,160 H432"/>
+<rect class="bx" x="30" y="60" width="40" height="100"/><text class="s" x="50" y="54" text-anchor="middle">1</text>
+<rect class="bx" x="84" y="158" width="40" height="2"/><text class="s" x="104" y="152" text-anchor="middle">0</text>
+<rect class="bx" x="138" y="158" width="40" height="2"/><text class="s" x="158" y="152" text-anchor="middle">0</text>
+<rect class="bxa" x="265" y="75" width="40" height="85"/><text class="s" x="285" y="69" text-anchor="middle">0.85</text>
+<rect class="bxa" x="319" y="148" width="40" height="12"/><text class="s" x="339" y="142" text-anchor="middle">0.12</text>
+<rect class="bxa" x="373" y="157" width="40" height="3"/><text class="s" x="393" y="151" text-anchor="middle">0.03</text>
+<text class="s m" x="50" y="178" text-anchor="middle">pasta</text><text class="s m" x="104" y="178" text-anchor="middle">salad</text><text class="s m" x="158" y="178" text-anchor="middle">soup</text>
+<text class="s m" x="285" y="178" text-anchor="middle">pasta</text><text class="s m" x="339" y="178" text-anchor="middle">salad</text><text class="s m" x="393" y="178" text-anchor="middle">soup</text>
+<text class="s ac" x="339" y="198" text-anchor="middle">"a bit like salad"</text>
+<path class="la" d="M104,186 L190,224" marker-end="url(#b1504g)"/>
+<path class="la" d="M300,206 L290,224" marker-end="url(#b1504g)"/>
+<rect class="bxa" x="60" y="226" width="360" height="38" rx="6"/><text class="s" x="240" y="250" text-anchor="middle">student loss = 0.3 · CE(hard) + 0.7 · KL(soft)</text>
+<text class="s m" x="240" y="286" text-anchor="middle">DistilBERT: 40% smaller, 60% faster, 97% kept</text>
+</svg>
+<figcaption>The teacher's soft scores tell the student which wrong classes are close, something a one-hot label cannot say.</figcaption>
+</figure>
 
 ```python
 import torch.nn.functional as F
@@ -343,6 +496,40 @@ Results are remarkable. DistilBERT is 40% smaller and 60% faster than BERT while
 One more lever: **graph compilation**. Tools like TensorRT, ONNX Runtime, and `torch.compile` analyze model's computation graph and fuse operations. Sequence of MatMul → Add → ReLU becomes single fused kernel that reads memory once and writes once, instead of three separate operations that each read and write independently. Since memory bandwidth is typically inference bottleneck, this matters enormously.
 
 Real power comes from stacking techniques. Distill model → quantize to INT8 → compile with TensorRT. Model that started at 2 GB and 200ms per inference can end up at 50 MB and 5ms. That is 40× improvement in both size and speed. Each technique is roughly multiplicative with others, which is why production ML teams routinely apply all three.
+
+<figure class="dg">
+<svg viewBox="0 0 480 332" role="img" aria-label="Top: three separate kernels MatMul, Add and ReLU each read and write memory, while one fused kernel reads once and writes once. Bottom: a 2 GB, 200 ms model is distilled, quantized to INT8 and compiled with TensorRT to 50 MB and 5 ms, 40 times smaller and faster.">
+<defs><marker id="b1504h" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker><marker id="b1504i" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker><marker id="b1504j" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="10" y="20">Fusion: fewer trips to memory</text>
+<rect class="bx" x="10" y="36" width="70" height="30" rx="4"/><text class="s" x="45" y="56" text-anchor="middle">MatMul</text>
+<rect class="bx" x="90" y="36" width="70" height="30" rx="4"/><text class="s" x="125" y="56" text-anchor="middle">Add</text>
+<rect class="bx" x="170" y="36" width="70" height="30" rx="4"/><text class="s" x="205" y="56" text-anchor="middle">ReLU</text>
+<rect class="bxw" x="10" y="100" width="230" height="24" rx="4"/><text class="s" x="125" y="117" text-anchor="middle">GPU memory</text>
+<path class="lw" d="M35,100 V68" marker-end="url(#b1504h)"/><path class="lw" d="M55,66 V98" marker-end="url(#b1504h)"/>
+<path class="lw" d="M115,100 V68" marker-end="url(#b1504h)"/><path class="lw" d="M135,66 V98" marker-end="url(#b1504h)"/>
+<path class="lw" d="M195,100 V68" marker-end="url(#b1504h)"/><path class="lw" d="M215,66 V98" marker-end="url(#b1504h)"/>
+<text class="s wa" x="125" y="144" text-anchor="middle">3 reads + 3 writes</text>
+<rect class="bxo" x="270" y="36" width="200" height="30" rx="4"/><text class="s" x="370" y="56" text-anchor="middle">MatMul+Add+ReLU</text>
+<rect class="bx" x="270" y="100" width="200" height="24" rx="4"/><text class="s" x="370" y="117" text-anchor="middle">GPU memory</text>
+<path class="lo" d="M350,100 V68" marker-end="url(#b1504i)"/>
+<path class="lo" d="M390,66 V98" marker-end="url(#b1504i)"/>
+<text class="s ok" x="370" y="144" text-anchor="middle">1 read + 1 write</text>
+<line class="gr" x1="10" y1="160" x2="470" y2="160"/>
+<text class="h" x="10" y="184">Stack them: ~40× smaller and faster</text>
+<rect class="bxw" x="10" y="198" width="110" height="46" rx="5"/><text class="s" x="65" y="216" text-anchor="middle">start</text><text class="s" x="65" y="234" text-anchor="middle">2 GB · 200 ms</text>
+<path class="la" d="M120,221 H140" marker-end="url(#b1504j)"/>
+<rect class="bxa" x="142" y="198" width="80" height="46" rx="5"/><text class="s" x="182" y="226" text-anchor="middle">distill</text>
+<path class="la" d="M222,221 H240" marker-end="url(#b1504j)"/>
+<rect class="bxa" x="242" y="198" width="70" height="46" rx="5"/><text class="s" x="277" y="226" text-anchor="middle">INT8</text>
+<path class="la" d="M312,221 H330" marker-end="url(#b1504j)"/>
+<rect class="bxa" x="332" y="198" width="100" height="46" rx="5"/><text class="s" x="382" y="226" text-anchor="middle">TensorRT</text>
+<path class="la" d="M382,244 V272" marker-end="url(#b1504j)"/>
+<rect class="bxo" x="312" y="274" width="140" height="46" rx="5"/><text class="s" x="382" y="292" text-anchor="middle">end</text><text class="s ok" x="382" y="310" text-anchor="middle">50 MB · 5 ms</text>
+<text class="s m" x="10" y="292">2 GB / 50 MB = 40×</text>
+<text class="s m" x="10" y="312">200 ms / 5 ms = 40×</text>
+</svg>
+<figcaption>Fusing ops cuts memory traffic, and distill, quantize and compile multiply together into a much smaller, faster model.</figcaption>
+</figure>
 
 ## Packing the Kitchen Into a Box — Containerization
 
@@ -460,6 +647,31 @@ We touched this already, but it deserves closer look. GPU processing 1 request t
 
 Dynamic batcher solves this by holding incoming requests in queue for short window — 5ms is typical — and bundling whatever has accumulated into single batch. Tension is simple: wait longer, get bigger batches and better throughput, but each individual request waits longer. Wait less, get smaller batches and lower throughput, but faster per-request response. `max_wait_ms` parameter is where you dial this tradeoff.
 
+<figure class="dg">
+<svg viewBox="0 0 480 312" role="img" aria-label="One request takes 15 ms on the GPU and a batch of 32 takes 18 ms, so each request in the batch costs about 0.56 ms. The batcher collects requests for up to 5 ms, then sends them as one GPU call.">
+<defs><marker id="b1504k" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="10" y="20">GPU time: 1 request vs 32</text>
+<text class="s" x="10" y="51">1 request</text>
+<rect class="bxw" x="120" y="36" width="225" height="22"/><text class="s" x="351" y="52">15 ms</text>
+<text class="s" x="10" y="87">32 requests</text>
+<rect class="bxo" x="120" y="72" width="270" height="22"/><text class="s" x="396" y="88">18 ms</text>
+<text class="s ac" x="10" y="118">per request: 15 ms vs 18/32 ≈ 0.56 ms</text>
+<line class="gr" x1="10" y1="132" x2="470" y2="132"/>
+<text class="h" x="10" y="154">Batcher: wait up to 5 ms, run once</text>
+<path class="ln dash" d="M60,182 V176 H220 V182"/>
+<text class="s" x="140" y="170" text-anchor="middle">max_wait_ms = 5</text>
+<path class="ln" d="M20,210 H460"/>
+<circle class="fa" cx="70" cy="210" r="5"/><circle class="fa" cx="95" cy="210" r="5"/><circle class="fa" cx="120" cy="210" r="5"/><circle class="fa" cx="150" cy="210" r="5"/><circle class="fa" cx="175" cy="210" r="5"/><circle class="fa" cx="205" cy="210" r="5"/>
+<path class="la" d="M220,186 V214"/>
+<text class="s ac" x="228" y="200">flush</text>
+<text class="s m" x="60" y="230">requests arrive</text>
+<path class="la" d="M220,216 V244" marker-end="url(#b1504k)"/>
+<rect class="bxo" x="130" y="246" width="180" height="34" rx="5"/><text class="s" x="220" y="268" text-anchor="middle">6 inputs, 1 GPU call</text>
+<text class="s m" x="10" y="302">It also flushes at once when 32 are waiting.</text>
+</svg>
+<figcaption>A short wait lets many requests share one GPU pass, which is almost as fast as one request alone.</figcaption>
+</figure>
+
 ```python
 import asyncio
 from collections import deque
@@ -552,6 +764,49 @@ Run two identical environments. Blue serves current model. Green has new model l
 Route production traffic to both old and new models. Serve old model's response to users. Log new model's response for comparison. Zero user impact — you test new model with real traffic without exposing anyone to its predictions. Tradeoff: you pay double compute cost for duration of shadow test.
 
 Shadow deployments are particularly valuable for high-stakes models — fraud detection, medical diagnosis — where you want extensive evidence that new model behaves correctly before any user sees its output.
+
+<figure class="dg">
+<svg viewBox="0 0 480 350" role="img" aria-label="Canary: 95 percent of traffic goes to the stable model and 5 percent to the new model, then ramps up. Blue-green: all traffic goes to blue, then flips to green at once. Shadow: every request goes to the old model, whose answer is served, and a copy goes to the new model, whose answer is only logged.">
+<defs><marker id="b1504l" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b1504m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="10" y="22">Canary</text>
+<rect class="bx" x="10" y="36" width="80" height="50" rx="5"/><text class="s" x="50" y="66" text-anchor="middle">traffic</text>
+<path class="ln" d="M90,52 L198,48" marker-end="url(#b1504l)"/>
+<path class="la" d="M90,72 L198,84" marker-end="url(#b1504m)"/>
+<text class="s" x="140" y="44" text-anchor="middle">95%</text>
+<text class="s ac" x="140" y="96" text-anchor="middle">5%</text>
+<rect class="bx" x="200" y="34" width="140" height="28" rx="4"/><text class="s" x="270" y="53" text-anchor="middle">stable model</text>
+<rect class="bxa" x="200" y="70" width="140" height="28" rx="4"/><text class="s" x="270" y="89" text-anchor="middle">new model</text>
+<text class="s m" x="356" y="53">then 10, 25,</text>
+<text class="s m" x="356" y="71">50, 100%</text>
+<text class="s ok" x="356" y="89">tests: safe?</text>
+<line class="gr" x1="10" y1="112" x2="470" y2="112"/>
+<text class="h" x="10" y="134">Blue-green</text>
+<rect class="bx" x="10" y="148" width="80" height="50" rx="5"/><text class="s" x="50" y="178" text-anchor="middle">traffic</text>
+<path class="ln" d="M90,164 L198,160" marker-end="url(#b1504l)"/>
+<path class="la dash" d="M90,184 L198,196" marker-end="url(#b1504m)"/>
+<text class="s" x="140" y="156" text-anchor="middle">100%</text>
+<text class="s ac" x="140" y="208" text-anchor="middle">flip</text>
+<rect class="bx" x="200" y="146" width="140" height="28" rx="4"/><text class="s" x="270" y="165" text-anchor="middle">blue: current</text>
+<rect class="bxa" x="200" y="182" width="140" height="28" rx="4"/><text class="s" x="270" y="201" text-anchor="middle">green: new</text>
+<text class="s m" x="356" y="165">all at once,</text>
+<text class="s m" x="356" y="183">flip back fast</text>
+<line class="gr" x1="10" y1="224" x2="470" y2="224"/>
+<text class="h" x="10" y="246">Shadow</text>
+<rect class="bx" x="10" y="260" width="80" height="50" rx="5"/><text class="s" x="50" y="290" text-anchor="middle">traffic</text>
+<path class="ln" d="M90,276 L198,272" marker-end="url(#b1504l)"/>
+<path class="la dash" d="M90,296 L198,308" marker-end="url(#b1504m)"/>
+<text class="s" x="140" y="268" text-anchor="middle">100%</text>
+<text class="s ac" x="140" y="320" text-anchor="middle">copy</text>
+<rect class="bx" x="200" y="258" width="140" height="28" rx="4"/><text class="s" x="270" y="277" text-anchor="middle">old model</text>
+<rect class="bxa" x="200" y="294" width="140" height="28" rx="4"/><text class="s" x="270" y="313" text-anchor="middle">new model</text>
+<path class="ln" d="M340,272 H368" marker-end="url(#b1504l)"/>
+<path class="la" d="M340,308 H368" marker-end="url(#b1504m)"/>
+<rect class="bxo" x="370" y="258" width="100" height="28" rx="4"/><text class="s" x="420" y="277" text-anchor="middle">to user</text>
+<rect class="bx" x="370" y="294" width="100" height="28" rx="4"/><text class="s" x="420" y="313" text-anchor="middle">log only</text>
+<text class="s wa" x="10" y="342">Shadow costs double compute while it runs.</text>
+</svg>
+<figcaption>Canary sends a small share to the new model, blue-green flips everything at once, and shadow runs the new model without showing its answers.</figcaption>
+</figure>
 
 ### A/B Testing — Measuring if the New Dish is Actually Better
 

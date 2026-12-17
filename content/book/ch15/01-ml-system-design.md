@@ -54,6 +54,45 @@ Business question: what should StreamFlix show each user next? Translation step.
 
 Single sentence — "score every unseen movie for each user and rank by score" — is ML problem formulation. It defines input (user-movie pair), output (relevance score), consumer (homepage), and task type (ranking). Without this clarity, teams wander for months. I once watched team spend six months building binary classifier — "will this user like this movie, yes or no?" — when product needed ranker. Different problems. Different loss functions, evaluation, and serving patterns.
 
+<figure class="dg">
+<svg viewBox="0 0 490 278" role="img" aria-label="The StreamFlix user by movie grid. Watched cells have a tick. Every unseen cell gets a model score, and the scores are sorted for the homepage.">
+<defs><marker id="b1501a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="14" y="22">Score every unseen cell, then rank</text>
+<text class="s" x="125" y="58" text-anchor="middle">Matrix</text>
+<text class="s" x="203" y="58" text-anchor="middle">Inception</text>
+<text class="s" x="281" y="58" text-anchor="middle">Toy Story</text>
+<text class="s" x="359" y="58" text-anchor="middle">Frozen</text>
+<text class="s" x="437" y="46" text-anchor="middle">Inter-</text>
+<text class="s" x="437" y="60" text-anchor="middle">stellar</text>
+<text x="14" y="90">Alice</text>
+<text x="14" y="124">Bob</text>
+<text x="14" y="158">Carol</text>
+<rect class="bxo" x="86" y="68" width="78" height="34"/><text x="125" y="90" text-anchor="middle">✓</text>
+<rect class="bxo" x="164" y="68" width="78" height="34"/><text x="203" y="90" text-anchor="middle">✓</text>
+<rect class="bxa" x="242" y="68" width="78" height="34"/><text class="ac" x="281" y="90" text-anchor="middle">?</text>
+<rect class="bxa" x="320" y="68" width="78" height="34"/><text class="ac" x="359" y="90" text-anchor="middle">?</text>
+<rect class="bxa" x="398" y="68" width="78" height="34"/><text class="ac" x="437" y="90" text-anchor="middle">?</text>
+<rect class="bxo" x="86" y="102" width="78" height="34"/><text x="125" y="124" text-anchor="middle">✓</text>
+<rect class="bxa" x="164" y="102" width="78" height="34"/><text class="ac" x="203" y="124" text-anchor="middle">?</text>
+<rect class="bxo" x="242" y="102" width="78" height="34"/><text x="281" y="124" text-anchor="middle">✓</text>
+<rect class="bxa" x="320" y="102" width="78" height="34"/><text class="ac" x="359" y="124" text-anchor="middle">?</text>
+<rect class="bxa" x="398" y="102" width="78" height="34"/><text class="ac" x="437" y="124" text-anchor="middle">?</text>
+<rect class="bxa" x="86" y="136" width="78" height="34"/><text class="ac" x="125" y="158" text-anchor="middle">?</text>
+<rect class="bxo" x="164" y="136" width="78" height="34"/><text x="203" y="158" text-anchor="middle">✓</text>
+<rect class="bxa" x="242" y="136" width="78" height="34"/><text class="ac" x="281" y="158" text-anchor="middle">?</text>
+<rect class="bxo" x="320" y="136" width="78" height="34"/><text x="359" y="158" text-anchor="middle">✓</text>
+<rect class="bxa" x="398" y="136" width="78" height="34"/><text class="ac" x="437" y="158" text-anchor="middle">?</text>
+<text class="s m" x="14" y="192">✓ watched</text><text class="s m" x="110" y="192">? unseen: the model must score it</text>
+<rect class="bx" x="14" y="208" width="156" height="36" rx="5"/><text class="s" x="92" y="231" text-anchor="middle">input: (user, movie)</text>
+<path class="la" d="M170,226 H186" marker-end="url(#b1501a)"/>
+<rect class="bxa" x="188" y="208" width="120" height="36" rx="5"/><text class="s" x="248" y="231" text-anchor="middle">model → score</text>
+<path class="la" d="M308,226 H324" marker-end="url(#b1501a)"/>
+<rect class="bxo" x="326" y="208" width="150" height="36" rx="5"/><text class="s" x="401" y="231" text-anchor="middle">sort → homepage</text>
+<text class="s m" x="14" y="268">Task type: ranking, not a yes/no classifier</text>
+</svg>
+<figcaption>The ML problem: score each unseen user-movie cell, sort the scores, and show the top ones on the homepage.</figcaption>
+</figure>
+
 Framework I use every time: What is **input**? What is **output**? Who **consumes** it? How **fast** do they need it? And question most people forget: what happens when model is **wrong**?
 
 For StreamFlix, wrong prediction means user sees bad recommendation. Annoying, not catastrophic. For fraud detection system, wrong prediction means stolen money or blocked legitimate customer. Severity of being wrong shapes everything downstream — model complexity, threshold, human review. More on this when we walk through real system designs.
@@ -75,6 +114,29 @@ Third layer: **business metrics** — things keeping company alive. Revenue. Sub
 Concrete with StreamFlix. Model gets perfect offline NDCG of 1.0 — perfectly predicts order of movies users watched in past. Great. Deploy it, keeps recommending "The Matrix" to everyone because most-watched movie in dataset. Bob clicks again because he liked it. Alice ignores because she already watched it. CTR goes up slightly (Bob clicked), subscriber retention tanks (Alice bored, cancels). Offline metric perfect. Business metric went wrong way.
 
 Critical question separating good ML teams from great ones: **does improving offline metric actually improve online metric, which actually improves business metric?** You must validate each link in this chain with A/B tests. If NDCG goes up but CTR does not move, offline metric is lying. Proxy drifted from reality.
+
+<figure class="dg">
+<svg viewBox="0 0 470 262" role="img" aria-label="Three metric layers in a chain: offline, online, business. Each link must be checked with an A/B test. In the StreamFlix example NDCG is perfect but retention drops.">
+<defs><marker id="b1501b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="12" y="20">Three layers of truth</text>
+<rect class="bxa" x="12" y="34" width="132" height="54" rx="6"/><text class="h" x="78" y="56" text-anchor="middle">Offline</text><text class="s" x="78" y="76" text-anchor="middle">NDCG, prec@k</text>
+<path class="la" d="M144,61 H166" marker-end="url(#b1501b)"/>
+<rect class="bxa" x="168" y="34" width="132" height="54" rx="6"/><text class="h" x="234" y="56" text-anchor="middle">Online</text><text class="s" x="234" y="76" text-anchor="middle">CTR, watch rate</text>
+<path class="la" d="M300,61 H322" marker-end="url(#b1501b)"/>
+<rect class="bxa" x="324" y="34" width="132" height="54" rx="6"/><text class="h" x="390" y="56" text-anchor="middle">Business</text><text class="s" x="390" y="76" text-anchor="middle">retention</text>
+<text class="s m" x="78" y="108" text-anchor="middle">ML engineers</text><text class="s m" x="78" y="126" text-anchor="middle">cheap, fast</text>
+<text class="s m" x="234" y="108" text-anchor="middle">product managers</text><text class="s m" x="234" y="126" text-anchor="middle">needs a deploy</text>
+<text class="s m" x="390" y="108" text-anchor="middle">executives</text><text class="s m" x="390" y="126" text-anchor="middle">lags weeks</text>
+<path class="ln dash" d="M78,138 V146 H390 V138"/>
+<text class="s ac" x="234" y="164" text-anchor="middle">check each link with an A/B test</text>
+<text class="s m" x="12" y="186">StreamFlix example</text>
+<rect class="bxo" x="12" y="194" width="132" height="34" rx="5"/><text class="s" x="78" y="216" text-anchor="middle">NDCG = 1.0</text>
+<rect class="bx" x="168" y="194" width="132" height="34" rx="5"/><text class="s" x="234" y="216" text-anchor="middle">CTR up a bit</text>
+<rect class="bxw" x="324" y="194" width="132" height="34" rx="5"/><text class="s" x="390" y="216" text-anchor="middle">retention drops</text>
+<text class="s wa" x="234" y="252" text-anchor="middle">Offline perfect. Business went the wrong way.</text>
+</svg>
+<figcaption>Each layer is a proxy for the next one, so each link in the chain must be tested, not assumed.</figcaption>
+</figure>
 
 Which offline metrics best predict which online outcomes? Depends on domain, product, and user population. Nobody has universal formula. Test it.
 
@@ -107,6 +169,39 @@ For Alice: total movies watched (2), average watch completion (88%), favorite ge
 Problem that kept biting me: during **training**, I compute these features in batch pipeline — PySpark or SQL query over historical data. During **serving**, I need same features in real time — fast lookup when Alice opens app. If I write feature logic twice — once in PySpark for training, once in Java or Go for serving — they *will* diverge. Different null handling. Different float precision. Different timezone assumptions. Model sees different feature values in production than during training. This is **training-serving skew**. Silent killer of ML systems.
 
 Fix: **feature store** — system that computes features in one place and serves them to both training and inference. Restaurant analogy: prep station. Chef doesn't chop onions during service — prep cook chops once, stores properly, both lunch and dinner service use same onions. Same computation, no divergence.
+
+<figure class="dg">
+<svg viewBox="0 0 480 286" role="img" aria-label="Before: feature logic is written twice, in PySpark for training and Java or Go for serving, and the values differ. After: one feature definition fills an offline store for training and an online store for serving.">
+<defs><marker id="b1501c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b1501d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="14" y="20">Before: feature logic written twice</text>
+<rect class="bx" x="14" y="50" width="110" height="60" rx="5"/><text class="s" x="69" y="84" text-anchor="middle">raw events</text>
+<path class="ln" d="M124,72 L168,58" marker-end="url(#b1501c)"/>
+<path class="ln" d="M124,90 L168,100" marker-end="url(#b1501c)"/>
+<rect class="bxw" x="170" y="38" width="150" height="32" rx="5"/><text class="s" x="245" y="59" text-anchor="middle">PySpark → train</text>
+<rect class="bxw" x="170" y="86" width="150" height="32" rx="5"/><text class="s" x="245" y="107" text-anchor="middle">Java/Go → serve</text>
+<path class="ln" d="M320,54 L336,66" marker-end="url(#b1501c)"/>
+<path class="ln" d="M320,102 L336,92" marker-end="url(#b1501c)"/>
+<rect class="bxw" x="338" y="40" width="130" height="76" rx="5"/>
+<text class="s wa" x="403" y="62" text-anchor="middle">values differ:</text>
+<text class="s" x="403" y="82" text-anchor="middle">nulls, floats,</text>
+<text class="s" x="403" y="100" text-anchor="middle">time zones</text>
+<line class="gr" x1="14" y1="136" x2="466" y2="136"/>
+<text class="h" x="14" y="162">After: feature store, one definition</text>
+<rect class="bx" x="14" y="186" width="110" height="44" rx="5"/><text class="s" x="69" y="213" text-anchor="middle">raw events</text>
+<path class="la" d="M124,208 H146" marker-end="url(#b1501d)"/>
+<rect class="bxa" x="148" y="186" width="110" height="44" rx="5"/><text class="s" x="203" y="213" text-anchor="middle">1 definition</text>
+<path class="la" d="M258,200 L278,190" marker-end="url(#b1501d)"/>
+<path class="la" d="M258,216 L278,226" marker-end="url(#b1501d)"/>
+<rect class="bxa" x="280" y="172" width="112" height="32" rx="5"/><text class="s" x="336" y="193" text-anchor="middle">offline store</text>
+<rect class="bxa" x="280" y="212" width="112" height="32" rx="5"/><text class="s" x="336" y="233" text-anchor="middle">online store</text>
+<path class="la" d="M392,188 H404" marker-end="url(#b1501d)"/>
+<path class="la" d="M392,228 H404" marker-end="url(#b1501d)"/>
+<rect class="bxo" x="406" y="172" width="62" height="32" rx="5"/><text class="s" x="437" y="193" text-anchor="middle">train</text>
+<rect class="bxo" x="406" y="212" width="62" height="32" rx="5"/><text class="s" x="437" y="233" text-anchor="middle">serve</text>
+<text class="s ok" x="14" y="272">Same values in training and serving: no skew</text>
+</svg>
+<figcaption>Two codebases drift apart; a feature store computes each feature once and feeds both training and serving.</figcaption>
+</figure>
 
 ```python
 # The feature store pattern: one computation, two access patterns
@@ -186,6 +281,33 @@ def nightly_training_pipeline():
         alert_team("New model failed quality gate", metrics)
 ```
 
+<figure class="dg">
+<svg viewBox="0 0 480 478" role="img" aria-label="The nightly pipeline: job starts at midnight, pulls 90 days of data, joins features point-in-time, trains, evaluates on a held-out week, then a gate checks if NDCG is above 0.98 times production. Yes registers the model; no alerts the team.">
+<defs><marker id="b1501e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="b1501f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker><marker id="b1501g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="14" y="20">Nightly training pipeline</text>
+<rect class="bx" x="95" y="36" width="250" height="32" rx="5"/><text x="220" y="57" text-anchor="middle">midnight: job starts</text>
+<path class="la" d="M220,68 V86" marker-end="url(#b1501e)"/>
+<rect class="bxa" x="95" y="88" width="250" height="32" rx="5"/><text x="220" y="109" text-anchor="middle">pull 90 days from warehouse</text>
+<path class="la" d="M220,120 V138" marker-end="url(#b1501e)"/>
+<rect class="bxa" x="95" y="140" width="250" height="32" rx="5"/><text class="s" x="220" y="161" text-anchor="middle">join features, point-in-time</text>
+<path class="la" d="M220,172 V190" marker-end="url(#b1501e)"/>
+<rect class="bxa" x="95" y="192" width="250" height="32" rx="5"/><text x="220" y="213" text-anchor="middle">train ranking model</text>
+<path class="la" d="M220,224 V242" marker-end="url(#b1501e)"/>
+<rect class="bxa" x="95" y="244" width="250" height="32" rx="5"/><text x="220" y="265" text-anchor="middle">evaluate on held-out week</text>
+<path class="la" d="M220,276 V294" marker-end="url(#b1501e)"/>
+<polygon class="bx" points="100,336 220,296 340,336 220,376"/>
+<text class="s" x="220" y="341" text-anchor="middle">NDCG > 0.98 × prod NDCG?</text>
+<path class="lw" d="M340,336 H364" marker-end="url(#b1501f)"/>
+<text class="s wa" x="352" y="326" text-anchor="middle">no</text>
+<rect class="bxw" x="366" y="320" width="100" height="32" rx="5"/><text x="416" y="341" text-anchor="middle">alert team</text>
+<path class="lo" d="M220,376 V406" marker-end="url(#b1501g)"/>
+<text class="s ok" x="230" y="396">yes</text>
+<rect class="bxo" x="95" y="408" width="250" height="34" rx="5"/><text x="220" y="430" text-anchor="middle">register in model registry</text>
+<text class="s m" x="14" y="468">0.98 lets small offline noise pass; big drops alert</text>
+</svg>
+<figcaption>Training is a scheduled pipeline; the quality gate decides if the new model reaches the registry or pages the team.</figcaption>
+</figure>
+
 That 0.98 threshold in quality gate matters. We allow new model to be slightly worse on offline metric because offline metrics have noise. What we *won't* tolerate is significant regression. If new model is dramatically worse, something broke in data or training, and we want alert immediately — not after it serves bad recommendations to million users.
 
 One more training trap: **experiment tracking**. When you run 50 experiments varying hyperparameters, feature sets, and model architectures, you need record of what you tried and what happened. MLflow and Weights & Biases are standard tools. Without them, you end up with folder of model files named `model_v2_final_FINAL_really_final.pkl`, and nobody can tell you which one is in production.
@@ -204,6 +326,31 @@ But batch breaks here. Alice watched "Interstellar" an hour ago. Her tastes shif
 
 Real-time serving computes recommendations *when Alice opens app*. Server fetches latest features — including that she watched "Interstellar" an hour ago — runs ranking model, returns fresh recommendations. Response time: 50–200ms. Infrastructure: always-on model servers, feature store with low-latency online access, careful model optimization to stay within latency budget.
 
+<figure class="dg">
+<svg viewBox="0 0 480 252" role="img" aria-label="A timeline: the batch job runs at midnight, Alice watches Interstellar eleven hours later, then opens the app. Batch serves a list made before the watch, in under 1 ms. Real-time fetches the latest features and returns a fresh list in 50 to 200 ms.">
+<defs><marker id="b1501h" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b1501i" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
+<path class="ln" d="M30,60 H462"/>
+<path class="ln" d="M40,54 V66 M425,54 V66 M460,54 V66"/>
+<text class="s" x="40" y="46">batch job (00:00)</text>
+<text class="s" x="425" y="46" text-anchor="end">watched Interstellar</text>
+<text class="s" x="460" y="84" text-anchor="end">opens app</text>
+<text class="s m" x="232" y="84" text-anchor="middle">11 h later</text>
+<text class="s m" x="14" y="20">One hour after the watch, Alice opens the app</text>
+<rect class="bx" x="14" y="102" width="140" height="44" rx="5"/><text x="84" y="120" text-anchor="middle">Batch</text><text class="s m" x="84" y="138" text-anchor="middle">list made 00:00</text>
+<path class="ln" d="M154,124 H174" marker-end="url(#b1501h)"/>
+<rect class="bx" x="176" y="102" width="140" height="44" rx="5"/><text x="246" y="120" text-anchor="middle">Redis lookup</text><text class="s ok" x="246" y="138" text-anchor="middle">&lt; 1 ms</text>
+<path class="ln" d="M316,124 H330" marker-end="url(#b1501h)"/>
+<rect class="bxw" x="332" y="102" width="136" height="44" rx="5"/><text x="400" y="120" text-anchor="middle">stale list</text><text class="s wa" x="400" y="138" text-anchor="middle">before the watch</text>
+<rect class="bxa" x="14" y="166" width="140" height="44" rx="5"/><text x="84" y="184" text-anchor="middle">Real-time</text><text class="s m" x="84" y="202" text-anchor="middle">runs at open</text>
+<path class="la" d="M154,188 H174" marker-end="url(#b1501i)"/>
+<rect class="bxa" x="176" y="166" width="140" height="44" rx="5"/><text x="246" y="184" text-anchor="middle">latest features</text><text class="s m" x="246" y="202" text-anchor="middle">has the watch</text>
+<path class="la" d="M316,188 H330" marker-end="url(#b1501i)"/>
+<rect class="bxo" x="332" y="166" width="136" height="44" rx="5"/><text x="400" y="184" text-anchor="middle">fresh list</text><text class="s wa" x="400" y="202" text-anchor="middle">50–200 ms</text>
+<text class="s m" x="14" y="240">Hybrid: batch narrows 10,000 → 500; real time ranks 500</text>
+</svg>
+<figcaption>Batch is fast and cheap but cannot see what Alice did after midnight; real-time sees it but costs time and always-on servers.</figcaption>
+</figure>
+
 For some problems, freshness is non-negotiable. Fraud detection at moment of credit card transaction. Content moderation before post goes live. Search ranking as user types. These need real-time inference. For others — weekly email of "movies you might like" — batch is more than sufficient.
 
 Production reality: almost every system at scale uses **hybrid**. Computationally expensive first pass — candidate generation, where we narrow 10,000 movies to 500 possibilities — runs in batch. Lighter second pass — ranking those 500 by personalized relevance — runs in real time. Batch efficiency where freshness does not matter. Real-time precision where it does.
@@ -221,6 +368,24 @@ StreamFlix deploys recommendation model. Model learned "The Matrix" is popular, 
 Meanwhile, "Interstellar" — movie many users would love — never gets recommended. Not popular enough to surface in first round. Nobody clicks because nobody sees it. Model never learns users like it. Lives in recommendation graveyard.
 
 This is **feedback loop**. Model predictions influence user behavior, which generates training data for next model version. System eats own tail. Result: rich-get-richer dynamic where popular items get more popular and niche items get buried — regardless of quality.
+
+<figure class="dg">
+<svg viewBox="0 0 460 340" role="img" aria-label="A loop: the model ranks The Matrix high, users click it, the click is logged as positive, the next retrain scores The Matrix higher. Interstellar is never shown, so it is never learned. Fix: exploration and diversity.">
+<defs><marker id="b1501j" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker></defs>
+<rect class="bxa" x="130" y="18" width="200" height="36" rx="6"/><text class="s" x="230" y="41" text-anchor="middle">model ranks Matrix high</text>
+<rect class="bxa" x="290" y="110" width="160" height="44" rx="6"/><text class="s" x="370" y="128" text-anchor="middle">users click it</text><text class="s m" x="370" y="146" text-anchor="middle">(top of page)</text>
+<rect class="bxa" x="130" y="184" width="200" height="36" rx="6"/><text class="s" x="230" y="207" text-anchor="middle">click logged as positive</text>
+<rect class="bxa" x="10" y="110" width="160" height="44" rx="6"/><text class="s" x="90" y="128" text-anchor="middle">retrain next night</text><text class="s m" x="90" y="146" text-anchor="middle">Matrix scores higher</text>
+<path class="lw" d="M330,36 Q370,36 370,108" marker-end="url(#b1501j)"/>
+<path class="lw" d="M370,154 Q370,202 332,202" marker-end="url(#b1501j)"/>
+<path class="lw" d="M130,202 Q90,202 90,156" marker-end="url(#b1501j)"/>
+<path class="lw" d="M90,110 Q90,36 128,36" marker-end="url(#b1501j)"/>
+<text class="s wa" x="230" y="136" text-anchor="middle">loop tightens</text>
+<rect class="bxw" x="10" y="240" width="440" height="36" rx="6"/><text class="s" x="230" y="263" text-anchor="middle">Interstellar: never shown → no clicks → never learned</text>
+<rect class="bxo" x="10" y="290" width="440" height="36" rx="6"/><text class="s" x="230" y="313" text-anchor="middle">Fix: 5–10% exploration, diversity, concentration alarm</text>
+</svg>
+<figcaption>The model's own picks become its next training data, so popular items grow and unseen items stay buried.</figcaption>
+</figure>
 
 Direct feedback loops: model predicts → user acts on prediction → model trains on action. **Indirect** feedback loops sneakier. StreamFlix has separate churn-risk model. Recommendation model shows popular content to keep engagement up. Churn model sees engaged users who watch popular content tend not to churn. Churn model tells product team: "everything fine." But under surface, users who prefer niche content quietly leaving because they never see anything they like. Recommendation model behavior infected churn model training data. Neither model flags problem.
 
@@ -247,6 +412,29 @@ Solution: **don't score everything**. Split problem into two phases.
 Often **Phase 3** people forget: **business rules**. After ranker scores items, apply constraints — diversity (don't show five sci-fi movies in row), freshness (include new releases), legal restrictions (age-gating), deduplication (don't show same movie twice). Host seating guests — chef picked dishes, host arranges dining experience.
 
 Why split it? Running 200-feature neural ranker on 100,000 candidates would cost fortune per request. Retrieval stage makes ranking stage economically feasible. Whole trick.
+
+<figure class="dg">
+<svg viewBox="0 0 480 470" role="img" aria-label="A funnel: 100,000 movies go through retrieval with two-tower and ANN in under 10 ms to 500 candidates, then ranking at 0.1 ms each for 50 ms, then business rules, then the final list. Scoring all 100,000 would take 10 seconds.">
+<text class="h" x="20" y="20">Retrieve → rank → rules</text>
+<polygon class="bx" points="20,34 460,34 420,70 60,70"/><text x="240" y="57" text-anchor="middle">100,000 movies</text>
+<rect class="bxa" x="60" y="78" width="360" height="36" rx="5"/><text class="s" x="240" y="101" text-anchor="middle">Retrieval: two-tower + ANN search, &lt; 10 ms</text>
+<polygon class="bx" points="60,122 420,122 360,152 120,152"/><text x="240" y="142" text-anchor="middle">500 candidates</text>
+<rect class="bxa" x="100" y="160" width="280" height="36" rx="5"/><text class="s" x="240" y="183" text-anchor="middle">Ranking: 500 × 0.1 ms = 50 ms</text>
+<polygon class="bx" points="100,204 380,204 340,234 140,234"/><text x="240" y="224" text-anchor="middle">500 scored</text>
+<rect class="bx" x="110" y="242" width="260" height="36" rx="5"/><text class="s" x="240" y="265" text-anchor="middle">Business rules: diversity, dedup</text>
+<rect class="bxo" x="170" y="286" width="140" height="32" rx="5"/><text x="240" y="307" text-anchor="middle">final list</text>
+<line class="gr" x1="20" y1="336" x2="460" y2="336"/>
+<text class="h" x="20" y="360">Why not score everything?</text>
+<text class="s" x="20" y="384">Score all: 100,000 × 0.1 ms</text>
+<text class="s wa" x="460" y="384" text-anchor="end">= 10 s</text>
+<rect class="bxw" x="20" y="392" width="440" height="18"/>
+<text class="s" x="20" y="432">Retrieve + rank: &lt; 10 ms + 50 ms</text>
+<text class="s ok" x="460" y="432" text-anchor="end">&lt; 60 ms</text>
+<rect class="bxo" x="20" y="440" width="3" height="18"/>
+<text class="s m" x="32" y="454">bar is too thin to see at this scale</text>
+</svg>
+<figcaption>A cheap retrieval step cuts 100,000 items to 500, so the costly ranker fits the latency budget.</figcaption>
+</figure>
 
 ### Cascade: Cheap First, Expensive Last
 
@@ -284,6 +472,26 @@ def moderate(content):
 ```
 
 Result: 90% of traffic handled by cheap models. Expensive deep model processes hardest 10%. GPU bill drops order of magnitude while quality stays constant on cases that matter. Most ambiguous content — 2% where even deep model lacks confidence — goes to human reviewers. They make final call, and decisions feed next round of training data.
+
+<figure class="dg">
+<svg viewBox="0 0 480 318" role="img" aria-label="Content moderation cascade: sieve 1 keyword and hash at about 0.1 ms catches about 60 percent of violations; sieve 2 small classifier at about 5 ms catches about 30 percent more; sieve 3 deep model at about 100 ms sees about 10 percent of traffic; about 2 percent goes to human review.">
+<defs><marker id="b1501k" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="20" y="20">Cheap sieves first, heavy model last</text>
+<rect class="bxa" x="20" y="36" width="300" height="44" rx="5"/><text class="s" x="170" y="54" text-anchor="middle">Sieve 1: keyword + hash</text><text class="s m" x="170" y="72" text-anchor="middle">all posts · ~0.1 ms</text>
+<text class="s ok" x="336" y="54">catches ~60%</text><text class="s m" x="336" y="72">of violations</text>
+<path class="la" d="M170,80 V94" marker-end="url(#b1501k)"/>
+<rect class="bxa" x="40" y="96" width="260" height="52" rx="5"/><text class="s" x="170" y="117" text-anchor="middle">Sieve 2: small classifier</text><text class="s m" x="170" y="137" text-anchor="middle">~5 ms · block &gt; 0.95</text>
+<text class="s ok" x="336" y="117">catches ~30%</text><text class="s m" x="336" y="137">of violations</text>
+<path class="la" d="M170,148 V166" marker-end="url(#b1501k)"/>
+<rect class="bxw" x="70" y="168" width="200" height="52" rx="5"/><text class="s" x="170" y="189" text-anchor="middle">Sieve 3: deep model</text><text class="s m" x="170" y="209" text-anchor="middle">~100 ms each</text>
+<text class="s wa" x="336" y="189">sees ~10%</text><text class="s m" x="336" y="209">of traffic</text>
+<path class="la" d="M170,220 V238" marker-end="url(#b1501k)"/>
+<rect class="bxo" x="110" y="240" width="120" height="44" rx="5"/><text class="s" x="170" y="258" text-anchor="middle">human review</text><text class="s m" x="170" y="276" text-anchor="middle">~2%</text>
+<text class="s m" x="336" y="258">decisions become</text><text class="s m" x="336" y="276">new labels</text>
+<text class="s m" x="20" y="308">~90% of traffic is handled by the cheap sieves</text>
+</svg>
+<figcaption>Each sieve costs more per post but sees less traffic, so the expensive model only runs on the hard cases.</figcaption>
+</figure>
 
 Sieve analogy: first sieve has big holes (catches obvious violations, lets rest through). Second has medium holes. Third has tiny holes. Each sieve more expensive to operate, but sees less traffic. Economics work.
 

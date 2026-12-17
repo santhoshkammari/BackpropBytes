@@ -155,6 +155,47 @@ Tensors and numpy arrays get special handling in `enc_hook()`:
 - If it is larger, the encoder appends the raw buffer (a `memoryview`) to `aux_buffers`. The msgpack body only stores the buffer index. ZMQ sends each buffer as its own frame with `copy=False`. This is zero-copy.
 - If an out-of-band consumer is set (`TensorIpcSender`), a tensor can go through a `torch.multiprocessing` queue in shared memory instead. Only a small dict handle goes in the message.
 
+<figure class="dg">
+<svg viewBox="0 0 520 330" role="img" aria-label="A request message is a ZMQ multipart message: engine identity frame, one type byte, the msgpack body, then extra raw buffer frames. Inside the body, data under 256 bytes is inline; a large array such as long prompt token ids is stored as a buffer index and sent as its own frame with zero copy.">
+<defs><marker id="vl02b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="vl02ba" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="14" y="22">One ADD request on the wire</text>
+<rect class="bx" x="14" y="36" width="80" height="34" rx="5"/>
+<text class="s" x="54" y="57.2" text-anchor="middle">engine id</text>
+<text class="s m" x="54" y="88" text-anchor="middle">2 bytes</text>
+<rect class="bx" x="98" y="36" width="56" height="34" rx="5"/>
+<text class="s mono" x="126" y="57.2" text-anchor="middle">type</text>
+<text class="s m mono" x="126" y="88" text-anchor="middle">b"\x00"</text>
+<rect class="bxa" x="158" y="36" width="170" height="34" rx="5"/>
+<text class="s" x="243" y="57.2" text-anchor="middle">msgpack body</text>
+<text class="s m" x="243" y="88" text-anchor="middle">array_like struct</text>
+<rect class="bxo" x="332" y="36" width="90" height="34" rx="5"/>
+<text class="s" x="377" y="57.2" text-anchor="middle">buffer 1</text>
+<rect class="bx" x="426" y="36" width="50" height="34" rx="5"/>
+<text class="s" x="451" y="57.2" text-anchor="middle">…</text>
+<text class="s m" x="14" y="126">body fields:</text>
+<rect class="bx" x="14" y="136" width="110" height="34" rx="5"/>
+<text class="s mono" x="69" y="157.2" text-anchor="middle">request_id</text>
+<rect class="bxa" x="128" y="136" width="100" height="34" rx="5"/>
+<text class="s mono" x="178" y="157.2" text-anchor="middle">ids → #1</text>
+<rect class="bxo" x="232" y="136" width="130" height="34" rx="5"/>
+<text class="s mono" x="297" y="157.2" text-anchor="middle">small: inline</text>
+<rect class="bx" x="366" y="136" width="50" height="34" rx="5"/>
+<text class="s" x="391" y="157.2" text-anchor="middle">…</text>
+<path class="la" d="M178,136 C178,104 377.0,110 377.0,74" marker-end="url(#vl02ba)"/>
+<text class="s ac" x="380" y="122">index into buffers</text>
+<text class="s" x="14" y="206">tensor or numpy array:</text>
+<rect class="bxo" x="14" y="218" width="240" height="50" rx="5"/>
+<text class="s" x="134" y="239.2" text-anchor="middle">&lt; 256 B</text>
+<text class="s m" x="134" y="255.2" text-anchor="middle">inline (raw view ext)</text>
+<rect class="bxa" x="266" y="218" width="240" height="50" rx="5"/>
+<text class="s" x="386" y="239.2" text-anchor="middle">≥ 256 B</text>
+<text class="s m" x="386" y="255.2" text-anchor="middle">own frame, copy=False</text>
+<text class="s m" x="14" y="294">prompt_token_ids: int32 numpy array,</text>
+<text class="s m" x="14" y="312">so a long prompt is one raw buffer</text>
+</svg>
+<figcaption>Small data sits inline in the msgpack body; big arrays travel as separate frames with no copy.</figcaption>
+</figure>
+
 Other Python objects are refused unless `VLLM_ALLOW_INSECURE_SERIALIZATION=1`. Then they fall back to pickle or cloudpickle.
 
 On the frontend, `_with_packed_prompt()` in `core_client.py` converts `prompt_token_ids` from a Python list to an `int32` numpy array before sending. Long prompts then go as one raw buffer. The engine decodes them without one Python `int` per token.
@@ -179,6 +220,44 @@ On the engine output side, `process_output_sockets()` reuses send buffers. It ca
 
 **Load balancing in `DPLBAsyncMPClient`.** For each engine the score is `max(client_count * inflight, waiting + running)`. If the engine has waiting requests, it adds `waiting * 6.0 * max(0, kv_cache_usage - 0.5)`. The lowest score wins. The scan starts at a rotating `eng_start_index` to break ties. The `waiting` and `running` counts come from the coordinator. A request with `data_parallel_rank` set goes to that rank directly.
 
+<figure class="dg">
+<svg viewBox="0 0 480 290" role="img" aria-label="Worked example of the DPLBAsyncMPClient score with client_count 1. Engine 0 has 3 in flight, 2 waiting, 4 running, KV usage 0.9: base max(3, 6) is 6, plus 2 times 6.0 times 0.4 equals 4.8, total 10.8. Engine 1 has 5 in flight, 0 waiting, 7 running, KV 0.95: score 7. Engine 1 has the lowest score and gets the request.">
+<text class="s mono" x="20" y="22">score = max(c·inflight, waiting + running)</text>
+<text class="s mono" x="63" y="40">+ waiting · 6.0 · max(0, kv − 0.5)</text>
+<text class="s m" x="100" y="72">inflight 3, waiting 2, running 4, kv 0.9</text>
+<text class="s" x="20" y="98">engine 0</text>
+<rect class="bxa" x="100" y="80" width="156" height="28" rx="5"/>
+<text class="s" x="178" y="98.2" text-anchor="middle">max(3, 6) = 6</text>
+<rect class="bxw" x="256" y="80" width="124.8" height="28" rx="5"/>
+<text class="s" x="318.4" y="98.2" text-anchor="middle">+4.8</text>
+<text class="s wa" x="386.8" y="98">= 10.8</text>
+<text class="s m" x="100" y="138">inflight 5, waiting 0, running 7, kv 0.95</text>
+<text class="s" x="20" y="164">engine 1</text>
+<rect class="bxo" x="100" y="146" width="182" height="28" rx="5"/>
+<text class="s" x="191" y="164.2" text-anchor="middle">max(5, 7) = 7</text>
+<text class="s ok" x="288" y="164">= 7, lowest: chosen</text>
+<path class="ln" d="M100,196 H412"/>
+<path class="ln" d="M100,192 v8"/>
+<text class="s m" x="100" y="216" text-anchor="middle">0</text>
+<path class="ln" d="M152,192 v8"/>
+<text class="s m" x="152" y="216" text-anchor="middle">2</text>
+<path class="ln" d="M204,192 v8"/>
+<text class="s m" x="204" y="216" text-anchor="middle">4</text>
+<path class="ln" d="M256,192 v8"/>
+<text class="s m" x="256" y="216" text-anchor="middle">6</text>
+<path class="ln" d="M308,192 v8"/>
+<text class="s m" x="308" y="216" text-anchor="middle">8</text>
+<path class="ln" d="M360,192 v8"/>
+<text class="s m" x="360" y="216" text-anchor="middle">10</text>
+<path class="ln" d="M412,192 v8"/>
+<text class="s m" x="412" y="216" text-anchor="middle">12</text>
+<text class="s m" x="20" y="216">score</text>
+<text class="s m" x="20" y="250">c = client_count = 1 in this toy example.</text>
+<text class="s m" x="20" y="270">Engine 1: nothing waits, so no KV term.</text>
+</svg>
+<figcaption>Waiting requests on a nearly full KV cache add a penalty, so engine 1 wins even with more running requests.</figcaption>
+</figure>
+
 **Liveness.** `MPClient.start_engine_core_monitor()` starts a thread `MPClientEngineMonitor`. It calls `engine_manager.monitor_engine_liveness()`, which waits on the process sentinels. If an engine process dies, the thread sets `resources.engine_dead = True` and shuts the client down. The output reader also checks every message with `BackgroundResources.validate_alive()`. The `ENGINE_CORE_DEAD` frame raises `EngineDeadError`.
 
 ### 5. Inside the EngineCore process: three threads
@@ -195,6 +274,46 @@ On the engine output side, `process_output_sockets()` reuses send buffers. It ca
 3. **Output thread** `process_output_sockets()`. It takes `(client_index, EngineCoreOutputs)` from `output_queue`, sets `engine_index`, encodes and sends on `sockets[client_index]`. `client_index == -1` means "send to the coordinator".
 
 ZMQ IO and msgpack work release the GIL in large parts. So the IO threads overlap with the model step.
+
+<figure class="dg">
+<svg viewBox="0 0 480 546" role="img" aria-label="Inside the EngineCore process: the input thread reads the DEALER and XSUB sockets, decodes, builds Request objects and puts them on input_queue; aborts also go to aborts_queue. The main thread runs the busy loop and puts outputs on output_queue. The output thread encodes them and sends them on a PUSH socket per frontend.">
+<defs><marker id="vl02a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="vl02aa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="vl02aw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker></defs>
+<rect class="bx" x="110" y="14" width="260" height="34" rx="5"/>
+<text class="s mono" x="240" y="35.2" text-anchor="middle">DEALER sockets + XSUB</text>
+<rect class="bx dash" x="70" y="62" width="400" height="400" rx="8"/>
+<text class="s m" x="462" y="80" text-anchor="end">EngineCoreProc</text>
+<path class="la" d="M240,48 V82" marker-end="url(#vl02aa)"/>
+<rect class="bxa" x="110" y="84" width="260" height="64" rx="5"/>
+<text x="240" y="102.9" text-anchor="middle">input thread</text>
+<text class="s mono" x="240" y="120.9" text-anchor="middle">process_input_sockets()</text>
+<text class="s m" x="240" y="138.9" text-anchor="middle">decode, build Request</text>
+<path class="la" d="M195,148 V180" marker-end="url(#vl02aa)"/>
+<path class="lw" d="M330,148 L380,180" marker-end="url(#vl02aw)"/>
+<text class="s wa" x="366" y="166">ABORT</text>
+<rect class="bx" x="110" y="182" width="170" height="32" rx="5"/>
+<text class="s mono" x="195" y="202.2" text-anchor="middle">input_queue</text>
+<rect class="bxw" x="300" y="182" width="150" height="32" rx="5"/>
+<text class="s mono" x="375" y="202.2" text-anchor="middle">aborts_queue</text>
+<path class="la" d="M195,214 V246" marker-end="url(#vl02aa)"/>
+<path class="lw" d="M375,214 V246" marker-end="url(#vl02aw)"/>
+<rect class="bxa" x="110" y="248" width="340" height="64" rx="5"/>
+<text x="280" y="266.9" text-anchor="middle">main thread: run_busy_loop()</text>
+<text class="s" x="280" y="284.9" text-anchor="middle">schedule → execute → update</text>
+<text class="s wa" x="280" y="302.9" text-anchor="middle">aborts applied before update</text>
+<path class="la" d="M240,312 V344" marker-end="url(#vl02aa)"/>
+<rect class="bx" x="110" y="346" width="260" height="32" rx="5"/>
+<text class="s mono" x="240" y="366.2" text-anchor="middle">output_queue</text>
+<path class="la" d="M240,378 V398" marker-end="url(#vl02aa)"/>
+<rect class="bxa" x="110" y="400" width="260" height="50" rx="5"/>
+<text x="240" y="420.9" text-anchor="middle">output thread</text>
+<text class="s mono" x="240" y="438.9" text-anchor="middle">process_output_sockets()</text>
+<path class="la" d="M240,450 V482" marker-end="url(#vl02aa)"/>
+<rect class="bxo" x="80" y="484" width="320" height="34" rx="5"/>
+<text class="s mono" x="240" y="505.2" text-anchor="middle">PUSH socket per frontend</text>
+<text class="s m" x="240" y="538" text-anchor="middle">client_index -1: send to the coordinator</text>
+</svg>
+<figcaption>Two IO threads decode and encode messages while the main thread keeps stepping the model.</figcaption>
+</figure>
 
 ### 6. The busy loop
 
@@ -246,6 +365,42 @@ With pipeline parallelism (PP) or async scheduling, the engine keeps up to `batc
 2. Push `(future, scheduler_output, exec_future)` to the left of the deque. If the queue is still not full, return `(None, model_executed)` without waiting. Filling the queue has priority over reading outputs.
 3. Else pop the oldest batch from the right and wait for its output. Apply aborts. Call `update_from_output()`.
 4. If a deferred step exists and no queued step shares a request with it, compute its grammar bitmask now and submit its `sample_tokens()`.
+
+<figure class="dg">
+<svg viewBox="0 0 480 340" role="img" aria-label="step_with_batch_queue: if the queue is not full and the scheduler has work, schedule a new batch, start execute_model and sample_tokens without blocking, push it on the left and return without waiting. If the queue is full, pop the oldest batch from the right, wait for its output, apply aborts and call update_from_output.">
+<defs><marker id="vl02c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="vl02ca" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="vl02co" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
+<rect class="bx" x="170" y="14" width="140" height="34" rx="17"/>
+<text x="240" y="35.9" text-anchor="middle">queue full?</text>
+<path class="la" d="M190,48 L120,82" marker-end="url(#vl02ca)"/>
+<text class="s ac" x="140" y="66" text-anchor="end">no</text>
+<path class="lo" d="M290,48 L360,82" marker-end="url(#vl02co)"/>
+<text class="s ok" x="340" y="66">yes</text>
+<rect class="bxa" x="14" y="84" width="212" height="72" rx="5"/>
+<text class="s mono" x="120" y="108.2" text-anchor="middle">schedule()</text>
+<text class="s mono" x="120" y="124.2" text-anchor="middle">execute_model(non_block)</text>
+<text class="s mono" x="120" y="140.2" text-anchor="middle">sample_tokens(non_block)</text>
+<rect class="bxo" x="254" y="84" width="212" height="72" rx="5"/>
+<text class="s" x="360" y="108.2" text-anchor="middle">pop oldest (right)</text>
+<text class="s" x="360" y="124.2" text-anchor="middle">wait for its output</text>
+<text class="s mono" x="360" y="140.2" text-anchor="middle">update_from_output()</text>
+<text class="s m" x="240" y="196" text-anchor="middle">batch_queue (deque)</text>
+<rect class="bxa" x="150" y="206" width="60" height="40"/>
+<rect class="bx" x="210" y="206" width="60" height="40"/>
+<rect class="bxo" x="270" y="206" width="60" height="40"/>
+<text class="s mono" x="180" y="231" text-anchor="middle">N+2</text>
+<text class="s mono" x="240" y="231" text-anchor="middle">N+1</text>
+<text class="s mono" x="300" y="231" text-anchor="middle">N</text>
+<text class="s m" x="180" y="264" text-anchor="middle">newest</text>
+<text class="s m" x="300" y="264" text-anchor="middle">oldest</text>
+<path class="la" d="M120,156 V226 H146" marker-end="url(#vl02ca)"/>
+<text class="s ac" x="26" y="214">appendleft</text>
+<path class="lo" d="M330,226 H360 V160" marker-end="url(#vl02co)"/>
+<text class="s ok" x="372" y="214">pop</text>
+<text class="s ac" x="14" y="296">not full after push: return, no wait</text>
+<text class="s m" x="14" y="318">size: PP size + async_scheduling_depth − 1</text>
+</svg>
+<figcaption>New batches enter on the left without waiting; the oldest batch leaves on the right and is finished.</figcaption>
+</figure>
 
 With PP and DP size 1 (`_pp_admission`), `_wait_for_new_request()` lets a newly added request wake the loop so it can fill a free slot early.
 
@@ -301,6 +456,36 @@ On the frontend side, one engine step gives one `EngineCoreOutputs` per frontend
 
 **Hold-back for streaming.** If stop strings exist and are not included in output, `stop_buffer_length = max(len(s) for s in stop) - 1`. `get_next_output_text()` holds back that many characters until the request finishes. So a partial stop string is never streamed to the user.
 
+<figure class="dg">
+<svg viewBox="0 0 480 330" role="img" aria-label="Worked example with stop string END. The hold-back is 3 minus 1 equals 2 characters. After token &#x27; is 4.&#x27; the user gets &#x27;The answer is &#x27; and 2 characters wait. After &#x27; EN&#x27; the user gets &#x27;4. &#x27; and &#x27;EN&#x27; waits. After &#x27;D&#x27; the text ends with END, so it is cut, the request finishes with reason STOP and the frontend sends an ABORT to the engine.">
+<text class="h" x="20" y="22">stop = ["END"]: hold back 3 − 1 = 2 chars</text>
+<text class="s m" x="20" y="52">new token</text>
+<text class="s m" x="130" y="52">text: sent | held back</text>
+<text class="s mono" x="20" y="84">" is 4."</text>
+<rect class="bxo" x="130" y="64" width="112.8" height="30" rx="5"/>
+<text class="s mono" x="186.4" y="83.2" text-anchor="middle">The answer is </text>
+<rect class="bxw dash" x="246.8" y="64" width="26.4" height="30" rx="5"/>
+<text class="s mono" x="260" y="83.2" text-anchor="middle">4.</text>
+<text class="s mono" x="20" y="140">" EN"</text>
+<rect class="bxo" x="130" y="120" width="134.4" height="30" rx="5"/>
+<text class="s mono" x="197.2" y="139.2" text-anchor="middle">The answer is 4. </text>
+<rect class="bxw dash" x="268.4" y="120" width="26.4" height="30" rx="5"/>
+<text class="s mono" x="281.6" y="139.2" text-anchor="middle">EN</text>
+<text class="s mono" x="20" y="196">"D"</text>
+<rect class="bxo" x="130" y="176" width="134.4" height="30" rx="5"/>
+<text class="s mono" x="197.2" y="195.2" text-anchor="middle">The answer is 4. </text>
+<rect class="bxw" x="268.4" y="176" width="33.6" height="30" rx="5"/>
+<text class="s mono" x="285.2" y="195.2" text-anchor="middle">END</text>
+<path class="lw" d="M272.4,191 H298.0"/>
+<text class="s wa" x="310" y="196">cut</text>
+<text class="s" x="20" y="254">match: finish_reason STOP, stop_reason "END"</text>
+<text class="s m" x="20" y="276">engine did not stop, so its id goes to</text>
+<text class="s m" x="20" y="294">reqs_to_abort and an ABORT is sent</text>
+<text class="s m" x="20" y="318">Dashed: held back, not streamed yet.</text>
+</svg>
+<figcaption>The last 2 characters wait until the frontend knows they are not part of END, so a partial stop string never reaches the user.</figcaption>
+</figure>
+
 ### 12. Logprobs
 
 `LogprobsProcessor` (`logprobs.py`) is made per request when `logprobs` or `prompt_logprobs` is set. `update_from_output()`:
@@ -317,6 +502,50 @@ In `AsyncLLM.add_request()` (and the same in `LLMEngine.add_request()`):
 3. Each child is a shallow `copy()` of the `EngineCoreRequest` (the last child reuses the original).
 4. `check_admission(n, ...)` counts all `n` slots.
 5. Register all children in `OutputProcessor` with the same queue. Then send each child to the engine as a normal request.
+
+<figure class="dg">
+<svg viewBox="0 0 480 420" role="img" aria-label="One request with n equals 3 and seed 42 becomes three child requests 0_abc, 1_abc and 2_abc with n equal 1 and seeds 42, 43 and 44. The engine core sees three normal requests. On output, streaming modes pass each child output on at once by index; FINAL_ONLY waits in output_aggregator until all three finish and returns one RequestOutput.">
+<defs><marker id="vl02e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="vl02ea" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="vl02eo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
+<rect class="bxa" x="110" y="14" width="260" height="50" rx="5"/>
+<text class="s mono" x="240" y="35.2" text-anchor="middle">ParentRequest("abc")</text>
+<text class="s" x="240" y="51.2" text-anchor="middle">n = 3, seed = 42</text>
+<path class="la" d="M240,64 L85,96" marker-end="url(#vl02ea)"/>
+<rect class="bx" x="20" y="98" width="130" height="50" rx="5"/>
+<text class="s mono" x="85" y="119.2" text-anchor="middle">0_abc</text>
+<text class="s m" x="85" y="135.2" text-anchor="middle">n=1, seed 42</text>
+<path class="la" d="M85,148 V178" marker-end="url(#vl02ea)"/>
+<path class="la" d="M240,64 L235,96" marker-end="url(#vl02ea)"/>
+<rect class="bx" x="170" y="98" width="130" height="50" rx="5"/>
+<text class="s mono" x="235" y="119.2" text-anchor="middle">1_abc</text>
+<text class="s m" x="235" y="135.2" text-anchor="middle">n=1, seed 43</text>
+<path class="la" d="M235,148 V178" marker-end="url(#vl02ea)"/>
+<path class="la" d="M240,64 L385,96" marker-end="url(#vl02ea)"/>
+<rect class="bx" x="320" y="98" width="130" height="50" rx="5"/>
+<text class="s mono" x="385" y="119.2" text-anchor="middle">2_abc</text>
+<text class="s m" x="385" y="135.2" text-anchor="middle">n=1, seed 44</text>
+<path class="la" d="M385,148 V178" marker-end="url(#vl02ea)"/>
+<rect class="bx" x="20" y="180" width="440" height="50" rx="5"/>
+<text x="240" y="200.9" text-anchor="middle">EngineCore</text>
+<text class="s m" x="240" y="218.9" text-anchor="middle">3 normal requests; knows nothing of n</text>
+<path class="lo" d="M130,230 V262" marker-end="url(#vl02eo)"/>
+<path class="lo" d="M350,230 V262" marker-end="url(#vl02eo)"/>
+<text class="s mono m" x="240" y="252" text-anchor="middle">get_outputs()</text>
+<rect class="bxo" x="20" y="264" width="210" height="66" rx="5"/>
+<text class="s" x="125" y="285.2" text-anchor="middle">DELTA / CUMULATIVE</text>
+<text class="s m" x="125" y="301.2" text-anchor="middle">pass on at once,</text>
+<text class="s m" x="125" y="317.2" text-anchor="middle">index = child</text>
+<rect class="bxo" x="250" y="264" width="210" height="66" rx="5"/>
+<text class="s" x="355" y="285.2" text-anchor="middle">FINAL_ONLY</text>
+<text class="s mono m" x="355" y="301.2" text-anchor="middle">output_aggregator</text>
+<text class="s m" x="355" y="317.2" text-anchor="middle">waits for all 3</text>
+<path class="lo" d="M130,330 V354" marker-end="url(#vl02eo)"/>
+<path class="lo" d="M350,330 V354" marker-end="url(#vl02eo)"/>
+<rect class="bxo" x="20" y="356" width="440" height="40" rx="5"/>
+<text class="s mono" x="240" y="380.2" text-anchor="middle">RequestOutput: outputs[0], [1], [2]</text>
+<text class="s m" x="240" y="414" text-anchor="middle">seed + idx only when a seed is set</text>
+</svg>
+<figcaption>The frontend fans n out into child requests; the engine never sees n.</figcaption>
+</figure>
 
 On output, `ParentRequest.get_outputs(child_id, completion_output)`:
 - Streaming (`DELTA` or `CUMULATIVE`): return the child output at once. Each `CompletionOutput.index` is the child index. `RequestOutputCollector.put()` uses `RequestOutput.add()`, which merges outputs by `index`. So children do not overwrite each other.

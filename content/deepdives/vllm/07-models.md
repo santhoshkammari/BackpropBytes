@@ -130,6 +130,33 @@ The resolve order in `resolve_model_cls()` is:
 4. Else, for each architecture, normalize the name (`_normalize_arch()` can map, for example, a `...ForSequenceClassification` name to its base `...ForCausalLM`) and try to load it.
 5. Last fallback to the Transformers backend, then `_raise_for_unsupported()`. That error names a removed version (`_PREVIOUSLY_SUPPORTED_MODELS`) or a plugin URL (`_OOT_SUPPORTED_MODELS`) when it knows one.
 
+<figure class="dg">
+<svg viewBox="0 0 480 402" role="img" aria-label="Decision path of resolve_model_cls: model_impl transformers goes to the Transformers backend; terratorch goes to Terratorch; if no listed architecture is registered and impl is auto, fall back to Transformers; else normalize each architecture and import the native class; last fall back to Transformers or raise.">
+<defs><marker id="vl07a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="20" y="22">resolve_model_cls(): which class runs</text>
+<rect class="bx" x="20" y="40" width="260" height="32" rx="5"/><text class="s" x="150" y="60" text-anchor="middle">model_impl == "transformers"?</text>
+<path class="ln" d="M280,56 H308" marker-end="url(#vl07a)"/><text class="s m" x="294" y="50" text-anchor="middle">yes</text>
+<rect class="bxa" x="310" y="40" width="156" height="32" rx="5"/><text class="s" x="388" y="60" text-anchor="middle">Transformers backend</text>
+<path class="ln" d="M150,72 V94" marker-end="url(#vl07a)"/><text class="s m" x="158" y="88">no</text>
+<rect class="bx" x="20" y="96" width="260" height="32" rx="5"/><text class="s" x="150" y="116" text-anchor="middle">model_impl == "terratorch"?</text>
+<path class="ln" d="M280,112 H308" marker-end="url(#vl07a)"/><text class="s m" x="294" y="106" text-anchor="middle">yes</text>
+<rect class="bx" x="310" y="96" width="156" height="32" rx="5"/><text class="s" x="388" y="116" text-anchor="middle">Terratorch</text>
+<path class="ln" d="M150,128 V150" marker-end="url(#vl07a)"/><text class="s m" x="158" y="144">no</text>
+<rect class="bx" x="20" y="152" width="260" height="48" rx="5"/><text class="s" x="150" y="171" text-anchor="middle">no listed arch registered,</text><text class="s" x="150" y="189" text-anchor="middle">impl "auto", convert "none"?</text>
+<path class="ln" d="M280,176 H308" marker-end="url(#vl07a)"/><text class="s m" x="294" y="170" text-anchor="middle">yes</text>
+<rect class="bxa" x="310" y="160" width="156" height="32" rx="5"/><text class="s" x="388" y="180" text-anchor="middle">Transformers backend</text>
+<path class="ln" d="M150,200 V222" marker-end="url(#vl07a)"/><text class="s m" x="158" y="216">no</text>
+<rect class="bxa" x="20" y="224" width="260" height="48" rx="5"/><text class="s" x="150" y="243" text-anchor="middle">for each arch: _normalize_arch()</text><text class="s" x="150" y="261" text-anchor="middle">and import the class</text>
+<path class="lo" d="M280,248 H308" marker-end="url(#vl07a)"/><text class="s ok" x="294" y="242" text-anchor="middle">ok</text>
+<rect class="bxo" x="310" y="232" width="156" height="32" rx="5"/><text class="s" x="388" y="252" text-anchor="middle">native vLLM class</text>
+<path class="ln" d="M150,272 V294" marker-end="url(#vl07a)"/><text class="s m" x="158" y="288">none</text>
+<rect class="bxw" x="20" y="296" width="260" height="48" rx="5"/><text class="s" x="150" y="315" text-anchor="middle">last: Transformers backend,</text><text class="s" x="150" y="333" text-anchor="middle">else _raise_for_unsupported()</text>
+<text class="s m" x="20" y="374">At this commit LlamaForCausalLM and Qwen2ForCausalLM</text>
+<text class="s m" x="20" y="392">are listed to run as TransformersForCausalLM.</text>
+</svg>
+<figcaption>The registry tries the Transformers backend only when asked or when no native class fits, and raises a helpful error last.</figcaption>
+</figure>
+
 `model_loader/utils.py` → `_get_model_architecture()` calls `resolve_model_cls()`. Then `convert_model_cls()` wraps the class with `as_embedding_model()` or `as_seq_cls_model()` when `convert_type` is `"embed"` or `"classify"`. `get_model_architecture()` caches the result by a hash of the model name and key config fields.
 
 **Important fact at this commit:** `LlamaForCausalLM` and `Qwen2ForCausalLM` are in `_TRANSFORMERS_SUPPORTED_MODELS`. They map to `TransformersForCausalLM`. So a top-level Llama or Qwen2 checkpoint runs through the Transformers backend. The native `LlamaForCausalLM` in `llama.py` still exists. Other models subclass it, and `init_vllm_registered_model()` in `models/utils.py` uses it when Llama is an inner language model of a composite (for example multimodal) model. The same function rewrites an inner Qwen2 to the native `Qwen3ForCausalLM` with `use_qwen2_attention()`. For this reason, this section walks `qwen3.py` as the native example.
@@ -243,6 +270,28 @@ File: `vllm/model_executor/models/qwen3.py`. Registry entry: `"Qwen3ForCausalLM"
 
 **Pipeline split.** `make_layers()` in `models/utils.py` calls `get_pp_indices()` to get `[start_layer, end_layer)` for this PP rank. Layers outside this range become `PPMissingLayer()` (an `nn.Identity` that holds no weights). The real layers go through `get_offloader().wrap_modules(...)`, so CPU offload can wrap them.
 
+<figure class="dg">
+<svg viewBox="0 0 480 350" role="img" aria-label="Example with 28 layers and pipeline parallel size 2. Rank 0 builds embed_tokens and layers 0 to 13; layers 14 to 27 are PPMissingLayer. Rank 1 builds layers 14 to 27, norm and lm_head; its embed_tokens and layers 0 to 13 are PPMissingLayer. Rank 0 sends hidden states and residual to rank 1.">
+<defs><marker id="vl07b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="20" y="22">Example: 28 layers, PP = 2</text>
+<text class="h" x="120" y="48" text-anchor="middle">PP rank 0</text><text class="h" x="360" y="48" text-anchor="middle">PP rank 1</text>
+<rect class="bx" x="20" y="60" width="200" height="34" rx="5"/><text x="120" y="82" text-anchor="middle">embed_tokens</text>
+<rect class="ln dash" x="260" y="60" width="200" height="34" rx="5"/><text class="m" x="360" y="82" text-anchor="middle">PPMissingLayer</text>
+<rect class="bxa" x="20" y="104" width="200" height="46" rx="5"/><text x="120" y="123" text-anchor="middle">layers 0–13</text><text class="s" x="120" y="141" text-anchor="middle">14 real decoder layers</text>
+<rect class="ln dash" x="260" y="104" width="200" height="46" rx="5"/><text class="m" x="360" y="123" text-anchor="middle">PPMissingLayer</text><text class="s m" x="360" y="141" text-anchor="middle">no weights</text>
+<rect class="ln dash" x="20" y="160" width="200" height="46" rx="5"/><text class="m" x="120" y="179" text-anchor="middle">PPMissingLayer</text><text class="s m" x="120" y="197" text-anchor="middle">no weights</text>
+<rect class="bxa" x="260" y="160" width="200" height="46" rx="5"/><text x="360" y="179" text-anchor="middle">layers 14–27</text><text class="s" x="360" y="197" text-anchor="middle">14 real decoder layers</text>
+<rect class="ln dash" x="20" y="216" width="200" height="34" rx="5"/><text class="m" x="120" y="238" text-anchor="middle">not on this rank</text>
+<rect class="bx" x="260" y="216" width="200" height="34" rx="5"/><text x="360" y="238" text-anchor="middle">norm (RMSNorm)</text>
+<rect class="ln dash" x="20" y="260" width="200" height="34" rx="5"/><text class="m" x="120" y="282" text-anchor="middle">not on this rank</text>
+<rect class="bx" x="260" y="260" width="200" height="34" rx="5"/><text x="360" y="282" text-anchor="middle">lm_head</text>
+<path class="la" d="M220,127 H240 V183 H256" marker-end="url(#vl07b)"/>
+<text class="s" x="20" y="320">Highlighted arrow: rank 0 sends hidden_states</text>
+<text class="s" x="20" y="338">and residual as IntermediateTensors.</text>
+</svg>
+<figcaption>make_layers() builds only this rank's layers; the rest become empty PPMissingLayer placeholders.</figcaption>
+</figure>
+
 **Decoder layer.** `Qwen3DecoderLayer` holds:
 
 - `self_attn = Qwen3Attention(...)` with `qkv_proj` (`QKVParallelLinear`), optional `q_norm` and `k_norm` (`RMSNorm` per head), `rotary_emb` (from `get_rope()`), `attn` (`Attention` from `vllm/model_executor/layers/attention`), and `o_proj` (`RowParallelLinear`).
@@ -294,6 +343,32 @@ The bias is added only on rank 0 (`bias_ = None if self.tp_rank > 0 ...`), so it
 
 The column-then-row pairing needs no talk in the middle. The column layer gives each rank a slice of features. Element-wise ops (RoPE, attention per head, SiLU and multiply) work on that slice. The row layer takes that slice as its input slice. So a standard decoder layer does exactly two all-reduces: after `o_proj` and after `down_proj`. The embedding does one more all-reduce at the start, and the LM head does one gather at the end.
 
+<figure class="dg">
+<svg viewBox="0 0 480 346" role="img" aria-label="Tensor parallel size 2. ColumnParallelLinear cuts the weight by rows, the output dimension: each rank gets the full input and makes its own slice of the output, with no communication. RowParallelLinear cuts the weight by columns, the input dimension: each rank takes a slice of the input and makes a partial sum of the full output, then all-reduce adds them.">
+<text class="h" x="20" y="22">TP = 2: where weight [out, in] is cut</text>
+<line class="gr" x1="240" y1="36" x2="240" y2="296"/>
+<text class="h" x="125" y="52" text-anchor="middle">ColumnParallelLinear</text>
+<rect class="bxa" x="65" y="66" width="120" height="60"/><text class="s" x="125" y="100" text-anchor="middle">rank 0</text>
+<rect class="bxo" x="65" y="126" width="120" height="60"/><text class="s" x="125" y="160" text-anchor="middle">rank 1</text>
+<text class="s m" x="58" y="130" text-anchor="end">out</text><text class="s m" x="125" y="204" text-anchor="middle">in</text>
+<text class="s" x="20" y="228">cut rows (out dim)</text>
+<text class="s mono" x="20" y="248">x [T, in] full</text>
+<text class="s mono" x="20" y="266">y [T, out/2] slice</text>
+<text class="s ok" x="20" y="286">no communication</text>
+<text class="h" x="360" y="52" text-anchor="middle">RowParallelLinear</text>
+<rect class="bxa" x="300" y="66" width="60" height="120"/><text class="s" x="330" y="130" text-anchor="middle">rank 0</text>
+<rect class="bxo" x="360" y="66" width="60" height="120"/><text class="s" x="390" y="130" text-anchor="middle">rank 1</text>
+<text class="s m" x="293" y="130" text-anchor="end">out</text><text class="s m" x="360" y="204" text-anchor="middle">in</text>
+<text class="s" x="256" y="228">cut columns (in dim)</text>
+<text class="s mono" x="256" y="248">x [T, in/2] slice</text>
+<text class="s mono" x="256" y="266">y [T, out] partial</text>
+<text class="s wa" x="256" y="286">then all-reduce (sum)</text>
+<text class="s" x="20" y="318">Column then Row: the slice flows on, so a pair</text>
+<text class="s" x="20" y="336">needs one all-reduce (after o_proj, down_proj).</text>
+</svg>
+<figcaption>A column layer splits the output and needs no talk; the row layer after it splits the input and ends with one all-reduce.</figcaption>
+</figure>
+
 Some models set `reduce_results=False` on a row layer (for example the shared expert in `qwen3_moe.py`). They then do one all-reduce later, after adding two outputs. Some new-layout models fuse the all-reduce with the next RMSNorm (`vllm/models/common/ops/fused_allreduce_rms_norm.py`).
 
 Other variants in the same file: `DCPGroupColumnParallelLinear` (shard per decode-context-parallel group), `StackedColumnParallelLinear` (base for merged and QKV; it tracks which shards were loaded), `MinimaxM3QKVParallelLinearWithIndexer` and `KimiK3MergedQKVGateLinear` (model-specific stacks).
@@ -325,7 +400,52 @@ A layer uses `weight_loader_v2` when its quant method's class name is in `WEIGHT
 
 **QKV with copied KV heads.** In `QKVParallelLinear.weight_loader()`, for shard `"q"` the source rank is `tp_rank`. For `"k"` and `"v"`, it is `tp_rank // num_kv_head_replicas`. So with 8 ranks and 2 KV heads, ranks 0 to 3 load KV head 0, and ranks 4 to 7 load KV head 1.
 
+<figure class="dg">
+<svg viewBox="0 0 480 246" role="img" aria-label="With 8 tensor-parallel ranks and 2 KV heads, every rank loads its own q slice, ranks 0 to 3 all load KV head 0 and ranks 4 to 7 all load KV head 1, because the source head is tp_rank divided by 4.">
+<text class="h" x="20" y="22">Copied KV heads: TP = 8, 2 KV heads</text>
+<text class="s m" x="54" y="56" text-anchor="end">rank</text><text class="s" x="54" y="85" text-anchor="end">q</text><text class="s" x="54" y="125" text-anchor="end">k, v</text>
+<text class="s m" x="85" y="56" text-anchor="middle">0</text><rect class="bxa" x="60" y="66" width="50" height="28"/><text class="s" x="85" y="85" text-anchor="middle">q0</text><rect class="bxo" x="60" y="106" width="50" height="28"/><text class="s" x="85" y="125" text-anchor="middle">h0</text>
+<text class="s m" x="135" y="56" text-anchor="middle">1</text><rect class="bxa" x="110" y="66" width="50" height="28"/><text class="s" x="135" y="85" text-anchor="middle">q1</text><rect class="bxo" x="110" y="106" width="50" height="28"/><text class="s" x="135" y="125" text-anchor="middle">h0</text>
+<text class="s m" x="185" y="56" text-anchor="middle">2</text><rect class="bxa" x="160" y="66" width="50" height="28"/><text class="s" x="185" y="85" text-anchor="middle">q2</text><rect class="bxo" x="160" y="106" width="50" height="28"/><text class="s" x="185" y="125" text-anchor="middle">h0</text>
+<text class="s m" x="235" y="56" text-anchor="middle">3</text><rect class="bxa" x="210" y="66" width="50" height="28"/><text class="s" x="235" y="85" text-anchor="middle">q3</text><rect class="bxo" x="210" y="106" width="50" height="28"/><text class="s" x="235" y="125" text-anchor="middle">h0</text>
+<text class="s m" x="285" y="56" text-anchor="middle">4</text><rect class="bxa" x="260" y="66" width="50" height="28"/><text class="s" x="285" y="85" text-anchor="middle">q4</text><rect class="bx" x="260" y="106" width="50" height="28"/><text class="s" x="285" y="125" text-anchor="middle">h1</text>
+<text class="s m" x="335" y="56" text-anchor="middle">5</text><rect class="bxa" x="310" y="66" width="50" height="28"/><text class="s" x="335" y="85" text-anchor="middle">q5</text><rect class="bx" x="310" y="106" width="50" height="28"/><text class="s" x="335" y="125" text-anchor="middle">h1</text>
+<text class="s m" x="385" y="56" text-anchor="middle">6</text><rect class="bxa" x="360" y="66" width="50" height="28"/><text class="s" x="385" y="85" text-anchor="middle">q6</text><rect class="bx" x="360" y="106" width="50" height="28"/><text class="s" x="385" y="125" text-anchor="middle">h1</text>
+<text class="s m" x="435" y="56" text-anchor="middle">7</text><rect class="bxa" x="410" y="66" width="50" height="28"/><text class="s" x="435" y="85" text-anchor="middle">q7</text><rect class="bx" x="410" y="106" width="50" height="28"/><text class="s" x="435" y="125" text-anchor="middle">h1</text>
+<path class="ln" d="M62,142 V150 H258 V142"/><text class="s" x="160" y="168" text-anchor="middle">ranks 0–3: KV head 0</text>
+<path class="ln" d="M262,142 V150 H458 V142"/><text class="s" x="360" y="168" text-anchor="middle">ranks 4–7: KV head 1</text>
+<text class="s mono" x="20" y="198">q source rank    = tp_rank</text>
+<text class="s mono" x="20" y="216">k, v source head = tp_rank // 4</text>
+<text class="s m" x="20" y="236">4 = num_kv_head_replicas = 8 // 2</text>
+</svg>
+<figcaption>Every rank has its own q heads, but KV heads are copied: four ranks hold the same KV head.</figcaption>
+</figure>
+
 **Vocab embedding.** `VocabParallelEmbedding` pads the vocab to a multiple of 64 (`DEFAULT_VOCAB_PADDING_SIZE`) and splits it across ranks. `weight_loader()` narrows rows `[org_vocab_start_index, org_vocab_end_index)` and fills padded rows with zero. In `forward()`, each rank masks token ids that are not in its range (`get_masked_input_and_mask()`, or the fused `ops.vocab_parallel_embedding`). It looks up the rest, zeroes masked rows, and all-reduces. Every token has exactly one owner rank, so the sum is the right embedding.
+
+<figure class="dg">
+<svg viewBox="0 0 480 356" role="img" aria-label="Vocab-parallel embedding with 2 ranks and a padded vocab of 128. For ids 5 and 70, rank 0 looks up row 5 and writes zeros for id 70; rank 1 writes zeros for id 5 and looks up its local row 6 for id 70. The all-reduce sum gives both embeddings.">
+<defs><marker id="vl07f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="vl07g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="20" y="22">Vocab-parallel embedding, TP = 2</text>
+<text class="s m" x="20" y="42">example: vocab padded to 128 (a multiple of 64)</text>
+<rect class="bx" x="170" y="54" width="140" height="30" rx="5"/><text class="mono" x="240" y="74" text-anchor="middle">ids = [5, 70]</text>
+<path class="ln" d="M240,84 V94 H125 V106" marker-end="url(#vl07f)"/><path class="ln" d="M240,84 V94 H355 V106" marker-end="url(#vl07f)"/>
+<rect class="bx" x="20" y="108" width="210" height="110" rx="6"/><text class="s" x="125" y="128" text-anchor="middle">rank 0: ids 0–63</text>
+<rect class="bxa" x="40" y="140" width="80" height="34"/><text class="mono" x="80" y="162" text-anchor="middle">E[5]</text>
+<rect class="bx" x="130" y="140" width="80" height="34"/><text class="mono m" x="170" y="162" text-anchor="middle">0</text>
+<text class="s m" x="80" y="196" text-anchor="middle">id 5</text><text class="s m" x="170" y="196" text-anchor="middle">70: masked</text>
+<rect class="bx" x="250" y="108" width="210" height="110" rx="6"/><text class="s" x="355" y="128" text-anchor="middle">rank 1: ids 64–127</text>
+<rect class="bx" x="270" y="140" width="80" height="34"/><text class="mono m" x="310" y="162" text-anchor="middle">0</text>
+<rect class="bxa" x="360" y="140" width="80" height="34"/><text class="mono" x="400" y="162" text-anchor="middle">E[70]</text>
+<text class="s m" x="310" y="196" text-anchor="middle">5: masked</text><text class="s m" x="400" y="196" text-anchor="middle">local row 6</text>
+<path class="la" d="M125,218 V230 H240 V244" marker-end="url(#vl07g)"/><path class="la" d="M355,218 V230 H240"/>
+<rect class="bxa" x="150" y="246" width="180" height="30" rx="5"/><text class="s" x="240" y="266" text-anchor="middle">all-reduce (sum)</text>
+<path class="lo" d="M240,276 V290" marker-end="url(#vl07f)"/>
+<rect class="bxo" x="130" y="292" width="220" height="30" rx="5"/><text class="mono" x="240" y="312" text-anchor="middle">[E[5], E[70]]</text>
+<text class="s m" x="20" y="346">Each id has exactly one owner, so the sum is right.</text>
+</svg>
+<figcaption>Each rank looks up only the ids it owns and writes zeros for the rest; one all-reduce adds the pieces.</figcaption>
+</figure>
 
 **LM head.** `ParallelLMHead` subclasses `VocabParallelEmbedding`. Its `forward()` raises an error on purpose. `LogitsProcessor._get_logits()` calls `lm_head.quant_method.apply(lm_head, hidden_states)` to get `[tokens, vocab/tp]` logits. Then `_gather_logits()` uses `tensor_model_parallel_gather()` (to rank 0) or all-gather on platforms that need it (`current_platform.use_all_gather()`). It cuts padding with `logits[..., :org_vocab_size]`. Then it applies `soft_cap` (tanh cap, used by Gemma 2) and `scale`. `head_dtype` can force an FP32 head.
 
@@ -344,6 +464,35 @@ WeightsMapper(orig_to_new_stacked={
     ".up_proj": (".gate_up_proj", 1),
 })
 ```
+
+<figure class="dg">
+<svg viewBox="0 0 480 334" role="img" aria-label="WeightsMapper maps checkpoint tensors q_proj, k_proj and v_proj into the q, k and v slots of qkv_proj.weight, and gate_proj and up_proj into slots 0 and 1 of gate_up_proj.weight. Each tensor carries its shard_id.">
+<defs><marker id="vl07d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="20" y="22">Checkpoint names to stacked params</text>
+<text class="s m" x="20" y="44">HF checkpoint</text><text class="s m mono" x="300" y="44">qkv_proj.weight</text>
+<rect class="bx" x="20" y="54" width="150" height="28" rx="4"/><text class="s mono" x="95" y="73" text-anchor="middle">q_proj.weight</text>
+<rect class="bx" x="20" y="90" width="150" height="28" rx="4"/><text class="s mono" x="95" y="109" text-anchor="middle">k_proj.weight</text>
+<rect class="bx" x="20" y="126" width="150" height="28" rx="4"/><text class="s mono" x="95" y="145" text-anchor="middle">v_proj.weight</text>
+<rect class="bxa" x="300" y="50" width="150" height="50"/><text class="s mono" x="375" y="79" text-anchor="middle">shard "q"</text>
+<rect class="bxa" x="300" y="100" width="150" height="25"/><text class="s mono" x="375" y="117" text-anchor="middle">shard "k"</text>
+<rect class="bxa" x="300" y="125" width="150" height="25"/><text class="s mono" x="375" y="142" text-anchor="middle">shard "v"</text>
+<path class="la" d="M170,68 L296,75" marker-end="url(#vl07d)"/>
+<path class="la" d="M170,104 L296,112" marker-end="url(#vl07d)"/>
+<path class="la" d="M170,140 L296,137" marker-end="url(#vl07d)"/>
+<text class="s m" x="234" y="174" text-anchor="middle">WeightsMapper</text>
+<text class="s m mono" x="300" y="184">gate_up_proj.weight</text>
+<rect class="bx" x="20" y="190" width="150" height="28" rx="4"/><text class="s mono" x="95" y="209" text-anchor="middle">gate_proj.weight</text>
+<rect class="bx" x="20" y="226" width="150" height="28" rx="4"/><text class="s mono" x="95" y="245" text-anchor="middle">up_proj.weight</text>
+<rect class="bxo" x="300" y="190" width="150" height="32"/><text class="s mono" x="375" y="211" text-anchor="middle">shard 0</text>
+<rect class="bxo" x="300" y="222" width="150" height="32"/><text class="s mono" x="375" y="243" text-anchor="middle">shard 1</text>
+<path class="la" d="M170,204 L296,206" marker-end="url(#vl07d)"/>
+<path class="la" d="M170,240 L296,238" marker-end="url(#vl07d)"/>
+<text class="s" x="20" y="282">tensor.shard_id is set; the layer's weight_loader</text>
+<text class="s" x="20" y="300">copies it into that slot, this rank's part only.</text>
+<text class="s ok" x="20" y="322">One GEMM does the work of three (or two).</text>
+</svg>
+<figcaption>Separate HF tensors land in slots of one stacked vLLM parameter, chosen by the shard_id the mapper puts on each tensor.</figcaption>
+</figure>
 
 The flow:
 

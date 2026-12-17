@@ -29,6 +29,30 @@ This asymmetry — destruction trivial, reconstruction needs knowledge — is di
 
 Concrete toy example. Take tiny 2×2 grayscale image: four pixels. Maybe values [0.8, 0.3, 0.5, 0.9]. Sand castle. Add small random noise to every pixel: [0.82, 0.27, 0.53, 0.86]. Still recognizable. Add more: [0.91, 0.14, 0.68, 0.72]. Rougher. After thousand noise steps: [−0.42, 1.13, 0.07, −0.88] — random bell-curve draws, no trace of original image. Pure static. Rubble.
 
+<figure class="dg">
+<svg viewBox="0 0 480 222" role="img" aria-label="The toy 2 by 2 image [0.8, 0.3, 0.5, 0.9] gets a little noise, then more noise, and after 1000 steps becomes random values [−0.42, 1.13, 0.07, −0.88]. The forward direction is free; the reverse direction must be learned.">
+<defs><marker id="b1402a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b1402a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker><marker id="b1402a3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="s ok" x="64" y="40" text-anchor="middle">x₀ clean</text>
+<text class="s" x="180" y="40" text-anchor="middle">a little noise</text>
+<text class="s" x="296" y="40" text-anchor="middle">more noise</text>
+<text class="s wa" x="412" y="40" text-anchor="middle">x₁₀₀₀ static</text>
+<rect class="bxo" x="20" y="50" width="44" height="44"/><rect class="bxo" x="64" y="50" width="44" height="44"/><rect class="bxo" x="20" y="94" width="44" height="44"/><rect class="bxo" x="64" y="94" width="44" height="44"/>
+<text class="s mono" x="42" y="76" text-anchor="middle">0.8</text><text class="s mono" x="86" y="76" text-anchor="middle">0.3</text><text class="s mono" x="42" y="120" text-anchor="middle">0.5</text><text class="s mono" x="86" y="120" text-anchor="middle">0.9</text>
+<rect class="bx" x="136" y="50" width="44" height="44"/><rect class="bx" x="180" y="50" width="44" height="44"/><rect class="bx" x="136" y="94" width="44" height="44"/><rect class="bx" x="180" y="94" width="44" height="44"/>
+<text class="s mono" x="158" y="76" text-anchor="middle">0.82</text><text class="s mono" x="202" y="76" text-anchor="middle">0.27</text><text class="s mono" x="158" y="120" text-anchor="middle">0.53</text><text class="s mono" x="202" y="120" text-anchor="middle">0.86</text>
+<rect class="bx" x="252" y="50" width="44" height="44"/><rect class="bx" x="296" y="50" width="44" height="44"/><rect class="bx" x="252" y="94" width="44" height="44"/><rect class="bx" x="296" y="94" width="44" height="44"/>
+<text class="s mono" x="274" y="76" text-anchor="middle">0.91</text><text class="s mono" x="318" y="76" text-anchor="middle">0.14</text><text class="s mono" x="274" y="120" text-anchor="middle">0.68</text><text class="s mono" x="318" y="120" text-anchor="middle">0.72</text>
+<rect class="bxw" x="368" y="50" width="44" height="44"/><rect class="bxw" x="412" y="50" width="44" height="44"/><rect class="bxw" x="368" y="94" width="44" height="44"/><rect class="bxw" x="412" y="94" width="44" height="44"/>
+<text class="s mono" x="390" y="76" text-anchor="middle">−0.42</text><text class="s mono" x="434" y="76" text-anchor="middle">1.13</text><text class="s mono" x="390" y="120" text-anchor="middle">0.07</text><text class="s mono" x="434" y="120" text-anchor="middle">−0.88</text>
+<path class="ln" d="M110,94 H132" marker-end="url(#b1402a)"/><path class="ln" d="M226,94 H248" marker-end="url(#b1402a)"/><path class="ln dash" d="M342,94 H364" marker-end="url(#b1402a)"/>
+<text class="s wa" x="20" y="164">forward: add noise (free, no learning)</text>
+<path class="lw" d="M20,174 H454" marker-end="url(#b1402a2)"/>
+<text class="s ac" x="20" y="198">reverse: a network must learn it</text>
+<path class="la" d="M456,208 H22" marker-end="url(#b1402a3)"/>
+</svg>
+<figcaption>Noise turns the toy image into static step by step; going back needs a trained network.</figcaption>
+</figure>
+
 That progressive corruption is **forward process**. No learning needed. Pure math. Key question: can neural network look at rubble, reverse each tiny noise step, and walk back to clean image?
 
 Yes. Result beats GANs on image quality, trains with supervised-learning stability, and needs nothing fancier than mean squared error loss. More on that next.
@@ -65,6 +89,28 @@ Shortcut exists. Define two quantities:
 
 αₜ tells how much signal survives one step. ᾱₜ is cumulative product: how much original signal survives after t steps. Small t: ᾱₜ near 1. Large t: ᾱₜ near 0.
 
+<figure class="dg">
+<svg viewBox="0 0 480 272" role="img" aria-label="For the linear schedule with T = 1000, the signal weight square root of alpha-bar falls from 1 to near 0, and the noise weight square root of one minus alpha-bar rises from 0 to 1. They cross near t = 250 where alpha-bar is about 0.5.">
+<text class="h" x="20" y="20">Noise schedule, T = 1000</text>
+<text class="s m" x="20" y="38">β: 0.0001 → 0.02, linear</text>
+<path class="ln" d="M60,210 H440"/><path class="ln" d="M60,210 V50"/>
+<text class="s m" x="52" y="54" text-anchor="end">1</text>
+<text class="s m" x="52" y="214" text-anchor="end">0</text>
+<path class="la" d="M60,50 L79,52.4 L98,58.6 L117,68.1 L136,80.4 L155,94.5 L174,109.5 L193,124.9 L212,139.6 L250,165.4 L288,184.4 L326,196.7 L364,203.8 L402,207.4 L440,209"/>
+<path class="lw" d="M60,208.4 L79,182.3 L98,158.2 L117,135.9 L136,116.2 L155,99.3 L174,85.5 L193,74.5 L212,66.3 L250,56.4 L288,52.1 L326,50.5 L364,50.2 L440,50"/>
+<circle class="fo" cx="158" cy="97" r="4"/>
+<text class="s ac" x="260" y="150">√ᾱₜ: signal kept</text>
+<text class="s wa" x="260" y="78">√(1−ᾱₜ): noise</text>
+<text class="s m" x="60" y="226" text-anchor="middle">0</text>
+<text class="s m" x="155" y="226" text-anchor="middle">250</text>
+<text class="s m" x="250" y="226" text-anchor="middle">500</text>
+<text class="s m" x="440" y="226" text-anchor="middle">1000</text>
+<text class="s m" x="250" y="244" text-anchor="middle">timestep t</text>
+<text class="s ok" x="20" y="264">They cross near t = 250: ᾱ ≈ 0.5, both ≈ 0.707</text>
+</svg>
+<figcaption>As t grows, the weight on the clean image shrinks and the weight on noise grows; by t = 1000 almost no signal is left.</figcaption>
+</figure>
+
 With these definitions, we jump from clean image x₀ to any timestep t in one operation:
 
 `q(xₜ | x₀) = 𝒩(xₜ; √ᾱₜ · x₀, (1 − ᾱₜ) · I)`
@@ -78,6 +124,34 @@ This is **reparameterization trick**: write sample from distribution as determin
 Payoff huge. Instead of chaining 500 noise steps to make x₅₀₀, compute it in one line: scale original image, add scaled noise, done. Training drops from O(T) per sample to O(1). Difference between finishing in days and never finishing.
 
 Toy 2×2 image again. Let x₀ = [0.8, 0.3, 0.5, 0.9]. At t = 250, suppose ᾱ₂₅₀ = 0.5. Then √ᾱ₂₅₀ ≈ 0.707 and √(1 − ᾱ₂₅₀) ≈ 0.707. Draw ε = [0.1, −0.6, 0.3, −0.2]. Compute x₂₅₀ = 0.707 · [0.8, 0.3, 0.5, 0.9] + 0.707 · [0.1, −0.6, 0.3, −0.2] = [0.64, −0.21, 0.57, 0.49]. Half signal, half noise. Foggy image. At t = 999, ᾱ is near 0 and x₉₉₉ looks like Gaussian noise. Flat beach.
+
+<figure class="dg">
+<svg viewBox="0 0 480 224" role="img" aria-label="Worked example: 0.707 times x0 [0.8, 0.3, 0.5, 0.9] plus 0.707 times epsilon [0.1, −0.6, 0.3, −0.2] equals x250 [0.64, −0.21, 0.57, 0.49]. One step replaces 250 chained noise steps.">
+<defs><marker id="b1402b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="s ac" x="64" y="40" text-anchor="middle">0.707 · x₀</text>
+<text class="s ac" x="200" y="40" text-anchor="middle">0.707 · ε</text>
+<text class="s" x="336" y="40" text-anchor="middle">x₂₅₀</text>
+<rect class="bxo" x="20" y="50" width="44" height="44"/><rect class="bxo" x="64" y="50" width="44" height="44"/><rect class="bxo" x="20" y="94" width="44" height="44"/><rect class="bxo" x="64" y="94" width="44" height="44"/>
+<text class="s mono" x="42" y="76" text-anchor="middle">0.8</text><text class="s mono" x="86" y="76" text-anchor="middle">0.3</text><text class="s mono" x="42" y="120" text-anchor="middle">0.5</text><text class="s mono" x="86" y="120" text-anchor="middle">0.9</text>
+<text class="l" x="132" y="100" text-anchor="middle">+</text>
+<rect class="bxw" x="156" y="50" width="44" height="44"/><rect class="bxw" x="200" y="50" width="44" height="44"/><rect class="bxw" x="156" y="94" width="44" height="44"/><rect class="bxw" x="200" y="94" width="44" height="44"/>
+<text class="s mono" x="178" y="76" text-anchor="middle">0.1</text><text class="s mono" x="222" y="76" text-anchor="middle">−0.6</text><text class="s mono" x="178" y="120" text-anchor="middle">0.3</text><text class="s mono" x="222" y="120" text-anchor="middle">−0.2</text>
+<text class="l" x="268" y="100" text-anchor="middle">=</text>
+<rect class="bxa" x="292" y="50" width="44" height="44"/><rect class="bxa" x="336" y="50" width="44" height="44"/><rect class="bxa" x="292" y="94" width="44" height="44"/><rect class="bxa" x="336" y="94" width="44" height="44"/>
+<text class="s mono" x="314" y="76" text-anchor="middle">0.64</text><text class="s mono" x="358" y="76" text-anchor="middle">−0.21</text><text class="s mono" x="314" y="120" text-anchor="middle">0.57</text><text class="s mono" x="358" y="120" text-anchor="middle">0.49</text>
+<text class="s m" x="390" y="86">half signal,</text>
+<text class="s m" x="390" y="104">half noise</text>
+<text class="s" x="20" y="184">x₀</text>
+<circle class="fm" cx="56" cy="180" r="3"/><circle class="fm" cx="70" cy="180" r="3"/><circle class="fm" cx="84" cy="180" r="3"/><circle class="fm" cx="98" cy="180" r="3"/><circle class="fm" cx="112" cy="180" r="3"/><circle class="fm" cx="126" cy="180" r="3"/><circle class="fm" cx="140" cy="180" r="3"/><circle class="fm" cx="154" cy="180" r="3"/><circle class="fm" cx="168" cy="180" r="3"/><circle class="fm" cx="182" cy="180" r="3"/><circle class="fm" cx="196" cy="180" r="3"/><circle class="fm" cx="210" cy="180" r="3"/><circle class="fm" cx="224" cy="180" r="3"/><circle class="fm" cx="238" cy="180" r="3"/><circle class="fm" cx="252" cy="180" r="3"/><circle class="fm" cx="266" cy="180" r="3"/><circle class="fm" cx="280" cy="180" r="3"/><circle class="fm" cx="294" cy="180" r="3"/><circle class="fm" cx="308" cy="180" r="3"/><circle class="fm" cx="322" cy="180" r="3"/>
+<text class="s" x="336" y="184">x₂₅₀</text>
+<text class="s wa" x="384" y="184">250 steps</text>
+<text class="s" x="20" y="212">x₀</text>
+<path class="lo" d="M46,208 H330" marker-end="url(#b1402b)"/>
+<text class="s" x="336" y="212">x₂₅₀</text>
+<text class="s ok" x="384" y="212">1 step</text>
+</svg>
+<figcaption>The closed form builds x₂₅₀ in one line from x₀ and one noise draw, instead of chaining 250 noise steps.</figcaption>
+</figure>
 
 ## The Reverse Process — Learning to Denoise
 
@@ -246,6 +320,26 @@ At inference, run model twice per denoising step:
 
 Term (ε_cond − ε_uncond) isolates signal coming only from text conditioning — features separating "cat astronaut" from "generic image." Guidance scale **w** amplifies that signal. Think of w as volume dial. At w = 1, prompt influence is standard. At w = 7.5, Stable Diffusion default, prompt features get boosted. Past w = 20, distortion shows up: oversaturation, artifacts, model trying too hard.
 
+<figure class="dg">
+<svg viewBox="0 0 480 240" role="img" aria-label="Classifier-free guidance as vectors: start at the unconditional noise prediction, the conditional prediction is one unit along the prompt direction, the guided prediction at w = 7.5 goes 7.5 times as far along that line, and going past w = 20 gives artifacts.">
+<defs><marker id="b1402c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="20" y="22">Guidance: extrapolate</text>
+<path class="la" d="M40,190 L368,71" marker-end="url(#b1402c)"/>
+<path class="lw dash" d="M372,70 L460,37"/>
+<circle class="fm" cx="40" cy="190" r="5"/>
+<circle class="fa" cx="84" cy="174" r="5"/>
+<circle class="fo" cx="370" cy="70" r="5"/>
+<text class="s" x="40" y="212">ε_uncond</text>
+<text class="s m" x="40" y="228">any image</text>
+<text class="s ac" x="20" y="150">ε_cond (w = 1)</text>
+<text class="s ok" x="240" y="52">ε_guided (w = 7.5)</text>
+<text class="s wa" x="300" y="22">past w = 20: artifacts</text>
+<text class="s m" x="200" y="200">difference = prompt signal</text>
+<text class="s mono" x="200" y="220">ε_g = ε_u + w·(ε_c − ε_u)</text>
+</svg>
+<figcaption>Guidance takes the step from unconditional to conditional and repeats it w times along the same line.</figcaption>
+</figure>
+
 Tradeoff matches language models. High guidance scale is like low temperature: sharper, more prompt-faithful, less diverse. Low guidance scale is like high temperature: more creative, more varied, sometimes off-prompt. Production systems usually use w between 5 and 12.
 
 Math also gives **negative prompts**. Instead of null embedding, use embedding for things you want to avoid — "blurry, low quality, deformed hands." Guidance formula then pushes output *away* from negative prompt and toward positive prompt. Not hack. Direct result of linear extrapolation. Stable Diffusion users doing negative prompts are doing arithmetic in noise-prediction space.
@@ -293,6 +387,39 @@ Three components. Each does one job well. **CLIP text encoder** turns text into 
 
 **VAE decoder** upsamples clean 64×64×4 latent back to 512×512×3 image. It is also frozen after Stage 1 training.
 
+<figure class="dg">
+<svg viewBox="0 0 480 312" role="img" aria-label="Stable Diffusion: the prompt goes through the frozen CLIP text encoder to 77 by 768 embeddings, which feed cross-attention in the trained U-Net. The U-Net turns noise z_T of shape 64 by 64 by 4 into a clean latent z0 over many steps, and the frozen VAE decoder makes a 512 by 512 by 3 image. The latent has 16,384 values, 48 times fewer than the 786,432 pixel values.">
+<defs><marker id="b1402d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b1402d2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
+<rect class="bx" x="20" y="20" width="200" height="32" rx="5"/><text class="s" x="120" y="41" text-anchor="middle">"cat astronaut on moon"</text>
+<path class="ln" d="M120,52 V70" marker-end="url(#b1402d)"/>
+<rect class="bx" x="20" y="72" width="200" height="44" rx="5"/><text x="120" y="91" text-anchor="middle">CLIP text encoder</text><text class="s m" x="120" y="108" text-anchor="middle">frozen</text>
+<text class="s mono ac" x="20" y="134">77 × 768</text>
+<path class="la" d="M220,100 H258" marker-end="url(#b1402d2)"/>
+<text class="s m" x="239" y="92" text-anchor="middle">K,V</text>
+<rect class="bx" x="260" y="20" width="200" height="32" rx="5"/><text class="s mono" x="360" y="41" text-anchor="middle">z_T noise 64×64×4</text>
+<path class="la" d="M360,52 V88" marker-end="url(#b1402d2)"/>
+<rect class="bxa" x="260" y="90" width="200" height="90" rx="5"/>
+<text x="360" y="112" text-anchor="middle">U-Net denoiser</text>
+<text class="s ac" x="360" y="130" text-anchor="middle">trained</text>
+<text class="s" x="360" y="150" text-anchor="middle">self-attn + cross-attn</text>
+<text class="s" x="360" y="168" text-anchor="middle">+ timestep embed</text>
+<path class="ln dash" d="M460,160 H472 V110 H464" marker-end="url(#b1402d)"/>
+<path class="la" d="M360,180 V212" marker-end="url(#b1402d2)"/>
+<rect class="bxa" x="260" y="214" width="200" height="32" rx="5"/><text class="s mono" x="360" y="235" text-anchor="middle">z₀ clean 64×64×4</text>
+<path class="la" d="M360,246 V264" marker-end="url(#b1402d2)"/>
+<rect class="bx" x="260" y="266" width="200" height="32" rx="5"/><text x="360" y="287" text-anchor="middle">VAE decoder</text>
+<path class="la" d="M260,282 H224" marker-end="url(#b1402d2)"/>
+<rect class="bxo" x="20" y="266" width="202" height="32" rx="5"/><text class="s mono" x="121" y="287" text-anchor="middle">512×512×3 image</text>
+<rect class="bxw" x="20" y="158" width="72" height="72"/>
+<rect class="bxo" x="100" y="219" width="11" height="11"/>
+<text class="s wa" x="118" y="172">786,432 values</text>
+<text class="s mono m" x="118" y="190">512×512×3</text>
+<text class="s ok" x="118" y="228">16,384 values</text>
+<text class="s ok" x="20" y="252">48× fewer numbers</text>
+</svg>
+<figcaption>Only the U-Net is trained; it works on a 64×64×4 latent, so every step touches 48× fewer numbers than pixel space.</figcaption>
+</figure>
+
 Compute savings are transformational, not incremental. Stable Diffusion v1.5, with 860M U-Net parameters, runs on consumer GPU with 8GB VRAM. SDXL (2023) scales to dual text encoders, 2.6B U-Net, and 1024×1024 outputs. Stable Diffusion 3 (2024) goes further: it replaces U-Net with **Diffusion Transformer (DiT)** — plain Vision Transformer on patchified latent tokens — and uses flow matching instead of traditional diffusion. More on that at end.
 
 ## ControlNet — Giving the Model a Skeleton
@@ -302,6 +429,30 @@ Text is imprecise for image layout. "A person standing with arms raised" does no
 **ControlNet** (Zhang & Agrawala, 2023) solved this with structural conditioning: pose skeletons, depth maps, edge maps, segmentation masks. Architecture is clever. It clones frozen Stable Diffusion U-Net encoder, makes trainable copy, then connects copy back to frozen original through **zero convolutions** — convolutional layers initialized to all zeros.
 
 Why zero initialization? Start of training, ControlNet contributes nothing. Frozen base model behaves exactly as before. During training, zero-initialized connections gradually learn to inject spatial signal — edges, poses, depth — into generation. Base model keeps its generative knowledge. ControlNet learns only steering.
+
+<figure class="dg">
+<svg viewBox="0 0 480 290" role="img" aria-label="ControlNet: the frozen U-Net encoder and decoder stay as they are. A trainable copy of the encoder takes the same input plus a pose, edge or depth map, and its output passes through zero convolutions that are added into the frozen decoder. At step 0 the zero convolutions add nothing.">
+<defs><marker id="b1402e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b1402e2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
+<rect class="bx" x="20" y="20" width="140" height="30" rx="5"/><text class="s" x="90" y="40" text-anchor="middle">x_t, prompt</text>
+<path class="ln" d="M90,50 V78" marker-end="url(#b1402e)"/>
+<rect class="bx" x="20" y="80" width="140" height="44" rx="5"/><text x="90" y="99" text-anchor="middle">U-Net encoder</text><text class="s m" x="90" y="116" text-anchor="middle">frozen</text>
+<path class="ln" d="M90,124 V188" marker-end="url(#b1402e)"/>
+<rect class="bx" x="20" y="190" width="140" height="44" rx="5"/><text x="90" y="209" text-anchor="middle">U-Net decoder</text><text class="s m" x="90" y="226" text-anchor="middle">frozen</text>
+<path class="ln" d="M90,234 V252" marker-end="url(#b1402e)"/>
+<text class="s" x="90" y="270" text-anchor="middle">predicted noise</text>
+<rect class="bxw" x="300" y="20" width="160" height="30" rx="5"/><text class="s" x="380" y="40" text-anchor="middle">pose / edges / depth</text>
+<path class="ln" d="M160,35 H230 V102 H298" marker-end="url(#b1402e)"/>
+<path class="la" d="M380,50 V78" marker-end="url(#b1402e2)"/>
+<rect class="bxa" x="300" y="80" width="160" height="44" rx="5"/><text x="380" y="99" text-anchor="middle">trainable copy</text><text class="s ac" x="380" y="116" text-anchor="middle">of the encoder</text>
+<path class="la" d="M380,124 V188" marker-end="url(#b1402e2)"/>
+<rect class="bxo" x="300" y="190" width="160" height="44" rx="5"/><text x="380" y="209" text-anchor="middle">zero conv</text><text class="s ok" x="380" y="226" text-anchor="middle">weights start at 0</text>
+<path class="la" d="M300,212 H162" marker-end="url(#b1402e2)"/>
+<text class="s ac" x="231" y="204" text-anchor="middle">+ added</text>
+<text class="s m" x="240" y="262">step 0: adds 0,</text>
+<text class="s m" x="240" y="278">base model unchanged</text>
+</svg>
+<figcaption>The control signal enters through a trainable copy whose zero-initialised outputs start silent, so the frozen model is untouched at first.</figcaption>
+</figure>
 
 Sand castle analogy again. If text conditioning says "build castle," ControlNet provides blueprint. Child still uses knowledge of sand and architecture — frozen base model — but now knows where each turret goes. Spatial conditioning supplies layout.
 
@@ -319,6 +470,28 @@ Two training routes exist. **Consistency distillation** starts from pre-trained 
 
 Intuition still feels surprising. One forward pass seems to replace 1000 sequential passes — huge compression of computation. Yet quality stays close, especially with 4 steps. Best explanation: network exploits trajectory structure. Nearby points on same trajectory carry almost same information about x₀, so consistency constraint is less brutal than it first looks.
 
+<figure class="dg">
+<svg viewBox="0 0 480 262" role="img" aria-label="Bar chart on a log scale of network passes per image: DDPM 1000, DDIM 50 to 100, DPM-Solver++ 10 to 20, consistency models 1 to 4.">
+<text class="h" x="20" y="22">Network passes per image (log scale)</text>
+<rect class="bxw" x="120" y="44" width="320" height="26"/><text class="s" x="432" y="62" text-anchor="end">1000</text>
+<text x="112" y="62" text-anchor="end">DDPM</text>
+<rect class="bx" x="120" y="86" width="213" height="26"/><text class="s" x="341" y="104">50–100</text>
+<text x="112" y="104" text-anchor="end">DDIM</text>
+<rect class="bxa" x="120" y="128" width="139" height="26"/><text class="s" x="267" y="146">10–20</text>
+<text x="112" y="146" text-anchor="end">DPM-Solver++</text>
+<rect class="bxo" x="120" y="170" width="64" height="26"/><text class="s" x="192" y="188">1–4</text>
+<text x="112" y="188" text-anchor="end">Consistency</text>
+<path class="ln" d="M120,210 H440"/>
+<path class="ln" d="M120,206 V214 M227,206 V214 M333,206 V214 M440,206 V214"/>
+<text class="s m" x="120" y="228" text-anchor="middle">1</text>
+<text class="s m" x="227" y="228" text-anchor="middle">10</text>
+<text class="s m" x="333" y="228" text-anchor="middle">100</text>
+<text class="s m" x="440" y="228" text-anchor="middle">1000</text>
+<text class="s wa" x="20" y="252">DDPM on an A100: 10–30 s per 512×512 image</text>
+</svg>
+<figcaption>Each new sampler cuts the number of sequential network passes by roughly ten times.</figcaption>
+</figure>
+
 ## Flow Matching and Rectified Flows — The Next Chapter
 
 So far, generation meant reversing noise process: add noise step by step, then learn to undo it. **Flow matching** (Lipman et al. 2023, Albergo & Vanden-Eijnden, 2023) asks different question: skip noise-then-reverse setup and train model to transport noise to data along straight lines.
@@ -328,6 +501,29 @@ Idea is direct. Define path from noise sample z to target data sample x by linea
 Neural network learns **velocity field** — direction and speed at each point on path. Training objective: given xₜ at time t, predict velocity v = x − z. That is all. No noise schedules. No βₜ. No ᾱₜ. No reparameterization trick. Loss is MSE between predicted velocity and true velocity.
 
 Mountain analogy again. Diffusion follows winding downhill trail shaped by noise schedule and stochastic reverse process. Flow matching says: ignore trail. Draw straight line from summit to village and learn to walk that line.
+
+<figure class="dg">
+<svg viewBox="0 0 480 280" role="img" aria-label="From noise z at t = 0 to data x at t = 1: diffusion follows a winding noisy path, while flow matching follows the straight line x_t = (1 − t) z + t x, with the same velocity v = x − z at every point.">
+<defs><marker id="b1402f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
+<path class="lw dash" d="M60,200 L90,215 L120,198 L150,224 L185,205 L215,214 L250,186 L280,190 L310,150 L340,140 L365,100 L395,85 L420,50"/>
+<path class="la" d="M60,200 L420,50"/>
+<path class="lo" d="M145,151 L181,136" marker-end="url(#b1402f)"/>
+<path class="lo" d="M235,114 L271,99" marker-end="url(#b1402f)"/>
+<path class="lo" d="M325,76 L361,61" marker-end="url(#b1402f)"/>
+<circle class="fa" cx="150" cy="162.5" r="3"/><circle class="fa" cx="240" cy="125" r="3"/><circle class="fa" cx="330" cy="87.5" r="3"/>
+<circle class="fw" cx="60" cy="200" r="6"/>
+<circle class="fo" cx="420" cy="50" r="6"/>
+<text class="s" x="20" y="232">z: noise, t = 0</text>
+<text class="s" x="320" y="30">x: data, t = 1</text>
+<text class="s ac" x="40" y="92">flow matching: straight line</text>
+<text class="s ac" x="40" y="110">rectified: 1–4 steps</text>
+<text class="s ok" x="186" y="132">v</text>
+<text class="s wa" x="230" y="240">diffusion: winding path</text>
+<text class="s mono" x="20" y="268">xₜ = (1−t)·z + t·x</text>
+<text class="s mono ok" x="260" y="268">target v = x − z</text>
+</svg>
+<figcaption>Flow matching learns one constant velocity along a straight noise-to-data line; a straighter path needs fewer solver steps.</figcaption>
+</figure>
 
 **Rectified flows** (Liu et al. 2023) push this further. After training flow-matching model, they "straighten" learned trajectories through distillation: sample pairs (noise, generated image) from trained model, then retrain on those pairs to make paths straighter. Straighter paths need fewer ODE steps, because numerical solver covers straight line in fewer steps than curved one. After one or two rectification rounds, 1–4 step generation becomes possible.
 

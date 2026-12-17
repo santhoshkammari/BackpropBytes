@@ -32,6 +32,33 @@ Fundamental asymmetry: broken model produces *valid outputs*. No stack trace for
 
 Weather station analogy: traditional monitoring checks instruments are powered and transmitting. ML monitoring must also check if thermometer reads 35°C in January. Instruments work perfectly while producing nonsense. Gap between “system running?” and “system *right*?” — that’s where this section lives.
 
+<figure class="dg">
+<svg viewBox="0 0 480 270" role="img" aria-label="The request goes through the model and returns valid JSON with 200 OK, and all uptime checks pass. Under that, the model recommends mugs to everyone and purchases fall, and nothing checks this.">
+<defs><marker id="b1506a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b1506b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="16" y="22">Running is not the same as right</text>
+<text class="s ok" x="16" y="48">checked: server up · &lt; 200 ms · errors &lt; 1%</text>
+<path class="lo" d="M16,56 H464"/>
+<rect class="bx" x="16" y="72" width="100" height="40" rx="6"/>
+<text x="66" y="97" text-anchor="middle">request</text>
+<path class="ln" d="M116,92 H148" marker-end="url(#b1506a)"/>
+<rect class="bxa" x="150" y="72" width="100" height="40" rx="6"/>
+<text x="200" y="97" text-anchor="middle">model</text>
+<path class="ln" d="M250,92 H282" marker-end="url(#b1506a)"/>
+<rect class="bxo" x="284" y="72" width="180" height="40" rx="6"/>
+<text class="s" x="374" y="96" text-anchor="middle">200 OK, valid JSON</text>
+<path class="lw" d="M200,112 V146" marker-end="url(#b1506b)"/>
+<rect class="bxw" x="100" y="148" width="200" height="40" rx="6"/>
+<text class="s" x="200" y="172" text-anchor="middle">mugs for everyone</text>
+<path class="lw" d="M300,168 H334" marker-end="url(#b1506b)"/>
+<rect class="bxw" x="336" y="148" width="128" height="40" rx="6"/>
+<text class="s" x="400" y="172" text-anchor="middle">purchases fall</text>
+<path class="lw dash" d="M16,206 H464"/>
+<text class="s wa" x="16" y="228">not checked: is the answer right?</text>
+<text class="s m" x="16" y="256">Day-one accuracy 78%. Nothing tells you when it drops.</text>
+</svg>
+<figcaption>Uptime checks look at the server; nothing in them looks at whether the prediction is still correct.</figcaption>
+</figure>
+
 ## The Three Faces of Drift
 
 “Drift” sounds like one thing. Actually three distinct phenomena. Confusing them leads to wrong response.
@@ -53,6 +80,29 @@ Production distribution:                    [  ███████████
 
 Almost no overlap. The model is flying blind.
 ```
+
+<figure class="dg">
+<svg viewBox="0 0 480 262" role="img" aria-label="Two bell curves of user age: training centred at 30 with spread 5, production centred at 62 with spread 8. They barely overlap.">
+<text class="h" x="16" y="22">Covariate shift: the inputs moved</text>
+<path class="la" d="M40,189 L48,187 L55,185 L62,180 L70,174 L78,164 L85,151 L92,135 L100,117 L108,99 L115,84 L122,74 L130,70 L138,74 L145,84 L152,99 L160,117 L168,135 L175,151 L182,164 L190,174 L198,180 L205,185 L212,187 L220,189"/>
+<path class="lw" d="M178,189 L190,188 L202,187 L214,184 L226,180 L238,174 L250,166 L262,156 L274,145 L286,133 L298,124 L310,117 L322,115 L334,117 L346,124 L358,133 L370,145 L382,156 L394,166 L406,174 L418,180 L430,184 L442,187 L454,188 L466,189"/>
+<text class="s ac" x="130" y="46" text-anchor="middle">training</text>
+<text class="s ac" x="130" y="62" text-anchor="middle">mean 30, sd 5</text>
+<text class="s wa" x="322" y="88" text-anchor="middle">production</text>
+<text class="s wa" x="322" y="104" text-anchor="middle">mean 62, sd 8</text>
+<path class="ln" d="M30,190 H470"/>
+<text class="s m" x="70" y="208" text-anchor="middle">20</text>
+<text class="s m" x="130" y="208" text-anchor="middle">30</text>
+<text class="s m" x="190" y="208" text-anchor="middle">40</text>
+<text class="s m" x="250" y="208" text-anchor="middle">50</text>
+<text class="s m" x="310" y="208" text-anchor="middle">60</text>
+<text class="s m" x="370" y="208" text-anchor="middle">70</text>
+<text class="s m" x="430" y="208" text-anchor="middle">80</text>
+<text class="s m" x="470" y="224" text-anchor="end">user age</text>
+<text class="s" x="16" y="252">P(X) moved. P(Y|X) is the same.</text>
+</svg>
+<figcaption>Production users sit almost entirely outside the age range the model trained on, so it must extrapolate.</figcaption>
+</figure>
 
 Fix: retrain with data covering new input distribution, or collect from underrepresented region. Old training data still useful — underlying relationship unchanged, just expanding coverage.
 
@@ -130,6 +180,38 @@ PSI_bin3 = (0.50 - 0.20) × ln(0.50 / 0.20)
 
 Total PSI = 0.220 + 0.022 + 0.275 = **0.517**
 
+<figure class="dg">
+<svg viewBox="0 0 480 350" role="img" aria-label="Grouped bars for three age bins. Training 30, 50, 20 percent; production 10, 40, 50 percent. Per-bin PSI 0.220, 0.022, 0.275. Total 0.517 lies in the retrain zone above 0.25.">
+<text class="h" x="16" y="22">PSI, bin by bin</text>
+<rect class="bxa" x="290" y="11" width="12" height="12"/><text class="s" x="308" y="22">training</text>
+<rect class="bxw" x="388" y="11" width="12" height="12"/><text class="s" x="406" y="22">prod</text>
+<path class="ln" d="M40,180 H460"/>
+<rect class="bxa" x="70" y="108" width="36" height="72"/><text class="s" x="88" y="102" text-anchor="middle">30%</text>
+<rect class="bxw" x="114" y="156" width="36" height="24"/><text class="s" x="132" y="150" text-anchor="middle">10%</text>
+<rect class="bxa" x="210" y="60" width="36" height="120"/><text class="s" x="228" y="54" text-anchor="middle">50%</text>
+<rect class="bxw" x="254" y="84" width="36" height="96"/><text class="s" x="272" y="78" text-anchor="middle">40%</text>
+<rect class="bxa" x="350" y="132" width="36" height="48"/><text class="s" x="368" y="126" text-anchor="middle">20%</text>
+<rect class="bxw" x="394" y="60" width="36" height="120"/><text class="s" x="412" y="54" text-anchor="middle">50%</text>
+<text class="s" x="110" y="198" text-anchor="middle">age 18–25</text>
+<text class="s" x="250" y="198" text-anchor="middle">age 26–35</text>
+<text class="s" x="390" y="198" text-anchor="middle">age 36+</text>
+<text class="s mono wa" x="110" y="220" text-anchor="middle">0.220</text>
+<text class="s mono m" x="250" y="220" text-anchor="middle">0.022</text>
+<text class="s mono wa" x="390" y="220" text-anchor="middle">0.275</text>
+<text class="s m" x="16" y="220">PSI</text>
+<text class="ac" x="16" y="252">total PSI = 0.517</text>
+<rect class="bxo" x="40" y="266" width="70" height="22"/><text class="s" x="75" y="282" text-anchor="middle">similar</text>
+<rect class="bx" x="110" y="266" width="105" height="22"/><text class="s" x="162" y="282" text-anchor="middle">investigate</text>
+<rect class="bxw" x="215" y="266" width="245" height="22"/><text class="s" x="300" y="282" text-anchor="middle">retrain</text>
+<path class="fa" d="M402,262 l-6,-10 h12 z"/>
+<text class="s m" x="110" y="304" text-anchor="middle">0.1</text>
+<text class="s m" x="215" y="304" text-anchor="middle">0.25</text>
+<text class="s ac" x="402" y="304" text-anchor="middle">0.517</text>
+<text class="s m" x="16" y="338">= KL(train‖prod) 0.258 + KL(prod‖train) 0.259</text>
+</svg>
+<figcaption>The two bins that changed most give almost all of the PSI, and the total lands well past the 0.25 retrain line.</figcaption>
+</figure>
+
 Well above 0.25 threshold (from credit risk industry). Distribution drifted significantly.
 
 When actual = expected: difference zero, log ratio zero, PSI contributes nothing. When they diverge: both grow, amplifying signal. ln(actual/expected) borrowed from information theory — PSI is symmetrized version of **Kullback-Leibler divergence**.
@@ -171,6 +253,34 @@ PSI gives score. **Kolmogorov-Smirnov test** (KS test) gives verdict. Nonparamet
 Geometric idea: take both samples, sort, compute **cumulative distribution functions** (CDFs). CDF answers: “what fraction of data falls below this value?” Find point where two CDFs farthest apart. That maximum gap is the KS statistic.
 
 Training CDF climbs steeply 25–35 (most training users). Production CDF climbs steeply 36–65. Around age 35: training CDF at 0.80, production CDF at 0.45. Gap of 0.35 is the KS statistic.
+
+<figure class="dg">
+<svg viewBox="0 0 480 276" role="img" aria-label="Two cumulative distribution curves over age. At age 35 the training curve is at 0.80 and the production curve at 0.45. The largest vertical gap, 0.35, is the KS statistic.">
+<text class="h" x="16" y="22">KS statistic: the biggest gap between CDFs</text>
+<line class="gr" x1="60" y1="50" x2="460" y2="50"/>
+<line class="gr" x1="60" y1="135" x2="460" y2="135"/>
+<path class="ln" d="M60,44 V220 H464"/>
+<text class="s m" x="52" y="54" text-anchor="end">1</text>
+<text class="s m" x="52" y="139" text-anchor="end">0.5</text>
+<text class="s m" x="52" y="224" text-anchor="end">0</text>
+<path class="la" d="M60,220 L114,203 L152,144 L191,84 L229,62 L306,50 L460,50"/>
+<path class="lw" d="M60,220 L114,206 L152,178 L191,144 L229,115 L306,87 L422,50 L460,50"/>
+<path class="ln" d="M191,84 V144"/>
+<path class="ln" d="M186,84 h10 M186,144 h10"/>
+<text class="s ac" x="184" y="80" text-anchor="end">0.80</text>
+<text class="s wa" x="200" y="172">0.45</text>
+<path class="ln dash" d="M195,112 L262,166"/><text class="s" x="264" y="180">gap 0.35 = KS statistic</text>
+<text class="s ac" x="240" y="46">training</text>
+<text class="s wa" x="370" y="96">production</text>
+<text class="s m" x="75" y="240" text-anchor="middle">20</text>
+<text class="s m" x="191" y="240" text-anchor="middle">35</text>
+<text class="s m" x="306" y="240" text-anchor="middle">50</text>
+<text class="s m" x="422" y="240" text-anchor="middle">65</text>
+<text class="s m" x="464" y="258" text-anchor="end">age</text>
+<text class="s m" x="16" y="270">share of users below this age</text>
+</svg>
+<figcaption>Both curves climb from 0 to 1; the KS test measures the widest vertical gap between them, here 0.35 at age 35.</figcaption>
+</figure>
 
 ```python
 from scipy import stats
@@ -328,6 +438,34 @@ class CUSUMDetector:
 
 `drift_rate` controls sensitivity — how much deviation tolerated before accumulating evidence. `threshold` controls how much accumulated evidence triggers alert. Start with defaults, calibrate against historical data. More than two false alerts per week: increase threshold. Real incidents slipping through: decrease it.
 
+<figure class="dg">
+<svg viewBox="0 0 480 330" role="img" aria-label="Top: accuracy slides from 0.78 to 0.72 over six weeks and never crosses the static floor at 0.70. Bottom: the CUSUM sum of small drops climbs, crosses its threshold around week four and fires an alert, then resets.">
+<text class="h" x="16" y="22">Slow bleed: static floor vs CUSUM</text>
+<line class="gr" x1="70" y1="67" x2="460" y2="67"/>
+<path class="ln" d="M70,44 V150 H462"/>
+<text class="s m" x="62" y="71" text-anchor="end">0.78</text>
+<text class="s m" x="62" y="137" text-anchor="end">0.70</text>
+<path class="la" d="M70,67 L101,64 L133,70 L165,68 L197,76 L228,74 L260,85 L292,83 L323,94 L355,92 L387,106 L418,103 L450,117"/>
+<text class="s ac" x="450" y="104" text-anchor="end">0.72</text>
+<path class="lw dash" d="M70,133 H460"/>
+<text class="s wa" x="90" y="126">static floor: never fires</text>
+<text class="s m" x="70" y="166" text-anchor="middle">week 0</text>
+<text class="s m" x="260" y="166" text-anchor="middle">3</text>
+<text class="s m" x="450" y="166" text-anchor="middle">6</text>
+<text class="h" x="16" y="200">CUSUM: sum of small drops</text>
+<path class="ln" d="M70,212 V300 H462"/>
+<path class="lo dash" d="M70,232 H460"/>
+<text class="s ok" x="460" y="226" text-anchor="end">threshold</text>
+<path class="la" d="M70,300 L133,298 L197,290 L260,276 L323,256 L348,232"/>
+<path class="ln dash" d="M348,232 V300"/>
+<path class="la" d="M348,300 L387,292 L450,272"/>
+<circle class="fo" cx="348" cy="232" r="6"/>
+<text class="s ok" x="340" y="220" text-anchor="end">alert</text>
+<text class="s m" x="462" y="318" text-anchor="end">reset, keep summing</text>
+</svg>
+<figcaption>Accuracy decays too slowly to hit the static floor, but CUSUM adds up the small drops and fires.</figcaption>
+</figure>
+
 Structure alerts into tiers. Critical: page on-call (accuracy catastrophically below floor, serving errors above 5%, all-nulls in required feature). Warning: Slack channel for investigation within hours (significant PSI, confidence distribution shift). Info: weekly dashboard review (minor drift, new categorical values). Hierarchy keeps pager sacred — when it fires, people respond.
 
 ## Shadow Mode and the Champion-Challenger Pattern
@@ -355,6 +493,31 @@ def serve_with_shadow(request, champion_model, challenger_model):
     # Only the champion's prediction reaches the user
     return champion_pred
 ```
+
+<figure class="dg">
+<svg viewBox="0 0 480 290" role="img" aria-label="Each request goes to both models. The champion's answer goes to the user. The challenger's answer goes only to a shadow log together with the champion's. Later, with labels, the challenger is promoted if it wins and passes guardrails.">
+<defs><marker id="b1506c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b1506d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="16" y="22">Shadow mode: two models, one answer used</text>
+<rect class="bx" x="16" y="112" width="100" height="44" rx="6"/>
+<text x="66" y="139" text-anchor="middle">request</text>
+<path class="la" d="M116,124 L168,82" marker-end="url(#b1506d)"/>
+<path class="ln" d="M116,144 L168,186" marker-end="url(#b1506c)"/>
+<rect class="bxa" x="170" y="50" width="140" height="44" rx="6"/>
+<text x="240" y="77" text-anchor="middle">champion</text>
+<rect class="bx dash" x="170" y="174" width="140" height="44" rx="6"/>
+<text x="240" y="201" text-anchor="middle">challenger</text>
+<path class="la" d="M310,72 H348" marker-end="url(#b1506d)"/>
+<rect class="bxo" x="350" y="50" width="114" height="44" rx="6"/>
+<text x="407" y="77" text-anchor="middle">user</text>
+<path class="ln dash" d="M290,94 L360,172" marker-end="url(#b1506c)"/>
+<path class="ln" d="M310,196 H348" marker-end="url(#b1506c)"/>
+<rect class="bx" x="350" y="174" width="114" height="44" rx="6"/>
+<text x="407" y="201" text-anchor="middle">shadow log</text>
+<text class="s m" x="16" y="250">later, when labels arrive:</text>
+<text class="s ok" x="16" y="272">challenger wins + guardrails pass → promote</text>
+</svg>
+<figcaption>Both models see the same input, but only the champion's prediction reaches the user; the challenger's is only logged.</figcaption>
+</figure>
 
 After enough data and labels arrive, compare both. Challenger consistently wins on primary metric and doesn’t degrade guardrails (latency, error rate, fairness) → promote to champion.
 
@@ -532,6 +695,26 @@ def predict_with_tracing(request):
 
 Each `start_as_current_span` creates timed segment. Spans nest — “feature-retrieval” appears as child of “ml-prediction.” Ship to Jaeger or Tempo: visual timeline per request. “Predictions slow today” → pull trace view, immediately see bottleneck: feature store, model, or business rules.
 
+<figure class="dg">
+<svg viewBox="0 0 480 232" role="img" aria-label="A trace timeline. The parent span ml-prediction covers four child spans in order: feature-retrieval, preprocessing, model-inference and postprocessing. In this example, feature-retrieval is the longest bar.">
+<text class="h" x="16" y="22">One trace, as a timeline (example)</text>
+<text class="s" x="16" y="58">ml-prediction</text>
+<rect class="bxa" x="160" y="44" width="290" height="20" rx="3"/>
+<text class="s" x="28" y="92">feature-retrieval</text>
+<rect class="bxw" x="160" y="78" width="140" height="20" rx="3"/>
+<text class="s" x="28" y="126">preprocessing</text>
+<rect class="bx" x="300" y="112" width="30" height="20" rx="3"/>
+<text class="s" x="28" y="160">model-inference</text>
+<rect class="bx" x="330" y="146" width="80" height="20" rx="3"/>
+<text class="s" x="28" y="194">postprocessing</text>
+<rect class="bx" x="410" y="180" width="40" height="20" rx="3"/>
+<path class="ln" d="M160,210 H462"/>
+<text class="s m" x="462" y="226" text-anchor="end">time →</text>
+<text class="s wa" x="225" y="226" text-anchor="middle">longest bar = bottleneck</text>
+</svg>
+<figcaption>Nested spans show where one request spent its time, so the slow stage stands out at a glance.</figcaption>
+</figure>
+
 Three pillars connect via shared identifiers. `prediction_id` from logs matches trace ID from OpenTelemetry, labels Prometheus metrics. Dashboard shows latency spike (metrics) → click through to traces for that window, identify slow span → search logs for prediction IDs to see features involved. Cross-pillar navigation turns monitoring data into debugging power.
 
 ## Debugging Production Models — The Investigation Playbook
@@ -581,6 +764,38 @@ def investigate(predictions_log, bad_period, good_period):
 Automates first-pass investigation: compares prediction distribution, identifies drifted features, breaks down accuracy by segment. Won’t solve problem — still requires judgment — but saves 20 minutes of manual slicing at 2 AM when brain runs at half capacity.
 
 **Production ML incident breakdown:** ~40% data pipeline problems, ~25% upstream schema/feature changes, ~20% genuine drift, ~15% infrastructure. Start with data — not a guess, playing the odds.
+
+<figure class="dg">
+<svg viewBox="0 0 480 404" role="img" aria-label="Five checks in order: infrastructure or model, data problem, one segment, when it started, reproduce it. Below, a bar splits incidents: 40 percent data pipeline, 25 percent schema or feature change, 20 percent drift, 15 percent infrastructure.">
+<defs><marker id="b1506e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="16" y="22">2 AM playbook: check in this order</text>
+<rect class="bx" x="16" y="36" width="448" height="38" rx="6"/>
+<text x="28" y="60">1. infra or model?</text><text class="s m" x="452" y="60" text-anchor="end">latency, errors, pods</text>
+<path class="ln" d="M40,74 V84" marker-end="url(#b1506e)"/>
+<rect class="bxa" x="16" y="86" width="448" height="38" rx="6"/>
+<text x="28" y="110">2. data problem?</text><text class="s m" x="452" y="110" text-anchor="end">schema, nulls, PSI</text>
+<path class="ln" d="M40,124 V134" marker-end="url(#b1506e)"/>
+<rect class="bx" x="16" y="136" width="448" height="38" rx="6"/>
+<text x="28" y="160">3. one segment?</text><text class="s m" x="452" y="160" text-anchor="end">slice: device, country</text>
+<path class="ln" d="M40,174 V184" marker-end="url(#b1506e)"/>
+<rect class="bx" x="16" y="186" width="448" height="38" rx="6"/>
+<text x="28" y="210">4. when did it start?</text><text class="s m" x="452" y="210" text-anchor="end">overlay deploys, runs</text>
+<path class="ln" d="M40,224 V234" marker-end="url(#b1506e)"/>
+<rect class="bx" x="16" y="236" width="448" height="38" rx="6"/>
+<text x="28" y="260">5. can you reproduce?</text><text class="s m" x="452" y="260" text-anchor="end">rerun logged features</text>
+<text class="h" x="16" y="308">What incidents turn out to be</text>
+<rect class="bxa" x="16" y="320" width="179" height="28"/><text class="s" x="105" y="339" text-anchor="middle">40%</text>
+<rect class="bxw" x="195" y="320" width="112" height="28"/><text class="s" x="251" y="339" text-anchor="middle">25%</text>
+<rect class="bx" x="307" y="320" width="90" height="28"/><text class="s" x="352" y="339" text-anchor="middle">20%</text>
+<rect class="bx" x="397" y="320" width="67" height="28"/><text class="s" x="430" y="339" text-anchor="middle">15%</text>
+<text class="s" x="105" y="368" text-anchor="middle">data pipeline</text>
+<text class="s" x="251" y="368" text-anchor="middle">schema change</text>
+<text class="s" x="352" y="368" text-anchor="middle">drift</text>
+<text class="s" x="430" y="368" text-anchor="middle">infra</text>
+<text class="s m" x="16" y="396">Start with data: it is the most likely cause.</text>
+</svg>
+<figcaption>Go from cheap checks to deep ones; the data checks come early because data causes the most incidents.</figcaption>
+</figure>
 
 ## Choosing Your Tools
 

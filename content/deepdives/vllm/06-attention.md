@@ -190,6 +190,36 @@ block_number = block_table[req, block_index]
 slot         = block_number * block_size + position % block_size
 ```
 
+<figure class="dg">
+<svg viewBox="0 0 480 392" role="img" aria-label="Worked example with block size 64: position 130 gives block index 2 and offset 2. Entry 2 of the block table row is block 7, so the slot is 7 times 64 plus 2, which is 450.">
+<defs><marker id="vl06a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="vl06b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="20" y="22">Slot of one token (block_size = 64)</text>
+<rect class="bxa" x="175" y="36" width="130" height="32" rx="5"/><text x="240" y="57" text-anchor="middle">position 130</text>
+<path class="ln" d="M240,68 V80 H125 V90" marker-end="url(#vl06a)"/>
+<path class="ln" d="M240,68 V80 H355 V90" marker-end="url(#vl06a)"/>
+<rect class="bx" x="40" y="92" width="170" height="46" rx="5"/><text class="s m" x="125" y="110" text-anchor="middle">block_index</text><text class="mono" x="125" y="130" text-anchor="middle">130 // 64 = 2</text>
+<rect class="bx" x="270" y="92" width="170" height="46" rx="5"/><text class="s m" x="355" y="110" text-anchor="middle">offset in block</text><text class="mono" x="355" y="130" text-anchor="middle">130 % 64 = 2</text>
+<path class="ln" d="M125,138 V156 H230 V172" marker-end="url(#vl06a)"/>
+<text class="s m mono" x="20" y="197">block_table[r]</text>
+<rect class="bx" x="130" y="176" width="40" height="32"/><text x="150" y="197" text-anchor="middle">5</text>
+<rect class="bx" x="170" y="176" width="40" height="32"/><text x="190" y="197" text-anchor="middle">9</text>
+<rect class="bxa" x="210" y="176" width="40" height="32"/><text class="ac" x="230" y="197" text-anchor="middle">7</text>
+<text class="s m" x="150" y="224" text-anchor="middle">0</text><text class="s m" x="190" y="224" text-anchor="middle">1</text><text class="s m" x="230" y="224" text-anchor="middle">2</text>
+<path class="ln" d="M250,192 H290 V238" marker-end="url(#vl06b)"/>
+<path class="ln" d="M355,138 V238" marker-end="url(#vl06b)"/>
+<rect class="bxo" x="200" y="240" width="240" height="36" rx="5"/><text class="mono" x="320" y="263" text-anchor="middle">slot = 7×64 + 2 = 450</text>
+<path class="lo" d="M320,276 V292 H240 V308" marker-end="url(#vl06b)"/>
+<rect class="bxa" x="20" y="310" width="88" height="34"/><text x="64" y="332" text-anchor="middle">blk 5</text>
+<rect class="bx" x="108" y="310" width="88" height="34"/><text class="m" x="152" y="332" text-anchor="middle">blk 6</text>
+<rect class="bxo" x="196" y="310" width="88" height="34"/><text x="240" y="332" text-anchor="middle">blk 7</text>
+<rect class="bx" x="284" y="310" width="88" height="34"/><text class="m" x="328" y="332" text-anchor="middle">blk 8</text>
+<rect class="bxa" x="372" y="310" width="88" height="34"/><text x="416" y="332" text-anchor="middle">blk 9</text>
+<text class="s m" x="20" y="362">Highlighted blocks belong to this request: not side by side.</text>
+<text class="s wa" x="20" y="382">Padding token: slot −1, the kernel skips it.</text>
+</svg>
+<figcaption>Block index picks an entry of the block table row; the slot is that block number × 64 plus the offset.</figcaption>
+</figure>
+
 Padding tokens (for CUDA graphs) get `PAD_SLOT_ID` (`-1`).
 There is one slot mapping per KV cache group.
 `build_slot_mappings_by_layer()` in `vllm/v1/worker/utils.py` maps each layer name to its group's slot mapping.
@@ -246,6 +276,34 @@ How backends read the 4D view:
 | `FLASHINFER` | `kv_cache.permute(*layout.layer_view_order)` gives NHD or HND pages; on SM100 it declares only `LBHNC`/`BLHNC` (head-major) for the trtllm-gen kernels; NVFP4 uses `NVFP4AttentionSpec` with `2 * num_kv_heads` head slots |
 | MLA backends | `num_kv_heads=1`; C = `head_size` bytes (e.g. 576 = 512 latent + 64 RoPE for DeepSeek V3); no V part (`MLAAttentionSpec.head_size_v = 0`); special byte formats like `fp8_ds_mla` set `state_content_bytes` |
 | `ROCM_ATTN` | Declares `LHBNC`/`LBHNC`; `PagedAttention.split_kv_cache()` views K as `[B, H, D/x, N, x]` and V as `[B, H, D, N]` |
+
+<figure class="dg">
+<svg viewBox="0 0 480 360" role="img" aria-label="One block of a layer's KV cache. For each token slot and each head, K and V sit next to each other in the last dimension C. transpose and split give key_cache and value_cache views of shape B, N, H, D with no copy.">
+<defs><marker id="vl06c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="20" y="22">One layer's cache, one block</text>
+<text class="s m" x="20" y="42">view [B, H, N, C], C = (head_size + head_size_v) × bytes</text>
+<text class="s m" x="150" y="68" text-anchor="middle">head 0</text><text class="s m" x="250" y="68" text-anchor="middle">head 1</text>
+<text class="s m" x="92" y="97" text-anchor="end">slot 0</text><text class="s m" x="92" y="125" text-anchor="end">slot 1</text><text class="s m" x="92" y="153" text-anchor="end">slot 2</text>
+<rect class="bxa" x="100" y="78" width="50" height="28"/><rect class="bxo" x="150" y="78" width="50" height="28"/><rect class="bxa" x="200" y="78" width="50" height="28"/><rect class="bxo" x="250" y="78" width="50" height="28"/>
+<rect class="bxa" x="100" y="106" width="50" height="28"/><rect class="bxo" x="150" y="106" width="50" height="28"/><rect class="bxa" x="200" y="106" width="50" height="28"/><rect class="bxo" x="250" y="106" width="50" height="28"/>
+<rect class="bxa" x="100" y="134" width="50" height="28"/><rect class="bxo" x="150" y="134" width="50" height="28"/><rect class="bxa" x="200" y="134" width="50" height="28"/><rect class="bxo" x="250" y="134" width="50" height="28"/>
+<text x="125" y="97" text-anchor="middle">K</text><text x="175" y="97" text-anchor="middle">V</text><text x="225" y="97" text-anchor="middle">K</text><text x="275" y="97" text-anchor="middle">V</text>
+<text x="125" y="125" text-anchor="middle">K</text><text x="175" y="125" text-anchor="middle">V</text><text x="225" y="125" text-anchor="middle">K</text><text x="275" y="125" text-anchor="middle">V</text>
+<text x="125" y="153" text-anchor="middle">K</text><text x="175" y="153" text-anchor="middle">V</text><text x="225" y="153" text-anchor="middle">K</text><text x="275" y="153" text-anchor="middle">V</text>
+<text class="m" x="200" y="180" text-anchor="middle">…  N slots per block</text>
+<rect class="ln dash" x="196" y="76" width="108" height="32" fill="none"/>
+<text class="s" x="316" y="88">K and V of one</text><text class="s" x="316" y="104">token and head</text><text class="s" x="316" y="120">sit side by side</text>
+<text class="s m" x="20" y="204">Default layout LBNHC: memory goes slot, then head.</text>
+<path class="ln" d="M240,212 V228" marker-end="url(#vl06c)"/>
+<text class="s mono" x="240" y="246" text-anchor="middle">kv_cache.transpose(1, 2).split(head_size, -1)</text>
+<path class="ln" d="M240,252 V260 H125 V272" marker-end="url(#vl06c)"/>
+<path class="ln" d="M240,252 V260 H355 V272" marker-end="url(#vl06c)"/>
+<rect class="bxa" x="20" y="274" width="210" height="48" rx="5"/><text class="mono" x="125" y="294" text-anchor="middle">key_cache</text><text class="mono s" x="125" y="313" text-anchor="middle">[B, N, H, D]</text>
+<rect class="bxo" x="250" y="274" width="210" height="48" rx="5"/><text class="mono" x="355" y="294" text-anchor="middle">value_cache</text><text class="mono s" x="355" y="313" text-anchor="middle">[B, N, H, D]</text>
+<text class="s ok" x="20" y="348">Both are strided views of the same tensor: no copy.</text>
+</svg>
+<figcaption>K and V of one token and head are packed together; FLASH_ATTN splits the last dimension into two views without copying.</figcaption>
+</figure>
 
 **Kernel block size vs manager block size.**
 The KV cache manager allocates blocks of `cache_config.block_size` tokens (default `CacheConfig.DEFAULT_BLOCK_SIZE = 64`).
@@ -323,6 +381,55 @@ The meaning of the main fields (diagram from the comment in `FlashAttentionMetad
 - `slot_mapping`: per-token write slots (section 4).
 - `causal`: `True`, `False`, or a per-request int32 tensor.
 
+<figure class="dg">
+<svg viewBox="0 0 480 334" role="img" aria-label="Example batch. r0 has 9 cached tokens and 1 new, r1 has 5 cached and 1 new, r2 has 3 cached and 4 new. The 6 new tokens sit in one flat query tensor. query_start_loc is 0, 1, 2, 6 and seq_lens is 10, 6, 7. The first 2 tokens are decodes, the rest is prefill.">
+<text class="h" x="20" y="22">Example: 2 decodes + 1 prefill chunk</text>
+<text class="s" x="20" y="60">r0</text><text class="s" x="20" y="90">r1</text><text class="s" x="20" y="120">r2</text>
+<rect class="bx" x="50" y="44" width="20" height="22"/>
+<rect class="bx" x="70" y="44" width="20" height="22"/>
+<rect class="bx" x="90" y="44" width="20" height="22"/>
+<rect class="bx" x="110" y="44" width="20" height="22"/>
+<rect class="bx" x="130" y="44" width="20" height="22"/>
+<rect class="bx" x="150" y="44" width="20" height="22"/>
+<rect class="bx" x="170" y="44" width="20" height="22"/>
+<rect class="bx" x="190" y="44" width="20" height="22"/>
+<rect class="bx" x="210" y="44" width="20" height="22"/>
+<rect class="bxa" x="230" y="44" width="20" height="22"/>
+<rect class="bx" x="50" y="74" width="20" height="22"/>
+<rect class="bx" x="70" y="74" width="20" height="22"/>
+<rect class="bx" x="90" y="74" width="20" height="22"/>
+<rect class="bx" x="110" y="74" width="20" height="22"/>
+<rect class="bx" x="130" y="74" width="20" height="22"/>
+<rect class="bxa" x="150" y="74" width="20" height="22"/>
+<rect class="bx" x="50" y="104" width="20" height="22"/>
+<rect class="bx" x="70" y="104" width="20" height="22"/>
+<rect class="bx" x="90" y="104" width="20" height="22"/>
+<rect class="bxa" x="110" y="104" width="20" height="22"/>
+<rect class="bxa" x="130" y="104" width="20" height="22"/>
+<rect class="bxa" x="150" y="104" width="20" height="22"/>
+<rect class="bxa" x="170" y="104" width="20" height="22"/>
+<text class="s" x="264" y="60">ctx 9 + new 1 = 10</text><text class="s" x="264" y="90">ctx 5 + new 1 = 6</text><text class="s" x="264" y="120">ctx 3 + new 4 = 7</text>
+<rect class="bx" x="50" y="138" width="14" height="14"/><text class="s m" x="70" y="150">in cache</text>
+<rect class="bxa" x="150" y="138" width="14" height="14"/><text class="s m" x="170" y="150">new this step</text>
+<text class="s m" x="20" y="186">query tensor: all new tokens, flat (T = 6)</text>
+<rect class="bxa" x="50" y="196" width="40" height="30"/><text class="s" x="70" y="216" text-anchor="middle">r0</text>
+<rect class="bxa" x="90" y="196" width="40" height="30"/><text class="s" x="110" y="216" text-anchor="middle">r1</text>
+<rect class="bxo" x="130" y="196" width="40" height="30"/><text class="s" x="150" y="216" text-anchor="middle">r2</text>
+<rect class="bxo" x="170" y="196" width="40" height="30"/><text class="s" x="190" y="216" text-anchor="middle">r2</text>
+<rect class="bxo" x="210" y="196" width="40" height="30"/><text class="s" x="230" y="216" text-anchor="middle">r2</text>
+<rect class="bxo" x="250" y="196" width="40" height="30"/><text class="s" x="270" y="216" text-anchor="middle">r2</text>
+<path class="la" d="M50,226 V236 M90,226 V236 M130,226 V236 M290,226 V236"/>
+<text class="s ac" x="50" y="250" text-anchor="middle">0</text><text class="s ac" x="90" y="250" text-anchor="middle">1</text><text class="s ac" x="130" y="250" text-anchor="middle">2</text><text class="s ac" x="290" y="250" text-anchor="middle">6</text>
+<path class="ln" d="M52,258 V266 H128 V258"/><text class="s" x="90" y="282" text-anchor="middle">decode [:2]</text>
+<path class="ln" d="M132,258 V266 H288 V258"/><text class="s" x="210" y="282" text-anchor="middle">prefill [2:]</text>
+<text class="s" x="308" y="206">FLASH_ATTN, TRITON:</text><text class="s m" x="308" y="222">one varlen call</text>
+<text class="s" x="308" y="248">FLASHINFER, MLA:</text><text class="s m" x="308" y="264">split, two kernels</text>
+<text class="s mono" x="20" y="308">query_start_loc = [0, 1, 2, 6]</text>
+<text class="s mono" x="20" y="326">seq_lens = [10, 6, 7]</text>
+</svg>
+<figcaption>All new tokens share one flat tensor; query_start_loc marks where each request starts, and seq_lens counts cached plus new tokens.</figcaption>
+</figure>
+
 ### 8. Mixed prefill + decode in one kernel call
 
 The key trick is **variable-length ("varlen") attention**.
@@ -333,6 +440,69 @@ The causal mask is aligned to the end: query token `i` of a request at absolute 
 A decode request is just a request with `query_len = 1`.
 A prefill chunk is a request with a large `query_len` and maybe some context.
 So one call handles both.
+
+<figure class="dg">
+<svg viewBox="0 0 480 332" role="img" aria-label="Causal mask for a prefill chunk with 3 cached tokens and 4 new tokens. The query at position 3 sees keys 0 to 3, the query at position 6 sees keys 0 to 6. A decode request has one query row that sees all 10 keys.">
+<text class="h" x="20" y="22">End-aligned causal mask</text>
+<text class="s m" x="120" y="44">r2: ctx 3, new 4, seq_len 7; key position:</text>
+<text class="s m" x="135" y="64" text-anchor="middle">0</text>
+<text class="s m" x="165" y="64" text-anchor="middle">1</text>
+<text class="s m" x="195" y="64" text-anchor="middle">2</text>
+<text class="s m" x="225" y="64" text-anchor="middle">3</text>
+<text class="s m" x="255" y="64" text-anchor="middle">4</text>
+<text class="s m" x="285" y="64" text-anchor="middle">5</text>
+<text class="s m" x="315" y="64" text-anchor="middle">6</text>
+<text class="s" x="112" y="92" text-anchor="end">pos 3</text>
+<rect class="bxa" x="120" y="72" width="30" height="30"/>
+<rect class="bxa" x="150" y="72" width="30" height="30"/>
+<rect class="bxa" x="180" y="72" width="30" height="30"/>
+<rect class="bxa" x="210" y="72" width="30" height="30"/>
+<rect class="bx" x="240" y="72" width="30" height="30"/>
+<rect class="bx" x="270" y="72" width="30" height="30"/>
+<rect class="bx" x="300" y="72" width="30" height="30"/>
+<text class="s" x="112" y="122" text-anchor="end">pos 4</text>
+<rect class="bxa" x="120" y="102" width="30" height="30"/>
+<rect class="bxa" x="150" y="102" width="30" height="30"/>
+<rect class="bxa" x="180" y="102" width="30" height="30"/>
+<rect class="bxa" x="210" y="102" width="30" height="30"/>
+<rect class="bxa" x="240" y="102" width="30" height="30"/>
+<rect class="bx" x="270" y="102" width="30" height="30"/>
+<rect class="bx" x="300" y="102" width="30" height="30"/>
+<text class="s" x="112" y="152" text-anchor="end">pos 5</text>
+<rect class="bxa" x="120" y="132" width="30" height="30"/>
+<rect class="bxa" x="150" y="132" width="30" height="30"/>
+<rect class="bxa" x="180" y="132" width="30" height="30"/>
+<rect class="bxa" x="210" y="132" width="30" height="30"/>
+<rect class="bxa" x="240" y="132" width="30" height="30"/>
+<rect class="bxa" x="270" y="132" width="30" height="30"/>
+<rect class="bx" x="300" y="132" width="30" height="30"/>
+<text class="s" x="112" y="182" text-anchor="end">pos 6</text>
+<rect class="bxa" x="120" y="162" width="30" height="30"/>
+<rect class="bxa" x="150" y="162" width="30" height="30"/>
+<rect class="bxa" x="180" y="162" width="30" height="30"/>
+<rect class="bxa" x="210" y="162" width="30" height="30"/>
+<rect class="bxa" x="240" y="162" width="30" height="30"/>
+<rect class="bxa" x="270" y="162" width="30" height="30"/>
+<rect class="bxa" x="300" y="162" width="30" height="30"/>
+<path class="ln" d="M122,198 V206 H208 V198"/><text class="s m" x="165" y="222" text-anchor="middle">in cache</text>
+<path class="ln" d="M212,198 V206 H328 V198"/><text class="s m" x="270" y="222" text-anchor="middle">new tokens</text>
+<text class="s" x="346" y="92">query i sits at</text><text class="s" x="346" y="108">pos ctx + i and</text><text class="s" x="346" y="124">sees keys</text><text class="s mono" x="346" y="140">0 .. ctx + i</text>
+<text class="s" x="20" y="256">Decode r0: 1 query row, seq_len 10, sees all keys</text>
+<rect class="bxa" x="20" y="266" width="24" height="24"/>
+<rect class="bxa" x="44" y="266" width="24" height="24"/>
+<rect class="bxa" x="68" y="266" width="24" height="24"/>
+<rect class="bxa" x="92" y="266" width="24" height="24"/>
+<rect class="bxa" x="116" y="266" width="24" height="24"/>
+<rect class="bxa" x="140" y="266" width="24" height="24"/>
+<rect class="bxa" x="164" y="266" width="24" height="24"/>
+<rect class="bxa" x="188" y="266" width="24" height="24"/>
+<rect class="bxa" x="212" y="266" width="24" height="24"/>
+<rect class="bxa" x="236" y="266" width="24" height="24"/>
+<rect class="bxa" x="20" y="306" width="14" height="14"/><text class="s m" x="40" y="318">allowed</text>
+<rect class="bx" x="120" y="306" width="14" height="14"/><text class="s m" x="140" y="318">masked (−inf)</text>
+</svg>
+<figcaption>The mask is aligned to the end of the sequence, so a decode row sees everything and a prefill row sees the cache plus its own past.</figcaption>
+</figure>
 
 `FLASH_ATTN` does exactly one call per layer.
 In `FlashAttentionImpl.forward()` (non-DCP path):
@@ -362,6 +532,33 @@ It finds its request by a binary search over `query_start_loc` (`find_seq_idx()`
 It then loops over KV tiles, loading K/V through the block table, with online softmax.
 If the batch is decode-heavy and small, it uses a **3D split-K** grid: several programs share one sequence's KV, write partial results to `softmax_segm_output/max/expsum`, and `reduce_segments` merges them.
 
+<figure class="dg">
+<svg viewBox="0 0 480 352" role="img" aria-label="Split-K in the Triton kernel: the KV of one long sequence is cut into segments. Each program handles one segment and writes a partial output, max and exp-sum. reduce_segments merges them into the final output.">
+<defs><marker id="vl06d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="vl06e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="20" y="22">3D split-K: programs share one sequence</text>
+<text class="s m" x="20" y="44">KV of one long sequence, read through the block table</text>
+<rect class="bx" x="20" y="54" width="140" height="28"/><text class="s" x="90" y="73" text-anchor="middle">segment 0</text>
+<rect class="bx" x="160" y="54" width="140" height="28"/><text class="s" x="230" y="73" text-anchor="middle">segment 1</text>
+<rect class="bx" x="300" y="54" width="140" height="28"/><text class="s" x="370" y="73" text-anchor="middle">segment 2</text>
+<path class="ln" d="M90,82 V102" marker-end="url(#vl06d)"/><path class="ln" d="M230,82 V102" marker-end="url(#vl06d)"/><path class="ln" d="M370,82 V102" marker-end="url(#vl06d)"/>
+<rect class="bxa" x="30" y="104" width="120" height="30" rx="5"/><text class="s" x="90" y="124" text-anchor="middle">program 0</text>
+<rect class="bxa" x="170" y="104" width="120" height="30" rx="5"/><text class="s" x="230" y="124" text-anchor="middle">program 1</text>
+<rect class="bxa" x="310" y="104" width="120" height="30" rx="5"/><text class="s" x="370" y="124" text-anchor="middle">program 2</text>
+<path class="ln" d="M90,134 V154" marker-end="url(#vl06d)"/><path class="ln" d="M230,134 V154" marker-end="url(#vl06d)"/><path class="ln" d="M370,134 V154" marker-end="url(#vl06d)"/>
+<rect class="bx" x="30" y="156" width="120" height="42"/><text class="s" x="90" y="173" text-anchor="middle">partial out,</text><text class="s" x="90" y="190" text-anchor="middle">max, expsum</text>
+<rect class="bx" x="170" y="156" width="120" height="42"/><text class="s" x="230" y="173" text-anchor="middle">partial out,</text><text class="s" x="230" y="190" text-anchor="middle">max, expsum</text>
+<rect class="bx" x="310" y="156" width="120" height="42"/><text class="s" x="370" y="173" text-anchor="middle">partial out,</text><text class="s" x="370" y="190" text-anchor="middle">max, expsum</text>
+<path class="la" d="M90,198 V212 H370 V198"/>
+<path class="la" d="M230,198 V224" marker-end="url(#vl06e)"/>
+<rect class="bxa" x="140" y="226" width="180" height="32" rx="5"/><text class="mono" x="230" y="247" text-anchor="middle">reduce_segments</text>
+<path class="lo" d="M230,258 V272" marker-end="url(#vl06d)"/>
+<rect class="bxo" x="160" y="274" width="140" height="30" rx="5"/><text class="s" x="230" y="294" text-anchor="middle">final output</text>
+<text class="s mono" x="20" y="326">w = exp(lse − max lse); out = Σ w·o / Σ w</text>
+<text class="s m" x="20" y="344">buffers: softmax_segm_output / _max / _expsum</text>
+</svg>
+<figcaption>Each program does part of the keys; the partial results are merged with log-sum-exp weights, the same math as merge_attn_states.</figcaption>
+</figure>
+
 `FLASHINFER` and MLA backends instead **split** the batch.
 They run decode tokens `[:num_decode_tokens]` with a decode kernel and prefill tokens `[num_decode_tokens:]` with a prefill kernel, both in the same `forward()`.
 
@@ -387,6 +584,40 @@ Attention is `torch.ops.vllm.unified_mla_attention_with_output` → `MLAAttentio
 
 - **Decode tokens (first `num_decode_tokens`)** use `impl.forward_mqa()`. This is the "data-movement friendly" form. The query is first multiplied by `W_UK` (absorbed), so attention runs directly on the latent cache as MQA (one KV head). The output is then multiplied by `W_UV` in `_v_up_proj()`.
 - **Prefill tokens (the rest)** use `impl.forward_mha()`. This is the "compute friendly" form. Latent K/V is expanded to full heads with `kv_b_proj`, and a normal MHA prefill kernel runs. Long cached context is processed in workspace-sized chunks; chunk results are merged with `merge_attn_states()` using their LSE.
+
+<figure class="dg">
+<svg viewBox="0 0 480 446" role="img" aria-label="MLA writes one latent cache row per token: kv_c of 512 values and k_pe of 64 values, 576 in all, with one KV head. Decode tokens use forward_mqa: the query absorbs W_UK, attention runs on the latent cache, then W_UV up-projects. Prefill tokens use forward_mha: kv_b_proj expands to full heads and a normal MHA prefill kernel runs.">
+<defs><marker id="vl06f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="20" y="22">MLA: one small cache row, two compute paths</text>
+<rect class="bx" x="170" y="36" width="140" height="30" rx="5"/><text class="s" x="240" y="56" text-anchor="middle">hidden states</text>
+<path class="ln" d="M240,66 V76 H150 V88" marker-end="url(#vl06f)"/><path class="ln" d="M240,66 V76 H330 V88" marker-end="url(#vl06f)"/>
+<rect class="bxa" x="80" y="90" width="140" height="42" rx="5"/><text class="s" x="150" y="107" text-anchor="middle">kv_c (normed)</text><text class="s m" x="150" y="124" text-anchor="middle">latent, e.g. 512</text>
+<rect class="bxo" x="260" y="90" width="140" height="42" rx="5"/><text class="s" x="330" y="107" text-anchor="middle">k_pe (RoPE)</text><text class="s m" x="330" y="124" text-anchor="middle">e.g. 64</text>
+<path class="ln" d="M150,132 V144 H240 V154" marker-end="url(#vl06f)"/><path class="ln" d="M330,132 V144 H240"/>
+<rect class="bx" x="130" y="156" width="220" height="28" rx="5"/><text class="s mono" x="240" y="175" text-anchor="middle">concat_and_cache_mla</text>
+<path class="ln" d="M240,184 V196" marker-end="url(#vl06f)"/>
+<rect class="bxa" x="80" y="198" width="280" height="30"/><text class="s" x="220" y="218" text-anchor="middle">kv_c: 512</text>
+<rect class="bxo" x="360" y="198" width="40" height="30"/><text class="s" x="380" y="218" text-anchor="middle">64</text>
+<text class="s m" x="240" y="246" text-anchor="middle">1 row per token (e.g. 576 values), 1 KV head</text>
+<path class="ln" d="M240,252 V262 H125 V274" marker-end="url(#vl06f)"/><path class="ln" d="M240,252 V262 H355 V274" marker-end="url(#vl06f)"/>
+<rect class="bxa" x="20" y="276" width="210" height="130" rx="6"/>
+<text class="h" x="125" y="298" text-anchor="middle">decode tokens</text>
+<text class="s mono" x="125" y="320" text-anchor="middle">forward_mqa()</text>
+<text class="s" x="125" y="342" text-anchor="middle">q × W_UK (absorbed)</text>
+<text class="s" x="125" y="362" text-anchor="middle">MQA on latent cache</text>
+<text class="s" x="125" y="382" text-anchor="middle">× W_UV (_v_up_proj)</text>
+<rect class="bxo" x="250" y="276" width="210" height="130" rx="6"/>
+<text class="h" x="355" y="298" text-anchor="middle">prefill tokens</text>
+<text class="s mono" x="355" y="320" text-anchor="middle">forward_mha()</text>
+<text class="s" x="355" y="342" text-anchor="middle">kv_b_proj: latent</text>
+<text class="s" x="355" y="362" text-anchor="middle">to full K, V heads</text>
+<text class="s" x="355" y="382" text-anchor="middle">MHA prefill kernel</text>
+<text class="s m" x="125" y="426" text-anchor="middle">first num_decode_tokens</text>
+<text class="s m" x="355" y="426" text-anchor="middle">the rest; chunks merged</text>
+<text class="s m" x="355" y="442" text-anchor="middle">by LSE</text>
+</svg>
+<figcaption>MLA stores only the latent plus RoPE part; decodes attend in latent space, prefills expand to full heads first.</figcaption>
+</figure>
 
 The decode kernel is the backend (`FLASHMLA`, `FLASHINFER_MLA`, `CUTLASS_MLA`, `TRITON_MLA`, `FLASH_ATTN_MLA`, ...).
 The prefill kernel is chosen separately by `get_mla_prefill_backend()` in `vllm/v1/attention/backends/mla/prefill/selector.py` (FlashAttention, FlashInfer, TRT-LLM Ragged, TokenSpeed, or AITER on ROCm).

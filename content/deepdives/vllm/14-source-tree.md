@@ -41,6 +41,23 @@ vllm/  (repo root, commit ee7be14)
 └── AGENTS.md, CLAUDE.md  # notes for coding agents working in the repo (content, not part of runtime)
 ```
 
+<figure class="dg">
+<svg viewBox="0 0 480 214" role="img" aria-label="Bar chart of lines per top folder: vllm/ 1,658,519 lines in 4111 Python files, tests/ about 1.15 million in 2957 files, rust/ about 243 thousand in 503 files, csrc/ about 187 thousand in 428 files.">
+<text class="h" x="20" y="24">Lines of code by top folder</text>
+<text class="mono s" x="20" y="60">vllm/</text>
+<rect class="bxa" x="100" y="46" width="300" height="18"/><text class="s" x="406" y="60">1,658,519</text>
+<text class="s m" x="100" y="80">4111 .py files</text>
+<text class="mono s" x="20" y="106">tests/</text>
+<rect class="bx" x="100" y="92" width="208" height="18"/><text class="s" x="314" y="106">~1.15M</text>
+<text class="s m" x="100" y="126">2957 .py files</text>
+<text class="mono s" x="20" y="152">rust/</text>
+<rect class="bx" x="100" y="138" width="44" height="18"/><text class="s" x="150" y="152">~243k (503 .rs files)</text>
+<text class="mono s" x="20" y="194">csrc/</text>
+<rect class="bx" x="100" y="180" width="34" height="18"/><text class="s" x="140" y="194">~187k (428 files)</text>
+</svg>
+<figcaption>Bar length is line count: the Python package is the biggest part, and the native kernels in csrc/ are a small share of the lines.</figcaption>
+</figure>
+
 ## The vllm/ package, folder by folder
 
 Sorted in the reading order of this guide. Helper folders with no own section come last.
@@ -84,6 +101,22 @@ Sorted in the reading order of this guide. Helper folders with no own section co
 | `device_allocator/` | 5 | 1,255 | CuMem/XPU memory pools for sleep mode | — |
 | `ray/` | 3 | 147 | Small Ray helpers (is Ray up, env vars to copy) | — |
 | `benchmarks/` | 35 | 16,943 | Code behind `vllm bench` (latency, serve, throughput, sweep) | — |
+
+<figure class="dg">
+<svg viewBox="0 0 500 270" role="img" aria-label="Bar chart of the largest folders in the vllm package by lines: models/ 581,444, model_executor/ 427,658, v1/ 221,787, distributed/ 122,229, entrypoints/ 54,294, transformers_utils/ 24,709, config/ 20,732. models/ and model_executor/ together are about 61 percent of all lines.">
+<text class="h" x="20" y="24">Biggest folders in vllm/ (lines)</text>
+<text class="mono s" x="20" y="60">models/</text><rect class="bxa" x="170" y="47" width="230" height="18"/><text class="s" x="406" y="60">581,444</text>
+<text class="mono s" x="20" y="90">model_executor/</text><rect class="bxa" x="170" y="77" width="169" height="18"/><text class="s" x="345" y="90">427,658</text>
+<text class="mono s" x="20" y="120">v1/</text><rect class="bx" x="170" y="107" width="88" height="18"/><text class="s" x="264" y="120">221,787</text>
+<text class="mono s" x="20" y="150">distributed/</text><rect class="bx" x="170" y="137" width="48" height="18"/><text class="s" x="224" y="150">122,229</text>
+<text class="mono s" x="20" y="180">entrypoints/</text><rect class="bx" x="170" y="167" width="22" height="18"/><text class="s" x="198" y="180">54,294</text>
+<text class="mono s" x="20" y="210">transformers_utils/</text><rect class="bx" x="170" y="197" width="10" height="18"/><text class="s" x="186" y="210">24,709</text>
+<text class="mono s" x="20" y="240">config/</text><rect class="bx" x="170" y="227" width="8" height="18"/><text class="s" x="184" y="240">20,732</text>
+<text class="s ac" x="290" y="210">models/ + model_executor/</text>
+<text class="s ac" x="290" y="228">≈ 61% of 1,658,519 lines</text>
+</svg>
+<figcaption>Highlighted bars are model code: the two model folders hold most of the package, while the engine core in v1/ is about 13%.</figcaption>
+</figure>
 
 ## Full tree of vllm/
 
@@ -352,6 +385,31 @@ vllm/v1/
                 dflash2/, dspark/, dspine/, lilicorr/, xpress/, dfly/, single_forward/
 ```
 
+<figure class="dg">
+<svg viewBox="0 0 480 410" role="img" aria-label="Three process kinds. The API server process runs entrypoints, renderers, tokenizers and the AsyncLLM frontend with its input and output processors. It sends EngineCoreRequest to the engine core process, which runs the busy loop, the scheduler, the KV cache manager and the executor, and returns EngineCoreOutputs. The engine core sends SchedulerOutput to one worker process per GPU, which runs the model runner, model code, attention and sampling, and returns ModelRunnerOutput.">
+<defs><marker id="vl14a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="vl14b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="20" y="24">Which process runs which folders</text>
+<rect class="bx" x="20" y="40" width="440" height="78" rx="6"/>
+<text class="h" x="32" y="62">API server process</text>
+<text class="mono s" x="32" y="84">entrypoints/, renderers/, tokenizers/</text>
+<text class="mono s" x="32" y="104">async_llm.py, input_processor.py, ...</text>
+<path class="la" d="M120,120 V166" marker-end="url(#vl14a)"/><text class="mono s ac" x="128" y="148">EngineCoreRequest</text>
+<path class="lo" d="M330,166 V120" marker-end="url(#vl14b)"/><text class="mono s ok" x="338" y="148">EngineCoreOutputs</text>
+<rect class="bxa" x="20" y="168" width="440" height="98" rx="6"/>
+<text class="h" x="32" y="190">engine core process</text>
+<text class="mono s" x="32" y="212">v1/engine/core.py: schedule → execute</text>
+<text class="mono s" x="32" y="232">v1/core/sched/, kv_cache_manager.py</text>
+<text class="mono s" x="32" y="252">v1/executor/multiproc_executor.py</text>
+<path class="la" d="M120,268 V314" marker-end="url(#vl14a)"/><text class="mono s ac" x="128" y="296">SchedulerOutput</text>
+<path class="lo" d="M330,314 V268" marker-end="url(#vl14b)"/><text class="mono s ok" x="338" y="296">ModelRunnerOutput</text>
+<rect class="bx" x="20" y="316" width="440" height="78" rx="6"/>
+<text class="h" x="32" y="338">worker process, one per GPU</text>
+<text class="mono s" x="32" y="360">gpu_worker.py, gpu/model_runner.py</text>
+<text class="mono s" x="32" y="380">model_executor/, v1/attention/, gpu/sample/</text>
+</svg>
+<figcaption>Read the tree as three layers of processes: requests flow down on the left, results flow back up on the right.</figcaption>
+</figure>
+
 ### vllm/v1/ — part 3: attention, sampling helpers, other
 
 ```text
@@ -388,6 +446,28 @@ vllm/v1/
 ├── watermarking/                      # Gumbel watermark sampler and detector  → §09
 └── pool/                              # pooling metadata, late-interaction (MaxSim) rerank
 ```
+
+<figure class="dg">
+<svg viewBox="0 0 480 370" role="img" aria-label="Stacked bar of the 221,787 lines in vllm/v1: attention 87,920, worker 52,452, kv_offload 22,599, core 17,087, engine 13,505, executor 3,622, and 24,602 lines in the other files and folders.">
+<text class="h" x="20" y="24">Inside vllm/v1/ (221,787 lines)</text>
+<rect class="bxa" x="40" y="50" width="80" height="118.9"/>
+<rect class="bx" x="40" y="168.9" width="80" height="70.9"/>
+<rect class="bx" x="40" y="239.9" width="80" height="30.6"/>
+<rect class="bx" x="40" y="270.4" width="80" height="23.1"/>
+<rect class="bx" x="40" y="293.6" width="80" height="18.3"/>
+<rect class="bx" x="40" y="311.8" width="80" height="4.9"/>
+<rect class="bx dash" x="40" y="316.7" width="80" height="33.3"/>
+<path class="ln" d="M122,109.5 H150 M122,204.4 H150 M122,255.2 H150 M122,282 L150,280 M122,302.7 L150,304 M122,314.3 L150,326 M122,333.4 L150,348"/>
+<text class="s" x="156" y="114"><tspan class="mono">attention/</tspan> 87,920 lines, 143 py</text>
+<text class="s" x="156" y="209"><tspan class="mono">worker/</tspan> 52,452 lines, 182 py</text>
+<text class="s" x="156" y="260"><tspan class="mono">kv_offload/</tspan> 22,599, 81 py</text>
+<text class="s" x="156" y="285"><tspan class="mono">core/</tspan> 17,087, 22 py</text>
+<text class="s" x="156" y="309"><tspan class="mono">engine/</tspan> 13,505, 16 py</text>
+<text class="s" x="156" y="331"><tspan class="mono">executor/</tspan> 3,622, 9 py</text>
+<text class="s m" x="156" y="353">other files and folders: 24,602</text>
+</svg>
+<figcaption>Bar height is line count: attention backends and the worker are most of v1/, while the executor that links them is tiny.</figcaption>
+</figure>
 
 ### vllm/model_executor/
 
@@ -682,6 +762,31 @@ csrc/                                  [428 files, ~187k lines]  → §08, §11
 └── per-model folders:                 # kimi_k3/, qwen4_exp/, inkling2/, ergo/, beam/, gdn/, mamba/
 ```
 
+<figure class="dg">
+<svg viewBox="0 0 480 466" role="img" aria-label="Build and run path of native kernels. setup.py picks VLLM_TARGET_DEVICE and runs CMake. CMakeLists.txt builds the extension targets. csrc/torch_bindings.cpp registers _C and _C_cache_ops, and csrc/moe/torch_bindings.cpp registers _moe_C. At run time these appear as torch.ops, which vllm/_custom_ops.py wraps for Python callers.">
+<defs><marker id="vl14c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="vl14d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="20" y="24">From csrc/ to a Python call</text>
+<rect class="bx" x="90" y="40" width="300" height="44" rx="6"/><text class="mono s" x="240" y="58" text-anchor="middle">setup.py</text><text class="s m" x="240" y="76" text-anchor="middle">picks VLLM_TARGET_DEVICE, runs CMake</text>
+<path class="ln" d="M240,84 V104" marker-end="url(#vl14c)"/>
+<rect class="bx" x="90" y="106" width="300" height="44" rx="6"/><text class="mono s" x="240" y="124" text-anchor="middle">CMakeLists.txt</text><text class="s m" x="240" y="142" text-anchor="middle">arch lists, extension targets</text>
+<path class="ln" d="M200,150 L130,174" marker-end="url(#vl14c)"/>
+<path class="ln" d="M280,150 L350,174" marker-end="url(#vl14c)"/>
+<rect class="bx" x="20" y="176" width="210" height="48" rx="6"/><text class="mono s" x="125" y="195" text-anchor="middle">torch_bindings.cpp</text><text class="mono s ac" x="125" y="214" text-anchor="middle">_C, _C_cache_ops</text>
+<rect class="bx" x="250" y="176" width="210" height="48" rx="6"/><text class="mono s" x="355" y="195" text-anchor="middle">moe/torch_bindings.cpp</text><text class="mono s ac" x="355" y="214" text-anchor="middle">_moe_C</text>
+<text class="s m" x="20" y="250">build time</text>
+<path class="gr dash" d="M20,258 H460"/>
+<text class="s m" x="20" y="276">run time</text>
+<path class="la" d="M125,224 L210,288" marker-end="url(#vl14d)"/>
+<path class="la" d="M355,224 L270,288" marker-end="url(#vl14d)"/>
+<rect class="bxa" x="90" y="290" width="300" height="34" rx="6"/><text class="mono s" x="240" y="312" text-anchor="middle">torch.ops._C.*, torch.ops._moe_C.*</text>
+<path class="la" d="M240,324 V344" marker-end="url(#vl14d)"/>
+<rect class="bxa" x="90" y="346" width="300" height="44" rx="6"/><text class="mono s" x="240" y="364" text-anchor="middle">vllm/_custom_ops.py</text><text class="s m" x="240" y="382" text-anchor="middle">Python wrappers over the ops</text>
+<path class="la" d="M240,390 V410" marker-end="url(#vl14d)"/>
+<rect class="bxo" x="90" y="412" width="300" height="34" rx="6"/><text class="s" x="240" y="434" text-anchor="middle">callers in model_executor/</text>
+</svg>
+<figcaption>The kernels are compiled once at build time; at run time Python reaches them through torch.ops and the wrappers in _custom_ops.py.</figcaption>
+</figure>
+
 ## Where to start reading
 
 Read these files in this order. Each one opens a door to the next.
@@ -700,3 +805,34 @@ Read these files in this order. Each one opens a door to the next.
 12. `vllm/config/vllm.py` and `vllm/engine/arg_utils.py` — how CLI flags become the one `VllmConfig`. → §12
 13. `vllm/compilation/backends.py` and `vllm/compilation/cuda_graph.py` — why the model runs fast after warmup. → §11
 14. `vllm/distributed/parallel_state.py` — tensor and pipeline parallel groups. → §10
+
+<figure class="dg">
+<svg viewBox="0 0 520 478" role="img" aria-label="Reading order as the request path. 1 the LLM class goes through LLMEngine and 2 vllm serve goes through 3 AsyncLLM.generate, both into 4 EngineCore.step, then 5 Scheduler, 6 KV cache manager and block pool, 7 MultiprocExecutor, 8 GPUModelRunner.execute_model, 9 qwen3 and llama model files, 10 attention, 11 Sampler. Side files: 12 VllmConfig (section 12) at the start, 14 TP and PP groups (section 10) beside the executor, 13 CUDA graphs (section 11) beside the model runner.">
+<defs><marker id="vl14e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="vl14f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="20" y="22">Reading order follows the request path</text>
+<rect class="bx" x="20" y="36" width="130" height="28" rx="5"/><circle class="fm" cx="36" cy="50" r="10"/><text class="s" x="36" y="54" text-anchor="middle">1</text><text class="s" x="52" y="54">LLM class</text>
+<rect class="bx" x="160" y="36" width="170" height="28" rx="5"/><circle class="fm" cx="176" cy="50" r="10"/><text class="s" x="176" y="54" text-anchor="middle">2</text><text class="s" x="192" y="54">vllm serve</text>
+<rect class="bx dash" x="20" y="80" width="130" height="28" rx="5"/><text class="mono s m" x="85" y="98" text-anchor="middle">LLMEngine</text>
+<rect class="bx" x="160" y="80" width="170" height="28" rx="5"/><circle class="fm" cx="176" cy="94" r="10"/><text class="s" x="176" y="98" text-anchor="middle">3</text><text class="mono s" x="190" y="98">AsyncLLM.generate</text>
+<path class="ln" d="M85,64 V78" marker-end="url(#vl14f)"/><path class="la" d="M245,64 V78" marker-end="url(#vl14e)"/><path class="ln" d="M85,108 V122" marker-end="url(#vl14f)"/><path class="la" d="M245,108 V122" marker-end="url(#vl14e)"/>
+<rect class="bxa" x="20" y="124" width="310" height="28" rx="5"/><circle class="fm" cx="36" cy="138" r="10"/><text class="s" x="36" y="142" text-anchor="middle">4</text><text class="mono s" x="52" y="142">EngineCore.step()</text><text class="s ac" x="322" y="142" text-anchor="end">§02</text>
+<path class="la" d="M175,152 V166" marker-end="url(#vl14e)"/>
+<rect class="bxa" x="20" y="168" width="310" height="28" rx="5"/><circle class="fm" cx="36" cy="182" r="10"/><text class="s" x="36" y="186" text-anchor="middle">5</text><text class="mono s" x="52" y="186">Scheduler.schedule()</text><text class="s ac" x="322" y="186" text-anchor="end">§03</text>
+<path class="la" d="M175,196 V210" marker-end="url(#vl14e)"/>
+<rect class="bxa" x="20" y="212" width="310" height="28" rx="5"/><circle class="fm" cx="36" cy="226" r="10"/><text class="s" x="36" y="230" text-anchor="middle">6</text><text class="mono s" x="52" y="230">KVCacheManager, BlockPool</text><text class="s ac" x="322" y="230" text-anchor="end">§04</text>
+<path class="la" d="M175,240 V254" marker-end="url(#vl14e)"/>
+<rect class="bxa" x="20" y="256" width="310" height="28" rx="5"/><circle class="fm" cx="36" cy="270" r="10"/><text class="s" x="36" y="274" text-anchor="middle">7</text><text class="mono s" x="52" y="274">MultiprocExecutor</text><text class="s ac" x="322" y="274" text-anchor="end">§05</text>
+<path class="la" d="M175,284 V298" marker-end="url(#vl14e)"/>
+<rect class="bxa" x="20" y="300" width="310" height="28" rx="5"/><circle class="fm" cx="36" cy="314" r="10"/><text class="s" x="36" y="318" text-anchor="middle">8</text><text class="mono s" x="52" y="318">GPUModelRunner.execute_model()</text><text class="s ac" x="322" y="318" text-anchor="end">§05</text>
+<path class="la" d="M175,328 V342" marker-end="url(#vl14e)"/>
+<rect class="bxa" x="20" y="344" width="310" height="28" rx="5"/><circle class="fm" cx="36" cy="358" r="10"/><text class="s" x="36" y="362" text-anchor="middle">9</text><text class="mono s" x="52" y="362">qwen3.py, llama.py</text><text class="s ac" x="322" y="362" text-anchor="end">§07</text>
+<path class="la" d="M175,372 V386" marker-end="url(#vl14e)"/>
+<rect class="bxa" x="20" y="388" width="310" height="28" rx="5"/><circle class="fm" cx="36" cy="402" r="10"/><text class="s" x="36" y="406" text-anchor="middle">10</text><text class="mono s" x="52" y="406">Attention, flash_attn.py</text><text class="s ac" x="322" y="406" text-anchor="end">§06</text>
+<path class="la" d="M175,416 V430" marker-end="url(#vl14e)"/>
+<rect class="bxa" x="20" y="432" width="310" height="28" rx="5"/><circle class="fm" cx="36" cy="446" r="10"/><text class="s" x="36" y="450" text-anchor="middle">11</text><text class="mono s" x="52" y="450">Sampler</text><text class="s ac" x="322" y="450" text-anchor="end">§09</text>
+<path class="ln dash" d="M332,50 H344"/><rect class="bx" x="344" y="36" width="160" height="28" rx="5"/><circle class="fm" cx="360" cy="50" r="10"/><text class="s" x="360" y="54" text-anchor="middle">12</text><text class="mono s" x="374" y="54">VllmConfig</text><text class="s ac" x="496" y="54" text-anchor="end">§12</text>
+<path class="ln dash" d="M332,270 H344"/><rect class="bx" x="344" y="256" width="160" height="28" rx="5"/><circle class="fm" cx="360" cy="270" r="10"/><text class="s" x="360" y="274" text-anchor="middle">14</text><text class="mono s" x="374" y="274">TP/PP groups</text><text class="s ac" x="496" y="274" text-anchor="end">§10</text>
+<path class="ln dash" d="M332,314 H344"/><rect class="bx" x="344" y="300" width="160" height="28" rx="5"/><circle class="fm" cx="360" cy="314" r="10"/><text class="s" x="360" y="318" text-anchor="middle">13</text><text class="mono s" x="374" y="318">CUDA graphs</text><text class="s ac" x="496" y="318" text-anchor="end">§11</text>
+</svg>
+<figcaption>Numbers are the reading steps; the main column is the path one request takes, and the side boxes are files that shape every step.</figcaption>
+</figure>
