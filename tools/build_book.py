@@ -139,7 +139,7 @@ with open(os.path.join(OUT, "data.js"), "a", encoding="utf-8") as f:
 n_links = 0
 for p in glob.glob(os.path.join(OUT, "**", "*.html"), recursive=True):
     t = open(p, encoding="utf-8").read()
-    if "book/index.html\">Book</a>" in t:
+    if re.search(r'library\.html">[^<]*</a><a href="(?:\.\./)*book/index\.html">Book</a>', t):
         continue
     t2 = re.sub(r'(<a href="((?:\.\./)*)library\.html">[^<]*</a>)', r'\1<a href="\2book/index.html">Book</a>', t, count=1)
     if t2 != t:

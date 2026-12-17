@@ -264,8 +264,8 @@ article details[open]>summary{border-bottom:1px solid var(--faint);margin-bottom
 .mermaid,pre.mermaid{background:none!important;border:0!important}
 /* home */
 .mast{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(20px,3vw,48px);padding:clamp(18px,3vw,40px) var(--gutter) 28px}
-.mast>*{min-width:0}.mast .l{display:flex;flex-direction:column}
-.wordmark{margin:0 0 0 -.04em;font:400 clamp(56px,7vw,116px)/.85 var(--serif);letter-spacing:-.035em;overflow-wrap:anywhere}
+.mast>*{min-width:0}.mast .l{display:flex;flex-direction:column;container-type:inline-size}
+.wordmark{margin:0 0 0 -.04em;font:400 clamp(56px,7vw,116px)/.85 var(--serif);letter-spacing:-.035em;font-size:clamp(44px,17cqi,116px);white-space:nowrap}
 .wordmark span{font-style:italic;color:var(--rule)}
 .wordmark::before{display:none}
 .tagline{margin:.8em 0 0;font-size:clamp(15px,1.6vw,20px);line-height:1.35;color:var(--mut);max-width:34ch}
