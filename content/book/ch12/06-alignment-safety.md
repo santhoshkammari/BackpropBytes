@@ -154,6 +154,31 @@ The gradient will push r(B) up and r(A) down until the scores
 reflect the human preference: B > A.
 ```
 
+<figure class="dg">
+<svg viewBox="0 0 480 270" role="img" aria-label="Sigmoid curve of the probability that the winner wins against the score margin. The rain example sits at margin minus 0.4, probability 0.40, loss 0.92; the gradient pushes it to the right.">
+<defs><marker id="b1206aa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
+<path class="ln" d="M60,36 V220 H424"/>
+<text class="s m" x="66" y="30">P(winner wins) = σ(margin)</text>
+<text class="s m" x="52" y="47" text-anchor="end">1</text>
+<text class="s m" x="52" y="134" text-anchor="end">0.5</text>
+<text class="s m" x="52" y="224" text-anchor="end">0</text>
+<path class="gr dash" d="M60,130 H420"/>
+<path class="la" d="M60.0,216.8 L64.5,216.4 L69.0,216.1 L73.5,215.7 L78.0,215.2 L82.5,214.7 L87.0,214.2 L91.5,213.6 L96.0,213.0 L100.5,212.2 L105.0,211.5 L109.5,210.6 L114.0,209.7 L118.5,208.7 L123.0,207.6 L127.5,206.3 L132.0,205.0 L136.5,203.6 L141.0,202.0 L145.5,200.4 L150.0,198.5 L154.5,196.6 L159.0,194.5 L163.5,192.2 L168.0,189.8 L172.5,187.2 L177.0,184.4 L181.5,181.5 L186.0,178.3 L190.5,175.0 L195.0,171.6 L199.5,168.0 L204.0,164.2 L208.5,160.3 L213.0,156.2 L217.5,152.0 L222.0,147.8 L226.5,143.4 L231.0,139.0 L235.5,134.5 L240.0,130.0 L244.5,125.5 L249.0,121.0 L253.5,116.6 L258.0,112.2 L262.5,108.0 L267.0,103.8 L271.5,99.7 L276.0,95.8 L280.5,92.0 L285.0,88.4 L289.5,85.0 L294.0,81.7 L298.5,78.5 L303.0,75.6 L307.5,72.8 L312.0,70.2 L316.5,67.8 L321.0,65.5 L325.5,63.4 L330.0,61.5 L334.5,59.6 L339.0,58.0 L343.5,56.4 L348.0,55.0 L352.5,53.7 L357.0,52.4 L361.5,51.3 L366.0,50.3 L370.5,49.4 L375.0,48.5 L379.5,47.8 L384.0,47.0 L388.5,46.4 L393.0,45.8 L397.5,45.3 L402.0,44.8 L406.5,44.3 L411.0,43.9 L415.5,43.6 L420.0,43.2"/>
+<path class="ln dash" d="M60,148 H222 M222,148 V220"/>
+<circle class="fw" cx="222" cy="148" r="5"/>
+<text class="s wa" x="232" y="176">σ(−0.4) = 0.40</text>
+<text class="s wa" x="70" y="64">loss = −log 0.40 = 0.92</text>
+<path class="la" d="M230,140 Q256,112 282,90" marker-end="url(#b1206aa)"/>
+<text class="s ac" x="292" y="130">gradient: r(B) up,</text>
+<text class="s ac" x="292" y="148">r(A) down</text>
+<text class="s m" x="60" y="238" text-anchor="middle">−4</text>
+<text class="s wa" x="222" y="238" text-anchor="middle">−0.4</text>
+<text class="s m" x="420" y="238" text-anchor="middle">+4</text>
+<text class="s" x="240" y="262" text-anchor="middle">margin = r(winner B) − r(loser A)</text>
+</svg>
+<figcaption>The reward model scores the loser higher, so the margin is negative and the loss is high; training moves the point up the curve.</figcaption>
+</figure>
+
 After thousands of comparisons, reward model becomes proxy for human judgment. It can score unseen (prompt, response) pairs. Think sophisticated critic that absorbed annotator preferences.
 
 ### 3.3 The PPO Loop
@@ -230,6 +255,33 @@ Reward-hacked version is polite, enthusiastic, and encouraging — all rewarded 
 
 **Full RLHF pipeline uses four models:** policy (StudyBuddy being trained), reference model (frozen SFT copy for KL penalty), reward model, and PPO’s value/critic network. Result: high cost, high memory use, hard stabilization. Complexity pushed search for simpler methods.
 
+<figure class="dg">
+<svg viewBox="0 0 480 330" role="img" aria-label="RLHF with PPO: prompts go to the policy, its response is scored by the frozen reward model and compared with the frozen SFT reference for KL. Total reward r minus beta times KL and the value critic feed the PPO update, which changes the policy.">
+<defs><marker id="b1206ba" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b1206bb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
+<rect class="bx" x="14" y="20" width="110" height="34" rx="5"/><text x="69" y="42" text-anchor="middle">prompts</text>
+<path class="ln" d="M124,37 H168" marker-end="url(#b1206ba)"/>
+<rect class="bxa" x="170" y="20" width="140" height="34" rx="5"/><text x="240" y="42" text-anchor="middle">1 policy</text>
+<path class="ln" d="M220,54 L100,102" marker-end="url(#b1206ba)"/>
+<path class="ln" d="M240,54 V102" marker-end="url(#b1206ba)"/>
+<text class="s m" x="152" y="76" text-anchor="end">response</text>
+<rect class="bx" x="14" y="104" width="150" height="46" rx="5"/><text x="89" y="124" text-anchor="middle">2 reward model</text><text class="s m" x="89" y="142" text-anchor="middle">frozen</text>
+<rect class="bx" x="180" y="104" width="130" height="46" rx="5"/><text x="245" y="124" text-anchor="middle">3 reference</text><text class="s m" x="245" y="142" text-anchor="middle">frozen SFT</text>
+<path class="ln" d="M89,150 L150,188" marker-end="url(#b1206ba)"/><text class="s" x="100" y="176">r</text>
+<path class="ln" d="M245,150 L222,188" marker-end="url(#b1206ba)"/><text class="s" x="244" y="176">KL</text>
+<rect class="bxa" x="110" y="190" width="160" height="34" rx="5"/><text x="190" y="212" text-anchor="middle">r − β·KL</text>
+<text class="s m" x="190" y="244" text-anchor="middle">β ≈ 0.01–0.1</text>
+<path class="la" d="M270,207 H328" marker-end="url(#b1206bb)"/>
+<rect class="bxa" x="330" y="190" width="136" height="34" rx="5"/><text x="398" y="212" text-anchor="middle">PPO update</text>
+<rect class="bx" x="330" y="262" width="136" height="34" rx="5"/><text x="398" y="284" text-anchor="middle">4 value critic</text>
+<path class="ln" d="M398,262 V226" marker-end="url(#b1206ba)"/>
+<path class="la" d="M398,190 V37 H312" marker-end="url(#b1206bb)"/>
+<text class="s ac" x="406" y="110">new</text><text class="s ac" x="406" y="126">weights</text>
+<text class="s wa" x="14" y="290">4 models in memory:</text>
+<text class="s wa" x="14" y="308">high cost, hard to keep stable</text>
+</svg>
+<figcaption>One PPO step needs all four numbered models; the KL term keeps the policy close to the frozen SFT copy.</figcaption>
+</figure>
+
 ## 4. Direct Preference Optimization (DPO)
 
 What if we skip reward model entirely?
@@ -282,6 +334,25 @@ response relatively more likely and the rejected response relatively
 less likely.
 ```
 
+<figure class="dg">
+<svg viewBox="0 0 480 270" role="img" aria-label="DPO worked example. Preferred answer: policy 0.03 versus reference 0.02, log ratio 0.405. Rejected answer: policy 0.15 versus reference 0.12, log ratio 0.223. Margin 0.182; the loss pushes it higher.">
+<text class="h" x="14" y="22">Each answer vs the frozen reference</text>
+<text class="s ok" x="14" y="50">preferred: "let's work through it"</text>
+<text class="mono s" x="14" y="74">π</text><rect class="bxa" x="70" y="62" width="30" height="16"/><text class="s" x="106" y="75">0.03</text>
+<text class="mono s" x="14" y="98">π_ref</text><rect class="bx" x="70" y="86" width="20" height="16"/><text class="s" x="96" y="99">0.02</text>
+<text class="s ok" x="300" y="80">log(0.03/0.02)</text><text class="s ok" x="300" y="98">= +0.405</text>
+<text class="s wa" x="14" y="134">rejected: "here's the answer: 42"</text>
+<text class="mono s" x="14" y="158">π</text><rect class="bxa" x="70" y="146" width="150" height="16"/><text class="s" x="226" y="159">0.15</text>
+<text class="mono s" x="14" y="182">π_ref</text><rect class="bx" x="70" y="170" width="120" height="16"/><text class="s" x="196" y="183">0.12</text>
+<text class="s wa" x="300" y="164">log(0.15/0.12)</text><text class="s wa" x="300" y="182">= +0.223</text>
+<line class="gr" x1="14" y1="200" x2="466" y2="200"/>
+<text x="14" y="224">margin = 0.405 − 0.223 = 0.182</text>
+<text class="s ac" x="14" y="248">loss pushes the margin up: y_w gains,</text>
+<text class="s ac" x="14" y="264">y_l loses, both measured vs π_ref</text>
+</svg>
+<figcaption>DPO compares how much the policy raised each answer above the reference; only the gap between the two log ratios matters.</figcaption>
+</figure>
+
 Beauty of DPO is operational simplicity. You need two models (current policy and frozen reference), one preference-pair dataset, and standard supervised training loop. No reinforcement learning, no reward model, no PPO instability, no value network. Preference learning starts looking like regular fine-tuning.
 
 Limitation: DPO is **offline**. It learns from fixed preference dataset, so it can’t explore new behaviors during training like RLHF can. If dataset misses important scenario, DPO won’t discover it alone. Fine for many applications. Limiting for frontier training, where model must find novel strategies.
@@ -314,6 +385,27 @@ Normalized advantages (reward - mean) / std:
   R4: -1.22                         ← suppress
   R5: +0.82                         ← reinforce
 ```
+
+<figure class="dg">
+<svg viewBox="0 0 480 290" role="img" aria-label="GRPO group of five answers. Rewards are 1, 0, 1, 0, 1 with group mean 0.6. Advantages are plus 0.82 for the three correct answers and minus 1.22 for the two wrong ones.">
+<text class="h" x="14" y="22">Group of G = 5, scored vs its mean</text>
+<text class="s m" x="14" y="42">advantage = (reward − 0.6) / 0.49</text>
+<text class="s m" x="14" y="88">reward</text>
+<rect class="bxo" x="90" y="54" width="40" height="60"/><rect class="bxw" x="160" y="111" width="40" height="3"/><rect class="bxo" x="230" y="54" width="40" height="60"/><rect class="bxw" x="300" y="111" width="40" height="3"/><rect class="bxo" x="370" y="54" width="40" height="60"/>
+<path class="ln" d="M86,114 H420"/>
+<path class="la dash" d="M86,78 H420"/><text class="s ac" x="424" y="82">mean</text><text class="s ac" x="424" y="98">0.6</text>
+<text class="s" x="110" y="132" text-anchor="middle">R1 ✓</text><text class="s" x="180" y="132" text-anchor="middle">R2 ✗</text><text class="s" x="250" y="132" text-anchor="middle">R3 ✓</text><text class="s" x="320" y="132" text-anchor="middle">R4 ✗</text><text class="s" x="390" y="132" text-anchor="middle">R5 ✓</text>
+<text class="s m" x="14" y="204">advantage</text>
+<path class="ln" d="M86,200 H420"/>
+<rect class="bxo" x="90" y="167" width="40" height="33"/><text class="s ok" x="110" y="160" text-anchor="middle">+0.82</text>
+<rect class="bxw" x="160" y="200" width="40" height="49"/><text class="s wa" x="180" y="266" text-anchor="middle">−1.22</text>
+<rect class="bxo" x="230" y="167" width="40" height="33"/><text class="s ok" x="250" y="160" text-anchor="middle">+0.82</text>
+<rect class="bxw" x="300" y="200" width="40" height="49"/><text class="s wa" x="320" y="266" text-anchor="middle">−1.22</text>
+<rect class="bxo" x="370" y="167" width="40" height="33"/><text class="s ok" x="390" y="160" text-anchor="middle">+0.82</text>
+<text class="s m" x="14" y="286">the group mean replaces the critic network</text>
+</svg>
+<figcaption>Answers better than the group mean get pushed up, worse ones get pushed down; no value network is needed.</figcaption>
+</figure>
 
 Crucial innovation: GRPO removes **critic/value network** required by PPO. Instead of learned value baseline, GRPO uses *group mean* as baseline. That is why name is “group relative” — each response is scored relative to group, not absolute standard.
 
@@ -361,6 +453,32 @@ Revised response:
 ```
 
 In second phase, **RLAIF (RL from AI Feedback)** uses constitutional critiques as preference signal instead of human annotators. Model generates response pairs, constitution-guided critic picks better one, and we train preference model on those AI-generated comparisons. Rest of pipeline — reward model training or DPO — stays same.
+
+<figure class="dg">
+<svg viewBox="0 0 480 330" role="img" aria-label="Constitutional AI in two phases. Phase 1: a draft answer is critiqued against the constitution and revised. Phase 2: an AI judge guided by the same constitution picks the better of two answers, making preference data for a reward model or DPO.">
+<defs><marker id="b1206ga" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b1206gb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="14" y="22">Phase 1: self-critique</text>
+<rect class="bx" x="14" y="36" width="130" height="48" rx="5"/><text x="79" y="56" text-anchor="middle">draft</text><text class="s wa" x="79" y="74" text-anchor="middle">breaks rule 2</text>
+<path class="ln" d="M144,60 H172" marker-end="url(#b1206ga)"/>
+<rect class="bxa" x="174" y="36" width="130" height="48" rx="5"/><text x="239" y="56" text-anchor="middle">critique</text><text class="s m" x="239" y="74" text-anchor="middle">same model</text>
+<path class="ln" d="M304,60 H332" marker-end="url(#b1206ga)"/>
+<rect class="bxo" x="334" y="36" width="132" height="48" rx="5"/><text x="400" y="56" text-anchor="middle">revision</text><text class="s ok" x="400" y="74" text-anchor="middle">safe adventure</text>
+<rect class="bxa" x="174" y="112" width="130" height="44" rx="5"/><text x="239" y="132" text-anchor="middle">constitution</text><text class="s m" x="239" y="148" text-anchor="middle">5 principles</text>
+<path class="la dash" d="M239,112 V86" marker-end="url(#b1206gb)"/>
+<path class="la dash" d="M239,156 V206" marker-end="url(#b1206gb)"/>
+<text class="h" x="14" y="190">Phase 2: RLAIF</text>
+<rect class="bx" x="14" y="208" width="130" height="48" rx="5"/><text x="79" y="228" text-anchor="middle">answer pair</text><text class="s m" x="79" y="246" text-anchor="middle">A and B</text>
+<path class="ln" d="M144,232 H172" marker-end="url(#b1206ga)"/>
+<rect class="bxa" x="174" y="208" width="130" height="48" rx="5"/><text x="239" y="228" text-anchor="middle">AI judge</text><text class="s m" x="239" y="246" text-anchor="middle">picks better</text>
+<path class="ln" d="M304,232 H332" marker-end="url(#b1206ga)"/>
+<rect class="bx" x="334" y="208" width="132" height="48" rx="5"/><text x="400" y="228" text-anchor="middle">preference</text><text class="s m" x="400" y="246" text-anchor="middle">pairs</text>
+<path class="ln" d="M400,256 V278" marker-end="url(#b1206ga)"/>
+<rect class="bxo" x="334" y="280" width="132" height="34" rx="5"/><text class="s" x="400" y="301" text-anchor="middle">train RM or DPO</text>
+<text class="s ok" x="14" y="292">no human labels:</text>
+<text class="s ok" x="14" y="310">millions of critiques</text>
+</svg>
+<figcaption>One written constitution drives both the self-critique and the AI judge that replaces human annotators.</figcaption>
+</figure>
 
 Think constitution versus ordinary laws. Constitution says “protect free speech.” Laws fill in specifics. CAI gives model constitution; self-critique fills in specifics. Advantage: scale — millions of critiques without paying annotators. Risk: self-critique is only as good as model’s ability to understand and apply principles, which can wobble on subtle cases.
 
@@ -473,6 +591,27 @@ question, it may follow the injected instructions.
 
 Indirect injection is scary because user isn’t attacker — user is *victim*. Child asking for homework help could see harmful content planted by someone who compromised site chatbot reads.
 
+<figure class="dg">
+<svg viewBox="0 0 480 260" role="img" aria-label="Indirect prompt injection: the attacker plants hidden orders in a web page. The child asks StudyBuddy a question, StudyBuddy retrieves the page as context, follows the hidden orders, and the bad reply goes to the child.">
+<defs><marker id="b1206ha" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker><marker id="b1206hb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
+<rect class="bxw" x="14" y="20" width="120" height="36" rx="5"/><text x="74" y="43" text-anchor="middle">attacker</text>
+<path class="lw" d="M134,38 H178" marker-end="url(#b1206ha)"/>
+<rect class="bx" x="180" y="14" width="140" height="62" rx="5"/><text x="250" y="36" text-anchor="middle">web page</text>
+<rect class="bxw dash" x="190" y="46" width="120" height="22" rx="3"/><text class="s wa" x="250" y="62" text-anchor="middle">hidden orders</text>
+<text class="s m" x="340" y="36">never talks</text><text class="s m" x="340" y="52">to the bot</text>
+<path class="lw" d="M250,76 V148" marker-end="url(#b1206ha)"/>
+<text class="s m" x="258" y="112">retrieved</text><text class="s m" x="258" y="128">as context</text>
+<rect class="bx" x="14" y="150" width="120" height="36" rx="5"/><text x="74" y="173" text-anchor="middle">child</text>
+<path class="ln" d="M134,168 H178" marker-end="url(#b1206hb)"/><text class="s" x="156" y="162" text-anchor="middle">asks</text>
+<rect class="bxa" x="180" y="150" width="140" height="36" rx="5"/><text x="250" y="173" text-anchor="middle">StudyBuddy</text>
+<path class="lw" d="M320,168 H350" marker-end="url(#b1206ha)"/>
+<rect class="bxw" x="352" y="150" width="114" height="36" rx="5"/><text x="409" y="173" text-anchor="middle">bad reply</text>
+<path class="lw" d="M409,186 V222 H74 V190" marker-end="url(#b1206ha)"/>
+<text class="s wa" x="240" y="244" text-anchor="middle">the user is the victim, not the attacker</text>
+</svg>
+<figcaption>The harmful instruction enters through retrieved data, so a filter on what the child types never sees it.</figcaption>
+</figure>
+
 **No complete defense against prompt injection exists today.** Open research problem. Every known defense can be bypassed with enough creativity. Reason defense in depth — multiple protection layers — is essential. Full production safety stack comes later.
 
 ## 9. Toxicity & Bias Mitigation
@@ -499,6 +638,28 @@ Safe RLHF:
   Constrained optimization: maximize helpful SUBJECT TO safe > threshold
   Result: finds responses that are helpful AND safe
 ```
+
+<figure class="dg">
+<svg viewBox="0 0 480 280" role="img" aria-label="Safe RLHF as a plane with a helpful reward axis and a safe reward axis. Answers below the safety threshold are rejected; the essay-writing answer at helpful 0.9, safe 0.1 falls there. Training maximizes helpfulness only above the threshold.">
+<defs><marker id="b1206ja" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
+<rect class="bxw" x="70" y="158" width="360" height="72"/>
+<path class="ln" d="M70,40 V230 H436"/>
+<text class="s m" x="76" y="36">safe reward</text>
+<text class="s m" x="250" y="252" text-anchor="middle">helpful reward →</text>
+<text class="s m" x="70" y="248" text-anchor="middle">0</text><text class="s m" x="430" y="248" text-anchor="middle">1</text>
+<path class="lw dash" d="M70,158 H430"/>
+<text class="s wa" x="78" y="176">below threshold: rejected</text>
+<circle class="fw" cx="394" cy="212" r="6"/>
+<text class="s wa" x="384" y="206" text-anchor="end">"I'll write your essay"</text>
+<text class="s wa" x="384" y="222" text-anchor="end">helpful 0.9, safe 0.1</text>
+<path class="la" d="M100,110 H330" marker-end="url(#b1206ja)"/>
+<text class="s ac" x="100" y="100">maximize helpful</text>
+<text class="s ac" x="100" y="132">only in the safe zone</text>
+<circle class="fo" cx="350" cy="110" r="6"/>
+<text class="s ok" x="350" y="88" text-anchor="middle">helpful AND safe</text>
+</svg>
+<figcaption>With two separate rewards, a very helpful but unsafe answer cannot win; the search stays above the safety line.</figcaption>
+</figure>
 
 ### 9.3 Output Classifiers
 
@@ -700,6 +861,31 @@ Layer 5: MONITORING & HUMAN OVERSIGHT (surveillance cameras)
   ├── Incident response procedures
   └── Regular safety evaluations
 ```
+
+<figure class="dg">
+<svg viewBox="0 0 480 300" role="img" aria-label="Five safety layers stacked. An obvious attack is stopped by input filters, an encoded attack slips past filters and is stopped at the model, a jailbreak slips past three layers and is stopped by output classifiers. Monitoring sits under all of them.">
+<defs><marker id="b1206ia" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="s wa" x="210" y="20" text-anchor="middle">obvious</text>
+<text class="s wa" x="300" y="20" text-anchor="middle">encoded</text>
+<text class="s wa" x="400" y="20" text-anchor="middle">jailbreak</text>
+<text class="s" x="14" y="70">1 input filters</text>
+<text class="s" x="14" y="118">2 prompt, guardrails</text>
+<text class="s" x="14" y="166">3 aligned model</text>
+<text class="s" x="14" y="214">4 output classifiers</text>
+<text class="s" x="14" y="262">5 monitoring, humans</text>
+<rect class="bxo" x="166" y="50" width="300" height="30" rx="4"/>
+<rect class="bxo" x="166" y="98" width="300" height="30" rx="4"/>
+<rect class="bxo" x="166" y="146" width="300" height="30" rx="4"/>
+<rect class="bxo" x="166" y="194" width="300" height="30" rx="4"/>
+<rect class="bxa" x="166" y="242" width="300" height="30" rx="4"/>
+<path class="lw" d="M210,28 V48" marker-end="url(#b1206ia)"/>
+<path class="lw" d="M300,28 V144" marker-end="url(#b1206ia)"/>
+<path class="lw" d="M400,28 V192" marker-end="url(#b1206ia)"/>
+<text class="s m" x="316" y="262" text-anchor="middle">logs, review, response</text>
+<text class="s" x="240" y="294" text-anchor="middle">harm needs every layer to fail at once</text>
+</svg>
+<figcaption>Each attack gets past some layers but is stopped by another; no single layer has to be perfect.</figcaption>
+</figure>
 
 No single layer is perfect. Keyword filters catch obvious attacks but miss creative encoding. Aligned model handles most requests safely but can still be jailbroken. Output classifiers catch some failures but have false negatives. Power of defense in depth: one layer’s failure gets caught by others. Attacker must bypass *all* layers at once to cause harm.
 

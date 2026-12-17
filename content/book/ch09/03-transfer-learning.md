@@ -47,7 +47,50 @@ Go deeper into network, features get more specific. Mid-layers learn things like
 
 Yosinski's key result: transferring first three layers caused almost no performance loss, even between very different tasks. Damage started in later layers, and even there fine-tuning recovered most of gap. Hierarchy matters: universal at bottom, specific at top. This is fundamental property of how neural networks decompose visual information.
 
+<figure class="dg">
+<svg viewBox="0 0 480 262" role="img" aria-label="A stack of CNN layers from layer 1 edges at the bottom to final class layers at the top; the first three layers are general and transfer with almost no loss, later layers are task specific.">
+<defs><marker id="b0903am" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
+<rect class="bxw" x="120" y="20" width="270" height="32" rx="4"/>
+<text class="s" x="255" y="41" text-anchor="middle">final: golden retriever, car</text>
+<rect class="bx" x="120" y="62" width="270" height="32" rx="4"/>
+<text class="s" x="255" y="83" text-anchor="middle">mid: fur, wheel shape</text>
+<rect class="bxo" x="120" y="104" width="270" height="32" rx="4"/>
+<text class="s" x="255" y="125" text-anchor="middle">layer 3: patterns, textures</text>
+<rect class="bxo" x="120" y="146" width="270" height="32" rx="4"/>
+<text class="s" x="255" y="167" text-anchor="middle">layer 2: corners, simple textures</text>
+<rect class="bxo" x="120" y="188" width="270" height="32" rx="4"/>
+<text class="s" x="255" y="209" text-anchor="middle">layer 1: edges</text>
+<text class="s m" x="20" y="238">image in</text>
+<path class="ln" d="M60,226 V30" marker-end="url(#b0903am)"/>
+<text class="s m" x="20" y="140">data</text>
+<path class="lo" d="M398,104 h8 V226 h-8"/>
+<text class="s ok" x="412" y="160">copy</text>
+<text class="s ok" x="412" y="176">almost</text>
+<text class="s ok" x="412" y="192">free</text>
+<text class="s wa" x="412" y="48">task</text>
+<text class="s wa" x="412" y="64">specific</text>
+</svg>
+<figcaption>Low layers learn general parts like edges and transfer almost free; high layers learn the old task and transfer worst.</figcaption>
+</figure>
+
 Deeper reason exists. Training from random initialization drops model at random point on loss landscape — like landing in unknown terrain and searching for lowest valley. Pretraining moves you to much better neighborhood. Terrain is smoother, valleys are wider — better generalization — and downhill path to your task is shorter. Fine-tuning converges faster and often reaches better solution than training from scratch. You start hike from good campsite, not random GPS coordinate.
+
+<figure class="dg">
+<svg viewBox="0 0 480 222" role="img" aria-label="Sketch of a loss curve over weights: a random start sits high on rough ground far from a valley, while a pretrained start sits close to a wide low valley.">
+<defs><marker id="b0903bm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b0903bom" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="s m" x="20" y="22">loss</text>
+<path class="ln" d="M40,30 V190 H460" marker-end="url(#b0903bm)"/>
+<text class="s m" x="460" y="208" text-anchor="end">weights</text>
+<path class="ln" d="M44,80 C70,40 90,150 115,90 C135,45 150,120 175,70 C200,30 215,110 245,120 C290,180 380,180 420,130 C435,110 445,70 456,60"/>
+<circle class="fw" cx="160" cy="96" r="6"/>
+<text class="s wa" x="160" y="58" text-anchor="middle">random start</text>
+<circle class="fo" cx="275" cy="150" r="6"/>
+<text class="s ok" x="275" y="120" text-anchor="middle">pretrained start</text>
+<path class="lo" d="M285,158 Q305,170 322,166" marker-end="url(#b0903bom)"/>
+<text class="s m" x="330" y="212" text-anchor="middle">wide valley</text>
+</svg>
+<figcaption>Sketch: pretraining puts the start near a wide, low valley, so fine-tuning only needs a short walk downhill.</figcaption>
+</figure>
 
 #### The real surprise
 
@@ -81,6 +124,37 @@ print(f"Training {trainable:,} of {total:,} parameters ({100*trainable/total:.2f
 ```
 
 We train 0.04% of network. Ten thousand parameters out of 25.5 million. Everything else stays exactly as ImageNet left it. Training takes minutes on single GPU, not days. And it works. With 800 images, this approach often hits 85-90% accuracy on natural-image tasks — impossible if trained from scratch.
+
+<figure class="dg">
+<svg viewBox="0 0 480 236" role="img" aria-label="ResNet-50 feature extraction: the frozen backbone of stem and layers 1 to 4 turns an image into a 2048 vector; the old 1000-class head is dropped and a new 2048 to 5 head with 10,245 weights is trained.">
+<defs><marker id="b0903cm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b0903cwm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker><marker id="b0903com" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
+<rect class="bx dash" x="20" y="30" width="300" height="70" rx="6"/>
+<text class="s m" x="30" y="22">backbone: frozen</text>
+<rect class="bx" x="28" y="46" width="52" height="38" rx="4"/>
+<text class="s" x="54" y="70" text-anchor="middle">stem</text>
+<rect class="bx" x="86" y="46" width="52" height="38" rx="4"/>
+<text class="s" x="112" y="70" text-anchor="middle">layer1</text>
+<rect class="bx" x="144" y="46" width="52" height="38" rx="4"/>
+<text class="s" x="170" y="70" text-anchor="middle">layer2</text>
+<rect class="bx" x="202" y="46" width="52" height="38" rx="4"/>
+<text class="s" x="228" y="70" text-anchor="middle">layer3</text>
+<rect class="bx" x="260" y="46" width="52" height="38" rx="4"/>
+<text class="s" x="286" y="70" text-anchor="middle">layer4</text>
+<path class="ln" d="M324,65 H350" marker-end="url(#b0903cm)"/>
+<rect class="bxa" x="352" y="46" width="108" height="38" rx="4"/>
+<text class="s" x="406" y="70" text-anchor="middle">2048 vector</text>
+<path class="lw dash" d="M406,84 V128" marker-end="url(#b0903cwm)"/>
+<rect class="bxw dash" x="300" y="130" width="160" height="34" rx="4"/>
+<text class="s" x="380" y="152" text-anchor="middle">old fc 2048→1000</text>
+<path class="lo" d="M380,84 L200,128" marker-end="url(#b0903com)"/>
+<rect class="bxo" x="110" y="130" width="180" height="34" rx="4"/>
+<text class="s" x="200" y="152" text-anchor="middle">new fc 2048→5</text>
+<text class="mono s ok" x="20" y="190">trained: 2048 × 5 + 5 = 10,245 weights</text>
+<text class="s ok" x="20" y="210">≈ 0.04% of the model</text>
+<text class="s wa" x="20" y="230">dropped: the 1,000 ImageNet classes</text>
+</svg>
+<figcaption>Only the new 2048→5 head learns (10,245 weights); the whole backbone stays as ImageNet left it.</figcaption>
+</figure>
 
 Why? Model does not need to learn textures, edges, corners, fur patterns, or eye shapes. Frozen backbone already knows them. Only thing we learn is: "Given these 2,048 features from backbone, which of my 5 species matches this combination?" Much easier question. 800 images is enough.
 
@@ -166,6 +240,44 @@ optimizer = optim.Adam([
 
 Two things make this work. First, when you unfreeze deeper layers, head already produces meaningful gradients. If you unfreeze everything at start, gradients flowing through backbone optimize random head — noise that corrupts pretrained weights. Training head first makes backward signal coherent: "make these features more useful for *my* task." Second, notice learning rates. Head gets 1e-3. Layer4 gets 1e-4. Layer3 gets 1e-5. This is ULMFiT's second contribution: **discriminative learning rates**. Each layer group learns at different speed. Earlier layers — most universal features — get smallest rate, so edge detectors and texture recognizers barely move. Later layers — more task-specific features — get larger rates so they can adapt hard.
 
+<figure class="dg">
+<svg viewBox="0 0 480 228" role="img" aria-label="Grid of training phases: phase 1 trains only the head at 1e-3; phase 2 adds layer4 at 1e-4; phase 3 adds layer3 at 1e-5; earlier layers stay frozen.">
+<text class="h" x="200" y="22" text-anchor="middle">phase 1</text>
+<text class="h" x="310" y="22" text-anchor="middle">phase 2</text>
+<text class="h" x="420" y="22" text-anchor="middle">phase 3</text>
+<text class="s" x="20" y="55">fc (head)</text>
+<rect class="bxo" x="150" y="34" width="100" height="32" rx="4"/>
+<text class="mono s" x="200" y="55" text-anchor="middle">1e-3</text>
+<rect class="bxo" x="260" y="34" width="100" height="32" rx="4"/>
+<text class="mono s" x="310" y="55" text-anchor="middle">1e-3</text>
+<rect class="bxo" x="370" y="34" width="100" height="32" rx="4"/>
+<text class="mono s" x="420" y="55" text-anchor="middle">1e-3</text>
+<text class="s" x="20" y="95">layer4</text>
+<rect class="bx dash" x="150" y="74" width="100" height="32" rx="4"/>
+<text class="s m" x="200" y="95" text-anchor="middle">frozen</text>
+<rect class="bxa" x="260" y="74" width="100" height="32" rx="4"/>
+<text class="mono s" x="310" y="95" text-anchor="middle">1e-4</text>
+<rect class="bxa" x="370" y="74" width="100" height="32" rx="4"/>
+<text class="mono s" x="420" y="95" text-anchor="middle">1e-4</text>
+<text class="s" x="20" y="135">layer3</text>
+<rect class="bx dash" x="150" y="114" width="100" height="32" rx="4"/>
+<text class="s m" x="200" y="135" text-anchor="middle">frozen</text>
+<rect class="bx dash" x="260" y="114" width="100" height="32" rx="4"/>
+<text class="s m" x="310" y="135" text-anchor="middle">frozen</text>
+<rect class="bxa" x="370" y="114" width="100" height="32" rx="4"/>
+<text class="mono s" x="420" y="135" text-anchor="middle">1e-5</text>
+<text class="s" x="20" y="175">layer1-2, stem</text>
+<rect class="bx dash" x="150" y="154" width="100" height="32" rx="4"/>
+<text class="s m" x="200" y="175" text-anchor="middle">frozen</text>
+<rect class="bx dash" x="260" y="154" width="100" height="32" rx="4"/>
+<text class="s m" x="310" y="175" text-anchor="middle">frozen</text>
+<rect class="bx dash" x="370" y="154" width="100" height="32" rx="4"/>
+<text class="s m" x="420" y="175" text-anchor="middle">frozen</text>
+<text class="s ac" x="20" y="216">each row down: learning rate ÷ 10</text>
+</svg>
+<figcaption>Unfreeze from the head backward, one block per phase; each deeper group gets a 10× smaller learning rate.</figcaption>
+</figure>
+
 Kitchen again. Gradual unfreezing means first week only changing menu and plating — head. Second week, adjusting oven temperature and seasoning levels — last block. Third week, maybe rearranging prep station — next block. Do not touch gas lines or plumbing; they work for any cuisine. Each change stays grounded in stability below it.
 
 Remember exponential decay pattern across learning rates: each layer group's rate is usually 10× smaller than layer above. Head at 1e-3, last block at 1e-4, next block at 1e-5, and so on. This pattern — gradual unfreezing plus discriminative rates — can improve accuracy by 2-5% over flat learning rate. Standard approach in serious fine-tuning projects.
@@ -181,6 +293,21 @@ These still trip people up. Difference between fine-tuning tutorial and pipeline
 ### Forgetting to Freeze BatchNorm
 
 This catches almost everyone once. BatchNorm layers keep running statistics — mean and variance — computed during ImageNet pretraining on 1.2 million images. Switch to training mode and fine-tune on 800 wildlife photos, BatchNorm recomputes those statistics from mini-batches. Mini-batch of 32 out of 800 gives noisy estimates. Statistics turn to garbage, internal representations shift, validation accuracy drops 5-15% for no obvious reason.
+
+<figure class="dg">
+<svg viewBox="0 0 480 226" role="img" aria-label="Sketch of the BatchNorm mean used over training steps: the stored ImageNet running mean is a flat line, while the mean from each batch of 32 out of 800 images jumps up and down.">
+<defs><marker id="b0903em" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="s m" x="20" y="22">BN mean used</text>
+<path class="ln" d="M40,30 V170 H460" marker-end="url(#b0903em)"/>
+<text class="s m" x="460" y="188" text-anchor="end">training steps</text>
+<path class="lo" d="M42,100 H456"/>
+<text class="s ok" x="460" y="22" text-anchor="end">flat: ImageNet stats (eval)</text>
+<path class="lw" d="M44,100 L48,54 L65,65 L82,116 L99,58 L116,147 L133,76 L150,146 L167,137 L184,74 L201,55 L218,112 L235,78 L252,69 L269,71 L286,136 L303,137 L320,120 L337,118 L354,80 L371,125 L388,139 L405,138 L422,148 L439,146"/>
+<text class="s wa" x="20" y="206">train mode: stats from 32 of 800 images</text>
+<text class="s wa" x="20" y="222">val accuracy can drop 5–15%</text>
+</svg>
+<figcaption>Sketch: in train mode BatchNorm swaps the steady ImageNet statistics for noisy ones from each batch of 32.</figcaption>
+</figure>
 
 ```python
 def freeze_batchnorm(model):
@@ -260,6 +387,39 @@ for name, module in model.named_children():
 model.fc = nn.Linear(2048, 5)
 ```
 
+<figure class="dg">
+<svg viewBox="0 0 480 196" role="img" aria-label="ResNet-50 stages left to right: stem, layer1 and layer2 keep ImageNet weights; layer3 and layer4 are re-initialized; fc is a new 2048 to 5 head.">
+<defs><marker id="b0903fm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
+<rect class="bxo" x="20" y="40" width="64" height="38" rx="4"/>
+<text class="s" x="52" y="64" text-anchor="middle">stem</text>
+<path class="ln" d="M84,59 H94" marker-end="url(#b0903fm)"/>
+<rect class="bxo" x="96" y="40" width="64" height="38" rx="4"/>
+<text class="s" x="128" y="64" text-anchor="middle">layer1</text>
+<path class="ln" d="M160,59 H170" marker-end="url(#b0903fm)"/>
+<rect class="bxo" x="172" y="40" width="64" height="38" rx="4"/>
+<text class="s" x="204" y="64" text-anchor="middle">layer2</text>
+<path class="ln" d="M236,59 H246" marker-end="url(#b0903fm)"/>
+<rect class="bxw" x="248" y="40" width="64" height="38" rx="4"/>
+<text class="s" x="280" y="64" text-anchor="middle">layer3</text>
+<path class="ln" d="M312,59 H322" marker-end="url(#b0903fm)"/>
+<rect class="bxw" x="324" y="40" width="64" height="38" rx="4"/>
+<text class="s" x="356" y="64" text-anchor="middle">layer4</text>
+<path class="ln" d="M388,59 H398" marker-end="url(#b0903fm)"/>
+<rect class="bxw" x="400" y="40" width="64" height="38" rx="4"/>
+<text class="s" x="432" y="64" text-anchor="middle">fc</text>
+<text class="s m" x="20" y="26">image →</text>
+<path class="lo" d="M22,88 v8 H234 v-8"/>
+<text class="s ok" x="128" y="114" text-anchor="middle">keep ImageNet</text>
+<text class="s m" x="128" y="130" text-anchor="middle">edges, textures</text>
+<path class="lw" d="M250,88 v8 H458 v-8"/>
+<text class="s wa" x="354" y="114" text-anchor="middle">re-init (kaiming)</text>
+<text class="s m" x="354" y="130" text-anchor="middle">fc: new 2048→5</text>
+<text class="s m" x="20" y="170">deep features are too photo-specific</text>
+<text class="s m" x="20" y="188">for X-rays, satellite, spectrograms</text>
+</svg>
+<figcaption>For a moderate domain shift, keep the early stages and re-train the deeper ones from scratch.</figcaption>
+</figure>
+
 ## Knowledge Distillation: Copying the Chef's Intuition
 
 Knowledge distillation is transfer learning's deployment-focused cousin. Core intuition is beautiful. Geoffrey Hinton introduced it in 2015. Main idea: large model does not output answers like textbook.
@@ -287,6 +447,36 @@ def distillation_loss(student_logits, teacher_logits, labels,
 ```
 
 `temperature` parameter controls how soft distributions become. At temperature=1 — normal softmax — teacher's cat output might be [0.98, 0.01, 0.01]. Nearly all dark knowledge gets crushed into dominant class. At temperature=4, same logits might become [0.60, 0.22, 0.18]. Now inter-class relationships are visible. Student can learn: "cats and dogs are more similar to each other than either is to car."
+
+<figure class="dg">
+<svg viewBox="0 0 480 250" role="img" aria-label="Bar chart of teacher outputs for cat, dog and car: at temperature 1 they are 0.98, 0.01, 0.01; at temperature 4 they are 0.60, 0.22, 0.18.">
+<text class="h" x="120" y="22" text-anchor="middle">T = 1</text>
+<text class="h" x="350" y="22" text-anchor="middle">T = 4</text>
+<rect class="bxw" x="36" y="52.4" width="40" height="117.6"/>
+<text class="mono s" x="56" y="46.4" text-anchor="middle">0.98</text>
+<text class="s" x="56" y="186" text-anchor="middle">cat</text>
+<rect class="bxw" x="92" y="168.5" width="40" height="1.5"/>
+<text class="mono s" x="112" y="162.5" text-anchor="middle">0.01</text>
+<text class="s" x="112" y="186" text-anchor="middle">dog</text>
+<rect class="bxw" x="148" y="168.5" width="40" height="1.5"/>
+<text class="mono s" x="168" y="162.5" text-anchor="middle">0.01</text>
+<text class="s" x="168" y="186" text-anchor="middle">car</text>
+<rect class="bxo" x="266" y="98" width="40" height="72"/>
+<text class="mono s" x="286" y="92" text-anchor="middle">0.60</text>
+<text class="s" x="286" y="186" text-anchor="middle">cat</text>
+<rect class="bxo" x="322" y="143.6" width="40" height="26.4"/>
+<text class="mono s" x="342" y="137.6" text-anchor="middle">0.22</text>
+<text class="s" x="342" y="186" text-anchor="middle">dog</text>
+<rect class="bxo" x="378" y="148.4" width="40" height="21.6"/>
+<text class="mono s" x="398" y="142.4" text-anchor="middle">0.18</text>
+<text class="s" x="398" y="186" text-anchor="middle">car</text>
+<path class="ln" d="M20,170 H220"/>
+<path class="ln" d="M250,170 H460"/>
+<text class="mono s" x="20" y="212">loss = 0.7 × soft (T²·KL) + 0.3 × hard (CE)</text>
+<text class="s m" x="20" y="236">soft = match teacher at T = 4</text>
+</svg>
+<figcaption>A higher temperature softens the teacher output, so the student can see that dog is closer to cat than car is.</figcaption>
+</figure>
 
 Kitchen analogy: distillation is watching master chef cook for months and writing down not recipes but *intuitions*. Why add lemon at that exact moment? Why reduce heat halfway through? Those judgment calls are dark knowledge — wisdom beyond "follow recipe" — and talented apprentice can absorb them by watching and imitating master's decisions, even without understanding every principle.
 
@@ -338,6 +528,29 @@ Foundation models — GPT-3, CLIP, SAM, and descendants — are so large and tra
 This evolution happened in phases. ULMFiT (2018) showed that pretraining language model on general text then fine-tuning on task data beats training from scratch by large margin. BERT (2018) scaled this with bidirectional transformers. GPT-2 (2019) showed large enough models could do tasks they were never explicitly trained for. GPT-3 (2020) proved few-shot prompting — a handful of examples inside prompt — could match or beat fine-tuned models on many benchmarks.
 
 Then middle ground emerged: **parameter-efficient fine-tuning (PEFT)**. Methods like **LoRA** (Low-Rank Adaptation) insert tiny trainable modules into frozen foundation model. Instead of updating all 7 billion parameters, you train adapter matrices with few million — under 1% of total. LoRA decomposes weight update into two small matrices: instead of modifying large weight matrix W directly, it learns ΔW = BA, where B and A have very low rank — often 4 or 8. Original weights never change.
+
+<figure class="dg">
+<svg viewBox="0 0 480 268" role="img" aria-label="LoRA: the large weight matrix W stays frozen; a tall thin matrix B of width r and a flat matrix A of height r, with r often 4 or 8, make the update delta W equals B times A.">
+<rect class="bx dash" x="20" y="40" width="120" height="120"/>
+<text class="l" x="80" y="104" text-anchor="middle">W</text>
+<text class="s m" x="80" y="180" text-anchor="middle">frozen d×d</text>
+<text class="l" x="160" y="106" text-anchor="middle">+</text>
+<rect class="bxa" x="186" y="40" width="16" height="120"/>
+<text class="s" x="194" y="180" text-anchor="middle">B: d×r</text>
+<text class="l" x="222" y="106" text-anchor="middle">×</text>
+<rect class="bxa" x="242" y="92" width="120" height="16"/>
+<text class="s" x="302" y="130" text-anchor="middle">A: r×d</text>
+<text class="l" x="386" y="106" text-anchor="middle">=</text>
+<rect class="bxo" x="402" y="80" width="64" height="50" rx="4"/>
+<text class="mono s" x="434" y="110" text-anchor="middle">W+BA</text>
+<path class="la" d="M186,190 v6 H362 v-6"/>
+<text class="s ac" x="274" y="214" text-anchor="middle">ΔW = B·A</text>
+<text class="mono s" x="20" y="22">output = W·x + B·A·x</text>
+<text class="s ac" x="20" y="240">r is small, often 4 or 8</text>
+<text class="s ok" x="20" y="258">trained: &lt; 1% of params; W never changes</text>
+</svg>
+<figcaption>LoRA keeps W frozen and learns two thin matrices whose product BA is the update.</figcaption>
+</figure>
 
 Modern transfer learning toolkit:
 

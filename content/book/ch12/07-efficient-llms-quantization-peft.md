@@ -51,6 +51,24 @@ total                       ≈  84 GB
 # and we haven’t even counted activations yet.
 ```
 
+<figure class="dg">
+<svg viewBox="0 0 480 200" role="img" aria-label="Full fine-tuning of a 7B model needs 14 GB weights, 14 GB gradients and 56 GB optimizer state, 84 GB in all, more than the 24 GB of an RTX 4090 and the 80 GB of an A100.">
+<text class="h" x="14" y="22">Full fine-tune, 7B model (GB)</text>
+<rect class="bx" x="14" y="60" width="70" height="36"/>
+<rect class="bx" x="84" y="60" width="70" height="36"/>
+<rect class="bxw" x="154" y="60" width="280" height="36"/>
+<text class="s" x="440" y="83">84</text>
+<path class="lo dash" d="M134,50 V104"/><text class="s ok" x="134" y="44" text-anchor="middle">RTX 4090: 24</text>
+<path class="lw dash" d="M414,50 V104"/><text class="s wa" x="414" y="44" text-anchor="middle">A100: 80</text>
+<text class="s" x="49" y="124" text-anchor="middle">weights</text><text class="s m" x="49" y="140" text-anchor="middle">14</text>
+<text class="s" x="119" y="124" text-anchor="middle">grads</text><text class="s m" x="119" y="140" text-anchor="middle">14</text>
+<text class="s" x="294" y="124" text-anchor="middle">Adam optimizer state</text><text class="s m" x="294" y="140" text-anchor="middle">56 (FP32 master + 2 moments)</text>
+<text class="s wa" x="14" y="176">70B: 840 GB = ten A100s,</text>
+<text class="s wa" x="14" y="194">before any activations</text>
+</svg>
+<figcaption>The optimizer state, not the weights, is most of the bill; even one A100 cannot hold the 84 GB.</figcaption>
+</figure>
+
 This problem = what rest of this section solves. Pack same model into much smaller suitcase — and customize it without unpacking everything.
 
 Running scenario throughout: you have 7B language model, works well for general conversation. Need to deploy for customer support product. Must run on single GPU. Three different clients want customized versions. This is where quantization and PEFT go from “nice to know” to “cannot ship without this.”
@@ -93,6 +111,23 @@ Dequantized:   [2 × 0.15,  -5 × 0.15,  0 × 0.15,  7 × 0.15]
 Error:         [+0.07,     -0.04,       -0.02,      0.00]
 ```
 
+<figure class="dg">
+<svg viewBox="0 0 480 250" role="img" aria-label="Four FP16 weights snap to the nearest point of a 16-step INT4 grid with step 0.15: 0.23 to 2, minus 0.71 to minus 5, 0.02 to 0, 1.05 to 7.">
+<defs><marker id="b1207ba" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="14" y="22">scale = 1.05 / 7 = 0.15 per step</text>
+<text class="s m" x="14" y="50">FP16 weights</text>
+<circle class="fa" cx="296.9" cy="92" r="5"/><text class="s ac" x="296.9" y="78" text-anchor="middle">0.23</text><path class="la" d="M296.9,98 L310,132" marker-end="url(#b1207ba)"/><circle class="fo" cx="310" cy="140" r="4"/><circle class="fa" cx="121.5" cy="92" r="5"/><text class="s ac" x="121.5" y="78" text-anchor="middle">−0.71</text><path class="la" d="M121.5,98 L114,132" marker-end="url(#b1207ba)"/><circle class="fo" cx="114" cy="140" r="4"/><circle class="fa" cx="257.7" cy="92" r="5"/><text class="s ac" x="257.7" y="78" text-anchor="middle">0.02</text><path class="la" d="M257.7,98 L254,132" marker-end="url(#b1207ba)"/><circle class="fo" cx="254" cy="140" r="4"/><circle class="fa" cx="450.0" cy="92" r="5"/><text class="s ac" x="450.0" y="78" text-anchor="middle">1.05</text><path class="la" d="M450.0,98 L450,132" marker-end="url(#b1207ba)"/><circle class="fo" cx="450" cy="140" r="4"/>
+<path class="ln" d="M30,140 H450"/>
+<path class="ln" d="M30,134 V146"/><path class="ln" d="M58,134 V146"/><path class="ln" d="M86,134 V146"/><path class="ln" d="M114,134 V146"/><path class="ln" d="M142,134 V146"/><path class="ln" d="M170,134 V146"/><path class="ln" d="M198,134 V146"/><path class="ln" d="M226,134 V146"/><path class="ln" d="M254,134 V146"/><path class="ln" d="M282,134 V146"/><path class="ln" d="M310,134 V146"/><path class="ln" d="M338,134 V146"/><path class="ln" d="M366,134 V146"/><path class="ln" d="M394,134 V146"/><path class="ln" d="M422,134 V146"/><path class="ln" d="M450,134 V146"/>
+<text class="s m" x="30" y="164" text-anchor="middle">−8</text><text class="s m" x="58" y="164" text-anchor="middle">−7</text><text class="s m" x="86" y="164" text-anchor="middle">−6</text><text class="s m" x="114" y="164" text-anchor="middle">−5</text><text class="s m" x="142" y="164" text-anchor="middle">−4</text><text class="s m" x="170" y="164" text-anchor="middle">−3</text><text class="s m" x="198" y="164" text-anchor="middle">−2</text><text class="s m" x="226" y="164" text-anchor="middle">−1</text><text class="s m" x="254" y="164" text-anchor="middle">0</text><text class="s m" x="282" y="164" text-anchor="middle">1</text><text class="s m" x="310" y="164" text-anchor="middle">2</text><text class="s m" x="338" y="164" text-anchor="middle">3</text><text class="s m" x="366" y="164" text-anchor="middle">4</text><text class="s m" x="394" y="164" text-anchor="middle">5</text><text class="s m" x="422" y="164" text-anchor="middle">6</text><text class="s m" x="450" y="164" text-anchor="middle">7</text>
+<text class="s m" x="30" y="182" text-anchor="middle">−1.2</text><text class="s m" x="450" y="182" text-anchor="middle">1.05</text>
+<text class="s" x="14" y="210">back ×0.15: 0.30, −0.75, 0.00, 1.05</text>
+<text class="s wa" x="14" y="230">error:     +0.07, −0.04, −0.02, 0.00</text>
+<text class="s ok" x="14" y="248">16 slots, 4 bits each: 4× less memory</text>
+</svg>
+<figcaption>Each weight is divided by the scale and snaps to the nearest of 16 integer slots; the small gaps are the rounding error.</figcaption>
+</figure>
+
 That’s quantization. Introduced rounding error — 0.23 became 0.30, 0.02 became 0.00 — but overall structure preserved. Biggest weight still biggest. Negative still negative. 4× less memory.
 
 Entire quantization research field = making rounding errors as small as possible. GPTQ, AWQ, NF4 — all different strategies for minimizing rounding damage.
@@ -115,6 +150,28 @@ quantized = round(value / scale) + zero_point
 dequantized = (quantized - zero_point) × scale
 ```
 
+<figure class="dg">
+<svg viewBox="0 0 480 240" role="img" aria-label="Values after ReLU are all zero or more. Symmetric quantization spans minus max to plus max, so the 8 negative slots stay empty. Asymmetric quantization spans min to max with a zero point, so all 16 slots cover real data.">
+<text class="h" x="14" y="22">symmetric: [−max, +max]</text>
+<rect class="bxw" x="40" y="54" width="200" height="12"/>
+<rect class="bxo" x="240" y="54" width="200" height="12"/>
+<path class="ln" d="M40,60 H440"/>
+<path class="ln" d="M40.0,53 V67"/><path class="ln" d="M66.7,53 V67"/><path class="ln" d="M93.3,53 V67"/><path class="ln" d="M120.0,53 V67"/><path class="ln" d="M146.7,53 V67"/><path class="ln" d="M173.3,53 V67"/><path class="ln" d="M200.0,53 V67"/><path class="ln" d="M226.7,53 V67"/><path class="ln" d="M253.3,53 V67"/><path class="ln" d="M280.0,53 V67"/><path class="ln" d="M306.7,53 V67"/><path class="ln" d="M333.3,53 V67"/><path class="ln" d="M360.0,53 V67"/><path class="ln" d="M386.7,53 V67"/><path class="ln" d="M413.3,53 V67"/><path class="ln" d="M440.0,53 V67"/>
+<text class="s m" x="40" y="86" text-anchor="middle">−max</text><text class="s m" x="240" y="86" text-anchor="middle">0</text><text class="s m" x="440" y="86" text-anchor="middle">+max</text>
+<text class="s wa" x="140" y="106" text-anchor="middle">8 slots never used</text>
+<text class="s ok" x="340" y="106" text-anchor="middle">8 slots for data</text>
+<line class="gr" x1="14" y1="122" x2="466" y2="122"/>
+<text class="h" x="14" y="148">asymmetric: [min, max]</text>
+<rect class="bxo" x="40" y="174" width="400" height="12"/>
+<path class="ln" d="M40,180 H440"/>
+<path class="ln" d="M40.0,173 V187"/><path class="ln" d="M66.7,173 V187"/><path class="ln" d="M93.3,173 V187"/><path class="ln" d="M120.0,173 V187"/><path class="ln" d="M146.7,173 V187"/><path class="ln" d="M173.3,173 V187"/><path class="ln" d="M200.0,173 V187"/><path class="ln" d="M226.7,173 V187"/><path class="ln" d="M253.3,173 V187"/><path class="ln" d="M280.0,173 V187"/><path class="ln" d="M306.7,173 V187"/><path class="ln" d="M333.3,173 V187"/><path class="ln" d="M360.0,173 V187"/><path class="ln" d="M386.7,173 V187"/><path class="ln" d="M413.3,173 V187"/><path class="ln" d="M440.0,173 V187"/>
+<path class="la" d="M40,168 V192"/>
+<text class="s ac" x="40" y="206" text-anchor="middle">zero_point</text><text class="s m" x="440" y="206" text-anchor="middle">max</text>
+<text class="s ok" x="240" y="228" text-anchor="middle">all 16 slots cover the data (≥ 0 after ReLU)</text>
+</svg>
+<figcaption>For data that is never negative, the extra zero_point lets every slot of the grid do useful work.</figcaption>
+</figure>
+
 In practice, LLM weight quantization almost always uses symmetric. Weights well-behaved enough that centered range works, saves overhead of storing zero-point per group. Activation quantization sometimes benefits from asymmetric, especially after ReLU-style nonlinearities.
 
 ## Granularity: How Many Numbers Share a Ruler
@@ -130,6 +187,26 @@ This = **per-tensor quantization**, worst option. One scale factor for millions 
 **Per-group quantization** goes further: chop each row into groups of 128 consecutive values, each group gets own scale factor. 128 values sharing ruler = fine-grained enough for local weight distribution variations. Cost: one FP16 scale per 128 INT4 values — ~0.8 bits overhead per parameter. Theoretical 4.0 bits becomes ~4.8 effective bits.
 
 Group-128 = industry standard for 4-bit LLM quantization. No clean theoretical explanation for why 128 is magic number, but empirically hits sweet spot between quality and overhead. Every major method — GPTQ, AWQ, GGUF k-quant — defaults to it.
+
+<figure class="dg">
+<svg viewBox="0 0 480 260" role="img" aria-label="Three grids show one weight matrix with one outlier. Per-tensor: one scale, every value shares the outlier's stretched scale. Per-channel: one scale per row, only the outlier's row suffers. Per-group: one scale per 128 values, only the outlier's group suffers.">
+<text class="h" x="80" y="30" text-anchor="middle">per-tensor</text>
+<text class="h" x="240" y="30" text-anchor="middle">per-channel</text>
+<text class="h" x="400" y="30" text-anchor="middle">per-group</text>
+<rect class="bxw" x="24" y="46" width="112" height="112"/><path class="gr" d="M38,46 V158 M52,46 V158 M66,46 V158 M80,46 V158 M94,46 V158 M108,46 V158 M122,46 V158 M24,60 H136 M24,74 H136 M24,88 H136 M24,102 H136 M24,116 H136 M24,130 H136 M24,144 H136"/><rect class="fw" x="96" y="76" width="10" height="10"/>
+<rect class="bx" x="184" y="46" width="112" height="112"/><rect class="bxw" x="184" y="74" width="112" height="14"/><path class="gr" d="M198,46 V158 M212,46 V158 M226,46 V158 M240,46 V158 M254,46 V158 M268,46 V158 M282,46 V158 M184,60 H296 M184,74 H296 M184,88 H296 M184,102 H296 M184,116 H296 M184,130 H296 M184,144 H296"/><path class="ln" d="M184,60 H296 M184,74 H296 M184,88 H296 M184,102 H296 M184,116 H296 M184,130 H296 M184,144 H296"/><rect class="fw" x="256" y="76" width="10" height="10"/>
+<rect class="bx" x="344" y="46" width="112" height="112"/><rect class="bxw" x="400" y="74" width="56" height="14"/><path class="gr" d="M358,46 V158 M372,46 V158 M386,46 V158 M400,46 V158 M414,46 V158 M428,46 V158 M442,46 V158 M344,60 H456 M344,74 H456 M344,88 H456 M344,102 H456 M344,116 H456 M344,130 H456 M344,144 H456"/><path class="ln" d="M344,60 H456 M344,74 H456 M344,88 H456 M344,102 H456 M344,116 H456 M344,130 H456 M344,144 H456 M400,46 V158"/><rect class="fw" x="416" y="76" width="10" height="10"/>
+<text class="s" x="80" y="180" text-anchor="middle">1 scale total</text>
+<text class="s" x="240" y="180" text-anchor="middle">1 scale per row</text>
+<text class="s" x="400" y="180" text-anchor="middle">1 per 128 values</text>
+<text class="s wa" x="80" y="200" text-anchor="middle">outlier hurts all</text>
+<text class="s wa" x="240" y="200" text-anchor="middle">hurts 1 row</text>
+<text class="s ok" x="400" y="200" text-anchor="middle">hurts 1 group</text>
+<rect class="fw" x="14" y="222" width="10" height="10"/><text class="s m" x="30" y="232">outlier; shaded = values that share its scale</text>
+<text class="s m" x="14" y="252">thick lines = scale borders</text>
+</svg>
+<figcaption>The smaller the group that shares one scale, the fewer values a single outlier can ruin.</figcaption>
+</figure>
 
 Suitcase analogy extends: per-tensor = one compression bag for all clothes. Per-group = rolling each outfit individually — more packaging overhead, but everything arrives in better shape.
 
@@ -225,6 +302,29 @@ SmoothQuant (Xiao et al., 2023) found elegant solution: **transfer quantization 
 # After smoothing, both X/s and W·s quantize cleanly to INT8
 ```
 
+<figure class="dg">
+<svg viewBox="0 0 480 270" role="img" aria-label="Before smoothing, one activation channel is about 100 times larger than the rest while weights are even. After dividing X by s and multiplying W by s, both activations and weights have moderate, even ranges.">
+<text class="h" x="120" y="22" text-anchor="middle">before</text>
+<text class="h" x="360" y="22" text-anchor="middle">after</text>
+<line class="gr" x1="240" y1="10" x2="240" y2="236"/>
+<text class="s m" x="24" y="44">max |X| per channel</text>
+<rect class="bx" x="24" y="118" width="16" height="12"/><rect class="bx" x="48" y="120" width="16" height="10"/><rect class="bx" x="72" y="116" width="16" height="14"/><rect class="bxw" x="96" y="56" width="16" height="74"/><rect class="bx" x="120" y="119" width="16" height="11"/><rect class="bx" x="144" y="117" width="16" height="13"/><rect class="bx" x="168" y="121" width="16" height="9"/><rect class="bx" x="192" y="118" width="16" height="12"/>
+<text class="s wa" x="128" y="62">~100×</text>
+<path class="ln" d="M20,130 H220"/>
+<text class="s m" x="24" y="152">max |W| per channel</text>
+<rect class="bx" x="24" y="210" width="16" height="20"/><rect class="bx" x="48" y="208" width="16" height="22"/><rect class="bx" x="72" y="212" width="16" height="18"/><rect class="bx" x="96" y="209" width="16" height="21"/><rect class="bx" x="120" y="211" width="16" height="19"/><rect class="bx" x="144" y="207" width="16" height="23"/><rect class="bx" x="168" y="210" width="16" height="20"/><rect class="bx" x="192" y="208" width="16" height="22"/>
+<path class="ln" d="M20,230 H220"/>
+<text class="s m" x="264" y="44">X / s</text>
+<rect class="bxo" x="264" y="116" width="16" height="14"/><rect class="bxo" x="288" y="117" width="16" height="13"/><rect class="bxo" x="312" y="115" width="16" height="15"/><rect class="bxo" x="336" y="102" width="16" height="28"/><rect class="bxo" x="360" y="117" width="16" height="13"/><rect class="bxo" x="384" y="115" width="16" height="15"/><rect class="bxo" x="408" y="118" width="16" height="12"/><rect class="bxo" x="432" y="116" width="16" height="14"/>
+<path class="ln" d="M260,130 H460"/>
+<text class="s m" x="264" y="152">W · s</text>
+<rect class="bxo" x="264" y="210" width="16" height="20"/><rect class="bxo" x="288" y="208" width="16" height="22"/><rect class="bxo" x="312" y="212" width="16" height="18"/><rect class="bxa" x="336" y="190" width="16" height="40"/><rect class="bxo" x="360" y="211" width="16" height="19"/><rect class="bxo" x="384" y="207" width="16" height="23"/><rect class="bxo" x="408" y="210" width="16" height="20"/><rect class="bxo" x="432" y="208" width="16" height="22"/>
+<path class="ln" d="M260,230 H460"/>
+<text class="s" x="240" y="258" text-anchor="middle">(X / s)·(W·s) = X·W, and both now fit INT8</text>
+</svg>
+<figcaption>Smoothing moves the outlier's size from the activations into the matching weight column, so both quantize cleanly (bar heights are a sketch).</figcaption>
+</figure>
+
 SmoothQuant = go-to method for high-throughput production serving wanting W8A8 (weights and activations both INT8). 2× speedup from hardware INT8 is real and meaningful at scale.
 
 ## Quantization-Aware Training
@@ -281,6 +381,37 @@ LoRA:       4096 × 16 + 16 × 4096 = 131,072 parameters
 
 That’s a 128× reduction.  0.78% of the original.
 ```
+
+<figure class="dg">
+<svg viewBox="0 0 480 345" role="img" aria-label="LoRA layer. Input x of 4096 dims goes through the frozen 4096 by 4096 weight W and, in parallel, through A of size 16 by 4096 and B of size 4096 by 16, scaled by alpha over r. The two results are added.">
+<defs><marker id="b1207fa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b1207fb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
+<rect class="bx" x="180" y="14" width="120" height="30" rx="5"/><text class="s" x="240" y="34" text-anchor="middle">x  (4096)</text>
+<path class="ln" d="M220,44 L132,78" marker-end="url(#b1207fa)"/>
+<path class="la" d="M262,44 L330,78" marker-end="url(#b1207fb)"/>
+<rect class="bx" x="40" y="80" width="140" height="140"/>
+<text class="l" x="110" y="134" text-anchor="middle">W</text>
+<text class="s" x="110" y="156" text-anchor="middle">4096 × 4096</text>
+<text class="s m" x="110" y="174" text-anchor="middle">frozen</text>
+<rect class="bxa" x="270" y="80" width="140" height="18"/>
+<text class="s ac" x="418" y="94">A</text>
+<text class="s" x="324" y="116" text-anchor="end">16 × 4096</text><text class="s m" x="324" y="132" text-anchor="end">down to r</text>
+<path class="la" d="M339,98 V128" marker-end="url(#b1207fb)"/>
+<rect class="bxa" x="330" y="130" width="18" height="90"/>
+<text class="s ac" x="356" y="150">B</text>
+<text class="s" x="356" y="168">4096 × 16</text>
+<text class="s m" x="356" y="186">up to d</text>
+<text class="s m" x="356" y="204">starts at 0</text>
+<path class="ln" d="M110,220 L229,254" marker-end="url(#b1207fa)"/>
+<path class="la" d="M339,220 L251,254" marker-end="url(#b1207fb)"/>
+<text class="s ac" x="306" y="254">× α/r</text>
+<circle class="bx" cx="240" cy="262" r="12"/><text x="240" y="267" text-anchor="middle">+</text>
+<path class="ln" d="M240,274 V284" marker-end="url(#b1207fa)"/>
+<text class="s" x="240" y="300" text-anchor="middle">h = W·x + (α/r)·B·A·x</text>
+<text class="s wa" x="14" y="322">full ΔW: 16,777,216 params</text>
+<text class="s ok" x="14" y="340">LoRA r = 16: 131,072 params (0.78%)</text>
+</svg>
+<figcaption>Only the thin A and B matrices train; the big W stays frozen, and B·A adds a rank-16 update.</figcaption>
+</figure>
 
 This = LoRA decomposition. Instead of learning full ΔW, learn two small matrices: **A** (down-projection, d→r) and **B** (up-projection, r→d). Product B·A = rank-r approximation of whatever update model needs.
 
@@ -370,6 +501,24 @@ QLoRA introduced three innovations that made this work:
 #                     Matches where weights actually live.
 ```
 
+<figure class="dg">
+<svg viewBox="0 0 480 268" role="img" aria-label="Weights follow a bell curve around zero. INT4 puts its 16 levels at even steps across the range. NF4 puts its 16 levels close together near zero and far apart in the tails.">
+<text class="s m" x="14" y="22">how many weights sit at each value</text>
+<path class="fm" d="M40.0,110.8 L45.0,110.6 L50.0,110.2 L55.0,109.9 L60.0,109.4 L65.0,108.9 L70.0,108.3 L75.0,107.6 L80.0,106.9 L85.0,106.0 L90.0,105.0 L95.0,103.8 L100.0,102.5 L105.0,101.1 L110.0,99.5 L115.0,97.8 L120.0,95.9 L125.0,93.8 L130.0,91.6 L135.0,89.3 L140.0,86.8 L145.0,84.1 L150.0,81.4 L155.0,78.5 L160.0,75.6 L165.0,72.6 L170.0,69.5 L175.0,66.5 L180.0,63.5 L185.0,60.6 L190.0,57.8 L195.0,55.1 L200.0,52.5 L205.0,50.2 L210.0,48.1 L215.0,46.3 L220.0,44.8 L225.0,43.6 L230.0,42.7 L235.0,42.2 L240.0,42.0 L245.0,42.2 L250.0,42.7 L255.0,43.6 L260.0,44.8 L265.0,46.3 L270.0,48.1 L275.0,50.2 L280.0,52.5 L285.0,55.1 L290.0,57.8 L295.0,60.6 L300.0,63.5 L305.0,66.5 L310.0,69.5 L315.0,72.6 L320.0,75.6 L325.0,78.5 L330.0,81.4 L335.0,84.1 L340.0,86.8 L345.0,89.3 L350.0,91.6 L355.0,93.8 L360.0,95.9 L365.0,97.8 L370.0,99.5 L375.0,101.1 L380.0,102.5 L385.0,103.8 L390.0,105.0 L395.0,106.0 L400.0,106.9 L405.0,107.6 L410.0,108.3 L415.0,108.9 L420.0,109.4 L425.0,109.9 L430.0,110.2 L435.0,110.6 L440.0,110.8 Z" opacity="0.35"/>
+<path class="la" d="M40.0,110.8 L45.0,110.6 L50.0,110.2 L55.0,109.9 L60.0,109.4 L65.0,108.9 L70.0,108.3 L75.0,107.6 L80.0,106.9 L85.0,106.0 L90.0,105.0 L95.0,103.8 L100.0,102.5 L105.0,101.1 L110.0,99.5 L115.0,97.8 L120.0,95.9 L125.0,93.8 L130.0,91.6 L135.0,89.3 L140.0,86.8 L145.0,84.1 L150.0,81.4 L155.0,78.5 L160.0,75.6 L165.0,72.6 L170.0,69.5 L175.0,66.5 L180.0,63.5 L185.0,60.6 L190.0,57.8 L195.0,55.1 L200.0,52.5 L205.0,50.2 L210.0,48.1 L215.0,46.3 L220.0,44.8 L225.0,43.6 L230.0,42.7 L235.0,42.2 L240.0,42.0 L245.0,42.2 L250.0,42.7 L255.0,43.6 L260.0,44.8 L265.0,46.3 L270.0,48.1 L275.0,50.2 L280.0,52.5 L285.0,55.1 L290.0,57.8 L295.0,60.6 L300.0,63.5 L305.0,66.5 L310.0,69.5 L315.0,72.6 L320.0,75.6 L325.0,78.5 L330.0,81.4 L335.0,84.1 L340.0,86.8 L345.0,89.3 L350.0,91.6 L355.0,93.8 L360.0,95.9 L365.0,97.8 L370.0,99.5 L375.0,101.1 L380.0,102.5 L385.0,103.8 L390.0,105.0 L395.0,106.0 L400.0,106.9 L405.0,107.6 L410.0,108.3 L415.0,108.9 L420.0,109.4 L425.0,109.9 L430.0,110.2 L435.0,110.6 L440.0,110.8"/>
+<path class="ln" d="M40,112 H440"/>
+<text class="h" x="14" y="142">INT4: even steps</text>
+<path class="lw" d="M40.0,150 V166"/><path class="lw" d="M65.0,150 V166"/><path class="lw" d="M90.0,150 V166"/><path class="lw" d="M115.0,150 V166"/><path class="lw" d="M140.0,150 V166"/><path class="lw" d="M165.0,150 V166"/><path class="lw" d="M190.0,150 V166"/><path class="lw" d="M215.0,150 V166"/><path class="lw" d="M240.0,150 V166"/><path class="lw" d="M265.0,150 V166"/><path class="lw" d="M290.0,150 V166"/><path class="lw" d="M315.0,150 V166"/><path class="lw" d="M340.0,150 V166"/><path class="lw" d="M365.0,150 V166"/><path class="lw" d="M390.0,150 V166"/><path class="lw" d="M415.0,150 V166"/>
+<text class="s wa" x="300" y="142">levels wasted in tails</text>
+<text class="h" x="14" y="198">NF4: follows the curve</text>
+<path class="lo" d="M40.0,206 V222"/><path class="lo" d="M100.8,206 V222"/><path class="lo" d="M135.0,206 V222"/><path class="lo" d="M161.0,206 V222"/><path class="lo" d="M183.1,206 V222"/><path class="lo" d="M203.0,206 V222"/><path class="lo" d="M221.8,206 V222"/><path class="lo" d="M240.0,206 V222"/><path class="lo" d="M255.9,206 V222"/><path class="lo" d="M272.2,206 V222"/><path class="lo" d="M289.2,206 V222"/><path class="lo" d="M307.6,206 V222"/><path class="lo" d="M328.1,206 V222"/><path class="lo" d="M352.5,206 V222"/><path class="lo" d="M384.6,206 V222"/><path class="lo" d="M440.0,206 V222"/>
+<text class="s ok" x="300" y="198">dense near zero</text>
+<text class="s m" x="40" y="242" text-anchor="middle">−1</text><text class="s m" x="240" y="242" text-anchor="middle">0</text><text class="s m" x="440" y="242" text-anchor="middle">+1</text>
+<text class="s m" x="240" y="258" text-anchor="middle">normalized weight value</text>
+</svg>
+<figcaption>Both formats have 16 levels; NF4 spends more of them where most weights actually are.</figcaption>
+</figure>
+
 **Double quantization.** Per-group quantization stores one FP16 scale per 128 weights. For 7B model: ~55M scale factors × 2 bytes = ~110 MB overhead. Double quantization quantizes these scale factors *themselves* to 8-bit, cutting overhead roughly in half. Quantizing quantization constants. Small per-parameter savings, meaningful at 7 billion.
 
 **Paged optimizers.** Even with 4-bit base and tiny LoRA adapters, optimizer states can spike beyond GPU memory — especially with gradient accumulation on long sequences. Paged optimizers use CUDA unified memory to transparently move optimizer states to CPU RAM when GPU fills up, bring them back when needed. Virtual memory for GPU.
@@ -387,6 +536,28 @@ QLoRA (NF4 base)       3.5 GB    ~0.04 GB   ~0.16 GB    ~3.7 GB
 Full fine-tune        130 GB     130 GB     520 GB      ~780 GB
 QLoRA                  ~35 GB    ~0.2 GB    ~0.8 GB     ~36 GB  ← one A100!
 ```
+
+<figure class="dg">
+<svg viewBox="0 0 480 240" role="img" aria-label="Memory to fine-tune a 7B model: full fine-tune about 84 GB, LoRA about 14.2 GB, QLoRA about 3.7 GB, against GPU limits of 24 GB for an RTX 4090 and 80 GB for an A100.">
+<text class="h" x="14" y="22">Fine-tune a 7B model (GB)</text>
+<path class="lo dash" d="M201,48 V178"/><text class="s ok" x="201" y="42" text-anchor="middle">24: RTX 4090</text>
+<path class="ln dash" d="M414,48 V178"/><text class="s m" x="414" y="42" text-anchor="middle">80: A100</text>
+<text x="14" y="76">full FT</text>
+<rect class="bx" x="110" y="58" width="53" height="26"/><rect class="bxa" x="163" y="58" width="53" height="26"/><rect class="bxw" x="216" y="58" width="213" height="26"/>
+<text class="s wa" x="435" y="76">84</text>
+<text x="14" y="120">LoRA</text>
+<rect class="bx" x="110" y="102" width="53" height="26"/><rect class="bxw" x="163" y="102" width="2" height="26"/>
+<text class="s" x="208" y="120">14.2</text>
+<text x="14" y="164">QLoRA</text>
+<rect class="bx" x="110" y="146" width="13" height="26"/><rect class="bxw" x="123" y="146" width="2" height="26"/>
+<text class="s ok" x="132" y="164">3.7</text>
+<rect class="bx" x="14" y="190" width="12" height="12"/><text class="s" x="32" y="201">weights</text>
+<rect class="bxa" x="104" y="190" width="12" height="12"/><text class="s" x="122" y="201">grads</text>
+<rect class="bxw" x="180" y="190" width="12" height="12"/><text class="s" x="198" y="201">optimizer</text>
+<text class="s m" x="14" y="230">65B: ~780 GB full vs ~36 GB QLoRA (one A100)</text>
+</svg>
+<figcaption>LoRA removes almost all gradient and optimizer memory; QLoRA then shrinks the frozen weights to 4-bit.</figcaption>
+</figure>
 
 Running scenario: can now fine-tune all three client adapters on single A100, one after another. Each run takes few hours, costs $10–50 in cloud GPU time. That $2,400 weekly bill = distant memory.
 

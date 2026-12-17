@@ -48,6 +48,85 @@ Second problem: scale. Real English vocabulary has 50,000 to 100,000 words. Each
 
 Need representation where "love" and "great" sit close, "hate" and "boring" sit close, "love" and "boring" sit far. Geometry should mirror meaning. **Word embeddings** do this: dense vectors, usually 100 to 300 dimensions, where proximity encodes similarity.
 
+<figure class="dg">
+<svg viewBox="0 0 480 286" role="img" aria-label="Left: a 5 by 5 one-hot grid with ones on the diagonal, so every pair of words has dot product 0. Right: a dense 2-D sketch where love and great sit close together, hate and boring sit close together, and movie sits apart.">
+<text class="h" x="20" y="22">One-hot: 5 dims</text>
+<text class="h" x="262" y="22">Embedding: dense</text>
+<text class="s" x="93.0" y="94" transform="rotate(-60 93.0 94)">love</text>
+<text class="s" x="119.0" y="94" transform="rotate(-60 119.0 94)">hate</text>
+<text class="s" x="145.0" y="94" transform="rotate(-60 145.0 94)">great</text>
+<text class="s" x="171.0" y="94" transform="rotate(-60 171.0 94)">movie</text>
+<text class="s" x="197.0" y="94" transform="rotate(-60 197.0 94)">boring</text>
+<text class="s" x="68" y="118" text-anchor="end">love</text>
+<rect class="bxa" x="76" y="100" width="26" height="26"/>
+<text class="s" x="89.0" y="118" text-anchor="middle">1</text>
+<rect class="bx" x="102" y="100" width="26" height="26"/>
+<text class="s m" x="115.0" y="118" text-anchor="middle">0</text>
+<rect class="bx" x="128" y="100" width="26" height="26"/>
+<text class="s m" x="141.0" y="118" text-anchor="middle">0</text>
+<rect class="bx" x="154" y="100" width="26" height="26"/>
+<text class="s m" x="167.0" y="118" text-anchor="middle">0</text>
+<rect class="bx" x="180" y="100" width="26" height="26"/>
+<text class="s m" x="193.0" y="118" text-anchor="middle">0</text>
+<text class="s" x="68" y="144" text-anchor="end">hate</text>
+<rect class="bx" x="76" y="126" width="26" height="26"/>
+<text class="s m" x="89.0" y="144" text-anchor="middle">0</text>
+<rect class="bxa" x="102" y="126" width="26" height="26"/>
+<text class="s" x="115.0" y="144" text-anchor="middle">1</text>
+<rect class="bx" x="128" y="126" width="26" height="26"/>
+<text class="s m" x="141.0" y="144" text-anchor="middle">0</text>
+<rect class="bx" x="154" y="126" width="26" height="26"/>
+<text class="s m" x="167.0" y="144" text-anchor="middle">0</text>
+<rect class="bx" x="180" y="126" width="26" height="26"/>
+<text class="s m" x="193.0" y="144" text-anchor="middle">0</text>
+<text class="s" x="68" y="170" text-anchor="end">great</text>
+<rect class="bx" x="76" y="152" width="26" height="26"/>
+<text class="s m" x="89.0" y="170" text-anchor="middle">0</text>
+<rect class="bx" x="102" y="152" width="26" height="26"/>
+<text class="s m" x="115.0" y="170" text-anchor="middle">0</text>
+<rect class="bxa" x="128" y="152" width="26" height="26"/>
+<text class="s" x="141.0" y="170" text-anchor="middle">1</text>
+<rect class="bx" x="154" y="152" width="26" height="26"/>
+<text class="s m" x="167.0" y="170" text-anchor="middle">0</text>
+<rect class="bx" x="180" y="152" width="26" height="26"/>
+<text class="s m" x="193.0" y="170" text-anchor="middle">0</text>
+<text class="s" x="68" y="196" text-anchor="end">movie</text>
+<rect class="bx" x="76" y="178" width="26" height="26"/>
+<text class="s m" x="89.0" y="196" text-anchor="middle">0</text>
+<rect class="bx" x="102" y="178" width="26" height="26"/>
+<text class="s m" x="115.0" y="196" text-anchor="middle">0</text>
+<rect class="bx" x="128" y="178" width="26" height="26"/>
+<text class="s m" x="141.0" y="196" text-anchor="middle">0</text>
+<rect class="bxa" x="154" y="178" width="26" height="26"/>
+<text class="s" x="167.0" y="196" text-anchor="middle">1</text>
+<rect class="bx" x="180" y="178" width="26" height="26"/>
+<text class="s m" x="193.0" y="196" text-anchor="middle">0</text>
+<text class="s" x="68" y="222" text-anchor="end">boring</text>
+<rect class="bx" x="76" y="204" width="26" height="26"/>
+<text class="s m" x="89.0" y="222" text-anchor="middle">0</text>
+<rect class="bx" x="102" y="204" width="26" height="26"/>
+<text class="s m" x="115.0" y="222" text-anchor="middle">0</text>
+<rect class="bx" x="128" y="204" width="26" height="26"/>
+<text class="s m" x="141.0" y="222" text-anchor="middle">0</text>
+<rect class="bx" x="154" y="204" width="26" height="26"/>
+<text class="s m" x="167.0" y="222" text-anchor="middle">0</text>
+<rect class="bxa" x="180" y="204" width="26" height="26"/>
+<text class="s" x="193.0" y="222" text-anchor="middle">1</text>
+<text class="s wa" x="20" y="256">love·great = 0</text>
+<text class="s wa" x="20" y="274">love·boring = 0</text>
+<line class="gr" x1="246" y1="10" x2="246" y2="280"/>
+<rect class="gr" x="262" y="40" width="206" height="190"/>
+<circle class="fo" cx="320" cy="86" r="5"/><text class="s ok" x="329" y="90">love</text>
+<circle class="fo" cx="372" cy="70" r="5"/><text class="s ok" x="381" y="74">great</text>
+<circle class="fw" cx="296" cy="186" r="5"/><text class="s wa" x="305" y="190">hate</text>
+<circle class="fw" cx="346" cy="206" r="5"/><text class="s wa" x="355" y="210">boring</text>
+<circle class="fm" cx="420" cy="140" r="5"/><text class="s m" x="429" y="144">movie</text>
+<text class="s m" x="262" y="256">near = similar meaning</text>
+<text class="s m" x="262" y="274">sketch in 2-D; real: 100-300</text>
+</svg>
+<figcaption>One-hot vectors are all equally far apart. Dense embeddings put words with similar meaning close together.</figcaption>
+</figure>
+
 Question: how do we learn them?
 
 ## The Distributional Hypothesis
@@ -89,6 +168,48 @@ That is Skip-gram. Simple task. Strong result. Vectors capture semantic structur
 
 Model averages context word embeddings into one vector — "bag of words" part. Word order inside context window gets dropped. Averaged vector predicts center word.
 
+<figure class="dg">
+<svg viewBox="0 0 480 316" role="img" aria-label="Sentence I love this great movie with a window around great; the context words are love, this and movie. Skip-gram takes great and predicts each of the three context words. CBOW averages the three context embeddings and predicts great.">
+<defs><marker id="b1102b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="b1102b2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
+<rect class="bx" x="20" y="36" width="28.4" height="30" rx="4"/>
+<text class="m" x="34.2" y="56.0" text-anchor="middle">I</text>
+<rect class="bxo" x="58.4" y="36" width="53.6" height="30" rx="4"/>
+<text x="85.2" y="56.0" text-anchor="middle">love</text>
+<rect class="bxo" x="122.0" y="36" width="53.6" height="30" rx="4"/>
+<text x="148.8" y="56.0" text-anchor="middle">this</text>
+<rect class="bxa" x="185.6" y="36" width="62.0" height="30" rx="4"/>
+<text x="216.6" y="56.0" text-anchor="middle">great</text>
+<rect class="bxo" x="257.6" y="36" width="62.0" height="30" rx="4"/>
+<text x="288.6" y="56.0" text-anchor="middle">movie</text>
+<path class="ln" d="M60,74 V80 H318 V74"/>
+<text class="s m" x="189" y="98" text-anchor="middle">window = 2 around "great"</text>
+<line class="gr" x1="20" y1="112" x2="460" y2="112"/>
+<text class="h" x="20" y="136">Skip-gram</text>
+<text class="h" x="262" y="136">CBOW</text>
+<line class="gr" x1="246" y1="120" x2="246" y2="310"/>
+<rect class="bxa" x="20" y="200" width="70" height="30" rx="5"/><text class="s" x="55" y="219.3" text-anchor="middle">great</text>
+<rect class="bxo" x="150" y="152" width="70" height="30" rx="5"/><text class="s" x="185" y="171.3" text-anchor="middle">love</text>
+<path class="la" d="M90,215 L146,167" marker-end="url(#b1102b)"/>
+<rect class="bxo" x="150" y="200" width="70" height="30" rx="5"/><text class="s" x="185" y="219.3" text-anchor="middle">this</text>
+<path class="la" d="M90,215 L146,215" marker-end="url(#b1102b)"/>
+<rect class="bxo" x="150" y="248" width="70" height="30" rx="5"/><text class="s" x="185" y="267.3" text-anchor="middle">movie</text>
+<path class="la" d="M90,215 L146,263" marker-end="url(#b1102b)"/>
+<text class="s m" x="20" y="268">1 word in,</text>
+<text class="s m" x="20" y="286">3 predictions</text>
+<rect class="bxo" x="262" y="152" width="64" height="30" rx="5"/><text class="s" x="294" y="171.3" text-anchor="middle">love</text>
+<path class="lo" d="M326,167 L349,207" marker-end="url(#b1102b2)"/>
+<rect class="bxo" x="262" y="200" width="64" height="30" rx="5"/><text class="s" x="294" y="219.3" text-anchor="middle">this</text>
+<path class="lo" d="M326,215 L349,215" marker-end="url(#b1102b2)"/>
+<rect class="bxo" x="262" y="248" width="64" height="30" rx="5"/><text class="s" x="294" y="267.3" text-anchor="middle">movie</text>
+<path class="lo" d="M326,263 L349,223" marker-end="url(#b1102b2)"/>
+<circle class="bx" cx="370" cy="215" r="19"/><text class="s" x="370" y="219" text-anchor="middle">avg</text>
+<path class="la" d="M389,215 H400" marker-end="url(#b1102b)"/>
+<rect class="bxa" x="402" y="200" width="64" height="30" rx="5"/><text class="s" x="434" y="219.3" text-anchor="middle">great</text>
+<text class="s m" x="262" y="306">order lost; 1 prediction</text>
+</svg>
+<figcaption>Skip-gram predicts the neighbors from the center word. CBOW averages the neighbors to predict the center word.</figcaption>
+</figure>
+
 CBOW trains faster because each window position makes one prediction, not several. Skip-gram often works better for rare words. Reason: rare center word in Skip-gram gets many gradient updates, one per context word. In CBOW, rare context word gets averaged with common words, so signal weakens.
 
 In practice, Skip-gram shows up more, especially on smaller datasets. Gap shrinks as data grows. Both make good embeddings. Next problem: computation bottleneck.
@@ -114,6 +235,56 @@ For each real pair — like ("great", "movie") — sample k random words that al
 # σ is the sigmoid function
 # k = 3 negative samples in this example (typically 5-15)
 ```
+
+<figure class="dg">
+<svg viewBox="0 0 480 334" role="img" aria-label="Top: full softmax compares the great vector with all 100,000 words, cost O of V. Bottom: negative sampling compares great with one real context word, movie, pushed up, and three noise words, elephant, Tuesday and carburetor, pushed down.">
+<defs><marker id="b1102c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b1102c2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker><marker id="b1102c3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="20" y="22">Full softmax: score every word</text>
+<rect class="bxa" x="20" y="40" width="80" height="30" rx="5"/><text class="s" x="60" y="59.3" text-anchor="middle">v_great</text>
+<path class="ln" d="M100,55 H124" marker-end="url(#b1102c)"/>
+<rect class="bxw" x="126" y="40" width="13" height="30"/>
+<rect class="bxw" x="139" y="40" width="13" height="30"/>
+<rect class="bxw" x="152" y="40" width="13" height="30"/>
+<rect class="bxw" x="165" y="40" width="13" height="30"/>
+<rect class="bxw" x="178" y="40" width="13" height="30"/>
+<rect class="bxw" x="191" y="40" width="13" height="30"/>
+<rect class="bxw" x="204" y="40" width="13" height="30"/>
+<rect class="bxw" x="217" y="40" width="13" height="30"/>
+<rect class="bxw" x="230" y="40" width="13" height="30"/>
+<rect class="bxw" x="243" y="40" width="13" height="30"/>
+<rect class="bxw" x="256" y="40" width="13" height="30"/>
+<rect class="bxw" x="269" y="40" width="13" height="30"/>
+<rect class="bxw" x="282" y="40" width="13" height="30"/>
+<rect class="bxw" x="295" y="40" width="13" height="30"/>
+<rect class="bxw" x="308" y="40" width="13" height="30"/>
+<rect class="bxw" x="321" y="40" width="13" height="30"/>
+<rect class="bxw" x="334" y="40" width="13" height="30"/>
+<rect class="bxw" x="347" y="40" width="13" height="30"/>
+<rect class="bxw" x="360" y="40" width="13" height="30"/>
+<rect class="bxw" x="373" y="40" width="13" height="30"/>
+<rect class="bxw" x="386" y="40" width="13" height="30"/>
+<rect class="bxw" x="399" y="40" width="13" height="30"/>
+<text class="m" x="430" y="60">…</text>
+<text class="s wa" x="126" y="90">100,000 dot products + softmax: O(V)</text>
+<line class="gr" x1="20" y1="106" x2="460" y2="106"/>
+<text class="h" x="20" y="130">Negative sampling: k + 1 = 4 pairs</text>
+<rect class="bxa" x="20" y="206" width="80" height="30" rx="5"/><text class="s" x="60" y="225.3" text-anchor="middle">v_great</text>
+<rect class="bxo" x="170" y="148" width="90" height="28" rx="5"/><text class="s" x="215" y="166.3" text-anchor="middle">movie</text>
+<path class="lo" d="M100,221 L166,162" marker-end="url(#b1102c2)"/>
+<rect class="bxw" x="170" y="188" width="90" height="28" rx="5"/><text class="s" x="215" y="206.3" text-anchor="middle">elephant</text>
+<path class="lw" d="M100,221 L166,202" marker-end="url(#b1102c3)"/>
+<rect class="bxw" x="170" y="228" width="90" height="28" rx="5"/><text class="s" x="215" y="246.3" text-anchor="middle">Tuesday</text>
+<path class="lw" d="M100,221 L166,242" marker-end="url(#b1102c3)"/>
+<rect class="bxw" x="170" y="268" width="90" height="28" rx="5"/><text class="s" x="215" y="286.3" text-anchor="middle">carburetor</text>
+<path class="lw" d="M100,221 L166,282" marker-end="url(#b1102c3)"/>
+<text class="s ok" x="274" y="166">real pair: push σ(v·v) up</text>
+<path class="lw" d="M270,190 h6 v104 h-6"/>
+<text class="s wa" x="286" y="238">random noise words:</text>
+<text class="s wa" x="286" y="256">push σ(v·v) down</text>
+<text class="s m" x="20" y="322">cost O(k), k usually 5-15; noise drawn ∝ freq^(3/4)</text>
+</svg>
+<figcaption>Instead of scoring the whole vocabulary, each step scores one real pair and k noise pairs.</figcaption>
+</figure>
 
 Now each training step touches k + 1 words, not 100,000. Cost drops from O(V) to O(k), where k is usually 5 to 15. Larger datasets need fewer negatives; smaller datasets often need more.
 
@@ -199,6 +370,46 @@ Feel pain in movie review analyzer. User writes: "unbelievably loveable cinemato
 # The word's embedding = sum of all these n-gram vectors
 ```
 
+<figure class="dg">
+<svg viewBox="0 0 480 320" role="img" aria-label="The word loving with boundary marks becomes 6 character 3-grams, 12 more n-grams of length 4 to 6, and the whole word. Their 19 vectors are summed into the word vector.">
+<defs><marker id="b1102e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="20" y="22">FastText: a word is a bag of n-grams</text>
+<rect class="bxw" x="20" y="36" width="28" height="30"/><text class="mono" x="34" y="56" text-anchor="middle">&lt;</text>
+<rect class="bx" x="48" y="36" width="28" height="30"/><text class="mono" x="62" y="56" text-anchor="middle">l</text>
+<rect class="bx" x="76" y="36" width="28" height="30"/><text class="mono" x="90" y="56" text-anchor="middle">o</text>
+<rect class="bx" x="104" y="36" width="28" height="30"/><text class="mono" x="118" y="56" text-anchor="middle">v</text>
+<rect class="bx" x="132" y="36" width="28" height="30"/><text class="mono" x="146" y="56" text-anchor="middle">i</text>
+<rect class="bx" x="160" y="36" width="28" height="30"/><text class="mono" x="174" y="56" text-anchor="middle">n</text>
+<rect class="bx" x="188" y="36" width="28" height="30"/><text class="mono" x="202" y="56" text-anchor="middle">g</text>
+<rect class="bxw" x="216" y="36" width="28" height="30"/><text class="mono" x="230" y="56" text-anchor="middle">&gt;</text>
+<text class="s m" x="260" y="56">&lt; &gt; mark word edges</text>
+<text class="s m" x="20" y="92">n = 3</text>
+<rect class="bxa" x="20" y="100" width="35.6" height="28" rx="4"/>
+<text class="s mono" x="37.8" y="118.3" text-anchor="middle">&lt;lo</text>
+<rect class="bxa" x="61.6" y="100" width="35.6" height="28" rx="4"/>
+<text class="s mono" x="79.4" y="118.3" text-anchor="middle">lov</text>
+<rect class="bxa" x="103.2" y="100" width="35.6" height="28" rx="4"/>
+<text class="s mono" x="121.0" y="118.3" text-anchor="middle">ovi</text>
+<rect class="bxa" x="144.8" y="100" width="35.6" height="28" rx="4"/>
+<text class="s mono" x="162.6" y="118.3" text-anchor="middle">vin</text>
+<rect class="bxa" x="186.4" y="100" width="35.6" height="28" rx="4"/>
+<text class="s mono" x="204.2" y="118.3" text-anchor="middle">ing</text>
+<rect class="bxa" x="228.0" y="100" width="35.6" height="28" rx="4"/>
+<text class="s mono" x="245.8" y="118.3" text-anchor="middle">ng&gt;</text>
+<text class="s m" x="20" y="150">n = 4, 5, 6: 12 more, like lovi, oving</text>
+<rect class="bxo" x="20" y="160" width="71.6" height="28" rx="4"/>
+<text class="s mono" x="55.8" y="178.3" text-anchor="middle">&lt;loving&gt;</text>
+<text class="s m" x="122" y="179">+ the whole word</text>
+<path class="la" d="M140,196 V226" marker-end="url(#b1102e)"/>
+<rect class="bxa" x="20" y="228" width="240" height="32" rx="5"/><text class="s" x="140" y="248.3" text-anchor="middle">sum of 19 vectors</text>
+<path class="la" d="M260,244 H294" marker-end="url(#b1102e)"/>
+<rect class="bxo" x="296" y="228" width="130" height="32" rx="5"/><text class="s" x="361" y="248.3" text-anchor="middle">vec(loving)</text>
+<text class="s ok" x="20" y="290">loved, loveable share "lov": their vectors land close</text>
+<text class="s ok" x="20" y="308">an unseen word still gets a vector from its parts</text>
+</svg>
+<figcaption>FastText builds a word vector by adding up the vectors of its character n-grams, so related and unseen words share parts.</figcaption>
+</figure>
+
 Each character n-gram gets its own vector. Word embedding is sum of all n-gram vectors. Training works like Word2Vec Skip-gram with negative sampling; only center-word vector construction changes.
 
 This gives two big gains. First, **out-of-vocabulary words stop being fatal**. Even if "unbelievably" never appeared in training, FastText can build reasonable vector from character n-grams seen in words like "unbelievable," "incredibly," and "believable." Model never saw exact word, but saw most parts.
@@ -240,6 +451,47 @@ Final embedding is learned weighted mix of all three layers. Key trick: downstre
 
 Now "bank" in "I deposited money at the bank" gets vector shaped by "deposited" and "money." "Bank" in "I sat on the river bank" gets different vector shaped by "river." Same word. Different representations. That is contextual embedding.
 
+<figure class="dg">
+<svg viewBox="0 0 480 290" role="img" aria-label="Left: a static model looks up one row for bank, so both sentences get the same vector with the senses mixed. Right: a contextual model reads each whole sentence and gives bank one vector for the money sense and another for the river sense.">
+<defs><marker id="b1102f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b1102f2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="20" y="22">Static: Word2Vec</text>
+<text class="h" x="262" y="22">Contextual: ELMo, BERT</text>
+<line class="gr" x1="246" y1="10" x2="246" y2="282"/>
+<rect class="bx" x="20" y="40" width="210" height="28" rx="5"/><text class="s" x="125" y="58.3" text-anchor="middle">…money at the bank</text>
+<rect class="bx" x="20" y="76" width="210" height="28" rx="5"/><text class="s" x="125" y="94.3" text-anchor="middle">…the river bank</text>
+<path class="ln" d="M125,104 V130" marker-end="url(#b1102f)"/>
+<rect class="bx" x="20" y="132" width="210" height="32" rx="5"/><text class="s" x="125" y="152.3" text-anchor="middle">lookup row "bank"</text>
+<path class="ln" d="M125,164 V188" marker-end="url(#b1102f)"/>
+<rect class="bxw" x="80" y="190" width="18" height="22"/>
+<rect class="bxw" x="98" y="190" width="18" height="22"/>
+<rect class="bxw" x="116" y="190" width="18" height="22"/>
+<rect class="bxw" x="134" y="190" width="18" height="22"/>
+<rect class="bxw" x="152" y="190" width="18" height="22"/>
+<text class="s wa" x="20" y="236">one vector for both:</text>
+<text class="s wa" x="20" y="254">senses mixed</text>
+<rect class="bx" x="262" y="40" width="206" height="28" rx="5"/><text class="s" x="365" y="58.3" text-anchor="middle">…money at the bank</text>
+<rect class="bx" x="262" y="76" width="206" height="28" rx="5"/><text class="s" x="365" y="94.3" text-anchor="middle">…the river bank</text>
+<path class="la" d="M365,104 V130" marker-end="url(#b1102f2)"/>
+<rect class="bxa" x="262" y="132" width="206" height="32" rx="5"/><text class="s" x="365" y="152.3" text-anchor="middle">net reads whole sentence</text>
+<path class="la" d="M320,164 V188" marker-end="url(#b1102f2)"/>
+<path class="la" d="M410,164 V188" marker-end="url(#b1102f2)"/>
+<rect class="bxa" x="284" y="190" width="18" height="22"/>
+<rect class="bxo" x="374" y="190" width="18" height="22"/>
+<rect class="bxa" x="302" y="190" width="18" height="22"/>
+<rect class="bxo" x="392" y="190" width="18" height="22"/>
+<rect class="bxa" x="320" y="190" width="18" height="22"/>
+<rect class="bxo" x="410" y="190" width="18" height="22"/>
+<rect class="bxa" x="338" y="190" width="18" height="22"/>
+<rect class="bxo" x="428" y="190" width="18" height="22"/>
+<text class="s ac" x="320" y="232" text-anchor="middle">bank₁</text>
+<text class="s ac" x="320" y="250" text-anchor="middle">money</text>
+<text class="s ok" x="410" y="232" text-anchor="middle">bank₂</text>
+<text class="s ok" x="410" y="250" text-anchor="middle">river</text>
+<text class="s m" x="262" y="276">same word, two vectors</text>
+</svg>
+<figcaption>A lookup table gives "bank" one vector everywhere. A contextual model gives it a new vector in each sentence.</figcaption>
+</figure>
+
 ELMo hit state of art on six NLP benchmarks when published. Bigger contribution was conceptual. Word vectors do not need fixed lookup table. They can come from *function* conditioned on context.
 
 ## From ELMo to BERT: The Transformer Revolution
@@ -264,6 +516,53 @@ Could go other way: **character-level tokenization**. Make every letter, space, 
 
 **Subword tokenization** is sweet spot. Keep common words whole — "the," "movie," "great" stay single tokens. Split rare words into reusable pieces — "unbelievably" becomes "un" + "believ" + "ably." Pieces carry meaning and can be reused. "Unbreakable" shares "un" and "able" with other words. Like Lego bricks: many words, small reusable parts.
 
+<figure class="dg">
+<svg viewBox="0 0 480 276" role="img" aria-label="The word unbelievably cut three ways: at word level it becomes the unknown token; at character level it becomes 12 tokens; with subwords it becomes un, believ and ably.">
+<text class="h" x="20" y="22">Three ways to cut "unbelievably"</text>
+<text class="s m" x="20" y="48">word level (50,000 words)</text>
+<rect class="bxw" x="20" y="56" width="62.0" height="30" rx="4"/>
+<text class="wa" x="51.0" y="76.0" text-anchor="middle">[UNK]</text>
+<text class="s wa" x="110" y="76">not in vocab: meaning lost</text>
+<text class="s m" x="20" y="116">character level (~256 symbols)</text>
+<rect class="bx" x="20" y="124" width="18.4" height="30" rx="4"/>
+<text class="mono" x="29.2" y="144.0" text-anchor="middle">u</text>
+<rect class="bx" x="41.4" y="124" width="18.4" height="30" rx="4"/>
+<text class="mono" x="50.6" y="144.0" text-anchor="middle">n</text>
+<rect class="bx" x="62.8" y="124" width="18.4" height="30" rx="4"/>
+<text class="mono" x="72.0" y="144.0" text-anchor="middle">b</text>
+<rect class="bx" x="84.2" y="124" width="18.4" height="30" rx="4"/>
+<text class="mono" x="93.4" y="144.0" text-anchor="middle">e</text>
+<rect class="bx" x="105.6" y="124" width="18.4" height="30" rx="4"/>
+<text class="mono" x="114.8" y="144.0" text-anchor="middle">l</text>
+<rect class="bx" x="127.0" y="124" width="18.4" height="30" rx="4"/>
+<text class="mono" x="136.2" y="144.0" text-anchor="middle">i</text>
+<rect class="bx" x="148.4" y="124" width="18.4" height="30" rx="4"/>
+<text class="mono" x="157.6" y="144.0" text-anchor="middle">e</text>
+<rect class="bx" x="169.8" y="124" width="18.4" height="30" rx="4"/>
+<text class="mono" x="179.0" y="144.0" text-anchor="middle">v</text>
+<rect class="bx" x="191.2" y="124" width="18.4" height="30" rx="4"/>
+<text class="mono" x="200.4" y="144.0" text-anchor="middle">a</text>
+<rect class="bx" x="212.6" y="124" width="18.4" height="30" rx="4"/>
+<text class="mono" x="221.8" y="144.0" text-anchor="middle">b</text>
+<rect class="bx" x="234.0" y="124" width="18.4" height="30" rx="4"/>
+<text class="mono" x="243.2" y="144.0" text-anchor="middle">l</text>
+<rect class="bx" x="255.4" y="124" width="18.4" height="30" rx="4"/>
+<text class="mono" x="264.6" y="144.0" text-anchor="middle">y</text>
+<text class="s wa" x="283.8" y="144">12 tokens</text>
+<text class="s m" x="20" y="184">subword (30,000-50,000 pieces)</text>
+<rect class="bxo" x="20" y="192" width="36.8" height="30" rx="4"/>
+<text x="38.4" y="212.0" text-anchor="middle">un</text>
+<rect class="bxo" x="62.8" y="192" width="70.4" height="30" rx="4"/>
+<text x="98.0" y="212.0" text-anchor="middle">believ</text>
+<rect class="bxo" x="139.2" y="192" width="53.6" height="30" rx="4"/>
+<text x="166.0" y="212.0" text-anchor="middle">ably</text>
+<text class="s ok" x="204.8" y="212">3 reusable pieces</text>
+<line class="gr" x1="20" y1="238" x2="460" y2="238"/>
+<text class="s m" x="20" y="262">"The cat sat": 3 words, but 11 characters</text>
+</svg>
+<figcaption>Words lose rare words, characters make long sequences, subwords keep both short and complete.</figcaption>
+</figure>
+
 Vocabulary often lands around 30,000 to 50,000 tokens. Sequences stay manageable. Nothing is truly unknown. Next question: which pieces should tokenizer keep?
 
 ## Byte Pair Encoding (BPE)
@@ -283,6 +582,41 @@ Walk through movie words. Suppose training corpus contains four words with these
 ```
 
 Count every adjacent pair across words, weighted by frequency. Pair ("o", "v") appears in "loved" 50 times, "love" 40, "movie" 60, "movies" 30 = 180 total. Most frequent pair. Merge it.
+
+<figure class="dg">
+<svg viewBox="0 0 480 306" role="img" aria-label="Horizontal bar chart of adjacent pair counts in the corpus loved 50, love 40, movie 60, movies 30: o v 180, e end-mark 100, then l o, m o, v e, v i and i e at 90 each, e d 50. The pair o v is merged first.">
+<text class="h" x="20" y="22">Pair counts before merge 1</text>
+<text class="mono" x="20" y="54">o v</text>
+<rect class="bxa" x="70" y="38" width="300.0" height="22"/>
+<text class="s ac" x="378.0" y="54">180</text>
+<text class="mono" x="20" y="82">e _</text>
+<rect class="bx" x="70" y="66" width="166.7" height="22"/>
+<text class="s" x="244.7" y="82">100</text>
+<text class="mono" x="20" y="110">l o</text>
+<rect class="bx" x="70" y="94" width="150.0" height="22"/>
+<text class="s" x="228.0" y="110">90</text>
+<text class="mono" x="20" y="138">m o</text>
+<rect class="bx" x="70" y="122" width="150.0" height="22"/>
+<text class="s" x="228.0" y="138">90</text>
+<text class="mono" x="20" y="166">v e</text>
+<rect class="bx" x="70" y="150" width="150.0" height="22"/>
+<text class="s" x="228.0" y="166">90</text>
+<text class="mono" x="20" y="194">v i</text>
+<rect class="bx" x="70" y="178" width="150.0" height="22"/>
+<text class="s" x="228.0" y="194">90</text>
+<text class="mono" x="20" y="222">i e</text>
+<rect class="bx" x="70" y="206" width="150.0" height="22"/>
+<text class="s" x="228.0" y="222">90</text>
+<text class="mono" x="20" y="250">e d</text>
+<rect class="bx" x="70" y="234" width="83.3" height="22"/>
+<text class="s" x="161.3" y="250">50</text>
+<text class="s ac" x="320" y="78">most frequent:</text>
+<text class="s ac" x="320" y="96">merge o v → ov</text>
+<text class="s m" x="20" y="276">o v = 50 + 40 + 60 + 30 (it is in all 4 words)</text>
+<text class="s m" x="20" y="294">_ marks the end of a word; counts use word frequency</text>
+</svg>
+<figcaption>BPE counts every adjacent pair, weighted by word frequency, and merges the most frequent one: o v, seen 180 times.</figcaption>
+</figure>
 
 ```text
 # Merge 1: ("o", "v") → "ov"
@@ -412,6 +746,31 @@ Most modern models use **learned positional embeddings** instead: separate embed
 More recent models often use **Rotary Position Embeddings** (RoPE), including LLaMA. RoPE does not add positional vector. It rotates query and key vectors in attention by angle proportional to position. That naturally encodes *relative* position because angle between tokens depends on distance, not absolute index. RoPE handles long sequences better than fixed position tables and became dominant in modern LLMs.
 
 Regardless of method, final model input combines token embedding and positional embedding. Token embedding says *what* token is. Positional embedding says *where* token sits. Need both.
+
+<figure class="dg">
+<svg viewBox="0 0 480 342" role="img" aria-label="Token ids of shape T look up a token table of shape V by d, giving a T by d what tensor. Positions 0 to T minus 1 look up a position table of shape max_len by d, giving a T by d where tensor. The two are added and go to the Transformer.">
+<defs><marker id="b1102i" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b1102i2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="20" y="22">Token IDs to model input</text>
+<rect class="bx" x="20" y="40" width="200" height="30" rx="5"/><text class="s" x="120" y="59.3" text-anchor="middle">token ids: (T,)</text>
+<rect class="bx" x="262" y="40" width="206" height="30" rx="5"/><text class="s" x="365" y="59.3" text-anchor="middle">positions 0 … T−1</text>
+<path class="ln" d="M120,70 V94" marker-end="url(#b1102i)"/>
+<path class="ln" d="M365,70 V94" marker-end="url(#b1102i)"/>
+<rect class="bxa" x="20" y="96" width="200" height="32" rx="5"/><text class="s" x="120" y="116.3" text-anchor="middle">token table (V, d)</text>
+<rect class="bxa" x="262" y="96" width="206" height="32" rx="5"/><text class="s" x="365" y="116.3" text-anchor="middle">position table (max_len, d)</text>
+<path class="ln" d="M120,128 V152" marker-end="url(#b1102i)"/>
+<path class="ln" d="M365,128 V152" marker-end="url(#b1102i)"/>
+<rect class="bx" x="20" y="154" width="200" height="30" rx="5"/><text class="s mono" x="120" y="173.3" text-anchor="middle">(T, d): what</text>
+<rect class="bx" x="262" y="154" width="206" height="30" rx="5"/><text class="s mono" x="365" y="173.3" text-anchor="middle">(T, d): where</text>
+<path class="la" d="M120,184 L227,214" marker-end="url(#b1102i2)"/>
+<path class="la" d="M365,184 L257,214" marker-end="url(#b1102i2)"/>
+<circle class="bxa" cx="242" cy="224" r="14"/><text class="l" x="242" y="230" text-anchor="middle">+</text>
+<path class="la" d="M242,238 V254" marker-end="url(#b1102i2)"/>
+<rect class="bxo" x="142" y="256" width="200" height="30" rx="5"/><text class="s" x="242" y="275.3" text-anchor="middle">(T, d) → Transformer</text>
+<text class="s m" x="20" y="312">RoPE adds nothing here: it rotates q and k</text>
+<text class="s m" x="20" y="330">inside attention by an angle set by position.</text>
+</svg>
+<figcaption>Each token's vector is its token embedding plus its position embedding, both of shape (T, d).</figcaption>
+</figure>
 
 ## The Full Picture
 

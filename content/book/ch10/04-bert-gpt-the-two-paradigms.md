@@ -29,6 +29,91 @@ BERT and GPT start with same Transformer self-attention mechanism. Query, key, v
 
 Let every token see every other token — past and future, left and right — get BERT. Restrict each token to tokens before it — get GPT. That fork. Training objectives, downstream uses, scaling behavior, generation-vs-understanding divide all flow from attention mask choice.
 
+<figure class="dg">
+<svg viewBox="0 0 480 282" role="img" aria-label="Two 5 by 5 attention masks. BERT: every cell open, so each token sees all tokens. GPT: only the lower triangle is open, so token i sees tokens 1 to i.">
+<text class="h" x="135" y="24" text-anchor="middle">BERT</text>
+<text class="s m" x="75" y="44" text-anchor="middle">1</text>
+<text class="s m" x="105" y="44" text-anchor="middle">2</text>
+<text class="s m" x="135" y="44" text-anchor="middle">3</text>
+<text class="s m" x="165" y="44" text-anchor="middle">4</text>
+<text class="s m" x="195" y="44" text-anchor="middle">5</text>
+<text class="s m" x="52" y="72" text-anchor="end">1</text>
+<rect class="bxa" x="60" y="52" width="30" height="30"/>
+<rect class="bxa" x="90" y="52" width="30" height="30"/>
+<rect class="bxa" x="120" y="52" width="30" height="30"/>
+<rect class="bxa" x="150" y="52" width="30" height="30"/>
+<rect class="bxa" x="180" y="52" width="30" height="30"/>
+<text class="s m" x="52" y="102" text-anchor="end">2</text>
+<rect class="bxa" x="60" y="82" width="30" height="30"/>
+<rect class="bxa" x="90" y="82" width="30" height="30"/>
+<rect class="bxa" x="120" y="82" width="30" height="30"/>
+<rect class="bxa" x="150" y="82" width="30" height="30"/>
+<rect class="bxa" x="180" y="82" width="30" height="30"/>
+<text class="s m" x="52" y="132" text-anchor="end">3</text>
+<rect class="bxa" x="60" y="112" width="30" height="30"/>
+<rect class="bxa" x="90" y="112" width="30" height="30"/>
+<rect class="bxa" x="120" y="112" width="30" height="30"/>
+<rect class="bxa" x="150" y="112" width="30" height="30"/>
+<rect class="bxa" x="180" y="112" width="30" height="30"/>
+<text class="s m" x="52" y="162" text-anchor="end">4</text>
+<rect class="bxa" x="60" y="142" width="30" height="30"/>
+<rect class="bxa" x="90" y="142" width="30" height="30"/>
+<rect class="bxa" x="120" y="142" width="30" height="30"/>
+<rect class="bxa" x="150" y="142" width="30" height="30"/>
+<rect class="bxa" x="180" y="142" width="30" height="30"/>
+<text class="s m" x="52" y="192" text-anchor="end">5</text>
+<rect class="bxa" x="60" y="172" width="30" height="30"/>
+<rect class="bxa" x="90" y="172" width="30" height="30"/>
+<rect class="bxa" x="120" y="172" width="30" height="30"/>
+<rect class="bxa" x="150" y="172" width="30" height="30"/>
+<rect class="bxa" x="180" y="172" width="30" height="30"/>
+<text class="s ac" x="135" y="244" text-anchor="middle">every token sees</text>
+<text class="s ac" x="135" y="262" text-anchor="middle">all 5 tokens</text>
+<text class="h" x="375" y="24" text-anchor="middle">GPT</text>
+<text class="s m" x="315" y="44" text-anchor="middle">1</text>
+<text class="s m" x="345" y="44" text-anchor="middle">2</text>
+<text class="s m" x="375" y="44" text-anchor="middle">3</text>
+<text class="s m" x="405" y="44" text-anchor="middle">4</text>
+<text class="s m" x="435" y="44" text-anchor="middle">5</text>
+<text class="s m" x="292" y="72" text-anchor="end">1</text>
+<rect class="bxa" x="300" y="52" width="30" height="30"/>
+<rect class="bx dash" x="330" y="52" width="30" height="30"/>
+<rect class="bx dash" x="360" y="52" width="30" height="30"/>
+<rect class="bx dash" x="390" y="52" width="30" height="30"/>
+<rect class="bx dash" x="420" y="52" width="30" height="30"/>
+<text class="s m" x="292" y="102" text-anchor="end">2</text>
+<rect class="bxa" x="300" y="82" width="30" height="30"/>
+<rect class="bxa" x="330" y="82" width="30" height="30"/>
+<rect class="bx dash" x="360" y="82" width="30" height="30"/>
+<rect class="bx dash" x="390" y="82" width="30" height="30"/>
+<rect class="bx dash" x="420" y="82" width="30" height="30"/>
+<text class="s m" x="292" y="132" text-anchor="end">3</text>
+<rect class="bxa" x="300" y="112" width="30" height="30"/>
+<rect class="bxa" x="330" y="112" width="30" height="30"/>
+<rect class="bxa" x="360" y="112" width="30" height="30"/>
+<rect class="bx dash" x="390" y="112" width="30" height="30"/>
+<rect class="bx dash" x="420" y="112" width="30" height="30"/>
+<text class="s m" x="292" y="162" text-anchor="end">4</text>
+<rect class="bxa" x="300" y="142" width="30" height="30"/>
+<rect class="bxa" x="330" y="142" width="30" height="30"/>
+<rect class="bxa" x="360" y="142" width="30" height="30"/>
+<rect class="bxa" x="390" y="142" width="30" height="30"/>
+<rect class="bx dash" x="420" y="142" width="30" height="30"/>
+<text class="s m" x="292" y="192" text-anchor="end">5</text>
+<rect class="bxa" x="300" y="172" width="30" height="30"/>
+<rect class="bxa" x="330" y="172" width="30" height="30"/>
+<rect class="bxa" x="360" y="172" width="30" height="30"/>
+<rect class="bxa" x="390" y="172" width="30" height="30"/>
+<rect class="bxa" x="420" y="172" width="30" height="30"/>
+<text class="s ac" x="375" y="244" text-anchor="middle">token i sees</text>
+<text class="s ac" x="375" y="262" text-anchor="middle">tokens 1 to i</text>
+<line class="gr" x1="240" y1="14" x2="240" y2="272"/>
+<text class="s m" x="135" y="222" text-anchor="middle">row: token, column: seen</text>
+<text class="s m" x="375" y="222" text-anchor="middle">dashed: hidden (−∞)</text>
+</svg>
+<figcaption>Same Transformer blocks, different mask: BERT opens the whole grid, GPT opens only the lower triangle.</figcaption>
+</figure>
+
 Small structural change, huge model split. Feels like detective vs novelist split by reading case files forward or backward. Analogy fits better than expected. Now see why.
 
 ## A Tiny Language for a Big Idea
@@ -88,6 +173,24 @@ Random replacement ("purple") forces BERT to keep accurate representations at *e
 Unchanged case blocks another shortcut — without it, model could learn "input looks normal, skip prediction." With unchanged case, normal-looking sentence may still contain tokens to predict. BERT must stay vigilant everywhere.
 
 Loss counts only selected tokens — BERT is not penalized for 85% not selected. But 80/10/10 mix blocks cheap signals.
+
+<figure class="dg">
+<svg viewBox="0 0 480 268" role="img" aria-label="Bar of all tokens: 85 percent not selected and no loss, 15 percent selected. The selected 15 percent split into 80 percent MASK, 10 percent random word, 10 percent unchanged.">
+<text class="h" x="20" y="22">Which tokens BERT must predict</text>
+<rect class="bx" x="20" y="38" width="374" height="30"/><text class="s" x="207" y="58" text-anchor="middle">85%: not selected, no loss</text>
+<rect class="bxa" x="394" y="38" width="66" height="30"/><text class="s" x="427" y="58" text-anchor="middle">15%</text>
+<path class="gr dash" d="M394,68 L20,118 M460,68 V118"/>
+<rect class="bxa" x="20" y="120" width="352" height="30"/><text class="s" x="196" y="140" text-anchor="middle">80%: [MASK]</text>
+<rect class="bxw" x="372" y="120" width="44" height="30"/><text class="s" x="394" y="140" text-anchor="middle">10%</text>
+<rect class="bxo" x="416" y="120" width="44" height="30"/><text class="s" x="438" y="140" text-anchor="middle">10%</text>
+<text class="s m" x="20" y="174">of the selected 15%, for the word "dark":</text>
+<text class="s ac" x="20" y="194">80%: dark → [MASK]</text>
+<text class="s wa" x="20" y="212">10%: dark → purple (random word)</text>
+<text class="s ok" x="20" y="230">10%: dark stays dark (still predicted)</text>
+<text class="s m" x="20" y="256">of all tokens: 12% masked, 1.5% random, 1.5% same</text>
+</svg>
+<figcaption>Only 15% of tokens are predicted; of those, most become [MASK], and a few are swapped or left alone so the model can never relax.</figcaption>
+</figure>
 
 ```python
 import torch
@@ -168,6 +271,55 @@ position  = [    0,      1,      2,      3,     4,     5 ]
 #       + ... and so on for each position
 ```
 
+<figure class="dg">
+<svg viewBox="0 0 480 245" role="img" aria-label="For the tokens CLS, The, acting, felt, flat, SEP: token ids 101, 1996, 3772, 2371, 4257, 102, segment A for all, positions 0 to 5. The three embeddings are added into one 768-number vector per token.">
+<defs><marker id="b1004ca" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="s" x="135" y="30" text-anchor="middle">[CLS]</text>
+<rect class="bxa" x="108" y="40" width="54" height="28" rx="3"/><text class="mono s" x="135" y="58" text-anchor="middle">101</text>
+<rect class="bx" x="108" y="78" width="54" height="28" rx="3"/><text class="mono s" x="135" y="96" text-anchor="middle">0</text>
+<rect class="bx" x="108" y="116" width="54" height="28" rx="3"/><text class="mono s" x="135" y="134" text-anchor="middle">0</text>
+<path class="lo" d="M135,146 V158" marker-end="url(#b1004ca)"/>
+<rect class="bxo" x="108" y="160" width="54" height="28" rx="3"/><text class="mono s" x="135" y="178" text-anchor="middle">768</text>
+<text class="s" x="193" y="30" text-anchor="middle">The</text>
+<rect class="bxa" x="166" y="40" width="54" height="28" rx="3"/><text class="mono s" x="193" y="58" text-anchor="middle">1996</text>
+<rect class="bx" x="166" y="78" width="54" height="28" rx="3"/><text class="mono s" x="193" y="96" text-anchor="middle">0</text>
+<rect class="bx" x="166" y="116" width="54" height="28" rx="3"/><text class="mono s" x="193" y="134" text-anchor="middle">1</text>
+<path class="lo" d="M193,146 V158" marker-end="url(#b1004ca)"/>
+<rect class="bxo" x="166" y="160" width="54" height="28" rx="3"/><text class="mono s" x="193" y="178" text-anchor="middle">768</text>
+<text class="s" x="251" y="30" text-anchor="middle">acting</text>
+<rect class="bxa" x="224" y="40" width="54" height="28" rx="3"/><text class="mono s" x="251" y="58" text-anchor="middle">3772</text>
+<rect class="bx" x="224" y="78" width="54" height="28" rx="3"/><text class="mono s" x="251" y="96" text-anchor="middle">0</text>
+<rect class="bx" x="224" y="116" width="54" height="28" rx="3"/><text class="mono s" x="251" y="134" text-anchor="middle">2</text>
+<path class="lo" d="M251,146 V158" marker-end="url(#b1004ca)"/>
+<rect class="bxo" x="224" y="160" width="54" height="28" rx="3"/><text class="mono s" x="251" y="178" text-anchor="middle">768</text>
+<text class="s" x="309" y="30" text-anchor="middle">felt</text>
+<rect class="bxa" x="282" y="40" width="54" height="28" rx="3"/><text class="mono s" x="309" y="58" text-anchor="middle">2371</text>
+<rect class="bx" x="282" y="78" width="54" height="28" rx="3"/><text class="mono s" x="309" y="96" text-anchor="middle">0</text>
+<rect class="bx" x="282" y="116" width="54" height="28" rx="3"/><text class="mono s" x="309" y="134" text-anchor="middle">3</text>
+<path class="lo" d="M309,146 V158" marker-end="url(#b1004ca)"/>
+<rect class="bxo" x="282" y="160" width="54" height="28" rx="3"/><text class="mono s" x="309" y="178" text-anchor="middle">768</text>
+<text class="s" x="367" y="30" text-anchor="middle">flat</text>
+<rect class="bxa" x="340" y="40" width="54" height="28" rx="3"/><text class="mono s" x="367" y="58" text-anchor="middle">4257</text>
+<rect class="bx" x="340" y="78" width="54" height="28" rx="3"/><text class="mono s" x="367" y="96" text-anchor="middle">0</text>
+<rect class="bx" x="340" y="116" width="54" height="28" rx="3"/><text class="mono s" x="367" y="134" text-anchor="middle">4</text>
+<path class="lo" d="M367,146 V158" marker-end="url(#b1004ca)"/>
+<rect class="bxo" x="340" y="160" width="54" height="28" rx="3"/><text class="mono s" x="367" y="178" text-anchor="middle">768</text>
+<text class="s" x="425" y="30" text-anchor="middle">[SEP]</text>
+<rect class="bxa" x="398" y="40" width="54" height="28" rx="3"/><text class="mono s" x="425" y="58" text-anchor="middle">102</text>
+<rect class="bx" x="398" y="78" width="54" height="28" rx="3"/><text class="mono s" x="425" y="96" text-anchor="middle">0</text>
+<rect class="bx" x="398" y="116" width="54" height="28" rx="3"/><text class="mono s" x="425" y="134" text-anchor="middle">5</text>
+<path class="lo" d="M425,146 V158" marker-end="url(#b1004ca)"/>
+<rect class="bxo" x="398" y="160" width="54" height="28" rx="3"/><text class="mono s" x="425" y="178" text-anchor="middle">768</text>
+<text class="s" x="20" y="58">token</text>
+<text class="s" x="20" y="96">+ segment</text>
+<text class="s" x="20" y="134">+ position</text>
+<text class="s ok" x="20" y="178">= input</text>
+<text class="s m" x="20" y="214">each cell picks a row of its own table; the three</text>
+<text class="s m" x="20" y="232">768-d vectors are added. Positions 0–511: max 512.</text>
+</svg>
+<figcaption>BERT's input at each position is token embedding + segment embedding + position embedding, all 768 numbers wide.</figcaption>
+</figure>
+
 **Token embeddings** are learned vectors for each WordPiece token — content at each position. **Segment embeddings** tell model which sentence token belongs to — sentence A gets embedding 0, sentence B gets embedding 1. Useful for two-text comparison tasks. **Position embeddings** encode token location in sequence. BERT uses learned, not sinusoidal, position embeddings for positions 0 through 511, so max sequence length is 512 tokens.
 
 All three are added element-wise. They live in same 768-dimensional space, and model learns to disentangle signals during training.
@@ -215,6 +367,48 @@ Learning rate `2e-5` matters. Not arbitrary. Thousands of practitioners converge
 
 Setup is versatile. Different task — say named entity recognition — swap head. Instead of one classification for whole sequence, add linear layer that classifies *each token*: person, organization, location, or none. Pre-trained body stays same. For extractive question answering, head predicts start and end positions of answer span. Same pre-trained weights, different head, different task.
 
+<figure class="dg">
+<svg viewBox="0 0 480 280" role="img" aria-label="One pre-trained BERT body gives a vector per token. A sentiment head reads the CLS vector with a 768 to 3 linear layer, an NER head labels each token, and a QA head picks start and end positions.">
+<defs><marker id="b1004da" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b1004db" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
+<rect class="bxo" x="20" y="40" width="140" height="60" rx="6"/><text class="s" x="90" y="60" text-anchor="middle">sentiment</text><text class="s" x="90" y="76" text-anchor="middle">768 → 3</text><text class="s m" x="90" y="92" text-anchor="middle">pos/neg/mixed</text>
+<rect class="bxo" x="170" y="40" width="140" height="60" rx="6"/><text class="s" x="240" y="60" text-anchor="middle">NER</text><text class="s" x="240" y="76" text-anchor="middle">label each token</text><text class="s m" x="240" y="92" text-anchor="middle">PER ORG LOC -</text>
+<rect class="bxo" x="320" y="40" width="140" height="60" rx="6"/><text class="s" x="390" y="60" text-anchor="middle">QA</text><text class="s" x="390" y="76" text-anchor="middle">start, end</text><text class="s m" x="390" y="92" text-anchor="middle">answer span</text>
+<text class="s ok" x="240" y="22" text-anchor="middle">swap only the small head on top</text>
+<rect class="bxa" x="37" y="150" width="36" height="26" rx="3"/>
+<path class="ln" d="M55,190 V178" marker-end="url(#b1004da)"/>
+<text class="s" x="55" y="268" text-anchor="middle">[CLS]</text>
+<path class="ln" d="M55,254 V242" marker-end="url(#b1004da)"/>
+<rect class="bx" x="107" y="150" width="36" height="26" rx="3"/>
+<path class="ln" d="M125,190 V178" marker-end="url(#b1004da)"/>
+<text class="s" x="125" y="268" text-anchor="middle">The</text>
+<path class="ln" d="M125,254 V242" marker-end="url(#b1004da)"/>
+<rect class="bx" x="177" y="150" width="36" height="26" rx="3"/>
+<path class="ln" d="M195,190 V178" marker-end="url(#b1004da)"/>
+<text class="s" x="195" y="268" text-anchor="middle">acting</text>
+<path class="ln" d="M195,254 V242" marker-end="url(#b1004da)"/>
+<rect class="bx" x="247" y="150" width="36" height="26" rx="3"/>
+<path class="ln" d="M265,190 V178" marker-end="url(#b1004da)"/>
+<text class="s" x="265" y="268" text-anchor="middle">felt</text>
+<path class="ln" d="M265,254 V242" marker-end="url(#b1004da)"/>
+<rect class="bx" x="317" y="150" width="36" height="26" rx="3"/>
+<path class="ln" d="M335,190 V178" marker-end="url(#b1004da)"/>
+<text class="s" x="335" y="268" text-anchor="middle">flat</text>
+<path class="ln" d="M335,254 V242" marker-end="url(#b1004da)"/>
+<rect class="bx" x="387" y="150" width="36" height="26" rx="3"/>
+<path class="ln" d="M405,190 V178" marker-end="url(#b1004da)"/>
+<text class="s" x="405" y="268" text-anchor="middle">[SEP]</text>
+<path class="ln" d="M405,254 V242" marker-end="url(#b1004da)"/>
+<path class="lo" d="M55,150 V102" marker-end="url(#b1004db)"/>
+<path class="lo" d="M125,150 V134 H405 V150 M240,134 V102" marker-end="url(#b1004db)"/>
+<path class="lo" d="M390,134 V102" marker-end="url(#b1004db)"/>
+<text class="s m" x="62" y="130">[CLS]</text>
+<rect class="bxa" x="20" y="190" width="440" height="50" rx="6"/>
+<text x="240" y="212" text-anchor="middle">pre-trained BERT body</text>
+<text class="s m" x="240" y="230" text-anchor="middle">same weights for every task</text>
+</svg>
+<figcaption>The pre-trained body stays; only the small head changes: [CLS] for classification, every token for NER, start and end for QA.</figcaption>
+</figure>
+
 Pattern matters: one expensive pre-training, many cheap fine-tunings. Train base model once at huge cost, then fine-tune for specific task with few hundred labeled examples and one GPU for an hour.
 
 ## GPT: The Storyteller Who Can't Peek Ahead
@@ -224,6 +418,37 @@ Imagine writing novel. Start with first word and build sentence forward, one wor
 GPT works that way. It is **decoder-only** Transformer with **causal attention mask**. When processing 5th token, it can attend to tokens 1 through 4. Token 6 does not exist yet. Triangular mask sets all future-position attention scores to negative infinity before softmax, so they get zero attention weight.
 
 Trace movie review example. Consider review "The acting felt flat and lifeless." When GPT processes "flat" at position 4, it can attend to "The" (position 1), "acting" (position 2), and "felt" (position 3). It does *not* see "and" or "lifeless" — those come later. BERT sees whole sentence at once. When BERT processes "flat," it already knows about "lifeless" on right, giving richer context for what "flat" means.
+
+<figure class="dg">
+<svg viewBox="0 0 480 260" role="img" aria-label="In The acting felt flat and lifeless, GPT lets flat attend only to The, acting and felt; and and lifeless are not written yet. BERT lets flat attend to all other words, including lifeless.">
+<defs><marker id="b1004ea" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="20" y="34">GPT: "flat" sees only the past</text>
+<rect class="bx" x="32" y="46" width="40" height="30" rx="4"/><text x="52" y="66" text-anchor="middle">The</text>
+<path class="la" d="M52,78 Q159,174.3 262,80" marker-end="url(#b1004ea)"/>
+<rect class="bx" x="92" y="46" width="62" height="30" rx="4"/><text x="123" y="66" text-anchor="middle">acting</text>
+<path class="la" d="M123,78 Q194.5,142.35 262,80" marker-end="url(#b1004ea)"/>
+<rect class="bx" x="174" y="46" width="48" height="30" rx="4"/><text x="198" y="66" text-anchor="middle">felt</text>
+<path class="la" d="M198,78 Q232,108.6 262,80" marker-end="url(#b1004ea)"/>
+<rect class="bxa" x="242" y="46" width="48" height="30" rx="4"/><text x="266" y="66" text-anchor="middle">flat</text>
+<rect class="bx dash" x="310" y="46" width="40" height="30" rx="4"/><text class="m" x="330" y="66" text-anchor="middle">and</text>
+<rect class="bx dash" x="370" y="46" width="78" height="30" rx="4"/><text class="m" x="409" y="66" text-anchor="middle">lifeless</text>
+<text class="s m" x="448" y="96" text-anchor="end">not written yet</text>
+<line class="gr" x1="20" y1="134" x2="460" y2="134"/>
+<text class="h" x="20" y="160">BERT: "flat" sees both sides</text>
+<rect class="bx" x="32" y="172" width="40" height="30" rx="4"/><text x="52" y="192" text-anchor="middle">The</text>
+<path class="la" d="M52,204 Q159,300.3 262,206" marker-end="url(#b1004ea)"/>
+<rect class="bx" x="92" y="172" width="62" height="30" rx="4"/><text x="123" y="192" text-anchor="middle">acting</text>
+<path class="la" d="M123,204 Q194.5,268.35 262,206" marker-end="url(#b1004ea)"/>
+<rect class="bx" x="174" y="172" width="48" height="30" rx="4"/><text x="198" y="192" text-anchor="middle">felt</text>
+<path class="la" d="M198,204 Q232,234.6 262,206" marker-end="url(#b1004ea)"/>
+<rect class="bxa" x="242" y="172" width="48" height="30" rx="4"/><text x="266" y="192" text-anchor="middle">flat</text>
+<rect class="bx" x="310" y="172" width="40" height="30" rx="4"/><text x="330" y="192" text-anchor="middle">and</text>
+<path class="la" d="M330,204 Q298,232.8 270,206" marker-end="url(#b1004ea)"/>
+<rect class="bx" x="370" y="172" width="78" height="30" rx="4"/><text x="409" y="192" text-anchor="middle">lifeless</text>
+<path class="la" d="M409,204 Q337.5,268.35 270,206" marker-end="url(#b1004ea)"/>
+</svg>
+<figcaption>GPT builds "flat" from the three words before it; BERT also reads "and lifeless" on the right.</figcaption>
+</figure>
 
 Why choose restricted view? Generation is sequential. When *producing* text, words after cursor do not exist yet. Nothing to peek at. GPT training matches inference — at training time and generation time, each token is predicted only from preceding tokens. That alignment is one of GPT's deepest strengths.
 
@@ -271,6 +496,37 @@ Given ["The", "acting", "felt", "flat"] → predict "and"
 ...and so on
 ```
 
+<figure class="dg">
+<svg viewBox="0 0 480 220" role="img" aria-label="Inputs The, acting, felt, flat, and go through a causal Transformer; the target at each position is the next word: acting, felt, flat, and, lifeless.">
+<defs><marker id="b1004fa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b1004fb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="s m" x="20" y="24">targets: the same text, moved one step left</text>
+<rect class="bxo" x="26" y="36" width="76" height="30" rx="4"/><text class="s" x="64" y="56" text-anchor="middle">acting</text>
+<path class="lo" d="M64,96 V68" marker-end="url(#b1004fb)"/>
+<path class="ln" d="M64,156 V128" marker-end="url(#b1004fa)"/>
+<rect class="bx" x="26" y="158" width="76" height="30" rx="4"/><text class="s" x="64" y="178" text-anchor="middle">The</text>
+<rect class="bxo" x="114" y="36" width="76" height="30" rx="4"/><text class="s" x="152" y="56" text-anchor="middle">felt</text>
+<path class="lo" d="M152,96 V68" marker-end="url(#b1004fb)"/>
+<path class="ln" d="M152,156 V128" marker-end="url(#b1004fa)"/>
+<rect class="bx" x="114" y="158" width="76" height="30" rx="4"/><text class="s" x="152" y="178" text-anchor="middle">acting</text>
+<rect class="bxo" x="202" y="36" width="76" height="30" rx="4"/><text class="s" x="240" y="56" text-anchor="middle">flat</text>
+<path class="lo" d="M240,96 V68" marker-end="url(#b1004fb)"/>
+<path class="ln" d="M240,156 V128" marker-end="url(#b1004fa)"/>
+<rect class="bx" x="202" y="158" width="76" height="30" rx="4"/><text class="s" x="240" y="178" text-anchor="middle">felt</text>
+<rect class="bxo" x="290" y="36" width="76" height="30" rx="4"/><text class="s" x="328" y="56" text-anchor="middle">and</text>
+<path class="lo" d="M328,96 V68" marker-end="url(#b1004fb)"/>
+<path class="ln" d="M328,156 V128" marker-end="url(#b1004fa)"/>
+<rect class="bx" x="290" y="158" width="76" height="30" rx="4"/><text class="s" x="328" y="178" text-anchor="middle">flat</text>
+<rect class="bxo" x="378" y="36" width="76" height="30" rx="4"/><text class="s" x="416" y="56" text-anchor="middle">lifeless</text>
+<path class="lo" d="M416,96 V68" marker-end="url(#b1004fb)"/>
+<path class="ln" d="M416,156 V128" marker-end="url(#b1004fa)"/>
+<rect class="bx" x="378" y="158" width="76" height="30" rx="4"/><text class="s" x="416" y="178" text-anchor="middle">and</text>
+<rect class="bxa" x="26" y="96" width="428" height="30" rx="5"/><text class="s" x="240" y="116" text-anchor="middle">causal Transformer: every position at once</text>
+<text class="s m" x="20" y="208">inputs</text>
+<text class="mono s" x="460" y="208" text-anchor="end">L = −Σ log P(tᵢ | t₁…tᵢ₋₁)</text>
+</svg>
+<figcaption>One sentence gives a training example at every position: each input word is paired with the word that follows it.</figcaption>
+</figure>
+
 At each step, model produces probability distribution over whole vocabulary (say, 50,000 tokens). Loss penalizes low probability on correct next token. Over billions of training examples, model learns grammar, facts, reasoning patterns, writing styles — anything that helps predict what comes next.
 
 Key insight: predicting next token in truly diverse corpus requires understanding almost everything about language. To predict next word in legal brief, need legal reasoning. To predict next token in Python code, need programming logic. To predict next word in story, need narrative structure. Objective is simple. Capability needed to do it well is not.
@@ -290,6 +546,27 @@ GPT history shows what happens when straightforward idea gets scaled relentlessl
 **GPT-4** arrived in March 2023. OpenAI stopped publishing architecture details, but capabilities were clear: it processes images alongside text, passes bar exam in 90th percentile, writes sophisticated code, follows complex multi-step instructions. Credible reports say it uses mixture-of-experts architecture — multiple specialized sub-networks that activate selectively — though OpenAI has not confirmed this.
 
 Pattern across four generations matters most. GPT-1 proved pre-training works. GPT-2 proved zero-shot works. GPT-3 proved few-shot works. GPT-4 proved multimodal reasoning works. Each generation crossed threshold smaller models could not reach, regardless of clever prompting or engineering.
+
+<figure class="dg">
+<svg viewBox="0 0 480 272" role="img" aria-label="Log-scale bars: GPT-1 117 million parameters in 2018, GPT-2 1.5 billion in 2019, GPT-3 175 billion in 2020, GPT-4 in 2023 with size not published. Each step unlocked fine-tuning, zero-shot, few-shot, then multimodal use.">
+<text class="h" x="20" y="22">GPT size (log scale) and what it unlocked</text>
+<line class="ln" x1="70" y1="40" x2="70" y2="210"/>
+<line class="ln" x1="70" y1="210" x2="450" y2="210"/>
+<line class="gr dash" x1="70" y1="170" x2="450" y2="170"/><text class="s m" x="64" y="174" text-anchor="end">100M</text>
+<line class="gr dash" x1="70" y1="130" x2="450" y2="130"/><text class="s m" x="64" y="134" text-anchor="end">1B</text>
+<line class="gr dash" x1="70" y1="90" x2="450" y2="90"/><text class="s m" x="64" y="94" text-anchor="end">10B</text>
+<line class="gr dash" x1="70" y1="50" x2="450" y2="50"/><text class="s m" x="64" y="54" text-anchor="end">100B</text>
+<rect class="bxa" x="100" y="167.3" width="50" height="42.7"/><text class="s" x="125" y="161.3" text-anchor="middle">117M</text>
+<text class="s" x="125" y="228" text-anchor="middle">GPT-1</text><text class="s m" x="125" y="244" text-anchor="middle">2018</text><text class="s ok" x="125" y="262" text-anchor="middle">fine-tune</text>
+<rect class="bxa" x="195" y="123.0" width="50" height="87.0"/><text class="s" x="220" y="117.0" text-anchor="middle">1.5B</text>
+<text class="s" x="220" y="228" text-anchor="middle">GPT-2</text><text class="s m" x="220" y="244" text-anchor="middle">2019</text><text class="s ok" x="220" y="262" text-anchor="middle">zero-shot</text>
+<rect class="bxa" x="290" y="40.3" width="50" height="169.7"/><text class="s" x="315" y="34.3" text-anchor="middle">175B</text>
+<text class="s" x="315" y="228" text-anchor="middle">GPT-3</text><text class="s m" x="315" y="244" text-anchor="middle">2020</text><text class="s ok" x="315" y="262" text-anchor="middle">few-shot</text>
+<text class="l m" x="410" y="150" text-anchor="middle">?</text><text class="s m" x="410" y="174" text-anchor="middle">size not</text><text class="s m" x="410" y="190" text-anchor="middle">published</text>
+<text class="s" x="410" y="228" text-anchor="middle">GPT-4</text><text class="s m" x="410" y="244" text-anchor="middle">2023</text><text class="s ok" x="410" y="262" text-anchor="middle">multimodal</text>
+</svg>
+<figcaption>Each GPT generation grew the model by a large factor and gained a new ability: pre-train plus fine-tune, zero-shot, few-shot, multimodal.</figcaption>
+</figure>
 
 ## In-Context Learning: The Prompt Is the Program
 
@@ -345,6 +622,24 @@ For years, scaling strategy was simple: make model bigger. More parameters, bett
 In 2022, DeepMind's Chinchilla paper overturned that. Key finding: **scale data and parameters together**. Optimal ratio is roughly 20 training tokens per parameter. By that rule, GPT-3's 175B parameters needed about 3.5 trillion tokens, not 300 billion. GPT-3 was massively undertrained.
 
 DeepMind proved point by training Chinchilla — 70 billion parameters on 1.4 trillion tokens. It beat Gopher, DeepMind's own 280-billion-parameter model trained on 300 billion tokens. Model 4× smaller won because it saw 4.7× more data. Total training compute was same — allocation changed.
+
+<figure class="dg">
+<svg viewBox="0 0 480 300" role="img" aria-label="Parameters: Gopher 280B, GPT-3 175B, Chinchilla 70B. Training tokens: Gopher 300B, GPT-3 300B but 3.5T needed at 20 tokens per parameter, Chinchilla 1.4T.">
+<text class="h" x="20" y="22">Parameters vs training tokens</text>
+<text class="s m" x="20" y="46">parameters</text>
+<text class="s" x="20" y="71">Gopher</text><rect class="bx" x="110" y="56" width="240.0" height="20"/><text class="s " x="356.0" y="71">280B</text>
+<text class="s" x="20" y="97">GPT-3</text><rect class="bx" x="110" y="82" width="150.0" height="20"/><text class="s " x="266.0" y="97">175B</text>
+<text class="s" x="20" y="123">Chinchilla</text><rect class="bxo" x="110" y="108" width="60.0" height="20"/><text class="s ok" x="176.0" y="123">70B</text>
+<text class="s m" x="20" y="158">training tokens</text>
+<text class="s" x="20" y="183">Gopher</text><rect class="bx" x="110" y="168" width="25.7" height="20"/><text class="s " x="141.7" y="183">300B</text>
+<rect class="bxw dash" x="110" y="194" width="300" height="20"/><text class="s wa" x="404" y="209" text-anchor="end">3.5T needed (20:1)</text>
+<text class="s" x="20" y="209">GPT-3</text><rect class="bx" x="110" y="194" width="25.7" height="20"/><text class="s " x="141.7" y="209">300B</text>
+<text class="s" x="20" y="235">Chinchilla</text><rect class="bxo" x="110" y="220" width="120.0" height="20"/><text class="s ok" x="236.0" y="235">1.4T</text>
+<text class="s ok" x="20" y="268">4× smaller, 4.7× more data: Chinchilla won</text>
+<text class="s m" x="20" y="288">rule of thumb: about 20 tokens per parameter</text>
+</svg>
+<figcaption>Chinchilla moved compute from parameters to data: a quarter of Gopher's size, about 4.7× the tokens, and better results.</figcaption>
+</figure>
 
 Exercise-and-nutrition analogy. For years, field kept going to gym more (bigger models) while eating same small diet (same data amount). Chinchilla showed better results come from increasing both together. You cannot out-train bad diet, and you cannot out-data tiny model. Balance matters.
 

@@ -67,6 +67,58 @@ Two more pieces matter. First, **positional embeddings** — learned vectors add
 
 Second, special **[CLS] token** is prepended to sequence, borrowed from BERT. This token attends with all 196 patches and aggregates whole-image information. After final transformer layer, [CLS] output goes to classification head. Model says: "summary of this image lives here."
 
+<figure class="dg">
+<svg viewBox="0 0 480 320" role="img" aria-label="A 224 by 224 image is cut into a 14 by 14 grid of 16 by 16 patches. 196 patches of 768 values are projected to D dims, a CLS token is added to make 197 tokens, position embeddings are added, the Transformer encoder runs, and the CLS output goes to the class head.">
+<defs><marker id="b0906a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="20" y="24">224×224×3 image</text>
+<rect class="bx" x="20" y="44" width="112" height="112"/>
+<line class="gr" x1="28" y1="44" x2="28" y2="156"/>
+<line class="gr" x1="20" y1="52" x2="132" y2="52"/>
+<line class="gr" x1="36" y1="44" x2="36" y2="156"/>
+<line class="gr" x1="20" y1="60" x2="132" y2="60"/>
+<line class="gr" x1="44" y1="44" x2="44" y2="156"/>
+<line class="gr" x1="20" y1="68" x2="132" y2="68"/>
+<line class="gr" x1="52" y1="44" x2="52" y2="156"/>
+<line class="gr" x1="20" y1="76" x2="132" y2="76"/>
+<line class="gr" x1="60" y1="44" x2="60" y2="156"/>
+<line class="gr" x1="20" y1="84" x2="132" y2="84"/>
+<line class="gr" x1="68" y1="44" x2="68" y2="156"/>
+<line class="gr" x1="20" y1="92" x2="132" y2="92"/>
+<line class="gr" x1="76" y1="44" x2="76" y2="156"/>
+<line class="gr" x1="20" y1="100" x2="132" y2="100"/>
+<line class="gr" x1="84" y1="44" x2="84" y2="156"/>
+<line class="gr" x1="20" y1="108" x2="132" y2="108"/>
+<line class="gr" x1="92" y1="44" x2="92" y2="156"/>
+<line class="gr" x1="20" y1="116" x2="132" y2="116"/>
+<line class="gr" x1="100" y1="44" x2="100" y2="156"/>
+<line class="gr" x1="20" y1="124" x2="132" y2="124"/>
+<line class="gr" x1="108" y1="44" x2="108" y2="156"/>
+<line class="gr" x1="20" y1="132" x2="132" y2="132"/>
+<line class="gr" x1="116" y1="44" x2="116" y2="156"/>
+<line class="gr" x1="20" y1="140" x2="132" y2="140"/>
+<line class="gr" x1="124" y1="44" x2="124" y2="156"/>
+<line class="gr" x1="20" y1="148" x2="132" y2="148"/>
+<rect class="bxa" x="20" y="44" width="8" height="8"/>
+<text class="s" x="20" y="176">14 × 14 = 196</text>
+<text class="s m" x="20" y="194">patches of 16×16</text>
+<text class="s m" x="20" y="212">16×16×3 = 768</text>
+<path class="la" d="M134,60 H166" marker-end="url(#b0906a)"/>
+<text class="s m" x="372" y="24">shape</text>
+<rect class="bx" x="170" y="40" width="190" height="30" rx="4"/><text class="s" x="265" y="60" text-anchor="middle">cut + flatten</text><text class="mono s" x="372" y="60">(196, 768)</text>
+<rect class="bx" x="170" y="86" width="190" height="30" rx="4"/><text class="s" x="265" y="106" text-anchor="middle">linear projection</text><text class="mono s" x="372" y="106">(196, D)</text>
+<rect class="bx" x="170" y="132" width="190" height="30" rx="4"/><text class="s" x="265" y="152" text-anchor="middle">prepend [CLS]</text><text class="mono s" x="372" y="152">(197, D)</text>
+<rect class="bx" x="170" y="178" width="190" height="30" rx="4"/><text class="s" x="265" y="198" text-anchor="middle">+ learned position</text><text class="mono s" x="372" y="198">(197, D)</text>
+<rect class="bxa" x="170" y="224" width="190" height="30" rx="4"/><text class="s" x="265" y="244" text-anchor="middle">Transformer encoder</text><text class="mono s" x="372" y="244">(197, D)</text>
+<rect class="bxo" x="170" y="270" width="190" height="30" rx="4"/><text class="s" x="265" y="290" text-anchor="middle">[CLS] out → head</text><text class="mono s" x="372" y="290">(D,)</text>
+<path class="la" d="M265,70 V84" marker-end="url(#b0906a)"/>
+<path class="la" d="M265,116 V130" marker-end="url(#b0906a)"/>
+<path class="la" d="M265,162 V176" marker-end="url(#b0906a)"/>
+<path class="la" d="M265,208 V222" marker-end="url(#b0906a)"/>
+<path class="la" d="M265,254 V268" marker-end="url(#b0906a)"/>
+</svg>
+<figcaption>Each 16×16 patch becomes one token: 196 patch tokens plus [CLS] give 197 tokens, and only the [CLS] output is used to classify.</figcaption>
+</figure>
+
 ### Why It Works (When It Has Enough Data)
 
 Critical ViT insight: CNNs have strong **inductive biases** baked in. Locality: pixel relates most to nearby pixels. Translation equivariance: cat in top-left should be processed same way as cat in bottom-right. These assumptions give CNNs head start. They do not need to learn nearby pixels are correlated — architecture already knows.
@@ -78,6 +130,27 @@ Give it enough data — ImageNet-21k (14M images) or JFT-300M (300M images) — 
 #### The Quadratic Problem
 
 Self-attention computes N×N attention matrix, where N is token count. For ViT with 196 patches, matrix is 196×196 — manageable. But a 1024×1024 image with 16×16 patches gives 4,096 tokens and 4096×4096 attention matrix. Double image resolution, attention cost quadruples. This quadratic scaling is ViT's core limit. Swin Transformer exists because of it.
+
+<figure class="dg">
+<svg viewBox="0 0 480 280" role="img" aria-label="Attention matrix entries on a log scale. One Swin 7 by 7 window: 2,401. ViT on 224 images: 38,416. ViT on 1024 images: about 16.8 million. 224 pixels as tokens: about 2.5 billion.">
+<text class="h" x="20" y="24">Attention matrix size, N × N</text>
+<text class="s m" x="20" y="42">log scale: each tick is 100×</text>
+<text class="s" x="20" y="70">Swin window 7×7</text><text class="mono s m" x="20" y="86">49² = 2,401</text>
+<rect class="bxo" x="200" y="66" width="48" height="20"/>
+<text class="s" x="20" y="120">ViT, 224 image</text><text class="mono s m" x="20" y="136">196² = 38,416</text>
+<rect class="bxa" x="200" y="116" width="90" height="20"/>
+<text class="s" x="20" y="170">ViT, 1024 image</text><text class="mono s m" x="20" y="186">4,096² ≈ 16.8 M</text>
+<rect class="bxw" x="200" y="166" width="183" height="20"/>
+<text class="s" x="20" y="220">224 pixels as tokens</text><text class="mono s m" x="20" y="236">50,176² ≈ 2.5 B</text>
+<rect class="bxw" x="200" y="216" width="259" height="20"/>
+<line class="ln" x1="200" y1="250" x2="460" y2="250"/>
+<line class="ln" x1="200" y1="250" x2="200" y2="255"/><text class="s m" x="200" y="270" text-anchor="middle">10²</text>
+<line class="ln" x1="270" y1="250" x2="270" y2="255"/><text class="s m" x="270" y="270" text-anchor="middle">10⁴</text>
+<line class="ln" x1="340" y1="250" x2="340" y2="255"/><text class="s m" x="340" y="270" text-anchor="middle">10⁶</text>
+<line class="ln" x1="410" y1="250" x2="410" y2="255"/><text class="s m" x="410" y="270" text-anchor="middle">10⁸</text>
+</svg>
+<figcaption>Attention cost grows with tokens squared: patches make ViT workable at 224, but 1024 images reach millions of entries, while a Swin window stays fixed.</figcaption>
+</figure>
 
 ## Swin Transformer: Making Vision Transformers Practical
 
@@ -114,6 +187,59 @@ But now global context is gone. Patches in one window cannot see neighboring win
 
 Building analogy: regular windowed attention lets people talk only inside room. Shifted windows move walls. People separated before end up in same room and carry old information with them.
 
+<figure class="dg">
+<svg viewBox="0 0 480 290" role="img" aria-label="Two 8 by 8 patch grids. Layer L has four 4 by 4 windows; two marked patches sit in different windows. Layer L+1 shifts the window grid by 2 patches; the same two patches now share the center window.">
+<text class="h" x="30" y="24">Layer L</text>
+<text class="h" x="280" y="24">Layer L+1: shift by 2</text>
+<rect class="bx" x="30" y="50" width="160" height="160"/>
+<rect class="bx" x="280" y="50" width="160" height="160"/>
+<line class="gr" x1="50" y1="50" x2="50" y2="210"/>
+<line class="gr" x1="30" y1="70" x2="190" y2="70"/>
+<line class="gr" x1="70" y1="50" x2="70" y2="210"/>
+<line class="gr" x1="30" y1="90" x2="190" y2="90"/>
+<line class="gr" x1="90" y1="50" x2="90" y2="210"/>
+<line class="gr" x1="30" y1="110" x2="190" y2="110"/>
+<line class="gr" x1="110" y1="50" x2="110" y2="210"/>
+<line class="gr" x1="30" y1="130" x2="190" y2="130"/>
+<line class="gr" x1="130" y1="50" x2="130" y2="210"/>
+<line class="gr" x1="30" y1="150" x2="190" y2="150"/>
+<line class="gr" x1="150" y1="50" x2="150" y2="210"/>
+<line class="gr" x1="30" y1="170" x2="190" y2="170"/>
+<line class="gr" x1="170" y1="50" x2="170" y2="210"/>
+<line class="gr" x1="30" y1="190" x2="190" y2="190"/>
+<line class="gr" x1="300" y1="50" x2="300" y2="210"/>
+<line class="gr" x1="280" y1="70" x2="440" y2="70"/>
+<line class="gr" x1="320" y1="50" x2="320" y2="210"/>
+<line class="gr" x1="280" y1="90" x2="440" y2="90"/>
+<line class="gr" x1="340" y1="50" x2="340" y2="210"/>
+<line class="gr" x1="280" y1="110" x2="440" y2="110"/>
+<line class="gr" x1="360" y1="50" x2="360" y2="210"/>
+<line class="gr" x1="280" y1="130" x2="440" y2="130"/>
+<line class="gr" x1="380" y1="50" x2="380" y2="210"/>
+<line class="gr" x1="280" y1="150" x2="440" y2="150"/>
+<line class="gr" x1="400" y1="50" x2="400" y2="210"/>
+<line class="gr" x1="280" y1="170" x2="440" y2="170"/>
+<line class="gr" x1="420" y1="50" x2="420" y2="210"/>
+<line class="gr" x1="280" y1="190" x2="440" y2="190"/>
+<path class="la" d="M110,50 V210 M30,130 H190"/>
+<rect class="la" x="30" y="50" width="160" height="160"/>
+<text class="s ac" x="36" y="66">1</text><text class="s ac" x="116" y="66">2</text>
+<text class="s ac" x="36" y="146">3</text><text class="s ac" x="116" y="146">4</text>
+<path class="la" d="M320,50 V210 M400,50 V210 M280,90 H440 M280,170 H440"/>
+<rect class="la" x="280" y="50" width="160" height="160"/>
+<rect class="bxa" x="320" y="90" width="80" height="80"/>
+<text class="s ac" x="326" y="106">A</text>
+<circle class="fa" cx="100" cy="120" r="6"/><circle class="fa" cx="120" cy="120" r="6"/>
+<circle class="fa" cx="350" cy="120" r="6"/><circle class="fa" cx="370" cy="120" r="6"/>
+<text class="s wa" x="30" y="232">dots: different</text>
+<text class="s wa" x="30" y="248">windows, no talk</text>
+<text class="s ok" x="280" y="232">dots: same window A,</text>
+<text class="s ok" x="280" y="248">attention links them</text>
+<text class="s m" x="30" y="276">window = 4×4 patches here (7×7 in Swin)</text>
+</svg>
+<figcaption>Shifting the windows by half a window puts neighbors that were split by a border into one window, so information crosses windows layer by layer.</figcaption>
+</figure>
+
 ### Hierarchical Feature Maps
 
 Second innovation: Swin builds multi-scale feature maps like CNN. It starts with 4×4 patches — small, high-resolution tokens — then progressively merges patches between stages. Adjacent 2×2 patch groups get concatenated and projected down. Spatial resolution halves and channel depth doubles at each stage, producing feature pyramid:
@@ -127,6 +253,46 @@ Second innovation: Swin builds multi-scale feature maps like CNN. It starts with
 
 Same multi-scale structure as ResNet. Result: Swin drops straight into existing detection and segmentation frameworks — Feature Pyramid Networks, Mask R-CNN, UPerNet — anywhere CNN backbones were used. Then it beat CNNs on those benchmarks.
 
+<figure class="dg">
+<svg viewBox="0 0 480 300" role="img" aria-label="Swin builds a pyramid: 56 by 56 tokens with C channels, 28 by 28 with 2C, 14 by 14 with 4C, 7 by 7 with 8C. Patch merging concatenates each 2 by 2 group into 4C and a linear layer maps it to 2C.">
+<defs><marker id="b0906d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b0906e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="20" y="24">Four stages, like a CNN</text>
+<rect class="bxa" x="20" y="40" width="112" height="112"/>
+<rect class="bxa" x="172" y="96" width="56" height="56"/>
+<rect class="bxa" x="268" y="124" width="28" height="28"/>
+<rect class="bxa" x="336" y="138" width="14" height="14"/>
+<path class="ln" d="M134,145 H170" marker-end="url(#b0906d)"/>
+<path class="ln" d="M230,145 H266" marker-end="url(#b0906d)"/>
+<path class="ln" d="M298,145 H334" marker-end="url(#b0906d)"/>
+<text class="s" x="76" y="172" text-anchor="middle">56², C</text>
+<text class="s" x="200" y="172" text-anchor="middle">28², 2C</text>
+<text class="s" x="282" y="172" text-anchor="middle">14², 4C</text>
+<text class="s" x="350" y="172" text-anchor="middle">7², 8C</text>
+<text class="s m" x="76" y="190" text-anchor="middle">1/4</text>
+<text class="s m" x="200" y="190" text-anchor="middle">1/8</text>
+<text class="s m" x="282" y="190" text-anchor="middle">1/16</text>
+<text class="s m" x="350" y="190" text-anchor="middle">1/32</text>
+<text class="s ok" x="392" y="80">same sizes</text>
+<text class="s ok" x="392" y="96">as ResNet:</text>
+<text class="s ok" x="392" y="112">fits FPN,</text>
+<text class="s ok" x="392" y="128">Mask R-CNN</text>
+<line class="gr" x1="20" y1="206" x2="460" y2="206"/>
+<text class="h" x="20" y="230">Patch merging</text>
+<rect class="bx" x="20" y="242" width="24" height="24"/><text class="s" x="32" y="259" text-anchor="middle">C</text>
+<rect class="bx" x="44" y="242" width="24" height="24"/><text class="s" x="56" y="259" text-anchor="middle">C</text>
+<rect class="bx" x="20" y="266" width="24" height="24"/><text class="s" x="32" y="283" text-anchor="middle">C</text>
+<rect class="bx" x="44" y="266" width="24" height="24"/><text class="s" x="56" y="283" text-anchor="middle">C</text>
+<path class="la" d="M70,266 H104" marker-end="url(#b0906e)"/>
+<text class="s m" x="87" y="258" text-anchor="middle">2×2</text>
+<rect class="bx" x="106" y="250" width="110" height="32" rx="4"/><text class="s" x="161" y="271" text-anchor="middle">concat: 4C</text>
+<path class="la" d="M216,266 H250" marker-end="url(#b0906e)"/>
+<rect class="bxa" x="252" y="250" width="120" height="32" rx="4"/><text class="s" x="312" y="271" text-anchor="middle">linear → 2C</text>
+<text class="s m" x="384" y="262">size ÷2,</text>
+<text class="s m" x="384" y="278">channels ×2</text>
+</svg>
+<figcaption>Each stage merges 2×2 tokens into one, so the map halves and channels double, giving the /4 to /32 pyramid detectors expect.</figcaption>
+</figure>
+
 Swin became de facto vision backbone for dense prediction tasks. Swin v2 later scaled design to 3 billion parameters and 1536×1536 resolution, proving approach could grow.
 
 ## DeiT: Making ViT Practical Without Massive Data
@@ -134,6 +300,29 @@ Swin became de facto vision backbone for dense prediction tasks. Swin v2 later s
 ViT depended on hundreds of millions of training images. Real barrier. Most teams do not have JFT-300M lying around. Facebook Research's DeiT (Data-efficient Image Transformer, Touvron et al., 2021) showed ViT could train effectively on ImageNet-1k alone — with smarter setup.
 
 Key idea: **knowledge distillation**. Train strong CNN teacher, like RegNet. Then train ViT student to match teacher outputs. DeiT adds special **distillation token** beside [CLS] token. [CLS] token trains against ground-truth labels in standard way. Distillation token trains against teacher soft predictions — learning not only answer, but teacher uncertainty across classes.
+
+<figure class="dg">
+<svg viewBox="0 0 480 240" role="img" aria-label="DeiT input: CLS token, distillation token, then 196 patch tokens go through the ViT student encoder. The CLS output trains with cross-entropy on the true label. The distillation output trains to match the soft predictions of a CNN teacher such as RegNet.">
+<defs><marker id="b0906f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b0906g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="b0906h" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
+<rect class="bxa" x="20" y="30" width="64" height="30" rx="4"/><text class="s" x="52" y="50" text-anchor="middle">[CLS]</text>
+<rect class="bxo" x="92" y="30" width="64" height="30" rx="4"/><text class="s" x="124" y="50" text-anchor="middle">[DIST]</text>
+<rect class="bx" x="164" y="30" width="44" height="30" rx="4"/><text class="s" x="186" y="50" text-anchor="middle">P₁</text>
+<rect class="bx" x="214" y="30" width="44" height="30" rx="4"/><text class="s" x="236" y="50" text-anchor="middle">P₂</text>
+<text class="s m" x="276" y="50" text-anchor="middle">…</text>
+<rect class="bx" x="294" y="30" width="56" height="30" rx="4"/><text class="s" x="322" y="50" text-anchor="middle">P₁₉₆</text>
+<rect class="bx" x="20" y="80" width="330" height="34" rx="4"/><text class="s" x="185" y="102" text-anchor="middle">Transformer encoder (ViT student)</text>
+<path class="ln" d="M185,60 V78" marker-end="url(#b0906f)"/>
+<path class="la" d="M52,114 V146" marker-end="url(#b0906g)"/>
+<path class="lo" d="M124,114 C124,132 250,128 250,146" marker-end="url(#b0906h)"/>
+<rect class="bxa" x="20" y="148" width="140" height="44" rx="4"/><text class="s" x="90" y="166" text-anchor="middle">CE with</text><text class="s" x="90" y="184" text-anchor="middle">true label</text>
+<rect class="bxo" x="180" y="148" width="170" height="44" rx="4"/><text class="s" x="265" y="166" text-anchor="middle">match teacher</text><text class="s" x="265" y="184" text-anchor="middle">soft probs</text>
+<rect class="bx" x="370" y="148" width="96" height="44" rx="4"/><text class="s" x="418" y="166" text-anchor="middle">CNN teacher</text><text class="s m" x="418" y="184" text-anchor="middle">RegNet</text>
+<path class="ln" d="M370,170 H352" marker-end="url(#b0906f)"/>
+<text class="s m" x="20" y="218">hard labels + CNN's soft knowledge</text>
+<text class="s ok" x="20" y="236">→ trains on ImageNet-1k alone</text>
+</svg>
+<figcaption>DeiT adds a distillation token: [CLS] learns from true labels, [DIST] learns from a CNN teacher's soft outputs.</figcaption>
+</figure>
 
 Dual supervision — hard labels from dataset plus soft knowledge from CNN — gives ViT student enough signal to learn without 300 million images. Strong data augmentation, like RandAugment, random erasing, Mixup, and CutMix, filled rest. DeiT matched ViT-on-JFT performance using only ImageNet-1k, making vision transformers broadly accessible.
 
@@ -222,6 +411,37 @@ with torch.no_grad():
 
 # similarity might be [0.03, 0.91, 0.06] → blue jay
 ```
+
+<figure class="dg">
+<svg viewBox="0 0 480 300" role="img" aria-label="Zero-shot CLIP. The bird photo goes through the image encoder; three prompts go through the text encoder. Both embeddings are normalized, multiplied and softmaxed, giving cardinal 0.03, blue jay 0.91, robin 0.06, so the answer is blue jay.">
+<defs><marker id="b0906i" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
+<rect class="bx" x="20" y="30" width="130" height="34" rx="4"/><text class="s" x="85" y="52" text-anchor="middle">bird photo</text>
+<rect class="bxa" x="180" y="30" width="130" height="34" rx="4"/><text class="s" x="245" y="52" text-anchor="middle">image encoder</text>
+<rect class="bx" x="340" y="30" width="120" height="34" rx="4"/><text class="mono s" x="400" y="52" text-anchor="middle">img (1, d)</text>
+<path class="ln" d="M150,47 H178" marker-end="url(#b0906i)"/>
+<path class="ln" d="M310,47 H338" marker-end="url(#b0906i)"/>
+<text class="s m" x="20" y="92">"a photo of a …"</text>
+<rect class="bx" x="20" y="100" width="130" height="24" rx="4"/><text class="s" x="85" y="117" text-anchor="middle">cardinal</text>
+<rect class="bx" x="20" y="130" width="130" height="24" rx="4"/><text class="s" x="85" y="147" text-anchor="middle">blue jay</text>
+<rect class="bx" x="20" y="160" width="130" height="24" rx="4"/><text class="s" x="85" y="177" text-anchor="middle">robin</text>
+<rect class="bxa" x="180" y="100" width="130" height="84" rx="4"/><text class="s" x="245" y="146" text-anchor="middle">text encoder</text>
+<path class="ln" d="M150,112 H178" marker-end="url(#b0906i)"/>
+<path class="ln" d="M150,142 H178" marker-end="url(#b0906i)"/>
+<path class="ln" d="M150,172 H178" marker-end="url(#b0906i)"/>
+<rect class="bx" x="340" y="100" width="120" height="84" rx="4"/><text class="mono s" x="400" y="146" text-anchor="middle">txt (3, d)</text>
+<path class="ln" d="M310,142 H338" marker-end="url(#b0906i)"/>
+<path class="ln" d="M400,64 V72 H470 V214 H462" marker-end="url(#b0906i)"/>
+<path class="ln" d="M400,184 V198" marker-end="url(#b0906i)"/>
+<rect class="bxa" x="340" y="200" width="120" height="44" rx="4"/><text class="mono s" x="400" y="218" text-anchor="middle">norm, img@txtᵀ</text><text class="mono s" x="400" y="236" text-anchor="middle">softmax</text>
+<text class="s m" x="20" y="200">softmax scores</text>
+<text class="s" x="20" y="222">cardinal</text><rect class="bx" x="110" y="211" width="6" height="14"/><text class="mono s m" x="124" y="222">0.03</text>
+<text class="s" x="20" y="250">blue jay</text><rect class="bxo" x="110" y="239" width="164" height="14"/><text class="mono s ok" x="282" y="250">0.91</text>
+<text class="s" x="20" y="278">robin</text><rect class="bx" x="110" y="267" width="11" height="14"/><text class="mono s m" x="129" y="278">0.06</text>
+<text class="s ok" x="340" y="272">→ blue jay</text>
+<text class="s m" x="340" y="290">no training</text>
+</svg>
+<figcaption>For zero-shot classes, write each class as a text prompt; the prompt whose embedding is closest to the image embedding wins.</figcaption>
+</figure>
 
 CLIP zero-shot accuracy on ImageNet competes with fully supervised ResNet-50 trained on 1.28 million labeled ImageNet images. Model that never saw ImageNet labels ends up in same ballpark as model trained specifically on ImageNet. Wild result.
 
@@ -377,6 +597,40 @@ Modern vision shows up constantly in senior ML interviews. Questions separating 
 **Supervised vs. self-supervised vs. contrastive.** Traditional ImageNet training is supervised — you need 1.28 million labeled images. CLIP is contrastive — you need image-text pairs but no class labels. DINOv2 is self-supervised — you need images and nothing else. Each paradigm produces features with different strengths. Supervised features optimize for labeled task. CLIP features capture language-aligned semantics. DINOv2 features preserve spatial structure. Knowing when each fits shows depth.
 
 **The foundation model trade-off.** Do not fine-tune whole backbone for every task because catastrophic forgetting can destroy general features. Linear probing preserves them but limits adaptation. Practical answer usually sits in middle: fine-tune last few layers, or use adapters, or use LoRA. Interviewers want understanding of this spectrum from linear probing to full fine-tuning, and when each choice makes sense.
+
+<figure class="dg">
+<svg viewBox="0 0 480 270" role="img" aria-label="Three ways to adapt a foundation backbone. Linear probe: all layers frozen, only the head trains. Middle: train the last layers, adapters or LoRA. Full fine-tune: every layer trains. Left keeps general features but adapts least; right adapts most but may forget.">
+<rect class="bx" x="20" y="14" width="16" height="12"/><text class="s" x="42" y="25">frozen</text>
+<rect class="bxa" x="110" y="14" width="16" height="12"/><text class="s" x="132" y="25">trained</text>
+<rect class="bxa" x="50" y="44" width="80" height="22" rx="3"/><text class="s" x="90" y="60" text-anchor="middle">head</text>
+<rect class="bx" x="50" y="72" width="80" height="22" rx="3"/>
+<rect class="bx" x="50" y="98" width="80" height="22" rx="3"/>
+<rect class="bx" x="50" y="124" width="80" height="22" rx="3"/>
+<rect class="bx" x="50" y="150" width="80" height="22" rx="3"/>
+<rect class="bxa" x="200" y="44" width="80" height="22" rx="3"/><text class="s" x="240" y="60" text-anchor="middle">head</text>
+<rect class="bxa" x="200" y="72" width="80" height="22" rx="3"/>
+<rect class="bxa" x="200" y="98" width="80" height="22" rx="3"/>
+<rect class="bx" x="200" y="124" width="80" height="22" rx="3"/>
+<rect class="bx" x="200" y="150" width="80" height="22" rx="3"/>
+<rect class="bxa" x="350" y="44" width="80" height="22" rx="3"/><text class="s" x="390" y="60" text-anchor="middle">head</text>
+<rect class="bxa" x="350" y="72" width="80" height="22" rx="3"/>
+<rect class="bxa" x="350" y="98" width="80" height="22" rx="3"/>
+<rect class="bxa" x="350" y="124" width="80" height="22" rx="3"/>
+<rect class="bxa" x="350" y="150" width="80" height="22" rx="3"/>
+<text class="s m" x="90" y="188" text-anchor="middle">backbone</text>
+<text class="s m" x="240" y="188" text-anchor="middle">backbone</text>
+<text class="s m" x="390" y="188" text-anchor="middle">backbone</text>
+<text class="s" x="90" y="212" text-anchor="middle">linear probe</text>
+<text class="s" x="240" y="212" text-anchor="middle">last layers/LoRA</text>
+<text class="s" x="390" y="212" text-anchor="middle">full fine-tune</text>
+<text class="s ok" x="90" y="236" text-anchor="middle">keeps features</text>
+<text class="s wa" x="90" y="254" text-anchor="middle">adapts least</text>
+<text class="s ac" x="240" y="236" text-anchor="middle">usual choice</text>
+<text class="s ok" x="390" y="236" text-anchor="middle">adapts most</text>
+<text class="s wa" x="390" y="254" text-anchor="middle">may forget</text>
+</svg>
+<figcaption>The more of the backbone you train, the more it adapts and the more it risks forgetting general features; the middle is the usual answer.</figcaption>
+</figure>
 
 ## Recall
 1. How does ViT turn a 224×224 image into a token sequence, and what do positional embeddings and the [CLS] token do?

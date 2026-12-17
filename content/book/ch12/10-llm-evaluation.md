@@ -62,6 +62,35 @@ For each token in test sequence, model produces probability. We take log of that
 # were picking uniformly among ~6 options at each step.
 ```
 
+<figure class="dg">
+<svg viewBox="0 0 480 312" role="img" aria-label="Bar chart of surprise, minus log P, for four tokens: The 2.30, pizza 3.00, was 1.20, great 0.92. A dashed line marks the average 1.855. Perplexity is exp of 1.855, about 6.4.">
+<text class="s ac" x="20" y="22">surprise = −log P</text>
+<line class="ln" x1="40" y1="200" x2="460" y2="200"/>
+<rect class="bxa" x="75" y="85" width="50" height="115"/>
+<text class="s" x="100" y="79" text-anchor="middle">2.30</text>
+<text class="s" x="100" y="220" text-anchor="middle">"The"</text>
+<text class="s m" x="100" y="238" text-anchor="middle">P=0.1</text>
+<rect class="bxw" x="170" y="50" width="50" height="150"/>
+<text class="s" x="195" y="44" text-anchor="middle">3.00</text>
+<text class="s" x="195" y="220" text-anchor="middle">"pizza"</text>
+<text class="s m" x="195" y="238" text-anchor="middle">P=0.05</text>
+<rect class="bxa" x="265" y="140" width="50" height="60"/>
+<text class="s" x="290" y="134" text-anchor="middle">1.20</text>
+<text class="s" x="290" y="220" text-anchor="middle">"was"</text>
+<text class="s m" x="290" y="238" text-anchor="middle">P=0.3</text>
+<rect class="bxa" x="360" y="154" width="50" height="46"/>
+<text class="s" x="385" y="148" text-anchor="middle">0.92</text>
+<text class="s" x="385" y="220" text-anchor="middle">"great"</text>
+<text class="s m" x="385" y="238" text-anchor="middle">P=0.4</text>
+<line class="ln dash" x1="40" y1="107.3" x2="470" y2="107.3"/>
+<text class="s ac" x="470" y="100" text-anchor="end">avg 1.855</text>
+<rect class="bxo" x="110" y="252" width="260" height="32" rx="6"/>
+<text x="240" y="272.9" text-anchor="middle">PPL = exp(1.855) ≈ 6.4</text>
+<text class="s m" x="240" y="304" text-anchor="middle">like picking among ~6 words each step</text>
+</svg>
+<figcaption>Each bar is how surprised the model was by one token; the average surprise 1.855 gives perplexity e^1.855 ≈ 6.4.</figcaption>
+</figure>
+
 Perplexity of 1 means model predicted every token with 100% confidence. Never happens in practice. Perplexity of 50,000 (roughly vocabulary size) means model had no idea. Modern LLMs on well-matched text score somewhere between 5 and 30.
 
 When I first met perplexity, I thought definitive metric. Lower perplexity, better model, story over. Wrong. Model can have excellent perplexity — predict tokens brilliantly — while generating bland, generic text. It can predict “the” and “is” and “of” with high confidence, dragging average down, while staying clueless about words carrying meaning. Perplexity says nothing about instruction following, hallucinations, or safety.
@@ -81,6 +110,50 @@ Imagine gold-standard summary for pizza shop: *“Excellent pizza with notably s
 **ROUGE** (Recall-Oriented Understudy for Gisting Evaluation) is mirror image — it asks what fraction of reference n-grams appear in output. ROUGE-1 looks at unigrams, ROUGE-2 at bigrams, and ROUGE-L finds longest common subsequence. It was built for summarization, where covering key content matters more than exact phrasing. Same problem: “Excellent” and “love” don’t overlap, even though they carry similar meaning.
 
 **BERTScore** tried to fix this. Instead of counting matching strings, it uses BERT embeddings to compute semantic similarity between tokens. “Excellent” and “love” have similar embeddings, so they get high similarity score. It catches paraphrases BLEU and ROUGE miss.
+
+<figure class="dg">
+<svg viewBox="0 0 480 262" role="img" aria-label="Word chips for the reference summary and the ReviewBot output. Solid lines join exact matches: pizza, slow, service. A dashed line joins Excellent and love, which only BERTScore counts as a match.">
+<text class="s m" x="20" y="22">reference</text>
+<rect class="bx" x="20" y="30" width="76.8" height="28" rx="4"/>
+<text class="s" x="58.4" y="48.2" text-anchor="middle">Excellent</text>
+<rect class="bx" x="106.8" y="30" width="48" height="28" rx="4"/>
+<text class="s" x="130.8" y="48.2" text-anchor="middle">pizza</text>
+<rect class="bx" x="164.8" y="30" width="40.8" height="28" rx="4"/>
+<text class="s" x="185.2" y="48.2" text-anchor="middle">with</text>
+<rect class="bx" x="215.6" y="30" width="62.4" height="28" rx="4"/>
+<text class="s" x="246.8" y="48.2" text-anchor="middle">notably</text>
+<rect class="bx" x="288" y="30" width="40.8" height="28" rx="4"/>
+<text class="s" x="308.4" y="48.2" text-anchor="middle">slow</text>
+<rect class="bx" x="338.8" y="30" width="62.4" height="28" rx="4"/>
+<text class="s" x="370" y="48.2" text-anchor="middle">service</text>
+<text class="s m" x="20" y="204">ReviewBot output</text>
+<rect class="bx" x="20" y="158" width="76.8" height="28" rx="4"/>
+<text class="s" x="58.4" y="176.2" text-anchor="middle">Customers</text>
+<rect class="bx" x="104.8" y="158" width="40.8" height="28" rx="4"/>
+<text class="s" x="125.2" y="176.2" text-anchor="middle">love</text>
+<rect class="bx" x="153.6" y="158" width="33.6" height="28" rx="4"/>
+<text class="s" x="170.4" y="176.2" text-anchor="middle">the</text>
+<rect class="bx" x="195.2" y="158" width="55.2" height="28" rx="4"/>
+<text class="s" x="222.8" y="176.2" text-anchor="middle">pizza,</text>
+<rect class="bx" x="258.4" y="158" width="19.2" height="28" rx="4"/>
+<text class="s" x="268" y="176.2" text-anchor="middle">…</text>
+<rect class="bx" x="285.6" y="158" width="48" height="28" rx="4"/>
+<text class="s" x="309.6" y="176.2" text-anchor="middle">noted</text>
+<rect class="bx" x="341.6" y="158" width="40.8" height="28" rx="4"/>
+<text class="s" x="362" y="176.2" text-anchor="middle">slow</text>
+<rect class="bx" x="390.4" y="158" width="69.6" height="28" rx="4"/>
+<text class="s" x="425.2" y="176.2" text-anchor="middle">service.</text>
+<path class="lo" d="M131,58 L223,156"/>
+<path class="lo" d="M308,58 L362,156"/>
+<path class="lo" d="M370,58 L425,156"/>
+<path class="la dash" d="M58,58 L125,156"/>
+<path class="lo" d="M20,228 H50"/>
+<text class="s" x="58" y="232">exact match: BLEU, ROUGE count it</text>
+<path class="la dash" d="M20,248 H50"/>
+<text class="s" x="58" y="252">same meaning: only BERTScore sees it</text>
+</svg>
+<figcaption>BLEU and ROUGE only see exact word matches (solid); BERTScore also links words with the same meaning (dashed).</figcaption>
+</figure>
 
 But all three methods share fatal limitation for LLM evaluation: they need reference. For pizza shop, we wrote one gold summary. In real world, ReviewBot might summarize thousands of restaurants, and writing gold-standard summary for each is prohibitively expensive. For open-ended tasks like “write me a poem about autumn” or “help me debug this code,” sensible reference may not exist. Field needed evaluation methods that do not require knowing right answer in advance.
 
@@ -144,6 +217,60 @@ Paper that formalized this is **G-Eval** (2023). It showed LLM judges using chai
 
 But LLM judges have biases, and they’re not subtle. **Position bias**: in pairwise comparison, judges tend to prefer whichever response comes first (or last, depending on model). Fix: run every comparison twice with order swapped and check consistency. **Verbosity bias**: longer responses get higher scores, even when extra length is padding. Fix: explicitly instruct judge that conciseness matters and penalize unnecessary verbosity. **Self-preference bias**: if you use GPT-4 to judge GPT-4’s outputs, it rates them higher than equivalent outputs from Claude. Fix: use different model family as judge than model being evaluated.
 
+<figure class="dg">
+<svg viewBox="0 0 480 346" role="img" aria-label="The judge LLM reads the reviews and summary with a four-part rubric and returns scores: accuracy 5, completeness 4, conciseness 5, coherence 5. Below, a pairwise test runs twice with the order swapped; the same winner means the result holds, a flip means position bias.">
+<defs><marker id="b1210c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
+<rect class="bx" x="20" y="18" width="150" height="46" rx="6"/>
+<text class="s" x="95" y="37.4" text-anchor="middle">3 reviews +</text>
+<text class="s" x="95" y="53" text-anchor="middle">summary</text>
+<path class="ln" d="M170,41 H198" marker-end="url(#b1210c)"/>
+<rect class="bxa" x="200" y="18" width="120" height="46" rx="6"/>
+<text x="260" y="36.8" text-anchor="middle">judge LLM</text>
+<text class="s" x="260" y="54.3" text-anchor="middle">4-part rubric</text>
+<path class="ln" d="M320,41 H348" marker-end="url(#b1210c)"/>
+<rect class="bx" x="350" y="18" width="110" height="46" rx="6"/>
+<text class="s" x="405" y="45.2" text-anchor="middle">JSON scores</text>
+<text class="s" x="130" y="100" text-anchor="end">accuracy</text>
+<rect class="bxo" x="140" y="86" width="250" height="18" rx="2"/>
+<text class="s" x="398" y="100">5</text>
+<text class="s" x="130" y="128" text-anchor="end">completeness</text>
+<rect class="bxw" x="140" y="114" width="200" height="18" rx="2"/>
+<text class="s" x="348" y="128">4</text>
+<text class="s" x="130" y="156" text-anchor="end">conciseness</text>
+<rect class="bxo" x="140" y="142" width="250" height="18" rx="2"/>
+<text class="s" x="398" y="156">5</text>
+<text class="s" x="130" y="184" text-anchor="end">coherence</text>
+<rect class="bxo" x="140" y="170" width="250" height="18" rx="2"/>
+<text class="s" x="398" y="184">5</text>
+<text class="s m" x="20" y="214">completeness 4: missed 'worth the wait'</text>
+<line class="gr" x1="20" y1="230" x2="460" y2="230"/>
+<text class="h" x="20" y="254">Pairwise: run twice, swap order</text>
+<rect class="bxa" x="20" y="266" width="34" height="28" rx="4"/>
+<text class="s" x="37" y="284.2" text-anchor="middle">A</text>
+<rect class="bx" x="58" y="266" width="34" height="28" rx="4"/>
+<text class="s" x="75" y="284.2" text-anchor="middle">B</text>
+<path class="ln" d="M92,280 H126" marker-end="url(#b1210c)"/>
+<rect class="bx" x="128" y="266" width="80" height="28" rx="4"/>
+<text class="s" x="168" y="284.2" text-anchor="middle">judge</text>
+<path class="ln" d="M208,280 H242" marker-end="url(#b1210c)"/>
+<text class="s" x="248" y="285">A wins</text>
+<rect class="bx" x="20" y="304" width="34" height="28" rx="4"/>
+<text class="s" x="37" y="322.2" text-anchor="middle">B</text>
+<rect class="bxa" x="58" y="304" width="34" height="28" rx="4"/>
+<text class="s" x="75" y="322.2" text-anchor="middle">A</text>
+<path class="ln" d="M92,318 H126" marker-end="url(#b1210c)"/>
+<rect class="bx" x="128" y="304" width="80" height="28" rx="4"/>
+<text class="s" x="168" y="322.2" text-anchor="middle">judge</text>
+<path class="ln" d="M208,318 H242" marker-end="url(#b1210c)"/>
+<text class="s" x="248" y="323">A wins</text>
+<text class="s ok" x="330" y="282">same winner:</text>
+<text class="s ok" x="330" y="298">result holds</text>
+<text class="s wa" x="330" y="318">if it flips:</text>
+<text class="s wa" x="330" y="334">position bias</text>
+</svg>
+<figcaption>A rubric turns the judge into scores; swapping the order of a pair is the check for position bias.</figcaption>
+</figure>
+
 Economics make this approach transformative. Human evaluation costs $10–50+ per sample when you include annotator time, training, and quality control. LLM-as-judge costs $0.01–0.10 per sample and runs in seconds. That means you can evaluate hundreds of examples on every code commit instead of waiting for weekly human review cycle. For ReviewBot, we could evaluate summaries for every restaurant in dataset on every deploy, catching regressions before users do.
 
 ```python
@@ -190,6 +317,38 @@ Chatbot Arena applies this to LLMs. User types prompt and receives responses fro
 
 Trace one battle with ReviewBot framing. User submits three pizza reviews and asks for summary. Model A returns terse “Good pizza, bad service.” Model B returns ReviewBot’s more detailed summary. User picks Model B. If Model A had higher Elo going in, it loses more rating points than if it were already lower-rated. This self-correcting property makes system work — early mistakes get washed out as more data accumulates.
 
+<figure class="dg">
+<svg viewBox="0 0 480 250" role="img" aria-label="Two cases where model B beats model A. If A was rated higher, A loses a lot of rating and B gains a lot. If A was rated lower, A loses a little and B gains a little.">
+<defs><marker id="b1210dw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker><marker id="b1210do" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="20" y="22">Same battle result: B beats A</text>
+<text class="s m" x="20" y="52">Case 1: A was rated higher (upset)</text>
+<line class="gr" x1="40" y1="78" x2="440" y2="78"/>
+<line class="gr" x1="40" y1="104" x2="440" y2="104"/>
+<circle class="bxa" cx="330" cy="78" r="10"/>
+<text class="s" x="330" y="82" text-anchor="middle">A</text>
+<path class="lw" d="M318,78 H244" marker-end="url(#b1210dw)"/>
+<text class="s wa" x="350" y="82">loses a lot</text>
+<circle class="bx" cx="180" cy="104" r="10"/>
+<text class="s" x="180" y="108" text-anchor="middle">B</text>
+<path class="lo" d="M192,104 H266" marker-end="url(#b1210do)"/>
+<text class="s ok" x="160" y="108" text-anchor="end">gains a lot</text>
+<text class="s m" x="20" y="148">Case 2: A was rated lower (expected)</text>
+<line class="gr" x1="40" y1="174" x2="440" y2="174"/>
+<line class="gr" x1="40" y1="200" x2="440" y2="200"/>
+<circle class="bxa" cx="180" cy="174" r="10"/>
+<text class="s" x="180" y="178" text-anchor="middle">A</text>
+<path class="lw" d="M168,174 H150" marker-end="url(#b1210dw)"/>
+<text class="s wa" x="200" y="178">loses a little</text>
+<circle class="bx" cx="330" cy="200" r="10"/>
+<text class="s" x="330" y="204" text-anchor="middle">B</text>
+<path class="lo" d="M342,200 H360" marker-end="url(#b1210do)"/>
+<text class="s ok" x="310" y="204" text-anchor="end">gains a little</text>
+<text class="s m" x="40" y="236">lower rating</text>
+<text class="s m" x="440" y="236" text-anchor="end">higher rating</text>
+</svg>
+<figcaption>The same win moves ratings a lot when it is an upset and only a little when it was expected.</figcaption>
+</figure>
+
 What makes Arena compelling is what it *doesn’t* suffer from. No fixed test set to memorize. Prompts come from real users, so they reflect real use cases. Evaluation is blind, so models can’t be tuned for specific evaluators. Sheer volume (hundreds of thousands of battles) averages out individual voter biases.
 
 Or at least, that was theory. In early 2025, Meta submitted variant of Llama 4 that appeared specifically tuned for conversational preferences Arena voters reward — verbose, engaging, stylistically polished — without matching gains on other benchmarks. It briefly topped leaderboard, then community noticed discrepancy. Incident exposed that even crowdsourced evaluation can be gamed if you know what crowd prefers. No evaluation system is immune to optimization pressure. We’ll return to this later.
@@ -203,6 +362,42 @@ Consider what this means for ReviewBot. If we evaluate model on set of 200 resta
 Contamination problem has a few dimensions. **Direct contamination** happens when test questions appear verbatim in training data. **Indirect contamination** happens when training data contains discussions or solutions referencing benchmark (blog posts explaining MMLU answers, for instance). **Temporal contamination** happens when benchmark clean at launch gets absorbed into training data for later models.
 
 Detection is hard. You’d need access to full training dataset, which most model providers don’t share. Some mitigation strategies: use benchmarks that rotate questions (LiveBench, which refreshes monthly). Insert **canary strings** — unique, never-before-published text snippets — into test set and check whether model can reproduce them (if it can, test data leaked). Create your own eval set from scratch, since data you wrote yesterday can’t be in model trained last year. Use time-based splits: evaluate on inputs from after model’s training cutoff date.
+
+<figure class="dg">
+<svg viewBox="0 0 480 268" role="img" aria-label="Timeline with the training cutoff. Before it: direct copies of test questions, indirect blog posts on the answers, and temporal leaks where a clean benchmark is crawled later; these may be in training data. After it: your own new eval set and inputs dated after the cutoff, which the model never saw.">
+<defs><marker id="b1210e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
+<path class="ln dash" d="M290,30 V180"/>
+<text class="s m" x="290" y="22" text-anchor="middle">training cutoff</text>
+<rect class="bxw" x="20" y="40" width="125" height="50" rx="6"/>
+<text class="s wa" x="82.5" y="54.2" text-anchor="middle">direct</text>
+<text class="s" x="82.5" y="69.2" text-anchor="middle">questions</text>
+<text class="s" x="82.5" y="84.2" text-anchor="middle">copied in</text>
+<rect class="bxw" x="155" y="40" width="125" height="50" rx="6"/>
+<text class="s wa" x="217.5" y="54.2" text-anchor="middle">indirect</text>
+<text class="s" x="217.5" y="69.2" text-anchor="middle">blog posts</text>
+<text class="s" x="217.5" y="84.2" text-anchor="middle">on answers</text>
+<rect class="bxw" x="85" y="98" width="130" height="50" rx="6"/>
+<text class="s wa" x="150" y="112.2" text-anchor="middle">temporal</text>
+<text class="s" x="150" y="127.2" text-anchor="middle">clean at launch,</text>
+<text class="s" x="150" y="142.2" text-anchor="middle">crawled later</text>
+<rect class="bxo" x="310" y="40" width="150" height="50" rx="6"/>
+<text class="s ok" x="385" y="54.2" text-anchor="middle">safe</text>
+<text class="s" x="385" y="69.2" text-anchor="middle">your own new</text>
+<text class="s" x="385" y="84.2" text-anchor="middle">eval set</text>
+<rect class="bxo" x="310" y="98" width="150" height="50" rx="6"/>
+<text class="s ok" x="385" y="112.2" text-anchor="middle">safe</text>
+<text class="s" x="385" y="127.2" text-anchor="middle">inputs after</text>
+<text class="s" x="385" y="142.2" text-anchor="middle">the cutoff</text>
+<path class="ln" d="M20,168 H458" marker-end="url(#b1210e)"/>
+<text class="s m" x="456" y="160" text-anchor="end">time</text>
+<text class="s wa" x="150" y="190" text-anchor="middle">may be in training data</text>
+<text class="s ok" x="385" y="190" text-anchor="middle">model never saw it</text>
+<text class="s m" x="20" y="222">Canary string: if the model can repeat it,</text>
+<text class="s m" x="20" y="240">the test set leaked into training.</text>
+<text class="s m" x="20" y="258">LiveBench: questions refresh every month.</text>
+</svg>
+<figcaption>Anything published before the cutoff may be in the training data; data made after it is safe to test on.</figcaption>
+</figure>
 
 By 2024, contamination was so pervasive that nearly every major pre-2023 benchmark had been partially compromised. This is one reason field has been in constant arms race, producing harder, newer benchmarks to stay ahead of training data.
 
@@ -237,6 +432,70 @@ kappa = cohen_kappa_score(annotator_1, annotator_2, weights="quadratic")
 # weights="quadratic" means disagreeing by 1 point is penalized less
 # than disagreeing by 3 points. Use this for ordinal scales.
 ```
+
+<figure class="dg">
+<svg viewBox="0 0 480 238" role="img" aria-label="Two annotators rate 10 summaries. They give the same score on 6 items and differ by one point on the other 4. Below, the Cohen kappa scale: under 0.4 poor, 0.4 to 0.6 moderate, 0.6 to 0.8 substantial, over 0.8 excellent.">
+<text class="s m" x="20" y="36">annot. 1</text>
+<text class="s m" x="20" y="66">annot. 2</text>
+<rect class="bxo" x="110" y="18" width="36" height="28"/>
+<text class="s" x="128" y="36.2" text-anchor="middle">4</text>
+<rect class="bxo" x="110" y="48" width="36" height="28"/>
+<text class="s" x="128" y="66.2" text-anchor="middle">4</text>
+<rect class="bxw" x="146" y="18" width="36" height="28"/>
+<text class="s" x="164" y="36.2" text-anchor="middle">3</text>
+<rect class="bxw" x="146" y="48" width="36" height="28"/>
+<text class="s" x="164" y="66.2" text-anchor="middle">4</text>
+<rect class="bxo" x="182" y="18" width="36" height="28"/>
+<text class="s" x="200" y="36.2" text-anchor="middle">5</text>
+<rect class="bxo" x="182" y="48" width="36" height="28"/>
+<text class="s" x="200" y="66.2" text-anchor="middle">5</text>
+<rect class="bxo" x="218" y="18" width="36" height="28"/>
+<text class="s" x="236" y="36.2" text-anchor="middle">2</text>
+<rect class="bxo" x="218" y="48" width="36" height="28"/>
+<text class="s" x="236" y="66.2" text-anchor="middle">2</text>
+<rect class="bxw" x="254" y="18" width="36" height="28"/>
+<text class="s" x="272" y="36.2" text-anchor="middle">4</text>
+<rect class="bxw" x="254" y="48" width="36" height="28"/>
+<text class="s" x="272" y="66.2" text-anchor="middle">3</text>
+<rect class="bxo" x="290" y="18" width="36" height="28"/>
+<text class="s" x="308" y="36.2" text-anchor="middle">3</text>
+<rect class="bxo" x="290" y="48" width="36" height="28"/>
+<text class="s" x="308" y="66.2" text-anchor="middle">3</text>
+<rect class="bxw" x="326" y="18" width="36" height="28"/>
+<text class="s" x="344" y="36.2" text-anchor="middle">5</text>
+<rect class="bxw" x="326" y="48" width="36" height="28"/>
+<text class="s" x="344" y="66.2" text-anchor="middle">4</text>
+<rect class="bxo" x="362" y="18" width="36" height="28"/>
+<text class="s" x="380" y="36.2" text-anchor="middle">4</text>
+<rect class="bxo" x="362" y="48" width="36" height="28"/>
+<text class="s" x="380" y="66.2" text-anchor="middle">4</text>
+<rect class="bxo" x="398" y="18" width="36" height="28"/>
+<text class="s" x="416" y="36.2" text-anchor="middle">2</text>
+<rect class="bxo" x="398" y="48" width="36" height="28"/>
+<text class="s" x="416" y="66.2" text-anchor="middle">2</text>
+<rect class="bxw" x="434" y="18" width="36" height="28"/>
+<text class="s" x="452" y="36.2" text-anchor="middle">3</text>
+<rect class="bxw" x="434" y="48" width="36" height="28"/>
+<text class="s" x="452" y="66.2" text-anchor="middle">4</text>
+<text class="s" x="110" y="98">6 of 10 exact; the other 4 differ by 1</text>
+<text class="s m" x="20" y="136">Cohen's κ: agreement beyond chance</text>
+<rect class="bxw" x="20" y="146" width="180" height="28"/>
+<text class="s" x="110" y="164.2" text-anchor="middle">poor</text>
+<rect class="bx" x="200" y="146" width="90" height="28"/>
+<text class="s" x="245" y="164.2" text-anchor="middle">moderate</text>
+<rect class="bx" x="290" y="146" width="90" height="28"/>
+<text class="s" x="335" y="164.2" text-anchor="middle">substantial</text>
+<rect class="bxo" x="380" y="146" width="90" height="28"/>
+<text class="s" x="425" y="164.2" text-anchor="middle">excellent</text>
+<text class="s m" x="20" y="192" text-anchor="middle">0</text>
+<text class="s m" x="200" y="192" text-anchor="middle">0.4</text>
+<text class="s m" x="290" y="192" text-anchor="middle">0.6</text>
+<text class="s m" x="380" y="192" text-anchor="middle">0.8</text>
+<text class="s m" x="470" y="192" text-anchor="middle">1</text>
+<text class="s mono" x="20" y="222">κ = (observed − chance) / (1 − chance)</text>
+</svg>
+<figcaption>The two annotators match on 6 of 10 items and miss by one point on the rest; kappa grades agreement after removing chance.</figcaption>
+</figure>
 
 Cost math is sobering. Three annotators, 200 examples, 5 minutes per example: that’s 50 person-hours. At $25/hour, one round of human evaluation costs $1,250. And you probably need it before every major launch. LLM-as-judge on same 200 examples costs $2–20 and takes 5 minutes of wall-clock time. Practical strategy most production teams use: layered approach. LLM-as-judge on every commit for fast feedback, weekly human spot-checks on 20–50 examples to calibrate judge, and full human evaluation before major launches as final gate.
 
@@ -288,6 +547,35 @@ Most powerful pattern for growing custom evals is **eval flywheel**: ship produc
 # The eval set becomes your most valuable asset.
 ```
 
+<figure class="dg">
+<svg viewBox="0 0 480 278" role="img" aria-label="A cycle: Deploy, users find failures, add each failure as an eval case, improve the model or prompt, run the full eval suite, deploy again. In the middle: start with 50 cases, 300 plus after 6 months, each incident becomes a test.">
+<defs><marker id="b1210ga" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
+<rect class="bxa" x="165" y="20" width="150" height="40" rx="6"/>
+<text x="240" y="44.9" text-anchor="middle">Deploy</text>
+<rect class="bxw" x="315" y="90" width="150" height="40" rx="6"/>
+<text class="s" x="390" y="106.4" text-anchor="middle">Users find</text>
+<text class="s" x="390" y="122" text-anchor="middle">failures</text>
+<rect class="bx" x="265" y="220" width="150" height="40" rx="6"/>
+<text class="s" x="340" y="236.4" text-anchor="middle">Add failure</text>
+<text class="s" x="340" y="252" text-anchor="middle">as eval case</text>
+<rect class="bx" x="65" y="220" width="150" height="40" rx="6"/>
+<text class="s" x="140" y="236.4" text-anchor="middle">Improve</text>
+<text class="s" x="140" y="252" text-anchor="middle">model/prompt</text>
+<rect class="bx" x="15" y="90" width="150" height="40" rx="6"/>
+<text class="s" x="90" y="106.4" text-anchor="middle">Run full</text>
+<text class="s" x="90" y="122" text-anchor="middle">eval suite</text>
+<path class="la" d="M315,40 H390 V88" marker-end="url(#b1210ga)"/>
+<path class="la" d="M390,130 V218" marker-end="url(#b1210ga)"/>
+<path class="la" d="M265,240 H217" marker-end="url(#b1210ga)"/>
+<path class="la" d="M140,220 V132" marker-end="url(#b1210ga)"/>
+<path class="la" d="M90,90 V40 H163" marker-end="url(#b1210ga)"/>
+<text class="s" x="240" y="140" text-anchor="middle">start: 50 cases</text>
+<text class="s ok" x="240" y="160" text-anchor="middle">6 months: 300+</text>
+<text class="s m" x="240" y="180" text-anchor="middle">1 incident = 1 test</text>
+</svg>
+<figcaption>Every production failure becomes a test case, so the eval set keeps growing round after round.</figcaption>
+</figure>
+
 ## Goodhart’s Law and the Eval Crisis
 
 Century-old observation from economics haunts every evaluation system here: **“When a measure becomes a target, it ceases to be a good measure.”** This is Goodhart’s Law, and it is most important concept in LLM evaluation.
@@ -301,6 +589,22 @@ For ReviewBot, Goodhart’s Law means we can’t rely on any single metric or be
 Favorite part of this problem: despite years of work, no one has clean solution. Best defense is defense in depth: multiple evaluation methods, multiple metrics, regular calibration against human judgment, and healthy skepticism toward any single number. Moment you start saying “our eval score is 4.2 out of 5, we’re good” is moment you’ve stopped actually evaluating.
 
 I still trip on this. I’ll optimize prompt for two days, watch LLM-judge score climb from 3.8 to 4.3, celebrate, then discover “improvement” came from model producing longer, more hedged responses that judge likes but users find annoying. Score went up. Product got worse. Tension never fully goes away.
+
+<figure class="dg">
+<svg viewBox="0 0 480 252" role="img" aria-label="Sketch over two days of prompt tuning: the LLM-judge score climbs from 3.8 to 4.3 while the value users get goes down, because answers became longer and more hedged.">
+<line class="ln" x1="50" y1="40" x2="50" y2="190"/>
+<line class="ln" x1="50" y1="190" x2="450" y2="190"/>
+<path class="la" d="M60,160 C160,150 300,90 440,60"/>
+<path class="lw dash" d="M60,80 C180,84 300,130 440,160"/>
+<text class="s ac" x="66" y="178">3.8</text>
+<text class="s ac" x="440" y="48" text-anchor="end">judge score 4.3</text>
+<text class="s wa" x="440" y="180" text-anchor="end">user value</text>
+<text class="s m" x="450" y="208" text-anchor="end">prompt tuning, 2 days →</text>
+<text class="s m" x="20" y="230">answers got longer and more hedged:</text>
+<text class="s wa" x="20" y="246">score went up, product got worse</text>
+</svg>
+<figcaption>The judge score rises while real user value falls: the measure became the target.</figcaption>
+</figure>
 
 ## Recall
 1. How is perplexity computed, and what does a perplexity of about 6 mean?

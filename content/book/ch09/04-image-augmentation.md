@@ -32,6 +32,35 @@ Invariance = key to everything that follows. Formally: for some transformation T
 
 Subtlety worth flagging. In classification, want invariance — label shouldn't change. In object detection or segmentation, want something different: **equivariance**. Input shifts right → bounding box shifts right too. Output transforms *predictably* alongside input, not stays fixed. Distinction becomes critical for task-specific pipelines. Conflated these two concepts for years — caused real grief in detection tasks where augmentation pipeline was silently breaking bounding box alignment.
 
+<figure class="dg">
+<svg viewBox="0 0 480 214" role="img" aria-label="Left: flipping an image does not change the class label. Right: shifting an object moves its bounding box the same way.">
+<defs><marker id="b0904am" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="20" y="22">classify: invariant</text>
+<text class="h" x="250" y="22">detect: equivariant</text>
+<rect class="bx" x="20" y="40" width="70" height="70"/>
+<circle class="bxa" cx="42" cy="75" r="14"/>
+<rect class="bx" x="130" y="40" width="70" height="70"/>
+<circle class="bxa" cx="178" cy="75" r="14"/>
+<path class="ln" d="M94,80 H126" marker-end="url(#b0904am)"/>
+<text class="s" x="110" y="70" text-anchor="middle">flip</text>
+<text class="s ok" x="55" y="132" text-anchor="middle">apple</text>
+<text class="s ok" x="165" y="132" text-anchor="middle">apple</text>
+<text class="mono s" x="20" y="170">f(T(x)) = f(x)</text>
+<rect class="bx" x="250" y="40" width="70" height="70"/>
+<circle class="bxa" cx="272" cy="75" r="14"/>
+<rect class="lo dash" x="254" y="57" width="36" height="36"/>
+<rect class="bx" x="360" y="40" width="70" height="70"/>
+<circle class="bxa" cx="408" cy="75" r="14"/>
+<rect class="lo dash" x="390" y="57" width="36" height="36"/>
+<path class="ln" d="M324,80 H356" marker-end="url(#b0904am)"/>
+<text class="s" x="340" y="70" text-anchor="middle">shift</text>
+<text class="s ok" x="250" y="132">box moves too</text>
+<text class="mono s" x="250" y="170">f(T(x)) = T(f(x))</text>
+<text class="s m" x="20" y="204">each augmentation is a claim the label survives it</text>
+</svg>
+<figcaption>Classification wants the output to stay the same; detection wants the box to move with the object.</figcaption>
+</figure>
+
 Other way to think about it: training set = tiny sample from vast distribution of images model encounters in real world. Studio-lit product photos don't prepare model for dimly-lit warehouse shelves. Augmentation stretches/warps training distribution to better cover deployment distribution. It's regularization, but instead of generic "make weights smaller" approach of weight decay, augmentation injects specific domain knowledge about what shouldn't matter.
 
 ## The Running Example: A Tiny Fruit Classifier
@@ -66,6 +95,27 @@ Horizontal flipping safe for most natural images but dangerous for specific doma
 ### Random Crop and Resize
 
 If forced to pick single augmentation, this is it. `RandomResizedCrop` selects random rectangular patch — typically 8%–100% of original image area, aspect ratio between 3/4 and 4/3 — resizes to network's input resolution.
+
+<figure class="dg">
+<svg viewBox="0 0 480 224" role="img" aria-label="RandomResizedCrop picks a random patch covering 8 to 100 percent of the image area with aspect ratio between 3/4 and 4/3, then resizes it to 224 by 224.">
+<defs><marker id="b0904cam" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="s m" x="20" y="22">original image</text>
+<rect class="bx" x="20" y="30" width="150" height="150"/>
+<rect class="lw dash" x="28" y="38" width="42" height="42"/>
+<text class="s wa" x="49" y="64" text-anchor="middle">8%</text>
+<rect class="la" x="52" y="86" width="109" height="82"/>
+<text class="s ac" x="106" y="132" text-anchor="middle">4/3 patch</text>
+<path class="la" d="M174,120 H318" marker-end="url(#b0904cam)"/>
+<text class="s ac" x="246" y="110" text-anchor="middle">resize</text>
+<rect class="bxa" x="330" y="60" width="110" height="110"/>
+<text class="mono s" x="385" y="120" text-anchor="middle">224×224</text>
+<text class="s m" x="330" y="192">new patch</text>
+<text class="s m" x="330" y="208">every epoch</text>
+<text class="s" x="20" y="198">area 8%–100%</text>
+<text class="s" x="20" y="214">aspect 3/4 to 4/3</text>
+</svg>
+<figcaption>Each time, a random patch of 8–100% of the area is cut out and resized to the network input size.</figcaption>
+</figure>
 
 For fruit classifier, transformative. Model no longer assumes apple is centered. Sometimes sees entire apple, sometimes tight crop of skin texture, sometimes just stem. Learns all partial views belong to same class. Every modern ImageNet recipe — ResNet, EfficientNet, ConvNeXt, DeiT — uses this as primary augmentation. Not glamorous, but responsible for more accuracy than any single architectural innovation.
 
@@ -118,6 +168,39 @@ For fruit, grayscale tricky — color genuinely informative, not spurious. Grays
 
 Subtle but critical rule: color augmentations must happen **before** pixel normalization. Standard ordering: spatial transforms → color transforms → convert to tensor → normalize with ImageNet mean/std. Normalize first then jitter brightness → pixel values outside distribution model expects. This bug hides for weeks — model still "kind of works," learns to compensate for weird inputs, but accuracy takes unexplained hit nobody can diagnose until someone looks at actual pixel values.
 
+<figure class="dg">
+<svg viewBox="0 0 480 210" role="img" aria-label="Right order: flip and crop, color jitter, ToTensor, Normalize. Bug: ToTensor, Normalize, then color jitter, which pushes values off the range the model expects.">
+<defs><marker id="b0904dm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b0904dwm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h ok" x="20" y="22">right order</text>
+<rect class="bx" x="20" y="32" width="100" height="34" rx="4"/>
+<text class="s" x="70" y="54" text-anchor="middle">flip, crop</text>
+<path class="ln" d="M120,49 H132" marker-end="url(#b0904dm)"/>
+<rect class="bx" x="134" y="32" width="100" height="34" rx="4"/>
+<text class="s" x="184" y="54" text-anchor="middle">color jitter</text>
+<path class="ln" d="M234,49 H246" marker-end="url(#b0904dm)"/>
+<rect class="bx" x="248" y="32" width="100" height="34" rx="4"/>
+<text class="s" x="298" y="54" text-anchor="middle">ToTensor</text>
+<path class="ln" d="M348,49 H360" marker-end="url(#b0904dm)"/>
+<rect class="bxo" x="362" y="32" width="100" height="34" rx="4"/>
+<text class="s" x="412" y="54" text-anchor="middle">Normalize</text>
+<text class="h wa" x="20" y="106">bug</text>
+<rect class="bx" x="20" y="116" width="100" height="34" rx="4"/>
+<text class="s" x="70" y="138" text-anchor="middle">ToTensor</text>
+<path class="ln" d="M120,133 H132" marker-end="url(#b0904dm)"/>
+<rect class="bx" x="134" y="116" width="100" height="34" rx="4"/>
+<text class="s" x="184" y="138" text-anchor="middle">Normalize</text>
+<path class="ln" d="M234,133 H246" marker-end="url(#b0904dm)"/>
+<rect class="bxw" x="248" y="116" width="100" height="34" rx="4"/>
+<text class="s" x="298" y="138" text-anchor="middle">color jitter</text>
+<path class="lw" d="M348,133 H360" marker-end="url(#b0904dwm)"/>
+<rect class="bxw" x="362" y="116" width="100" height="34" rx="4"/>
+<text class="s" x="412" y="138" text-anchor="middle">off range</text>
+<text class="s m" x="20" y="182">model still "kind of works", accuracy drops</text>
+<text class="s m" x="20" y="200">and nobody sees why</text>
+</svg>
+<figcaption>Color jitter must run before Normalize; after it, pixel values land outside the range the pretrained model expects.</figcaption>
+</figure>
+
 ```python
 # Adding color transforms to our fruit pipeline
 color_augmented = T.Compose([
@@ -165,6 +248,43 @@ cutout = A.CoarseDropout(
 # That 88% training accuracy is a good sign — it's not memorizing anymore
 ```
 
+<figure class="dg">
+<svg viewBox="0 0 480 236" role="img" aria-label="Fruit classifier accuracy as augmentations are added: train 100, 95, 91, 88 percent; test 42, 61, 68, 72 percent for none, geometric, color and cutout.">
+<text class="s wa" x="20" y="20">train acc</text>
+<text class="s ok" x="120" y="20">test acc</text>
+<path class="ln" d="M70,30 V200 H460"/>
+<text class="s m" x="64" y="44" text-anchor="end">100%</text>
+<text class="s m" x="64" y="204" text-anchor="end">40%</text>
+<path class="lw" d="M100,40.0 L210,53.3 L320,64.0 L430,72.0"/>
+<path class="lo" d="M100,194.7 L210,144.0 L320,125.3 L430,114.7"/>
+<circle class="fw" cx="100" cy="40.0" r="3.5"/>
+<circle class="fo" cx="100" cy="194.7" r="3.5"/>
+<text class="s" x="100" y="32" text-anchor="middle">100%</text>
+<text class="s" x="94" y="188.667" text-anchor="end">42%</text>
+<circle class="fw" cx="210" cy="53.3" r="3.5"/>
+<circle class="fo" cx="210" cy="144.0" r="3.5"/>
+<text class="s" x="210" y="45.3333" text-anchor="middle">95%</text>
+<text class="s" x="210" y="162" text-anchor="middle">61%</text>
+<circle class="fw" cx="320" cy="64.0" r="3.5"/>
+<circle class="fo" cx="320" cy="125.3" r="3.5"/>
+<text class="s" x="320" y="56" text-anchor="middle">91%</text>
+<text class="s" x="320" y="143.333" text-anchor="middle">68%</text>
+<circle class="fw" cx="430" cy="72.0" r="3.5"/>
+<circle class="fo" cx="430" cy="114.7" r="3.5"/>
+<text class="s" x="430" y="64" text-anchor="middle">88%</text>
+<text class="s" x="430" y="132.667" text-anchor="middle">72%</text>
+<path class="ln dash" d="M100,46.0 V188.7"/>
+<text class="s m" x="108" y="120">gap 58</text>
+<path class="ln dash" d="M430,78.0 V108.7"/>
+<text class="s m" x="424" y="98" text-anchor="end">gap 16</text>
+<text class="s" x="100" y="222" text-anchor="middle">none</text>
+<text class="s" x="210" y="222" text-anchor="middle">+geometric</text>
+<text class="s" x="320" y="222" text-anchor="middle">+color</text>
+<text class="s" x="430" y="222" text-anchor="middle">+cutout</text>
+</svg>
+<figcaption>Each added augmentation lowers train accuracy a little and lifts test accuracy, so the gap shrinks from 58 to 16 points.</figcaption>
+</figure>
+
 ## MixUp — The Insanity of Blending Images
 
 **MixUp** (Zhang et al., 2018) sounds like joke first time. Take two training images — apple and banana. Pick random blending weight λ from Beta distribution (typically α=0.2). Create new image: λ × apple + (1-λ) × banana. Same for labels: target becomes λ × "apple" + (1-λ) × "banana." Feed this ghostly double-exposure to model, ask it to predict soft label.
@@ -188,6 +308,23 @@ def mixup(x_a, y_a, x_b, y_b, alpha=0.2):
 ```
 
 α parameter deserves attention. At α=0.2, Beta distribution heavily concentrated near 0 and 1 — most blends are "mostly one image with hint of other." At α=1.0, distribution becomes uniform — equal probability of any blend ratio. Larger α → more aggressive mixing, stronger regularization, slower convergence. For fruit classifier with 30 images, α=0.2 gives nice boost without making training unstable.
+
+<figure class="dg">
+<svg viewBox="0 0 480 232" role="img" aria-label="Sketch of the Beta distribution for the MixUp weight lambda from 0 to 1: with alpha 0.2 it is high near 0 and 1 and low in the middle; with alpha 1 it is flat.">
+<defs><marker id="b0904fm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="s m" x="20" y="20">how often each λ is drawn</text>
+<path class="ln" d="M60,30 V190 H456" marker-end="url(#b0904fm)"/>
+<path class="lw" d="M61.9,36.0 L63.8,36.0 L65.7,36.0 L67.6,43.3 L69.5,66.7 L71.4,83.0 L73.3,95.1 L75.2,104.3 L77.1,111.7 L79.0,117.7 L80.9,122.7 L82.8,127.0 L84.7,130.7 L86.6,133.8 L88.5,136.6 L90.4,139.1 L92.3,141.3 L94.2,143.3 L96.1,145.0 L98.0,146.7 L99.9,148.1 L101.8,149.5 L103.7,150.7 L105.6,151.9 L107.5,152.9 L109.4,153.9 L111.3,154.8 L113.2,155.7 L115.1,156.5 L117.0,157.2 L118.9,157.9 L120.8,158.5 L122.7,159.2 L124.6,159.7 L126.5,160.3 L128.4,160.8 L130.3,161.3 L132.2,161.8 L134.1,162.2 L136.0,162.6 L137.9,163.0 L139.8,163.4 L141.7,163.8 L143.6,164.1 L145.5,164.5 L147.4,164.8 L149.3,165.1 L151.2,165.4 L153.1,165.6 L155.0,165.9 L156.9,166.2 L158.8,166.4 L160.7,166.6 L162.6,166.8 L164.5,167.1 L166.4,167.3 L168.3,167.5 L170.2,167.6 L172.1,167.8 L174.0,168.0 L175.9,168.2 L177.8,168.3 L179.7,168.5 L181.6,168.6 L183.5,168.7 L185.4,168.9 L187.3,169.0 L189.2,169.1 L191.1,169.2 L193.0,169.4 L194.9,169.5 L196.8,169.6 L198.7,169.7 L200.6,169.8 L202.5,169.8 L204.4,169.9 L206.3,170.0 L208.2,170.1 L210.1,170.2 L212.0,170.2 L213.9,170.3 L215.8,170.3 L217.7,170.4 L219.6,170.5 L221.5,170.5 L223.4,170.6 L225.3,170.6 L227.2,170.6 L229.1,170.7 L231.0,170.7 L232.9,170.7 L234.8,170.8 L236.7,170.8 L238.6,170.8 L240.5,170.8 L242.4,170.8 L244.3,170.8 L246.2,170.9 L248.1,170.9 L250.0,170.9 L251.9,170.9 L253.8,170.9 L255.7,170.8 L257.6,170.8 L259.5,170.8 L261.4,170.8 L263.3,170.8 L265.2,170.8 L267.1,170.7 L269.0,170.7 L270.9,170.7 L272.8,170.6 L274.7,170.6 L276.6,170.6 L278.5,170.5 L280.4,170.5 L282.3,170.4 L284.2,170.3 L286.1,170.3 L288.0,170.2 L289.9,170.2 L291.8,170.1 L293.7,170.0 L295.6,169.9 L297.5,169.8 L299.4,169.8 L301.3,169.7 L303.2,169.6 L305.1,169.5 L307.0,169.4 L308.9,169.2 L310.8,169.1 L312.7,169.0 L314.6,168.9 L316.5,168.7 L318.4,168.6 L320.3,168.5 L322.2,168.3 L324.1,168.2 L326.0,168.0 L327.9,167.8 L329.8,167.6 L331.7,167.5 L333.6,167.3 L335.5,167.1 L337.4,166.8 L339.3,166.6 L341.2,166.4 L343.1,166.2 L345.0,165.9 L346.9,165.6 L348.8,165.4 L350.7,165.1 L352.6,164.8 L354.5,164.5 L356.4,164.1 L358.3,163.8 L360.2,163.4 L362.1,163.0 L364.0,162.6 L365.9,162.2 L367.8,161.8 L369.7,161.3 L371.6,160.8 L373.5,160.3 L375.4,159.7 L377.3,159.2 L379.2,158.5 L381.1,157.9 L383.0,157.2 L384.9,156.5 L386.8,155.7 L388.7,154.8 L390.6,153.9 L392.5,152.9 L394.4,151.9 L396.3,150.7 L398.2,149.5 L400.1,148.1 L402.0,146.7 L403.9,145.0 L405.8,143.3 L407.7,141.3 L409.6,139.1 L411.5,136.6 L413.4,133.8 L415.3,130.7 L417.2,127.0 L419.1,122.7 L421.0,117.7 L422.9,111.7 L424.8,104.3 L426.7,95.1 L428.6,83.0 L430.5,66.7 L432.4,43.3 L434.3,36.0 L436.2,36.0 L438.1,36.0"/>
+<path class="lo" d="M60,130 H440"/>
+<text class="s ok" x="250" y="122" text-anchor="middle">α = 1.0: flat</text>
+<text class="s wa" x="250" y="160" text-anchor="middle">α = 0.2</text>
+<text class="s" x="60" y="208" text-anchor="middle">λ=0</text>
+<text class="s" x="250" y="208" text-anchor="middle">0.5</text>
+<text class="s" x="440" y="208" text-anchor="middle">1</text>
+<text class="mono s" x="20" y="228">x = λ·a + (1−λ)·b</text>
+</svg>
+<figcaption>With α = 0.2 most draws are near 0 or 1 (mostly one image); with α = 1 every blend ratio is equally likely.</figcaption>
+</figure>
 
 MixUp limitation: blended images globally mixed — every pixel is weighted average. Produces unnatural, ghostly images hard to localize objects in. For classification, fine. For detection/segmentation where spatial coherence matters, MixUp less useful. This limitation led directly to next idea.
 
@@ -243,6 +380,34 @@ CutMix:   Paste a patch from image B onto image A → blend labels by area
           Strength: locally coherent patches + label mixing
           Gets both benefits, avoids both weaknesses
 ```
+
+<figure class="dg">
+<svg viewBox="0 0 480 236" role="img" aria-label="Three panels. Cutout: an apple image with a 32 by 32 black patch, label 1.0 apple. MixUp: apple and banana blended over the whole image, label mixed by lambda. CutMix: a 64 by 64 banana patch pasted on the apple, label 0.92 apple and 0.08 banana.">
+<text class="h" x="80" y="24" text-anchor="middle">Cutout</text>
+<text class="h" x="240" y="24" text-anchor="middle">MixUp</text>
+<text class="h" x="400" y="24" text-anchor="middle">CutMix</text>
+<rect class="bx" x="20" y="38" width="120" height="120"/>
+<text x="80" y="104" text-anchor="middle">apple</text>
+<rect class="fb" x="105" y="48" width="17" height="17"/>
+<rect class="ln" x="105" y="48" width="17" height="17"/>
+<rect class="bx" x="180" y="38" width="120" height="120"/>
+<rect class="bxa dash" x="188" y="46" width="104" height="104"/>
+<text x="240" y="96" text-anchor="middle">apple</text>
+<text class="m" x="240" y="122" text-anchor="middle">banana</text>
+<rect class="bx" x="340" y="38" width="120" height="120"/>
+<text x="400" y="104" text-anchor="middle">apple</text>
+<rect class="bxw" x="412" y="48" width="34" height="34"/>
+<text class="s" x="80" y="182" text-anchor="middle">1.0 apple</text>
+<text class="s" x="240" y="182" text-anchor="middle">λ·apple +</text>
+<text class="s" x="400" y="182" text-anchor="middle">0.92 apple +</text>
+<text class="s" x="240" y="198" text-anchor="middle">(1−λ)·banana</text>
+<text class="s" x="400" y="198" text-anchor="middle">0.08 banana</text>
+<text class="s wa" x="80" y="226" text-anchor="middle">zeros: wasted</text>
+<text class="s wa" x="240" y="226" text-anchor="middle">ghostly blend</text>
+<text class="s ok" x="400" y="226" text-anchor="middle">every pixel used</text>
+</svg>
+<figcaption>Cutout wastes the erased pixels, MixUp blurs the whole image, CutMix keeps every patch real and mixes labels by area.</figcaption>
+</figure>
 
 ## Mosaic and Detection-Specific Augmentation
 
@@ -336,6 +501,31 @@ In **classification**, annotation = single label for whole image. Any transform 
 
 In **object detection**, each annotation includes bounding box coordinates. Every spatial transform — flip, rotation, crop, resize, affine — must also transform bounding boxes. Flip image horizontally → every bbox x-coordinate must mirror around image center. Crop image → bboxes outside crop removed or clipped. Forget to transform boxes = silently misaligned labels. Model trains on images where box says "dog" but points at empty sky. Debugged this exact problem twice — production systems training for days before anyone noticed mAP wasn't improving.
 
+<figure class="dg">
+<svg viewBox="0 0 480 276" role="img" aria-label="Flipping a detection image must also mirror each box. Correct: the box moves with the object. Bug: the image is flipped but the box stays and points at empty background.">
+<defs><marker id="b0904hm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="s m" x="20" y="26">original</text>
+<text class="s ok" x="280" y="26">flip image + boxes</text>
+<rect class="bx" x="20" y="36" width="180" height="90"/>
+<circle class="bxa" cx="60" cy="81" r="18"/>
+<rect class="lo" x="36" y="57" width="48" height="48"/>
+<path class="ln" d="M204,81 H274" marker-end="url(#b0904hm)"/>
+<text class="s" x="240" y="72" text-anchor="middle">flip</text>
+<rect class="bx" x="280" y="36" width="180" height="90"/>
+<circle class="bxa" cx="420" cy="81" r="18"/>
+<rect class="lo" x="396" y="57" width="48" height="48"/>
+<text class="mono s" x="20" y="150">box: x_min′ = W − x_max</text>
+<text class="s wa" x="280" y="164">bug: box not moved</text>
+<rect class="bx" x="280" y="174" width="180" height="90"/>
+<circle class="bxa" cx="420" cy="219" r="18"/>
+<rect class="lw dash" x="316" y="195" width="48" height="48"/>
+<text class="s wa" x="20" y="206">box says "dog"</text>
+<text class="s wa" x="20" y="224">but points at sky</text>
+<text class="s m" x="20" y="250">trains for days, mAP stuck</text>
+</svg>
+<figcaption>A flip must mirror every box too; a box left behind points at empty background.</figcaption>
+</figure>
+
 In **segmentation**, annotation = pixel-level mask same size as image. Every spatial transform applied to image must apply identically to mask. Flip image → flip mask. Rotate image → rotate mask with same angle and interpolation. Use nearest-neighbor interpolation for masks (not bilinear) to avoid creating spurious fractional class labels.
 
 ```python
@@ -419,6 +609,41 @@ Alternatives: **Kornia** runs augmentations on GPU as pure PyTorch tensor operat
 Trick that feels like it shouldn't work: at inference time, instead of predicting on single image, create several augmented versions — original, horizontal flip, few slightly different crops — run each through model, average predictions. Result almost always more accurate than any single prediction.
 
 Same reason ensembles work. Different augmented views trigger slightly different internal representations. Some views → more confident about correct class, others less so. But errors tend to be *uncorrelated* across views — model doesn't make same mistake on horizontally flipped image as on slightly cropped one. Averaging reduces prediction variance without increasing bias. Ensemble where "different models" = same model seeing different perspectives of same input.
+
+<figure class="dg">
+<svg viewBox="0 0 480 250" role="img" aria-label="Test-time augmentation: one image becomes 5 views, original, horizontal flip and 3 random crops; the same model predicts on each and the predictions are averaged.">
+<defs><marker id="b0904im" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b0904iam" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
+<rect class="bx" x="20" y="98" width="70" height="40" rx="4"/>
+<text class="s" x="55" y="122" text-anchor="middle">image</text>
+<rect class="bxa" x="130" y="24" width="110" height="28" rx="4"/>
+<text class="s" x="185" y="42" text-anchor="middle">original</text>
+<path class="ln" d="M90,118 L126,38" marker-end="url(#b0904im)"/>
+<path class="ln" d="M240,38 H276" marker-end="url(#b0904im)"/>
+<rect class="bxa" x="130" y="64" width="110" height="28" rx="4"/>
+<text class="s" x="185" y="82" text-anchor="middle">h-flip</text>
+<path class="ln" d="M90,118 L126,78" marker-end="url(#b0904im)"/>
+<path class="ln" d="M240,78 H276" marker-end="url(#b0904im)"/>
+<rect class="bx" x="130" y="104" width="110" height="28" rx="4"/>
+<text class="s" x="185" y="122" text-anchor="middle">random crop</text>
+<path class="ln" d="M90,118 L126,118" marker-end="url(#b0904im)"/>
+<path class="ln" d="M240,118 H276" marker-end="url(#b0904im)"/>
+<rect class="bx" x="130" y="144" width="110" height="28" rx="4"/>
+<text class="s" x="185" y="162" text-anchor="middle">random crop</text>
+<path class="ln" d="M90,118 L126,158" marker-end="url(#b0904im)"/>
+<path class="ln" d="M240,158 H276" marker-end="url(#b0904im)"/>
+<rect class="bx" x="130" y="184" width="110" height="28" rx="4"/>
+<text class="s" x="185" y="202" text-anchor="middle">random crop</text>
+<path class="ln" d="M90,118 L126,198" marker-end="url(#b0904im)"/>
+<path class="ln" d="M240,198 H276" marker-end="url(#b0904im)"/>
+<rect class="bx" x="280" y="24" width="70" height="188" rx="4"/>
+<text class="s" x="315" y="122" text-anchor="middle">model</text>
+<path class="la" d="M350,118 H376" marker-end="url(#b0904iam)"/>
+<rect class="bxo" x="380" y="98" width="80" height="40" rx="4"/>
+<text class="s" x="420" y="122" text-anchor="middle">average</text>
+<text class="s wa" x="20" y="240">5 views → 5 forward passes → 5× time</text>
+</svg>
+<figcaption>TTA runs the same model on 5 views of one image and averages the outputs, at 5× the cost.</figcaption>
+</figure>
 
 ```python
 def predict_with_tta(model, image, n_augments=5):

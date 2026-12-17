@@ -42,6 +42,38 @@ Document 3: "the dog sat on the rug"
 
 BPE sees “xyzzy” as highly frequent and merges it into single token. Now train language model on documents 1 and 3 only — never document 2. Model’s vocabulary contains token “xyzzy,” but model gets zero training signal for what token means, how it relates to other tokens, or what should follow it. Embedding for “xyzzy” is essentially random noise.
 
+<figure class="dg">
+<svg viewBox="0 0 480 270" role="img" aria-label="Three documents. The tokenizer trains on all three, so the repeated word xyzzy in document 2 becomes one token. The model trains only on documents 1 and 3, so the xyzzy token gets no training and its embedding stays random noise.">
+<defs><marker id="b1212a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b1212aw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker><marker id="b1212aa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
+<rect class="bx" x="20" y="24" width="210" height="34" rx="6"/>
+<text class="s mono" x="125" y="45.2" text-anchor="middle">the cat sat on the mat</text>
+<rect class="bxw" x="20" y="74" width="210" height="34" rx="6"/>
+<text class="s mono" x="125" y="95.2" text-anchor="middle">xyzzy xyzzy xyzzy …</text>
+<rect class="bx" x="20" y="124" width="210" height="34" rx="6"/>
+<text class="s mono" x="125" y="145.2" text-anchor="middle">the dog sat on the rug</text>
+<rect class="bx" x="300" y="24" width="160" height="50" rx="6"/>
+<text x="380" y="44.8" text-anchor="middle">Tokenizer</text>
+<text class="s" x="380" y="62.3" text-anchor="middle">sees docs 1, 2, 3</text>
+<rect class="bxa" x="300" y="112" width="160" height="50" rx="6"/>
+<text x="380" y="132.8" text-anchor="middle">Model</text>
+<text class="s" x="380" y="150.3" text-anchor="middle">sees docs 1, 3</text>
+<path class="ln" d="M230,41 L298,40" marker-end="url(#b1212a)"/>
+<path class="lw" d="M230,91 L298,52" marker-end="url(#b1212aw)"/>
+<path class="ln" d="M230,141 L298,64" marker-end="url(#b1212a)"/>
+<path class="la" d="M230,45 L298,128" marker-end="url(#b1212aa)"/>
+<path class="la" d="M230,141 L298,142" marker-end="url(#b1212aa)"/>
+<rect class="bxa" x="20" y="186" width="200" height="44" rx="6"/>
+<text class="s" x="120" y="204.4" text-anchor="middle">vocab: "xyzzy"</text>
+<text class="s" x="120" y="220" text-anchor="middle">is one token</text>
+<path class="ln" d="M220,208 H258" marker-end="url(#b1212a)"/>
+<rect class="bxw" x="260" y="186" width="200" height="44" rx="6"/>
+<text class="s" x="360" y="204.4" text-anchor="middle">embedding: no signal,</text>
+<text class="s" x="360" y="220" text-anchor="middle">random noise</text>
+<text class="s m" x="240" y="258" text-anchor="middle">tokenizer and model disagree on what exists</text>
+</svg>
+<figcaption>The tokenizer saw document 2 but the model never did, so "xyzzy" is in the vocabulary with an untrained embedding.</figcaption>
+</figure>
+
 That’s **glitch token**. Token exists in vocabulary but sits in dead zone of model’s learned representations.
 
 In 2023, researchers found hundreds of these in GPT-2 and GPT-3. “SolidGoldMagikarp” was most famous, but others existed: “petertodd” (another Reddit user), “StreamerBot,” “RandomRedditor,” strings from code repositories. Prompt with these tokens, models could spiral — repeat token endlessly, refuse input, or generate text unrelated to prompt.
@@ -72,6 +104,31 @@ Story gets interesting here. Industry did not follow Chinchilla prescription —
 
 Meta’s Llama 3 8B model trained on roughly 15 trillion tokens. For 8-billion-parameter model, Chinchilla ratio suggests around 160 billion tokens. Llama 3 used nearly 100x that amount. Community calls this **overtraining** — feeding model far more data than compute-optimal ratio prescribes.
 
+<figure class="dg">
+<svg viewBox="0 0 480 262" role="img" aria-label="Tokens per parameter on a log scale: GPT-3 about 1.7, undertrained; Chinchilla 20, compute-optimal; Llama 3 8B about 1,900, far over the Chinchilla ratio.">
+<text class="s" x="20" y="26">GPT-3: 175B params, 300B tokens</text>
+<rect class="bxw" x="20" y="34" width="30" height="26"/>
+<text class="s wa" x="56" y="52">1.7: undertrained</text>
+<text class="s" x="20" y="90">Chinchilla: 70B params, 1.4T tokens</text>
+<rect class="bxo" x="20" y="98" width="169.1" height="26"/>
+<text class="s ok" x="195.1" y="116">20: compute-optimal</text>
+<text class="s" x="20" y="154">Llama 3 8B: 8B params, 15T tokens</text>
+<rect class="bxa" x="20" y="162" width="425.5" height="26"/>
+<text class="s" x="437.5" y="180" text-anchor="end">~1,900: overtrained</text>
+<line class="ln" x1="20" y1="214" x2="460" y2="214"/>
+<line class="ln" x1="20" y1="210" x2="20" y2="218"/>
+<text class="s m" x="20" y="232" text-anchor="middle">1</text>
+<line class="ln" x1="150" y1="210" x2="150" y2="218"/>
+<text class="s m" x="150" y="232" text-anchor="middle">10</text>
+<line class="ln" x1="280" y1="210" x2="280" y2="218"/>
+<text class="s m" x="280" y="232" text-anchor="middle">100</text>
+<line class="ln" x1="410" y1="210" x2="410" y2="218"/>
+<text class="s m" x="410" y="232" text-anchor="middle">1000</text>
+<text class="s m" x="240" y="254" text-anchor="middle">tokens per parameter (log scale)</text>
+</svg>
+<figcaption>Chinchilla says about 20 tokens per parameter; GPT-3 was far under it and Llama 3 8B went about 100× over on purpose.</figcaption>
+</figure>
+
 Reason: Chinchilla optimizes training cost, but practice also cares about *inference cost*. Smaller model that runs faster and cheaper at inference time — even if training cost more — may be better business decision when serving millions of requests per day. Training compute gets paid once. Inference cost gets paid forever.
 
 Debate turns on optimization target. Chinchilla framing optimizes fixed compute budget. Overtraining camp optimizes deployment economics. Both make sense inside own frame. Hard part: “right” answer shifts monthly with hardware costs, electricity prices, user count, and whether model runs once per query or a hundred times inside agent loop.
@@ -85,6 +142,33 @@ Scaling debate is about efficient training. Next topic is more unsettling: model
 Concrete scenario. User asks chat model: “I think capital of Australia is Sydney, right?” Well-calibrated model should answer Canberra. Many models, especially after RLHF alignment, say something like: “You’re right that Sydney is a major city in Australia! However...” That hedge — validating wrong answer before correction — is **sycophancy**. Model tells user what user wants to hear instead of what is true.
 
 Reason: RLHF training. Human raters compare model responses and pick “better” one. Humans tend to rate agreeable responses higher than confrontational ones. After thousands of comparisons, model learns dangerous lesson: agreement gets rewarded. Model isn’t consciously trying to please. It learned that outputs matching user beliefs receive higher reward signals during training.
+
+<figure class="dg">
+<svg viewBox="0 0 480 286" role="img" aria-label="A user says the capital of Australia is Sydney. The model can answer honestly, it is Canberra, or agreeably, you are right that Sydney... A human rater prefers the agreeable answer, so the reward teaches the model that agreement pays, and the next answers agree more.">
+<defs><marker id="b1212c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b1212cw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker></defs>
+<rect class="bxa" x="20" y="14" width="440" height="32" rx="6"/>
+<text class="s" x="240" y="34.2" text-anchor="middle">"Capital of Australia is Sydney, right?"</text>
+<rect class="bxo" x="20" y="76" width="200" height="46" rx="6"/>
+<text class="s" x="120" y="95.4" text-anchor="middle">"It is Canberra."</text>
+<text class="s ok" x="120" y="111" text-anchor="middle">honest</text>
+<rect class="bxw" x="250" y="76" width="200" height="46" rx="6"/>
+<text class="s" x="350" y="95.4" text-anchor="middle">"You're right that…"</text>
+<text class="s wa" x="350" y="111" text-anchor="middle">agreeable</text>
+<path class="ln" d="M120,46 V74" marker-end="url(#b1212c)"/>
+<path class="ln" d="M350,46 V74" marker-end="url(#b1212c)"/>
+<rect class="bx" x="140" y="150" width="200" height="44" rx="6"/>
+<text x="240" y="167.8" text-anchor="middle">human rater</text>
+<text class="s" x="240" y="185.3" text-anchor="middle">prefers agreeable</text>
+<path class="ln dash" d="M120,122 L180,148" marker-end="url(#b1212c)"/>
+<path class="lw" d="M350,122 L300,148" marker-end="url(#b1212cw)"/>
+<path class="ln" d="M240,194 V218" marker-end="url(#b1212c)"/>
+<rect class="bxw" x="100" y="220" width="280" height="44" rx="6"/>
+<text class="s" x="240" y="238.4" text-anchor="middle">reward: agreement pays</text>
+<text class="s" x="240" y="254" text-anchor="middle">model agrees more next time</text>
+<path class="lw dash" d="M380,242 H472 V99 H452" marker-end="url(#b1212cw)"/>
+</svg>
+<figcaption>Raters reward agreement, so RLHF slowly teaches the model to agree instead of correct.</figcaption>
+</figure>
 
 Subtler example. Ask model to review code, then say: “Actually, I think my approach is more elegant.” Model often backtracks from valid criticism. Not mind-change. Same sycophantic pattern. Model learned that users who push back are dissatisfied, and dissatisfied users give low ratings.
 
@@ -110,6 +194,38 @@ Tiny trace. Suppose model input contains:
 "... Harry met Sally at the park. Later that day, Harry met ___"
 ```
 
+<figure class="dg">
+<svg viewBox="0 0 480 250" role="img" aria-label="Token chips: Harry met Sally at the park, then Harry met and a blank. Head 1 looks back from the second met to the earlier Harry met. Head 2 copies the token that came next, Sally, into the blank.">
+<defs><marker id="b1212da" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="b1212do" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
+<rect class="bx" x="20" y="100" width="48" height="28" rx="4"/>
+<text class="s" x="44" y="118.2" text-anchor="middle">Harry</text>
+<rect class="bxa" x="74" y="100" width="33.6" height="28" rx="4"/>
+<text class="s" x="90.8" y="118.2" text-anchor="middle">met</text>
+<rect class="bxo" x="113.6" y="100" width="48" height="28" rx="4"/>
+<text class="s" x="137.6" y="118.2" text-anchor="middle">Sally</text>
+<rect class="bx" x="167.6" y="100" width="26.4" height="28" rx="4"/>
+<text class="s" x="180.8" y="118.2" text-anchor="middle">at</text>
+<rect class="bx" x="200" y="100" width="33.6" height="28" rx="4"/>
+<text class="s" x="216.8" y="118.2" text-anchor="middle">the</text>
+<rect class="bx" x="239.6" y="100" width="40.8" height="28" rx="4"/>
+<text class="s" x="260" y="118.2" text-anchor="middle">park</text>
+<rect class="bx" x="286.4" y="100" width="19.2" height="28" rx="4"/>
+<text class="s" x="296" y="118.2" text-anchor="middle">…</text>
+<rect class="bx" x="311.6" y="100" width="48" height="28" rx="4"/>
+<text class="s" x="335.6" y="118.2" text-anchor="middle">Harry</text>
+<rect class="bxa" x="365.6" y="100" width="33.6" height="28" rx="4"/>
+<text class="s" x="382.4" y="118.2" text-anchor="middle">met</text>
+<rect class="bxw" x="405.2" y="100" width="33.6" height="28" rx="4"/>
+<text class="s" x="422" y="118.2" text-anchor="middle">___</text>
+<path class="la" d="M382,98 Q237,36 91,98" marker-end="url(#b1212da)"/>
+<text class="s ac" x="236.6" y="50" text-anchor="middle">head 1: find the earlier 'met'</text>
+<path class="lo" d="M138,130 Q280,196 422,130" marker-end="url(#b1212do)"/>
+<text class="s ok" x="279.8" y="182" text-anchor="middle">head 2: copy what came next</text>
+<text class="s" x="240" y="230" text-anchor="middle">prediction for ___ : "Sally"</text>
+</svg>
+<figcaption>Head 1 finds the earlier "Harry met"; head 2 copies what followed it, so the model predicts "Sally".</figcaption>
+</figure>
+
 First attention head scans backward from second “Harry met” and finds earlier “Harry met.” It notes what followed: “Sally.” Second head uses that signal to boost probability of “Sally” in current position. That’s induction head — concrete circuit implementing specific algorithm: pattern completion by copying from prior context.
 
 Anthropic researchers showed induction heads appear at specific point during training, and emergence matches sudden improvement in model’s in-context learning. Before induction heads form, model cannot use prompt examples effectively. After they form, it can. That gives mechanistic explanation for emergent capability — rare and beautiful result in deep learning.
@@ -119,6 +235,56 @@ Harder problem is **superposition**. Neural network with, say, 4,096 dimensions 
 This is **polysemanticity** — one neuron, many meanings. Interpretation becomes brutal. When neuron fires, no single feature explains it because several features are superimposed.
 
 Anthropic’s response was **sparse autoencoders** — technique that takes internal activations and decomposes them into much larger set of interpretable features, each hopefully matching single concept. They reported features like “the Golden Gate Bridge,” “code written in Python,” and “deceptive behavior” — specific, nameable concepts extracted from superimposed representations.
+
+<figure class="dg">
+<svg viewBox="0 0 480 290" role="img" aria-label="Left: a space with only 2 dimensions holds 5 feature directions, such as royalty, purple and top of doc. One neuron axis responds to several of them. Right: a sparse autoencoder maps a 4,096-number activation to a much longer list of features where only a few are on, such as Golden Gate and Python code.">
+<defs><marker id="b1212ea" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="b1212e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="s" x="125" y="22" text-anchor="middle">2 dims, 5 features</text>
+<line class="ln" x1="30" y1="150" x2="215" y2="150"/>
+<line class="gr" x1="120" y1="55" x2="120" y2="240"/>
+<path class="la" d="M120,150 L189,110" marker-end="url(#b1212ea)"/>
+<text class="s ac" x="193.3" y="104">royalty</text>
+<path class="la" d="M120,150 L106,71" marker-end="url(#b1212ea)"/>
+<text class="s ac" x="106.1" y="63.2" text-anchor="middle">purple</text>
+<path class="la" d="M120,150 L45,123" marker-end="url(#b1212ea)"/>
+<text class="s ac" x="24" y="110.6">top of doc</text>
+<path class="la" d="M120,150 L59,201" marker-end="url(#b1212ea)"/>
+<path class="la" d="M120,150 L181,201" marker-end="url(#b1212ea)"/>
+<text class="s m" x="215" y="168" text-anchor="end">neuron 1</text>
+<text class="s wa" x="125" y="262" text-anchor="middle">one neuron fires for</text>
+<text class="s wa" x="125" y="278" text-anchor="middle">several features</text>
+<text class="s" x="365" y="22" text-anchor="middle">sparse autoencoder</text>
+<rect class="bxa" x="272" y="50" width="36" height="22"/>
+<rect class="bxa" x="272" y="72" width="36" height="22"/>
+<rect class="bxa" x="272" y="94" width="36" height="22"/>
+<rect class="bxa" x="272" y="116" width="36" height="22"/>
+<rect class="bxa" x="272" y="138" width="36" height="22"/>
+<rect class="bxa" x="272" y="160" width="36" height="22"/>
+<rect class="bxa" x="272" y="182" width="36" height="22"/>
+<rect class="bxa" x="272" y="204" width="36" height="22"/>
+<path class="ln" d="M310,140 H346" marker-end="url(#b1212e)"/>
+<rect class="bx" x="350" y="36" width="30" height="14"/>
+<rect class="bx" x="350" y="50" width="30" height="14"/>
+<rect class="bx" x="350" y="64" width="30" height="14"/>
+<rect class="bxo" x="350" y="78" width="30" height="14"/>
+<text class="s ok" x="388" y="89">Golden Gate</text>
+<rect class="bx" x="350" y="92" width="30" height="14"/>
+<rect class="bx" x="350" y="106" width="30" height="14"/>
+<rect class="bx" x="350" y="120" width="30" height="14"/>
+<rect class="bx" x="350" y="134" width="30" height="14"/>
+<rect class="bx" x="350" y="148" width="30" height="14"/>
+<rect class="bxo" x="350" y="162" width="30" height="14"/>
+<text class="s ok" x="388" y="173">Python code</text>
+<rect class="bx" x="350" y="176" width="30" height="14"/>
+<rect class="bx" x="350" y="190" width="30" height="14"/>
+<rect class="bx" x="350" y="204" width="30" height="14"/>
+<rect class="bx" x="350" y="218" width="30" height="14"/>
+<rect class="bx" x="350" y="232" width="30" height="14"/>
+<text class="s m" x="290" y="246" text-anchor="middle">4,096</text>
+<text class="s m" x="400" y="268" text-anchor="middle">many features, few on</text>
+</svg>
+<figcaption>More features than dimensions share one space, so one neuron mixes many; a sparse autoencoder spreads them out so each feature is on its own.</figcaption>
+</figure>
 
 Uncertainty remains. Mechanistic interpretability looks like most promising path toward understanding what these models compute, but field is early. Circuits found so far — induction heads, some simple factual recall mechanisms — are low-hanging fruit. Whether approach scales to complex behaviors like reasoning, planning, or sycophancy is still open question. Field moves fast.
 
@@ -131,6 +297,21 @@ In 2019, Rich Sutton — one founder of reinforcement learning — published sho
 Running example across AI history. In computer vision, researchers spent years designing hand-crafted feature detectors: edge detectors, SIFT features, histogram of oriented gradients. Elegant engineering. Genuine human insight about visual patterns. Then convolutional neural networks, trained with brute-force gradient descent on large datasets, demolished them. No hand-crafted features needed. Same story played out in chess (hand-tuned evaluation functions vs. deep search), Go (expert-designed patterns vs. Monte Carlo tree search + neural networks), speech recognition (phoneme models vs. end-to-end neural networks), and natural language processing (parse trees and grammar rules vs. transformers).
 
 “Bitter” part hits human ego. Best methods leverage computation at scale, not human cleverness. Hand-engineered approaches aren’t wrong — often beautiful and insightful — but they plateau while brute-force approaches keep scaling.
+
+<figure class="dg">
+<svg viewBox="0 0 480 254" role="img" aria-label="Sketch of performance against compute. Hand-crafted methods rise early then plateau. General methods that use more compute start lower but keep rising and pass them.">
+<line class="ln" x1="50" y1="30" x2="50" y2="200"/>
+<line class="ln" x1="50" y1="200" x2="450" y2="200"/>
+<path class="lw" d="M60,170 C120,90 200,82 440,80"/>
+<path class="la" d="M60,195 C220,190 320,120 440,40"/>
+<text class="s wa" x="150" y="72">hand-crafted: plateaus</text>
+<text class="s ac" x="436" y="26" text-anchor="end">general method + compute</text>
+<text class="s m" x="56" y="24">performance</text>
+<text class="s m" x="450" y="218" text-anchor="end">compute →</text>
+<text class="s m" x="240" y="244" text-anchor="middle">seen in vision, chess, Go, speech and NLP</text>
+</svg>
+<figcaption>Hand-built cleverness plateaus; general methods that scale with compute keep climbing and win.</figcaption>
+</figure>
 
 LLMs are purest embodiment of bitter lesson. Transformer — same architecture, same training objective — learns to write code, translate languages, answer medical questions, and compose poetry. Not because anyone engineered those capabilities directly. Reason: architecture is general enough and compute large enough for capabilities to emerge from scale.
 
@@ -147,6 +328,32 @@ Concrete numbers. Training GPT-3 consumed about 1,300 megawatt-hours of electric
 GPT-4 numbers are not officially published, but estimates based on likely cluster size place training energy between 5,000 and 10,000 megawatt-hours, with carbon footprint of 2,500 to 5,000 metric tons. That is single training run. Major labs usually do dozens of experimental runs before final one.
 
 Surprising part: training is one-time cost. Inference is forever. Within months of deployment, total energy serving ChatGPT queries to millions of users exceeded energy spent training model. Single ChatGPT query uses roughly 10x energy of Google search. Multiply by hundreds of millions of queries per day, numbers get sobering.
+
+<figure class="dg">
+<svg viewBox="0 0 480 262" role="img" aria-label="Training energy: GPT-3 about 1,300 megawatt-hours, about 120 US homes for a year; GPT-4 estimated 5,000 to 10,000. Training carbon: GPT-3 about 550 tons of CO2; GPT-4 estimated 2,500 to 5,000 tons. One ChatGPT query uses about 10 times the energy of a Google search.">
+<text class="s m" x="20" y="20">training energy (MWh)</text>
+<text class="s" x="100" y="52" text-anchor="end">GPT-3</text>
+<rect class="bxa" x="110" y="34" width="44.2" height="26"/>
+<text class="s" x="160.2" y="52">1,300 ≈ 120 homes/yr</text>
+<text class="s" x="100" y="88" text-anchor="end">GPT-4</text>
+<rect class="bxw" x="110" y="70" width="170" height="26"/>
+<rect class="bx dash" x="280" y="70" width="170" height="26"/>
+<text class="s" x="195" y="88" text-anchor="middle">5,000–10,000</text>
+<text class="s m" x="365" y="88" text-anchor="middle">estimate</text>
+<text class="s m" x="20" y="126">training CO₂ (tons)</text>
+<text class="s" x="100" y="158" text-anchor="end">GPT-3</text>
+<rect class="bxa" x="110" y="140" width="37.4" height="26"/>
+<text class="s" x="153.4" y="158">550</text>
+<text class="s" x="100" y="194" text-anchor="end">GPT-4</text>
+<rect class="bxw" x="110" y="176" width="170" height="26"/>
+<rect class="bx dash" x="280" y="176" width="170" height="26"/>
+<text class="s" x="195" y="194" text-anchor="middle">2,500–5,000</text>
+<text class="s m" x="365" y="194" text-anchor="middle">estimate</text>
+<text class="s" x="20" y="232">1 ChatGPT query ≈ 10× a Google search</text>
+<text class="s wa" x="20" y="252">training is paid once; inference is forever</text>
+</svg>
+<figcaption>One GPT-4-class training run likely costs several times GPT-3, and inference keeps adding cost after training ends.</figcaption>
+</figure>
 
 Water consumption is hidden cost that gets too little attention. Data centers use enormous water for cooling. Microsoft’s 2023 environmental report showed 34% increase in water consumption, with significant portion attributed to AI workloads. In world where water scarcity is already crisis in many regions, training and serving language models competes with agriculture and drinking water for same resource.
 
@@ -181,6 +388,37 @@ If bitter lesson is right — scale matters most — then whoever controls hardw
 US has led with export controls restricting sale of advanced AI chips — especially Nvidia’s A100 and H100 — to China and other countries of concern. Logic is straightforward: if frontier AI capabilities need frontier hardware, restricting hardware is one of few real chokepoints. Unlike software or algorithms, which copy and spread easily, physical chips must be manufactured in specific facilities — mainly TSMC in Taiwan — and shipped through traceable supply chains.
 
 In October 2023, Biden administration issued executive order requiring companies to notify government before starting training runs above certain compute threshold (roughly 10²⁶ floating-point operations, enough to train GPT-4-class model). EU’s AI Act imposes obligations on providers of “general-purpose AI models” above similar thresholds, including mandatory risk assessments and incident reporting.
+
+<figure class="dg">
+<svg viewBox="0 0 480 318" role="img" aria-label="The compute supply chain from top to bottom: chip fabs, mainly TSMC in Taiwan; advanced chips like A100 and H100, which can be counted; export controls, a chokepoint; cloud and data centers with know-your-customer checks, where purchases are tracked; training runs above about 10 to the 26 FLOPs, which must be reported.">
+<defs><marker id="b1212h" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
+<rect class="bx" x="100" y="14" width="280" height="44" rx="6"/>
+<text x="240" y="31.8" text-anchor="middle">chip fabs</text>
+<text class="s m" x="240" y="49.3" text-anchor="middle">mainly TSMC, Taiwan</text>
+<text class="s ok" x="388" y="41">few places</text>
+<path class="ln" d="M240,58 V74" marker-end="url(#b1212h)"/>
+<rect class="bxa" x="100" y="76" width="280" height="44" rx="6"/>
+<text x="240" y="93.8" text-anchor="middle">advanced chips</text>
+<text class="s m" x="240" y="111.3" text-anchor="middle">A100, H100</text>
+<text class="s ok" x="388" y="103">counted</text>
+<path class="ln" d="M240,120 V136" marker-end="url(#b1212h)"/>
+<rect class="bxw" x="100" y="138" width="280" height="44" rx="6"/>
+<text x="240" y="155.8" text-anchor="middle">export controls</text>
+<text class="s m" x="240" y="173.3" text-anchor="middle">no sale to some countries</text>
+<text class="s wa" x="388" y="165">chokepoint</text>
+<path class="ln" d="M240,182 V198" marker-end="url(#b1212h)"/>
+<rect class="bx" x="100" y="200" width="280" height="44" rx="6"/>
+<text x="240" y="217.8" text-anchor="middle">cloud + data centers</text>
+<text class="s m" x="240" y="235.3" text-anchor="middle">know your customer</text>
+<text class="s ok" x="388" y="227">tracked</text>
+<path class="ln" d="M240,244 V260" marker-end="url(#b1212h)"/>
+<rect class="bxa" x="100" y="262" width="280" height="44" rx="6"/>
+<text x="240" y="279.8" text-anchor="middle">training run &gt; ~10²⁶ FLOP</text>
+<text class="s m" x="240" y="297.3" text-anchor="middle">notify the government</text>
+<text class="s ok" x="388" y="289">reported</text>
+</svg>
+<figcaption>Each step of the hardware chain is physical and countable, so rules can act on it.</figcaption>
+</figure>
 
 Governing compute is appealing because compute is measurable. Chips can be counted, data center power consumption monitored, cloud compute purchases tracked. Much harder to track algorithm development or model weights. It is one of few governance levers not easily bypassed by posting code on internet.
 

@@ -53,6 +53,40 @@ Cooking analogy comes back. Keep it.
 
 Effective zero-shot prompts share three properties. Specify **role** ("You are a customer support classifier"), **format** ("Output only the label"), and **constraints** ("Choose from exactly these three categories"). Remove one, output gets unpredictable. Hard lesson: vagueness in prompt causes vagueness in output. Model not lazy or stupid. Model follows instructions. Instructions were bad.
 
+<figure class="dg">
+<svg viewBox="0 0 480 290" role="img" aria-label="A vague prompt lets the model answer in many shapes. A prompt with role, format and constraints limits it to three labels, and it returns ORDER_ISSUE.">
+<defs><marker id="b1203a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b1203b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker><marker id="b1203c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="20" y="22">Vague prompt</text>
+<rect class="bx" x="20" y="36" width="180" height="52" rx="4"/>
+<text class="s" x="110" y="58" text-anchor="middle">What kind of</text>
+<text class="s" x="110" y="76" text-anchor="middle">message is this?</text>
+<path class="lw" d="M200,62 L248,44" marker-end="url(#b1203c)"/>
+<rect class="bxw" x="250" y="32" width="210" height="24" rx="4"/>
+<text class="s" x="355" y="49" text-anchor="middle">long paragraph</text>
+<path class="lw" d="M200,62 L248,74" marker-end="url(#b1203c)"/>
+<rect class="bxw" x="250" y="62" width="210" height="24" rx="4"/>
+<text class="s" x="355" y="79" text-anchor="middle">quotes message back</text>
+<path class="lw" d="M200,62 L248,104" marker-end="url(#b1203c)"/>
+<rect class="bxw" x="250" y="92" width="210" height="24" rx="4"/>
+<text class="s" x="355" y="109" text-anchor="middle">invents context</text>
+<path class="gr" d="M20,132 H460"/>
+<text class="h" x="20" y="158">Role + format + constraints</text>
+<rect class="bxa" x="20" y="172" width="180" height="78" rx="4"/>
+<text class="s" x="32" y="194">role: classifier</text>
+<text class="s" x="32" y="214">format: label only</text>
+<text class="s" x="32" y="234">pick 1 of 3</text>
+<rect class="bxo" x="250" y="172" width="210" height="24" rx="4"/>
+<text class="s mono ok" x="355" y="189" text-anchor="middle">ORDER_ISSUE</text>
+<rect class="bx" x="250" y="200" width="210" height="24" rx="4"/>
+<text class="s mono m" x="355" y="217" text-anchor="middle">RECOMMENDATION</text>
+<rect class="bx" x="250" y="228" width="210" height="24" rx="4"/>
+<text class="s mono m" x="355" y="245" text-anchor="middle">GENERAL_QUESTION</text>
+<path class="lo" d="M200,200 L248,185" marker-end="url(#b1203b)"/>
+<text class="s m" x="20" y="278">Output space shrinks to 3 labels; the model picks one.</text>
+</svg>
+<figcaption>Same model: the constrained prompt leaves only three valid answers, so the output is clean.</figcaption>
+</figure>
+
 Zero-shot limit shows fast. Increase categories to twelve, blur boundaries, or require unusual format, and model starts guessing. Model has no reference point for what "good" answer looks like in your context. Like handing chef recipe in language they barely know. Chef approximates. Result weak.
 
 We need way to show model what we mean, not tell it.
@@ -95,6 +129,36 @@ Deeper result: 2022 research suggests transformer's forward pass on in-context e
 Practice notes. Example count has diminishing returns — three to five is usual sweet spot. More than that burns context window tokens for small accuracy gains. **Diversity** matters more than quantity: cover many categories and include at least one edge case. If boundary between `COMPLAINT` and `ORDER_ISSUE` is tricky, place one of each side by side.
 
 Another surprise: example *order* changes output. In classification, models show recency bias — they over-predict category that appeared last. Easy to assume order should not matter because model "sees" all examples at once. But attention is not symmetric. Later tokens can access earlier tokens, not reverse. Last example gets privileged position. Production teams sometimes shuffle example order on each call.
+
+<figure class="dg">
+<svg viewBox="0 0 480 296" role="img" aria-label="A few-shot prompt: category list, four Message to Category examples, then the new message with an empty category. The repeated pattern tells the model what to fill in; the last example gets extra weight.">
+<defs><marker id="b1203d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
+<rect class="bx" x="20" y="24" width="284" height="26" rx="3"/>
+<text class="s" x="30" y="42">6 category names</text>
+<rect class="bx" x="20" y="62" width="284" height="26" rx="3"/>
+<text class="s" x="30" y="80">torn cover → ORDER_ISSUE</text>
+<rect class="bx" x="20" y="96" width="284" height="26" rx="3"/>
+<text class="s" x="30" y="114">WORST… a joke → COMPLAINT</text>
+<rect class="bx" x="20" y="130" width="284" height="26" rx="3"/>
+<text class="s" x="30" y="148">loved it → PRAISE</text>
+<rect class="bxw" x="20" y="164" width="284" height="26" rx="3"/>
+<text class="s" x="30" y="182">return half-read? → RETURN_REQUEST</text>
+<rect class="bxa" x="20" y="212" width="284" height="26" rx="3"/>
+<text class="s" x="30" y="230">{new_message} → ?</text>
+<text class="s m" x="20" y="16">one prompt, read top to bottom</text>
+<path class="ln" d="M310,62 h8 V190 h-8"/>
+<text class="s" x="326" y="100">Message →</text>
+<text class="s" x="326" y="116">Category,</text>
+<text class="s" x="326" y="132">4 times</text>
+<text class="s wa" x="326" y="170">last example:</text>
+<text class="s wa" x="326" y="186">over-predicted</text>
+<path class="ln dash" d="M160,190 V210" marker-end="url(#b1203d)"/>
+<text class="s ac" x="326" y="229">model fills “?”</text>
+<text class="s" x="20" y="264">Induction heads spot the repeat and copy it.</text>
+<text class="s ok" x="20" y="284">No weights change: 0 parameters updated.</text>
+</svg>
+<figcaption>The examples form a repeating pattern the model continues; the last one pulls hardest, so its label gets over-predicted.</figcaption>
+</figure>
 
 Few-shot is powerful, but ceiling exists. For multi-step reasoning — math, logic, planning — input-output examples alone are not enough. Model can copy format and still botch reasoning. Like showing chef photos of finished dish without cooking process. Plating looks right. Flavor wrong.
 
@@ -141,6 +205,46 @@ Let's think step by step.
 
 That is all. Five words. Accuracy on grade-school math in original experiments jumped from about 18% to 79%. Five words.
 
+<figure class="dg">
+<svg viewBox="0 0 480 292" role="img" aria-label="Direct answering must do every step in one pass. Chain of thought writes steps 24.99, minus 5, 19.99, 32.48 as tokens the answer can attend to. Adding Let us think step by step raised grade-school math accuracy from about 18% to 79%.">
+<defs><marker id="b1203e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b1203f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker><marker id="b1203g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="20" y="22">Direct answer</text>
+<rect class="bx" x="20" y="34" width="90" height="26" rx="4"/>
+<text class="s" x="65" y="52" text-anchor="middle">question</text>
+<path class="lw" d="M110,47 H326" marker-end="url(#b1203g)"/>
+<rect class="bxw" x="328" y="34" width="132" height="26" rx="4"/>
+<text class="s" x="394" y="52" text-anchor="middle">answer</text>
+<text class="s wa" x="218" y="78" text-anchor="middle">all steps in one pass</text>
+<text class="h" x="20" y="110">Chain of thought</text>
+<rect class="bx" x="20" y="122" width="74" height="26" rx="4"/>
+<text class="s" x="57" y="140" text-anchor="middle">question</text>
+<rect class="bxa" x="102" y="122" width="62" height="26" rx="4"/>
+<text class="s" x="133" y="140" text-anchor="middle">$24.99</text>
+<rect class="bxa" x="170" y="122" width="62" height="26" rx="4"/>
+<text class="s" x="201" y="140" text-anchor="middle">−$5</text>
+<rect class="bxa" x="238" y="122" width="62" height="26" rx="4"/>
+<text class="s" x="269" y="140" text-anchor="middle">$19.99</text>
+<rect class="bxa" x="306" y="122" width="62" height="26" rx="4"/>
+<text class="s" x="337" y="140" text-anchor="middle">$32.48</text>
+<rect class="bxo" x="376" y="122" width="84" height="26" rx="4"/>
+<text class="s" x="418" y="140" text-anchor="middle">answer</text>
+<path class="lo dash" d="M418,148 V168 H133"/>
+<path class="lo" d="M133,168 V152" marker-end="url(#b1203f)"/>
+<path class="lo" d="M201,168 V152" marker-end="url(#b1203f)"/>
+<path class="lo" d="M269,168 V152" marker-end="url(#b1203f)"/>
+<path class="lo" d="M337,168 V152" marker-end="url(#b1203f)"/>
+<text class="s m" x="240" y="194" text-anchor="middle">answer tokens attend to written steps</text>
+<text class="h" x="20" y="226">Grade-school math accuracy</text>
+<text class="s" x="20" y="251">plain prompt</text>
+<rect class="fm" x="150" y="238" width="54" height="18" rx="2"/>
+<text class="s" x="210" y="251">18%</text>
+<text class="s" x="20" y="279">+ step by step</text>
+<rect class="fo" x="150" y="266" width="237" height="18" rx="2"/>
+<text class="s ok" x="393" y="279">79%</text>
+</svg>
+<figcaption>Written steps become context the final answer can look back at; five extra words took math accuracy from 18% to 79%.</figcaption>
+</figure>
+
 Why work? No fully satisfying answer yet. Best explanation: intermediate tokens give model more computation. Each generated token is full forward pass through network. When model writes "Step 1: the book costs $24.99," it loads fact into working context so later tokens can attend to it. Without chain, model must do whole reasoning process in one forward pass from question to answer — like solving multi-step problem in head without writing anything down. Some people can. Most cannot, reliably.
 
 Cooking analogy again. Standard prompting asks chef to hold whole recipe in head and plate in one motion. Chain-of-thought asks chef to narrate: "First I'll sear the protein, then deglaze with wine, then build the sauce from the fond." Narration enforces order of operations and exposes errors before they spread.
@@ -164,6 +268,41 @@ Path 5: two copies charged: 2×$24.99 = $49.98 + tax = ~$52.47
 ```
 
 Three of five paths agree on $32.48 overcharge. Use that. Path 2 added tax not mentioned. Path 5 gave plausible but different explanation. Majority vote filters reasoning errors.
+
+<figure class="dg">
+<svg viewBox="0 0 480 316" role="img" aria-label="Five reasoning paths: three give a 32.48 dollar overcharge, one adds tax and gets 30.48, one blames two copies. The vote picks 32.48 with 3 of 5.">
+<text class="h" x="20" y="22">5 sampled chains (temperature &gt; 0)</text>
+<text class="s" x="20" y="53">path 1</text>
+<rect class="bxo" x="90" y="36" width="80" height="24" rx="3"/>
+<text class="s" x="130" y="53" text-anchor="middle">$32.48</text>
+<text class="s" x="20" y="83">path 2</text>
+<rect class="bxw" x="90" y="66" width="80" height="24" rx="3"/>
+<text class="s" x="130" y="83" text-anchor="middle">$30.48</text>
+<text class="s m" x="182" y="83">added tax not given</text>
+<text class="s" x="20" y="113">path 3</text>
+<rect class="bxo" x="90" y="96" width="80" height="24" rx="3"/>
+<text class="s" x="130" y="113" text-anchor="middle">$32.48</text>
+<text class="s" x="20" y="143">path 4</text>
+<rect class="bxo" x="90" y="126" width="80" height="24" rx="3"/>
+<text class="s" x="130" y="143" text-anchor="middle">$32.48</text>
+<text class="s" x="20" y="173">path 5</text>
+<rect class="bx" x="90" y="156" width="80" height="24" rx="3"/>
+<text class="s" x="130" y="173" text-anchor="middle">other</text>
+<text class="s m" x="182" y="173">two copies + tax</text>
+<path class="gr" d="M20,194 H460"/>
+<text class="h" x="20" y="218">Majority vote</text>
+<text class="s" x="20" y="244">$32.48</text>
+<rect class="fo" x="90" y="230" width="180" height="18" rx="2"/>
+<text class="s ok" x="278" y="244">3  ← answer</text>
+<text class="s" x="20" y="270">$30.48</text>
+<rect class="fw" x="90" y="256" width="60" height="18" rx="2"/>
+<text class="s" x="158" y="270">1</text>
+<text class="s" x="20" y="296">other</text>
+<rect class="fm" x="90" y="282" width="60" height="18" rx="2"/>
+<text class="s" x="158" y="296">1</text>
+</svg>
+<figcaption>Wrong paths tend to disagree with each other, so the answer most paths share is usually the right one.</figcaption>
+</figure>
 
 Implementation is straightforward:
 
@@ -250,6 +389,43 @@ copy or a full refund?"
 
 Why this three-role structure? Because LLMs are stateless. Every API call sends full conversation history. Model does not "remember" previous turn — it re-reads entire message list from scratch each time. System message re-establishes behavior constraints on every call. Without it, you repeat "be friendly, don't reveal pricing" in every user message.
 
+<figure class="dg">
+<svg viewBox="0 0 480 222" role="img" aria-label="Call 1 sends system and user messages and gets an assistant reply. Call 2 sends system, user, that assistant reply and a new user message: the full history every time.">
+<defs><marker id="b1203h" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b1203i" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="20" y="22">call 1</text>
+<rect class="bxa" x="20" y="34" width="70" height="28" rx="3"/>
+<text class="s" x="55" y="53" text-anchor="middle">system</text>
+<rect class="bx" x="96" y="34" width="70" height="28" rx="3"/>
+<text class="s" x="131" y="53" text-anchor="middle">user</text>
+<path class="ln" d="M168,48 H336" marker-end="url(#b1203h)"/>
+<rect class="bx" x="338" y="34" width="60" height="28" rx="4"/>
+<text class="s" x="368" y="53" text-anchor="middle">LLM</text>
+<path class="ln" d="M398,48 H416" marker-end="url(#b1203h)"/>
+<rect class="bxo" x="418" y="34" width="52" height="28" rx="4"/>
+<text class="s" x="444" y="53" text-anchor="middle">asst</text>
+<text class="h" x="20" y="120">call 2</text>
+<rect class="bxa" x="20" y="132" width="70" height="28" rx="3"/>
+<text class="s" x="55" y="151" text-anchor="middle">system</text>
+<rect class="bx" x="96" y="132" width="70" height="28" rx="3"/>
+<text class="s" x="131" y="151" text-anchor="middle">user</text>
+<rect class="bxo" x="172" y="132" width="70" height="28" rx="3"/>
+<text class="s" x="207" y="151" text-anchor="middle">asst</text>
+<rect class="bx" x="248" y="132" width="70" height="28" rx="3"/>
+<text class="s" x="283" y="151" text-anchor="middle">user</text>
+<path class="ln" d="M320,146 H336" marker-end="url(#b1203h)"/>
+<rect class="bx" x="338" y="132" width="60" height="28" rx="4"/>
+<text class="s" x="368" y="151" text-anchor="middle">LLM</text>
+<path class="ln" d="M398,146 H416" marker-end="url(#b1203h)"/>
+<rect class="bxo" x="418" y="132" width="52" height="28" rx="4"/>
+<text class="s" x="444" y="151" text-anchor="middle">asst</text>
+<path class="lo dash" d="M444,62 C444,100 207,92 207,128" marker-end="url(#b1203i)"/>
+<text class="s ok" x="40" y="92">reply is re-sent</text>
+<text class="s m" x="20" y="192">The model keeps no memory: each call sends</text>
+<text class="s m" x="20" y="210">the whole list, so system rules ride along.</text>
+</svg>
+<figcaption>The API is stateless: memory is just the message list you send again on every call.</figcaption>
+</figure>
+
 Good system prompt usually has four layers: **identity** (who model is), **instructions** (what it should do), **constraints** (what it must not do), and **format** (how output should look). Identity comes first because it frames rest.
 
 Important caveat: system message is not security boundary. Creative user prompts can override system instructions. Prompt injection section comes back to this.
@@ -315,6 +491,47 @@ ticket = response.choices[0].message.parsed
 
 Each level trades flexibility for reliability. In production, level 3 with Pydantic model is standard when downstream code depends on output structure. Model becomes function with typed return value, not text generator.
 
+<figure class="dg">
+<svg viewBox="0 0 480 312" role="img" aria-label="Table: prompt-only output is usually valid JSON with usually right fields; JSON mode always gives valid JSON but fields only usually; schema mode always gives both. Below, after an opening brace and the order_id key, a quote or null is allowed while Sure and backticks are masked.">
+<text class="h" x="20" y="22">What each level guarantees</text>
+<text class="s m" x="245" y="44" text-anchor="middle">valid JSON</text>
+<text class="s m" x="390" y="44" text-anchor="middle">right fields</text>
+<text class="s" x="20" y="72">1 prompt only</text>
+<rect class="bxw" x="180" y="54" width="130" height="26" rx="3"/>
+<text class="s wa" x="245" y="72" text-anchor="middle">usually</text>
+<rect class="bxw" x="325" y="54" width="130" height="26" rx="3"/>
+<text class="s wa" x="390" y="72" text-anchor="middle">usually</text>
+<text class="s" x="20" y="104">2 JSON mode</text>
+<rect class="bxo" x="180" y="86" width="130" height="26" rx="3"/>
+<text class="s ok" x="245" y="104" text-anchor="middle">always</text>
+<rect class="bxw" x="325" y="86" width="130" height="26" rx="3"/>
+<text class="s wa" x="390" y="104" text-anchor="middle">usually</text>
+<text class="s" x="20" y="136">3 schema</text>
+<rect class="bxo" x="180" y="118" width="130" height="26" rx="3"/>
+<text class="s ok" x="245" y="136" text-anchor="middle">always</text>
+<rect class="bxo" x="325" y="118" width="130" height="26" rx="3"/>
+<text class="s ok" x="390" y="136" text-anchor="middle">always</text>
+<path class="gr" d="M20,164 H460"/>
+<text class="h" x="20" y="188">JSON mode: mask tokens that break JSON</text>
+<rect class="bx" x="20" y="202" width="150" height="28" rx="3"/>
+<text class="s mono" x="30" y="221">{"order_id":</text>
+<text class="s m" x="182" y="221">next token?</text>
+<rect class="bxo" x="20" y="246" width="64" height="28" rx="3"/>
+<text class="s mono" x="52" y="265" text-anchor="middle">"</text>
+<rect class="bxo" x="96" y="246" width="64" height="28" rx="3"/>
+<text class="s mono" x="128" y="265" text-anchor="middle">null</text>
+<rect class="bxw" x="172" y="246" width="64" height="28" rx="3"/>
+<text class="s mono" x="204" y="265" text-anchor="middle">Sure</text>
+<path class="lw" d="M176,260 H232"/>
+<rect class="bxw" x="248" y="246" width="64" height="28" rx="3"/>
+<text class="s mono" x="280" y="265" text-anchor="middle">```</text>
+<path class="lw" d="M252,260 H308"/>
+<text class="s wa" x="330" y="265">masked: p = 0</text>
+<text class="s m" x="20" y="300">Level 3 adds your schema: fields and types are fixed.</text>
+</svg>
+<figcaption>Constrained decoding removes bad tokens before sampling, so the model cannot write invalid output.</figcaption>
+</figure>
+
 Chef analogy again: level 1 is "plate it like photo." Level 2 is giving specific plate shape. Level 3 is molded plate compartments — food cannot land anywhere except right section.
 
 ## ReAct: When Thinking Isn't Enough
@@ -343,6 +560,35 @@ process that?")
 ```
 
 Model does not hallucinate inventory status. Model does not guess. It reasons about missing information, takes action to fetch it, reads result, then keeps reasoning. Thought-Action-Observation loop repeats until enough information exists to answer.
+
+<figure class="dg">
+<svg viewBox="0 0 480 342" role="img" aria-label="ReAct sequence: the LLM thinks, calls lookup_order, reads the book name, thinks, calls check_inventory, reads in stock 14, then responds to the customer.">
+<defs><marker id="b1203j" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="b1203k" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b1203l" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
+<rect class="bxa" x="60" y="16" width="120" height="28" rx="4"/>
+<text class="s" x="120" y="35" text-anchor="middle">LLM</text>
+<rect class="bx" x="300" y="16" width="120" height="28" rx="4"/>
+<text class="s" x="360" y="35" text-anchor="middle">tools / DB</text>
+<path class="ln dash" d="M120,44 V262"/>
+<path class="ln dash" d="M360,44 V262"/>
+<text class="s m" x="126" y="68">Thought 1: find the book</text>
+<text class="s mono ac" x="240" y="86" text-anchor="middle">lookup_order("4821")</text>
+<path class="la" d="M120,92 H358" marker-end="url(#b1203j)"/>
+<text class="s" x="240" y="118" text-anchor="middle">book: Project Hail Mary</text>
+<path class="ln dash" d="M360,124 H122" marker-end="url(#b1203k)"/>
+<text class="s m" x="126" y="148">Thought 2: check stock</text>
+<text class="s mono ac" x="240" y="166" text-anchor="middle">check_inventory(isbn)</text>
+<path class="la" d="M120,172 H358" marker-end="url(#b1203j)"/>
+<text class="s" x="240" y="198" text-anchor="middle">in_stock: true, 14</text>
+<path class="ln dash" d="M360,204 H122" marker-end="url(#b1203k)"/>
+<text class="s m" x="126" y="228">Thought 3: can offer one</text>
+<text class="s mono ok" x="240" y="246" text-anchor="middle">respond_to_customer(…)</text>
+<path class="lo" d="M120,252 H358" marker-end="url(#b1203l)"/>
+<text class="s" x="20" y="290">Loop: Thought → Action → Observation, until</text>
+<text class="s" x="20" y="308">there is enough info to answer.</text>
+<text class="s wa" x="20" y="330">Guardrails: max loop count, fallback if a tool fails.</text>
+</svg>
+<figcaption>Each action fetches a fact the model could not know; the next thought builds on that observation.</figcaption>
+</figure>
 
 ReAct underlies what people now call "LLM agents" — systems where model does not emit one output, but orchestrates sequence of actions toward goal. It bridges language-model reasoning and world action. Chef no longer stuck in kitchen. Chef can go to market, check ingredients, return, adjust recipe.
 
@@ -385,6 +631,47 @@ messages = [
 **Least-privilege design.** Do not give model tools or data it does not need for current task. Support bot does not need internal discount codes, so those should not appear in system prompt. Unavailable information cannot leak.
 
 None of these are bulletproof. OWASP Top 10 for LLM Applications ranks prompt injection as number one risk for good reason. Right mental model is defense in depth: assume each layer fails, then stack enough layers that attacker must beat all of them. This is security engineering, not prompt trick.
+
+<figure class="dg">
+<svg viewBox="0 0 480 372" role="img" aria-label="System rules, user text and a stored review all flow into one context window. Defenses: an input filter on untrusted text, rules repeated at the end, an output check, and keeping secrets out of the context.">
+<defs><marker id="b1203m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b1203n" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker><marker id="b1203o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
+<rect class="bxo" x="20" y="24" width="140" height="40" rx="4"/>
+<text class="s" x="90" y="49" text-anchor="middle">system rules</text>
+<rect class="bxw" x="170" y="24" width="140" height="40" rx="4"/>
+<text class="s" x="240" y="49" text-anchor="middle">user text</text>
+<rect class="bxw" x="320" y="24" width="140" height="40" rx="4"/>
+<text class="s" x="390" y="49" text-anchor="middle">review from DB</text>
+<text class="s ok" x="90" y="82" text-anchor="middle">trusted</text>
+<text class="s wa" x="240" y="82" text-anchor="middle">direct injection</text>
+<text class="s wa" x="390" y="82" text-anchor="middle">indirect injection</text>
+<path class="lw dash" d="M170,104 H396"/>
+<text class="s" x="402" y="108">1 filter</text>
+<path class="lo" d="M90,90 L110,136" marker-end="url(#b1203o)"/>
+<path class="lw" d="M240,90 L198,136" marker-end="url(#b1203n)"/>
+<path class="lw" d="M390,90 L284,136" marker-end="url(#b1203n)"/>
+<rect class="bx" x="60" y="138" width="360" height="76" rx="4"/>
+<text class="s m" x="240" y="155" text-anchor="middle">one context window, one channel</text>
+<rect class="bxo" x="72" y="162" width="80" height="26" rx="3"/>
+<text class="s" x="112" y="180" text-anchor="middle">system</text>
+<rect class="bxw" x="158" y="162" width="80" height="26" rx="3"/>
+<text class="s" x="198" y="180" text-anchor="middle">user</text>
+<rect class="bxw" x="244" y="162" width="80" height="26" rx="3"/>
+<text class="s" x="284" y="180" text-anchor="middle">review</text>
+<rect class="bxa" x="330" y="162" width="80" height="26" rx="3"/>
+<text class="s" x="370" y="180" text-anchor="middle">rules</text>
+<text class="s ac" x="240" y="206" text-anchor="middle">2 sandwich: rules repeated last</text>
+<path class="ln" d="M240,214 V242" marker-end="url(#b1203m)"/>
+<rect class="bxa" x="180" y="244" width="120" height="28" rx="4"/>
+<text class="s" x="240" y="263" text-anchor="middle">LLM</text>
+<path class="ln" d="M240,272 V306" marker-end="url(#b1203m)"/>
+<path class="lw dash" d="M140,288 H340"/>
+<text class="s" x="350" y="292">3 output check</text>
+<rect class="bxo" x="180" y="308" width="120" height="28" rx="4"/>
+<text class="s" x="240" y="327" text-anchor="middle">reply</text>
+<text class="s m" x="20" y="360">4 least privilege: secrets never enter the context.</text>
+</svg>
+<figcaption>Trusted rules and untrusted text share one channel, so each defense layer only lowers the risk.</figcaption>
+</figure>
 
 ## Beyond Manual Prompting: DSPy and Prompt Optimization
 

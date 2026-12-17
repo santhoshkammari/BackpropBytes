@@ -35,6 +35,44 @@ In RNN, information about "cat" must survive chain of hidden states — one hop 
 
 Core idea: replace sequential chain with fully-connected graph where every word attends to every other word in one step. Rest of section makes this precise and practical.
 
+<figure class="dg">
+<svg viewBox="0 0 480 275" role="img" aria-label="Top: an RNN passes information from cat to it through six hops. Bottom: in self-attention, it links to every word directly, with a strong link to cat.">
+<defs><marker id="b1003aa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker><marker id="b1003ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="20" y="22">RNN: a chain, one hop per word</text>
+<rect class="bxa" x="20" y="36" width="40" height="26" rx="4"/><text class="s" x="40" y="54" text-anchor="middle">cat</text>
+<rect class="bx" x="76" y="36" width="40" height="26" rx="4"/><text class="s" x="96" y="54" text-anchor="middle">sat</text>
+<rect class="bx" x="132" y="36" width="32" height="26" rx="4"/><text class="s" x="148" y="54" text-anchor="middle">on</text>
+<rect class="bx" x="180" y="36" width="40" height="26" rx="4"/><text class="s" x="200" y="54" text-anchor="middle">the</text>
+<rect class="bx" x="236" y="36" width="40" height="26" rx="4"/><text class="s" x="256" y="54" text-anchor="middle">mat</text>
+<rect class="bx" x="292" y="36" width="58" height="26" rx="4"/><text class="s" x="321" y="54" text-anchor="middle">because</text>
+<rect class="bxa" x="366" y="36" width="32" height="26" rx="4"/><text class="s" x="382" y="54" text-anchor="middle">it</text>
+<path class="lw" d="M60,49 H74" marker-end="url(#b1003aa)"/>
+<path class="lw" d="M116,49 H130" marker-end="url(#b1003aa)"/>
+<path class="lw" d="M164,49 H178" marker-end="url(#b1003aa)"/>
+<path class="lw" d="M220,49 H234" marker-end="url(#b1003aa)"/>
+<path class="lw" d="M276,49 H290" marker-end="url(#b1003aa)"/>
+<path class="lw" d="M350,49 H364" marker-end="url(#b1003aa)"/>
+<text class="s wa" x="20" y="84">cat → it: 6 hops, the signal fades each hop</text>
+<line class="gr" x1="20" y1="98" x2="460" y2="98"/>
+<text class="h" x="20" y="122">Self-attention: one hop to any word</text>
+<rect class="bxa" x="20" y="134" width="40" height="26" rx="4"/><text class="s" x="40" y="152" text-anchor="middle">cat</text>
+<rect class="bx" x="76" y="134" width="40" height="26" rx="4"/><text class="s" x="96" y="152" text-anchor="middle">sat</text>
+<rect class="bx" x="132" y="134" width="32" height="26" rx="4"/><text class="s" x="148" y="152" text-anchor="middle">on</text>
+<rect class="bx" x="180" y="134" width="40" height="26" rx="4"/><text class="s" x="200" y="152" text-anchor="middle">the</text>
+<rect class="bx" x="236" y="134" width="40" height="26" rx="4"/><text class="s" x="256" y="152" text-anchor="middle">mat</text>
+<rect class="bx" x="292" y="134" width="58" height="26" rx="4"/><text class="s" x="321" y="152" text-anchor="middle">because</text>
+<rect class="bxa" x="366" y="134" width="32" height="26" rx="4"/><text class="s" x="382" y="152" text-anchor="middle">it</text>
+<path class="ln" d="M96,162 Q239,305 382,162"/>
+<path class="ln" d="M148,162 Q265,279 382,162"/>
+<path class="ln" d="M200,162 Q291,253 382,162"/>
+<path class="ln" d="M256,162 Q319,225 382,162"/>
+<path class="ln" d="M321,162 Q351.5,192.5 382,162"/>
+<path class="la" d="M40,162 Q211,333 380,164" marker-end="url(#b1003ab)"/>
+<text class="s ac" x="20" y="262">"it" reads "cat" directly: high score</text>
+</svg>
+<figcaption>In an RNN, "cat" reaches "it" only through six fading hops; self-attention links "it" to every word in one step.</figcaption>
+</figure>
+
 ## The Filing Cabinet: Query, Key, and Value from First Principles
 
 Physical analogy for attention mechanism — will reference throughout this section.
@@ -158,6 +196,64 @@ scaled_scores = [[1.0, 6.0, 4.0],
                  [4.0, 8.0, 8.0]]
 ```
 
+<figure class="dg">
+<svg viewBox="0 0 480 220" role="img" aria-label="Score grid Q times K transpose for The, cat, sat: 2, 12, 8; 4, 8, 8; 8, 16, 16. Divided by square root of 4 it becomes 1, 6, 4; 2, 4, 4; 4, 8, 8.">
+<defs><marker id="b1003ba" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="s" x="62" y="82" text-anchor="end">The</text>
+<text class="s" x="62" y="116" text-anchor="end">cat</text>
+<text class="s" x="62" y="150" text-anchor="end">sat</text>
+<text class="h" x="136" y="24" text-anchor="middle">Q·Kᵀ</text>
+<text class="s m" x="92" y="52" text-anchor="middle">The</text>
+<text class="s m" x="136" y="52" text-anchor="middle">cat</text>
+<text class="s m" x="180" y="52" text-anchor="middle">sat</text>
+<rect class="fa" x="70" y="60" width="44" height="34" opacity="0.12"/><rect class="gr" x="70" y="60" width="44" height="34"/>
+<text class="mono" x="92" y="82" text-anchor="middle">2</text>
+<rect class="fa" x="114" y="60" width="44" height="34" opacity="0.43"/><rect class="gr" x="114" y="60" width="44" height="34"/>
+<text class="mono" x="136" y="82" text-anchor="middle">12</text>
+<rect class="fa" x="158" y="60" width="44" height="34" opacity="0.31"/><rect class="gr" x="158" y="60" width="44" height="34"/>
+<text class="mono" x="180" y="82" text-anchor="middle">8</text>
+<rect class="fa" x="70" y="94" width="44" height="34" opacity="0.18"/><rect class="gr" x="70" y="94" width="44" height="34"/>
+<text class="mono" x="92" y="116" text-anchor="middle">4</text>
+<rect class="fa" x="114" y="94" width="44" height="34" opacity="0.31"/><rect class="gr" x="114" y="94" width="44" height="34"/>
+<text class="mono" x="136" y="116" text-anchor="middle">8</text>
+<rect class="fa" x="158" y="94" width="44" height="34" opacity="0.31"/><rect class="gr" x="158" y="94" width="44" height="34"/>
+<text class="mono" x="180" y="116" text-anchor="middle">8</text>
+<rect class="fa" x="70" y="128" width="44" height="34" opacity="0.31"/><rect class="gr" x="70" y="128" width="44" height="34"/>
+<text class="mono" x="92" y="150" text-anchor="middle">8</text>
+<rect class="fa" x="114" y="128" width="44" height="34" opacity="0.56"/><rect class="gr" x="114" y="128" width="44" height="34"/>
+<text class="mono" x="136" y="150" text-anchor="middle">16</text>
+<rect class="fa" x="158" y="128" width="44" height="34" opacity="0.56"/><rect class="gr" x="158" y="128" width="44" height="34"/>
+<text class="mono" x="180" y="150" text-anchor="middle">16</text>
+<text class="h" x="386" y="24" text-anchor="middle">÷ √4</text>
+<text class="s m" x="342" y="52" text-anchor="middle">The</text>
+<text class="s m" x="386" y="52" text-anchor="middle">cat</text>
+<text class="s m" x="430" y="52" text-anchor="middle">sat</text>
+<rect class="fa" x="320" y="60" width="44" height="34" opacity="0.12"/><rect class="gr" x="320" y="60" width="44" height="34"/>
+<text class="mono" x="342" y="82" text-anchor="middle">1</text>
+<rect class="fa" x="364" y="60" width="44" height="34" opacity="0.43"/><rect class="gr" x="364" y="60" width="44" height="34"/>
+<text class="mono" x="386" y="82" text-anchor="middle">6</text>
+<rect class="fa" x="408" y="60" width="44" height="34" opacity="0.31"/><rect class="gr" x="408" y="60" width="44" height="34"/>
+<text class="mono" x="430" y="82" text-anchor="middle">4</text>
+<rect class="fa" x="320" y="94" width="44" height="34" opacity="0.18"/><rect class="gr" x="320" y="94" width="44" height="34"/>
+<text class="mono" x="342" y="116" text-anchor="middle">2</text>
+<rect class="fa" x="364" y="94" width="44" height="34" opacity="0.31"/><rect class="gr" x="364" y="94" width="44" height="34"/>
+<text class="mono" x="386" y="116" text-anchor="middle">4</text>
+<rect class="fa" x="408" y="94" width="44" height="34" opacity="0.31"/><rect class="gr" x="408" y="94" width="44" height="34"/>
+<text class="mono" x="430" y="116" text-anchor="middle">4</text>
+<rect class="fa" x="320" y="128" width="44" height="34" opacity="0.31"/><rect class="gr" x="320" y="128" width="44" height="34"/>
+<text class="mono" x="342" y="150" text-anchor="middle">4</text>
+<rect class="fa" x="364" y="128" width="44" height="34" opacity="0.56"/><rect class="gr" x="364" y="128" width="44" height="34"/>
+<text class="mono" x="386" y="150" text-anchor="middle">8</text>
+<rect class="fa" x="408" y="128" width="44" height="34" opacity="0.56"/><rect class="gr" x="408" y="128" width="44" height="34"/>
+<text class="mono" x="430" y="150" text-anchor="middle">8</text>
+<path class="ln" d="M210,111 H310" marker-end="url(#b1003ba)"/>
+<text class="s" x="260" y="103" text-anchor="middle">÷ 2</text>
+<text class="s m" x="240" y="186" text-anchor="middle">row = word asking (query), column = word asked (key)</text>
+<text class="s m" x="240" y="206" text-anchor="middle">3 words → 9 scores; 1,000 words → 1,000,000</text>
+</svg>
+<figcaption>Every word scores every other word; dividing by √d_k = 2 halves all nine scores before softmax.</figcaption>
+</figure>
+
 Apply softmax row by row. Each row becomes probability distribution summing to 1:
 
 ```text
@@ -169,6 +265,39 @@ weights ≈ [[0.006, 0.880, 0.114],    ← "The" puts 88% on "cat," 11% on "sat"
 ```
 
 Without scaling, "The"'s raw scores [2, 12, 8] softmax to ~[0.00005, 0.982, 0.018] — nearly 100% on "cat." With scaling, "sat" gets meaningful 11% weight. Gradient now flows to that position too, model learns finer-grained attention patterns.
+
+<figure class="dg">
+<svg viewBox="0 0 480 235" role="img" aria-label="Weights for the word The. Raw scores give about 0, 0.98, 0.02. Scaled scores give 0.006, 0.88, 0.12.">
+<text class="h" x="120" y="24" text-anchor="middle">raw scores</text>
+<text class="h" x="360" y="24" text-anchor="middle">÷ √d_k first</text>
+<text class="mono s m" x="120" y="44" text-anchor="middle">softmax([2, 12, 8])</text>
+<text class="mono s m" x="360" y="44" text-anchor="middle">softmax([1, 6, 4])</text>
+<line class="ln" x1="40" y1="180" x2="200" y2="180"/>
+<line class="ln" x1="280" y1="180" x2="440" y2="180"/>
+<line class="gr" x1="240" y1="20" x2="240" y2="230"/>
+<rect class="bxw" x="55" y="178.5" width="30" height="1.5"/>
+<text class="s" x="70" y="172.5" text-anchor="middle">≈0</text>
+<text class="s m" x="70" y="198" text-anchor="middle">The</text>
+<rect class="bxw" x="105" y="76.9" width="30" height="103.1"/>
+<text class="s" x="120" y="70.9" text-anchor="middle">0.98</text>
+<text class="s m" x="120" y="198" text-anchor="middle">cat</text>
+<rect class="bxw" x="155" y="178.1" width="30" height="1.9"/>
+<text class="s" x="170" y="172.1" text-anchor="middle">0.02</text>
+<text class="s m" x="170" y="198" text-anchor="middle">sat</text>
+<rect class="bxo" x="295" y="178.5" width="30" height="1.5"/>
+<text class="s" x="310" y="172.5" text-anchor="middle">0.006</text>
+<text class="s m" x="310" y="198" text-anchor="middle">The</text>
+<rect class="bxo" x="345" y="88.0" width="30" height="92.0"/>
+<text class="s" x="360" y="82.0" text-anchor="middle">0.88</text>
+<text class="s m" x="360" y="198" text-anchor="middle">cat</text>
+<rect class="bxo" x="395" y="167.5" width="30" height="12.5"/>
+<text class="s" x="410" y="161.5" text-anchor="middle">0.12</text>
+<text class="s m" x="410" y="198" text-anchor="middle">sat</text>
+<text class="s wa" x="120" y="222" text-anchor="middle">saturated: tiny gradients</text>
+<text class="s ok" x="360" y="222" text-anchor="middle">sat keeps real weight</text>
+</svg>
+<figcaption>Without scaling, almost all weight goes to "cat"; after dividing by √d_k, "sat" keeps a real share and still gets gradient.</figcaption>
+</figure>
 
 In real models with d\_k = 64 or 128, effect without scaling is catastrophic. Vaswani et al.: "For large values of d\_k, dot products grow large in magnitude, pushing softmax into regions where it has extremely small gradients."
 
@@ -213,6 +342,66 @@ Research confirms heads specialize. Clark et al. (2019) visualized BERT heads �
 Important: total compute cost of multi-head ≈ same as single-head with full d\_model dimensions. Not paying more — reorganizing same computation for more expressiveness. Each head works in 64-dim subspace instead of full 512. Eight heads at 64 dims = one head at 512, plus one extra W\_O multiplication. Free expressivity upgrade.
 
 In practice, don't create eight separate weight matrices. Use one big (512, 512) projection, reshape and transpose to split into heads. Mathematically identical, much faster on GPU — one large matmul instead of eight small ones.
+
+<figure class="dg">
+<svg viewBox="0 0 480 295" role="img" aria-label="A 512-number query vector is cut into 8 slices of 64. Each slice goes to its own attention head. The 8 outputs are joined back to 512 and multiplied by W_O.">
+<defs><marker id="b1003da" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b1003db" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="b1003dc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="20" y="22">Multi-head: 512 = 8 heads × 64</text>
+<rect class="bxa" x="20" y="36" width="40" height="24"/><text class="s" x="40" y="52" text-anchor="middle">64</text>
+<path class="la" d="M40,60 V94" marker-end="url(#b1003db)"/>
+<rect class="bx" x="23" y="96" width="34" height="34" rx="4"/><text x="40" y="118" text-anchor="middle">1</text>
+<path class="ln" d="M40,130 V164" marker-end="url(#b1003da)"/>
+<rect class="bxo" x="20" y="166" width="40" height="24"/><text class="s" x="40" y="182" text-anchor="middle">64</text>
+<rect class="bxa" x="60" y="36" width="40" height="24"/><text class="s" x="80" y="52" text-anchor="middle">64</text>
+<path class="la" d="M80,60 V94" marker-end="url(#b1003db)"/>
+<rect class="bx" x="63" y="96" width="34" height="34" rx="4"/><text x="80" y="118" text-anchor="middle">2</text>
+<path class="ln" d="M80,130 V164" marker-end="url(#b1003da)"/>
+<rect class="bxo" x="60" y="166" width="40" height="24"/><text class="s" x="80" y="182" text-anchor="middle">64</text>
+<rect class="bxa" x="100" y="36" width="40" height="24"/><text class="s" x="120" y="52" text-anchor="middle">64</text>
+<path class="la" d="M120,60 V94" marker-end="url(#b1003db)"/>
+<rect class="bx" x="103" y="96" width="34" height="34" rx="4"/><text x="120" y="118" text-anchor="middle">3</text>
+<path class="ln" d="M120,130 V164" marker-end="url(#b1003da)"/>
+<rect class="bxo" x="100" y="166" width="40" height="24"/><text class="s" x="120" y="182" text-anchor="middle">64</text>
+<rect class="bxa" x="140" y="36" width="40" height="24"/><text class="s" x="160" y="52" text-anchor="middle">64</text>
+<path class="la" d="M160,60 V94" marker-end="url(#b1003db)"/>
+<rect class="bx" x="143" y="96" width="34" height="34" rx="4"/><text x="160" y="118" text-anchor="middle">4</text>
+<path class="ln" d="M160,130 V164" marker-end="url(#b1003da)"/>
+<rect class="bxo" x="140" y="166" width="40" height="24"/><text class="s" x="160" y="182" text-anchor="middle">64</text>
+<rect class="bxa" x="180" y="36" width="40" height="24"/><text class="s" x="200" y="52" text-anchor="middle">64</text>
+<path class="la" d="M200,60 V94" marker-end="url(#b1003db)"/>
+<rect class="bx" x="183" y="96" width="34" height="34" rx="4"/><text x="200" y="118" text-anchor="middle">5</text>
+<path class="ln" d="M200,130 V164" marker-end="url(#b1003da)"/>
+<rect class="bxo" x="180" y="166" width="40" height="24"/><text class="s" x="200" y="182" text-anchor="middle">64</text>
+<rect class="bxa" x="220" y="36" width="40" height="24"/><text class="s" x="240" y="52" text-anchor="middle">64</text>
+<path class="la" d="M240,60 V94" marker-end="url(#b1003db)"/>
+<rect class="bx" x="223" y="96" width="34" height="34" rx="4"/><text x="240" y="118" text-anchor="middle">6</text>
+<path class="ln" d="M240,130 V164" marker-end="url(#b1003da)"/>
+<rect class="bxo" x="220" y="166" width="40" height="24"/><text class="s" x="240" y="182" text-anchor="middle">64</text>
+<rect class="bxa" x="260" y="36" width="40" height="24"/><text class="s" x="280" y="52" text-anchor="middle">64</text>
+<path class="la" d="M280,60 V94" marker-end="url(#b1003db)"/>
+<rect class="bx" x="263" y="96" width="34" height="34" rx="4"/><text x="280" y="118" text-anchor="middle">7</text>
+<path class="ln" d="M280,130 V164" marker-end="url(#b1003da)"/>
+<rect class="bxo" x="260" y="166" width="40" height="24"/><text class="s" x="280" y="182" text-anchor="middle">64</text>
+<rect class="bxa" x="300" y="36" width="40" height="24"/><text class="s" x="320" y="52" text-anchor="middle">64</text>
+<path class="la" d="M320,60 V94" marker-end="url(#b1003db)"/>
+<rect class="bx" x="303" y="96" width="34" height="34" rx="4"/><text x="320" y="118" text-anchor="middle">8</text>
+<path class="ln" d="M320,130 V164" marker-end="url(#b1003da)"/>
+<rect class="bxo" x="300" y="166" width="40" height="24"/><text class="s" x="320" y="182" text-anchor="middle">64</text>
+<text class="mono s" x="352" y="53">(B,N,512)</text>
+<text class="s m" x="352" y="104">each head:</text>
+<text class="s m" x="352" y="120">attention on</text>
+<text class="s m" x="352" y="136">64 dims</text>
+<text class="mono s" x="352" y="156">(B,8,N,64)</text>
+<text class="s m" x="352" y="176">concat back</text>
+<text class="mono s" x="352" y="192">(B,N,512)</text>
+<path class="lo" d="M180,190 V218" marker-end="url(#b1003dc)"/>
+<rect class="bxo" x="110" y="220" width="140" height="32" rx="5"/><text x="180" y="241" text-anchor="middle">× W_O</text>
+<path class="lo" d="M250,236 H290" marker-end="url(#b1003dc)"/>
+<text class="mono s" x="296" y="240">(B,N,512) out</text>
+<text class="s m" x="20" y="282">8 heads × 64 dims ≈ cost of one 512-dim head</text>
+</svg>
+<figcaption>One 512-wide projection is reshaped into 8 heads of 64; each head attends on its own slice, then the slices are joined and mixed by W_O.</figcaption>
+</figure>
 
 ## The Order Problem: Positional Encoding
 
@@ -275,6 +464,34 @@ Beauty shows in dot product. Attention score between positions m and n: rotation
 
 Mathematical argument clean — dot product only sees difference in angles. RoPE extrapolates to longer sequences far better than learned embeddings. Default choice for building Transformers today.
 
+<figure class="dg">
+<svg viewBox="0 0 480 268" role="img" aria-label="Two examples on a circle. q is rotated by m times theta and k by n times theta. For m=3, n=1 and for m=7, n=5 the angle between them is the same 2 theta, so the score is the same.">
+<defs><marker id="b1003ea" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="b1003eb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="20" y="22">RoPE: rotate q and k by position</text>
+<circle class="gr" cx="120" cy="150" r="78" fill="none"/>
+<line class="gr" x1="36" y1="150" x2="204" y2="150"/>
+<path class="la" d="M120,150 L159.0,82.5" marker-end="url(#b1003ea)"/>
+<text class="s ac" x="166.0" y="74.3" text-anchor="start">q: 3θ</text>
+<path class="ln" d="M120,150 L193.3,123.3" marker-end="url(#b1003eb)"/>
+<text class="s" x="206.5" y="122.5" text-anchor="start">k: 1θ</text>
+<path class="lo" d="M151.9,138.4 A34,34 0 0 0 137.0,120.6"/>
+<text class="s ok" x="155.2" y="124.4" text-anchor="middle">2θ</text>
+<text class="s" x="120" y="178" text-anchor="middle">m=3, n=1</text>
+<circle class="gr" cx="360" cy="150" r="78" fill="none"/>
+<line class="gr" x1="276" y1="150" x2="444" y2="150"/>
+<path class="la" d="M360,150 L300.2,99.9" marker-end="url(#b1003ea)"/>
+<text class="s ac" x="289.5" y="94.9" text-anchor="end">q: 7θ</text>
+<path class="ln" d="M360,150 L346.5,73.2" marker-end="url(#b1003eb)"/>
+<text class="s" x="344.0" y="63.4" text-anchor="middle">k: 5θ</text>
+<path class="lo" d="M354.1,116.5 A34,34 0 0 0 334.0,128.1"/>
+<text class="s ok" x="337.0" y="114.2" text-anchor="middle">2θ</text>
+<text class="s" x="360" y="178" text-anchor="middle">m=7, n=5</text>
+<line class="gr" x1="240" y1="40" x2="240" y2="232"/>
+<text class="s ok" x="240" y="256" text-anchor="middle">same gap m − n = 2 → same angle → same q·k</text>
+</svg>
+<figcaption>RoPE turns q and k by angles set by their positions, so their dot product sees only the gap m − n, not where the pair sits.</figcaption>
+</figure>
+
 ## The Residual Stream: How Information Flows Through a Transformer
 
 Mental model that changes how to think about Transformers.
@@ -331,6 +548,40 @@ class PreNormBlock(nn.Module):
 ```
 
 Notice: x passes straight through addition untransformed. Normalization only affects what goes *into* sub-layer. Skip connection = unimpeded highway for information and gradients.
+
+<figure class="dg">
+<svg viewBox="0 0 480 310" role="img" aria-label="Post-Norm: x plus SubLayer of x, then LayerNorm on the main path. Pre-Norm: LayerNorm only on the branch into the SubLayer; the main path from x to the output is a clean identity.">
+<defs><marker id="b1003fa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b1003fb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker><marker id="b1003fc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
+<line class="gr" x1="240" y1="20" x2="240" y2="280"/>
+<text x="80" y="268" text-anchor="middle">x</text>
+<text x="80" y="30" text-anchor="middle">out</text>
+<path class="ln" d="M80,254 V146" marker-end="url(#b1003fa)"/>
+<path class="ln" d="M80,236 H160 V196" marker-end="url(#b1003fa)"/>
+<rect class="bx" x="120" y="160" width="80" height="34" rx="5"/><text class="s" x="160" y="182" text-anchor="middle">SubLayer</text>
+<path class="ln" d="M160,160 V130 H96" marker-end="url(#b1003fa)"/>
+<circle class="bx" cx="80" cy="130" r="14"/><text x="80" y="135" text-anchor="middle">+</text>
+<path class="lw" d="M80,116 V102" marker-end="url(#b1003fb)"/>
+<rect class="bxw" x="50" y="70" width="60" height="30" rx="5"/><text x="80" y="90" text-anchor="middle">LN</text>
+<path class="lw" d="M80,70 V40" marker-end="url(#b1003fb)"/>
+<text class="s wa" x="118" y="90">LN on the</text>
+<text class="s wa" x="118" y="106">main path</text>
+<text class="h" x="120" y="298" text-anchor="middle">Post-Norm (2017)</text>
+<text x="320" y="268" text-anchor="middle">x</text>
+<text x="320" y="30" text-anchor="middle">out</text>
+<path class="lo" d="M320,254 V116" marker-end="url(#b1003fc)"/>
+<path class="ln" d="M320,236 H400 V222" marker-end="url(#b1003fa)"/>
+<rect class="bxa" x="370" y="190" width="60" height="30" rx="5"/><text x="400" y="210" text-anchor="middle">LN</text>
+<path class="ln" d="M400,190 V162" marker-end="url(#b1003fa)"/>
+<rect class="bx" x="360" y="128" width="80" height="32" rx="5"/><text class="s" x="400" y="149" text-anchor="middle">SubLayer</text>
+<path class="ln" d="M400,128 V100 H336" marker-end="url(#b1003fa)"/>
+<circle class="bxo" cx="320" cy="100" r="14"/><text x="320" y="105" text-anchor="middle">+</text>
+<path class="lo" d="M320,86 V40" marker-end="url(#b1003fc)"/>
+<text class="s ok" x="312" y="176" text-anchor="end">identity</text>
+<text class="s ok" x="312" y="192" text-anchor="end">skip</text>
+<text class="h" x="360" y="298" text-anchor="middle">Pre-Norm (today)</text>
+</svg>
+<figcaption>Post-Norm puts LayerNorm on the main road; Pre-Norm moves it into the side branch, so x and its gradient pass straight through.</figcaption>
+</figure>
 
 ## The Feed-Forward Network: Where Knowledge Lives
 
@@ -394,6 +645,50 @@ causal_mask = torch.tril(torch.ones(5, 5))
 
 Zero positions get attention scores set to -∞ before softmax → drives those weights to exactly zero. No information leaks from future.
 
+<figure class="dg">
+<svg viewBox="0 0 470 245" role="img" aria-label="Five by five causal mask. Row i can see columns 1 to i; every cell above the diagonal is set to minus infinity, so softmax gives it weight zero.">
+<text class="h" x="20" y="22">Causal mask, 5 words</text>
+<text class="s m" x="180" y="44" text-anchor="middle">key position (seen)</text>
+<text class="s" x="62" y="74" text-anchor="end">w1</text>
+<rect class="bxa" x="70" y="54" width="44" height="30"/><text class="s" x="92" y="74" text-anchor="middle">w1</text>
+<rect class="bxw" x="114" y="54" width="44" height="30"/><text class="s wa" x="136" y="74" text-anchor="middle">−∞</text>
+<rect class="bxw" x="158" y="54" width="44" height="30"/><text class="s wa" x="180" y="74" text-anchor="middle">−∞</text>
+<rect class="bxw" x="202" y="54" width="44" height="30"/><text class="s wa" x="224" y="74" text-anchor="middle">−∞</text>
+<rect class="bxw" x="246" y="54" width="44" height="30"/><text class="s wa" x="268" y="74" text-anchor="middle">−∞</text>
+<text class="s" x="62" y="104" text-anchor="end">w2</text>
+<rect class="bxa" x="70" y="84" width="44" height="30"/><text class="s" x="92" y="104" text-anchor="middle">w1</text>
+<rect class="bxa" x="114" y="84" width="44" height="30"/><text class="s" x="136" y="104" text-anchor="middle">w2</text>
+<rect class="bxw" x="158" y="84" width="44" height="30"/><text class="s wa" x="180" y="104" text-anchor="middle">−∞</text>
+<rect class="bxw" x="202" y="84" width="44" height="30"/><text class="s wa" x="224" y="104" text-anchor="middle">−∞</text>
+<rect class="bxw" x="246" y="84" width="44" height="30"/><text class="s wa" x="268" y="104" text-anchor="middle">−∞</text>
+<text class="s" x="62" y="134" text-anchor="end">w3</text>
+<rect class="bxa" x="70" y="114" width="44" height="30"/><text class="s" x="92" y="134" text-anchor="middle">w1</text>
+<rect class="bxa" x="114" y="114" width="44" height="30"/><text class="s" x="136" y="134" text-anchor="middle">w2</text>
+<rect class="bxa" x="158" y="114" width="44" height="30"/><text class="s" x="180" y="134" text-anchor="middle">w3</text>
+<rect class="bxw" x="202" y="114" width="44" height="30"/><text class="s wa" x="224" y="134" text-anchor="middle">−∞</text>
+<rect class="bxw" x="246" y="114" width="44" height="30"/><text class="s wa" x="268" y="134" text-anchor="middle">−∞</text>
+<text class="s" x="62" y="164" text-anchor="end">w4</text>
+<rect class="bxa" x="70" y="144" width="44" height="30"/><text class="s" x="92" y="164" text-anchor="middle">w1</text>
+<rect class="bxa" x="114" y="144" width="44" height="30"/><text class="s" x="136" y="164" text-anchor="middle">w2</text>
+<rect class="bxa" x="158" y="144" width="44" height="30"/><text class="s" x="180" y="164" text-anchor="middle">w3</text>
+<rect class="bxa" x="202" y="144" width="44" height="30"/><text class="s" x="224" y="164" text-anchor="middle">w4</text>
+<rect class="bxw" x="246" y="144" width="44" height="30"/><text class="s wa" x="268" y="164" text-anchor="middle">−∞</text>
+<text class="s" x="62" y="194" text-anchor="end">w5</text>
+<rect class="bxa" x="70" y="174" width="44" height="30"/><text class="s" x="92" y="194" text-anchor="middle">w1</text>
+<rect class="bxa" x="114" y="174" width="44" height="30"/><text class="s" x="136" y="194" text-anchor="middle">w2</text>
+<rect class="bxa" x="158" y="174" width="44" height="30"/><text class="s" x="180" y="194" text-anchor="middle">w3</text>
+<rect class="bxa" x="202" y="174" width="44" height="30"/><text class="s" x="224" y="194" text-anchor="middle">w4</text>
+<rect class="bxa" x="246" y="174" width="44" height="30"/><text class="s" x="268" y="194" text-anchor="middle">w5</text>
+<text class="s m" x="20" y="232">row = word asking</text>
+<text class="s" x="306" y="80">lower part: scores</text>
+<text class="s wa" x="306" y="110">upper part: −∞</text>
+<text class="s" x="306" y="140">softmax(−∞) = 0</text>
+<text class="s ok" x="306" y="170">no info from</text>
+<text class="s ok" x="306" y="186">the future</text>
+</svg>
+<figcaption>Each word keeps scores only for itself and earlier words; cells above the diagonal become −∞ and get zero weight.</figcaption>
+</figure>
+
 During training: feed entire target sequence at once (**teacher forcing**), mask enforces causality. All positions computed in parallel, but each only sees past. Preserves autoregressive property while getting full parallelism of self-attention. Generation semantics of RNN + training speed of Transformer.
 
 #### The Most Common Transformer Bug
@@ -435,6 +730,39 @@ OUTPUT TOKENS (shifted right by one)
 ```
 
 "Shifted right" matters. During training, decoder input = target sequence shifted by one position. At each step sees correct previous tokens, learns to predict next. Teacher forcing in action.
+
+<figure class="dg">
+<svg viewBox="0 0 480 385" role="img" aria-label="Full Transformer: input tokens are embedded and pass through 6 encoder blocks of self-attention and FFN. The encoder output sends keys and values to the cross-attention of every one of the 6 decoder blocks. The decoder reads outputs shifted right and ends in linear and softmax for next-token probabilities.">
+<defs><marker id="b1003ha" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b1003hb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="b1003hc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="120" y="30" text-anchor="middle">Encoder × 6</text>
+<text class="h" x="360" y="30" text-anchor="middle">Decoder × 6</text>
+<text class="s" x="120" y="376" text-anchor="middle">input tokens</text>
+<text class="s" x="360" y="376" text-anchor="middle">outputs, shifted right</text>
+<path class="ln" d="M120,364 V350" marker-end="url(#b1003ha)"/>
+<path class="ln" d="M360,364 V350" marker-end="url(#b1003ha)"/>
+<rect class="bx" x="30" y="320" width="180" height="28" rx="5"/><text class="s" x="120" y="339" text-anchor="middle">embed + position</text>
+<rect class="bx" x="270" y="320" width="180" height="28" rx="5"/><text class="s" x="360" y="339" text-anchor="middle">embed + position</text>
+<path class="ln" d="M120,320 V294" marker-end="url(#b1003ha)"/>
+<path class="ln" d="M360,320 V296" marker-end="url(#b1003ha)"/>
+<rect class="bxa" x="30" y="262" width="180" height="30" rx="5"/><text class="s" x="120" y="282" text-anchor="middle">self-attn → FFN</text>
+<text class="m" x="120" y="248" text-anchor="middle">⋮</text>
+<rect class="bxa" x="30" y="196" width="180" height="30" rx="5"/><text class="s" x="120" y="216" text-anchor="middle">self-attn → FFN</text>
+<path class="lo" d="M120,196 V158" marker-end="url(#b1003hc)"/>
+<rect class="bxo" x="30" y="126" width="180" height="30" rx="5"/><text class="s" x="120" y="146" text-anchor="middle">encoder output</text>
+<rect class="bx" x="270" y="250" width="180" height="44" rx="5"/><text class="s" x="360" y="268" text-anchor="middle">masked self-attn</text><text class="s" x="360" y="285" text-anchor="middle">cross-attn → FFN</text>
+<text class="m" x="360" y="236" text-anchor="middle">⋮</text>
+<rect class="bx" x="270" y="170" width="180" height="44" rx="5"/><text class="s" x="360" y="188" text-anchor="middle">masked self-attn</text><text class="s" x="360" y="205" text-anchor="middle">cross-attn → FFN</text>
+<path class="ln" d="M360,170 V142" marker-end="url(#b1003ha)"/>
+<rect class="bxo" x="270" y="110" width="180" height="30" rx="5"/><text class="s" x="360" y="130" text-anchor="middle">linear → softmax</text>
+<path class="lo" d="M360,110 V82" marker-end="url(#b1003hc)"/>
+<text class="s ok" x="360" y="72" text-anchor="middle">next-token probs</text>
+<path class="la dash" d="M210,141 H240 V272 H268" marker-end="url(#b1003hb)"/>
+<path class="la dash" d="M240,192 H268" marker-end="url(#b1003hb)"/>
+<text class="s ac" x="120" y="100" text-anchor="middle">K, V to every</text>
+<text class="s ac" x="120" y="116" text-anchor="middle">decoder block</text>
+</svg>
+<figcaption>The encoder runs once; its output feeds keys and values into the cross-attention of every decoder block.</figcaption>
+</figure>
 
 Key detail: same encoder output fed as keys/values to every decoder block's cross-attention. Encoder runs once. Decoder reads from it repeatedly, asking different questions at each layer.
 

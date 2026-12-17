@@ -66,6 +66,34 @@ Doc C: "Our Q3 revenue exceeded projections by 12%..."
 
 Run each through embedding model, get three vectors. Actual numbers mean little to humans; *distances* matter. If someone asks “What’s our parental leave policy?” query embedding lands near Doc A and far from Doc B and Doc C. We measure distance with **cosine similarity**—cosine of angle between two vectors. 1.0 means identical direction (identical meaning). Zero means orthogonal (unrelated). Negative means opposite.
 
+<figure class="dg">
+<svg viewBox="0 0 500 260" role="img" aria-label="Embedding space drawn in 2D: the query vector points almost the same way as Doc A about leave, while Doc B about rollback and Doc C about revenue point far away.">
+<defs><marker id="b1205ba" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b1205bb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="b1205bc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="14" y="22">Meaning-space (2 of 768+ dims)</text>
+<path class="gr" d="M60,220 H330 M60,220 V36"/>
+<path class="ln" d="M60,220 L91,43" marker-end="url(#b1205ba)"/>
+<text class="s" x="99" y="46">Doc C: revenue</text>
+<path class="ln" d="M60,220 L218,192" marker-end="url(#b1205ba)"/>
+<text class="s" x="224" y="196">Doc B: rollback</text>
+<path class="lo" d="M60,220 L198,104" marker-end="url(#b1205bc)"/>
+<text class="s ok" x="206" y="110">Doc A: leave</text>
+<path class="la" d="M60,220 L183,86" marker-end="url(#b1205bb)"/>
+<text class="s ac" x="160" y="76">query</text>
+<text class="s m" x="66" y="242">origin</text>
+<line class="gr" x1="345" y1="30" x2="345" y2="245"/>
+<text class="h" x="356" y="48">cosine</text>
+<text class="s" x="356" y="74">cos 1.0 = same</text>
+<text class="s" x="356" y="96">cos 0 = unrelated</text>
+<text class="s" x="356" y="118">cos &lt; 0 = opposite</text>
+<text class="s ok" x="356" y="152">query vs Doc A:</text>
+<text class="s ok" x="356" y="170">small angle,</text>
+<text class="s ok" x="356" y="188">high cosine</text>
+<text class="s m" x="356" y="222">compare angles,</text>
+<text class="s m" x="356" y="240">not words</text>
+</svg>
+<figcaption>The leave question points almost the same way as the leave document, so their cosine is high; the other documents point away.</figcaption>
+</figure>
+
 Foundation of semantic search: convert text to vectors, then find vectors closest to query. No keyword matching required. Query “maternity leave duration” finds Doc A even though word “maternity” never appears in it. That is embedding power over BM25 keyword search—and, later, weakness. Keyword search still has role.
 
 ## Chunking — The Art of Slicing Documents
@@ -103,6 +131,39 @@ Third approach: **semantic chunking**. Do not split by character count or struct
 
 For handbook example, semantic chunking keeps parental leave section together and splits cleanly before “Return to Work.” Exactly what we want. Fixed-size chunking might butcher it.
 
+<figure class="dg">
+<svg viewBox="0 0 480 340" role="img" aria-label="The handbook passage as nine lines, and how three chunking methods group them. Fixed-size cuts between the Form PL-7 line and the 30-day line. Recursive splits at paragraph breaks. Semantic keeps all of parental leave together and splits before Return to Work.">
+<text class="h" x="14" y="22">One passage, three ways to cut</text>
+<text class="s m" x="14" y="50">passage line</text>
+<text class="s" x="248" y="44" text-anchor="middle">fixed</text>
+<text class="s m" x="248" y="60" text-anchor="middle">200 tok</text>
+<text class="s" x="338" y="44" text-anchor="middle">recursive</text>
+<text class="s m" x="338" y="60" text-anchor="middle">¶ breaks</text>
+<text class="s" x="428" y="44" text-anchor="middle">semantic</text>
+<text class="s m" x="428" y="60" text-anchor="middle">topic shift</text>
+<text class="s mono ac" x="14" y="88"># Parental Leave Policy</text>
+<text class="s mono" x="14" y="112">16 weeks paid leave</text>
+<text class="s mono" x="14" y="136">consecutive or 2 blocks</text>
+<text class="s mono" x="14" y="160">submit Form PL-7 to HR</text>
+<text class="s mono" x="14" y="184">at least 30 days before</text>
+<text class="s mono" x="14" y="208">emergency: case by case</text>
+<text class="s mono ac" x="14" y="232"># Return to Work</text>
+<text class="s mono" x="14" y="256">flex schedule, 8 weeks</text>
+<text class="s mono" x="14" y="280">contact manager and HR</text>
+<rect class="bxw" x="212" y="72" width="72" height="94" rx="4"/><text class="s" x="248" y="123" text-anchor="middle">1</text>
+<rect class="bxw" x="212" y="170" width="72" height="118" rx="4"/><text class="s" x="248" y="233" text-anchor="middle">2</text>
+<path class="lw dash" d="M196,168 H292"/>
+<rect class="bx" x="302" y="72" width="72" height="70" rx="4"/><text class="s" x="338" y="111" text-anchor="middle">1</text>
+<rect class="bx" x="302" y="146" width="72" height="70" rx="4"/><text class="s" x="338" y="185" text-anchor="middle">2</text>
+<rect class="bx" x="302" y="220" width="72" height="68" rx="4"/><text class="s" x="338" y="258" text-anchor="middle">3</text>
+<rect class="bxo" x="392" y="72" width="72" height="144" rx="4"/><text class="s" x="428" y="148" text-anchor="middle">1</text>
+<rect class="bxo" x="392" y="220" width="72" height="68" rx="4"/><text class="s" x="428" y="258" text-anchor="middle">2</text>
+<text class="s wa" x="14" y="312">fixed: the cut splits "PL-7" from "30 days"</text>
+<text class="s ok" x="14" y="332">semantic: leave stays whole, cut before Return</text>
+</svg>
+<figcaption>Each column groups the same nine lines into chunks; only the semantic split follows the topics.</figcaption>
+</figure>
+
 Tension never fully resolves. Smaller chunks give precise retrieval—you find exact paragraph. But they lose context. Chunk that says “Leave may be taken consecutively or split into two blocks” is useless without knowing *which* leave we’re talking about. Larger chunks preserve context but dilute embedding. I still get chunk size wrong on new projects, and only reliable fix is to inspect what gets retrieved and adjust. More elegant solution—parent document retrieval—comes later.
 
 ## Vector Search and the Nearest Neighbor Problem
@@ -110,6 +171,38 @@ Tension never fully resolves. Smaller chunks give precise retrieval—you find e
 Now chunks are vectors. Query is vector. Need chunks whose vectors sit closest to query vector. In AskIntern example with three documents, trivial—compute three cosine similarities and pick highest. Real knowledge bases have millions of chunks. Computing similarity against every chunk is too slow for interactive use. If each comparison takes 1 microsecond and you have 10 million chunks, that’s 10 seconds per query. Unacceptable.
 
 This is **approximate nearest neighbor (ANN)** problem. Rich literature here. Most popular production algorithm is **HNSW**—Hierarchical Navigable Small World graphs. Intuition: social network. Everyone connects to few friends, and friends-of-friends form navigable web. To find someone, don’t check everyone—start at random node, hop to neighbor most similar to target, keep hopping. Higher-level “express lanes” let you skip across graph fast, then lower layers add precision. HNSW doesn’t guarantee absolute nearest neighbor, but in practice finds one that’s 95%+ as good in fraction of time.
+
+<figure class="dg">
+<svg viewBox="0 0 480 320" role="img" aria-label="Brute force checks 10 million chunks at 1 microsecond each, 10 seconds per query. HNSW enters at a sparse top layer, hops greedily toward the query, drops to denser layers, and ends near the query in the bottom layer.">
+<defs><marker id="b1205da" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
+<rect class="bxw" x="14" y="10" width="452" height="30" rx="5"/>
+<text class="s" x="240" y="30" text-anchor="middle">brute force: 10M chunks × 1 µs = 10 s per query</text>
+<rect class="bx" x="14" y="54" width="452" height="62" rx="5"/>
+<rect class="bx" x="14" y="128" width="452" height="62" rx="5"/>
+<rect class="bx" x="14" y="202" width="452" height="62" rx="5"/>
+<text x="22" y="80">layer 2</text><text class="s m" x="22" y="100">few nodes</text>
+<text x="22" y="154">layer 1</text><text class="s m" x="22" y="174">more nodes</text>
+<text x="22" y="228">layer 0</text><text class="s m" x="22" y="248">all chunks</text>
+<path class="ln" d="M130,85 H300 M300,85 H430"/>
+<path class="ln" d="M130,159 H210 M210,159 H300 M300,159 H370 M370,159 H430"/>
+<path class="ln" d="M130,233 H450"/>
+<circle class="fm" cx="300" cy="85" r="5"/><circle class="fm" cx="430" cy="85" r="5"/>
+<circle class="fm" cx="130" cy="159" r="5"/><circle class="fm" cx="210" cy="159" r="5"/><circle class="fm" cx="300" cy="159" r="5"/><circle class="fm" cx="430" cy="159" r="5"/>
+<circle class="fm" cx="130" cy="233" r="5"/><circle class="fm" cx="160" cy="233" r="5"/><circle class="fm" cx="190" cy="233" r="5"/><circle class="fm" cx="220" cy="233" r="5"/><circle class="fm" cx="250" cy="233" r="5"/><circle class="fm" cx="280" cy="233" r="5"/><circle class="fm" cx="310" cy="233" r="5"/><circle class="fm" cx="370" cy="233" r="5"/><circle class="fm" cx="400" cy="233" r="5"/><circle class="fm" cx="425" cy="233" r="5"/><circle class="fm" cx="450" cy="233" r="5"/>
+<circle class="fa" cx="130" cy="85" r="6"/><text class="s ac" x="130" y="70" text-anchor="middle">enter</text>
+<path class="la" d="M136,79 Q215,62 292,80" marker-end="url(#b1205da)"/>
+<path class="la dash" d="M300,91 V150" marker-end="url(#b1205da)"/>
+<circle class="fa" cx="370" cy="159" r="6"/>
+<path class="la" d="M306,153 Q335,140 362,153" marker-end="url(#b1205da)"/>
+<path class="la dash" d="M370,165 V224" marker-end="url(#b1205da)"/>
+<circle class="fo" cx="340" cy="233" r="7"/>
+<path class="la" d="M364,227 Q355,218 348,226" marker-end="url(#b1205da)"/>
+<text class="s ok" x="340" y="256" text-anchor="middle">near query</text>
+<text class="s" x="14" y="288">hop to the neighbor closest to the query,</text>
+<text class="s" x="14" y="306">then drop a layer: 95%+ as good, far faster</text>
+</svg>
+<figcaption>HNSW uses sparse upper layers as express lanes, then walks the dense bottom layer to a near neighbor.</figcaption>
+</figure>
 
 **FAISS** (Facebook AI Similarity Search) is most popular library for this. It implements ANN algorithms including HNSW and IVF (Inverted File Index), supports GPU acceleration, and handles billions of vectors. For prototyping, keep everything in memory with flat index. For production, add quantization to compress vectors and trade small accuracy loss for massive memory savings.
 
@@ -198,6 +291,28 @@ for doc_id in all_docs:
 # chunk_55: 0      + 1/(60+2) = 0.0161
 ```
 
+<figure class="dg">
+<svg viewBox="0 0 480 250" role="img" aria-label="Reciprocal Rank Fusion of the example: chunk_17 scores 0.0325, chunk_42 0.0323, chunk_55 0.0161, chunk_91 0.0159. Chunks in both lists score about twice as high as chunks in one list.">
+<text class="h" x="14" y="22">RRF with k = 60</text>
+<text class="s m" x="14" y="50">chunk</text>
+<text class="s m" x="122" y="50" text-anchor="middle">BM25</text>
+<text class="s m" x="176" y="50" text-anchor="middle">dense</text>
+<text class="s m" x="214" y="50">Σ 1/(60 + rank)</text>
+<text class="mono s" x="14" y="80">chunk_17</text><text class="s" x="122" y="80" text-anchor="middle">2</text><text class="s" x="176" y="80" text-anchor="middle">1</text>
+<rect class="bxo" x="214" y="64" width="200" height="22"/><text class="s ok" x="420" y="80">0.0325</text>
+<text class="mono s" x="14" y="114">chunk_42</text><text class="s" x="122" y="114" text-anchor="middle">1</text><text class="s" x="176" y="114" text-anchor="middle">3</text>
+<rect class="bxo" x="214" y="98" width="199" height="22"/><text class="s ok" x="420" y="114">0.0323</text>
+<text class="mono s" x="14" y="148">chunk_55</text><text class="s m" x="122" y="148" text-anchor="middle">—</text><text class="s" x="176" y="148" text-anchor="middle">2</text>
+<rect class="bx" x="214" y="132" width="99" height="22"/><text class="s" x="320" y="148">0.0161</text>
+<text class="mono s" x="14" y="182">chunk_91</text><text class="s" x="122" y="182" text-anchor="middle">3</text><text class="s m" x="176" y="182" text-anchor="middle">—</text>
+<rect class="bx" x="214" y="166" width="98" height="22"/><text class="s" x="320" y="182">0.0159</text>
+<line class="gr" x1="14" y1="200" x2="466" y2="200"/>
+<text class="s ok" x="14" y="222">in both lists: about 2× the score</text>
+<text class="s m" x="14" y="242">in one list: still gets credit</text>
+</svg>
+<figcaption>Bars are the fused scores from the code: being ranked in both lists matters more than being first in one.</figcaption>
+</figure>
+
 In practice, hybrid retrieval with RRF consistently beats BM25 alone or dense retrieval alone across benchmarks. Rare free improvement. Add BM25 index (fast, cheap) and fusion step (trivial). For AskIntern, search for “PL-7” now works via BM25 even when dense retrieval misses it, and search for “revert a deploy” still works via dense retrieval even when BM25 misses it.
 
 Limitation: hybrid retrieval gives better recall—more relevant chunks in top results—but ranking inside those results can still be noisy. We need way to re-sort retrieved chunks by true relevance. That’s where reranking comes in.
@@ -223,6 +338,21 @@ reranked = cross_encoder.rank(
 top_chunks = reranked[:5]  # feed these to the LLM
 ```
 
+<figure class="dg">
+<svg viewBox="0 0 480 240" role="img" aria-label="Retrieve-then-rerank funnel: millions of chunks, hybrid search keeps the top 30, a cross-encoder re-sorts those 30, and the top 5 go to the LLM.">
+<polygon class="bx" points="14,14 346,14 316,54 44,54"/><text x="180" y="39" text-anchor="middle">millions of chunks</text>
+<polygon class="bxa" points="50,60 310,60 280,100 80,100"/><text x="180" y="85" text-anchor="middle">hybrid → top 30</text>
+<polygon class="bxa" points="86,106 274,106 244,146 116,146"/><text class="s" x="180" y="131" text-anchor="middle">cross-encoder</text>
+<polygon class="bxo" points="122,152 238,152 210,192 150,192"/><text x="180" y="177" text-anchor="middle">top 5</text>
+<text class="s m" x="330" y="84">fast, broad</text>
+<text class="s m" x="330" y="124">re-sort only 30:</text>
+<text class="s wa" x="330" y="142">50–100 ms</text>
+<text class="s ok" x="330" y="176">→ prompt, LLM</text>
+<text class="s" x="14" y="222">cheapest accuracy win: no new infra</text>
+</svg>
+<figcaption>A cheap search narrows the pool; the slow, accurate cross-encoder only scores the 30 survivors.</figcaption>
+</figure>
+
 Popular cross-encoder rerankers include Cohere Rerank, `cross-encoder/ms-marco-MiniLM-L-6-v2` from sentence-transformers, and Jina Reranker. Adding reranker is consistently cheapest accuracy improvement you can make to RAG pipeline. Typical cost: 50–100ms latency, no infrastructure changes. For AskIntern, difference is dramatic: user asking “Can I split my parental leave?” now gets correct chunk about leave splitting ranked first instead of vaguely related chunk about flexible schedules.
 
 Still spectrum between fast-but-shallow bi-encoders and accurate-but-slow cross-encoders. What if we could find middle ground?
@@ -232,6 +362,53 @@ Still spectrum between fast-but-shallow bi-encoders and accurate-but-slow cross-
 ColBERT looked unnecessary at first. We had bi-encoders for speed and cross-encoders for accuracy. Gap remained. Big gap at scale.
 
 **ColBERT** (Contextualized Late Interaction over BERT) came from Omar Khattab in 2020. It occupies interesting middle ground. Instead of compressing whole document into single vector (like bi-encoder) or processing query and document together (like cross-encoder), ColBERT keeps **per-token embeddings** for both.
+
+<figure class="dg">
+<svg viewBox="0 0 480 310" role="img" aria-label="Three ways to score relevance. Bi-encoder encodes query and doc apart and compares two vectors with cosine. Cross-encoder reads query and doc together in one transformer. ColBERT keeps 8 query token vectors and 200 doc token vectors and scores them with MaxSim.">
+<defs><marker id="b1205fa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b1205fb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="82" y="22" text-anchor="middle">bi-encoder</text>
+<text class="h" x="240" y="22" text-anchor="middle">cross-encoder</text>
+<text class="h" x="398" y="22" text-anchor="middle">ColBERT</text>
+<line class="gr" x1="160" y1="34" x2="160" y2="300"/><line class="gr" x1="320" y1="34" x2="320" y2="300"/>
+<rect class="bx" x="16" y="40" width="60" height="28" rx="4"/><text class="s" x="46" y="59" text-anchor="middle">query</text>
+<rect class="bx" x="88" y="40" width="60" height="28" rx="4"/><text class="s" x="118" y="59" text-anchor="middle">doc</text>
+<path class="ln" d="M46,68 V90" marker-end="url(#b1205fa)"/><path class="ln" d="M118,68 V90" marker-end="url(#b1205fa)"/>
+<rect class="bx" x="16" y="92" width="60" height="28" rx="4"/><text class="s" x="46" y="111" text-anchor="middle">encode</text>
+<rect class="bx" x="88" y="92" width="60" height="28" rx="4"/><text class="s" x="118" y="111" text-anchor="middle">encode</text>
+<path class="ln" d="M46,120 V136" marker-end="url(#b1205fa)"/><path class="ln" d="M118,120 V136" marker-end="url(#b1205fa)"/>
+<rect class="bxa" x="22" y="138" width="48" height="12"/><rect class="bxa" x="94" y="138" width="48" height="12"/>
+<text class="s m" x="82" y="170" text-anchor="middle">1 vector each</text>
+<path class="ln" d="M46,176 L68,194" marker-end="url(#b1205fa)"/><path class="ln" d="M118,176 L96,194" marker-end="url(#b1205fa)"/>
+<rect class="bxa" x="36" y="196" width="92" height="28" rx="4"/><text class="s" x="82" y="215" text-anchor="middle">cosine</text>
+<path class="ln" d="M82,224 V236" marker-end="url(#b1205fa)"/><text class="s" x="82" y="252" text-anchor="middle">score</text>
+<text class="s ok" x="82" y="278" text-anchor="middle">fast, precompute</text>
+<text class="s wa" x="82" y="298" text-anchor="middle">never sees pair</text>
+<rect class="bx" x="175" y="40" width="130" height="28" rx="4"/><text class="s" x="240" y="59" text-anchor="middle">query + doc</text>
+<path class="la" d="M240,68 V90" marker-end="url(#b1205fb)"/>
+<rect class="bxa" x="175" y="92" width="130" height="60" rx="4"/><text class="s" x="240" y="116" text-anchor="middle">transformer</text>
+<text class="s m" x="240" y="136" text-anchor="middle">attends across</text>
+<path class="la" d="M240,152 V194" marker-end="url(#b1205fb)"/>
+<rect class="bxo" x="200" y="196" width="80" height="28" rx="4"/><text class="s" x="240" y="215" text-anchor="middle">score</text>
+<text class="s ok" x="240" y="278" text-anchor="middle">most accurate</text>
+<text class="s wa" x="240" y="298" text-anchor="middle">no precompute</text>
+<rect class="bx" x="331" y="40" width="60" height="28" rx="4"/><text class="s" x="361" y="59" text-anchor="middle">query</text>
+<rect class="bx" x="403" y="40" width="60" height="28" rx="4"/><text class="s" x="433" y="59" text-anchor="middle">doc</text>
+<path class="ln" d="M361,68 V90" marker-end="url(#b1205fa)"/><path class="ln" d="M433,68 V90" marker-end="url(#b1205fa)"/>
+<rect class="bx" x="331" y="92" width="60" height="28" rx="4"/><text class="s" x="361" y="111" text-anchor="middle">encode</text>
+<rect class="bx" x="403" y="92" width="60" height="28" rx="4"/><text class="s" x="433" y="111" text-anchor="middle">encode</text>
+<path class="ln" d="M361,120 V136" marker-end="url(#b1205fa)"/><path class="ln" d="M433,120 V136" marker-end="url(#b1205fa)"/>
+<rect class="bxa" x="340" y="140" width="9" height="9"/><rect class="bxa" x="356" y="140" width="9" height="9"/><rect class="bxa" x="372" y="140" width="9" height="9"/>
+<rect class="bxa" x="406" y="140" width="9" height="9"/><rect class="bxa" x="418" y="140" width="9" height="9"/><rect class="bxa" x="430" y="140" width="9" height="9"/><rect class="bxa" x="442" y="140" width="9" height="9"/><rect class="bxa" x="454" y="140" width="9" height="9"/>
+<text class="s m" x="361" y="170" text-anchor="middle">8 vecs</text>
+<text class="s m" x="433" y="170" text-anchor="middle">200 vecs</text>
+<path class="ln" d="M370,176 L386,194" marker-end="url(#b1205fa)"/><path class="ln" d="M426,176 L410,194" marker-end="url(#b1205fa)"/>
+<rect class="bxa" x="352" y="196" width="92" height="28" rx="4"/><text class="s" x="398" y="215" text-anchor="middle">MaxSim</text>
+<path class="ln" d="M398,224 V236" marker-end="url(#b1205fa)"/><text class="s" x="398" y="252" text-anchor="middle">score</text>
+<text class="s ok" x="398" y="278" text-anchor="middle">precompute docs</text>
+<text class="s ok" x="398" y="298" text-anchor="middle">token matches</text>
+</svg>
+<figcaption>Bi-encoders compare two finished vectors, cross-encoders read the pair together, and ColBERT matches token vectors late, at scoring time.</figcaption>
+</figure>
 
 How it works. Query with 8 tokens becomes 8 separate vectors. Document with 200 tokens becomes 200 separate vectors. Document token vectors can be precomputed and stored, same as bi-encoder. At query time, compute 8 query token vectors, then score each document with mechanism called **MaxSim**.
 
@@ -310,6 +487,24 @@ Common question. Answer keeps shifting. Gemini 1.5 Pro supports 1 million tokens
 Appeal is obvious. No chunking, no embeddings, no vector databases, no retrieval pipeline. Paste everything in and ask question. For small knowledge bases—say under 50 pages of text—this can work well, and simplicity is hard to argue with.
 
 But real problems exist. First is **“lost in the middle” phenomenon**. Research shows LLMs pay most attention to information at beginning and end of context window, with much worse recall for information in middle. If answer is buried on page 30 of 100-page context, model might miss it entirely. Not minor effect—recall can drop by 20–30% for middle information versus edges.
+
+<figure class="dg">
+<svg viewBox="0 0 480 240" role="img" aria-label="Lost in the middle: recall is high when the fact sits at the start or end of the context and 20 to 30 percent lower when it sits in the middle.">
+<defs><marker id="b1205ia" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker></defs>
+<path class="ln" d="M60,40 V190 H446"/>
+<text class="s m" x="66" y="36">recall</text>
+<path class="gr dash" d="M70,60 H430"/>
+<path class="la" d="M70,60 C170,175 330,175 430,60"/>
+<circle class="fo" cx="70" cy="60" r="5"/><circle class="fo" cx="430" cy="60" r="5"/><circle class="fw" cx="250" cy="146" r="5"/>
+<path class="lw" d="M250,64 V138" marker-start="url(#b1205ia)" marker-end="url(#b1205ia)"/>
+<text class="s wa" x="258" y="106">20–30% lower</text>
+<text class="s" x="70" y="208" text-anchor="middle">start</text>
+<text class="s" x="250" y="208" text-anchor="middle">middle</text>
+<text class="s" x="430" y="208" text-anchor="middle">end</text>
+<text class="s m" x="250" y="230" text-anchor="middle">where the fact sits in the context</text>
+</svg>
+<figcaption>A fact buried in the middle of a long context is recalled much worse than one near the start or end.</figcaption>
+</figure>
 
 Second problem is **cost**. Token pricing is linear. Processing 1 million tokens of context for every query is 100x more expensive than processing 5 retrieved chunks of 200 tokens each. At scale, difference is enormous.
 
@@ -394,6 +589,31 @@ results = evaluate(
 # context_precision:  0.67  (medium - too much irrelevant context)
 # context_recall:     0.74  (medium - missing some relevant chunks)
 ```
+
+<figure class="dg">
+<svg viewBox="0 0 480 300" role="img" aria-label="RAGAS metrics placed on the pipeline. Context precision checks question to retrieved context, 0.67. Faithfulness checks context to answer, 0.89. Answer relevance checks answer against question, 0.92. Context recall checks context against ground truth, 0.74.">
+<defs><marker id="b1205ja" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
+<rect class="bx" x="20" y="30" width="130" height="36" rx="5"/><text x="85" y="53" text-anchor="middle">question</text>
+<rect class="bx" x="330" y="30" width="130" height="36" rx="5"/><text x="395" y="53" text-anchor="middle">answer</text>
+<rect class="bxa" x="165" y="150" width="150" height="36" rx="5"/><text class="s" x="240" y="173" text-anchor="middle">retrieved context</text>
+<rect class="bx" x="165" y="250" width="150" height="36" rx="5"/><text x="240" y="273" text-anchor="middle">ground truth</text>
+<path class="la" d="M100,66 L189,147" marker-end="url(#b1205ja)"/>
+<path class="la" d="M290,150 L379,69" marker-end="url(#b1205ja)"/>
+<path class="ln dash" d="M150,48 H330"/>
+<path class="ln dash" d="M240,186 V250"/>
+<text class="s" x="240" y="72" text-anchor="middle">answer relevance</text>
+<text class="s ok" x="240" y="90" text-anchor="middle">0.92</text>
+<text class="s" x="140" y="112" text-anchor="end">context precision</text>
+<text class="s wa" x="140" y="130" text-anchor="end">0.67</text>
+<text class="s" x="342" y="112">faithfulness</text>
+<text class="s ok" x="342" y="130">0.89</text>
+<text class="s" x="250" y="222">context recall</text>
+<text class="s wa" x="358" y="222">0.74</text>
+<text class="s m" x="14" y="256">solid = data flow</text>
+<text class="s m" x="14" y="276">dashed = check</text>
+</svg>
+<figcaption>Each RAGAS metric checks one link of the pipeline, so a low score points at the part to fix; scores are the example output above.</figcaption>
+</figure>
 
 Power of these four metrics is diagnostic story they tell. High faithfulness but low context recall means: LLM is honest about what it reads, but retrieval is missing relevant documents—fix chunking or embedding model. Low faithfulness but high context recall means: right documents are being retrieved, but LLM is hallucinating beyond them—tighten prompt or use more instruction-following model. Low context precision means: you’re retrieving too much noise—add reranker or reduce K.
 

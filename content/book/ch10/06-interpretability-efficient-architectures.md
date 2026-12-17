@@ -46,6 +46,64 @@ Walk through this with bookstore bot. We have sentence "I ordered The Great Gats
 
 Researchers did this systematically, layer by layer, for BERT and similar models. Pattern is remarkably consistent. Early layers — layers 1 and 2 — capture surface features: word identity, part-of-speech tags, morphology. Middle layers — around layers 4 through 8 in 12-layer BERT — capture syntax: dependency relations, phrase structure, whether two tokens are in same clause. Later layers capture semantics: coreference (knowing "it" refers to "the book"), sentiment, and entity types.
 
+<figure class="dg">
+<svg viewBox="0 0 480 406" role="img" aria-label="A probe pipeline: a frozen layer gives a 256-dimension vector per token, and a linear probe predicts its part of speech. Below, 12 BERT layers: layers 1 to 2 hold surface features, layers 4 to 8 hold syntax, and later layers hold semantics.">
+<defs><marker id="b1006a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b1006b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
+<rect class="bx" x="12" y="20" width="96" height="36" rx="5"/>
+<text class="s" x="60" y="43" text-anchor="middle">frozen layer</text>
+<text class="s m" x="60" y="74" text-anchor="middle">weights frozen</text>
+<path class="la" d="M108,38 H130" marker-end="url(#b1006b)"/>
+<rect class="bx" x="132" y="20" width="96" height="36" rx="5"/>
+<text class="s" x="180" y="43" text-anchor="middle">256-d vector</text>
+<text class="s m" x="180" y="74" text-anchor="middle">one per token</text>
+<path class="la" d="M228,38 H250" marker-end="url(#b1006b)"/>
+<rect class="bxa" x="252" y="20" width="96" height="36" rx="5"/>
+<text class="s" x="300" y="43" text-anchor="middle">linear probe</text>
+<text class="s m" x="300" y="74" text-anchor="middle">linear only</text>
+<path class="la" d="M348,38 H370" marker-end="url(#b1006b)"/>
+<rect class="bxo" x="372" y="20" width="96" height="36" rx="5"/>
+<text class="s" x="420" y="43" text-anchor="middle">POS tag</text>
+<text class="s m" x="420" y="74" text-anchor="middle">noun, verb, …</text>
+<text class="s m" x="60" y="112">probe results, layer by layer, in 12-layer BERT</text>
+<rect class="bx" x="60" y="366" width="120" height="20" rx="3"/>
+<text class="s" x="120" y="381" text-anchor="middle">layer 1</text>
+<rect class="bx" x="60" y="344" width="120" height="20" rx="3"/>
+<text class="s" x="120" y="359" text-anchor="middle">layer 2</text>
+<rect class="bx" x="60" y="322" width="120" height="20" rx="3"/>
+<text class="s" x="120" y="337" text-anchor="middle">layer 3</text>
+<rect class="bx" x="60" y="300" width="120" height="20" rx="3"/>
+<text class="s" x="120" y="315" text-anchor="middle">layer 4</text>
+<rect class="bx" x="60" y="278" width="120" height="20" rx="3"/>
+<text class="s" x="120" y="293" text-anchor="middle">layer 5</text>
+<rect class="bx" x="60" y="256" width="120" height="20" rx="3"/>
+<text class="s" x="120" y="271" text-anchor="middle">layer 6</text>
+<rect class="bx" x="60" y="234" width="120" height="20" rx="3"/>
+<text class="s" x="120" y="249" text-anchor="middle">layer 7</text>
+<rect class="bx" x="60" y="212" width="120" height="20" rx="3"/>
+<text class="s" x="120" y="227" text-anchor="middle">layer 8</text>
+<rect class="bx" x="60" y="190" width="120" height="20" rx="3"/>
+<text class="s" x="120" y="205" text-anchor="middle">layer 9</text>
+<rect class="bx" x="60" y="168" width="120" height="20" rx="3"/>
+<text class="s" x="120" y="183" text-anchor="middle">layer 10</text>
+<rect class="bx" x="60" y="146" width="120" height="20" rx="3"/>
+<text class="s" x="120" y="161" text-anchor="middle">layer 11</text>
+<rect class="bx" x="60" y="124" width="120" height="20" rx="3"/>
+<text class="s" x="120" y="139" text-anchor="middle">layer 12</text>
+<path class="ln" d="M40,384 V128" marker-end="url(#b1006a)"/>
+<text class="s m" x="36" y="398" text-anchor="middle">input</text>
+<path class="ln" d="M188,346 H196 V384 H188"/>
+<text class="s" x="206" y="363">surface: words, POS,</text>
+<text class="s m" x="206" y="379">morphology</text>
+<path class="ln" d="M188,214 H196 V318 H188"/>
+<text class="s" x="206" y="264">syntax: dependency,</text>
+<text class="s m" x="206" y="280">phrase structure</text>
+<path class="ln" d="M188,126 H196 V206 H188"/>
+<text class="s" x="206" y="164">semantics: coreference,</text>
+<text class="s m" x="206" y="180">sentiment, entity type</text>
+</svg>
+<figcaption>A simple linear probe on frozen hidden states shows what each layer knows: surface first, then syntax, then meaning.</figcaption>
+</figure>
+
 Think of it like medical imaging pipeline. Early layers are raw pixel detector — they see edges and shapes. Middle layers assemble those into anatomical structures. Later layers are radiologist reading image and saying "this is abnormal."
 
 Catch: if you make probe too powerful — say, deep neural network instead of linear classifier — it might *learn* property from scratch rather than *detecting* it in hidden states. Sufficiently complex probe can extract patterns from random noise. That defeats whole purpose. Keeping probes simple makes this technique meaningful. If linear classifier can find it, representation must be doing real work.
@@ -68,6 +126,33 @@ Now things get ambitious. **Mechanistic interpretability** tries to identify spe
 
 Most famous discovery is **induction head**. Go back to bookstore bot. Earlier in conversation, customer wrote "I'm looking for Harry Potter." Later, customer writes "I need another Harry —". Induction head is pair of attention heads that complete this pattern: one head scans backward for previous occurrence of current token ("Harry"), and second head copies what came after it last time ("Potter"). Pattern-matching circuit baked into weights.
 
+<figure class="dg">
+<svg viewBox="0 0 480 194" role="img" aria-label="Induction head. The current token Harry looks back to the earlier Harry; the token after it, Potter, is copied as the prediction.">
+<defs><marker id="b1006c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="b1006d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
+<rect class="bx" x="24" y="80" width="40" height="32" rx="4"/>
+<text x="44.0" y="101" text-anchor="middle">for</text>
+<rect class="bxa" x="70" y="80" width="56" height="32" rx="4"/>
+<text x="98.0" y="101" text-anchor="middle">Harry</text>
+<rect class="bxo" x="132" y="80" width="62" height="32" rx="4"/>
+<text x="163.0" y="101" text-anchor="middle">Potter</text>
+<rect class="bx" x="236" y="80" width="70" height="32" rx="4"/>
+<text x="271.0" y="101" text-anchor="middle">another</text>
+<rect class="bxa" x="312" y="80" width="56" height="32" rx="4"/>
+<text x="340.0" y="101" text-anchor="middle">Harry</text>
+<text class="m" x="215" y="101" text-anchor="middle">…</text>
+<rect class="bxo dash" x="374" y="80" width="76" height="32" rx="4"/>
+<text class="ok" x="412" y="101" text-anchor="middle">Potter</text>
+<text class="s m" x="412" y="72" text-anchor="middle">predict</text>
+<path class="la" d="M338,78 C300,30 140,30 100,78" marker-end="url(#b1006c)"/>
+<text class="s ac" x="220" y="28" text-anchor="middle">head 1: find the earlier Harry</text>
+<path class="lo" d="M163,114 C200,178 370,178 410,116" marker-end="url(#b1006d)"/>
+<text class="s ok" x="288" y="182" text-anchor="middle">head 2: copy the token after it</text>
+<text class="s m" x="24" y="134">earlier in chat</text>
+<text class="s m" x="271" y="134" text-anchor="middle">later</text>
+</svg>
+<figcaption>Two heads work as a pair: one finds the last time this token appeared, the other copies what came next.</figcaption>
+</figure>
+
 Researchers at Anthropic and elsewhere showed induction heads emerge at specific point during training — almost phase transition where model's ability to learn from context suddenly improves, and that improvement coincides with formation of these heads. One of cleanest examples of neural network developing identifiable algorithm through training.
 
 Second major discovery is **superposition**. Intuition: model with 256 neurons per layer does not store 256 concepts. It stores *far more* than 256 concepts by encoding them as overlapping, nearly-orthogonal directions in that 256-dimensional space. One neuron might respond to both "academic writing" and "the color blue" — not because concepts are related, but because model learned to pack them into same space efficiently. Compression trick. Reason individual neurons in isolation give confusing results.
@@ -83,6 +168,37 @@ Mechanistic interpretability is particle physics of deep learning. Findings are 
 Go back to bookstore bot. So far, customer messages were short — 20 or 30 tokens. At those lengths, attention is fast. Now we want bot to read customer's entire order history before responding. That's page of text. Maybe ten pages. Standard self-attention computes score between *every pair* of tokens. For sequence of length *n*, that's n × n scores.
 
 Make pain concrete with bookstore scenario. Short customer message is about 50 tokens: 50 × 50 = 2,500 attention scores. Comfortable. Full conversation thread is 2,000 tokens: 2,000 × 2,000 = 4 million scores. Fine. Entire order history with all correspondence is 32,000 tokens: 32,000 × 32,000 = about 1 billion scores. Now problem starts. Full product catalog bot might search hits 100,000 tokens: 100,000 × 100,000 = 10 billion scores. GPU gives up.
+
+<figure class="dg">
+<svg viewBox="0 0 520 244" role="img" aria-label="Attention scores for different lengths on a log scale: 50 tokens give 2,500 scores, 2,000 give 4 million, 32,000 give about 1 billion, and 100,000 give 10 billion.">
+<text class="s m" x="110" y="24" text-anchor="end">n tokens</text>
+<text class="s m" x="130" y="24">n × n scores (log scale)</text>
+<text x="110" y="59" text-anchor="end">50</text>
+<rect class="bxo" x="130" y="40" width="95" height="28" rx="3"/>
+<text class="s" x="138" y="59">comfortable</text>
+<text class="s" x="231" y="59">2,500</text>
+<text x="110" y="103" text-anchor="end">2,000</text>
+<rect class="bxo" x="130" y="84" width="185" height="28" rx="3"/>
+<text class="s" x="138" y="103">fine</text>
+<text class="s" x="321" y="103">4 million</text>
+<text x="110" y="147" text-anchor="end">32,000</text>
+<rect class="bxw" x="130" y="128" width="252" height="28" rx="3"/>
+<text class="s" x="138" y="147">problem starts</text>
+<text class="s wa" x="388" y="147">≈1 billion</text>
+<text x="110" y="191" text-anchor="end">100,000</text>
+<rect class="bxw" x="130" y="172" width="280" height="28" rx="3"/>
+<text class="s" x="138" y="191">GPU gives up</text>
+<text class="s wa" x="416" y="191">10 billion</text>
+<line class="gr" x1="130" y1="218" x2="420" y2="218"/>
+<line class="gr" x1="214" y1="214" x2="214" y2="222"/>
+<text class="s m" x="214" y="236" text-anchor="middle">10³</text>
+<line class="gr" x1="298" y1="214" x2="298" y2="222"/>
+<text class="s m" x="298" y="236" text-anchor="middle">10⁶</text>
+<line class="gr" x1="382" y1="214" x2="382" y2="222"/>
+<text class="s m" x="382" y="236" text-anchor="middle">10⁹</text>
+</svg>
+<figcaption>Each 10× longer input makes 100× more scores; past about 32,000 tokens the n × n matrix becomes the problem.</figcaption>
+</figure>
 
 This is quadratic wall. Every technique in rest of this section attacks it from different angle. Think traffic problem: small town does not need highways, but growing city needs multiple strategies — wider roads, bypasses, express lanes, smarter traffic lights. No single solution handles everything.
 
@@ -105,6 +221,190 @@ Local window handles nearby context well, but what about genuine long-range depe
 **Random connections** are what they sound like: for each token, randomly select small number of other tokens to attend to. Sounds reckless, but random connections create shortcuts in information graph, similar to how random edges in social network shrink "six degrees of separation" distance.
 
 **Longformer** (2020) combines local window attention with global tokens. Every token sees its neighbors, and few special tokens see everything. This handles tasks like document classification and question answering over long texts. **BigBird** (2020) adds random connections on top, and proved something theoretically striking: local + global + random connections give same theoretical expressiveness as full attention, measured by ability to simulate Turing machines. Both achieve near-full-attention quality at fraction of cost.
+
+<figure class="dg">
+<svg viewBox="0 0 480 310" role="img" aria-label="Eight-token attention masks. Local window fills a band near the diagonal; a global token fills the first row and column; strided fills every third column; random fills a few cells per row. Longformer combines local and global; BigBird adds random.">
+<text class="s" x="66" y="22" text-anchor="middle">local window</text>
+<rect class="bx" x="21" y="31" width="89" height="89" rx="0"/>
+<rect class="fa" x="22" y="32" width="10" height="10"/>
+<rect class="fa" x="33" y="32" width="10" height="10"/>
+<rect class="fa" x="22" y="43" width="10" height="10"/>
+<rect class="fa" x="33" y="43" width="10" height="10"/>
+<rect class="fa" x="44" y="43" width="10" height="10"/>
+<rect class="fa" x="33" y="54" width="10" height="10"/>
+<rect class="fa" x="44" y="54" width="10" height="10"/>
+<rect class="fa" x="55" y="54" width="10" height="10"/>
+<rect class="fa" x="44" y="65" width="10" height="10"/>
+<rect class="fa" x="55" y="65" width="10" height="10"/>
+<rect class="fa" x="66" y="65" width="10" height="10"/>
+<rect class="fa" x="55" y="76" width="10" height="10"/>
+<rect class="fa" x="66" y="76" width="10" height="10"/>
+<rect class="fa" x="77" y="76" width="10" height="10"/>
+<rect class="fa" x="66" y="87" width="10" height="10"/>
+<rect class="fa" x="77" y="87" width="10" height="10"/>
+<rect class="fa" x="88" y="87" width="10" height="10"/>
+<rect class="fa" x="77" y="98" width="10" height="10"/>
+<rect class="fa" x="88" y="98" width="10" height="10"/>
+<rect class="fa" x="99" y="98" width="10" height="10"/>
+<rect class="fa" x="88" y="109" width="10" height="10"/>
+<rect class="fa" x="99" y="109" width="10" height="10"/>
+<text class="s m" x="66" y="138" text-anchor="middle">22 of 64</text>
+<text class="s" x="182" y="22" text-anchor="middle">global token</text>
+<rect class="bx" x="137" y="31" width="89" height="89" rx="0"/>
+<rect class="fa" x="138" y="32" width="10" height="10"/>
+<rect class="fa" x="149" y="32" width="10" height="10"/>
+<rect class="fa" x="160" y="32" width="10" height="10"/>
+<rect class="fa" x="171" y="32" width="10" height="10"/>
+<rect class="fa" x="182" y="32" width="10" height="10"/>
+<rect class="fa" x="193" y="32" width="10" height="10"/>
+<rect class="fa" x="204" y="32" width="10" height="10"/>
+<rect class="fa" x="215" y="32" width="10" height="10"/>
+<rect class="fa" x="138" y="43" width="10" height="10"/>
+<rect class="fa" x="138" y="54" width="10" height="10"/>
+<rect class="fa" x="138" y="65" width="10" height="10"/>
+<rect class="fa" x="138" y="76" width="10" height="10"/>
+<rect class="fa" x="138" y="87" width="10" height="10"/>
+<rect class="fa" x="138" y="98" width="10" height="10"/>
+<rect class="fa" x="138" y="109" width="10" height="10"/>
+<text class="s m" x="182" y="138" text-anchor="middle">15 of 64</text>
+<text class="s" x="298" y="22" text-anchor="middle">strided, k=3</text>
+<rect class="bx" x="253" y="31" width="89" height="89" rx="0"/>
+<rect class="fa" x="254" y="32" width="10" height="10"/>
+<rect class="fa" x="287" y="32" width="10" height="10"/>
+<rect class="fa" x="320" y="32" width="10" height="10"/>
+<rect class="fa" x="254" y="43" width="10" height="10"/>
+<rect class="fa" x="287" y="43" width="10" height="10"/>
+<rect class="fa" x="320" y="43" width="10" height="10"/>
+<rect class="fa" x="254" y="54" width="10" height="10"/>
+<rect class="fa" x="287" y="54" width="10" height="10"/>
+<rect class="fa" x="320" y="54" width="10" height="10"/>
+<rect class="fa" x="254" y="65" width="10" height="10"/>
+<rect class="fa" x="287" y="65" width="10" height="10"/>
+<rect class="fa" x="320" y="65" width="10" height="10"/>
+<rect class="fa" x="254" y="76" width="10" height="10"/>
+<rect class="fa" x="287" y="76" width="10" height="10"/>
+<rect class="fa" x="320" y="76" width="10" height="10"/>
+<rect class="fa" x="254" y="87" width="10" height="10"/>
+<rect class="fa" x="287" y="87" width="10" height="10"/>
+<rect class="fa" x="320" y="87" width="10" height="10"/>
+<rect class="fa" x="254" y="98" width="10" height="10"/>
+<rect class="fa" x="287" y="98" width="10" height="10"/>
+<rect class="fa" x="320" y="98" width="10" height="10"/>
+<rect class="fa" x="254" y="109" width="10" height="10"/>
+<rect class="fa" x="287" y="109" width="10" height="10"/>
+<rect class="fa" x="320" y="109" width="10" height="10"/>
+<text class="s m" x="298" y="138" text-anchor="middle">24 of 64</text>
+<text class="s" x="414" y="22" text-anchor="middle">random</text>
+<rect class="bx" x="369" y="31" width="89" height="89" rx="0"/>
+<rect class="fa" x="403" y="32" width="10" height="10"/>
+<rect class="fa" x="414" y="32" width="10" height="10"/>
+<rect class="fa" x="392" y="43" width="10" height="10"/>
+<rect class="fa" x="447" y="43" width="10" height="10"/>
+<rect class="fa" x="425" y="54" width="10" height="10"/>
+<rect class="fa" x="447" y="54" width="10" height="10"/>
+<rect class="fa" x="381" y="65" width="10" height="10"/>
+<rect class="fa" x="414" y="65" width="10" height="10"/>
+<rect class="fa" x="370" y="76" width="10" height="10"/>
+<rect class="fa" x="436" y="76" width="10" height="10"/>
+<rect class="fa" x="392" y="87" width="10" height="10"/>
+<rect class="fa" x="447" y="87" width="10" height="10"/>
+<rect class="fa" x="381" y="98" width="10" height="10"/>
+<rect class="fa" x="403" y="98" width="10" height="10"/>
+<rect class="fa" x="414" y="109" width="10" height="10"/>
+<rect class="fa" x="447" y="109" width="10" height="10"/>
+<text class="s m" x="414" y="138" text-anchor="middle">16 of 64</text>
+<line class="gr" x1="20" y1="154" x2="460" y2="154"/>
+<text class="s ac" x="66" y="176" text-anchor="middle">Longformer</text>
+<rect class="bx" x="21" y="185" width="89" height="89" rx="0"/>
+<rect class="fa" x="22" y="186" width="10" height="10"/>
+<rect class="fa" x="33" y="186" width="10" height="10"/>
+<rect class="fa" x="44" y="186" width="10" height="10"/>
+<rect class="fa" x="55" y="186" width="10" height="10"/>
+<rect class="fa" x="66" y="186" width="10" height="10"/>
+<rect class="fa" x="77" y="186" width="10" height="10"/>
+<rect class="fa" x="88" y="186" width="10" height="10"/>
+<rect class="fa" x="99" y="186" width="10" height="10"/>
+<rect class="fa" x="22" y="197" width="10" height="10"/>
+<rect class="fa" x="33" y="197" width="10" height="10"/>
+<rect class="fa" x="44" y="197" width="10" height="10"/>
+<rect class="fa" x="22" y="208" width="10" height="10"/>
+<rect class="fa" x="33" y="208" width="10" height="10"/>
+<rect class="fa" x="44" y="208" width="10" height="10"/>
+<rect class="fa" x="55" y="208" width="10" height="10"/>
+<rect class="fa" x="22" y="219" width="10" height="10"/>
+<rect class="fa" x="44" y="219" width="10" height="10"/>
+<rect class="fa" x="55" y="219" width="10" height="10"/>
+<rect class="fa" x="66" y="219" width="10" height="10"/>
+<rect class="fa" x="22" y="230" width="10" height="10"/>
+<rect class="fa" x="55" y="230" width="10" height="10"/>
+<rect class="fa" x="66" y="230" width="10" height="10"/>
+<rect class="fa" x="77" y="230" width="10" height="10"/>
+<rect class="fa" x="22" y="241" width="10" height="10"/>
+<rect class="fa" x="66" y="241" width="10" height="10"/>
+<rect class="fa" x="77" y="241" width="10" height="10"/>
+<rect class="fa" x="88" y="241" width="10" height="10"/>
+<rect class="fa" x="22" y="252" width="10" height="10"/>
+<rect class="fa" x="77" y="252" width="10" height="10"/>
+<rect class="fa" x="88" y="252" width="10" height="10"/>
+<rect class="fa" x="99" y="252" width="10" height="10"/>
+<rect class="fa" x="22" y="263" width="10" height="10"/>
+<rect class="fa" x="88" y="263" width="10" height="10"/>
+<rect class="fa" x="99" y="263" width="10" height="10"/>
+<text class="s ac" x="182" y="176" text-anchor="middle">BigBird</text>
+<rect class="bx" x="137" y="185" width="89" height="89" rx="0"/>
+<rect class="fa" x="138" y="186" width="10" height="10"/>
+<rect class="fa" x="149" y="186" width="10" height="10"/>
+<rect class="fa" x="160" y="186" width="10" height="10"/>
+<rect class="fa" x="171" y="186" width="10" height="10"/>
+<rect class="fa" x="182" y="186" width="10" height="10"/>
+<rect class="fa" x="193" y="186" width="10" height="10"/>
+<rect class="fa" x="204" y="186" width="10" height="10"/>
+<rect class="fa" x="215" y="186" width="10" height="10"/>
+<rect class="fa" x="138" y="197" width="10" height="10"/>
+<rect class="fa" x="149" y="197" width="10" height="10"/>
+<rect class="fa" x="160" y="197" width="10" height="10"/>
+<rect class="fa" x="215" y="197" width="10" height="10"/>
+<rect class="fa" x="138" y="208" width="10" height="10"/>
+<rect class="fa" x="149" y="208" width="10" height="10"/>
+<rect class="fa" x="160" y="208" width="10" height="10"/>
+<rect class="fa" x="171" y="208" width="10" height="10"/>
+<rect class="fa" x="193" y="208" width="10" height="10"/>
+<rect class="fa" x="215" y="208" width="10" height="10"/>
+<rect class="fa" x="138" y="219" width="10" height="10"/>
+<rect class="fa" x="149" y="219" width="10" height="10"/>
+<rect class="fa" x="160" y="219" width="10" height="10"/>
+<rect class="fa" x="171" y="219" width="10" height="10"/>
+<rect class="fa" x="182" y="219" width="10" height="10"/>
+<rect class="fa" x="138" y="230" width="10" height="10"/>
+<rect class="fa" x="171" y="230" width="10" height="10"/>
+<rect class="fa" x="182" y="230" width="10" height="10"/>
+<rect class="fa" x="193" y="230" width="10" height="10"/>
+<rect class="fa" x="204" y="230" width="10" height="10"/>
+<rect class="fa" x="138" y="241" width="10" height="10"/>
+<rect class="fa" x="160" y="241" width="10" height="10"/>
+<rect class="fa" x="182" y="241" width="10" height="10"/>
+<rect class="fa" x="193" y="241" width="10" height="10"/>
+<rect class="fa" x="204" y="241" width="10" height="10"/>
+<rect class="fa" x="215" y="241" width="10" height="10"/>
+<rect class="fa" x="138" y="252" width="10" height="10"/>
+<rect class="fa" x="149" y="252" width="10" height="10"/>
+<rect class="fa" x="171" y="252" width="10" height="10"/>
+<rect class="fa" x="193" y="252" width="10" height="10"/>
+<rect class="fa" x="204" y="252" width="10" height="10"/>
+<rect class="fa" x="215" y="252" width="10" height="10"/>
+<rect class="fa" x="138" y="263" width="10" height="10"/>
+<rect class="fa" x="182" y="263" width="10" height="10"/>
+<rect class="fa" x="204" y="263" width="10" height="10"/>
+<rect class="fa" x="215" y="263" width="10" height="10"/>
+<text class="s" x="250" y="204">Longformer =</text>
+<text class="s ac" x="250" y="222">local + global</text>
+<text class="s" x="250" y="248">BigBird =</text>
+<text class="s ac" x="250" y="266">local + global + random</text>
+<text class="s ok" x="250" y="290">n × w scores, not n × n</text>
+<text class="s m" x="22" y="300">row = query, column = key</text>
+</svg>
+<figcaption>Each filled cell is one query-key score that is computed; sparse patterns fill only a small part of the n × n grid.</figcaption>
+</figure>
 
 Limitation? Sparse patterns are hand-designed. Someone must decide window size, number of global tokens, stride. Different tasks might want different patterns. And for tasks where important attention connections are neither local nor random — where model *needs* to discover which pairs matter — fixed patterns can miss things.
 
@@ -129,6 +429,57 @@ kv = K_prime.T @ V          # shape: d × d  ← much smaller!
 output = Q_prime @ kv       # shape: n × d
 ```
 
+<figure class="dg">
+<svg viewBox="0 0 480 276" role="img" aria-label="Shapes. Standard attention multiplies Q, n by d, with K transposed, d by n, to get an n by n score matrix, then multiplies by V. Linear attention first multiplies phi of K transposed by V to get a small d by d matrix kv, then multiplies phi of Q by kv. Both give n by d output.">
+<text class="s m" x="20" y="22">Standard: softmax(QKᵀ)V</text>
+<rect class="bxa" x="20" y="36" width="24" height="72" rx="2"/>
+<text x="32" y="77" text-anchor="middle">Q</text>
+<text class="s m" x="32" y="124" text-anchor="middle">n×d</text>
+<text x="58" y="77" text-anchor="middle">×</text>
+<rect class="bxa" x="72" y="36" width="72" height="24" rx="2"/>
+<text x="108" y="53" text-anchor="middle">Kᵀ</text>
+<text class="s m" x="108" y="76" text-anchor="middle">d×n</text>
+<text x="158" y="77" text-anchor="middle">=</text>
+<rect class="bxw" x="172" y="36" width="72" height="72" rx="2"/>
+<text x="208" y="77" text-anchor="middle">n × n</text>
+<text class="s wa" x="208" y="124" text-anchor="middle">scores</text>
+<text x="258" y="77" text-anchor="middle">×</text>
+<rect class="bxa" x="272" y="36" width="24" height="72" rx="2"/>
+<text x="284" y="77" text-anchor="middle">V</text>
+<text class="s m" x="284" y="124" text-anchor="middle">n×d</text>
+<text x="310" y="77" text-anchor="middle">=</text>
+<rect class="bxo" x="324" y="36" width="24" height="72" rx="2"/>
+<text class="s m" x="336" y="124" text-anchor="middle">n×d</text>
+<text class="s wa" x="370" y="70">O(n²d)</text>
+<text class="s m" x="370" y="88">builds n × n</text>
+<line class="gr" x1="20" y1="140" x2="460" y2="140"/>
+<text class="s m" x="20" y="160">Linear: φ(Q) · (φ(K)ᵀ V)</text>
+<rect class="bxa" x="20" y="174" width="72" height="24" rx="2"/>
+<text class="s" x="56" y="191" text-anchor="middle">φ(K)ᵀ</text>
+<text class="s m" x="56" y="214" text-anchor="middle">d×n</text>
+<text x="106" y="215" text-anchor="middle">×</text>
+<rect class="bxa" x="120" y="174" width="24" height="72" rx="2"/>
+<text x="132" y="215" text-anchor="middle">V</text>
+<text class="s m" x="132" y="262" text-anchor="middle">n×d</text>
+<text x="158" y="215" text-anchor="middle">=</text>
+<rect class="bxo" x="172" y="174" width="24" height="24" rx="2"/>
+<text class="s" x="184" y="191" text-anchor="middle">kv</text>
+<text class="s ok" x="184" y="214" text-anchor="middle">d×d</text>
+<text class="m" x="212" y="215" text-anchor="middle">→</text>
+<rect class="bxa" x="230" y="174" width="24" height="72" rx="2"/>
+<text class="s m" x="242" y="262" text-anchor="middle">φ(Q)</text>
+<text x="268" y="215" text-anchor="middle">×</text>
+<rect class="bxo" x="282" y="174" width="24" height="24" rx="2"/>
+<text class="s" x="294" y="191" text-anchor="middle">kv</text>
+<text x="320" y="215" text-anchor="middle">=</text>
+<rect class="bxo" x="334" y="174" width="24" height="72" rx="2"/>
+<text class="s m" x="346" y="262" text-anchor="middle">n×d</text>
+<text class="s ok" x="372" y="208">O(nd²)</text>
+<text class="s m" x="372" y="226">small d × d</text>
+</svg>
+<figcaption>Changing the order of the products swaps the big n × n matrix for a small d × d one, so cost grows with n, not n².</figcaption>
+</figure>
+
 Promise is beautiful: linear scaling means 100,000-token sequence costs 100× more than 1,000 tokens, not 10,000× more. Reality is messier. Kernel approximation introduces error. On tasks where exact token-to-token attention pattern matters — where model must attend very sharply to one or two specific tokens — approximation smooths things out and quality drops. Performer and Linformer showed impressive results on some benchmarks but never achieved dominance of next technique.
 
 Think of sparse and linear attention like two strategies for crowded library. Sparse attention says "Look only at nearby shelves and few random ones across room." Linear attention says "Build compressed summary of every shelf so no need to visit each one." Both work. Both have blind spots. Neither is what most production systems ended up using.
@@ -146,6 +497,47 @@ FlashAttention, introduced by Tri Dao in 2022, eliminates those round trips with
 Clever part is **online softmax trick**. Softmax needs denominator — sum of all exponentials — which normally requires seeing all values first. How do you compute softmax in tiles without seeing every value? Answer: maintain running statistics. For each row, track maximum value seen so far and running sum of exponentials. As each new tile arrives, update these statistics incrementally. When all tiles are processed, running statistics give exact softmax. No approximation. No error.
 
 Trace tiny example. Suppose bookstore bot has 4-token sentence and we tile it into blocks of 2. We have Q with 4 rows and K with 4 columns. Instead of computing full 4 × 4 attention matrix, we process two tiles. Tile 1: Q rows [1,2] × K columns [1,2] — 2 × 2 block. We compute these 4 scores, find max per row, compute partial exponentials, and start accumulating weighted V. Tile 2: Q rows [1,2] × K columns [3,4] — another 2 × 2 block. We compute these scores, update running max (if we found larger value, we rescale previous partial sums), update running sum, and add more weighted V. After tile 2, we have exact answer for rows 1 and 2. Then we repeat for Q rows [3,4]. Full 4 × 4 matrix was never stored anywhere.
+
+<figure class="dg">
+<svg viewBox="0 0 480 316" role="img" aria-label="A 4 by 4 score matrix split into four 2 by 2 tiles. Tiles 1 and 2 cover query rows 1 and 2. Tile 1 starts the running max, running sum and output; tile 2 updates the max and rescales the old sums. Then rows 3 and 4 use tiles 3 and 4. Naive attention writes the n by n matrix to HBM; FlashAttention never stores it.">
+<defs><marker id="b1006e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="s m" x="65" y="44" text-anchor="middle">K1</text>
+<text class="s m" x="44" y="70" text-anchor="end">Q1</text>
+<text class="s m" x="95" y="44" text-anchor="middle">K2</text>
+<text class="s m" x="44" y="100" text-anchor="end">Q2</text>
+<text class="s m" x="125" y="44" text-anchor="middle">K3</text>
+<text class="s m" x="44" y="130" text-anchor="end">Q3</text>
+<text class="s m" x="155" y="44" text-anchor="middle">K4</text>
+<text class="s m" x="44" y="160" text-anchor="end">Q4</text>
+<rect class="bxa" x="50" y="50" width="60" height="60" rx="0"/>
+<text class="h" x="80" y="86" text-anchor="middle">1</text>
+<rect class="bxa" x="110" y="50" width="60" height="60" rx="0"/>
+<text class="h" x="140" y="86" text-anchor="middle">2</text>
+<rect class="bx" x="50" y="110" width="60" height="60" rx="0"/>
+<text class="h" x="80" y="146" text-anchor="middle">3</text>
+<rect class="bx" x="110" y="110" width="60" height="60" rx="0"/>
+<text class="h" x="140" y="146" text-anchor="middle">4</text>
+<text class="s m" x="110" y="192" text-anchor="middle">2 × 2 tiles fit in SRAM</text>
+<text class="h" x="220" y="40">rows 1–2, in SRAM</text>
+<rect class="bxa" x="220" y="52" width="240" height="30" rx="5"/>
+<text class="s" x="340" y="72" text-anchor="middle">tile 1: start max, sum, O</text>
+<path class="ln" d="M340,82 V94" marker-end="url(#b1006e)"/>
+<rect class="bxa" x="220" y="96" width="240" height="46" rx="5"/>
+<text class="s" x="340" y="115" text-anchor="middle">tile 2: new max? then</text>
+<text class="s" x="340" y="133" text-anchor="middle">rescale old sum and O</text>
+<path class="ln" d="M340,142 V154" marker-end="url(#b1006e)"/>
+<rect class="bxo" x="220" y="156" width="240" height="30" rx="5"/>
+<text class="s" x="340" y="176" text-anchor="middle">rows 1–2 done, exact</text>
+<text class="s ac" x="220" y="206">per row: running max, sum, O</text>
+<line class="gr" x1="20" y1="222" x2="460" y2="222"/>
+<text x="20" y="250">Naive</text>
+<text class="s wa" x="90" y="250">writes n × n to HBM, reads it back</text>
+<text x="20" y="278">Flash</text>
+<text class="s ok" x="90" y="278">n × n never stored; O(n) in HBM</text>
+<text class="s m" x="20" y="304">Same exact output, 2–4× faster.</text>
+</svg>
+<figcaption>FlashAttention walks the score matrix tile by tile and keeps only a running max and sum per row, so the full matrix never leaves SRAM.</figcaption>
+</figure>
 
 Results are dramatic. FlashAttention delivers 2–4× wall-clock speedup over naive attention and uses far less memory, because it stores only O(n) values in HBM instead of O(n²). FlashAttention-2 (2023) improved parallelism further. This runs under hood of almost every modern large language model. If you remember one technique from this section, make it FlashAttention.
 
@@ -181,6 +573,72 @@ Concern with MQA is quality loss. Different heads are forced to attend over iden
 
 **Grouped-query attention (GQA)**, introduced in Llama 2 paper (2023), is compromise that stuck. Instead of all heads sharing one K/V pair, you group heads. With 64 query heads and 8 groups, you have 8 K/V pairs — each serving 8 query heads. KV cache shrinks by 8× (instead of 64×), but each query group gets its own, somewhat specialized K and V. GQA is used in Llama 2, Llama 3, Mistral, and Gemma. Current sweet spot — most of MQA's memory savings with almost no measurable quality loss.
 
+<figure class="dg">
+<svg viewBox="0 0 480 236" role="img" aria-label="Three ways to share keys and values among 4 query heads. MHA has 4 K/V pairs, 800 cached vectors after 100 tokens. GQA with 2 groups has 2 pairs, 400 vectors. MQA has 1 shared pair, 200 vectors.">
+<text class="h" x="80" y="28" text-anchor="middle">MHA</text>
+<rect class="bxa" x="19" y="46" width="26" height="24" rx="3"/>
+<text class="s" x="32" y="63" text-anchor="middle">Q</text>
+<rect class="bxa" x="51" y="46" width="26" height="24" rx="3"/>
+<text class="s" x="64" y="63" text-anchor="middle">Q</text>
+<rect class="bxa" x="83" y="46" width="26" height="24" rx="3"/>
+<text class="s" x="96" y="63" text-anchor="middle">Q</text>
+<rect class="bxa" x="115" y="46" width="26" height="24" rx="3"/>
+<text class="s" x="128" y="63" text-anchor="middle">Q</text>
+<rect class="bx" x="19" y="124" width="26" height="26" rx="3"/>
+<text class="s" x="32.0" y="142" text-anchor="middle">KV</text>
+<path class="ln" d="M32,70 L32.0,122"/>
+<rect class="bx" x="51" y="124" width="26" height="26" rx="3"/>
+<text class="s" x="64.0" y="142" text-anchor="middle">KV</text>
+<path class="ln" d="M64,70 L64.0,122"/>
+<rect class="bx" x="83" y="124" width="26" height="26" rx="3"/>
+<text class="s" x="96.0" y="142" text-anchor="middle">KV</text>
+<path class="ln" d="M96,70 L96.0,122"/>
+<rect class="bx" x="115" y="124" width="26" height="26" rx="3"/>
+<text class="s" x="128.0" y="142" text-anchor="middle">KV</text>
+<path class="ln" d="M128,70 L128.0,122"/>
+<text class="s" x="80" y="176" text-anchor="middle">4 K/V pairs</text>
+<text class="s wa" x="80" y="196" text-anchor="middle">800 vectors</text>
+<text class="h" x="240" y="28" text-anchor="middle">GQA</text>
+<rect class="bxa" x="179" y="46" width="26" height="24" rx="3"/>
+<text class="s" x="192" y="63" text-anchor="middle">Q</text>
+<rect class="bxa" x="211" y="46" width="26" height="24" rx="3"/>
+<text class="s" x="224" y="63" text-anchor="middle">Q</text>
+<rect class="bxa" x="243" y="46" width="26" height="24" rx="3"/>
+<text class="s" x="256" y="63" text-anchor="middle">Q</text>
+<rect class="bxa" x="275" y="46" width="26" height="24" rx="3"/>
+<text class="s" x="288" y="63" text-anchor="middle">Q</text>
+<rect class="bxo" x="179" y="124" width="58" height="26" rx="3"/>
+<text class="s" x="208.0" y="142" text-anchor="middle">K V</text>
+<path class="ln" d="M192,70 L208.0,122"/>
+<path class="ln" d="M224,70 L208.0,122"/>
+<rect class="bxo" x="243" y="124" width="58" height="26" rx="3"/>
+<text class="s" x="272.0" y="142" text-anchor="middle">K V</text>
+<path class="ln" d="M256,70 L272.0,122"/>
+<path class="ln" d="M288,70 L272.0,122"/>
+<text class="s" x="240" y="176" text-anchor="middle">2 K/V pairs</text>
+<text class="s" x="240" y="196" text-anchor="middle">400 vectors</text>
+<text class="h" x="400" y="28" text-anchor="middle">MQA</text>
+<rect class="bxa" x="339" y="46" width="26" height="24" rx="3"/>
+<text class="s" x="352" y="63" text-anchor="middle">Q</text>
+<rect class="bxa" x="371" y="46" width="26" height="24" rx="3"/>
+<text class="s" x="384" y="63" text-anchor="middle">Q</text>
+<rect class="bxa" x="403" y="46" width="26" height="24" rx="3"/>
+<text class="s" x="416" y="63" text-anchor="middle">Q</text>
+<rect class="bxa" x="435" y="46" width="26" height="24" rx="3"/>
+<text class="s" x="448" y="63" text-anchor="middle">Q</text>
+<rect class="bxo" x="339" y="124" width="122" height="26" rx="3"/>
+<text class="s" x="400.0" y="142" text-anchor="middle">K V</text>
+<path class="ln" d="M352,70 L400.0,122"/>
+<path class="ln" d="M384,70 L400.0,122"/>
+<path class="ln" d="M416,70 L400.0,122"/>
+<path class="ln" d="M448,70 L400.0,122"/>
+<text class="s" x="400" y="176" text-anchor="middle">1 K/V pair</text>
+<text class="s ok" x="400" y="196" text-anchor="middle">200 vectors</text>
+<text class="s m" x="240" y="226" text-anchor="middle">4 query heads; cache per layer after 100 tokens</text>
+</svg>
+<figcaption>Query heads that share one K/V pair need only one copy in the cache; GQA shares within groups, MQA shares across all heads.</figcaption>
+</figure>
+
 Think of it like desks in office. Standard multi-head attention gives every employee own filing cabinet. MQA puts everyone around one shared cabinet. GQA creates team filing cabinets — small groups share, but not whole company. Practical trade-off between personalization and space efficiency.
 
 Complementary technique: **PagedAttention**, used in vLLM serving framework. Even with GQA shrinking per-head cache, managing memory for thousands of concurrent users is messy. Traditional implementations allocate large contiguous memory block for each user's cache, even if conversation is short. PagedAttention borrows from operating systems: divide KV cache into fixed-size pages and map them dynamically, like virtual memory. Short conversations use few pages; long ones grow as needed. No wasted memory from over-allocation. If you deploy LLMs at scale, you'll spend more time thinking about KV cache management than model architecture.
@@ -192,6 +650,77 @@ Even with FlashAttention for efficient computation and GQA for lean cache, autor
 **Speculative decoding** breaks this sequential bottleneck with clever trick. We use two models: small, fast **draft model** and large, accurate **target model**. Draft model guesses next several tokens — say 8 at time. Then target model verifies all 8 guesses in single forward pass (which *can* be done in parallel, since we have all inputs). If first 5 guesses match what target model would have generated, we accept them all and move on. If guess 6 diverges, we reject it and everything after it, keeping only first 5.
 
 Trace this for bookstore bot. Customer asks "When will my order arrive?" Draft model — small, cheap model — quickly generates 8 candidate tokens: "Your", "order", "is", "expected", "to", "arrive", "by", "Friday". Target model (our big, accurate model) takes these 8 tokens and, in single parallel forward pass, checks: would I have generated each of these? It agrees with "Your", "order", "is", "expected", "to", "arrive" but at position 7, it would have said "on" instead of "by". We accept first 6 tokens, discard rest, and start new draft from "arrive." Math works because **verification is cheaper than generation**. Target model can process 8 tokens in parallel about as fast as it processes 1 token — attention computation scales well with batch size. So instead of 8 sequential forward passes through big model (slow), we do 8 cheap passes through draft model (fast) plus 1 forward pass through big model (same cost as generating 1 token). If draft model is right most of time — and well-chosen draft model can be right 70–80% of time — we get 2–3× speedup with *zero quality loss*. Outputs are mathematically identical to what target model would have produced on its own.
+
+<figure class="dg">
+<svg viewBox="0 0 480 308" role="img" aria-label="Speculative decoding. The draft model guesses Your order is expected to arrive by Friday. The target model checks all 8 in one pass, accepts the first 6, rejects by because it would say on, and drops Friday. Eight slow passes become eight cheap passes plus one big pass.">
+<defs><marker id="b1006f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="b1006g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="s m" x="20" y="22">draft model (small): guesses 8 tokens</text>
+<rect class="bx" x="20" y="32" width="38.8" height="26" rx="3"/>
+<text class="s" x="39.4" y="50" text-anchor="middle">Your</text>
+<rect class="bx" x="64.8" y="32" width="46.0" height="26" rx="3"/>
+<text class="s" x="87.8" y="50" text-anchor="middle">order</text>
+<rect class="bx" x="116.8" y="32" width="24.4" height="26" rx="3"/>
+<text class="s" x="129.0" y="50" text-anchor="middle">is</text>
+<rect class="bx" x="147.2" y="32" width="67.6" height="26" rx="3"/>
+<text class="s" x="181.0" y="50" text-anchor="middle">expected</text>
+<rect class="bx" x="220.8" y="32" width="24.4" height="26" rx="3"/>
+<text class="s" x="233.0" y="50" text-anchor="middle">to</text>
+<rect class="bx" x="251.2" y="32" width="53.2" height="26" rx="3"/>
+<text class="s" x="277.8" y="50" text-anchor="middle">arrive</text>
+<rect class="bx" x="310.4" y="32" width="24.4" height="26" rx="3"/>
+<text class="s" x="322.6" y="50" text-anchor="middle">by</text>
+<rect class="bx" x="340.8" y="32" width="53.2" height="26" rx="3"/>
+<text class="s" x="367.4" y="50" text-anchor="middle">Friday</text>
+<path class="la" d="M200,62 V90" marker-end="url(#b1006f)"/>
+<text class="s ac" x="210" y="80">target: checks all 8 at once</text>
+<rect class="bxo" x="20" y="94" width="38.8" height="26" rx="3"/>
+<text class="s" x="39.4" y="112" text-anchor="middle">Your</text>
+<rect class="bxo" x="64.8" y="94" width="46.0" height="26" rx="3"/>
+<text class="s" x="87.8" y="112" text-anchor="middle">order</text>
+<rect class="bxo" x="116.8" y="94" width="24.4" height="26" rx="3"/>
+<text class="s" x="129.0" y="112" text-anchor="middle">is</text>
+<rect class="bxo" x="147.2" y="94" width="67.6" height="26" rx="3"/>
+<text class="s" x="181.0" y="112" text-anchor="middle">expected</text>
+<rect class="bxo" x="220.8" y="94" width="24.4" height="26" rx="3"/>
+<text class="s" x="233.0" y="112" text-anchor="middle">to</text>
+<rect class="bxo" x="251.2" y="94" width="53.2" height="26" rx="3"/>
+<text class="s" x="277.8" y="112" text-anchor="middle">arrive</text>
+<rect class="bxw" x="310.4" y="94" width="24.4" height="26" rx="3"/>
+<text class="s" x="322.6" y="112" text-anchor="middle">by</text>
+<rect class="bx dash" x="340.8" y="94" width="53.2" height="26" rx="3"/>
+<text class="s m" x="367.4" y="112" text-anchor="middle">Friday</text>
+<path class="lo" d="M20,126 v6 H304.4 v-6"/>
+<text class="s ok" x="162.2" y="148" text-anchor="middle">accept 6</text>
+<text class="s wa" x="322.6" y="142" text-anchor="middle">reject</text>
+<path class="ln" d="M322.6,148 V162" marker-end="url(#b1006g)"/>
+<rect class="bxo" x="300.6" y="164" width="44" height="24" rx="3"/>
+<text class="s" x="322.6" y="181" text-anchor="middle">on</text>
+<text class="s m" x="352.6" y="181">target says "on"</text>
+<text class="s m" x="367.4" y="142" text-anchor="middle">drop</text>
+<line class="gr" x1="20" y1="202" x2="460" y2="202"/>
+<text class="s" x="20" y="224">big model alone: 8 slow passes</text>
+<rect class="bxw" x="20" y="232" width="32" height="18" rx="2"/>
+<rect class="bxw" x="56" y="232" width="32" height="18" rx="2"/>
+<rect class="bxw" x="92" y="232" width="32" height="18" rx="2"/>
+<rect class="bxw" x="128" y="232" width="32" height="18" rx="2"/>
+<rect class="bxw" x="164" y="232" width="32" height="18" rx="2"/>
+<rect class="bxw" x="200" y="232" width="32" height="18" rx="2"/>
+<rect class="bxw" x="236" y="232" width="32" height="18" rx="2"/>
+<rect class="bxw" x="272" y="232" width="32" height="18" rx="2"/>
+<text class="s" x="20" y="272">with draft: 8 cheap passes + 1 big pass</text>
+<rect class="bx" x="20" y="280" width="10" height="18" rx="2"/>
+<rect class="bx" x="32" y="280" width="10" height="18" rx="2"/>
+<rect class="bx" x="44" y="280" width="10" height="18" rx="2"/>
+<rect class="bx" x="56" y="280" width="10" height="18" rx="2"/>
+<rect class="bx" x="68" y="280" width="10" height="18" rx="2"/>
+<rect class="bx" x="80" y="280" width="10" height="18" rx="2"/>
+<rect class="bx" x="92" y="280" width="10" height="18" rx="2"/>
+<rect class="bx" x="104" y="280" width="10" height="18" rx="2"/>
+<rect class="bxo" x="120" y="280" width="32" height="18" rx="2"/>
+<text class="s ok" x="170" y="294">2–3× faster, same output</text>
+</svg>
+<figcaption>The small model guesses ahead; the big model checks all guesses at once and keeps the longest correct prefix.</figcaption>
+</figure>
 
 I still find it surprising that this works so well. Key insight: most tokens in well-trained LLM are highly predictable — articles, prepositions, common phrases. Small model gets those right. Big model is truly needed only for harder decisions, and speculative decoding lets us skip ahead past easy ones.
 

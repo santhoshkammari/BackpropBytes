@@ -30,7 +30,98 @@ One wrinkle. Standard transformers use **absolute positional encodings** — tok
 
 Think this way: absolute encoding is GPS coordinate stamped on every word. Relative encoding is knowing "that word was two sentences ago." Second one still works when you move to new document section.
 
+<figure class="dg">
+<svg viewBox="0 0 480 246" role="img" aria-label="Two 512-token segments. In the document, segment 2 holds positions 512 to 1023, but absolute encoding stamps it 0 to 511 again. Relative encoding instead says a key is 3 positions to the left of the query.">
+<defs><marker id="b1008ba" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="s m" x="205" y="38" text-anchor="middle">segment 1</text>
+<text class="s m" x="381" y="38" text-anchor="middle">segment 2</text>
+<text class="s m" x="110" y="69" text-anchor="end">document</text>
+<rect class="bx" x="120" y="50" width="170" height="30" rx="3"/>
+<text x="205" y="70" text-anchor="middle">0 … 511</text>
+<rect class="bx" x="296" y="50" width="170" height="30" rx="3"/>
+<text x="381" y="70" text-anchor="middle">512 … 1023</text>
+<text class="s m" x="110" y="115" text-anchor="end">absolute</text>
+<rect class="bx" x="120" y="96" width="170" height="30" rx="3"/>
+<text x="205" y="116" text-anchor="middle">0 … 511</text>
+<rect class="bxw" x="296" y="96" width="170" height="30" rx="3"/>
+<text x="381" y="116" text-anchor="middle">0 … 511</text>
+<text class="s wa" x="381" y="146" text-anchor="middle">repeats: confusing</text>
+<line class="gr" x1="20" y1="160" x2="460" y2="160"/>
+<text class="s m" x="110" y="214" text-anchor="end">relative</text>
+<circle class="fa" cx="320" cy="210" r="7"/>
+<circle class="fm" cx="346" cy="210" r="7"/>
+<circle class="fm" cx="372" cy="210" r="7"/>
+<circle class="fa" cx="398" cy="210" r="7"/>
+<text class="s" x="320" y="234" text-anchor="middle">key</text>
+<text class="s" x="398" y="234" text-anchor="middle">query</text>
+<path class="la" d="M398,200 C390,176 328,176 322,198" marker-end="url(#b1008ba)"/>
+<text class="s ac" x="359" y="180" text-anchor="middle">3 to my left</text>
+<text class="s ok" x="120" y="210">works in any segment</text>
+</svg>
+<figcaption>Absolute stamps repeat in every segment; a relative distance like 3 to my left means the same thing everywhere.</figcaption>
+</figure>
+
 Cached hidden states plus relative positions make effective context grow linearly with number of layers. 16-layer Transformer-XL can attend about 16 segments back, giving context hundreds of times longer than raw segment length. No increase in quadratic attention cost per segment. Each segment still does standard attention inside itself; it attends to cache for free because states already exist.
+
+<figure class="dg">
+<svg viewBox="0 0 480 260" role="img" aria-label="Transformer-XL with 3 layers and 3 segments. The current segment tau attends to cached hidden states of segment tau minus 1, which in turn came from segment tau minus 2, so the reach grows by one segment per layer.">
+<defs><marker id="b1008aa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
+<rect class="bx dash" x="70" y="40" width="114" height="164" rx="6"/>
+<text class="s m" x="127" y="30" text-anchor="middle">segment τ−2</text>
+<circle class="fm" cx="85" cy="60" r="6"/>
+<circle class="fm" cx="113" cy="60" r="6"/>
+<circle class="fm" cx="141" cy="60" r="6"/>
+<circle class="fm" cx="169" cy="60" r="6"/>
+<circle class="fm" cx="85" cy="120" r="6"/>
+<circle class="fm" cx="113" cy="120" r="6"/>
+<circle class="fm" cx="141" cy="120" r="6"/>
+<circle class="fm" cx="169" cy="120" r="6"/>
+<circle class="fm" cx="85" cy="180" r="6"/>
+<circle class="fm" cx="113" cy="180" r="6"/>
+<circle class="fm" cx="141" cy="180" r="6"/>
+<circle class="fm" cx="169" cy="180" r="6"/>
+<rect class="bx dash" x="196" y="40" width="114" height="164" rx="6"/>
+<text class="s m" x="253" y="30" text-anchor="middle">segment τ−1</text>
+<circle class="fm" cx="211" cy="60" r="6"/>
+<circle class="fm" cx="239" cy="60" r="6"/>
+<circle class="fm" cx="267" cy="60" r="6"/>
+<circle class="fm" cx="295" cy="60" r="6"/>
+<circle class="fm" cx="211" cy="120" r="6"/>
+<circle class="fm" cx="239" cy="120" r="6"/>
+<circle class="fm" cx="267" cy="120" r="6"/>
+<circle class="fm" cx="295" cy="120" r="6"/>
+<circle class="fm" cx="211" cy="180" r="6"/>
+<circle class="fm" cx="239" cy="180" r="6"/>
+<circle class="fm" cx="267" cy="180" r="6"/>
+<circle class="fm" cx="295" cy="180" r="6"/>
+<rect class="bxa" x="322" y="40" width="114" height="164" rx="6"/>
+<text class="s ac" x="379" y="30" text-anchor="middle">segment τ (now)</text>
+<circle class="fa" cx="337" cy="60" r="6"/>
+<circle class="fa" cx="365" cy="60" r="6"/>
+<circle class="fa" cx="393" cy="60" r="6"/>
+<circle class="fa" cx="421" cy="60" r="6"/>
+<circle class="fa" cx="337" cy="120" r="6"/>
+<circle class="fa" cx="365" cy="120" r="6"/>
+<circle class="fa" cx="393" cy="120" r="6"/>
+<circle class="fa" cx="421" cy="120" r="6"/>
+<circle class="fa" cx="337" cy="180" r="6"/>
+<circle class="fa" cx="365" cy="180" r="6"/>
+<circle class="fa" cx="393" cy="180" r="6"/>
+<circle class="fa" cx="421" cy="180" r="6"/>
+<text class="s m" x="62" y="64" text-anchor="end">layer 3</text>
+<text class="s m" x="62" y="124" text-anchor="end">layer 2</text>
+<text class="s m" x="62" y="184" text-anchor="end">layer 1</text>
+<path class="gr" d="M361.6,112.8 L340.8,68.2"/>
+<path class="gr" d="M387.5,114.2 L343.1,66.6"/>
+<path class="gr" d="M414.5,115.4 L344.3,65.2"/>
+<path class="la" d="M147.8,175.8 L230.5,125.2" marker-end="url(#b1008aa)"/>
+<path class="la" d="M245.8,115.8 L328.5,65.2" marker-end="url(#b1008aa)"/>
+<text class="s m" x="190" y="224" text-anchor="middle">cached, not recomputed</text>
+<text class="s ac" x="379" y="224" text-anchor="middle">attention here</text>
+<text class="s" x="240" y="250" text-anchor="middle">each layer reaches one more segment back</text>
+</svg>
+<figcaption>The current segment reads the cached states of the one before it, and those carry the one before that, so deeper models see further back.</figcaption>
+</figure>
 
 Limitation: model still processes segments sequentially during training — cannot cache what does not exist yet — so training is slower than model that parallelizes full sequence. Cache size is fixed. You choose how many previous segments to remember; everything older disappears. Sliding window, not infinite memory.
 
@@ -49,6 +140,90 @@ First time I read XLNet paper, random prediction order looked useless. Sounded l
 **XLNet** (Yang et al., 2019) introduced **permutation language modeling**. Idea: take sentence like "The cat sat on the mat." Normally you predict left-to-right. Instead, randomly shuffle prediction order — maybe position 4 first, then 1, then 5, then 3. For each position, predict it using all positions that came before it in that random order.
 
 Trace tiny example. Sentence has five tokens: [A, B, C, D, E]. One random prediction order might be [3, 1, 5, 2, 4]. First predict C from no context, then A from C, then E from C and A, then B from C, A, and E, then D from everything. Another training step might use [2, 4, 1, 5, 3], where B comes first and contexts shift completely.
+
+<figure class="dg">
+<svg viewBox="0 0 480 250" role="img" aria-label="XLNet with prediction order 3, 1, 5, 2, 4. C is predicted first and sees nothing; A sees C; E sees C and A; B sees C, A and E; D sees all other tokens. The input order stays A B C D E.">
+<defs><marker id="b1008ca" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="s m" x="20" y="22">prediction order [3, 1, 5, 2, 4]</text>
+<rect class="bxa" x="20" y="32" width="44" height="28" rx="4"/>
+<text x="42" y="51" text-anchor="middle">C</text>
+<path class="la" d="M64,46 H78" marker-end="url(#b1008ca)"/>
+<rect class="bxa" x="80" y="32" width="44" height="28" rx="4"/>
+<text x="102" y="51" text-anchor="middle">A</text>
+<path class="la" d="M124,46 H138" marker-end="url(#b1008ca)"/>
+<rect class="bxa" x="140" y="32" width="44" height="28" rx="4"/>
+<text x="162" y="51" text-anchor="middle">E</text>
+<path class="la" d="M184,46 H198" marker-end="url(#b1008ca)"/>
+<rect class="bxa" x="200" y="32" width="44" height="28" rx="4"/>
+<text x="222" y="51" text-anchor="middle">B</text>
+<path class="la" d="M244,46 H258" marker-end="url(#b1008ca)"/>
+<rect class="bxa" x="260" y="32" width="44" height="28" rx="4"/>
+<text x="282" y="51" text-anchor="middle">D</text>
+<text class="s m" x="144" y="92" text-anchor="middle">A</text>
+<text class="s m" x="172" y="92" text-anchor="middle">B</text>
+<text class="s m" x="200" y="92" text-anchor="middle">C</text>
+<text class="s m" x="228" y="92" text-anchor="middle">D</text>
+<text class="s m" x="256" y="92" text-anchor="middle">E</text>
+<text class="s m" x="200" y="74" text-anchor="middle">tokens it may see</text>
+<text class="s" x="122" y="119" text-anchor="end">predict A</text>
+<rect class="bx" x="130" y="100" width="28" height="28" rx="0"/>
+<text class="s m" x="144" y="119" text-anchor="middle">×</text>
+<rect class="bx" x="158" y="100" width="28" height="28" rx="0"/>
+<rect class="bx" x="186" y="100" width="28" height="28" rx="0"/>
+<rect class="fa" x="189" y="103" width="22" height="22"/>
+<rect class="bx" x="214" y="100" width="28" height="28" rx="0"/>
+<rect class="bx" x="242" y="100" width="28" height="28" rx="0"/>
+<text class="s m" x="280" y="119">step 2</text>
+<text class="s" x="122" y="147" text-anchor="end">predict B</text>
+<rect class="bx" x="130" y="128" width="28" height="28" rx="0"/>
+<rect class="fa" x="133" y="131" width="22" height="22"/>
+<rect class="bx" x="158" y="128" width="28" height="28" rx="0"/>
+<text class="s m" x="172" y="147" text-anchor="middle">×</text>
+<rect class="bx" x="186" y="128" width="28" height="28" rx="0"/>
+<rect class="fa" x="189" y="131" width="22" height="22"/>
+<rect class="bx" x="214" y="128" width="28" height="28" rx="0"/>
+<rect class="bx" x="242" y="128" width="28" height="28" rx="0"/>
+<rect class="fa" x="245" y="131" width="22" height="22"/>
+<text class="s m" x="280" y="147">step 4</text>
+<text class="s" x="122" y="175" text-anchor="end">predict C</text>
+<rect class="bx" x="130" y="156" width="28" height="28" rx="0"/>
+<rect class="bx" x="158" y="156" width="28" height="28" rx="0"/>
+<rect class="bx" x="186" y="156" width="28" height="28" rx="0"/>
+<text class="s m" x="200" y="175" text-anchor="middle">×</text>
+<rect class="bx" x="214" y="156" width="28" height="28" rx="0"/>
+<rect class="bx" x="242" y="156" width="28" height="28" rx="0"/>
+<text class="s m" x="280" y="175">step 1</text>
+<text class="s" x="122" y="203" text-anchor="end">predict D</text>
+<rect class="bx" x="130" y="184" width="28" height="28" rx="0"/>
+<rect class="fa" x="133" y="187" width="22" height="22"/>
+<rect class="bx" x="158" y="184" width="28" height="28" rx="0"/>
+<rect class="fa" x="161" y="187" width="22" height="22"/>
+<rect class="bx" x="186" y="184" width="28" height="28" rx="0"/>
+<rect class="fa" x="189" y="187" width="22" height="22"/>
+<rect class="bx" x="214" y="184" width="28" height="28" rx="0"/>
+<text class="s m" x="228" y="203" text-anchor="middle">×</text>
+<rect class="bx" x="242" y="184" width="28" height="28" rx="0"/>
+<rect class="fa" x="245" y="187" width="22" height="22"/>
+<text class="s m" x="280" y="203">step 5</text>
+<text class="s" x="122" y="231" text-anchor="end">predict E</text>
+<rect class="bx" x="130" y="212" width="28" height="28" rx="0"/>
+<rect class="fa" x="133" y="215" width="22" height="22"/>
+<rect class="bx" x="158" y="212" width="28" height="28" rx="0"/>
+<rect class="bx" x="186" y="212" width="28" height="28" rx="0"/>
+<rect class="fa" x="189" y="215" width="22" height="22"/>
+<rect class="bx" x="214" y="212" width="28" height="28" rx="0"/>
+<rect class="bx" x="242" y="212" width="28" height="28" rx="0"/>
+<text class="s m" x="256" y="231" text-anchor="middle">×</text>
+<text class="s m" x="280" y="231">step 3</text>
+<text class="s" x="350" y="120">input order stays</text>
+<text class="s" x="350" y="138">A B C D E;</text>
+<text class="s" x="350" y="156">only prediction</text>
+<text class="s" x="350" y="174">order changes</text>
+<text class="s m" x="350" y="206">× = own token,</text>
+<text class="s m" x="350" y="224">never visible</text>
+</svg>
+<figcaption>Each row shows which tokens can be used to predict that token under one random order; a new order gives each token a new context.</figcaption>
+</figure>
 
 Over many training steps, every token sees many subsets of other tokens as context. Position 3 sometimes has left and right context. Sometimes almost everything. Sometimes almost nothing. Model learns prediction from any partial sentence view — effectively bidirectional, like BERT, but without [MASK] hack.
 
@@ -69,6 +244,88 @@ For 512 tokens, attention matrix has 512 × 512 = about 262,000 entries. Managea
 Answer: **locality-sensitive hashing (LSH) attention**. Core idea: LSH comes from nearest-neighbor search literature. You build hash function with special property: similar vectors land in same bucket with high probability, dissimilar vectors land in different buckets. Like sorting library by topic instead of alphabet — books on same subject share shelf even if titles start with different letters.
 
 In Reformer, queries and keys go through LSH into buckets. Attention is computed only between tokens in same bucket — tokens that likely would have high attention weights anyway. Tokens in different buckets are assumed to have negligible attention and get skipped. Complexity drops from O(n²) to about O(n log n).
+
+<figure class="dg">
+<svg viewBox="0 0 480 312" role="img" aria-label="Reformer LSH attention on 8 tokens. Each token is hashed into bucket 1, 2 or 3; tokens are sorted by bucket; attention is computed only inside each bucket, giving 22 scores instead of 64.">
+<text class="s m" x="20" y="24">1. hash each token into a bucket</text>
+<rect class="bxa" x="20" y="34" width="44" height="28" rx="4"/>
+<text x="42" y="53" text-anchor="middle">t1</text>
+<text class="s" x="42" y="80" text-anchor="middle">b1</text>
+<rect class="bxo" x="74" y="34" width="44" height="28" rx="4"/>
+<text x="96" y="53" text-anchor="middle">t2</text>
+<text class="s" x="96" y="80" text-anchor="middle">b2</text>
+<rect class="bxa" x="128" y="34" width="44" height="28" rx="4"/>
+<text x="150" y="53" text-anchor="middle">t3</text>
+<text class="s" x="150" y="80" text-anchor="middle">b1</text>
+<rect class="bx" x="182" y="34" width="44" height="28" rx="4"/>
+<text x="204" y="53" text-anchor="middle">t4</text>
+<text class="s" x="204" y="80" text-anchor="middle">b3</text>
+<rect class="bxo" x="236" y="34" width="44" height="28" rx="4"/>
+<text x="258" y="53" text-anchor="middle">t5</text>
+<text class="s" x="258" y="80" text-anchor="middle">b2</text>
+<rect class="bxa" x="290" y="34" width="44" height="28" rx="4"/>
+<text x="312" y="53" text-anchor="middle">t6</text>
+<text class="s" x="312" y="80" text-anchor="middle">b1</text>
+<rect class="bx" x="344" y="34" width="44" height="28" rx="4"/>
+<text x="366" y="53" text-anchor="middle">t7</text>
+<text class="s" x="366" y="80" text-anchor="middle">b3</text>
+<rect class="bxo" x="398" y="34" width="44" height="28" rx="4"/>
+<text x="420" y="53" text-anchor="middle">t8</text>
+<text class="s" x="420" y="80" text-anchor="middle">b2</text>
+<text class="s m" x="20" y="108">2. sort by bucket</text>
+<rect class="bxa" x="20" y="118" width="44" height="28" rx="4"/>
+<text x="42" y="137" text-anchor="middle">t1</text>
+<rect class="bxa" x="70" y="118" width="44" height="28" rx="4"/>
+<text x="92" y="137" text-anchor="middle">t3</text>
+<rect class="bxa" x="120" y="118" width="44" height="28" rx="4"/>
+<text x="142" y="137" text-anchor="middle">t6</text>
+<path class="ln" d="M20,152 v6 H164 v-6"/>
+<text class="s m" x="92.0" y="172" text-anchor="middle">bucket 1</text>
+<rect class="bxo" x="192" y="118" width="44" height="28" rx="4"/>
+<text x="214" y="137" text-anchor="middle">t2</text>
+<rect class="bxo" x="242" y="118" width="44" height="28" rx="4"/>
+<text x="264" y="137" text-anchor="middle">t5</text>
+<rect class="bxo" x="292" y="118" width="44" height="28" rx="4"/>
+<text x="314" y="137" text-anchor="middle">t8</text>
+<path class="ln" d="M192,152 v6 H336 v-6"/>
+<text class="s m" x="264.0" y="172" text-anchor="middle">bucket 2</text>
+<rect class="bx" x="364" y="118" width="44" height="28" rx="4"/>
+<text x="386" y="137" text-anchor="middle">t4</text>
+<rect class="bx" x="414" y="118" width="44" height="28" rx="4"/>
+<text x="436" y="137" text-anchor="middle">t7</text>
+<path class="ln" d="M364,152 v6 H458 v-6"/>
+<text class="s m" x="411.0" y="172" text-anchor="middle">bucket 3</text>
+<text class="s m" x="20" y="198">3. attend only inside a bucket</text>
+<rect class="bx" x="19" y="207" width="97" height="97" rx="0"/>
+<rect class="fa" x="20" y="208" width="11" height="11"/>
+<rect class="fa" x="32" y="208" width="11" height="11"/>
+<rect class="fa" x="44" y="208" width="11" height="11"/>
+<rect class="fa" x="20" y="220" width="11" height="11"/>
+<rect class="fa" x="32" y="220" width="11" height="11"/>
+<rect class="fa" x="44" y="220" width="11" height="11"/>
+<rect class="fa" x="20" y="232" width="11" height="11"/>
+<rect class="fa" x="32" y="232" width="11" height="11"/>
+<rect class="fa" x="44" y="232" width="11" height="11"/>
+<rect class="fa" x="56" y="244" width="11" height="11"/>
+<rect class="fa" x="68" y="244" width="11" height="11"/>
+<rect class="fa" x="80" y="244" width="11" height="11"/>
+<rect class="fa" x="56" y="256" width="11" height="11"/>
+<rect class="fa" x="68" y="256" width="11" height="11"/>
+<rect class="fa" x="80" y="256" width="11" height="11"/>
+<rect class="fa" x="56" y="268" width="11" height="11"/>
+<rect class="fa" x="68" y="268" width="11" height="11"/>
+<rect class="fa" x="80" y="268" width="11" height="11"/>
+<rect class="fa" x="92" y="280" width="11" height="11"/>
+<rect class="fa" x="104" y="280" width="11" height="11"/>
+<rect class="fa" x="92" y="292" width="11" height="11"/>
+<rect class="fa" x="104" y="292" width="11" height="11"/>
+<text class="s m" x="140" y="226">full: 8 × 8 = 64 scores</text>
+<text class="s ok" x="140" y="246">buckets: 9 + 9 + 4 = 22 scores</text>
+<text class="s ac" x="140" y="266">cost about O(n log n)</text>
+<text class="s m" x="140" y="290">more hash rounds: fewer misses</text>
+</svg>
+<figcaption>Similar tokens hash to the same bucket, so after sorting, attention only fills small blocks on the diagonal.</figcaption>
+</figure>
 
 To lower risk of missing important connections — two related tokens landing in different buckets — Reformer runs multiple hashing rounds with different random hash functions and combines results. Probabilistic bet: if two tokens are truly similar, they collide in at least one round.
 
@@ -91,6 +348,71 @@ In 2014, Graves, Wayne, and Danihelka at DeepMind asked: what if neural network 
 Critical trick is *how* controller addresses memory. Regular computer uses hard indices: "read slot 47." Hard indexing is not differentiable — you cannot compute gradient through "go to slot 47." Without gradients, end-to-end backpropagation fails.
 
 NTMs fix this with **soft addressing**. Instead of pointing to one slot, controller outputs weight vector over all N slots — distribution saying "pay 60% attention to slot 12, 30% to slot 13, sprinkle rest." Reading from memory becomes weighted sum across rows: r = Σ wᵢ · Mᵢ. Writing works similarly — erase little from every row, weighted by attention, then add new content, also weighted. Every operation stays continuous and differentiable. Gradients flow through memory, addressing, controller, all way back to input.
+
+<figure class="dg">
+<svg viewBox="0 0 480 288" role="img" aria-label="Neural Turing Machine soft read. The controller emits weights over memory slots: 0.6 on slot 12, 0.3 on slot 13, 0.05 on slots 11 and 14. The read vector r is the weighted sum of the memory rows and goes back to the controller.">
+<defs><marker id="b1008ea" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b1008eb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="s m" x="140" y="30">weights w</text>
+<text class="s m" x="292" y="30">memory: N rows × M cols</text>
+<text class="s m" x="140" y="57">0</text>
+<text class="s m" x="286" y="57" text-anchor="end">slot 10</text>
+<rect class="bx" x="292" y="40" width="24" height="24" rx="0"/>
+<rect class="bx" x="316" y="40" width="24" height="24" rx="0"/>
+<rect class="bx" x="340" y="40" width="24" height="24" rx="0"/>
+<rect class="bx" x="364" y="40" width="24" height="24" rx="0"/>
+<rect class="bx" x="388" y="40" width="24" height="24" rx="0"/>
+<rect class="bx" x="140" y="72" width="5" height="16" rx="2"/>
+<text class="s m" x="151" y="85">0.05</text>
+<text class="s m" x="286" y="85" text-anchor="end">slot 11</text>
+<rect class="bx" x="292" y="68" width="24" height="24" rx="0"/>
+<rect class="bx" x="316" y="68" width="24" height="24" rx="0"/>
+<rect class="bx" x="340" y="68" width="24" height="24" rx="0"/>
+<rect class="bx" x="364" y="68" width="24" height="24" rx="0"/>
+<rect class="bx" x="388" y="68" width="24" height="24" rx="0"/>
+<rect class="bxa" x="140" y="100" width="60" height="16" rx="2"/>
+<text class="s ac" x="206" y="113">0.6</text>
+<text class="s m" x="286" y="113" text-anchor="end">slot 12</text>
+<rect class="bxa" x="292" y="96" width="24" height="24" rx="0"/>
+<rect class="bxa" x="316" y="96" width="24" height="24" rx="0"/>
+<rect class="bxa" x="340" y="96" width="24" height="24" rx="0"/>
+<rect class="bxa" x="364" y="96" width="24" height="24" rx="0"/>
+<rect class="bxa" x="388" y="96" width="24" height="24" rx="0"/>
+<rect class="bxa" x="140" y="128" width="30" height="16" rx="2"/>
+<text class="s ac" x="176" y="141">0.3</text>
+<text class="s m" x="286" y="141" text-anchor="end">slot 13</text>
+<rect class="bxa" x="292" y="124" width="24" height="24" rx="0"/>
+<rect class="bxa" x="316" y="124" width="24" height="24" rx="0"/>
+<rect class="bxa" x="340" y="124" width="24" height="24" rx="0"/>
+<rect class="bxa" x="364" y="124" width="24" height="24" rx="0"/>
+<rect class="bxa" x="388" y="124" width="24" height="24" rx="0"/>
+<rect class="bx" x="140" y="156" width="5" height="16" rx="2"/>
+<text class="s m" x="151" y="169">0.05</text>
+<text class="s m" x="286" y="169" text-anchor="end">slot 14</text>
+<rect class="bx" x="292" y="152" width="24" height="24" rx="0"/>
+<rect class="bx" x="316" y="152" width="24" height="24" rx="0"/>
+<rect class="bx" x="340" y="152" width="24" height="24" rx="0"/>
+<rect class="bx" x="364" y="152" width="24" height="24" rx="0"/>
+<rect class="bx" x="388" y="152" width="24" height="24" rx="0"/>
+<text class="s m" x="140" y="197">0</text>
+<text class="s m" x="286" y="197" text-anchor="end">slot 15</text>
+<rect class="bx" x="292" y="180" width="24" height="24" rx="0"/>
+<rect class="bx" x="316" y="180" width="24" height="24" rx="0"/>
+<rect class="bx" x="340" y="180" width="24" height="24" rx="0"/>
+<rect class="bx" x="364" y="180" width="24" height="24" rx="0"/>
+<rect class="bx" x="388" y="180" width="24" height="24" rx="0"/>
+<rect class="bx" x="20" y="100" width="100" height="50" rx="6"/>
+<text x="70" y="122" text-anchor="middle">controller</text>
+<text class="s m" x="70" y="140" text-anchor="middle">LSTM or FFN</text>
+<path class="ln" d="M120,112 H136" marker-end="url(#b1008ea)"/>
+<path class="la" d="M352,210 V228" marker-end="url(#b1008eb)"/>
+<rect class="bxo" x="292" y="230" width="120" height="28" rx="4"/>
+<text class="s" x="352" y="249" text-anchor="middle">r = Σ wᵢ·Mᵢ</text>
+<path class="la" d="M292,244 H70 V152" marker-end="url(#b1008eb)"/>
+<text class="s m" x="80" y="236">read vector back</text>
+<text class="s ac" x="240" y="278" text-anchor="middle">soft address: 60% slot 12, 30% slot 13, all differentiable</text>
+</svg>
+<figcaption>Instead of picking one slot, the controller spreads weights over all rows and reads their weighted sum, so gradients can flow.</figcaption>
+</figure>
 
 Addressing mechanism is hard to visualize. NTM combines two addressing types: **content-based** — find memory row that looks most like query vector; sound familiar? It is attention — and **location-based** — shift focus left or right from last read, like moving read head along tape. Combination lets network do things like "find row containing X, then read next three rows in order." Very close to how traditional computer traverses data structure.
 
@@ -124,6 +446,44 @@ Oldest version of this idea is **Mixture of Experts (MoE)**, from Jacobs et al. 
 
 In transformer context, MoE layer usually replaces feed-forward network (FFN) in each transformer block. Instead of one FFN for every token, you have, say, 64 expert FFNs plus router. Router examines each token's hidden state and sends it to top-k experts, often k = 1 or k = 2. Experts process token, and outputs are combined using router weights.
 
+<figure class="dg">
+<svg viewBox="0 0 480 300" role="img" aria-label="Mixture of Experts layer. A token goes to a router that picks the top 2 of 8 expert FFNs, here E2 with weight 0.7 and E5 with weight 0.3. The output is 0.7 times E2 of h plus 0.3 times E5 of h; the other six experts do no work for this token.">
+<defs><marker id="b1008fa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="b1008fb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
+<rect class="bx" x="190" y="14" width="100" height="28" rx="4"/>
+<text x="240" y="33" text-anchor="middle">token h</text>
+<path class="la" d="M240,42 V64" marker-end="url(#b1008fa)"/>
+<rect class="bxa" x="170" y="66" width="140" height="32" rx="5"/>
+<text x="240" y="87" text-anchor="middle">router: top-2</text>
+<rect class="bx dash" x="20" y="150" width="46" height="30" rx="4"/>
+<text class="s m" x="43" y="170" text-anchor="middle">E1</text>
+<rect class="bxa" x="74" y="150" width="46" height="30" rx="4"/>
+<text class="s" x="97" y="170" text-anchor="middle">E2</text>
+<rect class="bx dash" x="128" y="150" width="46" height="30" rx="4"/>
+<text class="s m" x="151" y="170" text-anchor="middle">E3</text>
+<rect class="bx dash" x="182" y="150" width="46" height="30" rx="4"/>
+<text class="s m" x="205" y="170" text-anchor="middle">E4</text>
+<rect class="bxa" x="236" y="150" width="46" height="30" rx="4"/>
+<text class="s" x="259" y="170" text-anchor="middle">E5</text>
+<rect class="bx dash" x="290" y="150" width="46" height="30" rx="4"/>
+<text class="s m" x="313" y="170" text-anchor="middle">E6</text>
+<rect class="bx dash" x="344" y="150" width="46" height="30" rx="4"/>
+<text class="s m" x="367" y="170" text-anchor="middle">E7</text>
+<rect class="bx dash" x="398" y="150" width="46" height="30" rx="4"/>
+<text class="s m" x="421" y="170" text-anchor="middle">E8</text>
+<path class="la" d="M238.1,98.7 L98.9,149.3" marker-end="url(#b1008fa)"/>
+<text class="s ac" x="150" y="118" text-anchor="middle">0.7</text>
+<path class="la" d="M240.7,99.9 L258.3,148.1" marker-end="url(#b1008fa)"/>
+<text class="s ac" x="262" y="128">0.3</text>
+<text class="s m" x="272" y="206">6 of 8 experts idle</text>
+<path class="lo" d="M97,180 V246 H118" marker-end="url(#b1008fb)"/>
+<path class="lo" d="M259,180 V230" marker-end="url(#b1008fb)"/>
+<rect class="bxo" x="120" y="232" width="260" height="32" rx="5"/>
+<text x="250" y="253" text-anchor="middle">y = 0.7·E2(h) + 0.3·E5(h)</text>
+<text class="s m" x="240" y="290" text-anchor="middle">e.g. 400B total params, ~12B used per token</text>
+</svg>
+<figcaption>The router sends each token to only k experts and mixes their outputs by its weights, so most parameters stay idle for that token.</figcaption>
+</figure>
+
 Now interesting part. Model can have 400 billion total parameters spread across experts, but each token activates maybe 12 billion — only parameters inside assigned experts. Training touches all parameters because different tokens go to different experts. Inference stays fast because each token evaluates only tiny fraction of full model.
 
 **GShard** (Lepikhin et al., 2020) was Google's framework for training huge MoE models across thousands of TPUs. Each expert lives on different device, and router decides which device receives each token. **Switch Transformer** (Fedus et al., 2021) simplified routing to top-1: each token goes to exactly one expert. Sounds restrictive, but made system much easier to scale and worked very well. Switch Transformers reached trillion-parameter scale with training costs similar to much smaller dense models.
@@ -147,6 +507,91 @@ Two architectures — **RetNet** and **RWKV** — asked whether transformer-leve
 **Retentive Networks (RetNet)** (Sun et al., 2023) replace attention with **retention mechanism**. Key idea: exponentially decaying weighted sum over past tokens. At each position, model computes something like: output\_t = Σ (γ^(t-i)) · (query\_t · key\_i) · value\_i, where γ is decay factor between 0 and 1. Recent tokens contribute more; distant tokens fade exponentially.
 
 Beautiful part of this formulation: it has **dual form**. You can write it as matrix multiplication — "parallel" form, like attention with triangular decay mask, great for GPU training — or as recurrence — "recurrent" form, great for inference, where fixed-size state updates token by token. Same math. Two implementations. Each fits its use case.
+
+<figure class="dg">
+<svg viewBox="0 0 480 302" role="img" aria-label="RetNet dual form. Parallel form: a 5 by 5 lower-triangular decay mask with 1 on the diagonal, gamma below it, then gamma squared, cubed and to the fourth. Recurrent form: a state S is multiplied by gamma and adds k transpose v at each step.">
+<defs><marker id="b1008ga" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="b1008gb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="30" y="24">parallel (training)</text>
+<text class="s m" x="30" y="44">mask D[t,i] = γ^(t−i)</text>
+<text class="s m" x="52" y="91" text-anchor="end">t=1</text>
+<rect class="bxa" x="60" y="70" width="32" height="32" rx="0"/>
+<text class="s" x="76" y="91" text-anchor="middle">1</text>
+<rect class="bx" x="92" y="70" width="32" height="32" rx="0"/>
+<text class="s m" x="108" y="91" text-anchor="middle">0</text>
+<rect class="bx" x="124" y="70" width="32" height="32" rx="0"/>
+<text class="s m" x="140" y="91" text-anchor="middle">0</text>
+<rect class="bx" x="156" y="70" width="32" height="32" rx="0"/>
+<text class="s m" x="172" y="91" text-anchor="middle">0</text>
+<rect class="bx" x="188" y="70" width="32" height="32" rx="0"/>
+<text class="s m" x="204" y="91" text-anchor="middle">0</text>
+<text class="s m" x="52" y="123" text-anchor="end">t=2</text>
+<rect class="bxa" x="60" y="102" width="32" height="32" rx="0"/>
+<text class="s" x="76" y="123" text-anchor="middle">γ</text>
+<rect class="bxa" x="92" y="102" width="32" height="32" rx="0"/>
+<text class="s" x="108" y="123" text-anchor="middle">1</text>
+<rect class="bx" x="124" y="102" width="32" height="32" rx="0"/>
+<text class="s m" x="140" y="123" text-anchor="middle">0</text>
+<rect class="bx" x="156" y="102" width="32" height="32" rx="0"/>
+<text class="s m" x="172" y="123" text-anchor="middle">0</text>
+<rect class="bx" x="188" y="102" width="32" height="32" rx="0"/>
+<text class="s m" x="204" y="123" text-anchor="middle">0</text>
+<text class="s m" x="52" y="155" text-anchor="end">t=3</text>
+<rect class="bxa" x="60" y="134" width="32" height="32" rx="0"/>
+<text class="s" x="76" y="155" text-anchor="middle">γ²</text>
+<rect class="bxa" x="92" y="134" width="32" height="32" rx="0"/>
+<text class="s" x="108" y="155" text-anchor="middle">γ</text>
+<rect class="bxa" x="124" y="134" width="32" height="32" rx="0"/>
+<text class="s" x="140" y="155" text-anchor="middle">1</text>
+<rect class="bx" x="156" y="134" width="32" height="32" rx="0"/>
+<text class="s m" x="172" y="155" text-anchor="middle">0</text>
+<rect class="bx" x="188" y="134" width="32" height="32" rx="0"/>
+<text class="s m" x="204" y="155" text-anchor="middle">0</text>
+<text class="s m" x="52" y="187" text-anchor="end">t=4</text>
+<rect class="bxa" x="60" y="166" width="32" height="32" rx="0"/>
+<text class="s" x="76" y="187" text-anchor="middle">γ³</text>
+<rect class="bxa" x="92" y="166" width="32" height="32" rx="0"/>
+<text class="s" x="108" y="187" text-anchor="middle">γ²</text>
+<rect class="bxa" x="124" y="166" width="32" height="32" rx="0"/>
+<text class="s" x="140" y="187" text-anchor="middle">γ</text>
+<rect class="bxa" x="156" y="166" width="32" height="32" rx="0"/>
+<text class="s" x="172" y="187" text-anchor="middle">1</text>
+<rect class="bx" x="188" y="166" width="32" height="32" rx="0"/>
+<text class="s m" x="204" y="187" text-anchor="middle">0</text>
+<text class="s m" x="52" y="219" text-anchor="end">t=5</text>
+<rect class="bxa" x="60" y="198" width="32" height="32" rx="0"/>
+<text class="s" x="76" y="219" text-anchor="middle">γ⁴</text>
+<rect class="bxa" x="92" y="198" width="32" height="32" rx="0"/>
+<text class="s" x="108" y="219" text-anchor="middle">γ³</text>
+<rect class="bxa" x="124" y="198" width="32" height="32" rx="0"/>
+<text class="s" x="140" y="219" text-anchor="middle">γ²</text>
+<rect class="bxa" x="156" y="198" width="32" height="32" rx="0"/>
+<text class="s" x="172" y="219" text-anchor="middle">γ</text>
+<rect class="bxa" x="188" y="198" width="32" height="32" rx="0"/>
+<text class="s" x="204" y="219" text-anchor="middle">1</text>
+<text class="s m" x="140" y="250" text-anchor="middle">query t × key i</text>
+<text class="h" x="260" y="24">recurrent (inference)</text>
+<text class="s m" x="260" y="44">one fixed-size state S</text>
+<rect class="bxo" x="280" y="70" width="80" height="32" rx="5"/>
+<text x="320" y="91" text-anchor="middle">S_1</text>
+<path class="la" d="M420,86 H362" marker-end="url(#b1008ga)"/>
+<text class="s" x="424" y="90">k1ᵀv1</text>
+<path class="ln" d="M320,102 V134" marker-end="url(#b1008gb)"/>
+<text class="s" x="312" y="122" text-anchor="end">×γ</text>
+<rect class="bxo" x="280" y="136" width="80" height="32" rx="5"/>
+<text x="320" y="157" text-anchor="middle">S_2</text>
+<path class="la" d="M420,152 H362" marker-end="url(#b1008ga)"/>
+<text class="s" x="424" y="156">k2ᵀv2</text>
+<path class="ln" d="M320,168 V200" marker-end="url(#b1008gb)"/>
+<text class="s" x="312" y="188" text-anchor="end">×γ</text>
+<rect class="bxo" x="280" y="202" width="80" height="32" rx="5"/>
+<text x="320" y="223" text-anchor="middle">S_3</text>
+<path class="la" d="M420,218 H362" marker-end="url(#b1008ga)"/>
+<text class="s" x="424" y="222">k3ᵀv3</text>
+<text class="s ac" x="240" y="272" text-anchor="middle">S_t = γ·S_(t−1) + k_tᵀ·v_t,  o_t = q_t·S_t</text>
+<text class="s ok" x="240" y="292" text-anchor="middle">both forms give the same outputs</text>
+</svg>
+<figcaption>Retention can run as one masked matrix product for training or as a decaying state updated token by token for inference.</figcaption>
+</figure>
 
 Decay factor γ acts like knob for memory horizon. Different attention heads can use different decay rates — some heads with high γ remember far back, others with low γ focus on recent context. Reminiscent of Clockwork RNNs, where groups updated at different rates, but derived from different mathematical starting point.
 

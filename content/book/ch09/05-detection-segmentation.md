@@ -64,6 +64,33 @@ Warehouse example: model predicts forklift box, but right side is too wide. If p
 
 Subtle limit: if boxes do not overlap, IoU is zero. Close miss and totally wrong look same. That led to **GIoU** (Generalized IoU), **DIoU** (Distance IoU), and **CIoU** (Complete IoU), which also use distance and aspect ratio. These often serve as regression losses during training, helping box prediction converge faster.
 
+<figure class="dg">
+<svg viewBox="0 0 480 260" role="img" aria-label="Left: a truth box and a predicted box, each 5 by 5, overlap in a 4 by 4 square, so IoU is 16 over 34, about 0.47. Right: a close miss and a far miss both get IoU 0.">
+<text class="h" x="20" y="24">IoU = overlap / union</text>
+<rect class="bx" x="30" y="50" width="100" height="100"/>
+<rect class="bxa" x="50" y="70" width="100" height="100"/>
+<rect class="bxo" x="50" y="70" width="80" height="80"/>
+<text class="s" x="36" y="64">truth 5×5</text>
+<text class="s ac" x="56" y="165">pred 5×5</text>
+<text class="s ok" x="90" y="106" text-anchor="middle">overlap</text>
+<text class="s ok" x="90" y="124" text-anchor="middle">4×4 = 16</text>
+<text class="mono s" x="20" y="198">IoU = 16 / (25 + 25 − 16)</text>
+<text class="mono s" x="20" y="218">    = 16 / 34 ≈ 0.47</text>
+<text class="s wa" x="20" y="244">below 0.5: not a hit</text>
+<line class="gr" x1="248" y1="12" x2="248" y2="250"/>
+<text class="h" x="262" y="24">No overlap: IoU = 0</text>
+<rect class="bx" x="270" y="50" width="60" height="46"/>
+<rect class="bxa" x="340" y="56" width="60" height="46"/>
+<text class="s" x="270" y="122">close miss: IoU = 0</text>
+<rect class="bx" x="270" y="136" width="60" height="46"/>
+<rect class="bxa" x="410" y="140" width="50" height="46"/>
+<text class="s" x="270" y="206">far miss:   IoU = 0</text>
+<text class="s wa" x="270" y="228">same score, no hint</text>
+<text class="s ok" x="262" y="248">GIoU/DIoU/CIoU add distance</text>
+</svg>
+<figcaption>IoU divides the shared area by the total area; when boxes do not touch it is 0 however close they are, which GIoU, DIoU and CIoU fix.</figcaption>
+</figure>
+
 Warehouse detector faces ugly search space. Boxes can be any size and any aspect ratio. Standing worker is tall and narrow. Flat pallet is wide and short. Forklift is roughly square. Predicting raw coordinates from scratch is hard for neural networks because search space is enormous.
 
 **Anchor boxes** shrink search space. They are predefined box templates — shapes and sizes — placed at every spatial location in feature map. Instead of predicting box from nothing, network predicts offsets: "box at this grid location is 1.2× wider and 0.8× taller than anchor template #4, and shifted 5 pixels right."
@@ -77,6 +104,31 @@ Warehouse detector evaluates thousands of candidate locations per image. Many fi
 Idea is simple. Sort predicted boxes by confidence. Keep most confident box. Remove any other box overlapping it above IoU threshold (usually 0.5). Take next surviving box. Repeat until no boxes remain.
 
 NMS usually works. Weakness: real overlap. Two workers standing close may have high-IoU correct boxes, so NMS may suppress valid detection. **Soft-NMS** helps by decaying scores instead of deleting boxes. DETR removes NMS entirely with different approach.
+
+<figure class="dg">
+<svg viewBox="0 0 480 270" role="img" aria-label="Before NMS three boxes: two overlapping boxes on one forklift with scores 0.92 and 0.85, and one box with score 0.55 on a nearby object. After NMS the 0.85 box is removed.">
+<text class="h" x="20" y="24">Before NMS</text>
+<rect class="bxa" x="40" y="56" width="110" height="80"/>
+<rect class="ln dash" x="50" y="62" width="110" height="80"/>
+<rect class="bx" x="140" y="70" width="60" height="70" fill="none"/>
+<text class="s ac" x="40" y="50">0.92</text>
+<text class="s" x="156" y="158" text-anchor="end">0.85</text>
+<text class="s" x="172" y="64">0.55</text>
+<line class="gr" x1="236" y1="12" x2="236" y2="166"/>
+<text class="h" x="250" y="24">After NMS</text>
+<rect class="bxo" x="270" y="56" width="110" height="80"/>
+<rect class="bxo" x="370" y="70" width="60" height="70" fill="none"/>
+<text class="s ok" x="270" y="50">0.92</text>
+<text class="s ok" x="402" y="64">0.55</text>
+<text class="s m" x="276" y="128">forklift</text>
+<line class="gr" x1="20" y1="174" x2="460" y2="174"/>
+<text class="mono s" x="20" y="196">1  sort: 0.92, 0.85, 0.55</text>
+<text class="mono s ok" x="20" y="216">2  keep 0.92</text>
+<text class="mono s wa" x="20" y="236">3  0.85: IoU 0.7 &gt; 0.5 → remove</text>
+<text class="mono s ok" x="20" y="256">4  0.55: IoU 0.05 &lt; 0.5 → keep</text>
+</svg>
+<figcaption>NMS keeps the most confident box, then removes any box that overlaps a kept box above IoU 0.5; a box on a different object survives.</figcaption>
+</figure>
 
 #### The Detection Recipe
 
@@ -121,6 +173,36 @@ RPN is light — only few convolutional layers — and shares backbone features,
 
 In 18 months, jump was huge. R-CNN: 47 seconds per image, four separate stages, SVMs, external proposals. Faster R-CNN: 200 milliseconds per image, fully differentiable, one network. Same core idea — propose then classify. Engineering changed from "research prototype" to production foundation.
 
+<figure class="dg">
+<svg viewBox="0 0 480 300" role="img" aria-label="Three pipelines. R-CNN: Selective Search makes 2,000 crops, the CNN runs 2,000 times, then SVM, 47 seconds per image. Fast R-CNN: the CNN runs once, Selective Search takes about 2 seconds on CPU, RoI Pool feeds class and box heads. Faster R-CNN: CNN once, RPN about 10 ms, RoI Align, heads, 0.2 seconds per image.">
+<defs><marker id="b0905c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="20" y="24">R-CNN: 47 s per image</text>
+<rect class="bx" x="20" y="34" width="100" height="44" rx="5"/><text class="s" x="70" y="52" text-anchor="middle">Sel. Search</text><text class="s m" x="70" y="70" text-anchor="middle">2,000 crops</text>
+<rect class="bxw" x="135" y="34" width="100" height="44" rx="5"/><text class="s" x="185" y="52" text-anchor="middle">CNN × 2,000</text><text class="s wa" x="185" y="70" text-anchor="middle">one per crop</text>
+<rect class="bx" x="250" y="34" width="100" height="44" rx="5"/><text class="s" x="300" y="52" text-anchor="middle">SVM class</text><text class="s m" x="300" y="70" text-anchor="middle">+ box regr.</text>
+<path class="ln" d="M120,56 H133" marker-end="url(#b0905c)"/>
+<path class="ln" d="M235,56 H248" marker-end="url(#b0905c)"/>
+<text class="h" x="20" y="118">Fast R-CNN: CNN runs once</text>
+<rect class="bxa" x="20" y="128" width="100" height="44" rx="5"/><text class="s" x="70" y="146" text-anchor="middle">CNN × 1</text><text class="s m" x="70" y="164" text-anchor="middle">whole image</text>
+<rect class="bxw" x="135" y="128" width="100" height="44" rx="5"/><text class="s" x="185" y="146" text-anchor="middle">Sel. Search</text><text class="s wa" x="185" y="164" text-anchor="middle">≈2 s on CPU</text>
+<rect class="bx" x="250" y="128" width="100" height="44" rx="5"/><text class="s" x="300" y="155" text-anchor="middle">RoI Pool</text>
+<rect class="bx" x="365" y="128" width="100" height="44" rx="5"/><text class="s" x="415" y="155" text-anchor="middle">class + box</text>
+<path class="ln" d="M235,150 H248" marker-end="url(#b0905c)"/>
+<path class="ln" d="M70,172 V184 H290 V174" marker-end="url(#b0905c)"/>
+<text class="s m" x="180" y="198" text-anchor="middle">feature map</text>
+<path class="ln" d="M350,150 H363" marker-end="url(#b0905c)"/>
+<text class="h" x="20" y="230">Faster R-CNN: 0.2 s per image</text>
+<rect class="bxa" x="20" y="240" width="100" height="44" rx="5"/><text class="s" x="70" y="258" text-anchor="middle">CNN × 1</text><text class="s m" x="70" y="276" text-anchor="middle">whole image</text>
+<rect class="bxo" x="135" y="240" width="100" height="44" rx="5"/><text class="s" x="185" y="258" text-anchor="middle">RPN</text><text class="s ok" x="185" y="276" text-anchor="middle">≈10 ms</text>
+<rect class="bx" x="250" y="240" width="100" height="44" rx="5"/><text class="s" x="300" y="258" text-anchor="middle">RoI Align</text><text class="s m" x="300" y="276" text-anchor="middle">~300 boxes</text>
+<rect class="bx" x="365" y="240" width="100" height="44" rx="5"/><text class="s" x="415" y="267" text-anchor="middle">class + box</text>
+<path class="la" d="M120,262 H133" marker-end="url(#b0905c)"/>
+<path class="la" d="M235,262 H248" marker-end="url(#b0905c)"/>
+<path class="la" d="M350,262 H363" marker-end="url(#b0905c)"/>
+</svg>
+<figcaption>Each step removes the slowest part: 2,000 CNN runs become one, then Selective Search on CPU becomes a small RPN on the shared features.</figcaption>
+</figure>
+
 Need mention **RoI Align**. This detail separates real understanding from memorized names. Original RoI Pooling snapped proposal coordinates to nearest integer grid cell. That quantization causes small spatial misalignments. Classification tolerates it. Pixel-level tasks do not.
 
 **RoI Align** (Mask R-CNN, 2017) replaces rounding with bilinear interpolation. Instead of snapping to cells, it samples exact floating-point coordinates. Small code change. Big mask-quality gain. Modern two-stage detectors use RoI Align by default.
@@ -150,6 +232,44 @@ Input image → CNN backbone → S × S × (B × 5 + C) tensor
 ```
 
 Back to warehouse. With 7×7 grid, image splits into 49 cells. Forklift whose center lands in cell (3, 4) gets detected by that cell. Cell predicts two boxes and confidence scores, and class distribution says "98% forklift." Full detection happens in one shot — no proposals, no second stage.
+
+<figure class="dg">
+<svg viewBox="0 0 480 280" role="img" aria-label="A 7 by 7 grid over the image. The forklift center falls in cell (3, 4). That cell outputs 30 numbers: two boxes of 5 numbers each and 20 class probabilities. The whole output is 7 by 7 by 30.">
+<defs><marker id="b0905d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="20" y="24">7 × 7 grid = 49 cells</text>
+<rect class="bx" x="20" y="44" width="196" height="196"/>
+<line class="gr" x1="20" y1="44" x2="20" y2="240"/>
+<line class="gr" x1="20" y1="44" x2="216" y2="44"/>
+<line class="gr" x1="48" y1="44" x2="48" y2="240"/>
+<line class="gr" x1="20" y1="72" x2="216" y2="72"/>
+<line class="gr" x1="76" y1="44" x2="76" y2="240"/>
+<line class="gr" x1="20" y1="100" x2="216" y2="100"/>
+<line class="gr" x1="104" y1="44" x2="104" y2="240"/>
+<line class="gr" x1="20" y1="128" x2="216" y2="128"/>
+<line class="gr" x1="132" y1="44" x2="132" y2="240"/>
+<line class="gr" x1="20" y1="156" x2="216" y2="156"/>
+<line class="gr" x1="160" y1="44" x2="160" y2="240"/>
+<line class="gr" x1="20" y1="184" x2="216" y2="184"/>
+<line class="gr" x1="188" y1="44" x2="188" y2="240"/>
+<line class="gr" x1="20" y1="212" x2="216" y2="212"/>
+<line class="gr" x1="216" y1="44" x2="216" y2="240"/>
+<line class="gr" x1="20" y1="240" x2="216" y2="240"/>
+<rect class="bxa" x="132" y="128" width="28" height="28"/>
+<rect class="ln dash" x="96" y="104" width="100" height="76"/>
+<circle class="fa" cx="146" cy="142" r="4"/>
+<text class="s m" x="100" y="196">forklift</text>
+<text class="s ac" x="20" y="262">cell (3, 4) owns it</text>
+<path class="la" d="M162,142 H246" marker-end="url(#b0905d)"/>
+<text class="h" x="252" y="24">one cell predicts</text>
+<rect class="bx" x="252" y="44" width="208" height="32" rx="4"/><text class="mono s" x="260" y="65">box 1: cx cy w h conf</text>
+<rect class="bx" x="252" y="84" width="208" height="32" rx="4"/><text class="mono s" x="260" y="105">box 2: cx cy w h conf</text>
+<rect class="bxo" x="252" y="124" width="208" height="52" rx="4"/><text class="mono s" x="260" y="145">20 class probs</text><text class="mono s ok" x="260" y="165">forklift 0.98</text>
+<text class="mono s" x="252" y="202">2 × 5 + 20 = 30 numbers</text>
+<text class="mono s ac" x="252" y="236">output: 7 × 7 × 30</text>
+<text class="mono s m" x="252" y="256">S × S × (B×5 + C)</text>
+</svg>
+<figcaption>The cell that holds an object's center predicts it: B = 2 boxes of 5 numbers plus C = 20 class scores, so the output is 7 × 7 × 30.</figcaption>
+</figure>
 
 YOLOv1 ran at 45 FPS — real time on one GPU. But limits were clear. Each cell could detect only B objects, so nearby objects in same cell caused misses. Small objects suffered because they occupied tiny parts of cells. Still, core insight — treat detection as one regression problem — opened new design space.
 
@@ -198,6 +318,37 @@ FL(p) = -(1 - p)^γ × log(p)
 
 `(1 - p)^γ` acts as dynamic difficulty weight. Easier example means higher model confidence, so loss gets crushed harder. Training compute shifts naturally toward hard, informative examples.
 
+<figure class="dg">
+<svg viewBox="0 0 480 290" role="img" aria-label="Loss against p, the probability of the true class. Cross-entropy and focal loss with gamma 2. At p 0.3 focal loss keeps about half of the loss; at p 0.95 it is near zero.">
+<line class="ln" x1="60" y1="230" x2="450" y2="230"/>
+<line class="ln" x1="60" y1="230" x2="60" y2="36"/>
+<line class="gr dash" x1="60" y1="166.7" x2="440" y2="166.7"/>
+<line class="gr dash" x1="60" y1="103.3" x2="440" y2="103.3"/>
+<line class="gr dash" x1="60" y1="40" x2="440" y2="40"/>
+<text class="s m" x="52" y="234" text-anchor="end">0</text>
+<text class="s m" x="52" y="171" text-anchor="end">1</text>
+<text class="s m" x="52" y="107" text-anchor="end">2</text>
+<text class="s m" x="52" y="44" text-anchor="end">3</text>
+<text class="s m" x="60" y="248" text-anchor="middle">0</text>
+<text class="s m" x="250" y="248" text-anchor="middle">0.5</text>
+<text class="s m" x="440" y="248" text-anchor="middle">1</text>
+<text class="s" x="250" y="270" text-anchor="middle">p = model prob of the true class</text>
+<text class="s m" x="20" y="24">loss</text>
+<path class="ln" d="M79.0,40.3 L82.8,51.8 L86.6,61.6 L90.4,70.0 L94.2,77.5 L98.0,84.2 L101.8,90.2 L105.6,95.7 L109.4,100.8 L113.2,105.5 L117.0,109.8 L120.8,113.9 L124.6,117.8 L128.4,121.4 L132.2,124.8 L136.0,128.1 L139.8,131.2 L143.6,134.1 L147.4,136.9 L151.2,139.6 L155.0,142.2 L158.8,144.7 L162.6,147.1 L166.4,149.4 L170.2,151.6 L174.0,153.7 L181.6,157.8 L189.2,161.7 L196.8,165.3 L204.4,168.7 L212.0,172.0 L219.6,175.1 L227.2,178.0 L234.8,180.8 L242.4,183.5 L250.0,186.1 L261.4,189.8 L272.8,193.3 L284.2,196.6 L295.6,199.7 L307.0,202.7 L318.4,205.6 L329.8,208.3 L341.2,210.9 L352.6,213.4 L364.0,215.9 L375.4,218.2 L386.8,220.4 L398.2,222.6 L409.6,224.7 L421.0,226.8 L432.4,228.7 L440.0,230.0"/>
+<path class="la" d="M79.0,58.8 L82.8,72.6 L86.6,84.3 L90.4,94.6 L94.2,103.7 L98.0,111.9 L101.8,119.3 L105.6,126.0 L109.4,132.2 L113.2,137.9 L117.0,143.2 L120.8,148.1 L124.6,152.7 L128.4,157.0 L132.2,161.0 L136.0,164.8 L139.8,168.3 L143.6,171.7 L147.4,174.8 L151.2,177.8 L155.0,180.6 L158.8,183.3 L162.6,185.8 L166.4,188.2 L170.2,190.5 L174.0,192.6 L181.6,196.6 L189.2,200.2 L196.8,203.5 L204.4,206.4 L212.0,209.1 L219.6,211.5 L227.2,213.7 L234.8,215.7 L242.4,217.4 L250.0,219.0 L261.4,221.1 L272.8,222.9 L284.2,224.4 L295.6,225.6 L307.0,226.7 L318.4,227.5 L329.8,228.2 L341.2,228.7 L352.6,229.1 L364.0,229.4 L375.4,229.7 L386.8,229.8 L398.2,229.9 L409.6,230.0 L440.0,230.0"/>
+<line class="lw dash" x1="174" y1="153.7" x2="174" y2="192.6"/>
+<circle class="fw" cx="174" cy="153.7" r="3"/><circle class="fw" cx="174" cy="192.6" r="3"/>
+<text class="s wa" x="182" y="124">hard, p = 0.3</text>
+<text class="s wa" x="182" y="140">kept: × 0.49</text>
+<circle class="fo" cx="421" cy="226.8" r="3"/>
+<text class="s ok" x="440" y="176" text-anchor="end">easy, p = 0.95</text>
+<text class="s ok" x="440" y="192" text-anchor="end">× 0.0025</text>
+<line class="ln" x1="300" y1="56" x2="326" y2="56"/><text class="s" x="334" y="60">CE = −log p</text>
+<line class="la" x1="300" y1="78" x2="326" y2="78"/><text class="s ac" x="334" y="82">FL, γ = 2</text>
+</svg>
+<figcaption>Focal loss multiplies cross-entropy by (1 − p)²: hard examples keep most of their loss, confident easy ones drop to almost nothing.</figcaption>
+</figure>
+
 With focal loss, RetinaNet became first one-stage detector to match Faster R-CNN accuracy at one-stage speed. It proved gap was training problem — specifically loss-function problem — not fundamental architectural limit. That insight changed field direction.
 
 #### Focal Loss Beyond Detection
@@ -222,6 +373,32 @@ Image → CNN backbone → Feature map → Flatten to sequence
 ```
 
 Key idea is **bipartite matching**. During training, DETR uses Hungarian algorithm to find optimal one-to-one assignment between N predictions and ground-truth objects. Each object matches exactly one prediction slot. Unmatched slots learn "no object." Duplicate detections disappear *by design*, so NMS is unnecessary.
+
+<figure class="dg">
+<svg viewBox="0 0 480 290" role="img" aria-label="DETR has N prediction slots. Hungarian matching links slot 2 to the forklift and slot 5 to the worker, one to one. All other slots are trained to say no object.">
+<defs><marker id="b0905f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="b0905g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="20" y="24">N slots</text>
+<text class="h" x="320" y="24">ground truth</text>
+<rect class="bx" x="20" y="40" width="110" height="26" rx="4"/><text class="s" x="75" y="58" text-anchor="middle">slot 1</text>
+<rect class="bxa" x="20" y="74" width="110" height="26" rx="4"/><text class="s" x="75" y="92" text-anchor="middle">slot 2</text>
+<rect class="bx" x="20" y="108" width="110" height="26" rx="4"/><text class="s" x="75" y="126" text-anchor="middle">slot 3</text>
+<rect class="bx" x="20" y="142" width="110" height="26" rx="4"/><text class="s" x="75" y="160" text-anchor="middle">slot 4</text>
+<rect class="bxa" x="20" y="176" width="110" height="26" rx="4"/><text class="s" x="75" y="194" text-anchor="middle">slot 5</text>
+<rect class="bx" x="20" y="210" width="110" height="26" rx="4"/><text class="s" x="75" y="228" text-anchor="middle">slot 6</text>
+<text class="s m" x="75" y="256" text-anchor="middle">… up to N = 100</text>
+<rect class="bxo" x="320" y="62" width="140" height="34" rx="4"/><text class="s" x="390" y="84" text-anchor="middle">forklift</text>
+<rect class="bxo" x="320" y="128" width="140" height="34" rx="4"/><text class="s" x="390" y="150" text-anchor="middle">worker</text>
+<rect class="bx dash" x="320" y="196" width="140" height="34" rx="4"/><text class="s m" x="390" y="218" text-anchor="middle">no object ∅</text>
+<path class="la" d="M130,87 C220,87 230,79 318,79" marker-end="url(#b0905f)"/>
+<path class="la" d="M130,189 C220,189 230,145 318,145" marker-end="url(#b0905f)"/>
+<path class="ln dash" d="M130,53 C230,53 240,207 318,209" marker-end="url(#b0905g)"/>
+<path class="ln dash" d="M130,121 C230,121 240,211 318,211"/>
+<path class="ln dash" d="M130,155 C230,155 240,213 318,213"/>
+<path class="ln dash" d="M130,223 C230,223 240,215 318,215"/>
+<text class="s ac" x="20" y="282">one-to-one match: a duplicate has no partner, so no NMS</text>
+</svg>
+<figcaption>Hungarian matching pairs each real object with exactly one slot; every other slot learns "no object", so duplicates are trained away.</figcaption>
+</figure>
 
 DETR paper felt elegant. No hand-crafted components. End-to-end differentiable. Conceptually clean. Price was high: DETR needed 500 training epochs (vs. ~36 for Faster R-CNN) and struggled with small objects. Global attention treats all spatial locations equally, so DETR lacked multi-scale bias that FPN detectors get free.
 
@@ -292,6 +469,30 @@ Panoptic segmentation unifies both flavors. Scene splits into **stuff** (amorpho
 | **Instance** | Which object each pixel belongs to | Pallet 1 mask, Pallet 2 mask, Worker 1 mask | Doesn't label amorphous stuff (floor, walls) |
 | **Panoptic** | Both, for everything | Floor (stuff) + Pallet 1, Pallet 2, Worker 1 (things) | More complex training and evaluation |
 
+<figure class="dg">
+<svg viewBox="0 0 480 220" role="img" aria-label="Three panels of the same scene with two workers on a floor. Semantic: both workers are one worker blob and the floor is labelled. Instance: W1 and W2 are separate, the floor has no label. Panoptic: floor as stuff plus W1 and W2 as things.">
+<text class="h" x="20" y="24">Semantic</text>
+<text class="h" x="174" y="24">Instance</text>
+<text class="h" x="328" y="24">Panoptic</text>
+<rect class="gr" x="20" y="40" width="132" height="120"/>
+<rect class="bx" x="20" y="130" width="132" height="30"/><text class="s" x="86" y="150" text-anchor="middle">floor</text>
+<rect class="bxa" x="51" y="56" width="70" height="74"/>
+<text class="s ac" x="86" y="98" text-anchor="middle">worker</text>
+<rect class="gr" x="174" y="40" width="132" height="120"/>
+<rect class="bx dash" x="174" y="130" width="132" height="30" fill="none"/><text class="s m" x="240" y="150" text-anchor="middle">no label</text>
+<rect class="bxa" x="205" y="56" width="35" height="74"/><text class="s ac" x="222" y="98" text-anchor="middle">W1</text>
+<rect class="bxo" x="240" y="56" width="35" height="74"/><text class="s ok" x="257" y="98" text-anchor="middle">W2</text>
+<rect class="gr" x="328" y="40" width="132" height="120"/>
+<rect class="bx" x="328" y="130" width="132" height="30"/><text class="s" x="394" y="150" text-anchor="middle">floor: stuff</text>
+<rect class="bxa" x="359" y="56" width="35" height="74"/><text class="s ac" x="376" y="98" text-anchor="middle">W1</text>
+<rect class="bxo" x="394" y="56" width="35" height="74"/><text class="s ok" x="411" y="98" text-anchor="middle">W2</text>
+<text class="s" x="20" y="184">2 workers =</text><text class="s wa" x="20" y="202">one blob</text>
+<text class="s" x="174" y="184">W1, W2 apart</text><text class="s wa" x="174" y="202">floor: none</text>
+<text class="s" x="328" y="184">stuff + things</text><text class="s ok" x="328" y="202">every pixel</text>
+</svg>
+<figcaption>Semantic labels classes but merges touching workers; instance splits W1 and W2 but skips the floor; panoptic does both.</figcaption>
+</figure>
+
 Recent **Mask2Former** deserves mention. It treats all three segmentation tasks as one problem — predict set of binary masks with class labels — using Transformer decoder with learned mask embeddings. One architecture. Three tasks. State-of-the-art results on COCO, ADE20K, and Cityscapes. Strong sign field is converging toward unified models.
 
 ### FCN — The Starting Point
@@ -347,6 +548,37 @@ Input (572×572)
 Encoder-decoder alone is not special — FCN had that. U-Net magic is **skip connections**. At each level, encoder feature maps are concatenated — not added, concatenated — with decoder upsampled maps before more convolution.
 
 What does this do? Bottleneck features (1024 channels, tiny spatial map) hold strong semantics — "this region is tumor" — but almost no spatial precision. Encoder features at same scale hold exact spatial structure — "edge exists at these coordinates" — but weaker semantics. Concatenation gives decoder *both*: high-level "what" from deep features and fine-grained "where" from encoder skip. Later convolutions learn fusion.
+
+<figure class="dg">
+<svg viewBox="0 0 480 270" role="img" aria-label="Deepest U-Net decoder level. The 1024-channel bottleneck is up-sampled to 512 channels. The 512-channel encoder skip is copied across. Concatenation gives 1024 channels, then two 3 by 3 convs give 512 channels.">
+<defs><marker id="b0905h" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b0905i" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="s m" x="20" y="22">width = channels, height = map size</text>
+<rect class="bxo" x="20" y="70" width="40" height="100"/>
+<text class="s ok" x="40" y="208" text-anchor="middle">where</text>
+<rect class="bxa" x="90" y="130" width="80" height="40"/>
+<text class="s ac" x="130" y="208" text-anchor="middle">what</text>
+<rect class="bxa" x="220" y="70" width="40" height="100"/>
+<rect class="bxo" x="290" y="70" width="40" height="100"/>
+<rect class="bxa" x="330" y="70" width="40" height="100"/>
+<rect class="bx" x="420" y="70" width="40" height="100"/>
+<path class="lo" d="M40,70 V40 H310 V68" marker-end="url(#b0905i)"/>
+<text class="s ok" x="175" y="36" text-anchor="middle">skip: copy as is</text>
+<path class="ln" d="M170,150 H218" marker-end="url(#b0905h)"/>
+<text class="s m" x="194" y="142" text-anchor="middle">up</text>
+<path class="ln" d="M260,120 H288" marker-end="url(#b0905h)"/>
+<path class="ln" d="M370,120 H418" marker-end="url(#b0905h)"/>
+<text class="s m" x="394" y="112" text-anchor="middle">conv</text>
+<text class="s" x="40" y="190" text-anchor="middle">enc 512</text>
+<text class="s" x="130" y="190" text-anchor="middle">1024</text>
+<text class="s" x="240" y="208" text-anchor="middle">up 512</text>
+<text class="s" x="330" y="190" text-anchor="middle">concat 1024</text>
+<text class="s" x="440" y="190" text-anchor="middle">512</text>
+<line class="gr" x1="20" y1="222" x2="460" y2="222"/>
+<text class="s wa" x="20" y="242">add: 512 + 512 → 512, mixed together</text>
+<text class="s ok" x="20" y="262">concat: 1024, both kept; conv learns fusion</text>
+</svg>
+<figcaption>At each level the decoder stacks the encoder's sharp "where" maps next to its upsampled "what" maps, doubling the channels before the convs.</figcaption>
+</figure>
 
 Without skip connections, decoder reconstructs detail from heavily compressed bottleneck — like painting detailed picture from blurry sketch. With skip connections, fine details shortcut directly from encoder. Spatial information does not need to survive bottleneck. That is why U-Net gives sharp boundaries even with limited data.
 

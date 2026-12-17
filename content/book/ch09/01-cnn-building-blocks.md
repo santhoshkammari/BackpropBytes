@@ -120,6 +120,109 @@ output = [
 # The left two columns light up (edge present), right column doesn't (uniform area)
 ```
 
+<figure class="dg">
+<svg viewBox="0 0 480 250" role="img" aria-label="A 5 by 5 image with a dark left part and bright right part, a 3 by 3 vertical-edge kernel, and the 3 by 3 feature map of 3, 3, 0 in each row.">
+<defs><marker id="b0901aam" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="20" y="22">image 5×5</text>
+<text class="h" x="200" y="22">kernel</text>
+<text class="h" x="340" y="22">feature map</text>
+<rect class="bx" x="20" y="36" width="28" height="28"/>
+<text class="mono s m" x="34" y="55" text-anchor="middle">0</text>
+<rect class="bx" x="48" y="36" width="28" height="28"/>
+<text class="mono s m" x="62" y="55" text-anchor="middle">0</text>
+<rect class="bx" x="76" y="36" width="28" height="28"/>
+<text class="mono s" x="90" y="55" text-anchor="middle">1</text>
+<rect class="bx" x="104" y="36" width="28" height="28"/>
+<text class="mono s" x="118" y="55" text-anchor="middle">1</text>
+<rect class="bx" x="132" y="36" width="28" height="28"/>
+<text class="mono s" x="146" y="55" text-anchor="middle">1</text>
+<rect class="bx" x="20" y="64" width="28" height="28"/>
+<text class="mono s m" x="34" y="83" text-anchor="middle">0</text>
+<rect class="bx" x="48" y="64" width="28" height="28"/>
+<text class="mono s m" x="62" y="83" text-anchor="middle">0</text>
+<rect class="bx" x="76" y="64" width="28" height="28"/>
+<text class="mono s" x="90" y="83" text-anchor="middle">1</text>
+<rect class="bx" x="104" y="64" width="28" height="28"/>
+<text class="mono s" x="118" y="83" text-anchor="middle">1</text>
+<rect class="bx" x="132" y="64" width="28" height="28"/>
+<text class="mono s" x="146" y="83" text-anchor="middle">1</text>
+<rect class="bx" x="20" y="92" width="28" height="28"/>
+<text class="mono s m" x="34" y="111" text-anchor="middle">0</text>
+<rect class="bx" x="48" y="92" width="28" height="28"/>
+<text class="mono s m" x="62" y="111" text-anchor="middle">0</text>
+<rect class="bx" x="76" y="92" width="28" height="28"/>
+<text class="mono s" x="90" y="111" text-anchor="middle">1</text>
+<rect class="bx" x="104" y="92" width="28" height="28"/>
+<text class="mono s" x="118" y="111" text-anchor="middle">1</text>
+<rect class="bx" x="132" y="92" width="28" height="28"/>
+<text class="mono s" x="146" y="111" text-anchor="middle">1</text>
+<rect class="bx" x="20" y="120" width="28" height="28"/>
+<text class="mono s m" x="34" y="139" text-anchor="middle">0</text>
+<rect class="bx" x="48" y="120" width="28" height="28"/>
+<text class="mono s m" x="62" y="139" text-anchor="middle">0</text>
+<rect class="bx" x="76" y="120" width="28" height="28"/>
+<text class="mono s" x="90" y="139" text-anchor="middle">1</text>
+<rect class="bx" x="104" y="120" width="28" height="28"/>
+<text class="mono s" x="118" y="139" text-anchor="middle">1</text>
+<rect class="bx" x="132" y="120" width="28" height="28"/>
+<text class="mono s" x="146" y="139" text-anchor="middle">1</text>
+<rect class="bx" x="20" y="148" width="28" height="28"/>
+<text class="mono s m" x="34" y="167" text-anchor="middle">0</text>
+<rect class="bx" x="48" y="148" width="28" height="28"/>
+<text class="mono s m" x="62" y="167" text-anchor="middle">0</text>
+<rect class="bx" x="76" y="148" width="28" height="28"/>
+<text class="mono s" x="90" y="167" text-anchor="middle">1</text>
+<rect class="bx" x="104" y="148" width="28" height="28"/>
+<text class="mono s" x="118" y="167" text-anchor="middle">1</text>
+<rect class="bx" x="132" y="148" width="28" height="28"/>
+<text class="mono s" x="146" y="167" text-anchor="middle">1</text>
+<rect class="la" x="19" y="35" width="86" height="86"/>
+<text class="l" x="181" y="112" text-anchor="middle">×</text>
+<rect class="bxa" x="200" y="64" width="28" height="28"/>
+<text class="mono s" x="214" y="83" text-anchor="middle">−1</text>
+<rect class="bxa" x="228" y="64" width="28" height="28"/>
+<text class="mono s" x="242" y="83" text-anchor="middle">0</text>
+<rect class="bxa" x="256" y="64" width="28" height="28"/>
+<text class="mono s" x="270" y="83" text-anchor="middle">1</text>
+<rect class="bxa" x="200" y="92" width="28" height="28"/>
+<text class="mono s" x="214" y="111" text-anchor="middle">−1</text>
+<rect class="bxa" x="228" y="92" width="28" height="28"/>
+<text class="mono s" x="242" y="111" text-anchor="middle">0</text>
+<rect class="bxa" x="256" y="92" width="28" height="28"/>
+<text class="mono s" x="270" y="111" text-anchor="middle">1</text>
+<rect class="bxa" x="200" y="120" width="28" height="28"/>
+<text class="mono s" x="214" y="139" text-anchor="middle">−1</text>
+<rect class="bxa" x="228" y="120" width="28" height="28"/>
+<text class="mono s" x="242" y="139" text-anchor="middle">0</text>
+<rect class="bxa" x="256" y="120" width="28" height="28"/>
+<text class="mono s" x="270" y="139" text-anchor="middle">1</text>
+<path class="la" d="M288,106 H334" marker-end="url(#b0901aam)"/>
+<text class="s ac" x="311" y="96" text-anchor="middle">sum</text>
+<rect class="bxo" x="340" y="64" width="32" height="32"/>
+<text class="mono s" x="356" y="85" text-anchor="middle">3.0</text>
+<rect class="bx" x="372" y="64" width="32" height="32"/>
+<text class="mono s" x="388" y="85" text-anchor="middle">3.0</text>
+<rect class="bx" x="404" y="64" width="32" height="32"/>
+<text class="mono s" x="420" y="85" text-anchor="middle">0.0</text>
+<rect class="bx" x="340" y="96" width="32" height="32"/>
+<text class="mono s" x="356" y="117" text-anchor="middle">3.0</text>
+<rect class="bx" x="372" y="96" width="32" height="32"/>
+<text class="mono s" x="388" y="117" text-anchor="middle">3.0</text>
+<rect class="bx" x="404" y="96" width="32" height="32"/>
+<text class="mono s" x="420" y="117" text-anchor="middle">0.0</text>
+<rect class="bx" x="340" y="128" width="32" height="32"/>
+<text class="mono s" x="356" y="149" text-anchor="middle">3.0</text>
+<rect class="bx" x="372" y="128" width="32" height="32"/>
+<text class="mono s" x="388" y="149" text-anchor="middle">3.0</text>
+<rect class="bx" x="404" y="128" width="32" height="32"/>
+<text class="mono s" x="420" y="149" text-anchor="middle">0.0</text>
+<text class="s" x="20" y="204">top-left patch: each row gives 0 + 0 + 1 = 1</text>
+<text class="s" x="20" y="222">3 rows → 1 + 1 + 1 = 3.0 (the max for this kernel)</text>
+<text class="s ac" x="20" y="242">the same 9 weights are used at all 9 positions</text>
+</svg>
+<figcaption>The kernel sits on the top-left 3×3 patch, multiplies and sums to 3.0; sliding it to every position fills the 3×3 feature map.</figcaption>
+</figure>
+
 Crucial insight: **same 9 kernel weights get used at every position**. No separate weights for top-left and bottom-right. This is **parameter sharing**. Huge win. Vertical-edge detector works same at top or bottom. Person walking across frame carries edge features with them.
 
 ### A Technical Footnote on "Convolution"
@@ -151,6 +254,41 @@ print(out.shape)  # torch.Size([1, 16, 224, 224])
 ```
 
 Important number: 16 filters covering whole 224×224×3 image use 448 parameters. Fully-connected layer doing same mapping—150,528 inputs to 16 outputs—needs 2,408,448 weights. About 5,000× more. Gap grows as network gets deeper.
+
+<figure class="dg">
+<svg viewBox="0 0 480 270" role="img" aria-label="A 224 by 224 by 3 input, one 3 by 3 by 3 filter, and 16 filters making 16 output maps; the conv layer has 448 parameters while a fully connected layer would need 2,408,448.">
+<defs><marker id="b0901bam" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
+<rect class="bx" x="36" y="40" width="80" height="80"/>
+<rect class="bx" x="28" y="48" width="80" height="80"/>
+<rect class="bx" x="20" y="56" width="80" height="80"/>
+<text class="s" x="60" y="158" text-anchor="middle">input</text>
+<text class="mono s" x="60" y="174" text-anchor="middle">224×224×3</text>
+<text class="s ac" x="166" y="60" text-anchor="middle">16 filters</text>
+<rect class="bxa" x="158" y="72" width="24" height="24"/>
+<rect class="bxa" x="154" y="76" width="24" height="24"/>
+<rect class="bxa" x="150" y="80" width="24" height="24"/>
+<text class="s" x="166" y="124" text-anchor="middle">1 filter</text>
+<text class="mono s" x="166" y="140" text-anchor="middle">3×3×3</text>
+<text class="s m" x="166" y="156" text-anchor="middle">27 w + 1 b</text>
+<path class="la" d="M214,92 H268" marker-end="url(#b0901bam)"/>
+<rect class="bxo" x="310" y="40" width="70" height="70"/>
+<rect class="bxo" x="304" y="46" width="70" height="70"/>
+<rect class="bxo" x="298" y="52" width="70" height="70"/>
+<rect class="bxo" x="292" y="58" width="70" height="70"/>
+<rect class="bxo" x="286" y="64" width="70" height="70"/>
+<rect class="bxo" x="280" y="70" width="70" height="70"/>
+<text class="s" x="330" y="158" text-anchor="middle">16 maps</text>
+<text class="mono s" x="330" y="174" text-anchor="middle">224×224×16</text>
+<text class="mono s" x="240" y="198" text-anchor="middle">(1,3,224,224) → (1,16,224,224)</text>
+<text class="s" x="20" y="228">conv, 16 filters</text>
+<rect class="bxo" x="150" y="217" width="2" height="16"/>
+<text class="s ok" x="160" y="229">448</text>
+<text class="s" x="20" y="254">dense 150,528→16</text>
+<rect class="bxw" x="150" y="242" width="310" height="16"/>
+<text class="s" x="158" y="254">2,408,448  (about 5,000× more)</text>
+</svg>
+<figcaption>Each filter spans all 3 input channels; 16 filters give 16 maps with only 448 weights, while a dense layer needs about 5,000× more.</figcaption>
+</figure>
 
 ## Filters and Kernels — What the Network Actually Learns
 
@@ -215,6 +353,42 @@ output_size = (W - K + 2P) / S + 1
 
 Break it apart instead of memorizing. Start with input width W. Kernel needs K pixels, so it can start at positions 0 through W−K. That gives W−K+1 positions. Padding adds P pixels on each side, making width W+2P, so without stride you get (W + 2P − K + 1) positions. Stride S means visit every S-th position, so divide by S: (W − K + 2P) / S + 1.
 
+<figure class="dg">
+<svg viewBox="0 0 480 262" role="img" aria-label="One padded row of 7 cells: a 3-wide kernel fits at 5 places with stride 1 and at 3 places with stride 2, matching the output size formula.">
+<text class="h" x="20" y="22">one row: W=5, K=3, P=1</text>
+<rect class="bx dash" x="120" y="40" width="34" height="34"/>
+<text class="mono s m" x="137" y="62" text-anchor="middle">0</text>
+<rect class="bx" x="156" y="40" width="34" height="34"/>
+<text class="mono s" x="173" y="62" text-anchor="middle">x1</text>
+<rect class="bx" x="192" y="40" width="34" height="34"/>
+<text class="mono s" x="209" y="62" text-anchor="middle">x2</text>
+<rect class="bx" x="228" y="40" width="34" height="34"/>
+<text class="mono s" x="245" y="62" text-anchor="middle">x3</text>
+<rect class="bx" x="264" y="40" width="34" height="34"/>
+<text class="mono s" x="281" y="62" text-anchor="middle">x4</text>
+<rect class="bx" x="300" y="40" width="34" height="34"/>
+<text class="mono s" x="317" y="62" text-anchor="middle">x5</text>
+<rect class="bx dash" x="336" y="40" width="34" height="34"/>
+<text class="mono s m" x="353" y="62" text-anchor="middle">0</text>
+<text class="s m" x="20" y="62">padded</text>
+<path class="la" d="M122,91 V96 H224 V91"/>
+<path class="la" d="M158,103 V108 H260 V103"/>
+<path class="la" d="M194,115 V120 H296 V115"/>
+<path class="la" d="M230,127 V132 H332 V127"/>
+<path class="la" d="M266,139 V144 H368 V139"/>
+<text class="s" x="20" y="124">stride 1</text>
+<text class="s ac" x="384" y="124">5 places</text>
+<path class="lo" d="M122,167 V172 H224 V167"/>
+<path class="lo" d="M194,179 V184 H296 V179"/>
+<path class="lo" d="M266,191 V196 H368 V191"/>
+<text class="s" x="20" y="188">stride 2</text>
+<text class="s ok" x="384" y="188">3 places</text>
+<text class="mono s" x="20" y="230">S=1: (5 − 3 + 2×1)/1 + 1 = 5</text>
+<text class="mono s" x="20" y="250">S=2: (5 − 3 + 2×1)/2 + 1 = 3</text>
+</svg>
+<figcaption>Padding adds one zero cell per side; stride 1 visits 5 start places and stride 2 visits every other one, so 3.</figcaption>
+</figure>
+
 ```python
 # Let's verify with our running example
 # Security camera image: W=224, 3×3 kernel, padding=1, stride=1
@@ -248,6 +422,55 @@ print(conv_d2(x).shape)  # [1, 64, 32, 32]
 print(conv_d4(x).shape)  # [1, 64, 32, 32]
 # Same output sizes, but each "sees" a different area of the input
 ```
+
+<figure class="dg">
+<svg viewBox="0 0 480 232" role="img" aria-label="Three 9 by 9 grids: the 9 kernel taps cover a 3 by 3 area at dilation 1, a 5 by 5 area at dilation 2, and a 9 by 9 area at dilation 4.">
+<text class="h" x="78.5" y="26" text-anchor="middle">dilation 1</text>
+<path class="gr" d="M20,40 h117 M20,53 h117 M20,66 h117 M20,79 h117 M20,92 h117 M20,105 h117 M20,118 h117 M20,131 h117 M20,144 h117 M20,157 h117 M20,40 v117 M33,40 v117 M46,40 v117 M59,40 v117 M72,40 v117 M85,40 v117 M98,40 v117 M111,40 v117 M124,40 v117 M137,40 v117"/>
+<rect class="ln dash" x="57" y="77" width="43" height="43"/>
+<rect class="fa" x="61" y="81" width="9" height="9"/>
+<rect class="fa" x="61" y="94" width="9" height="9"/>
+<rect class="fa" x="61" y="107" width="9" height="9"/>
+<rect class="fa" x="74" y="81" width="9" height="9"/>
+<rect class="fa" x="74" y="94" width="9" height="9"/>
+<rect class="fa" x="74" y="107" width="9" height="9"/>
+<rect class="fa" x="87" y="81" width="9" height="9"/>
+<rect class="fa" x="87" y="94" width="9" height="9"/>
+<rect class="fa" x="87" y="107" width="9" height="9"/>
+<text class="s" x="78.5" y="178" text-anchor="middle">3×3 area</text>
+<text class="s m" x="78.5" y="196" text-anchor="middle">9 weights</text>
+<text class="h" x="240.5" y="26" text-anchor="middle">dilation 2</text>
+<path class="gr" d="M182,40 h117 M182,53 h117 M182,66 h117 M182,79 h117 M182,92 h117 M182,105 h117 M182,118 h117 M182,131 h117 M182,144 h117 M182,157 h117 M182,40 v117 M195,40 v117 M208,40 v117 M221,40 v117 M234,40 v117 M247,40 v117 M260,40 v117 M273,40 v117 M286,40 v117 M299,40 v117"/>
+<rect class="ln dash" x="206" y="64" width="69" height="69"/>
+<rect class="fa" x="210" y="68" width="9" height="9"/>
+<rect class="fa" x="210" y="94" width="9" height="9"/>
+<rect class="fa" x="210" y="120" width="9" height="9"/>
+<rect class="fa" x="236" y="68" width="9" height="9"/>
+<rect class="fa" x="236" y="94" width="9" height="9"/>
+<rect class="fa" x="236" y="120" width="9" height="9"/>
+<rect class="fa" x="262" y="68" width="9" height="9"/>
+<rect class="fa" x="262" y="94" width="9" height="9"/>
+<rect class="fa" x="262" y="120" width="9" height="9"/>
+<text class="s" x="240.5" y="178" text-anchor="middle">5×5 area</text>
+<text class="s m" x="240.5" y="196" text-anchor="middle">9 weights</text>
+<text class="h" x="402.5" y="26" text-anchor="middle">dilation 4</text>
+<path class="gr" d="M344,40 h117 M344,53 h117 M344,66 h117 M344,79 h117 M344,92 h117 M344,105 h117 M344,118 h117 M344,131 h117 M344,144 h117 M344,157 h117 M344,40 v117 M357,40 v117 M370,40 v117 M383,40 v117 M396,40 v117 M409,40 v117 M422,40 v117 M435,40 v117 M448,40 v117 M461,40 v117"/>
+<rect class="ln dash" x="342" y="38" width="121" height="121"/>
+<rect class="fa" x="346" y="42" width="9" height="9"/>
+<rect class="fa" x="346" y="94" width="9" height="9"/>
+<rect class="fa" x="346" y="146" width="9" height="9"/>
+<rect class="fa" x="398" y="42" width="9" height="9"/>
+<rect class="fa" x="398" y="94" width="9" height="9"/>
+<rect class="fa" x="398" y="146" width="9" height="9"/>
+<rect class="fa" x="450" y="42" width="9" height="9"/>
+<rect class="fa" x="450" y="94" width="9" height="9"/>
+<rect class="fa" x="450" y="146" width="9" height="9"/>
+<text class="s" x="402.5" y="178" text-anchor="middle">9×9 area</text>
+<text class="s m" x="402.5" y="196" text-anchor="middle">9 weights</text>
+<text class="mono s" x="240" y="222" text-anchor="middle">area = K + (K−1)(d−1)</text>
+</svg>
+<figcaption>The same 9 taps spread out as dilation grows, so the view widens from 3×3 to 5×5 to 9×9 with no new weights.</figcaption>
+</figure>
 
 DeepLab uses dilated convolutions heavily to keep spatial resolution while capturing large context. WaveNet uses growing dilation (1, 2, 4, 8, 16, ...) to capture long-range time dependencies without parameter explosion. Padding math still bites sometimes: effective kernel size is K + (K−1) × (dilation−1), and "same" padding must match half of that. Check with quick shape test.
 
@@ -326,6 +549,35 @@ Third option: skip pooling and use stride-2 convolution for downsampling. "Striv
 
 Why big deal? Before GAP, networks like VGG ended with fully-connected layers. VGG's first FC layer took 7×7×512 = 25,088 values and connected them to 4,096 neurons. That one layer had **102 million parameters**—over 70% of VGG's whole budget—and did no feature extraction. GAP replaces it with parameter-free averaging, then one small FC classifier: 512 × 1,000 = 512,000 parameters. About 200× fewer.
 
+<figure class="dg">
+<svg viewBox="0 0 480 236" role="img" aria-label="Global average pooling turns an 8 by 512 by 7 by 7 tensor into 8 by 512, then a small linear layer; its head has about 512 thousand parameters against about 102 million in the first VGG fully connected layer.">
+<defs><marker id="b0901gam" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="b0901gm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
+<rect class="bx" x="20" y="30" width="110" height="34" rx="5"/>
+<text class="mono s" x="75" y="52" text-anchor="middle">(8,512,7,7)</text>
+<path class="la" d="M134,47 H184" marker-end="url(#b0901gam)"/>
+<text class="s ac" x="160" y="40" text-anchor="middle">GAP</text>
+<rect class="bxa" x="190" y="30" width="90" height="34" rx="5"/>
+<text class="mono s" x="235" y="52" text-anchor="middle">(8,512)</text>
+<path class="ln" d="M284,47 H324" marker-end="url(#b0901gm)"/>
+<text class="s" x="304" y="40" text-anchor="middle">FC</text>
+<rect class="bxo" x="330" y="30" width="130" height="34" rx="5"/>
+<text class="mono s" x="395" y="52" text-anchor="middle">(8,2)</text>
+<text class="s m" x="75" y="84" text-anchor="middle">512 maps, 7×7</text>
+<text class="s m" x="235" y="84" text-anchor="middle">1 number/map</text>
+<text class="s m" x="395" y="84" text-anchor="middle">person / no</text>
+<text class="s m" x="20" y="118">head params, 1,000 ImageNet classes</text>
+<text class="s" x="20" y="146">VGG FC1</text>
+<rect class="bxw" x="120" y="132" width="340" height="22"/>
+<text class="s" x="130" y="148">≈102 million</text>
+<text class="s m" x="20" y="170">25,088 → 4,096</text>
+<text class="s" x="20" y="204">GAP + FC</text>
+<rect class="bxo" x="120" y="190" width="2" height="22"/>
+<text class="s ok" x="130" y="206">512,000 (about 200× fewer)</text>
+<text class="s m" x="20" y="228">512 → 1,000</text>
+</svg>
+<figcaption>GAP averages each 7×7 map to one number, so the head needs about 200× fewer weights than the first VGG dense layer.</figcaption>
+</figure>
+
 GoogLeNet popularized this in 2014, and now it is nearly universal. GAP also regularizes structure: fewer parameters, less overfitting. It also gives **input-size flexibility**: with no FC layers expecting fixed size, model can take images of many resolutions. Convolutional layers make feature maps of different spatial sizes; GAP collapses them to same channel vector anyway.
 
 ```python
@@ -378,6 +630,63 @@ One 3×3 conv layer gives each output neuron 3×3 view of input. Stack second 3�
 # Same receptive field, fewer parameters, PLUS an extra nonlinearity between layers
 ```
 
+<figure class="dg">
+<svg viewBox="0 0 480 252" role="img" aria-label="Three stacked 3-wide layers in one dimension: the top neuron sees 3 neurons in layer 2, 5 in layer 1 and 7 input pixels.">
+<rect class="bxa" x="225" y="40" width="30" height="26" rx="4"/>
+<text class="s" x="20" y="58">layer 3</text>
+<text class="s ac" x="384" y="58">sees 7</text>
+<rect class="bx" x="189" y="90" width="30" height="26" rx="4"/>
+<rect class="bx" x="225" y="90" width="30" height="26" rx="4"/>
+<rect class="bx" x="261" y="90" width="30" height="26" rx="4"/>
+<text class="s" x="20" y="108">layer 2</text>
+<text class="s ac" x="384" y="108">sees 5</text>
+<rect class="bx" x="153" y="140" width="30" height="26" rx="4"/>
+<rect class="bx" x="189" y="140" width="30" height="26" rx="4"/>
+<rect class="bx" x="225" y="140" width="30" height="26" rx="4"/>
+<rect class="bx" x="261" y="140" width="30" height="26" rx="4"/>
+<rect class="bx" x="297" y="140" width="30" height="26" rx="4"/>
+<text class="s" x="20" y="158">layer 1</text>
+<text class="s ac" x="384" y="158">sees 3</text>
+<rect class="bx" x="117" y="190" width="30" height="26" rx="4"/>
+<rect class="bx" x="153" y="190" width="30" height="26" rx="4"/>
+<rect class="bx" x="189" y="190" width="30" height="26" rx="4"/>
+<rect class="bx" x="225" y="190" width="30" height="26" rx="4"/>
+<rect class="bx" x="261" y="190" width="30" height="26" rx="4"/>
+<rect class="bx" x="297" y="190" width="30" height="26" rx="4"/>
+<rect class="bx" x="333" y="190" width="30" height="26" rx="4"/>
+<text class="s" x="20" y="208">input</text>
+<path class="ln" d="M240,66 L204,90"/>
+<path class="ln" d="M240,66 L240,90"/>
+<path class="ln" d="M240,66 L276,90"/>
+<path class="ln" d="M204,116 L168,140"/>
+<path class="ln" d="M204,116 L204,140"/>
+<path class="ln" d="M204,116 L240,140"/>
+<path class="ln" d="M240,116 L204,140"/>
+<path class="ln" d="M240,116 L240,140"/>
+<path class="ln" d="M240,116 L276,140"/>
+<path class="ln" d="M276,116 L240,140"/>
+<path class="ln" d="M276,116 L276,140"/>
+<path class="ln" d="M276,116 L312,140"/>
+<path class="ln" d="M168,166 L132,190"/>
+<path class="ln" d="M168,166 L168,190"/>
+<path class="ln" d="M168,166 L204,190"/>
+<path class="ln" d="M204,166 L168,190"/>
+<path class="ln" d="M204,166 L204,190"/>
+<path class="ln" d="M204,166 L240,190"/>
+<path class="ln" d="M240,166 L204,190"/>
+<path class="ln" d="M240,166 L240,190"/>
+<path class="ln" d="M240,166 L276,190"/>
+<path class="ln" d="M276,166 L240,190"/>
+<path class="ln" d="M276,166 L276,190"/>
+<path class="ln" d="M276,166 L312,190"/>
+<path class="ln" d="M312,166 L276,190"/>
+<path class="ln" d="M312,166 L312,190"/>
+<path class="ln" d="M312,166 L348,190"/>
+<text class="mono s" x="240" y="240" text-anchor="middle">RF = L×(K−1)+1 = 3×2+1 = 7</text>
+</svg>
+<figcaption>Each 3×3 layer adds 2 to the view: one layer sees 3 pixels, two see 5, three see 7.</figcaption>
+</figure>
+
 Last point matters. Two 3×3 layers with ReLU between them are more expressive than one 5×5 layer with same receptive field, because nonlinearity lets network represent more functions. This was VGG's key insight. Many later architectures followed.
 
 Stride and pooling grow receptive field faster. Stride-2 layer doubles later receptive-field growth because each pixel in downsampled map corresponds to 2× wider input region. This is why architectures downsample progressively: deep layers must "see" whole objects.
@@ -423,6 +732,27 @@ print(f"Depthwise separable: {dw_params:,}")   # 67,840
 print(f"Standard:            {std_params:,}")   # 590,080
 print(f"Reduction:           {std_params / dw_params:.1f}×")  # ~8.7×
 ```
+
+<figure class="dg">
+<svg viewBox="0 0 480 236" role="img" aria-label="Bar chart of parameters for 256 to 256 channels: standard 3 by 3 conv 589,824; depthwise 2,304; pointwise 65,536; separable total 67,840.">
+<text class="h" x="20" y="22">weights, 256 → 256 channels</text>
+<text class="s" x="20" y="54">standard 3×3</text>
+<rect class="bxw" x="150" y="40" width="310" height="22"/>
+<text class="s" x="158" y="56">589,824</text>
+<text class="s" x="20" y="96">depthwise 3×3</text>
+<rect class="bxa" x="150" y="82" width="2" height="22"/>
+<text class="s" x="160" y="98">2,304 (256×9)</text>
+<text class="s" x="20" y="134">pointwise 1×1</text>
+<rect class="bxa" x="150" y="120" width="34" height="22"/>
+<text class="s" x="192" y="136">65,536 (256×256)</text>
+<text class="s" x="20" y="172">separable sum</text>
+<rect class="bxo" x="150" y="158" width="36" height="22"/>
+<text class="s ok" x="194" y="174">67,840: 8.7× fewer</text>
+<text class="mono s" x="20" y="206">cost ratio ≈ 1/C_out + 1/K²</text>
+<text class="mono s m" x="20" y="226">K=3, large C_out → about 1/9</text>
+</svg>
+<figcaption>Splitting the conv into a depthwise 3×3 and a pointwise 1×1 keeps the channel counts but cuts weights about 8.7×.</figcaption>
+</figure>
 
 General cost ratio is 1/C\_out + 1/K². For large C\_out and K=3, that is about 1/9, so roughly 9× reduction. MobileNet V1 built whole architecture on this idea and reached AlexNet-level accuracy with 1/30th computation. MobileNet V2 added **inverted residuals**: expand with 1×1 conv, apply depthwise conv in expanded space, then project back down with another 1×1. EfficientNet later used depthwise separable convolutions as core block, scaling width, depth, and resolution together with compound scaling.
 
@@ -519,6 +849,38 @@ print(model(x).shape)  # torch.Size([2, 2])
 total = sum(p.numel() for p in model.parameters())
 print(f"Total parameters: {total:,}")  # ~957K — fits on almost any device
 ```
+
+<figure class="dg">
+<svg viewBox="0 0 480 340" role="img" aria-label="The security camera model as stacked tensors: 224 by 224 by 3, then 64, 128 and 256 channels while space shrinks to 112, 56 and 28, then global pooling to 256 numbers and a linear layer to 2 classes.">
+<defs><marker id="b0901im" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
+<rect class="bx" x="145" y="30" width="200" height="4"/>
+<text class="s" x="20" y="36">input</text>
+<text class="mono s" x="360" y="36">224×224×3</text>
+<rect class="bxa" x="145" y="68" width="200" height="8"/>
+<text class="s" x="20" y="76">2×ConvBlock</text>
+<text class="mono s" x="360" y="76">224×224×64</text>
+<rect class="bx" x="195" y="108" width="100" height="8"/>
+<text class="s" x="20" y="116">MaxPool 2×2</text>
+<text class="mono s" x="360" y="116">112×112×64</text>
+<rect class="bxa" x="195" y="144" width="100" height="16"/>
+<text class="s" x="20" y="156">2×ConvBlock</text>
+<text class="mono s" x="360" y="156">112×112×128</text>
+<rect class="bx" x="220" y="184" width="50" height="16"/>
+<text class="s" x="20" y="196">MaxPool 2×2</text>
+<text class="mono s" x="360" y="196">56×56×128</text>
+<rect class="bxa" x="232.5" y="216" width="25" height="32"/>
+<text class="s" x="20" y="236">conv s2+conv</text>
+<text class="mono s" x="360" y="236">28×28×256</text>
+<rect class="bxo" x="243" y="256" width="4" height="32"/>
+<text class="s" x="20" y="276">GAP+Flatten</text>
+<text class="mono s" x="360" y="276">256</text>
+<rect class="bxo" x="243" y="310" width="4" height="4"/>
+<text class="s" x="20" y="316">Linear</text>
+<text class="mono s" x="360" y="316">2 classes</text>
+<path class="ln" d="M128,22 V318" marker-end="url(#b0901im)"/>
+</svg>
+<figcaption>Read top to bottom: bar width is spatial size, bar height is channel count; space shrinks while channels grow.</figcaption>
+</figure>
 
 #### The universal pattern
 

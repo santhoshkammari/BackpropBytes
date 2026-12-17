@@ -39,6 +39,32 @@ RAFT does not stop at one lookup. It keeps flow estimate and *iteratively refine
 
 Key insight: RAFT does not try to predict perfect flow in one shot. It allows error, then corrects iteratively. That refinement lets it handle large motions that break single-pass methods.
 
+<figure class="dg">
+<svg viewBox="0 0 480 290" role="img" aria-label="RAFT: frame 1 and frame 2 go through a shared CNN. Their features build an all-pairs correlation volume of size H by W by H by W. A ConvGRU looks up the current flow in the volume and updates it, 12 to 32 times, giving a flow field of shape H by W by 2.">
+<defs><marker id="b0908a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b0908b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
+<rect class="bx" x="20" y="30" width="100" height="34" rx="4"/><text class="s" x="70" y="52" text-anchor="middle">frame 1</text>
+<rect class="bx" x="20" y="80" width="100" height="34" rx="4"/><text class="s" x="70" y="102" text-anchor="middle">frame 2</text>
+<rect class="bx" x="160" y="30" width="110" height="84" rx="4"/><text class="s" x="215" y="68" text-anchor="middle">shared CNN</text><text class="s m" x="215" y="86" text-anchor="middle">same weights</text>
+<path class="ln" d="M120,47 H158" marker-end="url(#b0908a)"/>
+<path class="ln" d="M120,97 H158" marker-end="url(#b0908a)"/>
+<rect class="bxw" x="310" y="30" width="150" height="84" rx="4"/><text class="s" x="385" y="58" text-anchor="middle">all-pairs</text><text class="s" x="385" y="76" text-anchor="middle">correlation</text><text class="mono s wa" x="385" y="98" text-anchor="middle">H×W×H×W</text>
+<path class="ln" d="M270,72 H308" marker-end="url(#b0908a)"/>
+<text class="s m" x="460" y="132" text-anchor="end">128×128 → 128×128×128×128</text>
+<rect class="bxa" x="160" y="170" width="140" height="50" rx="4"/><text class="s" x="230" y="191" text-anchor="middle">ConvGRU</text><text class="s m" x="230" y="209" text-anchor="middle">update flow</text>
+<path class="la" d="M385,142 V195 H302" marker-end="url(#b0908b)"/>
+<text class="s ac" x="392" y="170">look up</text>
+<text class="s ac" x="392" y="186">at current</text>
+<text class="s ac" x="392" y="202">estimate</text>
+<path class="la" d="M200,222 V246 H120 V196 H158" marker-end="url(#b0908b)"/>
+<text class="s ac" x="24" y="190">repeat</text>
+<text class="s ac" x="24" y="206">12–32×</text>
+<path class="lo" d="M260,222 V252" marker-end="url(#b0908a)"/>
+<rect class="bxo" x="200" y="254" width="120" height="30" rx="4"/><text class="mono s" x="260" y="274" text-anchor="middle">flow (H,W,2)</text>
+<text class="s m" x="330" y="274">dx, dy per pixel</text>
+</svg>
+<figcaption>RAFT compares every pixel with every pixel once, then improves its flow guess again and again with a small recurrent unit.</figcaption>
+</figure>
+
 For wildlife system, optical flow is foundation layer. It tells us "something moved there" before detector runs. It feeds video stabilization, frame interpolation, and — next — tracking.
 
 Limitation: optical flow knows nothing about objects. Pixel-level bookkeeping. Two deer side by side with overlapping motion vectors? Optical flow does not know two animals exist. Need different tool.
@@ -65,6 +91,35 @@ Tradeoff: speed. Running CNN for every detection in every frame adds real latenc
 
 ByteTrack's key idea is simple: do not throw away uncertain detections. Human tracker would do same. Blurry glimpse still helps maintain mental model.
 
+<figure class="dg">
+<svg viewBox="0 0 480 300" role="img" aria-label="A deer, track 7, goes partly behind a tree and is detected with only 0.3 confidence, then comes back. SORT drops the weak box, the track dies, and the deer returns as new ID 12. DeepSORT loses it for a while but its appearance embedding matches, so it stays 7. ByteTrack uses the 0.3 box in a second matching round, so it stays 7 throughout.">
+<defs><marker id="b0908c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="s" x="190" y="24" text-anchor="middle">in view</text>
+<text class="s" x="300" y="24" text-anchor="middle">behind tree</text>
+<text class="s" x="410" y="24" text-anchor="middle">back</text>
+<text class="s m" x="300" y="40" text-anchor="middle">box conf 0.3</text>
+<path class="ln" d="M140,50 H462" marker-end="url(#b0908c)"/>
+<text class="s m" x="462" y="66" text-anchor="end">time</text>
+<text class="h" x="20" y="98">SORT</text>
+<rect class="bxa" x="150" y="80" width="80" height="28" rx="4"/><text class="s" x="190" y="99" text-anchor="middle">#7</text>
+<rect class="bxw" x="260" y="80" width="80" height="28" rx="4"/><text class="s wa" x="300" y="99" text-anchor="middle">lost</text>
+<rect class="bxw" x="370" y="80" width="80" height="28" rx="4"/><text class="s wa" x="410" y="99" text-anchor="middle">#12 new</text>
+<text class="h" x="20" y="148">DeepSORT</text>
+<rect class="bxa" x="150" y="130" width="80" height="28" rx="4"/><text class="s" x="190" y="149" text-anchor="middle">#7</text>
+<rect class="bx dash" x="260" y="130" width="80" height="28" rx="4"/><text class="s m" x="300" y="149" text-anchor="middle">gap</text>
+<rect class="bxo" x="370" y="130" width="80" height="28" rx="4"/><text class="s ok" x="410" y="149" text-anchor="middle">#7 looks</text>
+<text class="h" x="20" y="198">ByteTrack</text>
+<rect class="bxa" x="150" y="180" width="80" height="28" rx="4"/><text class="s" x="190" y="199" text-anchor="middle">#7</text>
+<rect class="bxo" x="260" y="180" width="80" height="28" rx="4"/><text class="s ok" x="300" y="199" text-anchor="middle">#7 weak</text>
+<rect class="bxo" x="370" y="180" width="80" height="28" rx="4"/><text class="s ok" x="410" y="199" text-anchor="middle">#7</text>
+<line class="gr" x1="20" y1="224" x2="460" y2="224"/>
+<text class="s" x="20" y="244">SORT: Kalman guess + Hungarian match, position only</text>
+<text class="s" x="20" y="264">DeepSORT: + appearance embedding from a small CNN</text>
+<text class="s" x="20" y="284">ByteTrack: round 1 high-conf, round 2 low-conf boxes</text>
+</svg>
+<figcaption>Through a short occlusion, SORT gives the deer a new ID, DeepSORT re-finds it by looks, and ByteTrack keeps it by using the weak 0.3 box.</figcaption>
+</figure>
+
 For wildlife system, tracking turns anonymous detections into named trajectories. Deer #7 visited waterhole at dawn, stayed 12 minutes, left northeast. That is conservation data. That is what researchers need.
 
 Tracking tells us where each animal goes. Next question: what are they *doing*? Need body structure.
@@ -81,6 +136,34 @@ Two main strategies find these keypoints. Distinction matters in practice.
 
 Spotlight vs floodlight tradeoff is real. Top-down methods (HRNet) are more accurate per individual but slow down as scene gets crowded — each person needs separate forward pass. Bottom-up methods (OpenPose) run once regardless of crowd size but can struggle during grouping when bodies overlap. For wildlife cameras with 2–5 animals per frame, top-down works well. For stadium crowd, bottom-up is better.
 
+<figure class="dg">
+<svg viewBox="0 0 480 290" role="img" aria-label="Top-down: detect each animal, crop each box, run a keypoint network such as HRNet once per animal. Bottom-up: find all keypoints in the whole image in one pass, then group them into skeletons with Part Affinity Fields, as in OpenPose.">
+<defs><marker id="b0908d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="20" y="24">Top-down (spotlight)</text>
+<text class="h" x="255" y="24">Bottom-up (floodlight)</text>
+<rect class="bx" x="20" y="38" width="205" height="30" rx="4"/><text class="s" x="122" y="58" text-anchor="middle">image</text>
+<rect class="bx" x="20" y="86" width="205" height="30" rx="4"/><text class="s" x="122" y="106" text-anchor="middle">detector: one box each</text>
+<rect class="bx" x="20" y="134" width="205" height="30" rx="4"/><text class="s" x="122" y="154" text-anchor="middle">crop each box</text>
+<rect class="bxw" x="20" y="182" width="205" height="30" rx="4"/><text class="s" x="122" y="202" text-anchor="middle">HRNet × N animals</text>
+<path class="la" d="M122,164 V180" marker-end="url(#b0908d)"/>
+<path class="la" d="M122,68 V84" marker-end="url(#b0908d)"/>
+<path class="la" d="M122,116 V132" marker-end="url(#b0908d)"/>
+<rect class="bx" x="255" y="38" width="205" height="30" rx="4"/><text class="s" x="357" y="58" text-anchor="middle">image</text>
+<rect class="bxa" x="255" y="86" width="205" height="30" rx="4"/><text class="s" x="357" y="106" text-anchor="middle">all keypoints, 1 pass</text>
+<rect class="bx" x="255" y="134" width="205" height="30" rx="4"/><text class="s" x="357" y="154" text-anchor="middle">group by PAFs</text>
+<rect class="bxo" x="255" y="182" width="205" height="30" rx="4"/><text class="s" x="357" y="202" text-anchor="middle">one skeleton each</text>
+<path class="la" d="M357,68 V84" marker-end="url(#b0908d)"/>
+<path class="la" d="M357,116 V132" marker-end="url(#b0908d)"/>
+<path class="la" d="M357,164 V180" marker-end="url(#b0908d)"/>
+<text class="s ok" x="20" y="236">+ precise per animal</text>
+<text class="s wa" x="20" y="254">− slower as crowd grows</text>
+<text class="s ok" x="255" y="236">+ cost same for any crowd</text>
+<text class="s wa" x="255" y="254">− grouping fails on overlap</text>
+<text class="s m" x="20" y="280">2–5 animals: top-down. Stadium crowd: bottom-up.</text>
+</svg>
+<figcaption>Top-down runs the keypoint net once per detected animal; bottom-up finds every keypoint in one pass and then groups them.</figcaption>
+</figure>
+
 **MediaPipe** (Google, 2019) deserves mention because it runs in real time on phone, not because it is most accurate. MediaPipe is top-down pipeline optimized hard for speed — lightweight detector, then small regression network instead of heatmaps. Less precision. Better deployment practicality. Good trade for prototyping or mobile apps.
 
 For wildlife system, pose estimation turns tracking data ("deer #7 moved here") into behavior data ("deer #7 is drinking," "deer #7 is running"). Conservation biologists can ask questions like "how much time do deer spend at waterhole?" or "do animals show stress behaviors near hiking trails?" without watching thousands of hours of footage.
@@ -96,6 +179,32 @@ Most intuitive answer: extend familiar 2D convolutions into time dimension. Stan
 **C3D** (Tran et al., 2015) first showed straightforward 3D ConvNets, stacked like VGG, could learn strong spatiotemporal features for action recognition. **I3D** (Carreira & Zisserman, 2017) improved this by taking 2D architectures pretrained on ImageNet and "inflating" them to 3D — copying 2D kernel weights along time axis to bootstrap 3D network. That reuses years of image-classification progress for video.
 
 Limitation of 3D convolutions is same as 2D convolutions, worse: they are *local*. 3×3×3 kernel sees only 3 frames of context. To capture 5-second action at 30fps, you need 150 frames of context, which means very deep networks or very large kernels. Same frustration that pushed NLP toward attention. Same solution appears in video.
+
+<figure class="dg">
+<svg viewBox="0 0 480 280" role="img" aria-label="Left: a 2D 3 by 3 kernel slides over height and width of one frame. Right: a 3D 3 by 3 by 3 kernel also spans 3 frames in time. Below: a 3D kernel sees 3 frames, but a 5 second action at 30 fps spans 150 frames.">
+<text class="h" x="20" y="24">2D conv: 3×3</text>
+<text class="h" x="260" y="24">3D conv: 3×3×3</text>
+<rect class="bx" x="40" y="50" width="120" height="120"/>
+<rect class="bxa" x="70" y="80" width="45" height="45"/>
+<path class="gr" d="M85,80 V125 M100,80 V125 M70,95 H115 M70,110 H115"/>
+<text class="s m" x="100" y="190" text-anchor="middle">H × W, one frame</text>
+<rect class="bx" x="300" y="78" width="110" height="100"/>
+<rect class="bx" x="290" y="66" width="110" height="100"/>
+<rect class="bx" x="280" y="54" width="110" height="100"/>
+<path class="la" d="M302,96 l20,-20 M347,96 l20,-20 M302,141 l20,-20 M347,141 l20,-20"/>
+<rect class="bxa" x="322" y="76" width="45" height="45" fill="none"/>
+<rect class="bxa" x="302" y="96" width="45" height="45"/>
+<text class="s m" x="345" y="200" text-anchor="middle">H × W × 3 frames</text>
+<line class="gr" x1="20" y1="214" x2="460" y2="214"/>
+<text class="s" x="20" y="236">context of one 3D kernel</text>
+<rect class="bxa" x="210" y="226" width="5" height="14"/>
+<text class="s ac" x="222" y="238">3 frames</text>
+<text class="s" x="20" y="262">5 s action at 30 fps</text>
+<rect class="bxw" x="210" y="252" width="250" height="14"/>
+<text class="s wa" x="456" y="263" text-anchor="end">150 frames</text>
+</svg>
+<figcaption>A 3D kernel adds a time axis, so it can see a paw move across 3 frames, but long actions need far more context than one kernel holds.</figcaption>
+</figure>
 
 **Video Transformers** like **TimeSformer** (Bertasius et al., 2021) and **ViViT** (Arnab et al., 2021) replace 3D convolutions with self-attention over space and time. They split video into patches, like Vision Transformers do for images, but each patch now has spatial position and temporal position. Attention can directly relate patch in frame 1 to distant patch in frame 90 without passing signal through 89 intermediate layers. TimeSformer factors attention — first across space within each frame, then across time — making computation tractable.
 
@@ -116,6 +225,31 @@ Raw features from ImageNet-pretrained backbone are decent embeddings, but they w
 **Contrastive loss** uses pairs. Take two images. If similar (same species, same individual), loss penalizes large distance between embeddings. If dissimilar, it penalizes small distance, but only up to margin — once far enough apart, loss stops caring. You sculpt embedding space: pull similar things together, push different things apart, but not infinitely far apart.
 
 **Triplet loss** uses triplets: anchor image, positive (similar to anchor), negative (different from anchor). Loss says distance from anchor to positive should be smaller than distance from anchor to negative by at least margin. Formula: L = max(d(anchor, positive) - d(anchor, negative) + margin, 0). If positive is already closer than negative by more than margin, loss is zero — no gradient, nothing to fix. Hard part is mining good triplets. Random triplets are usually too easy; negative is already far away, model learns nothing. **Hard negative mining** — choosing negatives close to anchor — makes triplet loss work.
+
+<figure class="dg">
+<svg viewBox="0 0 480 280" role="img" aria-label="Triplet loss. The anchor and positive are photos of the same deer; the negative is another animal. Loss is max of d(anchor, positive) minus d(anchor, negative) plus margin, and zero. Before training the negative is too close; after training the positive is closer than the negative by at least the margin.">
+<text class="h" x="20" y="24">Before</text>
+<text class="h" x="260" y="24">After</text>
+<circle class="bxa" cx="110" cy="120" r="10"/><text class="s ac" x="110" y="104" text-anchor="middle">anchor</text>
+<circle class="bxo" cx="190" cy="80" r="8"/><text class="s ok" x="190" y="64" text-anchor="middle">pos</text>
+<circle class="bxw" cx="160" cy="170" r="8"/><text class="s wa" x="176" y="190">neg</text>
+<line class="lo dash" x1="120" y1="115" x2="182" y2="84"/>
+<line class="lw dash" x1="116" y1="128" x2="155" y2="163"/>
+<text class="s wa" x="20" y="224">neg closer than pos:</text>
+<text class="s wa" x="20" y="242">loss &gt; 0, push and pull</text>
+<line class="gr" x1="240" y1="12" x2="240" y2="250"/>
+<circle class="bxa" cx="330" cy="130" r="10"/><text class="s ac" x="330" y="114" text-anchor="middle">anchor</text>
+<circle class="bxo" cx="362" cy="140" r="8"/><text class="s ok" x="374" y="158">pos</text>
+<circle class="gr dash" cx="330" cy="130" r="44" fill="none"/>
+<circle class="gr dash" cx="330" cy="130" r="80" fill="none"/>
+<text class="s m" x="330" y="70" text-anchor="middle">margin</text>
+<circle class="bxw" cx="420" cy="80" r="8"/><text class="s wa" x="420" y="64" text-anchor="middle">neg</text>
+<text class="s m" x="262" y="224">gap ≥ margin:</text>
+<text class="s ok" x="262" y="242">loss = 0, nothing to fix</text>
+<text class="mono s" x="20" y="272">L = max(d(a,p) − d(a,n) + margin, 0)</text>
+</svg>
+<figcaption>Triplet loss pulls same-animal photos together and pushes others out until the negative is farther than the positive by the margin.</figcaption>
+</figure>
 
 **ArcFace** (Deng et al., 2019) takes different path that dominates face recognition and is spreading elsewhere. Instead of pairs or triplets, it modifies classification loss itself. It normalizes feature embeddings and classification weights to unit length, so dot product becomes cosine of angle between them. Then it adds fixed angular margin to correct class angle before softmax. Result: embeddings where same-class samples sit farther from decision boundaries. In embedding space, classes form tighter, more compact clusters.
 
@@ -155,6 +289,38 @@ Catch: speed. Rendering one pixel needs hundreds of network evaluations along ra
 
 **3D Gaussian Splatting** (Kerbl et al., 2023) fixes speed by dropping neural-network scene representation entirely. Instead of implicit function, it represents scene as millions of tiny fuzzy 3D ellipsoids — **3D Gaussians**. Each Gaussian has position, shape (orientation and extent), color, and opacity. To render view, project all Gaussians onto camera plane — "splatting" — and alpha-composite them. No per-ray neural network evaluation. No volume sampling. Result: real-time rendering at 60+ frames per second.
 
+<figure class="dg">
+<svg viewBox="0 0 480 300" role="img" aria-label="NeRF: a ray from the camera passes through a pixel; many points along it are sampled; for each, an MLP takes x, y, z and view angles theta, phi and returns color r, g, b and density sigma; the points are blended front to back into the pixel color. Gaussian Splatting instead projects millions of 3D Gaussians onto the image and blends them, with no network per ray.">
+<defs><marker id="b0908e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="b0908g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker><marker id="b0908f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="20" y="24">NeRF: query along each ray</text>
+<path class="ln" d="M24,60 L44,48 V72 Z"/>
+<text class="s m" x="20" y="92">camera</text>
+<line class="ln" x1="70" y1="40" x2="70" y2="80"/>
+<text class="s m" x="58" y="34">pixel</text>
+<path class="la" d="M44,60 H452" marker-end="url(#b0908e)"/>
+<circle class="fa" cx="110" cy="60" r="4"/><circle class="fa" cx="160" cy="60" r="4"/><circle class="fa" cx="210" cy="60" r="4"/><circle class="fa" cx="260" cy="60" r="4"/><circle class="fa" cx="310" cy="60" r="4"/><circle class="fa" cx="360" cy="60" r="4"/><circle class="fa" cx="410" cy="60" r="4"/>
+<rect class="bxw" x="296" y="40" width="40" height="40" fill-opacity="0.6"/>
+<text class="s wa" x="316" y="96" text-anchor="middle">surface</text>
+<path class="ln" d="M210,66 V108" marker-end="url(#b0908f)"/>
+<rect class="bx" x="60" y="110" width="300" height="40" rx="4"/>
+<text class="mono s" x="210" y="135" text-anchor="middle">MLP(x,y,z,θ,φ) → (r,g,b,σ)</text>
+<path class="ln" d="M210,150 V168" marker-end="url(#b0908f)"/>
+<rect class="bxa" x="60" y="170" width="300" height="30" rx="4"/>
+<text class="s" x="210" y="190" text-anchor="middle">blend front to back → pixel</text>
+<text class="s wa" x="370" y="134">per point,</text>
+<text class="s wa" x="370" y="150">100s per ray</text>
+<line class="gr" x1="20" y1="214" x2="460" y2="214"/>
+<text class="h" x="20" y="238">Gaussian Splatting</text>
+<ellipse class="bxo" cx="60" cy="268" rx="22" ry="10"/>
+<ellipse class="bxo" cx="96" cy="262" rx="12" ry="18" transform="rotate(30 96 262)"/>
+<ellipse class="bxo" cx="130" cy="272" rx="16" ry="8"/>
+<path class="lo" d="M156,266 H194" marker-end="url(#b0908g)"/>
+<text class="s" x="200" y="262">project + blend:</text>
+<text class="s ok" x="200" y="280">real time, 60+ fps</text>
+</svg>
+<figcaption>NeRF asks a network about hundreds of points per pixel, so it is slow; Gaussian Splatting just projects ellipsoids and blends them.</figcaption>
+</figure>
+
 Quality in 2024 rivals, sometimes beats, NeRFs while rendering orders of magnitude faster. Training is faster too — instead of gradient descent through neural network, you optimize parameters of individual Gaussians to match training views. Tradeoff: storage. Millions of Gaussians need more memory than compact neural network.
 
 For wildlife system, 3D reconstruction lets researchers build navigable habitat models, measure terrain features, or plan camera placement from desk. Starting new 3D reconstruction project today? Begin with Gaussian Splatting.
@@ -173,6 +339,33 @@ Crucial detail: offsets come from extra convolutional layer beside main convolut
 
 Visualize sampling positions on snake image. Nine points stretch and curve along body instead of sitting in rigid square. Kernel learns to deform itself to match feature geometry.
 
+<figure class="dg">
+<svg viewBox="0 0 480 260" role="img" aria-label="Left: a standard 3 by 3 conv samples 9 points on a fixed square grid, which only partly covers a curved snake. Right: a deformable conv adds a learned offset to each of the 9 points, so they bend along the snake. An extra conv predicts 2 times k times k offsets, 18 for k equals 3.">
+<defs><marker id="b0908h" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="20" y="24">Standard 3×3</text>
+<text class="h" x="260" y="24">Deformable 3×3</text>
+<path class="ln" d="M20,180 C60,190 80,40 130,60 S190,170 220,120" fill="none"/>
+<path class="ln" d="M260,180 C300,190 320,40 370,60 S430,170 460,120" fill="none"/>
+<circle class="fa" cx="40" cy="70" r="5"/>
+<circle class="fa" cx="80" cy="70" r="5"/>
+<circle class="fa" cx="120" cy="70" r="5"/>
+<circle class="fa" cx="40" cy="110" r="5"/>
+<circle class="fa" cx="80" cy="110" r="5"/>
+<circle class="fa" cx="120" cy="110" r="5"/>
+<circle class="fa" cx="40" cy="150" r="5"/>
+<circle class="fa" cx="80" cy="150" r="5"/>
+<circle class="fa" cx="120" cy="150" r="5"/>
+<path class="gr dash" d="M40,70 H120 V150 H40 Z M80,70 V150 M40,110 H120"/>
+<circle class="fa" cx="271" cy="179" r="5"/><circle class="fa" cx="292" cy="155" r="5"/><circle class="fa" cx="311" cy="116" r="5"/><circle class="fa" cx="332" cy="79" r="5"/><circle class="fa" cx="363" cy="58" r="5"/><circle class="fa" cx="396" cy="79" r="5"/><circle class="fa" cx="419" cy="110" r="5"/><circle class="fa" cx="437" cy="133" r="5"/><circle class="fa" cx="456" cy="126" r="5"/>
+<text class="s wa" x="20" y="206">fixed square: sees part</text>
+<text class="s ok" x="260" y="206">points follow the curve</text>
+<line class="gr" x1="20" y1="218" x2="460" y2="218"/>
+<text class="s" x="20" y="240">extra conv predicts 2×k×k offsets (Δx, Δy):</text>
+<text class="s m" x="20" y="256">k = 3 → 18 numbers per location, bilinear sampling</text>
+</svg>
+<figcaption>A deformable conv learns where to sample: each of the 9 taps gets its own offset, so the kernel bends to fit the shape.</figcaption>
+</figure>
+
 **Deformable DETR** (Zhu et al., 2021) applies same idea to attention — instead of attending to all positions uniformly, it learns to attend to small set of offset positions around each query. Result: more efficient attention and more relevant focus.
 
 In wildlife system, deformable convolutions help detect animals of many shapes and orientations — coiled snake, bird with spread wings, deer partly occluded by branches — without specialized augmentation for every geometric case.
@@ -186,6 +379,40 @@ Convolutional layer produces many channels — each channel acts like feature de
 Process has two steps. First, **squeeze**: each channel's full spatial feature map is reduced to one number with global average pooling. If you start with 7×7×512 feature map, you get 512-dimensional vector. Each number summarizes one channel's overall activation. This is "what is present?" summary.
 
 Second, **excitation**: summary vector passes through small two-layer fully connected bottleneck network — first down to, say, 512/16 = 32 neurons (with ReLU), then back up to 512 neurons (with sigmoid). Output is 512 values between 0 and 1 — one per channel. These are learned importance weights. Multiply each channel by its weight, and channels that matter for current input get amplified while unhelpful ones get suppressed.
+
+<figure class="dg">
+<svg viewBox="0 0 480 290" role="img" aria-label="SE block on a 7 by 7 by 512 feature map. Squeeze: global average pool gives 512 numbers. Excitation: a fully connected layer down to 32 with ReLU, then up to 512 with sigmoid, gives 512 weights between 0 and 1. Scale: each channel is multiplied by its weight, giving 7 by 7 by 512 again.">
+<defs><marker id="b0908i" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
+<rect class="bx" x="30" y="44" width="60" height="60"/><rect class="bx" x="24" y="38" width="60" height="60"/><rect class="bx" x="18" y="32" width="60" height="60"/>
+<text class="mono s" x="54" y="126" text-anchor="middle">7×7×512</text>
+<path class="la" d="M96,68 H124" marker-end="url(#b0908i)"/>
+<text class="s m" x="110" y="58" text-anchor="middle">GAP</text>
+<rect class="bxa" x="126" y="30" width="16" height="80"/>
+<text class="mono s" x="134" y="126" text-anchor="middle">512</text>
+<path class="la" d="M142,70 H170" marker-end="url(#b0908i)"/>
+<rect class="bx" x="172" y="54" width="16" height="32"/>
+<text class="mono s" x="180" y="126" text-anchor="middle">32</text>
+<text class="s m" x="180" y="46" text-anchor="middle">ReLU</text>
+<path class="la" d="M188,70 H216" marker-end="url(#b0908i)"/>
+<rect class="bxo" x="218" y="30" width="16" height="80"/>
+<text class="mono s" x="226" y="126" text-anchor="middle">512</text>
+<text class="s m" x="226" y="22" text-anchor="middle">sigmoid</text>
+<path class="lo" d="M234,70 H300"/>
+<text class="s ok" x="267" y="62" text-anchor="middle">× each</text>
+<rect class="bx" x="322" y="44" width="60" height="60"/><rect class="bx" x="316" y="38" width="60" height="60"/><rect class="bx" x="310" y="32" width="60" height="60"/>
+<path class="lo" d="M300,70 H308"/>
+<text class="mono s" x="346" y="126" text-anchor="middle">7×7×512</text>
+<text class="s" x="134" y="150" text-anchor="middle">squeeze</text>
+<text class="s" x="203" y="150" text-anchor="middle">excite</text>
+<text class="s" x="300" y="150" text-anchor="middle">scale</text>
+<line class="gr" x1="20" y1="166" x2="460" y2="166"/>
+<text class="s" x="20" y="188">weights for one forest image:</text>
+<text class="s" x="20" y="216">animal shape</text><rect class="bxo" x="150" y="204" width="200" height="16"/><text class="mono s ok" x="358" y="216">→ up</text>
+<text class="s" x="20" y="244">green texture</text><rect class="bxw" x="150" y="232" width="40" height="16"/><text class="mono s wa" x="198" y="244">→ down</text>
+<text class="s m" x="20" y="276">512 → 32 → 512 keeps it tiny</text>
+</svg>
+<figcaption>An SE block squeezes each channel to one number, learns a 0 to 1 weight per channel, and rescales the map so useful channels get louder.</figcaption>
+</figure>
 
 Bottleneck matters because it keeps SE block lightweight. Going from 512 to 32 and back forces network to learn compressed, generalizable channel relationship instead of memorizing arbitrary per-channel weights. Parameter count added by SE block is negligible compared with layers it modifies.
 

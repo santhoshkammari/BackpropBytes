@@ -66,6 +66,37 @@ Then **LSH** groups documents with similar fingerprints into buckets. Inside eac
 
 In recipe example, Docs A and B land in same LSH bucket. Their Jaccard similarity is high because most n-grams overlap, so score exceeds 0.8. Keep one, discard other. Doc C has different n-grams, so it stays.
 
+<figure class="dg">
+<svg viewBox="0 0 480 262" role="img" aria-label="Docs A, B and C get MinHash signatures; LSH puts A and B in one bucket and C in another; A and B have Jaccard above 0.8 so one is dropped, C stays.">
+<defs><marker id="b1201a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b1201b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="20" y="22">Dedup with MinHash + LSH</text>
+<rect class="bx" x="20" y="44" width="70" height="34" rx="5"/><text x="55" y="66" text-anchor="middle">Doc A</text>
+<rect class="bx" x="20" y="94" width="70" height="34" rx="5"/><text x="55" y="116" text-anchor="middle">Doc B</text>
+<rect class="bx" x="20" y="154" width="70" height="34" rx="5"/><text x="55" y="176" text-anchor="middle">Doc C</text>
+<path class="ln" d="M90,61 H116" marker-end="url(#b1201a)"/>
+<path class="ln" d="M90,111 H116" marker-end="url(#b1201a)"/>
+<path class="ln" d="M90,171 H116" marker-end="url(#b1201a)"/>
+<rect class="bxa" x="118" y="44" width="110" height="34" rx="5"/><text class="s mono" x="173" y="65" text-anchor="middle">sig A</text>
+<rect class="bxa" x="118" y="94" width="110" height="34" rx="5"/><text class="s mono" x="173" y="115" text-anchor="middle">sig B</text>
+<rect class="bxa" x="118" y="154" width="110" height="34" rx="5"/><text class="s mono" x="173" y="175" text-anchor="middle">sig C</text>
+<path class="la" d="M228,61 L258,76" marker-end="url(#b1201b)"/>
+<path class="la" d="M228,111 L258,96" marker-end="url(#b1201b)"/>
+<path class="la" d="M228,171 H258" marker-end="url(#b1201b)"/>
+<rect class="bxw" x="260" y="54" width="98" height="64" rx="5"/><text class="s" x="309" y="80" text-anchor="middle">bucket 1</text><text class="s" x="309" y="98" text-anchor="middle">A, B</text>
+<rect class="bx" x="260" y="154" width="98" height="34" rx="5"/><text class="s" x="309" y="175" text-anchor="middle">bucket 2: C</text>
+<path class="ln" d="M358,86 H376" marker-end="url(#b1201a)"/>
+<path class="ln" d="M358,171 H376" marker-end="url(#b1201a)"/>
+<rect class="bxo" x="378" y="54" width="92" height="64" rx="5"/><text class="s" x="424" y="74" text-anchor="middle">J &gt; 0.8</text><text class="s ok" x="424" y="92" text-anchor="middle">keep A</text><text class="s wa" x="424" y="110" text-anchor="middle">drop B</text>
+<rect class="bxo" x="378" y="154" width="92" height="34" rx="5"/><text class="s ok" x="424" y="175" text-anchor="middle">C stays</text>
+<text class="s m" x="55" y="212" text-anchor="middle">docs</text>
+<text class="s m" x="173" y="212" text-anchor="middle">128-number sig</text>
+<text class="s m" x="309" y="212" text-anchor="middle">LSH buckets</text>
+<text class="s m" x="424" y="212" text-anchor="middle">exact check</text>
+<text class="s mono" x="20" y="246">J = |A ∩ B| / |A ∪ B| over 5-gram sets</text>
+</svg>
+<figcaption>Only documents that share a bucket get the exact Jaccard check, so near-copies are found without comparing every pair.</figcaption>
+</figure>
+
 At production scale, LLaMA team used exact deduplication at line level (removing identical lines across corpus) plus fuzzy deduplication with MinHash at document level. This alone cut data by roughly one third.
 
 ### Quality Filtering
@@ -79,6 +110,33 @@ Three approaches. Often combined:
 **Heuristic rules** catch patterns statistical models miss. Remove documents shorter than 200 characters. Remove documents where more than 30% of characters are special symbols. Remove documents with word-to-symbol ratio below threshold. Remove documents with more than 3 consecutive repeated lines. RefinedWeb paper documents dozens of such rules, each found by manually inspecting failure cases.
 
 **Classifier-based filtering** trains fast classifier (often fastText) on small set of human-rated examples. “High quality or no?” Then it scores entire crawl. More expensive than heuristics. Catches subtler quality problems.
+
+<figure class="dg">
+<svg viewBox="0 0 480 318" role="img" aria-label="Documents placed on a perplexity axis: Wiki and recipe text are low and kept; SEO spam and garbled text are past the threshold and removed. Below, example rule filters drop short pages, symbol-heavy pages and pages with repeated lines.">
+<defs><marker id="b1201c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="20" y="22">1. Perplexity filter (CCNet)</text>
+<text class="s ok" x="150" y="62" text-anchor="middle">keep</text>
+<text class="s wa" x="390" y="62" text-anchor="middle">remove</text>
+<text class="s wa" x="300" y="44" text-anchor="middle">threshold</text>
+<path class="lw dash" d="M300,50 V118"/>
+<path class="ln" d="M30,110 H452" marker-end="url(#b1201c)"/>
+<circle class="fo" cx="80" cy="110" r="6"/><text class="s" x="80" y="94" text-anchor="middle">Wiki</text>
+<circle class="fo" cx="160" cy="110" r="6"/><text class="s" x="160" y="94" text-anchor="middle">recipe</text>
+<circle class="fw" cx="355" cy="110" r="6"/><text class="s" x="355" y="94" text-anchor="middle">SEO spam</text>
+<circle class="fw" cx="425" cy="110" r="6"/><text class="s" x="425" y="94" text-anchor="middle">garbled</text>
+<text class="s m" x="30" y="130">low</text><text class="s m" x="450" y="130" text-anchor="end">high</text>
+<text class="s m" x="240" y="148" text-anchor="middle">perplexity under a small quality model</text>
+<line class="gr" x1="20" y1="164" x2="460" y2="164"/>
+<text class="h" x="20" y="188">2. Rule filters (examples)</text>
+<text class="s m" x="20" y="210">document</text><text class="s m" x="200" y="210">rule</text><text class="s m" x="400" y="210">result</text>
+<text class="s" x="20" y="232">120-char page</text><text class="s" x="200" y="232">min 200 chars</text><text class="s wa" x="400" y="232">drop</text>
+<text class="s" x="20" y="252">45% symbols</text><text class="s" x="200" y="252">max 30% symbols</text><text class="s wa" x="400" y="252">drop</text>
+<text class="s" x="20" y="272">5 repeated lines</text><text class="s" x="200" y="272">max 3 repeats</text><text class="s wa" x="400" y="272">drop</text>
+<text class="s" x="20" y="292">clean recipe</text><text class="s" x="200" y="292">passes all</text><text class="s ok" x="400" y="292">keep</text>
+<text class="s m" x="20" y="312">3. A fastText classifier then scores what is left.</text>
+</svg>
+<figcaption>Text the quality model finds surprising gets cut; simple rules catch what the model misses.</figcaption>
+</figure>
 
 Recipe-model version: read 10,000 scraped sentences, throw out navigation menus and comment spam, keep actual recipes. At web scale, manual reading fails. Build automated versions of yourself.
 
@@ -116,6 +174,49 @@ Merge #4: (e, heat) → "eheat"  ... and so on
 ```
 
 After enough merges, “heat” becomes single token and “preheat” becomes two tokens: “pre” + “heat.” Unseen word like “reheat,” splits into “re” + “heat” — meaningful pieces model knows.
+
+<figure class="dg">
+<svg viewBox="0 0 480 272" role="img" aria-label="BPE on the corpus heat heat heat preheat preheat: after each merge the word preheat uses fewer tokens, and the whole corpus shrinks from 26 tokens to 21, 16 and 11.">
+<text class="h" x="100" y="24">tokens of “preheat”</text>
+<text class="h" x="340" y="24">corpus tokens</text>
+<text class="s" x="20" y="57">start</text>
+<rect class="bx" x="110" y="44" width="30" height="30" rx="3"/><text class="mono" x="125" y="64" text-anchor="middle">p</text>
+<rect class="bx" x="140" y="44" width="30" height="30" rx="3"/><text class="mono" x="155" y="64" text-anchor="middle">r</text>
+<rect class="bx" x="170" y="44" width="30" height="30" rx="3"/><text class="mono" x="185" y="64" text-anchor="middle">e</text>
+<rect class="bx" x="200" y="44" width="30" height="30" rx="3"/><text class="mono" x="215" y="64" text-anchor="middle">h</text>
+<rect class="bx" x="230" y="44" width="30" height="30" rx="3"/><text class="mono" x="245" y="64" text-anchor="middle">e</text>
+<rect class="bx" x="260" y="44" width="30" height="30" rx="3"/><text class="mono" x="275" y="64" text-anchor="middle">a</text>
+<rect class="bx" x="290" y="44" width="30" height="30" rx="3"/><text class="mono" x="305" y="64" text-anchor="middle">t</text>
+<rect class="fa" x="340" y="50" width="104" height="18" rx="2"/><text class="s" x="450" y="64">26</text>
+<text class="s" x="20" y="103">merge 1</text>
+<text class="s m mono" x="20" y="119">h,e→he</text>
+<rect class="bx" x="110" y="90" width="30" height="30" rx="3"/><text class="mono" x="125" y="110" text-anchor="middle">p</text>
+<rect class="bx" x="140" y="90" width="30" height="30" rx="3"/><text class="mono" x="155" y="110" text-anchor="middle">r</text>
+<rect class="bx" x="170" y="90" width="30" height="30" rx="3"/><text class="mono" x="185" y="110" text-anchor="middle">e</text>
+<rect class="bxa" x="200" y="90" width="44" height="30" rx="3"/><text class="mono" x="222" y="110" text-anchor="middle">he</text>
+<rect class="bx" x="244" y="90" width="30" height="30" rx="3"/><text class="mono" x="259" y="110" text-anchor="middle">a</text>
+<rect class="bx" x="274" y="90" width="30" height="30" rx="3"/><text class="mono" x="289" y="110" text-anchor="middle">t</text>
+<rect class="fa" x="340" y="96" width="84" height="18" rx="2"/><text class="s" x="430" y="110">21</text>
+<text class="s" x="20" y="149">merge 2</text>
+<text class="s m mono" x="20" y="165">a,t→at</text>
+<rect class="bx" x="110" y="136" width="30" height="30" rx="3"/><text class="mono" x="125" y="156" text-anchor="middle">p</text>
+<rect class="bx" x="140" y="136" width="30" height="30" rx="3"/><text class="mono" x="155" y="156" text-anchor="middle">r</text>
+<rect class="bx" x="170" y="136" width="30" height="30" rx="3"/><text class="mono" x="185" y="156" text-anchor="middle">e</text>
+<rect class="bx" x="200" y="136" width="44" height="30" rx="3"/><text class="mono" x="222" y="156" text-anchor="middle">he</text>
+<rect class="bxa" x="244" y="136" width="44" height="30" rx="3"/><text class="mono" x="266" y="156" text-anchor="middle">at</text>
+<rect class="fa" x="340" y="142" width="64" height="18" rx="2"/><text class="s" x="410" y="156">16</text>
+<text class="s" x="20" y="195">merge 3</text>
+<text class="s m mono" x="20" y="211">he,at→heat</text>
+<rect class="bx" x="110" y="182" width="30" height="30" rx="3"/><text class="mono" x="125" y="202" text-anchor="middle">p</text>
+<rect class="bx" x="140" y="182" width="30" height="30" rx="3"/><text class="mono" x="155" y="202" text-anchor="middle">r</text>
+<rect class="bx" x="170" y="182" width="30" height="30" rx="3"/><text class="mono" x="185" y="202" text-anchor="middle">e</text>
+<rect class="bxa" x="200" y="182" width="64" height="30" rx="3"/><text class="mono" x="232" y="202" text-anchor="middle">heat</text>
+<rect class="fa" x="340" y="188" width="44" height="18" rx="2"/><text class="s" x="390" y="202">11</text>
+<text class="s m" x="20" y="242">Later merges give pre + heat, so a new word</text>
+<text class="s m" x="20" y="260">like reheat splits into re + heat.</text>
+</svg>
+<figcaption>Each merge joins the most frequent pair into one token, so words and the whole corpus need fewer tokens.</figcaption>
+</figure>
 
 Vocabulary size — number of merges — is design choice with real tradeoffs. LLaMA-2 uses 32,000 tokens (via SentencePiece). GPT-4 uses about 100,000 tokens (via tiktoken). Larger vocabulary means fewer tokens per word, saving sequence length and attention compute, but it also means larger embedding matrix and larger output layer.
 
@@ -172,6 +273,48 @@ loss = cross_entropy(shift_logits, shift_labels)
 ```
 
 Off-by-one errors in this shift are common training-code bugs. Even experienced engineers lose days to them.
+
+<figure class="dg">
+<svg viewBox="0 0 520 254" role="img" aria-label="Shift trick for 8 tokens: logits at positions 1 to 7 are compared with the tokens at positions 2 to 8; the last logit is cut and the first token is never a label.">
+<defs><marker id="b1201d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="s mono m" x="8" y="18">input_ids   (B, N), N = 8</text>
+<rect class="bx" x="8" y="26" width="60" height="30" rx="3"/><text class="s" x="38" y="46" text-anchor="middle">Preheat</text>
+<rect class="bx" x="71" y="26" width="60" height="30" rx="3"/><text class="s" x="101" y="46" text-anchor="middle">the</text>
+<rect class="bx" x="134" y="26" width="60" height="30" rx="3"/><text class="s" x="164" y="46" text-anchor="middle">oven</text>
+<rect class="bx" x="197" y="26" width="60" height="30" rx="3"/><text class="s" x="227" y="46" text-anchor="middle">to</text>
+<rect class="bx" x="260" y="26" width="60" height="30" rx="3"/><text class="s" x="290" y="46" text-anchor="middle">350</text>
+<rect class="bx" x="323" y="26" width="60" height="30" rx="3"/><text class="s" x="353" y="46" text-anchor="middle">°F</text>
+<rect class="bx" x="386" y="26" width="60" height="30" rx="3"/><text class="s" x="416" y="46" text-anchor="middle">and</text>
+<rect class="bx" x="449" y="26" width="60" height="30" rx="3"/><text class="s" x="479" y="46" text-anchor="middle">grease</text>
+<text class="s mono ac" x="8" y="80">shift_logits = logits[:, :-1]   (B, N−1, V)</text>
+<rect class="bxa" x="8" y="88" width="60" height="30" rx="3"/><text class="mono" x="38" y="108" text-anchor="middle">ŷ₁</text>
+<path class="la" d="M38,118 V140" marker-end="url(#b1201d)"/>
+<rect class="bxa" x="71" y="88" width="60" height="30" rx="3"/><text class="mono" x="101" y="108" text-anchor="middle">ŷ₂</text>
+<path class="la" d="M101,118 V140" marker-end="url(#b1201d)"/>
+<rect class="bxa" x="134" y="88" width="60" height="30" rx="3"/><text class="mono" x="164" y="108" text-anchor="middle">ŷ₃</text>
+<path class="la" d="M164,118 V140" marker-end="url(#b1201d)"/>
+<rect class="bxa" x="197" y="88" width="60" height="30" rx="3"/><text class="mono" x="227" y="108" text-anchor="middle">ŷ₄</text>
+<path class="la" d="M227,118 V140" marker-end="url(#b1201d)"/>
+<rect class="bxa" x="260" y="88" width="60" height="30" rx="3"/><text class="mono" x="290" y="108" text-anchor="middle">ŷ₅</text>
+<path class="la" d="M290,118 V140" marker-end="url(#b1201d)"/>
+<rect class="bxa" x="323" y="88" width="60" height="30" rx="3"/><text class="mono" x="353" y="108" text-anchor="middle">ŷ₆</text>
+<path class="la" d="M353,118 V140" marker-end="url(#b1201d)"/>
+<rect class="bxa" x="386" y="88" width="60" height="30" rx="3"/><text class="mono" x="416" y="108" text-anchor="middle">ŷ₇</text>
+<path class="la" d="M416,118 V140" marker-end="url(#b1201d)"/>
+<rect class="bx dash" x="449" y="88" width="60" height="30" rx="3"/><text class="s m" x="479" y="108" text-anchor="middle">cut</text>
+<rect class="bxo" x="8" y="142" width="60" height="30" rx="3"/><text class="s" x="38" y="162" text-anchor="middle">the</text>
+<rect class="bxo" x="71" y="142" width="60" height="30" rx="3"/><text class="s" x="101" y="162" text-anchor="middle">oven</text>
+<rect class="bxo" x="134" y="142" width="60" height="30" rx="3"/><text class="s" x="164" y="162" text-anchor="middle">to</text>
+<rect class="bxo" x="197" y="142" width="60" height="30" rx="3"/><text class="s" x="227" y="162" text-anchor="middle">350</text>
+<rect class="bxo" x="260" y="142" width="60" height="30" rx="3"/><text class="s" x="290" y="162" text-anchor="middle">°F</text>
+<rect class="bxo" x="323" y="142" width="60" height="30" rx="3"/><text class="s" x="353" y="162" text-anchor="middle">and</text>
+<rect class="bxo" x="386" y="142" width="60" height="30" rx="3"/><text class="s" x="416" y="162" text-anchor="middle">grease</text>
+<text class="s mono ok" x="8" y="194">shift_labels = input_ids[:, 1:]   (B, N−1)</text>
+<text class="s mono" x="8" y="222">loss = cross_entropy(ŷₜ, token t+1), t = 1…7</text>
+<text class="s m" x="8" y="244">column t: ŷₜ saw tokens 1…t and must guess token t+1</text>
+</svg>
+<figcaption>Drop the last prediction and the first token, and each prediction lines up with the token that really came next.</figcaption>
+</figure>
 
 During training, use **teacher forcing**: model always receives actual ground-truth tokens as input, not its own predictions. At inference time, no ground truth exists, so model feeds back its own outputs and generates autoregressively, one token at time.
 
@@ -230,6 +373,99 @@ Mapping worth internalizing:
 | **Encoder-Decoder** | Span corruption / prefix LM | Bidirectional encoder + causal decoder | Translation, summarization | T5, BART, UL2 |
 
 Industry converged on decoder-only CLM not because it is theoretically best for every task, but because it is simplest to scale and generation became killer capability. One architecture. One objective. One training pipeline. Encoder-only models still rule embeddings and classification. Encoder-decoder models stay strong for structured sequence-to-sequence problems. But once model is big enough, decoder-only does everything well enough, and “well enough at everything” beat “best at one thing.”
+
+<figure class="dg">
+<svg viewBox="0 0 480 232" role="img" aria-label="Three 5 by 5 attention masks: causal LM is lower triangular, masked LM is full, prefix LM is full inside a 2-token prefix and causal after it.">
+<text class="h" x="80" y="22" text-anchor="middle">CLM</text>
+<rect class="fa" x="41" y="37" width="14" height="14"/>
+<rect class="bx" x="57" y="37" width="14" height="14"/>
+<rect class="bx" x="73" y="37" width="14" height="14"/>
+<rect class="bx" x="89" y="37" width="14" height="14"/>
+<rect class="bx" x="105" y="37" width="14" height="14"/>
+<rect class="fa" x="41" y="53" width="14" height="14"/>
+<rect class="fa" x="57" y="53" width="14" height="14"/>
+<rect class="bx" x="73" y="53" width="14" height="14"/>
+<rect class="bx" x="89" y="53" width="14" height="14"/>
+<rect class="bx" x="105" y="53" width="14" height="14"/>
+<rect class="fa" x="41" y="69" width="14" height="14"/>
+<rect class="fa" x="57" y="69" width="14" height="14"/>
+<rect class="fa" x="73" y="69" width="14" height="14"/>
+<rect class="bx" x="89" y="69" width="14" height="14"/>
+<rect class="bx" x="105" y="69" width="14" height="14"/>
+<rect class="fa" x="41" y="85" width="14" height="14"/>
+<rect class="fa" x="57" y="85" width="14" height="14"/>
+<rect class="fa" x="73" y="85" width="14" height="14"/>
+<rect class="fa" x="89" y="85" width="14" height="14"/>
+<rect class="bx" x="105" y="85" width="14" height="14"/>
+<rect class="fa" x="41" y="101" width="14" height="14"/>
+<rect class="fa" x="57" y="101" width="14" height="14"/>
+<rect class="fa" x="73" y="101" width="14" height="14"/>
+<rect class="fa" x="89" y="101" width="14" height="14"/>
+<rect class="fa" x="105" y="101" width="14" height="14"/>
+<text class="s" x="80" y="136" text-anchor="middle">left side only</text>
+<text class="s m" x="80" y="154" text-anchor="middle">GPT, LLaMA</text>
+<text class="h" x="240" y="22" text-anchor="middle">MLM</text>
+<rect class="fa" x="201" y="37" width="14" height="14"/>
+<rect class="fa" x="217" y="37" width="14" height="14"/>
+<rect class="fa" x="233" y="37" width="14" height="14"/>
+<rect class="fa" x="249" y="37" width="14" height="14"/>
+<rect class="fa" x="265" y="37" width="14" height="14"/>
+<rect class="fa" x="201" y="53" width="14" height="14"/>
+<rect class="fa" x="217" y="53" width="14" height="14"/>
+<rect class="fa" x="233" y="53" width="14" height="14"/>
+<rect class="fa" x="249" y="53" width="14" height="14"/>
+<rect class="fa" x="265" y="53" width="14" height="14"/>
+<rect class="fa" x="201" y="69" width="14" height="14"/>
+<rect class="fa" x="217" y="69" width="14" height="14"/>
+<rect class="fa" x="233" y="69" width="14" height="14"/>
+<rect class="fa" x="249" y="69" width="14" height="14"/>
+<rect class="fa" x="265" y="69" width="14" height="14"/>
+<rect class="fa" x="201" y="85" width="14" height="14"/>
+<rect class="fa" x="217" y="85" width="14" height="14"/>
+<rect class="fa" x="233" y="85" width="14" height="14"/>
+<rect class="fa" x="249" y="85" width="14" height="14"/>
+<rect class="fa" x="265" y="85" width="14" height="14"/>
+<rect class="fa" x="201" y="101" width="14" height="14"/>
+<rect class="fa" x="217" y="101" width="14" height="14"/>
+<rect class="fa" x="233" y="101" width="14" height="14"/>
+<rect class="fa" x="249" y="101" width="14" height="14"/>
+<rect class="fa" x="265" y="101" width="14" height="14"/>
+<text class="s" x="240" y="136" text-anchor="middle">both sides</text>
+<text class="s m" x="240" y="154" text-anchor="middle">BERT</text>
+<text class="h" x="400" y="22" text-anchor="middle">Prefix LM</text>
+<rect class="fa" x="361" y="37" width="14" height="14"/>
+<rect class="fa" x="377" y="37" width="14" height="14"/>
+<rect class="bx" x="393" y="37" width="14" height="14"/>
+<rect class="bx" x="409" y="37" width="14" height="14"/>
+<rect class="bx" x="425" y="37" width="14" height="14"/>
+<rect class="fa" x="361" y="53" width="14" height="14"/>
+<rect class="fa" x="377" y="53" width="14" height="14"/>
+<rect class="bx" x="393" y="53" width="14" height="14"/>
+<rect class="bx" x="409" y="53" width="14" height="14"/>
+<rect class="bx" x="425" y="53" width="14" height="14"/>
+<rect class="fa" x="361" y="69" width="14" height="14"/>
+<rect class="fa" x="377" y="69" width="14" height="14"/>
+<rect class="fa" x="393" y="69" width="14" height="14"/>
+<rect class="bx" x="409" y="69" width="14" height="14"/>
+<rect class="bx" x="425" y="69" width="14" height="14"/>
+<rect class="fa" x="361" y="85" width="14" height="14"/>
+<rect class="fa" x="377" y="85" width="14" height="14"/>
+<rect class="fa" x="393" y="85" width="14" height="14"/>
+<rect class="fa" x="409" y="85" width="14" height="14"/>
+<rect class="bx" x="425" y="85" width="14" height="14"/>
+<rect class="fa" x="361" y="101" width="14" height="14"/>
+<rect class="fa" x="377" y="101" width="14" height="14"/>
+<rect class="fa" x="393" y="101" width="14" height="14"/>
+<rect class="fa" x="409" y="101" width="14" height="14"/>
+<rect class="fa" x="425" y="101" width="14" height="14"/>
+<rect class="ln dash" x="360" y="36" width="32" height="32"/>
+<text class="s" x="400" y="136" text-anchor="middle">prefix sees both</text>
+<text class="s m" x="400" y="154" text-anchor="middle">UniLM</text>
+<text class="s m" x="20" y="182">rows = position that predicts, columns = position it looks at</text>
+<text class="s m" x="20" y="202">filled = can attend, empty = masked (−∞)</text><text class="s m" x="20" y="222">dashed box = 2-token prefix</text>
+</svg>
+<figcaption>The mask is the whole difference: CLM sees only the past, MLM sees everything, prefix LM mixes the two.</figcaption>
+</figure>
 
 This still is not full story. It does not answer “how big should the model be?” or “how many GPUs do you need?” or “what happens when the training run blows up at 3 AM?” Those questions separate someone who *understands* pretraining from someone who can *plan and execute* one.
 
@@ -299,6 +535,34 @@ I still look up exact Chinchilla ratio whenever I do back-of-envelope calculatio
 
 GPT-3 (175B parameters, 300B tokens) trained on roughly 12× fewer tokens than Chinchilla would recommend. Massively undertrained by modern standards.
 
+<figure class="dg">
+<svg viewBox="0 0 480 300" role="img" aria-label="Log-log plot of training tokens against parameters with the line D = 20 N. Chinchilla 70B with 1.4T tokens sits on the line. Gopher 280B and GPT-3 175B with 300B tokens sit far below it. LLaMA-7B with 1T tokens sits above it.">
+<line class="gr" x1="70" y1="70" x2="70" y2="250"/><text class="s m" x="70" y="266" text-anchor="middle">1B</text>
+<line class="gr" x1="190" y1="70" x2="190" y2="250"/><text class="s m" x="190" y="266" text-anchor="middle">10B</text>
+<line class="gr" x1="310" y1="70" x2="310" y2="250"/><text class="s m" x="310" y="266" text-anchor="middle">100B</text>
+<line class="gr" x1="430" y1="70" x2="430" y2="250"/><text class="s m" x="430" y="266" text-anchor="middle">1T</text>
+<line class="gr" x1="70" y1="250" x2="430" y2="250"/><text class="s m" x="64" y="254" text-anchor="end">10B</text>
+<line class="gr" x1="70" y1="190" x2="430" y2="190"/><text class="s m" x="64" y="194" text-anchor="end">100B</text>
+<line class="gr" x1="70" y1="130" x2="430" y2="130"/><text class="s m" x="64" y="134" text-anchor="end">1T</text>
+<line class="gr" x1="70" y1="70" x2="430" y2="70"/><text class="s m" x="64" y="74" text-anchor="end">10T</text>
+<path class="ln" d="M70,70 V250 H434"/>
+<text class="s m" x="20" y="54">tokens D</text>
+<text class="s m" x="250" y="288" text-anchor="middle">parameters N (both axes log)</text>
+<path class="la" d="M70.0,231.9 L393.9,70.0"/>
+<text class="s ac" x="110" y="240">D = 20 × N</text>
+<circle class="fo" cx="291.4" cy="121.2" r="5"/>
+<circle class="fw" cx="363.7" cy="161.4" r="5"/>
+<circle class="fw" cx="339.2" cy="161.4" r="5"/>
+<circle class="fa" cx="171.4" cy="130.0" r="5"/>
+<text class="s ok" x="299" y="137">Chinchilla</text>
+<text class="s wa" x="372" y="177">Gopher</text>
+<text class="s wa" x="331" y="177" text-anchor="end">GPT-3: 12× too few</text>
+<text class="s ac" x="180" y="124">LLaMA-7B</text><text class="s m" x="180" y="140">7× over</text>
+<text class="s wa" x="430" y="222" text-anchor="end">below line: undertrained</text>
+</svg>
+<figcaption>Compute-optimal runs sit on the D = 20 × N line; Gopher and GPT-3 used far too few tokens, LLaMA-7B used more on purpose.</figcaption>
+</figure>
+
 Quick Python function for budget planning:
 
 ```python
@@ -363,6 +627,75 @@ Example: LLaMA-70B on 256 GPUs
   each stage using 8 GPUs in lockstep (TP).
 ```
 
+<figure class="dg">
+<svg viewBox="0 0 480 392" role="img" aria-label="LLaMA-70B on 256 GPUs: one replica has 4 pipeline stages linked by InfiniBand, each stage is one node of 8 GPUs linked by NVLink for tensor parallelism; 8 such replicas run data parallel and average gradients.">
+<defs><marker id="b1201e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="20" y="22">One replica: 4 stages × 8 GPUs</text>
+<text class="s" x="20" y="65">PP 1</text>
+<rect class="bxa" x="60" y="40" width="290" height="40" rx="5"/>
+<rect class="fa" x="73" y="48" width="26" height="24" rx="2"/>
+<rect class="fa" x="107" y="48" width="26" height="24" rx="2"/>
+<rect class="fa" x="141" y="48" width="26" height="24" rx="2"/>
+<rect class="fa" x="175" y="48" width="26" height="24" rx="2"/>
+<rect class="fa" x="209" y="48" width="26" height="24" rx="2"/>
+<rect class="fa" x="243" y="48" width="26" height="24" rx="2"/>
+<rect class="fa" x="277" y="48" width="26" height="24" rx="2"/>
+<rect class="fa" x="311" y="48" width="26" height="24" rx="2"/>
+<path class="la" d="M205,80 V98" marker-end="url(#b1201e)"/>
+<text class="s m" x="215" y="94">InfiniBand</text>
+<text class="s" x="20" y="125">PP 2</text>
+<rect class="bxa" x="60" y="100" width="290" height="40" rx="5"/>
+<rect class="fa" x="73" y="108" width="26" height="24" rx="2"/>
+<rect class="fa" x="107" y="108" width="26" height="24" rx="2"/>
+<rect class="fa" x="141" y="108" width="26" height="24" rx="2"/>
+<rect class="fa" x="175" y="108" width="26" height="24" rx="2"/>
+<rect class="fa" x="209" y="108" width="26" height="24" rx="2"/>
+<rect class="fa" x="243" y="108" width="26" height="24" rx="2"/>
+<rect class="fa" x="277" y="108" width="26" height="24" rx="2"/>
+<rect class="fa" x="311" y="108" width="26" height="24" rx="2"/>
+<path class="la" d="M205,140 V158" marker-end="url(#b1201e)"/>
+<text class="s m" x="215" y="154">InfiniBand</text>
+<text class="s" x="20" y="185">PP 3</text>
+<rect class="bxa" x="60" y="160" width="290" height="40" rx="5"/>
+<rect class="fa" x="73" y="168" width="26" height="24" rx="2"/>
+<rect class="fa" x="107" y="168" width="26" height="24" rx="2"/>
+<rect class="fa" x="141" y="168" width="26" height="24" rx="2"/>
+<rect class="fa" x="175" y="168" width="26" height="24" rx="2"/>
+<rect class="fa" x="209" y="168" width="26" height="24" rx="2"/>
+<rect class="fa" x="243" y="168" width="26" height="24" rx="2"/>
+<rect class="fa" x="277" y="168" width="26" height="24" rx="2"/>
+<rect class="fa" x="311" y="168" width="26" height="24" rx="2"/>
+<path class="la" d="M205,200 V218" marker-end="url(#b1201e)"/>
+<text class="s m" x="215" y="214">InfiniBand</text>
+<text class="s" x="20" y="245">PP 4</text>
+<rect class="bxa" x="60" y="220" width="290" height="40" rx="5"/>
+<rect class="fa" x="73" y="228" width="26" height="24" rx="2"/>
+<rect class="fa" x="107" y="228" width="26" height="24" rx="2"/>
+<rect class="fa" x="141" y="228" width="26" height="24" rx="2"/>
+<rect class="fa" x="175" y="228" width="26" height="24" rx="2"/>
+<rect class="fa" x="209" y="228" width="26" height="24" rx="2"/>
+<rect class="fa" x="243" y="228" width="26" height="24" rx="2"/>
+<rect class="fa" x="277" y="228" width="26" height="24" rx="2"/>
+<rect class="fa" x="311" y="228" width="26" height="24" rx="2"/>
+<text class="s" x="362" y="58">node: 8 GPUs</text><text class="s ac" x="362" y="76">TP = 8, NVLink</text>
+<text class="s m" x="362" y="154">activations</text><text class="s m" x="362" y="172">flow down</text>
+<line class="gr" x1="20" y1="282" x2="460" y2="282"/>
+<text class="h" x="20" y="304">DP = 8 replicas, different batches</text>
+<rect class="bxa" x="60" y="316" width="40" height="26" rx="3"/><text class="s" x="80" y="334" text-anchor="middle">R1</text>
+<rect class="bx" x="106" y="316" width="40" height="26" rx="3"/><text class="s" x="126" y="334" text-anchor="middle">R2</text>
+<rect class="bx" x="152" y="316" width="40" height="26" rx="3"/><text class="s" x="172" y="334" text-anchor="middle">R3</text>
+<rect class="bx" x="198" y="316" width="40" height="26" rx="3"/><text class="s" x="218" y="334" text-anchor="middle">R4</text>
+<rect class="bx" x="244" y="316" width="40" height="26" rx="3"/><text class="s" x="264" y="334" text-anchor="middle">R5</text>
+<rect class="bx" x="290" y="316" width="40" height="26" rx="3"/><text class="s" x="310" y="334" text-anchor="middle">R6</text>
+<rect class="bx" x="336" y="316" width="40" height="26" rx="3"/><text class="s" x="356" y="334" text-anchor="middle">R7</text>
+<rect class="bx" x="382" y="316" width="40" height="26" rx="3"/><text class="s" x="402" y="334" text-anchor="middle">R8</text>
+<path class="lo" d="M80,342 V350 H402 V342"/>
+<text class="s ok" x="241" y="366" text-anchor="middle">average gradients each step</text>
+<text class="s mono" x="241" y="386" text-anchor="middle">TP 8 × PP 4 × DP 8 = 256 GPUs</text>
+</svg>
+<figcaption>Fastest link for the chattiest split: TP stays inside a node, PP crosses nodes, DP only syncs gradients.</figcaption>
+</figure>
+
 Fire-hose/garden-hose analogy comes back here. TP needs fire hose (NVLink, inside node). PP can work with garden hose (InfiniBand, across few nodes). DP can work with trickle (InfiniBand across wider network) because it syncs gradients only periodically.
 
 Key memory optimization making this practical is **FSDP** (Fully Sharded Data Parallel), PyTorch’s implementation of **ZeRO-3** from DeepSpeed. Standard data parallelism makes every GPU hold complete copy of model, optimizer states, gradients — massive redundancy. FSDP shards everything: each GPU stores only 1/N of parameters, optimizer states, gradients. During forward pass, parameters are gathered from other GPUs right before use, used, then discarded. This can cut per-GPU memory from over 100 GB to under 15 GB for 7B model across 8 GPUs.
@@ -382,6 +715,35 @@ Loss spikes are most common instability in LLM training. Loss declines peacefull
 Google’s PaLM team documented practical recovery: when loss spike happens, roll back to checkpoint from roughly 100 steps before spike started, skip data batches that triggered it. Crude, but effective. Some teams also use **checkpoint averaging** — averaging weights from last 5–20 checkpoints to smooth catastrophic updates and return model to stable region.
 
 Universal safety net is **gradient clipping**: before each optimizer step, compute global norm of all gradients and, if it exceeds threshold (typically 1.0), scale all gradients down proportionally. This preserves *direction* of update while capping *magnitude*. Same direction, smaller step. Global norm clipping, not per-parameter clipping, matters because per-parameter clipping distorts gradient direction.
+
+<figure class="dg">
+<svg viewBox="0 0 480 386" role="img" aria-label="Top: a loss curve falls, spikes, and the fix rolls back to a checkpoint about 100 steps before the spike. Bottom: a gradient vector longer than the threshold 1.0 is scaled down to length 1.0 in the same direction.">
+<defs><marker id="b1201f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="b1201g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker><marker id="b1201h" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker><marker id="b1201i" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="s m" x="40" y="26">loss</text>
+<path class="ln" d="M40,34 V150 H462"/>
+<path class="la" d="M46,46 C110,96 190,116 270,122 L300,124 L310,64 L322,120 L340,128 C390,133 430,136 456,138"/>
+<path class="ln dash" d="M270,40 V150"/>
+<text class="s" x="264" y="46" text-anchor="end">checkpoint</text>
+<text class="s ac" x="264" y="66" text-anchor="end">roll back ~100 steps,</text>
+<text class="s ac" x="264" y="84" text-anchor="end">skip the bad batches</text>
+<path class="la" d="M304,62 Q292,48 274,56" marker-end="url(#b1201f)"/>
+<text class="s wa" x="320" y="60">spike</text>
+<text class="s m" x="250" y="170" text-anchor="middle">training steps</text>
+<line class="gr" x1="20" y1="186" x2="460" y2="186"/>
+<text class="h" x="20" y="210">Global-norm clipping, threshold 1.0</text>
+<path class="ln dash" d="M140,344 A80,80 0 0 0 60,264"/>
+<path class="lw" d="M60,344 L237,256" marker-end="url(#b1201g)"/>
+<path class="lo" d="M60,344 L130,309" marker-end="url(#b1201h)"/>
+<text class="s wa" x="244" y="252">raw g</text>
+<text class="s wa" x="244" y="270">‖g‖ = 2.5 (e.g.)</text>
+<text class="s ok" x="60" y="366">clipped: ‖g‖ = 1.0</text>
+<text class="s m" x="60" y="382">dashed arc = norm 1.0</text>
+<text class="s mono" x="272" y="310">g ← g × 1.0 / ‖g‖</text>
+<text class="s" x="272" y="330">same direction,</text>
+<text class="s" x="272" y="348">smaller step</text>
+</svg>
+<figcaption>A spike is fixed by going back to a saved checkpoint; clipping stops one huge gradient from causing it by shrinking only its length.</figcaption>
+</figure>
 
 Other stability techniques proven essential at scale:
 

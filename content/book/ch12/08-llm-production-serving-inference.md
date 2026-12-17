@@ -43,6 +43,32 @@ Then **decode phase** starts. Model generates one token at time. Each forward pa
 
 This is **memory-bandwidth-bound** regime. Defining trait of LLM serving. Back to restaurant: chef (compute) fast, but walk from pantry (memory) to stove (compute cores) takes forever compared with cooking. Chef spends course in hallway, not chopping vegetables.
 
+<figure class="dg">
+<svg viewBox="0 0 480 266" role="img" aria-label="Prefill sends all prompt tokens through the 14 GB of weights in one pass, so it is compute-bound. Decode sends one token per pass but still reads all 14 GB, so it is memory-bound.">
+<defs><marker id="b1208aa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="122" y="24" text-anchor="middle">prefill</text>
+<text class="h" x="358" y="24" text-anchor="middle">decode</text>
+<line class="gr" x1="240" y1="10" x2="240" y2="220"/>
+<rect class="bxa" x="70" y="40" width="14" height="18"/><rect class="bxa" x="88" y="40" width="14" height="18"/><rect class="bxa" x="106" y="40" width="14" height="18"/><rect class="bxa" x="124" y="40" width="14" height="18"/><rect class="bxa" x="142" y="40" width="14" height="18"/><rect class="bxa" x="160" y="40" width="14" height="18"/>
+<rect class="bxa" x="351" y="40" width="14" height="18"/>
+<path class="ln" d="M122,60 V80" marker-end="url(#b1208aa)"/>
+<path class="ln" d="M358,60 V80" marker-end="url(#b1208aa)"/>
+<rect class="bx" x="47" y="82" width="150" height="40" rx="5"/><text x="122" y="107" text-anchor="middle">weights 14 GB</text>
+<rect class="bxw" x="283" y="82" width="150" height="40" rx="5"/><text x="358" y="107" text-anchor="middle">weights 14 GB</text>
+<text class="s" x="122" y="146" text-anchor="middle">all prompt tokens,</text>
+<text class="s" x="122" y="162" text-anchor="middle">one read, lots of math</text>
+<text class="s" x="358" y="146" text-anchor="middle">1 token, full read,</text>
+<text class="s" x="358" y="162" text-anchor="middle">tiny math</text>
+<text class="ac" x="122" y="192" text-anchor="middle">compute-bound</text>
+<text class="wa" x="358" y="192" text-anchor="middle">memory-bound</text>
+<text class="s m" x="122" y="212" text-anchor="middle">sets TTFT</text>
+<text class="s m" x="358" y="212" text-anchor="middle">sets TPOT, every token</text>
+<text class="s" x="14" y="238">A100: 312 TFLOPS, only 2 TB/s → reading 14 GB</text>
+<text class="s" x="14" y="256">takes about 7 ms, every decode step</text>
+</svg>
+<figcaption>Both phases read the same 14 GB; prefill shares that read across many tokens, decode pays it for one token.</figcaption>
+</figure>
+
 This prefill/decode split creates two latency metrics every LLM serving engineer cares about:
 
 **Time to First Token (TTFT)** = time from prompt send to first response token. Prefill dominates—whole input gets processed. For chat, keep under 500 milliseconds or experience feels sluggish.
@@ -50,6 +76,25 @@ This prefill/decode split creates two latency metrics every LLM serving engineer
 **Time Per Output Token (TPOT)** = gap between output tokens during generation. Decode latency. For natural streaming, need about 50 milliseconds per token—about 20 tokens per second, near comfortable reading speed.
 
 Total latency = TTFT + output tokens × TPOT. A 500-token response with 400ms TTFT and 40ms TPOT takes about 20.4 seconds. Cut 10ms from TPOT, save 5 seconds. Cut 10ms from TTFT, save 10 milliseconds. At scale, TPOT optimization dominates.
+
+<figure class="dg">
+<svg viewBox="0 0 480 200" role="img" aria-label="Timeline of a 500-token answer: 0.4 s TTFT then 500 tokens at 40 ms, 20.4 s total. With 30 ms TPOT the decode part is 15 s, saving 5 s.">
+<text class="h" x="14" y="22">One 500-token answer</text>
+<text class="s ac" x="20" y="44">TTFT 0.4 s</text>
+<rect class="bxa" x="20" y="50" width="9" height="30"/>
+<rect class="bxo" x="29" y="50" width="431" height="30"/>
+<text class="s" x="244" y="70" text-anchor="middle">500 × 40 ms = 20 s</text>
+<text class="s" x="460" y="98" text-anchor="end">total 20.4 s</text>
+<text class="s m" x="20" y="116">TPOT cut to 30 ms:</text>
+<rect class="bxa" x="20" y="122" width="9" height="30"/>
+<rect class="bxo" x="29" y="122" width="323" height="30"/>
+<text class="s" x="190" y="142" text-anchor="middle">500 × 30 ms = 15 s</text>
+<rect class="bx dash" x="352" y="122" width="108" height="30"/>
+<text class="s ok" x="406" y="142" text-anchor="middle">saved 5 s</text>
+<text class="s m" x="14" y="186">TTFT cut by 10 ms would save only 0.01 s</text>
+</svg>
+<figcaption>For long answers the per-token time is almost all of the wait, so TPOT is the number to push down.</figcaption>
+</figure>
 
 ## The KV Cache: Your Most Expensive Memory Hog
 
@@ -82,6 +127,28 @@ Half megabyte per token. Sounds small. Then 4,096-token conversation shows up:
 4,096 tokens × 0.5 MB = 2,048 MB ≈ 2 GB per request
 ```
 
+<figure class="dg">
+<svg viewBox="0 0 480 250" role="img" aria-label="KV cache per token for Llama-2 7B: 32 layers times 32 heads times 128 dims times 2 for K and V times 2 bytes is 0.5 MB. At 4,096 tokens one user needs 2 GB and eight users need 16 GB, more than the 14 GB of weights.">
+<text class="h" x="14" y="22">KV cache per token, Llama-2 7B</text>
+<rect class="bx" x="14" y="34" width="96" height="34" rx="5"/><text x="62" y="56" text-anchor="middle">32 layers</text>
+<text x="132" y="56" text-anchor="middle">×</text>
+<rect class="bx" x="150" y="34" width="96" height="34" rx="5"/><text x="198" y="56" text-anchor="middle">32 heads</text>
+<text x="268" y="56" text-anchor="middle">×</text>
+<rect class="bx" x="286" y="34" width="96" height="34" rx="5"/><text x="334" y="56" text-anchor="middle">128 dim</text>
+<text x="30" y="102" text-anchor="middle">×</text>
+<rect class="bxa" x="46" y="80" width="96" height="34" rx="5"/><text x="94" y="102" text-anchor="middle">2: K + V</text>
+<text x="160" y="102" text-anchor="middle">×</text>
+<rect class="bx" x="176" y="80" width="96" height="34" rx="5"/><text x="224" y="102" text-anchor="middle">2 bytes</text>
+<text x="290" y="102" text-anchor="middle">=</text>
+<rect class="bxo" x="306" y="80" width="160" height="34" rx="5"/><text x="386" y="102" text-anchor="middle">0.5 MB / token</text>
+<text class="s m" x="14" y="144">at 4,096 tokens per request (GB)</text>
+<text class="s" x="14" y="170">weights</text><rect class="bx" x="110" y="156" width="280" height="20"/><text class="s" x="396" y="170">14</text>
+<text class="s" x="14" y="200">KV, 1 user</text><rect class="bxa" x="110" y="186" width="40" height="20"/><text class="s" x="156" y="200">2</text>
+<text class="s" x="14" y="230">KV, 8 users</text><rect class="bxw" x="110" y="216" width="320" height="20"/><text class="s wa" x="436" y="230">16</text>
+</svg>
+<figcaption>The cache grows with every token and every user; a few long conversations outweigh the model itself.</figcaption>
+</figure>
+
 KV cache = 2 GB for one user conversation on 7B model. Now scale to 70B like Llama-2 70B: 80 layers, 64 attention heads. KV cache per token jumps to about 2.6 MB, and 4K context eats 10+ GB. On one A100 with 80 GB, weights alone take 140 GB in fp16, so weights need at least 2 GPUs. KV cache for batch of 8 concurrent users at 4K each burns another 80+ GB.
 
 First time I ran numbers, I did not believe them. Recomputed three times. Long-context KV cache can use *more memory than model weights*. This is central resource problem in LLM serving. Reason many innovations target KV cache management.
@@ -109,6 +176,21 @@ Time step 4: [Req D (prefill), Req B (token 4), Req C (done!)]
              → Req C exits, Req E enters
 Time step 5: [Req D (token 1), Req B (token 5), Req E (prefill)]
 ```
+
+<figure class="dg">
+<svg viewBox="0 0 480 295" role="img" aria-label="Three batch slots over five steps. Static batching: after A finishes at step 3 and C at step 4, their slots sit idle while D and E wait. Continuous batching: D takes A's slot at step 4 and E takes C's slot at step 5.">
+<text class="h" x="14" y="24">static batching</text>
+<text class="h" x="14" y="152">continuous batching</text>
+<text class="s m" x="14" y="52">slot 1</text><text class="s m" x="14" y="78">slot 2</text><text class="s m" x="14" y="104">slot 3</text><text class="s m" x="14" y="180">slot 1</text><text class="s m" x="14" y="206">slot 2</text><text class="s m" x="14" y="232">slot 3</text>
+<rect class="bxa" x="112" y="36" width="60" height="22" rx="3"/><text class="s" x="142" y="52" text-anchor="middle">A1</text><rect class="bxa" x="112" y="164" width="60" height="22" rx="3"/><text class="s" x="142" y="180" text-anchor="middle">A1</text><rect class="bxa" x="176" y="36" width="60" height="22" rx="3"/><text class="s" x="206" y="52" text-anchor="middle">A2</text><rect class="bxa" x="176" y="164" width="60" height="22" rx="3"/><text class="s" x="206" y="180" text-anchor="middle">A2</text><rect class="bx" x="240" y="36" width="60" height="22" rx="3"/><text class="s" x="270" y="52" text-anchor="middle">A ✓</text><rect class="bx" x="240" y="164" width="60" height="22" rx="3"/><text class="s" x="270" y="180" text-anchor="middle">A ✓</text><rect class="bxw" x="304" y="36" width="60" height="22" rx="3"/><text class="s" x="334" y="52" text-anchor="middle">idle</text><rect class="bxo" x="304" y="164" width="60" height="22" rx="3"/><text class="s" x="334" y="180" text-anchor="middle">D pre</text><rect class="bxw" x="368" y="36" width="60" height="22" rx="3"/><text class="s" x="398" y="52" text-anchor="middle">idle</text><rect class="bxo" x="368" y="164" width="60" height="22" rx="3"/><text class="s" x="398" y="180" text-anchor="middle">D1</text><rect class="bxa" x="112" y="62" width="60" height="22" rx="3"/><text class="s" x="142" y="78" text-anchor="middle">B1</text><rect class="bxa" x="112" y="190" width="60" height="22" rx="3"/><text class="s" x="142" y="206" text-anchor="middle">B1</text><rect class="bxa" x="176" y="62" width="60" height="22" rx="3"/><text class="s" x="206" y="78" text-anchor="middle">B2</text><rect class="bxa" x="176" y="190" width="60" height="22" rx="3"/><text class="s" x="206" y="206" text-anchor="middle">B2</text><rect class="bxa" x="240" y="62" width="60" height="22" rx="3"/><text class="s" x="270" y="78" text-anchor="middle">B3</text><rect class="bxa" x="240" y="190" width="60" height="22" rx="3"/><text class="s" x="270" y="206" text-anchor="middle">B3</text><rect class="bxa" x="304" y="62" width="60" height="22" rx="3"/><text class="s" x="334" y="78" text-anchor="middle">B4</text><rect class="bxa" x="304" y="190" width="60" height="22" rx="3"/><text class="s" x="334" y="206" text-anchor="middle">B4</text><rect class="bxa" x="368" y="62" width="60" height="22" rx="3"/><text class="s" x="398" y="78" text-anchor="middle">B5</text><rect class="bxa" x="368" y="190" width="60" height="22" rx="3"/><text class="s" x="398" y="206" text-anchor="middle">B5</text><rect class="bxa" x="112" y="88" width="60" height="22" rx="3"/><text class="s" x="142" y="104" text-anchor="middle">C1</text><rect class="bxa" x="112" y="216" width="60" height="22" rx="3"/><text class="s" x="142" y="232" text-anchor="middle">C1</text><rect class="bxa" x="176" y="88" width="60" height="22" rx="3"/><text class="s" x="206" y="104" text-anchor="middle">C2</text><rect class="bxa" x="176" y="216" width="60" height="22" rx="3"/><text class="s" x="206" y="232" text-anchor="middle">C2</text><rect class="bxa" x="240" y="88" width="60" height="22" rx="3"/><text class="s" x="270" y="104" text-anchor="middle">C3</text><rect class="bxa" x="240" y="216" width="60" height="22" rx="3"/><text class="s" x="270" y="232" text-anchor="middle">C3</text><rect class="bx" x="304" y="88" width="60" height="22" rx="3"/><text class="s" x="334" y="104" text-anchor="middle">C ✓</text><rect class="bx" x="304" y="216" width="60" height="22" rx="3"/><text class="s" x="334" y="232" text-anchor="middle">C ✓</text><rect class="bxw" x="368" y="88" width="60" height="22" rx="3"/><text class="s" x="398" y="104" text-anchor="middle">idle</text><rect class="bxo" x="368" y="216" width="60" height="22" rx="3"/><text class="s" x="398" y="232" text-anchor="middle">E pre</text>
+<text class="s wa" x="438" y="62">D, E</text><text class="s wa" x="438" y="78">wait</text>
+<text class="s ok" x="438" y="204">no</text><text class="s ok" x="438" y="220">idle</text>
+<text class="s m" x="14" y="256">step</text>
+<text class="s m" x="142" y="256" text-anchor="middle">1</text><text class="s m" x="206" y="256" text-anchor="middle">2</text><text class="s m" x="270" y="256" text-anchor="middle">3</text><text class="s m" x="334" y="256" text-anchor="middle">4</text><text class="s m" x="398" y="256" text-anchor="middle">5</text>
+<text class="s" x="14" y="284">a freed slot is refilled at the very next step</text>
+</svg>
+<figcaption>Continuous batching fills a freed slot at the next step, so the GPU never decodes for an empty seat.</figcaption>
+</figure>
 
 Batch slots stay full. Nobody waits without reason. Benchmarks show 10–23x higher throughput than static batching, depending on request-length variance. More length diversity, bigger win.
 
@@ -138,6 +220,33 @@ Request C (12 tokens, needs 1 block):  block table → [Block 2]
 
 Free pool: [Block 5, Block 7]
 ```
+
+<figure class="dg">
+<svg viewBox="0 0 480 292" role="img" aria-label="PagedAttention block tables. Request A with 30 tokens maps to blocks 0 and 4, request B with 45 tokens to blocks 1, 3 and 6, request C with 12 tokens to block 2. Blocks 5 and 7 are free.">
+<defs><marker id="b1208ea" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="b1208eb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker><marker id="b1208ec" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="14" y="22">block tables → physical KV blocks</text>
+<rect class="bxa" x="14" y="38" width="130" height="48" rx="5"/><text class="s" x="79" y="58" text-anchor="middle">A: 30 tokens</text><text class="s mono" x="79" y="76" text-anchor="middle">[0, 4]</text>
+<rect class="bxo" x="175" y="38" width="130" height="48" rx="5"/><text class="s" x="240" y="58" text-anchor="middle">B: 45 tokens</text><text class="s mono" x="240" y="76" text-anchor="middle">[1, 3, 6]</text>
+<rect class="bx" x="336" y="38" width="130" height="48" rx="5"/><text class="s" x="401" y="58" text-anchor="middle">C: 12 tokens</text><text class="s mono" x="401" y="76" text-anchor="middle">[2]</text>
+<path class="la" d="M70,86 L46,198" marker-end="url(#b1208ea)"/>
+<path class="la" d="M100,86 L264,198" marker-end="url(#b1208ea)"/>
+<path class="lo" d="M210,86 L104,198" marker-end="url(#b1208eb)"/>
+<path class="lo" d="M235,86 L214,198" marker-end="url(#b1208eb)"/>
+<path class="lo" d="M270,86 L376,198" marker-end="url(#b1208eb)"/>
+<path class="ln" d="M380,86 L160,198" marker-end="url(#b1208ec)"/>
+<rect class="bxa" x="19" y="200" width="50" height="44" rx="4"/><text class="s m" x="44" y="218" text-anchor="middle">0</text><text class="s" x="44" y="236" text-anchor="middle">A</text>
+<rect class="bxo" x="75" y="200" width="50" height="44" rx="4"/><text class="s m" x="100" y="218" text-anchor="middle">1</text><text class="s" x="100" y="236" text-anchor="middle">B</text>
+<rect class="bx" x="131" y="200" width="50" height="44" rx="4"/><text class="s m" x="156" y="218" text-anchor="middle">2</text><text class="s" x="156" y="236" text-anchor="middle">C</text>
+<rect class="bxo" x="187" y="200" width="50" height="44" rx="4"/><text class="s m" x="212" y="218" text-anchor="middle">3</text><text class="s" x="212" y="236" text-anchor="middle">B</text>
+<rect class="bxa" x="243" y="200" width="50" height="44" rx="4"/><text class="s m" x="268" y="218" text-anchor="middle">4</text><text class="s" x="268" y="236" text-anchor="middle">A</text>
+<rect class="bx dash" x="299" y="200" width="50" height="44" rx="4"/><text class="s m" x="324" y="218" text-anchor="middle">5</text><text class="s m" x="324" y="236" text-anchor="middle">free</text>
+<rect class="bxo" x="355" y="200" width="50" height="44" rx="4"/><text class="s m" x="380" y="218" text-anchor="middle">6</text><text class="s" x="380" y="236" text-anchor="middle">B</text>
+<rect class="bx dash" x="411" y="200" width="50" height="44" rx="4"/><text class="s m" x="436" y="218" text-anchor="middle">7</text><text class="s m" x="436" y="236" text-anchor="middle">free</text>
+<text class="s ok" x="14" y="270">waste: at most 1 part-full block per request,</text>
+<text class="s ok" x="14" y="288">under 4%, vs 60–80% before</text>
+</svg>
+<figcaption>Each request keeps a small table of block numbers, so its KV cache can sit in any free blocks, in any order.</figcaption>
+</figure>
 
 When Request C finishes, Block 2 returns to free pool. When Request D arrives, it grabs blocks from pool. No defragmentation. No memory burned on max-length buffers. Waste is at most one partially filled block per request—under 4% in practice.
 
@@ -176,6 +285,29 @@ Net: we got 4 tokens (3 accepted + 1 resampled) for the cost of
      instead of 4 separate target forward passes.
 ```
 
+<figure class="dg">
+<svg viewBox="0 0 480 262" role="img" aria-label="Speculative decoding: the draft model proposes sunny, and, warm, with, rain. The target checks all five in one pass, accepts the first three, rejects with, and samples its own token in. Four tokens come out of one target pass.">
+<text class="s m" x="14" y="22">draft model proposes K = 5</text>
+<rect class="bx" x="14" y="30" width="76" height="32" rx="4"/><text x="52" y="51" text-anchor="middle">sunny</text>
+<rect class="bx" x="98" y="30" width="76" height="32" rx="4"/><text x="136" y="51" text-anchor="middle">and</text>
+<rect class="bx" x="182" y="30" width="76" height="32" rx="4"/><text x="220" y="51" text-anchor="middle">warm</text>
+<rect class="bx" x="266" y="30" width="76" height="32" rx="4"/><text x="304" y="51" text-anchor="middle">with</text>
+<rect class="bx" x="350" y="30" width="76" height="32" rx="4"/><text x="388" y="51" text-anchor="middle">rain</text>
+<rect class="bxa" x="14" y="76" width="412" height="30" rx="4"/><text class="s" x="220" y="96" text-anchor="middle">target model: one forward pass over all 5</text>
+<text class="ok" x="52" y="132" text-anchor="middle">✓</text><text class="ok" x="136" y="132" text-anchor="middle">✓</text><text class="ok" x="220" y="132" text-anchor="middle">✓</text><text class="wa" x="304" y="132" text-anchor="middle">✗</text><text class="m" x="388" y="132" text-anchor="middle">–</text>
+<text class="s m" x="14" y="156">kept</text>
+<rect class="bxo" x="14" y="162" width="76" height="32" rx="4"/><text x="52" y="183" text-anchor="middle">sunny</text>
+<rect class="bxo" x="98" y="162" width="76" height="32" rx="4"/><text x="136" y="183" text-anchor="middle">and</text>
+<rect class="bxo" x="182" y="162" width="76" height="32" rx="4"/><text x="220" y="183" text-anchor="middle">warm</text>
+<rect class="bxa" x="266" y="162" width="76" height="32" rx="4"/><text x="304" y="183" text-anchor="middle">in</text>
+<rect class="bx dash" x="350" y="162" width="76" height="32" rx="4"/><text class="s m" x="388" y="183" text-anchor="middle">dropped</text>
+<text class="s ac" x="304" y="212" text-anchor="middle">target's own</text>
+<text class="s" x="14" y="238">4 tokens for 1 draft run + 1 target pass</text>
+<text class="s ok" x="14" y="256">same output distribution; 2–3× faster</text>
+</svg>
+<figcaption>The draft guesses ahead; the target accepts the matching prefix and fixes the first miss, all in one pass.</figcaption>
+</figure>
+
 Mathematical guarantee makes this safe: acceptance criterion is designed so final output distribution is *identical* to running target model alone. No quality loss. Speedup comes because target verification pass handles K tokens in parallel like prefill—compute-bound and efficient—instead of K sequential decode steps, which are memory-bandwidth-bound and slow.
 
 In practice, speculative decoding gives 2–3x latency speedup when draft acceptance is high (70–90% tokens accepted). Acceptance depends on how well draft model predicts target output. Formulaic text (code, structured data) gets high acceptance. Creative, high-entropy text gets lower acceptance and less speedup.
@@ -191,6 +323,35 @@ Core idea: one large matrix multiplication breaks into smaller ones that run in 
 Take weight matrix [4096, 16384] in feed-forward layer. With 4 GPUs, split by columns: each GPU gets [4096, 4096] slice. Every GPU receives same input, multiplies by its slice, results get concatenated. This is **column parallelism**.
 
 Or split by rows: each GPU gets [1024, 16384] slice, and input is split too. Each GPU computes partial result, then results are summed with **all-reduce**. This is **row parallelism**.
+
+<figure class="dg">
+<svg viewBox="0 0 480 330" role="img" aria-label="Tensor parallelism on 4 GPUs for a 4096 by 16384 weight. Column split: each GPU holds 4096 by 4096, all get the same input, outputs are concatenated. Row split: each GPU holds 1024 by 16384 and a slice of the input, partial results are summed with all-reduce.">
+<defs><marker id="b1208ha" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b1208hb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="14" y="22">column split: W [4096, 16384]</text>
+<rect class="bx" x="14" y="44" width="90" height="70" rx="5"/><text x="59" y="76" text-anchor="middle">x</text><text class="s m" x="59" y="96" text-anchor="middle">same to all</text>
+<path class="ln" d="M104,79 H136" marker-end="url(#b1208ha)"/>
+<rect class="bxa" x="140" y="44" width="60" height="70"/><rect class="bxa" x="200" y="44" width="60" height="70"/><rect class="bxa" x="260" y="44" width="60" height="70"/><rect class="bxa" x="320" y="44" width="60" height="70"/>
+<text class="s" x="170" y="84" text-anchor="middle">GPU0</text><text class="s" x="230" y="84" text-anchor="middle">GPU1</text><text class="s" x="290" y="84" text-anchor="middle">GPU2</text><text class="s" x="350" y="84" text-anchor="middle">GPU3</text>
+<text class="s m" x="260" y="132" text-anchor="middle">each [4096, 4096]</text>
+<path class="la" d="M380,79 H404" marker-end="url(#b1208hb)"/>
+<text class="s ok" x="410" y="76">concat</text><text class="s ok" x="410" y="92">outputs</text>
+<line class="gr" x1="14" y1="150" x2="466" y2="150"/>
+<text class="h" x="14" y="176">row split: same W</text>
+<rect class="bx" x="14" y="192" width="90" height="25"/><text class="s" x="59" y="209" text-anchor="middle">x part 0</text>
+<rect class="bx" x="14" y="217" width="90" height="25"/><text class="s" x="59" y="234" text-anchor="middle">x part 1</text>
+<rect class="bx" x="14" y="242" width="90" height="25"/><text class="s" x="59" y="259" text-anchor="middle">x part 2</text>
+<rect class="bx" x="14" y="267" width="90" height="25"/><text class="s" x="59" y="284" text-anchor="middle">x part 3</text>
+<path class="ln" d="M104,242 H136" marker-end="url(#b1208ha)"/>
+<rect class="bxa" x="140" y="192" width="240" height="25"/><text class="s" x="260" y="209" text-anchor="middle">GPU0 [1024, 16384]</text>
+<rect class="bxa" x="140" y="217" width="240" height="25"/><text class="s" x="260" y="234" text-anchor="middle">GPU1 [1024, 16384]</text>
+<rect class="bxa" x="140" y="242" width="240" height="25"/><text class="s" x="260" y="259" text-anchor="middle">GPU2 [1024, 16384]</text>
+<rect class="bxa" x="140" y="267" width="240" height="25"/><text class="s" x="260" y="284" text-anchor="middle">GPU3 [1024, 16384]</text>
+<path class="la" d="M380,242 H404" marker-end="url(#b1208hb)"/>
+<text class="s wa" x="410" y="238">all-</text><text class="s wa" x="410" y="254">reduce Σ</text>
+<text class="s m" x="14" y="320">all-reduce: ~10 µs on NVLink, 10–100× slower across nodes</text>
+</svg>
+<figcaption>Column split needs only a concat of outputs; row split gives partial sums that every GPU must add up with all-reduce.</figcaption>
+</figure>
 
 In practice, transformer serving uses both. Attention Q/K/V projections use column parallelism—each GPU handles subset of attention heads, which fits because heads are independent. Output projection and feed-forward layers use mixed pattern: one matrix split by columns, next by rows, so only one all-reduce is needed per pair.
 
@@ -257,6 +418,28 @@ Cost per 1K tokens: $6 / 200 = $0.03/1K tokens
 For the same chatbot (8M tokens/day):
 $0.03 × 8,000 = $240/day ≈ $7,200/month
 ```
+
+<figure class="dg">
+<svg viewBox="0 0 480 262" role="img" aria-label="For the 8 million tokens a day chatbot, the API costs about 4,200 dollars a month and self-hosting 70B on two A100s about 7,200. On a log scale of tokens per month, below 50 million the API wins, above 500 million self-hosting can win, and this chatbot at about 240 million sits in the gray zone.">
+<text class="h" x="14" y="22">Same chatbot: 8M tokens/day</text>
+<text class="s" x="14" y="54">API</text>
+<rect class="bxo" x="120" y="40" width="152" height="22"/><text class="s" x="278" y="56">$4,200/mo</text>
+<text class="s" x="14" y="88">self-host 70B</text>
+<rect class="bxw" x="120" y="74" width="260" height="22"/><text class="s" x="386" y="90">$7,200/mo</text>
+<text class="s m" x="120" y="114">2 A100 × $3/h at 200K tokens/h</text>
+<polygon class="fa" points="274,144 286,144 280,152"/>
+<text class="s ac" x="280" y="138" text-anchor="middle">this bot: 240M</text>
+<rect class="bxo" x="40" y="154" width="121" height="30"/><text class="s" x="100" y="174" text-anchor="middle">API wins</text>
+<rect class="bx" x="161" y="154" width="174" height="30"/><text class="s" x="210" y="174" text-anchor="middle">gray zone</text>
+<rect class="bxa" x="335" y="154" width="105" height="30"/><text class="s" x="387" y="174" text-anchor="middle">self-host</text>
+<path class="ln" d="M280,152 V184"/>
+<text class="s m" x="161" y="202" text-anchor="middle">50M</text>
+<text class="s m" x="335" y="202" text-anchor="middle">500M</text>
+<text class="s m" x="240" y="222" text-anchor="middle">tokens per month (log scale)</text>
+<text class="s" x="14" y="252">levers: smaller model, higher use, cascading</text>
+</svg>
+<figcaption>At this traffic the API is cheaper; self-hosting pays off only with high volume and busy GPUs.</figcaption>
+</figure>
 
 Wait—self-hosting costs *more*? Sometimes, especially at moderate scale with 70B model. But math shifts hard with three levers:
 

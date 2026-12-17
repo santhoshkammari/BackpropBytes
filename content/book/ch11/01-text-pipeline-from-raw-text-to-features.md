@@ -71,6 +71,53 @@ print(s1_nfc == s2_nfc)          # True — now they match
 
 **NFC** means Canonical Decomposition followed by Canonical Composition. It recomposes decomposed characters into single-codepoint form. **NFKC** goes further: flattens compatibility characters like fullwidth letters ("ａ" → "a") and ligatures ("ﬀ" → "ff"). For NLP pipelines, NFKC is usually safest. Normalize early. Takes microseconds. Prevents silent bugs.
 
+<figure class="dg">
+<svg viewBox="0 0 480 290" role="img" aria-label="The string cafe with an accent stored two ways: one code point U+00E9, or e plus combining accent U+0301. Lengths 4 and 5, so equality is False. After NFC both become the same 4 code points and equality is True.">
+<defs><marker id="b1101a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="20" y="24">Same pixels, different code points</text>
+<text class="mono" x="20" y="62">s1</text>
+<rect class="bx" x="60" y="40" width="36.4" height="34" rx="4"/>
+<text class="mono" x="78.2" y="62.0" text-anchor="middle">c</text>
+<rect class="bx" x="102.4" y="40" width="36.4" height="34" rx="4"/>
+<text class="mono" x="120.6" y="62.0" text-anchor="middle">a</text>
+<rect class="bx" x="144.8" y="40" width="36.4" height="34" rx="4"/>
+<text class="mono" x="163.0" y="62.0" text-anchor="middle">f</text>
+<rect class="bxa" x="187.2" y="40" width="36.4" height="34" rx="4"/>
+<text class="mono" x="205.4" y="62.0" text-anchor="middle">é</text>
+<text class="s m" x="205" y="90" text-anchor="middle">U+00E9</text>
+<text class="s m" x="330" y="62">len 4</text>
+<text class="mono" x="20" y="130">s2</text>
+<rect class="bx" x="60" y="108" width="36.4" height="34" rx="4"/>
+<text class="mono" x="78.2" y="130.0" text-anchor="middle">c</text>
+<rect class="bx" x="102.4" y="108" width="36.4" height="34" rx="4"/>
+<text class="mono" x="120.6" y="130.0" text-anchor="middle">a</text>
+<rect class="bx" x="144.8" y="108" width="36.4" height="34" rx="4"/>
+<text class="mono" x="163.0" y="130.0" text-anchor="middle">f</text>
+<rect class="bxw" x="187.2" y="108" width="36.4" height="34" rx="4"/>
+<text class="mono" x="205.4" y="130.0" text-anchor="middle">e</text>
+<rect class="bxw" x="229.6" y="108" width="36.4" height="34" rx="4"/>
+<text class="mono" x="247.8" y="130.0" text-anchor="middle">´</text>
+<text class="s m" x="198" y="158" text-anchor="middle">U+0065</text>
+<text class="s m" x="256" y="158" text-anchor="middle">U+0301</text>
+<text class="s m" x="330" y="130">len 5</text>
+<text class="s wa" x="20" y="184">s1 == s2 → False: the bytes differ</text>
+<rect class="bxa" x="20" y="204" width="150" height="34" rx="5"/>
+<text x="95" y="226" text-anchor="middle">NFC compose</text>
+<path class="la" d="M170,221 H228" marker-end="url(#b1101a)"/>
+<rect class="bxo" x="232" y="204" width="36.4" height="34" rx="4"/>
+<text class="mono" x="250.2" y="226.0" text-anchor="middle">c</text>
+<rect class="bxo" x="274.4" y="204" width="36.4" height="34" rx="4"/>
+<text class="mono" x="292.6" y="226.0" text-anchor="middle">a</text>
+<rect class="bxo" x="316.8" y="204" width="36.4" height="34" rx="4"/>
+<text class="mono" x="335.0" y="226.0" text-anchor="middle">f</text>
+<rect class="bxo" x="359.2" y="204" width="36.4" height="34" rx="4"/>
+<text class="mono" x="377.4" y="226.0" text-anchor="middle">é</text>
+<text class="s ok" x="410" y="226">True</text>
+<text class="s m" x="20" y="268">NFKC also folds fullwidth letters and ligatures</text>
+</svg>
+<figcaption>One é can be one code point or two. NFC turns both forms into the same code points, so the strings compare equal.</figcaption>
+</figure>
+
 ### Stripping and Punctuation
 
 Punctuation choice depends on task. In spam filter, triple exclamation marks are useful signal. In topic classification, punctuation may be noise. In sentiment analysis, "great!!!" carries more intensity than "great". Strip punctuation, lose that signal.
@@ -128,6 +175,60 @@ print("NLTK:", word_tokenize(text))
 
 Both split "didn't" into "did" + "n't", separate dollar sign, keep "U.S.A." as one token, and detach exclamation mark. NLTK's `word_tokenize` follows Penn Treebank rules refined for decades. spaCy uses rule-based system with exception lists and prefix/suffix/infix patterns.
 
+<figure class="dg">
+<svg viewBox="0 0 480 280" role="img" aria-label="Whitespace split of the tricky sentence gives 9 tokens with didn't, $3.50 and trip! stuck together. spaCy and NLTK give 12 tokens: did and n't, dollar sign and 3.50, trip and exclamation mark split, U.S.A. kept whole.">
+<text class="h" x="20" y="24">text.split(): 9 tokens</text>
+<text class="s m" x="20" y="44">splits only on spaces</text>
+<rect class="bx" x="20" y="58" width="35.6" height="28" rx="4"/>
+<text class="s" x="37.8" y="76.3" text-anchor="middle">Dr.</text>
+<rect class="bx" x="61.6" y="58" width="50.0" height="28" rx="4"/>
+<text class="s" x="86.6" y="76.3" text-anchor="middle">Smith</text>
+<rect class="bxw" x="117.6" y="58" width="57.2" height="28" rx="4"/>
+<text class="s" x="146.2" y="76.3" text-anchor="middle">didn't</text>
+<rect class="bx" x="180.8" y="58" width="35.6" height="28" rx="4"/>
+<text class="s" x="198.6" y="76.3" text-anchor="middle">pay</text>
+<rect class="bxw" x="222.4" y="58" width="50.0" height="28" rx="4"/>
+<text class="s" x="247.4" y="76.3" text-anchor="middle">$3.50</text>
+<rect class="bx" x="20" y="92" width="35.6" height="28" rx="4"/>
+<text class="s" x="37.8" y="110.3" text-anchor="middle">for</text>
+<rect class="bx" x="61.6" y="92" width="35.6" height="28" rx="4"/>
+<text class="s" x="79.4" y="110.3" text-anchor="middle">the</text>
+<rect class="bx" x="103.2" y="92" width="57.2" height="28" rx="4"/>
+<text class="s" x="131.8" y="110.3" text-anchor="middle">U.S.A.</text>
+<rect class="bxw" x="166.4" y="92" width="50.0" height="28" rx="4"/>
+<text class="s" x="191.4" y="110.3" text-anchor="middle">trip!</text>
+<text class="s wa" x="20" y="140">punctuation and n't stay glued on</text>
+<line class="gr" x1="20" y1="152" x2="460" y2="152"/>
+<text class="h" x="20" y="170">spaCy / NLTK: 12 tokens</text>
+<rect class="bx" x="20" y="178" width="35.6" height="28" rx="4"/>
+<text class="s" x="37.8" y="196.3" text-anchor="middle">Dr.</text>
+<rect class="bx" x="61.6" y="178" width="50.0" height="28" rx="4"/>
+<text class="s" x="86.6" y="196.3" text-anchor="middle">Smith</text>
+<rect class="bxo" x="117.6" y="178" width="35.6" height="28" rx="4"/>
+<text class="s" x="135.4" y="196.3" text-anchor="middle">did</text>
+<rect class="bxo" x="159.2" y="178" width="35.6" height="28" rx="4"/>
+<text class="s" x="177.0" y="196.3" text-anchor="middle">n't</text>
+<rect class="bx" x="200.8" y="178" width="35.6" height="28" rx="4"/>
+<text class="s" x="218.6" y="196.3" text-anchor="middle">pay</text>
+<rect class="bxo" x="242.4" y="178" width="21.2" height="28" rx="4"/>
+<text class="s" x="253.0" y="196.3" text-anchor="middle">$</text>
+<rect class="bxo" x="269.6" y="178" width="42.8" height="28" rx="4"/>
+<text class="s" x="291.0" y="196.3" text-anchor="middle">3.50</text>
+<rect class="bx" x="20" y="212" width="35.6" height="28" rx="4"/>
+<text class="s" x="37.8" y="230.3" text-anchor="middle">for</text>
+<rect class="bx" x="61.6" y="212" width="35.6" height="28" rx="4"/>
+<text class="s" x="79.4" y="230.3" text-anchor="middle">the</text>
+<rect class="bx" x="103.2" y="212" width="57.2" height="28" rx="4"/>
+<text class="s" x="131.8" y="230.3" text-anchor="middle">U.S.A.</text>
+<rect class="bxo" x="166.4" y="212" width="42.8" height="28" rx="4"/>
+<text class="s" x="187.8" y="230.3" text-anchor="middle">trip</text>
+<rect class="bxo" x="215.2" y="212" width="21.2" height="28" rx="4"/>
+<text class="s" x="225.8" y="230.3" text-anchor="middle">!</text>
+<text class="s ok" x="20" y="262">split where the rules say; U.S.A. and Dr. kept whole</text>
+</svg>
+<figcaption>A space split leaves punctuation glued to words. Library tokenizers split "didn't", "$3.50" and "trip!" but keep "U.S.A." whole.</figcaption>
+</figure>
+
 Lesson: do not build your own tokenizer unless domain is so unusual existing tools fail. Even then, think twice.
 
 ### Sentence Tokenization
@@ -145,6 +246,36 @@ Back to spam filter. After tokenization, many tokens are words like "the", "at",
 NLTK ships about 179 English stop words. spaCy has about 326. Reason to remove them: they dominate counts without adding topical signal. For TF-IDF spam filter, removing "the", "at", "you" lets model focus on words like "buy", "free", "pills", "discount".
 
 For years, I removed stop words from every pipeline. Then sentiment classifier labeled "this movie is not good" as positive. Problem: "not" was on stop word list. Remove it, "not good" becomes "good". Meaning flips.
+
+<figure class="dg">
+<svg viewBox="0 0 480 250" role="img" aria-label="The review this movie is not good. The stop word list removes this, is and not. What is left is movie good, which the model reads as positive.">
+<defs><marker id="b1101c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="20" y="24">Input: negative review</text>
+<rect class="bx" x="20" y="44" width="53.6" height="30" rx="4"/>
+<text class="m" x="46.8" y="64.0" text-anchor="middle">this</text>
+<rect class="bxa" x="83.6" y="44" width="62.0" height="30" rx="4"/>
+<text x="114.6" y="64.0" text-anchor="middle">movie</text>
+<rect class="bx" x="155.6" y="44" width="36.8" height="30" rx="4"/>
+<text class="m" x="174.0" y="64.0" text-anchor="middle">is</text>
+<rect class="bxw" x="202.4" y="44" width="45.2" height="30" rx="4"/>
+<text class="wa" x="225.0" y="64.0" text-anchor="middle">not</text>
+<rect class="bxa" x="257.6" y="44" width="53.6" height="30" rx="4"/>
+<text x="284.4" y="64.0" text-anchor="middle">good</text>
+<text class="s m" x="330" y="64">label: negative</text>
+<path class="lw dash" d="M28,59 H66 M163,59 H185 M210,59 H240"/>
+<text class="s wa" x="20" y="98">this, is, not are on the stop list</text>
+<path class="lw" d="M60,108 V144" marker-end="url(#b1101c)"/>
+<text class="s m" x="72" y="130">remove stop words</text>
+<rect class="bxa" x="20" y="150" width="62.0" height="30" rx="4"/>
+<text x="51.0" y="170.0" text-anchor="middle">movie</text>
+<rect class="bxa" x="92.0" y="150" width="53.6" height="30" rx="4"/>
+<text x="118.8" y="170.0" text-anchor="middle">good</text>
+<text class="s wa" x="200" y="170">model reads: positive</text>
+<text class="s m" x="20" y="214">Bag of words: drop them, it helps.</text>
+<text class="s m" x="20" y="234">BERT, LSTM: keep them, order matters.</text>
+</svg>
+<figcaption>Removing stop words also removes "not", so a negative review turns into "movie good".</figcaption>
+</figure>
 
 Phrase "to be or not to be" becomes nothing after stop word removal. Every token is stop word.
 
@@ -228,6 +359,51 @@ for word, pos in test_words:
 
 Differences are stark. Stemmer returns fragments like "oper", "studi", "fli". Lemmatizer returns real English words, but needs POS hint. "Better" → "good" requires vocabulary knowledge, not string chopping.
 
+<figure class="dg">
+<svg viewBox="0 0 480 306" role="img" aria-label="Left: a stemmer maps buying and buys to buy, but maps university and universal both to univers, and keeps alumnus and alumni apart. Right: a lemmatizer with part of speech maps better to good, mice to mouse, saw as a verb to see and saw as a noun to saw.">
+<defs><marker id="b1101d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b1101d2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="10" y="22">Stemmer: chop suffix</text>
+<text class="h" x="260" y="22">Lemmatizer: dictionary</text>
+<line class="gr" x1="248" y1="8" x2="248" y2="300"/>
+<rect class="bx" x="10" y="40" width="92" height="26" rx="4"/><text class="s" x="56.0" y="57.3" text-anchor="middle">buying</text>
+<rect class="bx" x="10" y="72" width="92" height="26" rx="4"/><text class="s" x="56.0" y="89.3" text-anchor="middle">buys</text>
+<rect class="bxo" x="150" y="56" width="86" height="26" rx="4"/><text class="s" x="193.0" y="73.3" text-anchor="middle">buy</text>
+<path class="ln" d="M102,53 L146,66" marker-end="url(#b1101d)"/>
+<path class="ln" d="M102,85 L146,72" marker-end="url(#b1101d)"/>
+<rect class="bx" x="10" y="116" width="92" height="26" rx="4"/><text class="s" x="56.0" y="133.3" text-anchor="middle">university</text>
+<rect class="bx" x="10" y="148" width="92" height="26" rx="4"/><text class="s" x="56.0" y="165.3" text-anchor="middle">universal</text>
+<rect class="bxw" x="150" y="132" width="86" height="26" rx="4"/><text class="s" x="193.0" y="149.3" text-anchor="middle">univers</text>
+<path class="ln" d="M102,129 L146,142" marker-end="url(#b1101d)"/>
+<path class="ln" d="M102,161 L146,148" marker-end="url(#b1101d)"/>
+<text class="s wa" x="150" y="178">over-stem</text>
+<rect class="bx" x="10" y="196" width="92" height="26" rx="4"/><text class="s" x="56.0" y="213.3" text-anchor="middle">alumnus</text>
+<rect class="bx" x="10" y="228" width="92" height="26" rx="4"/><text class="s" x="56.0" y="245.3" text-anchor="middle">alumni</text>
+<rect class="bxw" x="150" y="196" width="86" height="26" rx="4"/><text class="s" x="193.0" y="213.3" text-anchor="middle">alumnus</text>
+<rect class="bxw" x="150" y="228" width="86" height="26" rx="4"/><text class="s" x="193.0" y="245.3" text-anchor="middle">alumni</text>
+<path class="ln" d="M102,209 H146" marker-end="url(#b1101d)"/>
+<path class="ln" d="M102,241 H146" marker-end="url(#b1101d)"/>
+<text class="s wa" x="150" y="272">under-stem</text>
+<text class="s m" x="10" y="294">fast, but no word knowledge</text>
+<rect class="bx" x="260" y="40" width="100" height="26" rx="4"/><text class="s" x="310.0" y="57.3" text-anchor="middle">better ADJ</text>
+<rect class="bxo" x="400" y="40" width="70" height="26" rx="4"/><text class="s" x="435.0" y="57.3" text-anchor="middle">good</text>
+<path class="lo" d="M360,53 H396" marker-end="url(#b1101d2)"/>
+<rect class="bx" x="260" y="80" width="100" height="26" rx="4"/><text class="s" x="310.0" y="97.3" text-anchor="middle">mice N</text>
+<rect class="bxo" x="400" y="80" width="70" height="26" rx="4"/><text class="s" x="435.0" y="97.3" text-anchor="middle">mouse</text>
+<path class="lo" d="M360,93 H396" marker-end="url(#b1101d2)"/>
+<rect class="bx" x="260" y="120" width="100" height="26" rx="4"/><text class="s" x="310.0" y="137.3" text-anchor="middle">saw V</text>
+<rect class="bxo" x="400" y="120" width="70" height="26" rx="4"/><text class="s" x="435.0" y="137.3" text-anchor="middle">see</text>
+<path class="lo" d="M360,133 H396" marker-end="url(#b1101d2)"/>
+<rect class="bx" x="260" y="160" width="100" height="26" rx="4"/><text class="s" x="310.0" y="177.3" text-anchor="middle">saw N</text>
+<rect class="bxo" x="400" y="160" width="70" height="26" rx="4"/><text class="s" x="435.0" y="177.3" text-anchor="middle">saw</text>
+<path class="lo" d="M360,173 H396" marker-end="url(#b1101d2)"/>
+<text class="s ok" x="260" y="216">real words back</text>
+<text class="s m" x="260" y="240">same "saw", other POS,</text>
+<text class="s m" x="260" y="258">other lemma</text>
+<text class="s m" x="260" y="294">slower, needs POS</text>
+</svg>
+<figcaption>The stemmer cuts strings and can merge or split the wrong words. The lemmatizer looks words up and uses the part of speech.</figcaption>
+</figure>
+
 For spam filter, either approach works; vocabulary is simple and stemming errors matter little. For medical NLP, where "operating" and "operation" may need to stay distinct, lemmatization is worth extra cost. For transformers like BERT and GPT, use neither. Their subword tokenizers like BPE and WordPiece handle morphological variation implicitly.
 
 Now you have full text-cleaning mental model: normalization orders messy text, tokenization splits it, stop word removal drops noise when appropriate, and stemming or lemmatization collapses variants. That is *mise en place*. Result: clean list of meaningful tokens from raw text.
@@ -243,6 +419,174 @@ Return to five emails, now cleaned and tokenized. Need numbers. Simplest method:
 Across five emails, suppose unique tokens are {buy, cheap, pills, now, meeting, tomorrow, won, free, tickets, claim, review, quarterly, report, discount}. Total: 14 words. Each email becomes length-14 vector, one slot per vocabulary word.
 
 **Bag of Words** fills each slot with count of how many times word appears in email. Email 5 ("discount pills buy buy buy") gets 3 in "buy", 1 in "pills", 1 in "discount", zeros elsewhere. Email 2 ("meeting at 3pm tomorrow") — after stop word and number removal — might get 1 in "meeting" and 1 in "tomorrow", zeros elsewhere.
+
+<figure class="dg">
+<svg viewBox="0 0 480 288" role="img" aria-label="A grid with 5 email rows and 14 vocabulary columns. Each cell holds a word count. Email 5 has 3 in the buy column. Most cells are zero.">
+<text class="h" x="20" y="22">Bag of Words: 5 emails × 14 words</text>
+<text class="s" x="77.0" y="94" transform="rotate(-60 77.0 94)">buy</text>
+<text class="s" x="103.0" y="94" transform="rotate(-60 103.0 94)">cheap</text>
+<text class="s" x="129.0" y="94" transform="rotate(-60 129.0 94)">pills</text>
+<text class="s" x="155.0" y="94" transform="rotate(-60 155.0 94)">now</text>
+<text class="s" x="181.0" y="94" transform="rotate(-60 181.0 94)">meeting</text>
+<text class="s" x="207.0" y="94" transform="rotate(-60 207.0 94)">tomorrow</text>
+<text class="s" x="233.0" y="94" transform="rotate(-60 233.0 94)">won</text>
+<text class="s" x="259.0" y="94" transform="rotate(-60 259.0 94)">free</text>
+<text class="s" x="285.0" y="94" transform="rotate(-60 285.0 94)">tickets</text>
+<text class="s" x="311.0" y="94" transform="rotate(-60 311.0 94)">claim</text>
+<text class="s" x="337.0" y="94" transform="rotate(-60 337.0 94)">review</text>
+<text class="s" x="363.0" y="94" transform="rotate(-60 363.0 94)">quarterly</text>
+<text class="s" x="389.0" y="94" transform="rotate(-60 389.0 94)">report</text>
+<text class="s" x="415.0" y="94" transform="rotate(-60 415.0 94)">discount</text>
+<text class="s" x="50" y="118" text-anchor="end">E1</text>
+<rect class="bxa" x="60" y="100" width="26" height="26"/>
+<text class="s" x="73.0" y="118" text-anchor="middle">1</text>
+<rect class="bxa" x="86" y="100" width="26" height="26"/>
+<text class="s" x="99.0" y="118" text-anchor="middle">1</text>
+<rect class="bxa" x="112" y="100" width="26" height="26"/>
+<text class="s" x="125.0" y="118" text-anchor="middle">1</text>
+<rect class="bxa" x="138" y="100" width="26" height="26"/>
+<text class="s" x="151.0" y="118" text-anchor="middle">1</text>
+<rect class="bx" x="164" y="100" width="26" height="26"/>
+<text class="s m" x="177.0" y="117" text-anchor="middle">·</text>
+<rect class="bx" x="190" y="100" width="26" height="26"/>
+<text class="s m" x="203.0" y="117" text-anchor="middle">·</text>
+<rect class="bx" x="216" y="100" width="26" height="26"/>
+<text class="s m" x="229.0" y="117" text-anchor="middle">·</text>
+<rect class="bx" x="242" y="100" width="26" height="26"/>
+<text class="s m" x="255.0" y="117" text-anchor="middle">·</text>
+<rect class="bx" x="268" y="100" width="26" height="26"/>
+<text class="s m" x="281.0" y="117" text-anchor="middle">·</text>
+<rect class="bx" x="294" y="100" width="26" height="26"/>
+<text class="s m" x="307.0" y="117" text-anchor="middle">·</text>
+<rect class="bx" x="320" y="100" width="26" height="26"/>
+<text class="s m" x="333.0" y="117" text-anchor="middle">·</text>
+<rect class="bx" x="346" y="100" width="26" height="26"/>
+<text class="s m" x="359.0" y="117" text-anchor="middle">·</text>
+<rect class="bx" x="372" y="100" width="26" height="26"/>
+<text class="s m" x="385.0" y="117" text-anchor="middle">·</text>
+<rect class="bx" x="398" y="100" width="26" height="26"/>
+<text class="s m" x="411.0" y="117" text-anchor="middle">·</text>
+<text class="s" x="50" y="144" text-anchor="end">E2</text>
+<rect class="bx" x="60" y="126" width="26" height="26"/>
+<text class="s m" x="73.0" y="143" text-anchor="middle">·</text>
+<rect class="bx" x="86" y="126" width="26" height="26"/>
+<text class="s m" x="99.0" y="143" text-anchor="middle">·</text>
+<rect class="bx" x="112" y="126" width="26" height="26"/>
+<text class="s m" x="125.0" y="143" text-anchor="middle">·</text>
+<rect class="bx" x="138" y="126" width="26" height="26"/>
+<text class="s m" x="151.0" y="143" text-anchor="middle">·</text>
+<rect class="bxa" x="164" y="126" width="26" height="26"/>
+<text class="s" x="177.0" y="144" text-anchor="middle">1</text>
+<rect class="bxa" x="190" y="126" width="26" height="26"/>
+<text class="s" x="203.0" y="144" text-anchor="middle">1</text>
+<rect class="bx" x="216" y="126" width="26" height="26"/>
+<text class="s m" x="229.0" y="143" text-anchor="middle">·</text>
+<rect class="bx" x="242" y="126" width="26" height="26"/>
+<text class="s m" x="255.0" y="143" text-anchor="middle">·</text>
+<rect class="bx" x="268" y="126" width="26" height="26"/>
+<text class="s m" x="281.0" y="143" text-anchor="middle">·</text>
+<rect class="bx" x="294" y="126" width="26" height="26"/>
+<text class="s m" x="307.0" y="143" text-anchor="middle">·</text>
+<rect class="bx" x="320" y="126" width="26" height="26"/>
+<text class="s m" x="333.0" y="143" text-anchor="middle">·</text>
+<rect class="bx" x="346" y="126" width="26" height="26"/>
+<text class="s m" x="359.0" y="143" text-anchor="middle">·</text>
+<rect class="bx" x="372" y="126" width="26" height="26"/>
+<text class="s m" x="385.0" y="143" text-anchor="middle">·</text>
+<rect class="bx" x="398" y="126" width="26" height="26"/>
+<text class="s m" x="411.0" y="143" text-anchor="middle">·</text>
+<text class="s" x="50" y="170" text-anchor="end">E3</text>
+<rect class="bx" x="60" y="152" width="26" height="26"/>
+<text class="s m" x="73.0" y="169" text-anchor="middle">·</text>
+<rect class="bx" x="86" y="152" width="26" height="26"/>
+<text class="s m" x="99.0" y="169" text-anchor="middle">·</text>
+<rect class="bx" x="112" y="152" width="26" height="26"/>
+<text class="s m" x="125.0" y="169" text-anchor="middle">·</text>
+<rect class="bxa" x="138" y="152" width="26" height="26"/>
+<text class="s" x="151.0" y="170" text-anchor="middle">1</text>
+<rect class="bx" x="164" y="152" width="26" height="26"/>
+<text class="s m" x="177.0" y="169" text-anchor="middle">·</text>
+<rect class="bx" x="190" y="152" width="26" height="26"/>
+<text class="s m" x="203.0" y="169" text-anchor="middle">·</text>
+<rect class="bxa" x="216" y="152" width="26" height="26"/>
+<text class="s" x="229.0" y="170" text-anchor="middle">1</text>
+<rect class="bxa" x="242" y="152" width="26" height="26"/>
+<text class="s" x="255.0" y="170" text-anchor="middle">1</text>
+<rect class="bxa" x="268" y="152" width="26" height="26"/>
+<text class="s" x="281.0" y="170" text-anchor="middle">1</text>
+<rect class="bxa" x="294" y="152" width="26" height="26"/>
+<text class="s" x="307.0" y="170" text-anchor="middle">1</text>
+<rect class="bx" x="320" y="152" width="26" height="26"/>
+<text class="s m" x="333.0" y="169" text-anchor="middle">·</text>
+<rect class="bx" x="346" y="152" width="26" height="26"/>
+<text class="s m" x="359.0" y="169" text-anchor="middle">·</text>
+<rect class="bx" x="372" y="152" width="26" height="26"/>
+<text class="s m" x="385.0" y="169" text-anchor="middle">·</text>
+<rect class="bx" x="398" y="152" width="26" height="26"/>
+<text class="s m" x="411.0" y="169" text-anchor="middle">·</text>
+<text class="s" x="50" y="196" text-anchor="end">E4</text>
+<rect class="bx" x="60" y="178" width="26" height="26"/>
+<text class="s m" x="73.0" y="195" text-anchor="middle">·</text>
+<rect class="bx" x="86" y="178" width="26" height="26"/>
+<text class="s m" x="99.0" y="195" text-anchor="middle">·</text>
+<rect class="bx" x="112" y="178" width="26" height="26"/>
+<text class="s m" x="125.0" y="195" text-anchor="middle">·</text>
+<rect class="bx" x="138" y="178" width="26" height="26"/>
+<text class="s m" x="151.0" y="195" text-anchor="middle">·</text>
+<rect class="bx" x="164" y="178" width="26" height="26"/>
+<text class="s m" x="177.0" y="195" text-anchor="middle">·</text>
+<rect class="bx" x="190" y="178" width="26" height="26"/>
+<text class="s m" x="203.0" y="195" text-anchor="middle">·</text>
+<rect class="bx" x="216" y="178" width="26" height="26"/>
+<text class="s m" x="229.0" y="195" text-anchor="middle">·</text>
+<rect class="bx" x="242" y="178" width="26" height="26"/>
+<text class="s m" x="255.0" y="195" text-anchor="middle">·</text>
+<rect class="bx" x="268" y="178" width="26" height="26"/>
+<text class="s m" x="281.0" y="195" text-anchor="middle">·</text>
+<rect class="bx" x="294" y="178" width="26" height="26"/>
+<text class="s m" x="307.0" y="195" text-anchor="middle">·</text>
+<rect class="bxa" x="320" y="178" width="26" height="26"/>
+<text class="s" x="333.0" y="196" text-anchor="middle">1</text>
+<rect class="bxa" x="346" y="178" width="26" height="26"/>
+<text class="s" x="359.0" y="196" text-anchor="middle">1</text>
+<rect class="bxa" x="372" y="178" width="26" height="26"/>
+<text class="s" x="385.0" y="196" text-anchor="middle">1</text>
+<rect class="bx" x="398" y="178" width="26" height="26"/>
+<text class="s m" x="411.0" y="195" text-anchor="middle">·</text>
+<text class="s" x="50" y="222" text-anchor="end">E5</text>
+<rect class="bxw" x="60" y="204" width="26" height="26"/>
+<text class="s" x="73.0" y="222" text-anchor="middle">3</text>
+<rect class="bx" x="86" y="204" width="26" height="26"/>
+<text class="s m" x="99.0" y="221" text-anchor="middle">·</text>
+<rect class="bxa" x="112" y="204" width="26" height="26"/>
+<text class="s" x="125.0" y="222" text-anchor="middle">1</text>
+<rect class="bx" x="138" y="204" width="26" height="26"/>
+<text class="s m" x="151.0" y="221" text-anchor="middle">·</text>
+<rect class="bx" x="164" y="204" width="26" height="26"/>
+<text class="s m" x="177.0" y="221" text-anchor="middle">·</text>
+<rect class="bx" x="190" y="204" width="26" height="26"/>
+<text class="s m" x="203.0" y="221" text-anchor="middle">·</text>
+<rect class="bx" x="216" y="204" width="26" height="26"/>
+<text class="s m" x="229.0" y="221" text-anchor="middle">·</text>
+<rect class="bx" x="242" y="204" width="26" height="26"/>
+<text class="s m" x="255.0" y="221" text-anchor="middle">·</text>
+<rect class="bx" x="268" y="204" width="26" height="26"/>
+<text class="s m" x="281.0" y="221" text-anchor="middle">·</text>
+<rect class="bx" x="294" y="204" width="26" height="26"/>
+<text class="s m" x="307.0" y="221" text-anchor="middle">·</text>
+<rect class="bx" x="320" y="204" width="26" height="26"/>
+<text class="s m" x="333.0" y="221" text-anchor="middle">·</text>
+<rect class="bx" x="346" y="204" width="26" height="26"/>
+<text class="s m" x="359.0" y="221" text-anchor="middle">·</text>
+<rect class="bx" x="372" y="204" width="26" height="26"/>
+<text class="s m" x="385.0" y="221" text-anchor="middle">·</text>
+<rect class="bxa" x="398" y="204" width="26" height="26"/>
+<text class="s" x="411.0" y="222" text-anchor="middle">1</text>
+<text class="s m" x="20" y="256">17 of 70 cells are not zero. With 50,000 words,</text>
+<text class="s m" x="20" y="274">about 99.6% are zero, so keep the matrix sparse.</text>
+</svg>
+<figcaption>Each email becomes one row of word counts. Most cells are zero, and word order is gone.</figcaption>
+</figure>
 
 Whole algorithm: count words. Ignore word order, grammar, sentence structure, tone, meaning. Name fits. Treat document like bag, shake it, keep only which words fell out and how many.
 
@@ -302,6 +646,40 @@ If word appears in all five emails, df = 5 and IDF = log(5/5) = 0. Weight goes t
 
 If word appears in only one email — say "quarterly" in Email 4 — then df("quarterly") = 1 and IDF = log(5/1) ≈ 1.609. Highest weight. Makes sense: "quarterly" uniquely identifies Email 4.
 
+<figure class="dg">
+<svg viewBox="0 0 480 316" role="img" aria-label="Bar chart of IDF against document frequency for N = 5: df 1 gives 1.609, df 2 gives 0.916, df 3 gives 0.511, df 4 gives 0.223, df 5 gives 0.">
+<text class="h" x="20" y="22">IDF(t) = log(5 / df), N = 5 emails</text>
+<path class="ln" d="M70,230 H470 M70,230 V44"/>
+<text class="s m" x="64" y="234" text-anchor="end">0</text>
+<text class="s m" x="64" y="184.0" text-anchor="end">0.5</text>
+<line class="gr" x1="70" y1="180.0" x2="470" y2="180.0"/>
+<text class="s m" x="64" y="134.0" text-anchor="end">1.0</text>
+<line class="gr" x1="70" y1="130.0" x2="470" y2="130.0"/>
+<text class="s m" x="64" y="84.0" text-anchor="end">1.5</text>
+<line class="gr" x1="70" y1="80.0" x2="470" y2="80.0"/>
+<rect class="bxo" x="88" y="69.1" width="44" height="160.9"/>
+<text class="s" x="110" y="63.1" text-anchor="middle">1.609</text>
+<text class="s" x="110" y="248" text-anchor="middle">1</text>
+<text class="s ok" x="110" y="266" text-anchor="middle">quarterly</text>
+<rect class="bxa" x="166" y="138.4" width="44" height="91.6"/>
+<text class="s" x="188" y="132.4" text-anchor="middle">0.916</text>
+<text class="s" x="188" y="248" text-anchor="middle">2</text>
+<text class="s ac" x="188" y="282" text-anchor="middle">pills, buy</text>
+<rect class="bxa" x="244" y="178.9" width="44" height="51.1"/>
+<text class="s" x="266" y="172.9" text-anchor="middle">0.511</text>
+<text class="s" x="266" y="248" text-anchor="middle">3</text>
+<rect class="bxa" x="322" y="207.7" width="44" height="22.3"/>
+<text class="s" x="344" y="201.7" text-anchor="middle">0.223</text>
+<text class="s" x="344" y="248" text-anchor="middle">4</text>
+<line class="lw" x1="400" y1="230" x2="444" y2="230"/>
+<text class="s" x="422" y="224.0" text-anchor="middle">0.000</text>
+<text class="s" x="422" y="248" text-anchor="middle">5</text>
+<text class="s wa" x="422" y="266" text-anchor="middle">in all 5</text>
+<text class="s m" x="275" y="306" text-anchor="middle">df = emails that contain the word</text>
+</svg>
+<figcaption>The rarer the word, the higher its IDF. A word in every email gets weight zero.</figcaption>
+</figure>
+
 ### Why the Logarithm?
 
 Why log? Without it, word in 1 of 1,000 documents gets weight 1,000; word in 1 of 10,000 gets 10,000. That makes rarity scale linearly, but informativeness does not. Jump from 50% coverage to 10% matters far more than jump from 0.1% to 0.02%.
@@ -356,6 +734,28 @@ With TF-IDF vectors, we can measure document similarity. Standard metric: **cosi
 
 Why cosine, not Euclidean distance? Cosine ignores length. A 5,000-word article and 50-word abstract on same topic have different magnitudes but similar direction. Cosine captures direction. Euclidean says far apart because one vector is longer. In spam filter, short "buy pills" and long "buy cheap pills now buy them today" should look similar. Cosine does that.
 
+<figure class="dg">
+<svg viewBox="0 0 480 276" role="img" aria-label="Two vectors point the same way, one short and one long. The angle between them is zero, so cosine is 1, but the Euclidean distance between their tips is large. A third vector points another way, with a wide angle.">
+<defs><marker id="b1101g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="b1101g2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker><marker id="b1101g3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="20" y="22">Same topic, different length</text>
+<path class="ln" d="M60,250 H460 M60,250 V40"/>
+<text class="s m" x="460" y="268" text-anchor="end">count of "buy"</text>
+<text class="s m" x="54" y="36">count of "pills"</text>
+<path class="lo" d="M60,250 L380,90" marker-end="url(#b1101g2)"/>
+<text class="s ok" x="392" y="96">long email</text>
+<path class="la" d="M60,250 L160,200" marker-end="url(#b1101g)"/>
+<text class="s ac" x="168" y="218">short email</text>
+<path class="lw dash" d="M153,186 L373,76"/>
+<path class="lw" d="M149,178 l8,16 M369,68 l8,16"/>
+<text class="s wa" x="150" y="128">Euclid: far</text>
+<path class="ln" d="M60,250 L140,90" marker-end="url(#b1101g3)"/>
+<text class="s m" x="146" y="92">other topic: low cos</text>
+<path class="ln" d="M104.7,227.6 A50,50 0 0 0 82.4,205.3"/>
+<text class="s ac" x="200" y="240">same direction: cos ≈ 1</text>
+</svg>
+<figcaption>Cosine looks only at direction, so a short and a long email on the same topic still match.</figcaption>
+</figure>
+
 ```python
 sim = cosine_similarity(X)
 print("Email 1 vs Email 5:", round(sim[0][4], 3))
@@ -401,6 +801,37 @@ print(f"  Unigrams only:  {X1.shape[1]} features")
 print(f"  Uni + Bigrams:  {X2.shape[1]} features")
 print(f"  Uni + Bi + Tri: {X3.shape[1]} features")
 ```
+
+<figure class="dg">
+<svg viewBox="0 0 480 318" role="img" aria-label="The sentence buy cheap pills now has 4 unigrams, 3 bigrams and 2 trigrams. For the 3 example emails the feature count grows from 10 with unigrams to 18 with bigrams to 23 with trigrams.">
+<text class="h" x="20" y="22">Windows over "buy cheap pills now"</text>
+<rect class="bx" x="20" y="36" width="90" height="28" rx="4"/><text class="s" x="65" y="54" text-anchor="middle">buy</text>
+<rect class="bx" x="120" y="36" width="90" height="28" rx="4"/><text class="s" x="165" y="54" text-anchor="middle">cheap</text>
+<rect class="bx" x="220" y="36" width="90" height="28" rx="4"/><text class="s" x="265" y="54" text-anchor="middle">pills</text>
+<rect class="bx" x="320" y="36" width="90" height="28" rx="4"/><text class="s" x="365" y="54" text-anchor="middle">now</text>
+<text class="s m" x="430" y="54">n=1: 4</text>
+<text class="s m" x="430" y="90">n=2: 3</text>
+<path class="la" d="M26,76 V82 H204 V76"/>
+<path class="la" d="M126,88 V94 H304 V88"/>
+<path class="la" d="M226,76 V82 H404 V76"/>
+<text class="s m" x="430" y="126">n=3: 2</text>
+<path class="lw" d="M26,112 V118 H304 V112"/>
+<path class="lw" d="M126,124 V130 H404 V124"/>
+<line class="gr" x1="20" y1="148" x2="460" y2="148"/>
+<text class="h" x="20" y="172">Features for the 3 example emails</text>
+<text class="s mono" x="20" y="206">(1, 1)</text>
+<rect class="bx" x="80" y="188" width="140" height="24"/>
+<text class="s" x="228" y="205">10</text>
+<text class="s mono" x="20" y="240">(1, 2)</text>
+<rect class="bxa" x="80" y="222" width="252" height="24"/>
+<text class="s" x="340" y="239">18</text>
+<text class="s mono" x="20" y="274">(1, 3)</text>
+<rect class="bxw" x="80" y="256" width="322" height="24"/>
+<text class="s" x="410" y="273">23</text>
+<text class="s m" x="20" y="306">Bigger n: more columns, more zeros</text>
+</svg>
+<figcaption>Each larger n adds overlapping windows, so the vocabulary grows fast: 10, then 18, then 23 features here.</figcaption>
+</figure>
 
 Tradeoff: vocabulary explosion. If you have 50,000 unigrams, adding bigrams might push you to 500,000 features. Trigrams can push into millions. Vectors get longer and sparser. Eventually storage cost for mostly-zero vectors outweighs extra signal.
 

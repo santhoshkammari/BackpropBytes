@@ -82,6 +82,34 @@ Why discount? Two reasons. **Mathematical**: without discounting, sum of rewards
 
 γ = 0: agent completely myopic — only cares about next reward. γ = 0.99: very far-sighted. Most systems use γ between 0.95 and 0.999.
 
+<figure class="dg">
+<svg viewBox="0 0 480 250" role="img" aria-label="Weight gamma to the power t for rewards t steps ahead. With gamma 0 only t equals 0 counts. With 0.95 the weight is near zero by 100 steps. With 0.99 it is still about 0.37 at 100 steps.">
+<path class="ln" d="M50,200 H440 M50,200 V30"/>
+<text class="s m" x="44" y="204" text-anchor="end">0</text>
+<text class="s m" x="44" y="124" text-anchor="end">0.5</text>
+<line class="gr dash" x1="50" y1="120.0" x2="430" y2="120.0"/>
+<text class="s m" x="44" y="44" text-anchor="end">1</text>
+<line class="gr dash" x1="50" y1="40" x2="430" y2="40"/>
+<text class="s m" x="50" y="218" text-anchor="middle">0</text>
+<text class="s m" x="145" y="218" text-anchor="middle">25</text>
+<text class="s m" x="240" y="218" text-anchor="middle">50</text>
+<text class="s m" x="335" y="218" text-anchor="middle">75</text>
+<text class="s m" x="430" y="218" text-anchor="middle">100</text>
+<text class="s m" x="240" y="238" text-anchor="middle">steps ahead t</text>
+<text class="s m" x="54" y="24">weight γᵗ of a reward t steps ahead</text>
+<path class="la" d="M50.0,40.0 L57.6,43.2 L65.2,46.3 L72.8,49.4 L80.4,52.4 L88.0,55.3 L95.6,58.2 L103.2,61.0 L110.8,63.8 L118.4,66.5 L126.0,69.1 L133.6,71.7 L141.2,74.3 L148.8,76.8 L156.4,79.2 L164.0,81.6 L171.6,84.0 L179.2,86.3 L186.8,88.6 L194.4,90.8 L202.0,93.0 L209.6,95.1 L217.2,97.2 L224.8,99.2 L232.4,101.2 L240.0,103.2 L247.6,105.1 L255.2,107.0 L262.8,108.9 L270.4,110.7 L278.0,112.5 L285.6,114.2 L293.2,115.9 L300.8,117.6 L308.4,119.2 L316.0,120.8 L323.6,122.4 L331.2,123.9 L338.8,125.5 L346.4,126.9 L354.0,128.4 L361.6,129.8 L369.2,131.2 L376.8,132.6 L384.4,133.9 L392.0,135.2 L399.6,136.5 L407.2,137.8 L414.8,139.0 L422.4,140.2 L430.0,141.4"/>
+<path class="lo" d="M50.0,40.0 L57.6,55.6 L65.2,69.7 L72.8,82.4 L80.4,93.9 L88.0,104.2 L95.6,113.5 L103.2,122.0 L110.8,129.6 L118.4,136.4 L126.0,142.6 L133.6,148.2 L141.2,153.3 L148.8,157.8 L156.4,161.9 L164.0,165.7 L171.6,169.0 L179.2,172.0 L186.8,174.8 L194.4,177.2 L202.0,179.4 L209.6,181.4 L217.2,183.3 L224.8,184.9 L232.4,186.4 L240.0,187.7 L247.6,188.9 L255.2,190.0 L262.8,191.0 L270.4,191.8 L278.0,192.6 L285.6,193.3 L293.2,194.0 L300.8,194.6 L308.4,195.1 L316.0,195.6 L323.6,196.0 L331.2,196.4 L338.8,196.8 L346.4,197.1 L354.0,197.4 L361.6,197.6 L369.2,197.8 L376.8,198.1 L384.4,198.2 L392.0,198.4 L399.6,198.6 L407.2,198.7 L414.8,198.8 L422.4,199.0 L430.0,199.1"/>
+<path class="lw" d="M50,40 V200"/>
+<path class="la" d="M300,58 h24"/>
+<text class="s" x="330" y="62">γ = 0.99</text>
+<path class="lo" d="M300,78 h24"/>
+<text class="s" x="330" y="82">γ = 0.95</text>
+<path class="lw" d="M300,98 h24"/>
+<text class="s" x="330" y="102">γ = 0: only t = 0</text>
+</svg>
+<figcaption>The discount γ sets how far ahead the agent looks: γ = 0.99 still gives a reward 100 steps away about a third of its weight.</figcaption>
+</figure>
+
 ```python
 import numpy as np
 
@@ -128,6 +156,56 @@ else:
     print(f"Random agent failed after 200 steps, reward: {total_reward:.2f}")
 ```
 
+<figure class="dg">
+<svg viewBox="0 0 480 272" role="img" aria-label="The 4 by 4 GridWorld. Start at row 0 column 0, goal at row 3 column 3. Actions 0 up, 1 right, 2 down, 3 left; moves off the edge stay in place. Each step costs 0.01 and the goal gives plus 1. The best path takes 6 steps for a return of 0.95.">
+<defs><marker id="b1007ba" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="b1007bb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="s m" x="65" y="32" text-anchor="middle">c=0</text>
+<text class="s m" x="115" y="32" text-anchor="middle">c=1</text>
+<text class="s m" x="165" y="32" text-anchor="middle">c=2</text>
+<text class="s m" x="215" y="32" text-anchor="middle">c=3</text>
+<text class="s m" x="34" y="70" text-anchor="end">r=0</text>
+<text class="s m" x="34" y="120" text-anchor="end">r=1</text>
+<text class="s m" x="34" y="170" text-anchor="end">r=2</text>
+<text class="s m" x="34" y="220" text-anchor="end">r=3</text>
+<rect class="bxa" x="40" y="40" width="50" height="50" rx="0"/>
+<rect class="bx" x="90" y="40" width="50" height="50" rx="0"/>
+<rect class="bx" x="140" y="40" width="50" height="50" rx="0"/>
+<rect class="bx" x="190" y="40" width="50" height="50" rx="0"/>
+<rect class="bx" x="40" y="90" width="50" height="50" rx="0"/>
+<rect class="bx" x="90" y="90" width="50" height="50" rx="0"/>
+<rect class="bx" x="140" y="90" width="50" height="50" rx="0"/>
+<rect class="bx" x="190" y="90" width="50" height="50" rx="0"/>
+<rect class="bx" x="40" y="140" width="50" height="50" rx="0"/>
+<rect class="bx" x="90" y="140" width="50" height="50" rx="0"/>
+<rect class="bx" x="140" y="140" width="50" height="50" rx="0"/>
+<rect class="bx" x="190" y="140" width="50" height="50" rx="0"/>
+<rect class="bx" x="40" y="190" width="50" height="50" rx="0"/>
+<rect class="bx" x="90" y="190" width="50" height="50" rx="0"/>
+<rect class="bx" x="140" y="190" width="50" height="50" rx="0"/>
+<rect class="bxo" x="190" y="190" width="50" height="50" rx="0"/>
+<text class="s" x="65" y="84" text-anchor="middle">start</text>
+<text class="s ok" x="215" y="220" text-anchor="middle">goal</text>
+<path class="la" d="M88,62 H215 V200" marker-end="url(#b1007ba)"/>
+<text class="s wa" x="150" y="118" text-anchor="middle">−0.01 each step</text>
+<text class="h" x="290" y="40">actions</text>
+<circle class="fm" cx="350" cy="96" r="4"/>
+<path class="ln" d="M350.0,88.5 L350,66" marker-end="url(#b1007bb)"/>
+<text class="s" x="350" y="58" text-anchor="middle">0 up</text>
+<path class="ln" d="M357.5,96.0 L380,96" marker-end="url(#b1007bb)"/>
+<text class="s" x="388" y="100">1 right</text>
+<path class="ln" d="M350.0,103.5 L350,126" marker-end="url(#b1007bb)"/>
+<text class="s" x="350" y="146" text-anchor="middle">2 down</text>
+<path class="ln" d="M342.5,96.0 L320,96" marker-end="url(#b1007bb)"/>
+<text class="s" x="312" y="100" text-anchor="end">3 left</text>
+<text class="s m" x="290" y="178">off the edge: stay put</text>
+<text class="s ok" x="290" y="206">+1.0 at goal (3,3)</text>
+<text class="s" x="290" y="224">best path: 6 steps</text>
+<text class="s ac" x="290" y="242">return = 5×(−0.01) + 1</text>
+<text class="s ac" x="355" y="260">= 0.95</text>
+</svg>
+<figcaption>GridWorld from the code: a shortest route takes 6 moves, so the best total reward is 0.95.</figcaption>
+</figure>
+
 Random agent stumbles around grid. Point of RL: replace random policy with intelligent one.
 
 ## Value Functions
@@ -165,6 +243,42 @@ Key insight that makes RL tractable: value of state expressed *recursively* in t
 `V^π(s) = Σ_a π(a|s) · Σ_{s'} P(s'|s,a) · [ R(s,a,s') + γ · V^π(s') ]`
 
 Value of s = expected immediate reward + discounted value of where you end up. Recursive structure is engine of RL. Every algorithm — DP, TD learning, Q-learning — is different way to solve or approximate this equation.
+
+<figure class="dg">
+<svg viewBox="0 0 480 268" role="img" aria-label="Backup tree for the Bellman equation. From state s the policy picks actions a1 or a2 with probability pi of a given s; each action leads to next states s-prime with probability P. Each leaf contributes r plus gamma times V of s-prime, and these values are averaged back up to s.">
+<defs><marker id="b1007ca" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
+<circle class="bxa" cx="240" cy="40" r="16"/>
+<text x="240" y="45" text-anchor="middle">s</text>
+<path class="ln" d="M240,56 L140,103"/>
+<circle class="fa" cx="140" cy="110" r="7"/>
+<text class="s" x="126" y="114" text-anchor="end">a₁</text>
+<path class="ln" d="M240,56 L340,103"/>
+<circle class="fa" cx="340" cy="110" r="7"/>
+<text class="s" x="354" y="114">a₂</text>
+<text class="s m" x="160" y="72" text-anchor="end">π(a|s)</text>
+<path class="ln" d="M140,117 L90,176"/>
+<circle class="bx" cx="90" cy="190" r="14"/>
+<text x="90" y="195" text-anchor="middle">s'</text>
+<text class="s" x="90" y="226" text-anchor="middle">r + γ·V(s')</text>
+<path class="ln" d="M140,117 L190,176"/>
+<circle class="bx" cx="190" cy="190" r="14"/>
+<text x="190" y="195" text-anchor="middle">s'</text>
+<text class="s" x="190" y="226" text-anchor="middle">r + γ·V(s')</text>
+<path class="ln" d="M340,117 L290,176"/>
+<circle class="bx" cx="290" cy="190" r="14"/>
+<text x="290" y="195" text-anchor="middle">s'</text>
+<text class="s" x="290" y="226" text-anchor="middle">r + γ·V(s')</text>
+<path class="ln" d="M340,117 L390,176"/>
+<circle class="bx" cx="390" cy="190" r="14"/>
+<text x="390" y="195" text-anchor="middle">s'</text>
+<text class="s" x="390" y="226" text-anchor="middle">r + γ·V(s')</text>
+<text class="s m" x="104" y="154" text-anchor="end">P(s'|s,a)</text>
+<path class="ln dash" d="M462,180 V48" marker-end="url(#b1007ca)"/>
+<text class="s m" x="456" y="44" text-anchor="end">values back up</text>
+<text class="s ac" x="240" y="256" text-anchor="middle">V(s) = Σₐ π(a|s) Σₛ' P(s'|s,a) [r + γ·V(s')]</text>
+</svg>
+<figcaption>The value of s is an average over actions and next states of the reward plus the discounted value one step later.</figcaption>
+</figure>
 
 The **Bellman optimality equation** describes the value under the *best possible* policy:
 
@@ -284,6 +398,40 @@ TD learning: lower variance than Monte Carlo (bootstraps, no noisy full returns)
 
 **The bias-variance tradeoff of RL.** Monte Carlo: zero bias, high variance. TD(0): some bias, lower variance. TD(λ) and n-step methods interpolate between the two. GAE (Generalized Advantage Estimation) in PPO applies this idea to advantage function.
 
+<figure class="dg">
+<svg viewBox="0 0 480 262" role="img" aria-label="One episode s0 to s3 then end, with rewards r1 to r4. The Monte Carlo target for s0 uses the whole return G, so it waits until the episode ends. The TD(0) target uses r1 plus gamma times V of s1, so it updates after one step.">
+<defs><marker id="b1007da" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
+<circle class="bx" cx="50" cy="120" r="18"/>
+<text x="50" y="125" text-anchor="middle">s₀</text>
+<path class="ln" d="M68,120 H120" marker-end="url(#b1007da)"/>
+<text class="s" x="95.0" y="112" text-anchor="middle">r₁</text>
+<circle class="bx" cx="140" cy="120" r="18"/>
+<text x="140" y="125" text-anchor="middle">s₁</text>
+<path class="ln" d="M158,120 H210" marker-end="url(#b1007da)"/>
+<text class="s" x="185.0" y="112" text-anchor="middle">r₂</text>
+<circle class="bx" cx="230" cy="120" r="18"/>
+<text x="230" y="125" text-anchor="middle">s₂</text>
+<path class="ln" d="M248,120 H300" marker-end="url(#b1007da)"/>
+<text class="s" x="275.0" y="112" text-anchor="middle">r₃</text>
+<circle class="bx" cx="320" cy="120" r="18"/>
+<text x="320" y="125" text-anchor="middle">s₃</text>
+<path class="ln" d="M338,120 H390" marker-end="url(#b1007da)"/>
+<text class="s" x="365.0" y="112" text-anchor="middle">r₄</text>
+<rect class="bx" x="392" y="102" width="40" height="36" rx="4"/>
+<text class="s" x="412" y="125" text-anchor="middle">end</text>
+<path class="la" d="M50,82 V74 H432 V82"/>
+<text class="s ac" x="241" y="62" text-anchor="middle">Monte Carlo: G = r₁ + γr₂ + γ²r₃ + γ³r₄</text>
+<text class="s m" x="241" y="40" text-anchor="middle">wait until the episode ends</text>
+<path class="lo" d="M50,146 V154 H140 V146"/>
+<text class="s ok" x="50" y="174">TD(0): r₁ + γ·V(s₁)</text>
+<text class="s m" x="50" y="192">update after one step</text>
+<line class="gr" x1="20" y1="208" x2="460" y2="208"/>
+<text class="s wa" x="20" y="230">Monte Carlo: no bias, high variance</text>
+<text class="s ok" x="20" y="250">TD(0): some bias, lower variance</text>
+</svg>
+<figcaption>Monte Carlo waits for the real return of the whole episode; TD updates after one step using its own estimate of the next state.</figcaption>
+</figure>
+
 ### Q-Learning
 
 Most important tabular RL algorithm. Q-learning directly estimates optimal Q-function without needing to know policy being followed. **Off-policy**: agent can explore with any strategy (e.g., ε-greedy) while still learning optimal policy.
@@ -377,6 +525,56 @@ Difference from Q-learning: instead of `max_{a'} Q(s', a')`, SARSA uses `Q(s', a
 
 Classic "cliff walking": Q-learning learns shortest path along cliff edge (optimal but dangerous under exploration). SARSA learns safer path farther from cliff (accounts for ε-greedy occasionally stepping off edge).
 
+<figure class="dg">
+<svg viewBox="0 0 480 284" role="img" aria-label="Cliff walking grid. Start S and goal G sit at the two ends of the bottom row with the cliff between them. Q-learning learns the path just above the cliff; SARSA learns a path along the top row, far from the edge.">
+<defs><marker id="b1007ea" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="b1007eb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
+<rect class="bx" x="40" y="40" width="40" height="40" rx="0"/>
+<rect class="bx" x="80" y="40" width="40" height="40" rx="0"/>
+<rect class="bx" x="120" y="40" width="40" height="40" rx="0"/>
+<rect class="bx" x="160" y="40" width="40" height="40" rx="0"/>
+<rect class="bx" x="200" y="40" width="40" height="40" rx="0"/>
+<rect class="bx" x="240" y="40" width="40" height="40" rx="0"/>
+<rect class="bx" x="280" y="40" width="40" height="40" rx="0"/>
+<rect class="bx" x="320" y="40" width="40" height="40" rx="0"/>
+<rect class="bx" x="360" y="40" width="40" height="40" rx="0"/>
+<rect class="bx" x="400" y="40" width="40" height="40" rx="0"/>
+<rect class="bx" x="40" y="80" width="40" height="40" rx="0"/>
+<rect class="bx" x="80" y="80" width="40" height="40" rx="0"/>
+<rect class="bx" x="120" y="80" width="40" height="40" rx="0"/>
+<rect class="bx" x="160" y="80" width="40" height="40" rx="0"/>
+<rect class="bx" x="200" y="80" width="40" height="40" rx="0"/>
+<rect class="bx" x="240" y="80" width="40" height="40" rx="0"/>
+<rect class="bx" x="280" y="80" width="40" height="40" rx="0"/>
+<rect class="bx" x="320" y="80" width="40" height="40" rx="0"/>
+<rect class="bx" x="360" y="80" width="40" height="40" rx="0"/>
+<rect class="bx" x="400" y="80" width="40" height="40" rx="0"/>
+<rect class="bx" x="40" y="120" width="40" height="40" rx="0"/>
+<rect class="bx" x="80" y="120" width="40" height="40" rx="0"/>
+<rect class="bx" x="120" y="120" width="40" height="40" rx="0"/>
+<rect class="bx" x="160" y="120" width="40" height="40" rx="0"/>
+<rect class="bx" x="200" y="120" width="40" height="40" rx="0"/>
+<rect class="bx" x="240" y="120" width="40" height="40" rx="0"/>
+<rect class="bx" x="280" y="120" width="40" height="40" rx="0"/>
+<rect class="bx" x="320" y="120" width="40" height="40" rx="0"/>
+<rect class="bx" x="360" y="120" width="40" height="40" rx="0"/>
+<rect class="bx" x="400" y="120" width="40" height="40" rx="0"/>
+<rect class="bxa" x="40" y="160" width="40" height="40" rx="0"/>
+<rect class="bxo" x="400" y="160" width="40" height="40" rx="0"/>
+<rect class="bxw" x="80" y="160" width="320" height="40" rx="0"/>
+<text class="wa" x="240" y="185" text-anchor="middle">cliff: big penalty</text>
+<text x="60" y="185" text-anchor="middle">S</text>
+<text class="ok" x="420" y="185" text-anchor="middle">G</text>
+<path class="la" d="M68,166 V140 H412 V164" marker-end="url(#b1007ea)"/>
+<path class="lo dash" d="M52,166 V60 H428 V164" marker-end="url(#b1007eb)"/>
+<path class="la" d="M40,226 h24"/>
+<text class="s ac" x="72" y="230">Q-learning: shortest path, along the edge</text>
+<path class="lo dash" d="M40,246 h24"/>
+<text class="s ok" x="72" y="250">SARSA: safer path, far from the edge</text>
+<text class="s m" x="40" y="274">an ε-random step next to the edge can fall in</text>
+</svg>
+<figcaption>Q-learning learns the optimal path right next to the cliff; SARSA, which counts its own random steps, keeps away from the edge.</figcaption>
+</figure>
+
 ## Deep Reinforcement Learning
 
 Everything so far: tables — Q-value for every (state, action) pair. Works for 4×4 grid (64 entries). Not Atari (210×160×3 pixels), Go (10^170 board states), or continuous control with real-valued joint angles.
@@ -392,6 +590,43 @@ Naive deep Q-learning diverges. Network tries to hit moving target while standin
 **1. Experience Replay.** Instead of learning from consecutive transitions (highly correlated), store transitions in replay buffer and sample random mini-batches. Breaks temporal correlations, reuses data efficiently.
 
 **2. Target Network.** Separate "target" network (frozen weights θ⁻) computes TD target. Update target network periodically by copying main network weights. Prevents catastrophic feedback loop where target shifts with every gradient step.
+
+<figure class="dg">
+<svg viewBox="0 0 480 340" role="img" aria-label="DQN data flow. The environment sends transitions to a replay buffer of up to 100,000. A random batch of 64 goes to q_net and to target_net. q_net gives Q of s, a; target_net gives r plus gamma max Q of s-prime; their MSE loss updates q_net with Adam. q_net weights are copied into target_net every 100 steps, and q_net picks epsilon-greedy actions.">
+<defs><marker id="b1007fa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="b1007fb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
+<rect class="bx" x="20" y="20" width="120" height="40" rx="5"/>
+<text x="80" y="45" text-anchor="middle">environment</text>
+<rect class="bx" x="300" y="20" width="160" height="40" rx="5"/>
+<text x="380" y="45" text-anchor="middle">replay buffer</text>
+<text class="s m" x="380" y="76" text-anchor="middle">up to 100,000</text>
+<path class="la" d="M140,40 H298" marker-end="url(#b1007fa)"/>
+<text class="s m" x="219" y="32" text-anchor="middle">(s, a, r, s', done)</text>
+<path class="la" d="M330,60 V100 H120 V138" marker-end="url(#b1007fa)"/>
+<path class="la" d="M400,82 V138" marker-end="url(#b1007fa)"/>
+<text class="s m" x="150" y="94">random batch of 64</text>
+<rect class="bxa" x="40" y="140" width="160" height="40" rx="5"/>
+<text x="120" y="165" text-anchor="middle">q_net (θ)</text>
+<rect class="bx" x="280" y="140" width="160" height="40" rx="5"/>
+<text x="360" y="165" text-anchor="middle">target_net (θ⁻)</text>
+<path class="ln" d="M80,140 V62" marker-end="url(#b1007fb)"/>
+<text class="s m" x="74" y="110" text-anchor="end">ε-greedy</text>
+<text class="s m" x="74" y="126" text-anchor="end">action</text>
+<path class="ln" d="M80,180 V268 H138" marker-end="url(#b1007fb)"/>
+<text class="s" x="88" y="222">Q(s, a)</text>
+<path class="ln" d="M360,180 V268 H342" marker-end="url(#b1007fb)"/>
+<text class="s" x="366" y="222">r + γ·max Q(s')</text>
+<rect class="bxw" x="140" y="250" width="200" height="36" rx="5"/>
+<text x="240" y="273" text-anchor="middle">MSE loss</text>
+<path class="la" d="M180,248 V184" marker-end="url(#b1007fa)"/>
+<text class="s ac" x="188" y="222">Adam step</text>
+<path class="ln dash" d="M200,160 H278" marker-end="url(#b1007fb)"/>
+<text class="s m" x="240" y="134" text-anchor="middle">copy every</text>
+<text class="s m" x="240" y="150" text-anchor="middle">100 steps</text>
+<text class="s ok" x="20" y="312">replay: random samples break correlation</text>
+<text class="s ok" x="20" y="330">target net: the target stays still between copies</text>
+</svg>
+<figcaption>Replay gives the network shuffled old transitions, and the frozen target network gives it a target that does not move every step.</figcaption>
+</figure>
 
 ```python
 import torch
@@ -675,6 +910,33 @@ r\_t > 1: new policy more likely to take a\_t than old. r\_t &lt; 1: less likely
 
 Effect: "trust region" via clipping, not constrained optimization. No Hessians, no conjugate gradients. Simple clamp on probability ratio. Embarrassingly simple, works astonishingly well.
 
+<figure class="dg">
+<svg viewBox="0 0 480 266" role="img" aria-label="PPO clipped objective L versus probability ratio r with epsilon 0.2. For a positive advantage, L rises with r until 1.2 and then is flat. For a negative advantage, L is flat below 0.8 and falls as r grows above it.">
+<text class="h" x="30" y="24">A > 0 (good action)</text>
+<path class="ln" d="M30,196 H214 M30,196 V40"/>
+<path class="la" d="M30.0,174.4 L156.0,65.5 L210.0,65.5"/>
+<line class="gr dash" x1="84" y1="44" x2="84" y2="196"/>
+<text class="s m" x="84" y="212" text-anchor="middle">0.8</text>
+<line class="gr dash" x1="156" y1="44" x2="156" y2="196"/>
+<text class="s m" x="156" y="212" text-anchor="middle">1.2</text>
+<text class="s wa" x="162" y="58">capped</text>
+<text class="s m" x="36" y="52">L</text>
+<text class="s m" x="122" y="232" text-anchor="middle">ratio r</text>
+<text class="h" x="270" y="24">A &lt; 0 (bad action)</text>
+<path class="ln" d="M270,196 H454 M270,196 V40"/>
+<path class="la" d="M270.0,74.4 L324.0,74.4 L450.0,175.5"/>
+<line class="gr dash" x1="324" y1="44" x2="324" y2="196"/>
+<text class="s m" x="324" y="212" text-anchor="middle">0.8</text>
+<line class="gr dash" x1="396" y1="44" x2="396" y2="196"/>
+<text class="s m" x="396" y="212" text-anchor="middle">1.2</text>
+<text class="s wa" x="276" y="66">capped</text>
+<text class="s m" x="276" y="52">L</text>
+<text class="s m" x="362" y="232" text-anchor="middle">ratio r</text>
+<text class="s ac" x="240" y="256" text-anchor="middle">ε = 0.2: no gain from moving r past 0.8 or 1.2</text>
+</svg>
+<figcaption>Past 1 + ε (good action) or below 1 − ε (bad action) the objective goes flat, so the gradient gives no reason to move the policy further.</figcaption>
+</figure>
+
 ```python
 import torch
 import torch.nn as nn
@@ -882,6 +1144,41 @@ def rlhf_step(policy_model, ref_model, reward_model, prompts,
         'mean_kl': kl_penalty.mean().item()
     }
 ```
+
+<figure class="dg">
+<svg viewBox="0 0 480 328" role="img" aria-label="One RLHF step from the code: the policy generates responses, the reward model scores them, the KL between policy and frozen reference log-probs is computed, the reward is reduced by kl_coef times KL, and PPO updates the policy. Then it repeats.">
+<defs><marker id="b1007ha" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="b1007hb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
+<rect class="bxa" x="120" y="20" width="220" height="32" rx="5"/>
+<text class="s" x="130" y="41">1  policy generates responses</text>
+<path class="la" d="M230,52 V74" marker-end="url(#b1007ha)"/>
+<rect class="bx" x="120" y="76" width="220" height="32" rx="5"/>
+<text class="s" x="130" y="97">2  reward model scores them</text>
+<path class="la" d="M230,108 V130" marker-end="url(#b1007ha)"/>
+<rect class="bx" x="120" y="132" width="220" height="32" rx="5"/>
+<text class="s" x="130" y="153">3  KL = log π − log π_ref</text>
+<path class="la" d="M230,164 V186" marker-end="url(#b1007ha)"/>
+<rect class="bx" x="120" y="188" width="220" height="32" rx="5"/>
+<text class="s" x="130" y="209">4  reward − kl_coef · KL</text>
+<path class="la" d="M230,220 V242" marker-end="url(#b1007ha)"/>
+<rect class="bxo" x="120" y="244" width="220" height="32" rx="5"/>
+<text class="s" x="130" y="265">5  PPO update on policy</text>
+<rect class="bx" x="370" y="76" width="100" height="32" rx="5"/>
+<text class="s" x="420" y="97" text-anchor="middle">reward model</text>
+<path class="ln" d="M370,92 H342" marker-end="url(#b1007hb)"/>
+<rect class="bx" x="370" y="132" width="100" height="32" rx="5"/>
+<text class="s" x="420" y="153" text-anchor="middle">ref model</text>
+<text class="s m" x="420" y="180" text-anchor="middle">frozen SFT copy</text>
+<path class="ln" d="M370,148 H342" marker-end="url(#b1007hb)"/>
+<text class="s m" x="20" y="34">prompts</text>
+<path class="ln" d="M78,30 H118" marker-end="url(#b1007hb)"/>
+<path class="la dash" d="M120,260 H60 V44 H118" marker-end="url(#b1007ha)"/>
+<text class="s m" x="66" y="160">repeat</text>
+<text class="s m" x="352" y="214">kl_coef = 0.1</text>
+<text class="s wa" x="230" y="300" text-anchor="middle">without the KL term the policy learns to fool</text>
+<text class="s wa" x="230" y="318" text-anchor="middle">the reward model (reward hacking)</text>
+</svg>
+<figcaption>Each RLHF step scores the policy’s own answers, subtracts a KL penalty for drifting from the SFT model, and runs a PPO update.</figcaption>
+</figure>
 
 **The KL penalty is critical.** Without KL, policy quickly learns to exploit reward model — generates adversarial gibberish that scores high but is meaningless. This is **reward hacking**. KL term anchors policy near SFT model, preventing collapse. Tuning kl\_coef: one of most important RLHF decisions.
 

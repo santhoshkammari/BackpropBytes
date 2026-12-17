@@ -39,6 +39,45 @@ LeNet-5 novelty: no hand-engineered features. Earlier image systems relied on hu
 
 Template still familiar: **convolution → pooling → convolution → pooling → flatten → fully connected → output**. Extract features at higher abstraction, shrink spatial dimensions, then classify.
 
+<figure class="dg">
+<svg viewBox="0 0 480 318" role="img" aria-label="LeNet-5 shapes from a 32 by 32 grayscale image through two conv and pool pairs to 5 by 5 by 16, then flatten to 400 and fully connected layers of 120, 84 and 10.">
+<defs><marker id="b0902am" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
+<rect class="bx" x="180" y="20" width="120" height="24" rx="4"/>
+<text class="mono s" x="240" y="37" text-anchor="middle">32×32×1</text>
+<text class="s" x="20" y="37">input</text>
+<rect class="bxa" x="180" y="52" width="120" height="24" rx="4"/>
+<text class="mono s" x="240" y="69" text-anchor="middle">28×28×6</text>
+<text class="s" x="20" y="69">conv 5×5</text>
+<rect class="bx" x="180" y="84" width="120" height="24" rx="4"/>
+<text class="mono s" x="240" y="101" text-anchor="middle">14×14×6</text>
+<text class="s" x="20" y="101">avg pool</text>
+<rect class="bxa" x="180" y="116" width="120" height="24" rx="4"/>
+<text class="mono s" x="240" y="133" text-anchor="middle">10×10×16</text>
+<text class="s" x="20" y="133">conv 5×5</text>
+<rect class="bx" x="180" y="148" width="120" height="24" rx="4"/>
+<text class="mono s" x="240" y="165" text-anchor="middle">5×5×16</text>
+<text class="s" x="20" y="165">avg pool</text>
+<rect class="bx" x="180" y="180" width="120" height="24" rx="4"/>
+<text class="mono s" x="240" y="197" text-anchor="middle">400</text>
+<text class="s" x="20" y="197">flatten</text>
+<rect class="bxo" x="180" y="212" width="120" height="24" rx="4"/>
+<text class="mono s" x="240" y="229" text-anchor="middle">120</text>
+<text class="s" x="20" y="229">FC</text>
+<rect class="bxo" x="180" y="244" width="120" height="24" rx="4"/>
+<text class="mono s" x="240" y="261" text-anchor="middle">84</text>
+<text class="s" x="20" y="261">FC</text>
+<rect class="bxo" x="180" y="276" width="120" height="24" rx="4"/>
+<text class="mono s" x="240" y="293" text-anchor="middle">10 digits</text>
+<text class="s" x="20" y="293">FC</text>
+<path class="ln" d="M150,16 V300" marker-end="url(#b0902am)"/>
+<path class="ln" d="M312,52 h8 V172 h-8"/>
+<text class="s ac" x="328" y="116">features</text>
+<path class="ln" d="M312,212 h8 V300 h-8"/>
+<text class="s ok" x="328" y="260">classifier</text>
+</svg>
+<figcaption>LeNet-5 shrinks space and adds channels with conv and pool, then flattens and classifies with three dense layers.</figcaption>
+</figure>
+
 For photo organizer, LeNet-5 useless. Built for 32×32 grayscale digits. Give color dog photo, model lost. Hardware missing — even this small network took days to train. Datasets missing — ImageNet still decade away. Training tricks like ReLU, dropout, batch normalization did not exist.
 
 After LeNet-5, CNNs sat mostly unused for fourteen years. Community moved to support vector machines and hand-engineered pipelines. Learning visual features from scratch looked interesting, not practical.
@@ -83,6 +122,67 @@ Simonyan and Zisserman insight: use 3×3 everywhere. AlexNet used 11×11 and 5×
 
 Not downgrade. Two stacked 3×3 convolutions give same **effective receptive field** as one 5×5 convolution. But parameters drop: 2 × (3 × 3) = 18 weights per channel pair, not 25. You save parameters *and* add extra ReLU between layers, making function more expressive. Three 3×3 layers match 7×7 receptive field with bigger savings.
 
+<figure class="dg">
+<svg viewBox="0 0 480 250" role="img" aria-label="One 5 by 5 kernel has 25 weights; two stacked 3 by 3 kernels with a ReLU between them see the same 5 by 5 area with 18 weights.">
+<defs><marker id="b0902cam" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="20" y="22">one 5×5</text>
+<text class="h" x="220" y="22">two 3×3, ReLU between</text>
+<rect class="bxw" x="30" y="38" width="20" height="20"/>
+<rect class="bxw" x="30" y="58" width="20" height="20"/>
+<rect class="bxw" x="30" y="78" width="20" height="20"/>
+<rect class="bxw" x="30" y="98" width="20" height="20"/>
+<rect class="bxw" x="30" y="118" width="20" height="20"/>
+<rect class="bxw" x="50" y="38" width="20" height="20"/>
+<rect class="bxw" x="50" y="58" width="20" height="20"/>
+<rect class="bxw" x="50" y="78" width="20" height="20"/>
+<rect class="bxw" x="50" y="98" width="20" height="20"/>
+<rect class="bxw" x="50" y="118" width="20" height="20"/>
+<rect class="bxw" x="70" y="38" width="20" height="20"/>
+<rect class="bxw" x="70" y="58" width="20" height="20"/>
+<rect class="bxw" x="70" y="78" width="20" height="20"/>
+<rect class="bxw" x="70" y="98" width="20" height="20"/>
+<rect class="bxw" x="70" y="118" width="20" height="20"/>
+<rect class="bxw" x="90" y="38" width="20" height="20"/>
+<rect class="bxw" x="90" y="58" width="20" height="20"/>
+<rect class="bxw" x="90" y="78" width="20" height="20"/>
+<rect class="bxw" x="90" y="98" width="20" height="20"/>
+<rect class="bxw" x="90" y="118" width="20" height="20"/>
+<rect class="bxw" x="110" y="38" width="20" height="20"/>
+<rect class="bxw" x="110" y="58" width="20" height="20"/>
+<rect class="bxw" x="110" y="78" width="20" height="20"/>
+<rect class="bxw" x="110" y="98" width="20" height="20"/>
+<rect class="bxw" x="110" y="118" width="20" height="20"/>
+<text class="s wa" x="80" y="160" text-anchor="middle">25 weights</text>
+<rect class="bxa" x="220" y="58" width="20" height="20"/>
+<rect class="bxa" x="370" y="58" width="20" height="20"/>
+<rect class="bxa" x="220" y="78" width="20" height="20"/>
+<rect class="bxa" x="370" y="78" width="20" height="20"/>
+<rect class="bxa" x="220" y="98" width="20" height="20"/>
+<rect class="bxa" x="370" y="98" width="20" height="20"/>
+<rect class="bxa" x="240" y="58" width="20" height="20"/>
+<rect class="bxa" x="390" y="58" width="20" height="20"/>
+<rect class="bxa" x="240" y="78" width="20" height="20"/>
+<rect class="bxa" x="390" y="78" width="20" height="20"/>
+<rect class="bxa" x="240" y="98" width="20" height="20"/>
+<rect class="bxa" x="390" y="98" width="20" height="20"/>
+<rect class="bxa" x="260" y="58" width="20" height="20"/>
+<rect class="bxa" x="410" y="58" width="20" height="20"/>
+<rect class="bxa" x="260" y="78" width="20" height="20"/>
+<rect class="bxa" x="410" y="78" width="20" height="20"/>
+<rect class="bxa" x="260" y="98" width="20" height="20"/>
+<rect class="bxa" x="410" y="98" width="20" height="20"/>
+<path class="la" d="M286,88 H360" marker-end="url(#b0902cam)"/>
+<text class="s ac" x="323" y="80" text-anchor="middle">ReLU</text>
+<text class="s" x="250" y="140" text-anchor="middle">9</text>
+<text class="s" x="400" y="140" text-anchor="middle">9</text>
+<text class="s ok" x="325" y="160" text-anchor="middle">9 + 9 = 18 weights</text>
+<text class="mono s" x="20" y="200">view 5×5: 25 weights  vs  2 × 9 = 18</text>
+<text class="mono s" x="20" y="222">view 7×7: 49 weights  vs  3 × 9 = 27</text>
+<text class="s m" x="20" y="242">(per channel pair)</text>
+</svg>
+<figcaption>Two 3×3 layers see the same 5×5 area as one 5×5 layer, with fewer weights and one more ReLU.</figcaption>
+</figure>
+
 Stairs, not leap. Same distance. More control each step. Less effort per step. VGG small kernels work same way — same view of input through smaller, controlled transformations.
 
 VGG-16 and VGG-19 worked very well on ImageNet. Architecture stayed simple: 3×3 conv with ReLU, double channels at each pooling stage, finish with three fully connected layers. But VGG was huge: 138 million parameters, mostly in final FC layers. Slow to train. Slow to run. Hungry for memory.
@@ -99,6 +199,43 @@ Problem obvious: parallel 1×1, 3×3, 5×5 convolutions cost a lot. 5×5 conv on
 
 1×1 convolution looks odd — one-pixel kernel cannot capture spatial pattern. It mixes channels. Think linear transformation at each spatial position, creating compressed channel set. Put 1×1 conv before expensive 3×3 and 5×5 ops — cut channels from 256 to 64, for example — and later computation drops 4×. Then 3×3 does spatial work on 64 channels, not 256.
 
+<figure class="dg">
+<svg viewBox="0 0 480 262" role="img" aria-label="Inception module: the input goes to four parallel branches, a 1 by 1 conv, a 1 by 1 then 3 by 3 conv, a 1 by 1 then 5 by 5 conv, and a 3 by 3 max pool then 1 by 1 conv, and their outputs are concatenated along channels.">
+<defs><marker id="b0902dm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
+<rect class="bx" x="20" y="16" width="440" height="30" rx="5"/>
+<text class="s" x="240" y="36" text-anchor="middle">previous layer</text>
+<path class="ln" d="M72,46 V78" marker-end="url(#b0902dm)"/>
+<path class="ln" d="M184,46 V78" marker-end="url(#b0902dm)"/>
+<path class="ln" d="M296,46 V78" marker-end="url(#b0902dm)"/>
+<path class="ln" d="M408,46 V78" marker-end="url(#b0902dm)"/>
+<rect class="bxa" x="22" y="80" width="100" height="30" rx="4"/>
+<text class="s" x="72" y="100" text-anchor="middle">1×1 conv</text>
+<rect class="bxa" x="134" y="80" width="100" height="30" rx="4"/>
+<text class="s" x="184" y="100" text-anchor="middle">1×1 conv</text>
+<rect class="bxa" x="246" y="80" width="100" height="30" rx="4"/>
+<text class="s" x="296" y="100" text-anchor="middle">1×1 conv</text>
+<rect class="bx" x="358" y="80" width="100" height="30" rx="4"/>
+<text class="s" x="408" y="100" text-anchor="middle">3×3 max pool</text>
+<path class="ln" d="M72,110 V194" marker-end="url(#b0902dm)"/>
+<path class="ln" d="M184,110 V134" marker-end="url(#b0902dm)"/>
+<rect class="bx" x="134" y="136" width="100" height="30" rx="4"/>
+<text class="s" x="184" y="156" text-anchor="middle">3×3 conv</text>
+<path class="ln" d="M184,166 V194" marker-end="url(#b0902dm)"/>
+<path class="ln" d="M296,110 V134" marker-end="url(#b0902dm)"/>
+<rect class="bxw" x="246" y="136" width="100" height="30" rx="4"/>
+<text class="s" x="296" y="156" text-anchor="middle">5×5 conv</text>
+<path class="ln" d="M296,166 V194" marker-end="url(#b0902dm)"/>
+<path class="ln" d="M408,110 V134" marker-end="url(#b0902dm)"/>
+<rect class="bxa" x="358" y="136" width="100" height="30" rx="4"/>
+<text class="s" x="408" y="156" text-anchor="middle">1×1 conv</text>
+<path class="ln" d="M408,166 V194" marker-end="url(#b0902dm)"/>
+<rect class="bxo" x="20" y="196" width="440" height="30" rx="5"/>
+<text class="s" x="240" y="216" text-anchor="middle">concat along channels</text>
+<text class="s ac" x="20" y="250">1×1 first: 256 → 64 channels, about 4× less work</text>
+</svg>
+<figcaption>Four branches look at the same input at different scales; 1×1 convs shrink channels before the costly 3×3 and 5×5.</figcaption>
+</figure>
+
 This bottleneck pattern lives everywhere now. Any 1×1 convolution reducing or expanding channels traces back to GoogLeNet.
 
 GoogLeNet (Inception v1) had only 6.8 million parameters — 20× fewer than VGG — and won ImageNet 2014. It also used auxiliary classifiers in middle layers to help gradients during training, though later work showed they were not essential. Inception v2, v3, and v4 kept refining module design.
@@ -114,6 +251,21 @@ Remember one architecture from this chapter? Make it ResNet. Skip connection esc
 By 2015, everyone agreed deeper networks should be stronger. More layers mean more capacity for complex functions. But past about 20 layers, researchers hit something bizarre: **network got worse**.
 
 Not standard overfitting. Overfitting means high training accuracy, low test accuracy. Here, *training accuracy dropped* as layers increased. 56-layer network had higher training error than 20-layer network. More capacity hurt learning itself.
+
+<figure class="dg">
+<svg viewBox="0 0 500 236" role="img" aria-label="Sketch of training error over iterations for plain networks: the 56-layer curve stays above the 20-layer curve.">
+<defs><marker id="b0902em" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="s m" x="20" y="22">training error (plain nets)</text>
+<path class="ln" d="M60,30 V190 H420" marker-end="url(#b0902em)"/>
+<path class="lo" d="M62,50 C120,130 200,160 420,170"/>
+<path class="lw" d="M62,44 C120,108 200,134 420,144"/>
+<text class="s wa" x="426" y="148">56-layer</text>
+<text class="s ok" x="426" y="174">20-layer</text>
+<text class="s m" x="420" y="208" text-anchor="end">iterations</text>
+<text class="s wa" x="20" y="228">more layers, worse on training data itself</text>
+</svg>
+<figcaption>Sketch: with plain stacks, the 56-layer net ends with higher training error than the 20-layer net.</figcaption>
+</figure>
 
 Strange for good reason. 56-layer network contains 20-layer network as subset. Worst case, extra 36 layers could do nothing — identity mapping — and pass input through unchanged. So 56-layer network should be *at least* as good. Why worse?
 
@@ -144,6 +296,47 @@ ResNet uses two block designs, based on depth.
 **Basic Block** (ResNet-18 and ResNet-34): two 3×3 convolutions, each followed by batch normalization. Input skips both convolutions and gets added before final ReLU.
 
 **Bottleneck Block** (ResNet-50, 101, 152): 1×1 → 3×3 → 1×1, borrowed from GoogLeNet bottleneck idea. First 1×1 reduces channels, say 256 → 64. 3×3 does spatial work at reduced width. Final 1×1 expands back to 256. Savings huge: full 3×3 on 256 channels needs about 590K parameters. Bottleneck version needs about 70K total. Roughly 8× less.
+
+<figure class="dg">
+<svg viewBox="0 0 480 282" role="img" aria-label="Basic block: two 3 by 3 convs with the input added back before the last ReLU. Bottleneck block: 1 by 1 conv 256 to 64, 3 by 3 conv 64 to 64, 1 by 1 conv 64 to 256, with the input added back.">
+<defs><marker id="b0902fm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b0902fam" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="120" y="18" text-anchor="middle">basic</text>
+<text class="mono" x="120" y="38" text-anchor="middle">x</text>
+<path class="ln" d="M120,42 V52" marker-end="url(#b0902fm)"/>
+<rect class="bx" x="45" y="54" width="150" height="28" rx="4"/>
+<text class="s" x="120" y="72" text-anchor="middle">3×3 conv, BN, ReLU</text>
+<path class="ln" d="M120,82 V96" marker-end="url(#b0902fm)"/>
+<rect class="bx" x="45" y="98" width="150" height="28" rx="4"/>
+<text class="s" x="120" y="116" text-anchor="middle">3×3 conv, BN</text>
+<path class="ln" d="M120,126 V187" marker-end="url(#b0902fm)"/>
+<circle class="bxo" cx="120" cy="200" r="11"/>
+<text x="120" y="205" text-anchor="middle">+</text>
+<path class="la" d="M120,46 H32 V200 H107" marker-end="url(#b0902fam)"/>
+<path class="ln" d="M120,211 V228" marker-end="url(#b0902fm)"/>
+<text class="s" x="120" y="244" text-anchor="middle">ReLU → out</text>
+<text class="h" x="350" y="18" text-anchor="middle">bottleneck</text>
+<text class="mono" x="350" y="38" text-anchor="middle">x</text>
+<path class="ln" d="M350,42 V52" marker-end="url(#b0902fm)"/>
+<rect class="bxa" x="275" y="54" width="150" height="28" rx="4"/>
+<text class="s" x="350" y="72" text-anchor="middle">1×1 conv 256→64</text>
+<path class="ln" d="M350,82 V96" marker-end="url(#b0902fm)"/>
+<rect class="bx" x="275" y="98" width="150" height="28" rx="4"/>
+<text class="s" x="350" y="116" text-anchor="middle">3×3 conv 64→64</text>
+<path class="ln" d="M350,126 V140" marker-end="url(#b0902fm)"/>
+<rect class="bxa" x="275" y="142" width="150" height="28" rx="4"/>
+<text class="s" x="350" y="160" text-anchor="middle">1×1 conv 64→256</text>
+<path class="ln" d="M350,170 V187" marker-end="url(#b0902fm)"/>
+<circle class="bxo" cx="350" cy="200" r="11"/>
+<text x="350" y="205" text-anchor="middle">+</text>
+<path class="la" d="M350,46 H262 V200 H337" marker-end="url(#b0902fam)"/>
+<path class="ln" d="M350,211 V228" marker-end="url(#b0902fm)"/>
+<text class="s" x="350" y="244" text-anchor="middle">ReLU → out</text>
+<text class="s ok" x="136" y="196">F(x)+x</text>
+<text class="s ok" x="366" y="196">F(x)+x</text>
+<text class="s m" x="20" y="272">bottleneck ≈ 70K weights vs ≈ 590K for a 3×3 on 256</text>
+</svg>
+<figcaption>Both blocks add the input x back to the branch output F(x); the bottleneck does its 3×3 work on only 64 channels.</figcaption>
+</figure>
 
 ```python
 import torch.nn as nn
@@ -216,6 +409,68 @@ In DenseNet block, **every layer receives feature maps from all earlier layers a
 
 **growth rate** k sets how many new feature maps each layer adds. With k=32, each layer adds 32 channels. In 6-layer block starting with k₀ channels, last layer sees k₀ + 32×5 = k₀ + 160 input channels. k stays small on purpose. Each layer does not need hundreds of new channels when it can reuse everything earlier layers made.
 
+<figure class="dg">
+<svg viewBox="0 0 480 240" role="img" aria-label="DenseNet block with growth rate 32: layer 1 gets k0 channels, and each later layer gets 32 more, so layer 6 gets k0 plus 160.">
+<text class="h" x="20" y="22">dense block, growth k = 32</text>
+<text class="s" x="20" y="53">into layer 1</text>
+<rect class="bx" x="120" y="38" width="60" height="20"/>
+<text class="s" x="150" y="53" text-anchor="middle">k₀</text>
+<text class="mono s" x="390" y="53">k₀</text>
+<text class="s" x="20" y="81">into layer 2</text>
+<rect class="bx" x="120" y="66" width="60" height="20"/>
+<text class="s" x="150" y="81" text-anchor="middle">k₀</text>
+<rect class="bxo" x="180" y="66" width="40" height="20"/>
+<text class="s" x="200" y="81" text-anchor="middle">L1</text>
+<text class="mono s" x="390" y="81">k₀+32</text>
+<text class="s" x="20" y="109">into layer 3</text>
+<rect class="bx" x="120" y="94" width="60" height="20"/>
+<text class="s" x="150" y="109" text-anchor="middle">k₀</text>
+<rect class="bxa" x="180" y="94" width="40" height="20"/>
+<text class="s" x="200" y="109" text-anchor="middle">L1</text>
+<rect class="bxo" x="220" y="94" width="40" height="20"/>
+<text class="s" x="240" y="109" text-anchor="middle">L2</text>
+<text class="mono s" x="390" y="109">k₀+64</text>
+<text class="s" x="20" y="137">into layer 4</text>
+<rect class="bx" x="120" y="122" width="60" height="20"/>
+<text class="s" x="150" y="137" text-anchor="middle">k₀</text>
+<rect class="bxa" x="180" y="122" width="40" height="20"/>
+<text class="s" x="200" y="137" text-anchor="middle">L1</text>
+<rect class="bxa" x="220" y="122" width="40" height="20"/>
+<text class="s" x="240" y="137" text-anchor="middle">L2</text>
+<rect class="bxo" x="260" y="122" width="40" height="20"/>
+<text class="s" x="280" y="137" text-anchor="middle">L3</text>
+<text class="mono s" x="390" y="137">k₀+96</text>
+<text class="s" x="20" y="165">into layer 5</text>
+<rect class="bx" x="120" y="150" width="60" height="20"/>
+<text class="s" x="150" y="165" text-anchor="middle">k₀</text>
+<rect class="bxa" x="180" y="150" width="40" height="20"/>
+<text class="s" x="200" y="165" text-anchor="middle">L1</text>
+<rect class="bxa" x="220" y="150" width="40" height="20"/>
+<text class="s" x="240" y="165" text-anchor="middle">L2</text>
+<rect class="bxa" x="260" y="150" width="40" height="20"/>
+<text class="s" x="280" y="165" text-anchor="middle">L3</text>
+<rect class="bxo" x="300" y="150" width="40" height="20"/>
+<text class="s" x="320" y="165" text-anchor="middle">L4</text>
+<text class="mono s" x="390" y="165">k₀+128</text>
+<text class="s" x="20" y="193">into layer 6</text>
+<rect class="bx" x="120" y="178" width="60" height="20"/>
+<text class="s" x="150" y="193" text-anchor="middle">k₀</text>
+<rect class="bxa" x="180" y="178" width="40" height="20"/>
+<text class="s" x="200" y="193" text-anchor="middle">L1</text>
+<rect class="bxa" x="220" y="178" width="40" height="20"/>
+<text class="s" x="240" y="193" text-anchor="middle">L2</text>
+<rect class="bxa" x="260" y="178" width="40" height="20"/>
+<text class="s" x="280" y="193" text-anchor="middle">L3</text>
+<rect class="bxa" x="300" y="178" width="40" height="20"/>
+<text class="s" x="320" y="193" text-anchor="middle">L4</text>
+<rect class="bxo" x="340" y="178" width="40" height="20"/>
+<text class="s" x="360" y="193" text-anchor="middle">L5</text>
+<text class="mono s" x="390" y="193">k₀+160</text>
+<text class="s m" x="20" y="226">each new layer output is concatenated, never added</text>
+</svg>
+<figcaption>Every layer adds 32 new maps and keeps all old ones by concatenation, so the input to layer 6 is k₀ + 160 channels.</figcaption>
+</figure>
+
 Using stair analogy: ResNet passes next step a message — current state plus adjustment. DenseNet passes message to *every future step*. If step 3 learned something useful, step 6 does not rediscover it. Feature already sits in concatenated input. Extreme feature reuse.
 
 Upsides real: strong gradient flow, because every layer has direct path to loss; strong parameter efficiency, because DenseNet-121 matches ResNet with fewer parameters; rich feature diversity. Downside equally real: memory. All concatenated feature maps stay in GPU memory together. DenseNet training becomes memory-hungry in ways ResNet avoids. Checkpoint-based memory-efficient implementations help, but memory cost stayed big enough to block default-backbone status.
@@ -255,6 +510,41 @@ They formalized **compound scaling** with one coefficient φ that scales all thr
 ```
 
 Constraint α · β² · γ² ≈ 2 means each φ step roughly doubles compute budget. Width and resolution are squared because both affect two spatial dimensions.
+
+<figure class="dg">
+<svg viewBox="0 0 480 270" role="img" aria-label="One compound scaling step multiplies cost by 1.2 times 1.1 squared times 1.15 squared, about 2. EfficientNet-B0 at 224 pixels, 5.3M params, 77.1 percent grows at phi 6 to B7 at 600 pixels, 66M params, 84.3 percent.">
+<defs><marker id="b0902ham" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
+<rect class="bxa" x="20" y="30" width="100" height="44" rx="5"/>
+<text class="s" x="70" y="48" text-anchor="middle">depth α</text>
+<text class="mono s" x="70" y="66" text-anchor="middle">1.2</text>
+<rect class="bxa" x="144" y="30" width="100" height="44" rx="5"/>
+<text class="s" x="194" y="48" text-anchor="middle">width β²</text>
+<text class="mono s" x="194" y="66" text-anchor="middle">1.21</text>
+<rect class="bxa" x="268" y="30" width="100" height="44" rx="5"/>
+<text class="s" x="318" y="48" text-anchor="middle">res γ²</text>
+<text class="mono s" x="318" y="66" text-anchor="middle">1.32</text>
+<text x="132" y="58" text-anchor="middle">×</text>
+<text x="256" y="58" text-anchor="middle">×</text>
+<text x="380" y="58" text-anchor="middle">=</text>
+<rect class="bxo" x="392" y="30" width="68" height="44" rx="5"/>
+<text class="mono s" x="426" y="48" text-anchor="middle">≈1.92</text>
+<text class="s ok" x="426" y="66" text-anchor="middle">≈ 2</text>
+<text class="s m" x="240" y="96" text-anchor="middle">each φ step ≈ doubles FLOPS</text>
+<rect class="bxa" x="40" y="130" width="45" height="45"/>
+<text class="h" x="62" y="196" text-anchor="middle">B0</text>
+<text class="mono s" x="20" y="216">224×224 in</text>
+<text class="mono s" x="20" y="234">5.3M params</text>
+<text class="mono s" x="20" y="252">77.1% top-1</text>
+<path class="la" d="M100,152 H250" marker-end="url(#b0902ham)"/>
+<text class="s ac" x="175" y="144" text-anchor="middle">φ = 6</text>
+<rect class="bxo" x="258" y="122" width="120" height="120"/>
+<text class="h" x="318" y="188" text-anchor="middle">B7</text>
+<text class="mono s" x="392" y="150">600×600 in</text>
+<text class="mono s" x="392" y="170">66M params</text>
+<text class="mono s" x="392" y="190">84.3% top-1</text>
+</svg>
+<figcaption>Depth, width and resolution grow together: one φ step costs about 2× compute, and φ = 6 turns B0 into B7.</figcaption>
+</figure>
 
 ### Starting From a Strong Baseline
 
@@ -321,6 +611,41 @@ class ViT(nn.Module):
         tokens = self.norm(self.encoder(tokens))
         return self.head(tokens[:, 0])                      # classify from [CLS]
 ```
+
+<figure class="dg">
+<svg viewBox="0 0 480 304" role="img" aria-label="A 224 by 224 image cut into a 14 by 14 grid of 16 by 16 patches. Shapes: B,3,224,224 to B,768,14,14 to B,196,768, plus CLS to B,197,768, through 12 encoder layers, CLS row B,768, head to B,1000.">
+<defs><marker id="b0902im" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
+<rect class="bx" x="20" y="30" width="140" height="140"/>
+<path class="gr" d="M20,30 h140 M20,40 h140 M20,50 h140 M20,60 h140 M20,70 h140 M20,80 h140 M20,90 h140 M20,100 h140 M20,110 h140 M20,120 h140 M20,130 h140 M20,140 h140 M20,150 h140 M20,160 h140 M20,170 h140 M20,30 v140 M30,30 v140 M40,30 v140 M50,30 v140 M60,30 v140 M70,30 v140 M80,30 v140 M90,30 v140 M100,30 v140 M110,30 v140 M120,30 v140 M130,30 v140 M140,30 v140 M150,30 v140 M160,30 v140"/>
+<rect class="bxa" x="20" y="30" width="10" height="10"/>
+<text class="s" x="90" y="192" text-anchor="middle">14×14 = 196</text>
+<text class="s m" x="90" y="210" text-anchor="middle">patches, 16×16 px</text>
+<text class="s m" x="90" y="228" text-anchor="middle">16·16·3 = 768</text>
+<rect class="bx" x="290" y="14" width="170" height="24" rx="4"/>
+<text class="mono s" x="375" y="31" text-anchor="middle">(B,3,224,224)</text>
+<path class="ln" d="M375,38 V60" marker-end="url(#b0902im)"/>
+<text class="s m" x="366" y="54" text-anchor="end">conv 16×16, stride 16</text>
+<rect class="bx" x="290" y="62" width="170" height="24" rx="4"/>
+<text class="mono s" x="375" y="79" text-anchor="middle">(B,768,14,14)</text>
+<path class="ln" d="M375,86 V108" marker-end="url(#b0902im)"/>
+<text class="s m" x="366" y="102" text-anchor="end">flatten + transpose</text>
+<rect class="bx" x="290" y="110" width="170" height="24" rx="4"/>
+<text class="mono s" x="375" y="127" text-anchor="middle">(B,196,768)</text>
+<path class="ln" d="M375,134 V156" marker-end="url(#b0902im)"/>
+<text class="s m" x="366" y="150" text-anchor="end">prepend [CLS]</text>
+<rect class="bxa" x="290" y="158" width="170" height="24" rx="4"/>
+<text class="mono s" x="375" y="175" text-anchor="middle">(B,197,768)</text>
+<path class="ln" d="M375,182 V204" marker-end="url(#b0902im)"/>
+<text class="s m" x="366" y="198" text-anchor="end">+ pos_embed, 12 layers</text>
+<rect class="bxa" x="290" y="206" width="170" height="24" rx="4"/>
+<text class="mono s" x="375" y="223" text-anchor="middle">[CLS] row (B,768)</text>
+<path class="ln" d="M375,230 V252" marker-end="url(#b0902im)"/>
+<text class="s m" x="366" y="246" text-anchor="end">head: Linear 768→1000</text>
+<rect class="bxo" x="290" y="254" width="170" height="24" rx="4"/>
+<text class="mono s" x="375" y="271" text-anchor="middle">(B,1000)</text>
+</svg>
+<figcaption>The image becomes 196 patch tokens plus one [CLS] token; the class is read from the [CLS] row after the encoder.</figcaption>
+</figure>
 
 ### Why Self-Attention Works for Vision
 

@@ -50,6 +50,37 @@ Matrices: **A** governs how state evolves on its own. In thermostat, captures ph
 
 First equation: *rate of change* of state (x'(t) = derivative) depends on current state position and arriving input. Second equation: output = linear readout of state.
 
+<figure class="dg">
+<svg viewBox="0 0 500 230" role="img" aria-label="Block diagram of the state space model: input u goes through B into a sum, is integrated into the state x, and C reads x out as y. A feeds the state back into the sum. D is an optional skip from u to y.">
+<defs><marker id="b1005a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b1005b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
+<text x="12" y="95">u(t)</text>
+<path class="la" d="M48,90 H66" marker-end="url(#b1005b)"/>
+<rect class="bxa" x="68" y="72" width="44" height="36" rx="5"/><text x="90" y="95" text-anchor="middle">B</text>
+<path class="la" d="M112,90 H138" marker-end="url(#b1005b)"/>
+<circle class="bx" cx="152" cy="90" r="12"/><text x="152" y="95" text-anchor="middle">+</text>
+<text class="s" x="175" y="66" text-anchor="middle">x'(t)</text>
+<path class="la" d="M164,90 H186" marker-end="url(#b1005b)"/>
+<rect class="bxa" x="188" y="72" width="88" height="36" rx="5"/><text x="232" y="95" text-anchor="middle">integrate</text>
+<text class="s" x="303" y="82" text-anchor="middle">x(t)</text>
+<path class="la" d="M276,90 H330" marker-end="url(#b1005b)"/>
+<rect class="bxa" x="332" y="72" width="44" height="36" rx="5"/><text x="354" y="95" text-anchor="middle">C</text>
+<path class="la" d="M376,90 H402" marker-end="url(#b1005b)"/>
+<circle class="bx" cx="416" cy="90" r="12"/><text x="416" y="95" text-anchor="middle">+</text>
+<path class="la" d="M428,90 H450" marker-end="url(#b1005b)"/>
+<text x="454" y="95">y(t)</text>
+<path class="ln" d="M304,90 V150 H262" marker-end="url(#b1005a)"/>
+<rect class="bx" x="200" y="132" width="60" height="36" rx="5"/><text x="230" y="155" text-anchor="middle">A</text>
+<path class="ln" d="M200,150 H152 V104" marker-end="url(#b1005a)"/>
+<text class="s m" x="230" y="188" text-anchor="middle">state feeds back</text>
+<path class="ln dash" d="M56,90 V40 H198" marker-end="url(#b1005a)"/>
+<rect class="bx dash" x="200" y="22" width="60" height="36" rx="5"/><text x="230" y="45" text-anchor="middle">D</text>
+<path class="ln dash" d="M260,40 H416 V76" marker-end="url(#b1005a)"/>
+<text class="s m" x="338" y="32" text-anchor="middle">skip, often dropped</text>
+<text class="s ac" x="250" y="216" text-anchor="middle">x(t) = summary of all past input</text>
+</svg>
+<figcaption>Input enters the state through B, A keeps changing the state, and C reads the state out; D is a skip that is often dropped.</figcaption>
+</figure>
+
 First reaction: "fancy linear system, how could it model language?" Key realization: **state x(t) = compressed summary of entire input history**. Every past input left fingerprint on x(t), decayed and mixed by A matrix. That's what makes SSMs relevant for sequence modeling.
 
 ## From Continuous to Discrete
@@ -99,6 +130,32 @@ Output at step k, after applying C:
 # And y = K ∗ u    (where ∗ means convolution)
 ```
 
+<figure class="dg">
+<svg viewBox="0 0 480 290" role="img" aria-label="Output at step 4 is a weighted sum of inputs u1 to u4. The weights are C times A-bar to a power times B-bar, larger for newer inputs. The same kernel K is used at every step, so y equals K convolved with u.">
+<defs><marker id="b1005c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="20" y="24">Output at step k = 4</text>
+<rect class="bxa" x="36" y="132" width="48" height="28"/><text class="s" x="60" y="124" text-anchor="middle">C·Ā³·B̄</text>
+<rect class="bxa" x="116" y="114" width="48" height="46"/><text class="s" x="140" y="106" text-anchor="middle">C·Ā²·B̄</text>
+<rect class="bxa" x="196" y="88" width="48" height="72"/><text class="s" x="220" y="80" text-anchor="middle">C·Ā·B̄</text>
+<rect class="bxa" x="276" y="52" width="48" height="108"/><text class="s" x="300" y="44" text-anchor="middle">C·B̄</text>
+<line class="gr" x1="20" y1="160" x2="330" y2="160"/>
+<text x="60" y="180" text-anchor="middle">u₁</text><text x="140" y="180" text-anchor="middle">u₂</text><text x="220" y="180" text-anchor="middle">u₃</text><text x="300" y="180" text-anchor="middle">u₄</text>
+<text class="s m" x="60" y="198" text-anchor="middle">oldest</text><text class="s m" x="300" y="198" text-anchor="middle">newest</text>
+<path class="ln" d="M60,206 V234" marker-end="url(#b1005c)"/><path class="ln" d="M140,190 V234" marker-end="url(#b1005c)"/><path class="ln" d="M220,190 V234" marker-end="url(#b1005c)"/><path class="ln" d="M300,206 V234" marker-end="url(#b1005c)"/>
+<rect class="bxo" x="30" y="236" width="300" height="34" rx="5"/><text x="180" y="258" text-anchor="middle">y₄ = sum of weight × input</text>
+<line class="gr" x1="342" y1="40" x2="342" y2="220"/>
+<text class="h" x="354" y="60">kernel K</text>
+<text class="s" x="354" y="84">K₀ = C·B̄</text>
+<text class="s" x="354" y="102">K₁ = C·Ā·B̄</text>
+<text class="s" x="354" y="120">K₂ = C·Ā²·B̄ …</text>
+<text class="s m" x="354" y="146">same K slides</text>
+<text class="s m" x="354" y="164">over every step:</text>
+<text class="ac" x="354" y="186">y = K ∗ u</text>
+<text class="s ok" x="354" y="210">FFT: O(n log n)</text>
+</svg>
+<figcaption>Each output mixes all past inputs with fixed weights from A, B, C; newer inputs get the larger weights here because old ones decay through Ā.</figcaption>
+</figure>
+
 Key insight: output at every position = weighted combination of *all previous inputs*. Weights determined entirely by matrices A, B, C and step size Δ. Weights form fixed pattern — a **convolution kernel**. Convolutions computed in parallel via Fast Fourier Transform (FFT), O(n log n) time.
 
 This is the magic: same model has **two faces**.
@@ -110,6 +167,47 @@ During **inference**: tokens arrive one at a time → run recurrence. Previous s
 Compare to earlier sequence models. RNNs = recurrences — O(1) per step at inference, but painfully sequential during training, vanishing gradients. Transformers = parallel during training (great!), but attention costs O(n²) for length n, KV cache grows linearly at inference.
 
 SSMs get O(n log n) parallel training *and* O(1)-per-step inference. "There has to be a catch." There is. Not where expected.
+
+<figure class="dg">
+<svg viewBox="0 0 480 360" role="img" aria-label="Two faces of one SSM. Training: all inputs go through one FFT convolution with kernel K and all outputs come out at once, O(n log n). Inference: each new input updates a fixed-size state with x = A-bar x + B-bar u, then y = C x, O(1) per step. A table compares RNN, Transformer and SSM cost.">
+<defs><marker id="b1005d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="b1005e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="20" y="24">Training</text>
+<text class="s m" x="20" y="42">whole sequence known</text>
+<rect class="bx" x="20" y="56" width="32" height="26"/><text x="36" y="74" text-anchor="middle">u₁</text>
+<rect class="bx" x="56" y="56" width="32" height="26"/><text x="72" y="74" text-anchor="middle">u₂</text>
+<rect class="bx" x="92" y="56" width="32" height="26"/><text x="108" y="74" text-anchor="middle">u₃</text>
+<text class="m" x="144" y="74" text-anchor="middle">…</text>
+<rect class="bx" x="164" y="56" width="32" height="26"/><text x="180" y="74" text-anchor="middle">u_L</text>
+<path class="la" d="M108,84 V108" marker-end="url(#b1005d)"/>
+<rect class="bxa" x="20" y="110" width="196" height="36" rx="5"/><text x="118" y="133" text-anchor="middle">K ∗ u with FFT</text>
+<path class="la" d="M108,146 V170" marker-end="url(#b1005d)"/>
+<rect class="bxo" x="20" y="172" width="32" height="26"/><text x="36" y="190" text-anchor="middle">y₁</text>
+<rect class="bxo" x="56" y="172" width="32" height="26"/><text x="72" y="190" text-anchor="middle">y₂</text>
+<rect class="bxo" x="92" y="172" width="32" height="26"/><text x="108" y="190" text-anchor="middle">y₃</text>
+<text class="m" x="144" y="190" text-anchor="middle">…</text>
+<rect class="bxo" x="164" y="172" width="32" height="26"/><text x="180" y="190" text-anchor="middle">y_L</text>
+<text class="s" x="20" y="220">all outputs at once</text>
+<text class="s ok" x="20" y="238">O(n log n), parallel</text>
+<line class="gr" x1="240" y1="10" x2="240" y2="244"/>
+<text class="h" x="260" y="24">Inference</text>
+<text class="s m" x="260" y="42">one token at a time</text>
+<rect class="bx" x="330" y="56" width="60" height="26"/><text x="360" y="74" text-anchor="middle">u_k</text>
+<path class="la" d="M360,84 V108" marker-end="url(#b1005d)"/>
+<text class="s m" x="380" y="102">x: fixed size</text>
+<rect class="bxa" x="270" y="110" width="180" height="36" rx="5"/><text x="360" y="133" text-anchor="middle">x = Ā·x + B̄·u_k</text>
+<path class="ln" d="M450,140 H470 V116 H453" marker-end="url(#b1005e)"/>
+<path class="la" d="M360,146 V170" marker-end="url(#b1005d)"/>
+<rect class="bxo" x="310" y="172" width="100" height="26"/><text x="360" y="190" text-anchor="middle">y_k = C·x</text>
+<text class="s" x="260" y="220">fixed memory, any length</text>
+<text class="s ok" x="260" y="238">O(1) per step</text>
+<line class="gr" x1="20" y1="258" x2="460" y2="258"/>
+<text class="s m" x="20" y="280">model</text><text class="s m" x="150" y="280">training</text><text class="s m" x="310" y="280">inference, per token</text>
+<text x="20" y="304">RNN</text><text class="s wa" x="150" y="304">sequential</text><text class="s ok" x="310" y="304">O(1)</text>
+<text x="20" y="326">Transformer</text><text class="s" x="150" y="326">parallel, O(n²)</text><text class="s wa" x="310" y="326">KV cache grows</text>
+<text x="20" y="348">SSM (S4)</text><text class="s ok" x="150" y="348">O(n log n), parallel</text><text class="s ok" x="310" y="348">O(1), fixed state</text>
+</svg>
+<figcaption>One set of weights, two ways to run it: a parallel convolution for training and a cheap recurrence for generation.</figcaption>
+</figure>
 
 ## HiPPO — Teaching the State to Remember
 
@@ -124,6 +222,28 @@ Think of it: watching stock price over course of day. At any moment, want to rec
 HiPPO says: at every time step, maintain coefficients representing best polynomial fit to entire input history. Uses **Legendre polynomials** — family of orthogonal polynomials studied for centuries. Orthogonal = each coefficient captures independent information about history, no redundancy.
 
 Beautiful part: specific matrix A (HiPPO matrix) exists such that running recurrence x\_k = Ā · x\_{k-1} + B̄ · u\_k with this particular A → state x\_k *automatically* encodes optimal polynomial approximation of everything seen so far. State is, provably, best possible fixed-size compression of input history.
+
+<figure class="dg">
+<svg viewBox="0 0 480 240" role="img" aria-label="A noisy input history over time with a smooth polynomial fit on top. The fit's coefficients c0 to c3, meaning average, slope, curve and finer detail, are the state x_k.">
+<defs><marker id="b1005f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
+<path class="ln" d="M30,170 H300 M30,170 V40"/>
+<text class="s m" x="36" y="50">input so far</text>
+<text class="s m" x="300" y="188" text-anchor="end">time →</text>
+<line class="gr dash" x1="290" y1="40" x2="290" y2="170"/><text class="s ac" x="290" y="34" text-anchor="middle">now</text>
+<path class="ln" d="M30,120 L45,100 L60,130 L75,90 L90,110 L105,70 L120,95 L135,85 L150,120 L165,105 L180,140 L195,115 L210,130 L225,95 L240,110 L255,80 L270,100 L285,90"/>
+<path class="la dash" d="M30,112 C90,78 150,140 210,118 S270,86 290,92"/>
+<path class="ln" d="M30,202 h20"/><text class="s" x="56" y="206">raw input</text>
+<path class="la dash" d="M150,202 h20"/><text class="s" x="176" y="206">polynomial fit</text>
+<path class="la" d="M300,105 H336" marker-end="url(#b1005f)"/>
+<text class="h" x="340" y="40">state x_k</text>
+<rect class="bxa" x="340" y="52" width="130" height="28" rx="4"/><text x="350" y="71">c₀ average</text>
+<rect class="bxa" x="340" y="84" width="130" height="28" rx="4"/><text x="350" y="103">c₁ slope</text>
+<rect class="bxa" x="340" y="116" width="130" height="28" rx="4"/><text x="350" y="135">c₂ curve</text>
+<rect class="bxa" x="340" y="148" width="130" height="28" rx="4"/><text x="350" y="167">c₃ finer</text>
+<text class="s m" x="30" y="230">HiPPO A: state = best fit of the whole history</text>
+</svg>
+<figcaption>With the HiPPO matrix, the state holds the Legendre coefficients of a polynomial that fits everything seen so far.</figcaption>
+</figure>
 
 Still developing intuition for *why* this particular matrix has this property — derivation involves measure theory and function approximation. Practical takeaway: models initialized with HiPPO capture dependencies thousands of steps back, where vanilla RNNs and even LSTMs fail completely.
 
@@ -165,6 +285,39 @@ Connecting back to thermostat. S4: every temperature reading processed with same
 
 Step size Δ = crucial lever. Large Δ → discretized Ā\_k shrinks toward zero (exp(A · Δ) decays faster) → model *forgets* more old state, writes new input forcefully. Small Δ → model *preserves* existing state, barely notices new input.
 
+<figure class="dg">
+<svg viewBox="0 0 480 340" role="img" aria-label="Mamba selection. The token u_k goes through Linear layers to make B_k and C_k, and through softplus of Linear to make delta_k. A fixed A is discretized with B_k and delta_k, the recurrence updates the state, and C_k reads out y_k. Small delta keeps the old state; large delta writes the new input.">
+<defs><marker id="b1005g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
+<rect class="bxa" x="190" y="12" width="100" height="32" rx="5"/><text x="240" y="33" text-anchor="middle">token u_k</text>
+<path class="la" d="M220,44 L96,72" marker-end="url(#b1005g)"/>
+<path class="la" d="M240,44 V72" marker-end="url(#b1005g)"/>
+<path class="la" d="M260,44 L384,72" marker-end="url(#b1005g)"/>
+<rect class="bx" x="30" y="74" width="120" height="34" rx="5"/><text class="s" x="90" y="95" text-anchor="middle">Linear → B_k</text>
+<rect class="bx" x="180" y="74" width="120" height="34" rx="5"/><text class="s" x="240" y="95" text-anchor="middle">softplus → Δ_k</text>
+<rect class="bx" x="330" y="74" width="120" height="34" rx="5"/><text class="s" x="390" y="95" text-anchor="middle">Linear → C_k</text>
+<path class="la" d="M90,108 V138" marker-end="url(#b1005g)"/>
+<path class="la" d="M240,108 V138" marker-end="url(#b1005g)"/>
+<rect class="bxa" x="30" y="140" width="270" height="34" rx="5"/><text class="s" x="165" y="161" text-anchor="middle">discretize(A, B_k, Δ_k)</text>
+<text class="s m" x="310" y="161">A fixed</text>
+<path class="la" d="M165,174 V202" marker-end="url(#b1005g)"/>
+<text class="s m" x="173" y="192">Ā_k, B̄_k</text>
+<rect class="bxa" x="30" y="204" width="270" height="34" rx="5"/><text class="s" x="165" y="225" text-anchor="middle">x_k = Ā_k·x_{k-1} + B̄_k·u_k</text>
+<path class="la" d="M300,221 H328" marker-end="url(#b1005g)"/>
+<path class="la" d="M390,108 V202" marker-end="url(#b1005g)"/>
+<rect class="bxo" x="330" y="204" width="120" height="34" rx="5"/><text class="s" x="390" y="225" text-anchor="middle">y_k = C_k·x_k</text>
+<line class="gr" x1="20" y1="256" x2="460" y2="256"/>
+<text x="20" y="284">small Δ</text>
+<rect class="bxo" x="100" y="268" width="220" height="24"/><text class="s" x="210" y="284" text-anchor="middle">old state kept</text>
+<rect class="bxa" x="320" y="268" width="24" height="24"/>
+<text class="s m" x="356" y="284">filler token</text>
+<text x="20" y="322">large Δ</text>
+<rect class="bxo" x="100" y="306" width="30" height="24"/>
+<rect class="bxa" x="130" y="306" width="214" height="24"/><text class="s" x="237" y="322" text-anchor="middle">new input written</text>
+<text class="s m" x="356" y="322">key token</text>
+</svg>
+<figcaption>B, C and Δ are computed from each token, so the token itself decides how much of the old state to keep and how much new input to write.</figcaption>
+</figure>
+
 Confusing at first. Expected "selective" to mean attention scores — model explicitly comparing token pairs. Not that. More subtle. Selection happens at *write* step: model decides, per token, how strongly to imprint onto running state. Important tokens written with large Δ. Irrelevant tokens pass through with almost no effect. Content-based filtering — O(n) complexity instead of O(n²).
 
 Mamba block also includes short convolution (kernel size 3–4) before selective scan. Handles very local patterns — adjacent-token interactions — cheaply. Tiny preprocessing step: convolution captures "the cat" as local bigram, SSM captures "the cat mentioned three paragraphs ago." Full Mamba block has gated architecture. Input split into two paths: one through convolution + selective SSM, other held as gate. Multiplied together at end, similar to gated linear units. Gives model way to modulate SSM output with direct signal from input.
@@ -183,6 +336,32 @@ But knowing algorithm isn't enough. Modern GPUs have memory hierarchy — regist
 
 Tri Dao (co-author of both FlashAttention and Mamba — not coincidence) designed selective scan kernel to keep state in SRAM. Sequence split into chunks fitting in SRAM. Within each chunk, scan runs entirely in fast on-chip memory. Between chunks, only boundary states move to HBM. Computation **fused** — discretization, scan, gating, output projection all happen in one kernel call, minimizing memory round-trips.
 
+<figure class="dg">
+<svg viewBox="0 0 480 300" role="img" aria-label="GPU memory during the Mamba scan. The sequence sits in large slow HBM split into chunks. One chunk at a time is loaded into fast SRAM, where discretize, scan, gate and output run in one fused kernel. Only the boundary state goes back to HBM for the next chunk.">
+<defs><marker id="b1005h" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="b1005i" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
+<rect class="bxo" x="40" y="14" width="400" height="104" rx="8"/>
+<text class="s" x="52" y="34">SRAM (on chip): fast, small, ~20 MB</text>
+<rect class="bxa" x="52" y="52" width="88" height="32" rx="4"/><text class="s" x="96" y="72" text-anchor="middle">discretize</text>
+<rect class="bxa" x="160" y="52" width="64" height="32" rx="4"/><text class="s" x="192" y="72" text-anchor="middle">scan</text>
+<rect class="bxa" x="244" y="52" width="64" height="32" rx="4"/><text class="s" x="276" y="72" text-anchor="middle">gate</text>
+<rect class="bxa" x="328" y="52" width="100" height="32" rx="4"/><text class="s" x="378" y="72" text-anchor="middle">output</text>
+<path class="la" d="M140,68 H158" marker-end="url(#b1005h)"/><path class="la" d="M224,68 H242" marker-end="url(#b1005h)"/><path class="la" d="M308,68 H326" marker-end="url(#b1005h)"/>
+<text class="s ac" x="240" y="106" text-anchor="middle">one fused kernel</text>
+<rect class="bx" x="40" y="180" width="400" height="106" rx="8"/>
+<path class="la" d="M100,220 V120" marker-end="url(#b1005h)"/>
+<text class="s" x="108" y="156">load chunk</text>
+<path class="ln dash" d="M320,118 V150 H200 V220" marker-end="url(#b1005i)"/>
+<text class="s m" x="328" y="154">only boundary state</text>
+<text class="s" x="428" y="200" text-anchor="end">HBM: large (40–80 GB), slow</text>
+<rect class="bxa" x="60" y="222" width="80" height="32" rx="4"/><text x="100" y="243" text-anchor="middle">chunk 1</text>
+<rect class="bx" x="160" y="222" width="80" height="32" rx="4"/><text x="200" y="243" text-anchor="middle">chunk 2</text>
+<rect class="bx" x="260" y="222" width="80" height="32" rx="4"/><text x="300" y="243" text-anchor="middle">chunk 3</text>
+<rect class="bx" x="360" y="222" width="64" height="32" rx="4"/><text x="392" y="243" text-anchor="middle">…</text>
+<text class="s m" x="240" y="274" text-anchor="middle">sequence split into chunks</text>
+</svg>
+<figcaption>Each chunk is worked on fully inside fast SRAM in one fused kernel; only the small boundary state travels back to slow HBM.</figcaption>
+</figure>
+
 Mental model for memory hierarchy: doing long math problem. Scratch paper fits on desk (SRAM) → work fast. Keep walking to filing cabinet across room (HBM) for intermediate results → crawl. Mamba keeps scratch paper on desk.
 
 Result: Mamba's selective scan runs ~3× throughput of equivalent transformer at sequence length 2K. Gap widens with longer sequences. At 64K tokens, advantage closer to 5×.
@@ -194,6 +373,30 @@ Side-by-side comparison. Not declaring winner — honest answer is "depends" —
 **Training cost.** Transformer self-attention computes n × n score matrix. O(n²) in time and memory. 512 tokens: manageable. 100K tokens (full codebase or novel): brutal. Mamba's selective scan = O(n). Double sequence, double cost.
 
 **Inference cost.** Generating one token at a time, transformer must consult KV cache — every previously generated key and value. Cache grows linearly with context. Generating 50,000th token requires reading 50,000 key-value pairs. Mamba maintains fixed-size state vector regardless of tokens processed. 50,000th token costs same as 5th.
+
+<figure class="dg">
+<svg viewBox="0 0 480 264" role="img" aria-label="Left plot: training cost grows as n squared for attention but as n for Mamba. Right plot: memory per new token grows with tokens so far for the Transformer KV cache, but stays flat for Mamba's fixed state.">
+<text class="h" x="20" y="22">Training cost</text>
+<path class="ln" d="M30,190 H220 M30,190 V40"/>
+<text class="s m" x="36" y="52">cost</text>
+<text class="s m" x="125" y="208" text-anchor="middle">sequence length n</text>
+<path class="lw" d="M30,190 Q150,185 210,50"/>
+<text class="s wa" x="36" y="80">attention O(n²)</text>
+<path class="la" d="M30,190 L210,140"/>
+<text class="s ac" x="120" y="182">Mamba O(n)</text>
+<line class="gr" x1="240" y1="10" x2="240" y2="214"/>
+<text class="h" x="260" y="22">Memory per new token</text>
+<path class="ln" d="M270,190 H460 M270,190 V40"/>
+<text class="s m" x="276" y="52">memory</text>
+<text class="s m" x="365" y="208" text-anchor="middle">tokens so far</text>
+<path class="lw" d="M270,180 L450,60"/>
+<text class="s wa" x="300" y="96">KV cache</text><text class="s wa" x="300" y="112">grows</text>
+<path class="la" d="M270,160 H450"/>
+<text class="s ac" x="300" y="180">Mamba: fixed state</text>
+<text class="s m" x="240" y="236" text-anchor="middle">Token 50,000: Transformer reads 50,000 K/V pairs;</text><text class="s m" x="240" y="254" text-anchor="middle">Mamba costs the same as token 5.</text>
+</svg>
+<figcaption>Attention cost grows as n² in training and its cache grows with every token; Mamba grows as n and keeps a fixed-size state.</figcaption>
+</figure>
 
 **Long-range retrieval.** Where transformers shine. Attention gives every token direct path to every other token. Answer buried in token 47 of 10,000-token document? Attention looks right at it. Mamba must have compressed info from token 47 into fixed-size state — whether compression preserved right details depends on learned dynamics. Practice: Mamba does well on most long-range benchmarks, but "needle in a haystack" retrieval gives attention an edge.
 
@@ -252,6 +455,32 @@ class HybridModel:
 # captures most of attention's retrieval ability
 # at a fraction of the compute
 ```
+
+<figure class="dg">
+<svg viewBox="0 0 480 336" role="img" aria-label="Layer stack of the HybridModel with attn_every equal to 8: layers 1 to 7 are Mamba layers, layer 8 is attention, and the pattern repeats. Jamba has 52B parameters, about 12B active, and a 256K context.">
+<defs><marker id="b1005j" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="s m" x="130" y="28" text-anchor="middle">x = embed(tokens)</text>
+<path class="ln" d="M24,40 V274" marker-end="url(#b1005j)"/>
+<rect class="bx" x="40" y="40" width="180" height="26" rx="4"/><text class="s" x="130" y="58" text-anchor="middle">1  Mamba</text>
+<rect class="bx" x="40" y="70" width="180" height="26" rx="4"/><text class="s" x="130" y="88" text-anchor="middle">2  Mamba</text>
+<rect class="bx" x="40" y="100" width="180" height="26" rx="4"/><text class="s" x="130" y="118" text-anchor="middle">3  Mamba</text>
+<rect class="bx" x="40" y="130" width="180" height="26" rx="4"/><text class="s" x="130" y="148" text-anchor="middle">4  Mamba</text>
+<rect class="bx" x="40" y="160" width="180" height="26" rx="4"/><text class="s" x="130" y="178" text-anchor="middle">5  Mamba</text>
+<rect class="bx" x="40" y="190" width="180" height="26" rx="4"/><text class="s" x="130" y="208" text-anchor="middle">6  Mamba</text>
+<rect class="bx" x="40" y="220" width="180" height="26" rx="4"/><text class="s" x="130" y="238" text-anchor="middle">7  Mamba</text>
+<rect class="bxa" x="40" y="250" width="180" height="26" rx="4"/><text class="s" x="130" y="268" text-anchor="middle">8  Attention</text>
+<path class="ln" d="M228,42 H236 V244 H228"/>
+<text class="s" x="246" y="132">7 Mamba layers:</text>
+<text class="s m" x="246" y="150">compress the sequence,</text>
+<text class="s m" x="246" y="168">keep a running state</text>
+<path class="la" d="M228,252 H236 V274 H228"/>
+<text class="s ac" x="246" y="260">1 attention layer:</text>
+<text class="s ac" x="246" y="278">precise retrieval</text>
+<text class="s m" x="130" y="298" text-anchor="middle">pattern repeats</text>
+<text class="s m" x="20" y="326">Jamba: 52B params, ~12B active (MoE), 256K context</text>
+</svg>
+<figcaption>With attn_every = 8, every eighth layer is attention and the other seven are Mamba, the 1:7 ratio Jamba uses.</figcaption>
+</figure>
 
 ## Why This Matters
 

@@ -162,6 +162,36 @@ final_response = openai.chat.completions.create(
 
 Full round trip. User asks question. Model decides tool needed. Model outputs JSON for call. Your code executes it. Result goes back. Model writes human-readable answer grounded in real data.
 
+<figure class="dg">
+<svg viewBox="0 0 480 352" role="img" aria-label="Sequence of a tool call: your code sends the question and tool schemas to the LLM, the LLM answers with tool_call JSON, your code calls the weather API, sends the result back as a tool message, and the LLM writes the final answer.">
+<defs><marker id="b1209a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b1209aa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
+<rect class="bxa" x="15" y="20" width="90" height="34" rx="6"/>
+<text x="60" y="41.9" text-anchor="middle">LLM</text>
+<rect class="bx" x="195" y="20" width="110" height="34" rx="6"/>
+<text x="250" y="41.9" text-anchor="middle">Your code</text>
+<rect class="bx" x="368" y="20" width="104" height="34" rx="6"/>
+<text x="420" y="41.9" text-anchor="middle">Weather API</text>
+<path class="gr dash" d="M60,54 V276"/>
+<path class="gr dash" d="M250,54 V276"/>
+<path class="gr dash" d="M420,54 V276"/>
+<path class="ln" d="M250,92 H62" marker-end="url(#b1209a)"/>
+<text class="s" x="155" y="85" text-anchor="middle">1 question + schemas</text>
+<path class="la" d="M60,134 H248" marker-end="url(#b1209aa)"/>
+<text class="s ac" x="155" y="127" text-anchor="middle">2 tool_call JSON</text>
+<text class="s mono m" x="155" y="151" text-anchor="middle">get_weather(Lisbon)</text>
+<path class="ln" d="M250,182 H418" marker-end="url(#b1209a)"/>
+<text class="s" x="335" y="175" text-anchor="middle">3 real API call</text>
+<path class="ln" d="M420,222 H252" marker-end="url(#b1209a)"/>
+<text class="s" x="335" y="215" text-anchor="middle">4 sunny, 28°C, 5%</text>
+<path class="ln" d="M250,262 H62" marker-end="url(#b1209a)"/>
+<text class="s" x="155" y="255" text-anchor="middle">5 role: "tool" result</text>
+<rect class="bxo" x="15" y="284" width="290" height="32" rx="6"/>
+<text class="s" x="160" y="304.2" text-anchor="middle">6 final answer: sunny, highs 28°C</text>
+<text class="s ac" x="20" y="340">The LLM never runs code. It only writes JSON.</text>
+</svg>
+<figcaption>The LLM only writes JSON. Your code makes the real call and hands the result back.</figcaption>
+</figure>
+
 My first reaction: “wait, that’s it?” I expected deep magic, some special neural pathway for tool use. None. Model was fine-tuned to emit valid JSON in specific format when tool schemas appear. That’s trick. Engineering lives in loop around model, not inside model.
 
 **Kitchen analogy.** LLM = chef. Chef reads order, sees ingredients and kitchen tools (tool schemas), writes prep ticket: “Need 200g diced onions” (JSON tool call). Sous-chef (your code) does chopping, hands bowl back, chef keeps cooking. Chef never touches knife. Chef skill: knowing *what* to ask for and *when*.
@@ -237,6 +267,61 @@ Alfama or Baixa), ~$350 food, ~$463 for activities and transport..."
 ```
 
 See rhythm. Thought, Action, Observation. Thought, Action, Observation. Each thought reasons over current knowledge and next need. Each action is concrete tool call. Each observation adds data for next thought. Model is having careful conversation with world.
+
+<figure class="dg">
+<svg viewBox="0 0 480 312" role="img" aria-label="The ReAct trace as a grid: each row is Thought, Action, Observation. Round 1 searches flights and finds 487 dollars, round 2 gets the weather, round 3 answers. A bar splits the 2000 dollar budget into flights 487, hotel about 700, food about 350 and activities about 463.">
+<defs><marker id="b1209b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="90" y="22" text-anchor="middle">Thought</text>
+<text class="h" x="245" y="22" text-anchor="middle">Action</text>
+<text class="h" x="400" y="22" text-anchor="middle">Observation</text>
+<rect class="bxa" x="20" y="36" width="140" height="46" rx="6"/>
+<text class="s" x="90" y="55.4" text-anchor="middle">flights are the</text>
+<text class="s" x="90" y="71" text-anchor="middle">biggest cost</text>
+<rect class="bx" x="170" y="36" width="150" height="46" rx="6"/>
+<text class="s mono" x="245" y="55.4" text-anchor="middle">search_flights</text>
+<text class="s m" x="245" y="71" text-anchor="middle">max $800</text>
+<path class="ln" d="M160,59 H168" marker-end="url(#b1209b)"/>
+<rect class="bx" x="330" y="36" width="140" height="46" rx="6"/>
+<text class="s" x="400" y="55.4" text-anchor="middle">cheapest: $487</text>
+<text class="s" x="400" y="71" text-anchor="middle">TAP Portugal</text>
+<path class="ln" d="M320,59 H328" marker-end="url(#b1209b)"/>
+<path class="ln dash" d="M400,82 V92 H90 V100" marker-end="url(#b1209b)"/>
+<rect class="bxa" x="20" y="102" width="140" height="46" rx="6"/>
+<text class="s" x="90" y="121.4" text-anchor="middle">$1513 left,</text>
+<text class="s" x="90" y="137" text-anchor="middle">check weather</text>
+<rect class="bx" x="170" y="102" width="150" height="46" rx="6"/>
+<text class="s mono" x="245" y="121.4" text-anchor="middle">get_weather</text>
+<text class="s m" x="245" y="137" text-anchor="middle">Lisbon, Jun 15-22</text>
+<path class="ln" d="M160,125 H168" marker-end="url(#b1209b)"/>
+<rect class="bx" x="330" y="102" width="140" height="46" rx="6"/>
+<text class="s" x="400" y="121.4" text-anchor="middle">sunny</text>
+<text class="s" x="400" y="137" text-anchor="middle">27-30°C, 5% rain</text>
+<path class="ln" d="M320,125 H328" marker-end="url(#b1209b)"/>
+<path class="ln dash" d="M400,148 V158 H90 V166" marker-end="url(#b1209b)"/>
+<rect class="bxa" x="20" y="168" width="140" height="46" rx="6"/>
+<text class="s" x="90" y="187.4" text-anchor="middle">$216/day is ok,</text>
+<text class="s" x="90" y="203" text-anchor="middle">enough info</text>
+<rect class="bxo" x="170" y="168" width="150" height="46" rx="6"/>
+<text class="s mono" x="245" y="187.4" text-anchor="middle">respond_to_user</text>
+<text class="s m" x="245" y="203" text-anchor="middle">final answer</text>
+<path class="ln" d="M160,191 H168" marker-end="url(#b1209b)"/>
+<text class="ok" x="400" y="196" text-anchor="middle">done</text>
+<text class="s m" x="20" y="244">Final budget: $2000</text>
+<rect class="bxa" x="20" y="252" width="107.1" height="28"/>
+<text class="s" x="73.6" y="271" text-anchor="middle">$487</text>
+<text class="s m" x="73.6" y="300" text-anchor="middle">flights</text>
+<rect class="bx" x="127.1" y="252" width="154" height="28"/>
+<text class="s" x="204.1" y="271" text-anchor="middle">~$700</text>
+<text class="s m" x="204.1" y="300" text-anchor="middle">hotel</text>
+<rect class="bx" x="281.1" y="252" width="77" height="28"/>
+<text class="s" x="319.6" y="271" text-anchor="middle">~$350</text>
+<text class="s m" x="319.6" y="300" text-anchor="middle">food</text>
+<rect class="bx" x="358.1" y="252" width="101.9" height="28"/>
+<text class="s" x="409.1" y="271" text-anchor="middle">~$463</text>
+<text class="s m" x="409.1" y="300" text-anchor="middle">activities</text>
+</svg>
+<figcaption>Each Observation feeds the next Thought, and the final answer splits the $2000 budget.</figcaption>
+</figure>
 
 Here is code for loop. Shorter than expected:
 
@@ -360,6 +445,61 @@ Practical rule for choosing pattern:
 
 **Reflexion** fits tasks with clear success criterion, acceptable retries, and enough difficulty that first attempt often fails. Good for code generation, math problems, any task with verifiable answer.
 
+<figure class="dg">
+<svg viewBox="0 0 480 318" role="img" aria-label="Three planning patterns side by side. ReAct picks one step, runs a tool, observes and loops. Plan-and-Execute writes a 7-step plan, runs each step, checks the plan still fits and may replan. Reflexion attempts, evaluates, reflects in words on failure, adds the reflection to memory and tries again.">
+<defs><marker id="b1209c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b1209cw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="85" y="22" text-anchor="middle">ReAct</text>
+<rect class="bxa" x="20" y="38" width="130" height="34" rx="6"/>
+<text class="s" x="85" y="59.2" text-anchor="middle">pick next step</text>
+<path class="ln" d="M85,72 V90" marker-end="url(#b1209c)"/>
+<rect class="bx" x="20" y="92" width="130" height="34" rx="6"/>
+<text class="s" x="85" y="113.2" text-anchor="middle">run 1 tool</text>
+<path class="ln" d="M85,126 V144" marker-end="url(#b1209c)"/>
+<rect class="bx" x="20" y="146" width="130" height="34" rx="6"/>
+<text class="s" x="85" y="167.2" text-anchor="middle">observe result</text>
+<path class="ln" d="M85,180 V198" marker-end="url(#b1209c)"/>
+<rect class="bxo" x="20" y="200" width="130" height="34" rx="6"/>
+<text class="s" x="85" y="221.2" text-anchor="middle">answer</text>
+<text class="h" x="240" y="22" text-anchor="middle">Plan+Execute</text>
+<rect class="bxa" x="175" y="38" width="130" height="34" rx="6"/>
+<text class="s" x="240" y="59.2" text-anchor="middle">plan: 7 steps</text>
+<path class="ln" d="M240,72 V90" marker-end="url(#b1209c)"/>
+<rect class="bx" x="175" y="92" width="130" height="34" rx="6"/>
+<text class="s" x="240" y="113.2" text-anchor="middle">run step i</text>
+<path class="ln" d="M240,126 V144" marker-end="url(#b1209c)"/>
+<rect class="bx" x="175" y="146" width="130" height="34" rx="6"/>
+<text class="s" x="240" y="167.2" text-anchor="middle">plan still fits?</text>
+<path class="ln" d="M240,180 V198" marker-end="url(#b1209c)"/>
+<rect class="bxo" x="175" y="200" width="130" height="34" rx="6"/>
+<text class="s" x="240" y="221.2" text-anchor="middle">synthesize</text>
+<text class="h" x="395" y="22" text-anchor="middle">Reflexion</text>
+<rect class="bxa" x="330" y="38" width="130" height="34" rx="6"/>
+<text class="s" x="395" y="59.2" text-anchor="middle">attempt task</text>
+<path class="ln" d="M395,72 V90" marker-end="url(#b1209c)"/>
+<rect class="bx" x="330" y="92" width="130" height="34" rx="6"/>
+<text class="s" x="395" y="113.2" text-anchor="middle">evaluate</text>
+<path class="ln" d="M395,126 V144" marker-end="url(#b1209c)"/>
+<rect class="bxw" x="330" y="146" width="130" height="34" rx="6"/>
+<text class="s" x="395" y="167.2" text-anchor="middle">reflect in words</text>
+<path class="ln" d="M395,180 V198" marker-end="url(#b1209c)"/>
+<rect class="bx" x="330" y="200" width="130" height="34" rx="6"/>
+<text class="s" x="395" y="221.2" text-anchor="middle">add to memory</text>
+<path class="ln" d="M20,163 H12 V55 H18" marker-end="url(#b1209c)"/>
+<path class="ln" d="M305,163 H311 V109 H307" marker-end="url(#b1209c)"/>
+<path class="ln dash" d="M175,163 H168 V55 H173" marker-end="url(#b1209cw)"/>
+<path class="ln" d="M460,217 H467 V55 H462" marker-end="url(#b1209c)"/>
+<text class="s wa" x="401" y="139">fail</text>
+<text class="s" x="85" y="268" text-anchor="middle">&lt; 5 steps</text>
+<text class="s wa" x="85" y="286" text-anchor="middle">no global view</text>
+<text class="s" x="240" y="268" text-anchor="middle">5-15 steps</text>
+<text class="s wa" x="240" y="286" text-anchor="middle">rigid if no replan</text>
+<text class="s" x="395" y="268" text-anchor="middle">pass/fail test</text>
+<text class="s ok" x="395" y="286" text-anchor="middle">pass: return</text>
+<text class="s wa" x="395" y="304" text-anchor="middle">retry = full cost</text>
+</svg>
+<figcaption>ReAct loops one step at a time; Plan-and-Execute plans first and may replan (dashed); Reflexion retries the whole task with a written lesson.</figcaption>
+</figure>
+
 ## Memory Systems
 
 Embarrassing confession. First agent I built worked for about four exchanges. Then it repeated itself, forgot user budget, recommended hotel in Barcelona while planning Lisbon. Problem was memory—really lack of memory. I kept stuffing everything into conversation history. After dozen tool calls, context window filled with JSON noise and model lost plot.
@@ -410,6 +550,42 @@ def retrieve_user_preferences(user_id, query):
 Then **episodic memory**: specific past experiences. “Last time this API was down on weekends” or “User got frustrated with too many options—limit to three.” Episodic memory is what Reflexion creates: memories born from concrete successes and failures that guide future behavior.
 
 Art of memory design = knowing what goes where. Raw tool outputs live in short-term memory, then get summarized into scratchpad. Key facts and preferences go to long-term storage. Lessons from failures go to episodic memory. Every few steps, garbage-collect: remove stale context, keep only what model needs now.
+
+<figure class="dg">
+<svg viewBox="0 0 480 248" role="img" aria-label="Memory map of the agent. Raw tool output enters the desk, the context window of 128K tokens. The desk stores facts in and searches the filing cabinet, a vector DB, for the top 5 matches. The desk is summarized into the notepad scratchpad, which goes into every prompt. Episodic lessons feed the desk. Stale context is dropped every 5 steps.">
+<defs><marker id="b1209d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b1209da" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="b1209dw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker></defs>
+<rect class="bxw" x="15" y="36" width="125" height="46" rx="6"/>
+<text class="s" x="77.5" y="55.4" text-anchor="middle">raw tool output</text>
+<text class="s" x="77.5" y="71" text-anchor="middle">2,000 tok each</text>
+<rect class="bxa" x="165" y="34" width="130" height="66" rx="6"/>
+<text class="h" x="230" y="52.8" text-anchor="middle">Desk</text>
+<text class="s" x="230" y="71.2" text-anchor="middle">context window</text>
+<text class="s m" x="230" y="90.7" text-anchor="middle">128K tokens</text>
+<rect class="bx" x="355" y="34" width="115" height="66" rx="6"/>
+<text class="s" x="412.5" y="63.4" text-anchor="middle">Filing cabinet</text>
+<text class="s" x="412.5" y="79" text-anchor="middle">vector DB</text>
+<path class="ln" d="M140,59 H163" marker-end="url(#b1209d)"/>
+<path class="ln" d="M295,56 H353" marker-end="url(#b1209d)"/>
+<text class="s m" x="325" y="49" text-anchor="middle">store</text>
+<path class="la" d="M355,82 H297" marker-end="url(#b1209da)"/>
+<text class="s ac" x="325" y="97" text-anchor="middle">top 5</text>
+<rect class="bxo" x="165" y="148" width="130" height="50" rx="6"/>
+<text x="230" y="168.8" text-anchor="middle">Notepad</text>
+<text class="s" x="230" y="186.3" text-anchor="middle">in every prompt</text>
+<path class="ln" d="M205,100 V146" marker-end="url(#b1209d)"/>
+<text class="s m" x="211" y="128">summarize</text>
+<rect class="bxw" x="15" y="148" width="125" height="50" rx="6"/>
+<text class="s" x="77.5" y="169.4" text-anchor="middle">drop stale</text>
+<text class="s" x="77.5" y="185" text-anchor="middle">every 5 steps</text>
+<path class="ln dash" d="M165,94 H78 V146" marker-end="url(#b1209dw)"/>
+<rect class="bx" x="355" y="148" width="115" height="50" rx="6"/>
+<text class="s" x="412.5" y="169.4" text-anchor="middle">Episodic</text>
+<text class="s" x="412.5" y="185" text-anchor="middle">past lessons</text>
+<path class="ln" d="M355,160 L298,102" marker-end="url(#b1209d)"/>
+<text class="s m" x="20" y="232">Raw JSON in, short facts kept, old noise dropped.</text>
+</svg>
+<figcaption>Raw tool output lands on the desk; key facts go to the notepad or the filing cabinet; stale noise is dropped.</figcaption>
+</figure>
 
 ```python
 # Memory management in practice
@@ -517,6 +693,61 @@ Assembly line is conceptually cleanest but most fragile. Each handoff can lose i
 
 When is multi-agent worth extra complexity? My rough heuristic: if single agent needs more than 6-8 tools, or task naturally breaks into independent subtasks that can run in parallel, multi-agent starts paying off. For simpler work, one agent with good tools and memory beats poorly designed multi-agent system.
 
+<figure class="dg">
+<svg viewBox="0 0 480 440" role="img" aria-label="Three multi-agent shapes. Supervisor: one boss linked to FlightAgent, HotelAgent and ActivityAgent. Debate: a Budget agent at 35 dollars a night and a Luxury agent at 120 dollars a night argue, and a Judge decides. Assembly line: Research, Planning, Budget and Writing agents in a chain, each also given the original user request.">
+<defs><marker id="b1209e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b1209ea" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="20" y="24">Supervisor</text>
+<text class="s ok" x="460" y="24" text-anchor="end">most common</text>
+<rect class="bxa" x="180" y="34" width="120" height="34" rx="6"/>
+<text x="240" y="55.9" text-anchor="middle">Supervisor</text>
+<rect class="bx" x="20" y="100" width="130" height="34" rx="6"/>
+<text x="85" y="121.9" text-anchor="middle">FlightAgent</text>
+<rect class="bx" x="175" y="100" width="130" height="34" rx="6"/>
+<text x="240" y="121.9" text-anchor="middle">HotelAgent</text>
+<rect class="bx" x="330" y="100" width="130" height="34" rx="6"/>
+<text x="395" y="121.9" text-anchor="middle">ActivityAgent</text>
+<path class="ln" d="M215,70 L100,98" marker-end="url(#b1209e)" marker-start="url(#b1209e)"/>
+<path class="ln" d="M240,70 V98" marker-end="url(#b1209e)" marker-start="url(#b1209e)"/>
+<path class="ln" d="M265,70 L380,98" marker-end="url(#b1209e)" marker-start="url(#b1209e)"/>
+<line class="gr" x1="20" y1="152" x2="460" y2="152"/>
+<text class="h" x="20" y="178">Debate</text>
+<rect class="bx" x="20" y="188" width="150" height="44" rx="6"/>
+<text x="95" y="205.8" text-anchor="middle">Budget</text>
+<text class="s" x="95" y="223.3" text-anchor="middle">hostel $35/night</text>
+<rect class="bx" x="310" y="188" width="150" height="44" rx="6"/>
+<text x="385" y="205.8" text-anchor="middle">Luxury</text>
+<text class="s" x="385" y="223.3" text-anchor="middle">hotel $120/night</text>
+<path class="ln" d="M170,203 H308" marker-end="url(#b1209e)"/>
+<path class="ln" d="M310,219 H172" marker-end="url(#b1209e)"/>
+<text class="s m" x="240" y="197" text-anchor="middle">argue</text>
+<text class="s wa" x="240" y="243" text-anchor="middle">each turn = LLM call</text>
+<rect class="bxo" x="180" y="258" width="120" height="34" rx="6"/>
+<text x="240" y="279.9" text-anchor="middle">Judge</text>
+<path class="ln" d="M95,232 L178,272" marker-end="url(#b1209e)"/>
+<path class="ln" d="M385,232 L302,272" marker-end="url(#b1209e)"/>
+<line class="gr" x1="20" y1="304" x2="460" y2="304"/>
+<text class="h" x="20" y="330">Assembly line</text>
+<rect class="bx" x="20" y="342" width="100" height="34" rx="6"/>
+<text x="70" y="363.9" text-anchor="middle">Research</text>
+<rect class="bx" x="136" y="342" width="100" height="34" rx="6"/>
+<text x="186" y="363.9" text-anchor="middle">Planning</text>
+<rect class="bx" x="252" y="342" width="100" height="34" rx="6"/>
+<text x="302" y="363.9" text-anchor="middle">Budget</text>
+<rect class="bx" x="368" y="342" width="100" height="34" rx="6"/>
+<text x="418" y="363.9" text-anchor="middle">Writing</text>
+<path class="ln" d="M120,359 H134" marker-end="url(#b1209e)"/>
+<path class="ln" d="M236,359 H250" marker-end="url(#b1209e)"/>
+<path class="ln" d="M352,359 H366" marker-end="url(#b1209e)"/>
+<rect class="bxa" x="20" y="398" width="448" height="28" rx="6"/>
+<text class="s" x="244" y="416.2" text-anchor="middle">original user request, passed to every step</text>
+<path class="la dash" d="M70,398 V378" marker-end="url(#b1209ea)"/>
+<path class="la dash" d="M186,398 V378" marker-end="url(#b1209ea)"/>
+<path class="la dash" d="M302,398 V378" marker-end="url(#b1209ea)"/>
+<path class="la dash" d="M418,398 V378" marker-end="url(#b1209ea)"/>
+</svg>
+<figcaption>Supervisor delegates and collects, Debate argues then a judge decides, Assembly line hands work down a chain.</figcaption>
+</figure>
+
 ## Agent Frameworks in Practice
 
 Unpopular confession: I built first three agents with no framework. Raw API calls, while loop, dictionary for state. Worked fine. Framework ecosystem is crowded and loud, so people assume you *need* one. You don’t. But frameworks help once agents get complex, especially for state, error handling, and multi-agent orchestration.
@@ -553,6 +784,31 @@ app = workflow.compile()
 ```
 
 LangGraph strength: explicitness. Graph itself is architecture diagram. You can visualize it, reason about loops, add persistence checkpoints. Weakness: verbosity. Simple ReAct agent takes more code in LangGraph than in raw while loop.
+
+<figure class="dg">
+<svg viewBox="0 0 480 316" role="img" aria-label="The LangGraph workflow as a graph: research to plan to verify_budget. budget_check sends approved to human_review and then END, or sends over_budget back to plan.">
+<defs><marker id="b1209f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b1209fo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker><marker id="b1209fw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker></defs>
+<rect class="bx" x="155" y="20" width="170" height="34" rx="6"/>
+<text class="mono" x="240" y="41.9" text-anchor="middle">research</text>
+<rect class="bx" x="155" y="80" width="170" height="34" rx="6"/>
+<text class="mono" x="240" y="101.9" text-anchor="middle">plan</text>
+<rect class="bxa" x="155" y="140" width="170" height="34" rx="6"/>
+<text class="mono" x="240" y="161.9" text-anchor="middle">verify_budget</text>
+<rect class="bx" x="155" y="216" width="170" height="34" rx="6"/>
+<text class="mono" x="240" y="237.9" text-anchor="middle">human_review</text>
+<rect class="bxo" x="155" y="276" width="170" height="34" rx="6"/>
+<text class="mono" x="240" y="297.9" text-anchor="middle">END</text>
+<path class="ln" d="M240,54 V78" marker-end="url(#b1209f)"/>
+<path class="ln" d="M240,114 V138" marker-end="url(#b1209f)"/>
+<path class="lo" d="M240,174 V214" marker-end="url(#b1209fo)"/>
+<text class="s ok" x="232" y="199" text-anchor="end">approved</text>
+<path class="ln" d="M240,250 V274" marker-end="url(#b1209f)"/>
+<path class="lw" d="M325,157 H380 V97 H327" marker-end="url(#b1209fw)"/>
+<text class="s wa" x="388" y="131">over_budget</text>
+<text class="s mono m" x="147" y="161" text-anchor="end">budget_check()</text>
+</svg>
+<figcaption>The graph is the architecture: a conditional edge loops back to plan until the budget check says approved.</figcaption>
+</figure>
 
 ### CrewAI
 
@@ -736,6 +992,46 @@ def execute_tool_safely(func_name, func_args):
     return result
 ```
 
+<figure class="dg">
+<svg viewBox="0 0 480 352" role="img" aria-label="A tool call passes three checks before it runs: is the tool in ALLOWED_TOOLS, is the rate limit fine, is the token budget at least 1000. Each failed check returns an error. If all pass, sandbox.run executes it in a container with timeout 30 and returns the result.">
+<defs><marker id="b1209g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b1209gw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker></defs>
+<rect class="bxa" x="140" y="14" width="200" height="34" rx="6"/>
+<text x="240" y="35.9" text-anchor="middle">tool call</text>
+<path class="ln" d="M240,48 V70" marker-end="url(#b1209g)"/>
+<rect class="bx" x="130" y="72" width="200" height="34" rx="6"/>
+<text class="s" x="230" y="93.2" text-anchor="middle">in ALLOWED_TOOLS?</text>
+<rect class="bxw" x="360" y="72" width="110" height="34" rx="6"/>
+<text class="s" x="415" y="93.2" text-anchor="middle">not allowed</text>
+<path class="lw" d="M330,89 H358" marker-end="url(#b1209gw)"/>
+<text class="s wa" x="344" y="80" text-anchor="middle">no</text>
+<path class="ln" d="M240,106 V128" marker-end="url(#b1209g)"/>
+<text class="s ok" x="246" y="121">yes</text>
+<rect class="bx" x="130" y="130" width="200" height="34" rx="6"/>
+<text class="s" x="230" y="151.2" text-anchor="middle">rate limit ok?</text>
+<rect class="bxw" x="360" y="130" width="110" height="34" rx="6"/>
+<text class="s" x="415" y="151.2" text-anchor="middle">rate limited</text>
+<path class="lw" d="M330,147 H358" marker-end="url(#b1209gw)"/>
+<text class="s wa" x="344" y="138" text-anchor="middle">no</text>
+<path class="ln" d="M240,164 V186" marker-end="url(#b1209g)"/>
+<text class="s ok" x="246" y="179">yes</text>
+<rect class="bx" x="130" y="188" width="200" height="34" rx="6"/>
+<text class="s" x="230" y="209.2" text-anchor="middle">token budget ≥ 1000?</text>
+<rect class="bxw" x="360" y="188" width="110" height="34" rx="6"/>
+<text class="s" x="415" y="209.2" text-anchor="middle">no budget</text>
+<path class="lw" d="M330,205 H358" marker-end="url(#b1209gw)"/>
+<text class="s wa" x="344" y="196" text-anchor="middle">no</text>
+<path class="ln" d="M240,222 V244" marker-end="url(#b1209g)"/>
+<text class="s ok" x="246" y="237">yes</text>
+<rect class="bxo" x="110" y="246" width="240" height="44" rx="6"/>
+<text class="mono" x="230" y="263.8" text-anchor="middle">sandbox.run</text>
+<text class="s" x="230" y="281.3" text-anchor="middle">container, timeout=30</text>
+<path class="ln" d="M240,290 V312" marker-end="url(#b1209g)"/>
+<rect class="bx" x="170" y="314" width="140" height="30" rx="6"/>
+<text x="240" y="333.9" text-anchor="middle">result</text>
+</svg>
+<figcaption>Every tool call must pass all three gates; any failure returns an error instead of running.</figcaption>
+</figure>
+
 ### Human-in-the-Loop
 
 For high-stakes actions, require human approval before execution. Agent proposes action, human reviews it, then execution happens. Difference between “tool-using assistant” and “fully autonomous” lives here. Most production agents stay in “tool-using assistant” column: agent proposes, human approves.
@@ -787,6 +1083,38 @@ for n_steps in [1, 3, 5, 10, 15, 20]:
 # 15 steps: 46.3% overall accuracy
 # 20 steps: 35.8% overall accuracy
 ```
+
+<figure class="dg">
+<svg viewBox="0 0 480 262" role="img" aria-label="Bar chart of overall success when each step is 95 percent reliable: 1 step 95.0, 3 steps 85.7, 5 steps 77.4, 10 steps 59.9, 15 steps 46.3, 20 steps 35.8 percent.">
+<text class="s ac" x="60" y="18">overall success = 0.95ⁿ</text>
+<line class="ln" x1="60" y1="200" x2="460" y2="200"/>
+<line class="ln" x1="60" y1="30" x2="60" y2="200"/>
+<line class="gr dash" x1="60" y1="115" x2="460" y2="115"/>
+<text class="s m" x="54" y="119" text-anchor="end">50%</text>
+<text class="s m" x="54" y="34" text-anchor="end">100%</text>
+<text class="s m" x="54" y="204" text-anchor="end">0%</text>
+<rect class="bxa" x="74" y="38.5" width="44" height="161.5"/>
+<text class="s" x="96" y="32.5" text-anchor="middle">95.0%</text>
+<text class="s" x="96" y="218" text-anchor="middle">1</text>
+<rect class="bxa" x="140" y="54.3" width="44" height="145.7"/>
+<text class="s" x="162" y="48.3" text-anchor="middle">85.7%</text>
+<text class="s" x="162" y="218" text-anchor="middle">3</text>
+<rect class="bxa" x="206" y="68.4" width="44" height="131.6"/>
+<text class="s" x="228" y="62.4" text-anchor="middle">77.4%</text>
+<text class="s" x="228" y="218" text-anchor="middle">5</text>
+<rect class="bxw" x="272" y="98.2" width="44" height="101.8"/>
+<text class="s" x="294" y="92.2" text-anchor="middle">59.9%</text>
+<text class="s" x="294" y="218" text-anchor="middle">10</text>
+<rect class="bxw" x="338" y="121.3" width="44" height="78.7"/>
+<text class="s" x="360" y="115.3" text-anchor="middle">46.3%</text>
+<text class="s" x="360" y="218" text-anchor="middle">15</text>
+<rect class="bxw" x="404" y="139.1" width="44" height="60.9"/>
+<text class="s" x="426" y="133.1" text-anchor="middle">35.8%</text>
+<text class="s" x="426" y="218" text-anchor="middle">20</text>
+<text class="s m" x="260" y="240" text-anchor="middle">number of steps (n)</text>
+</svg>
+<figcaption>At 95% per step, success falls fast as steps add up: 10 steps is about 60%, 20 steps about 36%.</figcaption>
+</figure>
 
 This is why Reflexion and self-correction matter. If agent can detect and recover from errors, effective per-step accuracy rises. Good tests (for code) or verification tools (for data) catch mistakes before cascade starts. Math shifts from *p*ⁿ toward something better once error recovery exists.
 

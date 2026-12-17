@@ -84,6 +84,48 @@ GPT-3 training cost: ~$4.6M. 96 layers, 96 heads, 12,288-dim hidden. Created API
 
 Throughline: architecture barely changed across six years. Each generation removed a constraint via scale or training signal. GPT-1: pre-training transfers. GPT-2: skip fine-tuning. GPT-3: use few-shot prompting. InstructGPT: align models. GPT-4: add modalities. OpenAI core thesis: good enough architecture, scaled far enough, beats any amount of architectural cleverness at small scale.
 
+<figure class="dg">
+<svg viewBox="0 0 480 362" role="img" aria-label="GPT-1 117M, GPT-2 1.5B, GPT-3 175B on a log scale, each unlocking fine-tuning, zero-shot and few-shot use; InstructGPT adds RLHF and GPT-4 adds images and audio.">
+<text class="h" x="20" y="22">GPT: same block, more scale</text>
+<text x="20" y="54">GPT-1</text>
+<text class="s m" x="20" y="72">2018</text>
+<rect class="fa" x="140" y="40" width="68.3639" height="20" rx="2"/>
+<text class="s" x="214.364" y="55">117M</text>
+<text class="s ac" x="140" y="78">12 layers, d 768: needs fine-tune</text>
+<text x="20" y="112">GPT-2</text>
+<text class="s m" x="20" y="130">2019</text>
+<rect class="fa" x="140" y="98" width="139.27" height="20" rx="2"/>
+<text class="s" x="285.27" y="113">1.5B</text>
+<text class="s ac" x="140" y="136">13× bigger: zero-shot works</text>
+<text x="20" y="170">GPT-3</text>
+<text class="s m" x="20" y="188">2020</text>
+<rect class="fa" x="140" y="156" width="271.554" height="20" rx="2"/>
+<text class="s" x="417.554" y="171">175B</text>
+<text class="s ac" x="140" y="194">96 layers, d 12,288: few-shot</text>
+<text x="20" y="228">InstructGPT</text>
+<text class="s m" x="20" y="246">2022</text>
+<text class="s ok" x="140" y="228">+ RLHF: follows intent</text>
+<text x="20" y="276">GPT-4 / 4o</text>
+<text class="s m" x="20" y="294">2023–24</text>
+<text class="s ok" x="140" y="276">+ images, audio; size not public</text>
+<path class="ln" d="M140,312 H460"/>
+<path class="ln" d="M140,312 v5"/>
+<text class="s m" x="140" y="332" text-anchor="middle">10M</text>
+<path class="ln" d="M204,312 v5"/>
+<text class="s m" x="204" y="332" text-anchor="middle">100M</text>
+<path class="ln" d="M268,312 v5"/>
+<text class="s m" x="268" y="332" text-anchor="middle">1B</text>
+<path class="ln" d="M332,312 v5"/>
+<text class="s m" x="332" y="332" text-anchor="middle">10B</text>
+<path class="ln" d="M396,312 v5"/>
+<text class="s m" x="396" y="332" text-anchor="middle">100B</text>
+<path class="ln" d="M460,312 v5"/>
+<text class="s m" x="460" y="332" text-anchor="middle">1T</text>
+<text class="s m" x="300" y="352" text-anchor="middle">parameters (log scale)</text>
+</svg>
+<figcaption>Each GPT kept the same decoder block; scale or a new training signal removed one more limit.</figcaption>
+</figure>
+
 Whether thesis holds forever — hotly debated. From 2018 to 2024, scaling camp won every round. Every competitor — Google, Meta, Mistral — had to respond.
 
 ## The LLaMA Revolution — Open Weights Change Everything
@@ -134,6 +176,63 @@ x = x + FFN(RMSNorm(x))         # normalize BEFORE FFN
 
 Why it helps: look at residual path. Pre-norm: main highway (x = x + ...) is clean sum. Gradients flow straight through addition, no normalization in path. Normalization on side road, inside sub-layer — stabilizes without disrupting gradient highway. Post-norm: normalization sits *on* highway. Every layer forces gradients through another nonlinear op. Compounds over 80 layers.
 
+<figure class="dg">
+<svg viewBox="0 0 480 342" role="img" aria-label="Post-norm puts LayerNorm on the residual path after each sub-layer. Pre-norm keeps the residual path a clean sum and puts RMSNorm inside each branch before attention and FFN.">
+<defs><marker id="b1202a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b1202b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="b1202c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="20" y="20">Post-norm (old)</text>
+<text class="h" x="250" y="20">Pre-norm (LLaMA)</text>
+<text x="80" y="42" text-anchor="middle">x</text>
+<path class="ln" d="M80,48 V99" marker-end="url(#b1202a)"/>
+<path class="ln" d="M80,60 H175 V70" marker-end="url(#b1202a)"/>
+<rect class="bx" x="125" y="72" width="100" height="28" rx="4"/>
+<text class="s" x="175" y="91" text-anchor="middle">Attn</text>
+<path class="ln" d="M175,100 V110 H91" marker-end="url(#b1202a)"/>
+<circle class="bx" cx="80" cy="110" r="9"/>
+<text x="80" y="115" text-anchor="middle">+</text>
+<path class="lw" d="M80,119 V128" marker-end="url(#b1202c)"/>
+<rect class="bxw" x="30" y="130" width="100" height="28" rx="4"/>
+<text class="s" x="80" y="149" text-anchor="middle">LayerNorm</text>
+<path class="lw" d="M80,158 V207" marker-end="url(#b1202c)"/>
+<path class="ln" d="M80,170 H175 V178" marker-end="url(#b1202a)"/>
+<rect class="bx" x="125" y="180" width="100" height="28" rx="4"/>
+<text class="s" x="175" y="199" text-anchor="middle">FFN</text>
+<path class="ln" d="M175,208 V218 H91" marker-end="url(#b1202a)"/>
+<circle class="bx" cx="80" cy="218" r="9"/>
+<text x="80" y="223" text-anchor="middle">+</text>
+<path class="lw" d="M80,227 V236" marker-end="url(#b1202c)"/>
+<rect class="bxw" x="30" y="238" width="100" height="28" rx="4"/>
+<text class="s" x="80" y="257" text-anchor="middle">LayerNorm</text>
+<path class="lw" d="M80,266 V288" marker-end="url(#b1202c)"/>
+<text class="s" x="80" y="302" text-anchor="middle">out</text>
+<text x="300" y="42" text-anchor="middle">x</text>
+<path class="la" d="M300,48 V139" marker-end="url(#b1202b)"/>
+<path class="ln" d="M300,62 H400 V68" marker-end="url(#b1202a)"/>
+<rect class="bx" x="350" y="70" width="100" height="24" rx="4"/>
+<text class="s" x="400" y="87" text-anchor="middle">RMSNorm</text>
+<path class="ln" d="M400,94 V102" marker-end="url(#b1202a)"/>
+<rect class="bx" x="350" y="104" width="100" height="26" rx="4"/>
+<text class="s" x="400" y="122" text-anchor="middle">Attn</text>
+<path class="ln" d="M400,130 V150 H311" marker-end="url(#b1202a)"/>
+<circle class="bxa" cx="300" cy="150" r="9"/>
+<text x="300" y="155" text-anchor="middle">+</text>
+<path class="la" d="M300,159 V249" marker-end="url(#b1202b)"/>
+<path class="ln" d="M300,172 H400 V178" marker-end="url(#b1202a)"/>
+<rect class="bx" x="350" y="180" width="100" height="24" rx="4"/>
+<text class="s" x="400" y="197" text-anchor="middle">RMSNorm</text>
+<path class="ln" d="M400,204 V212" marker-end="url(#b1202a)"/>
+<rect class="bx" x="350" y="214" width="100" height="26" rx="4"/>
+<text class="s" x="400" y="232" text-anchor="middle">FFN</text>
+<path class="ln" d="M400,240 V258 H311" marker-end="url(#b1202a)"/>
+<circle class="bxa" cx="300" cy="258" r="9"/>
+<text x="300" y="263" text-anchor="middle">+</text>
+<path class="la" d="M300,267 V288" marker-end="url(#b1202b)"/>
+<text class="s" x="300" y="302" text-anchor="middle">out</text>
+<text class="s wa" x="20" y="330">norm sits on the highway</text>
+<text class="s ok" x="250" y="330">highway is a clean sum</text>
+</svg>
+<figcaption>Pre-norm moves the norm off the residual highway, so gradients pass straight down through 80 layers.</figcaption>
+</figure>
+
 Moving layer norm up by one line looks trivially cosmetic. Gradient math is unambiguous: pre-norm preserves residual stream identity. That's what makes 80-layer training stable.
 
 Standard **LayerNorm**: compute mean and variance, subtract mean, divide by std dev. **RMSNorm** (Root Mean Square Norm): drop mean-centering entirely, normalize by root-mean-square alone:
@@ -156,6 +255,50 @@ Standard **LayerNorm**: compute mean and variance, subtract mean, divide by std 
 # empirically, doesn't help training quality in deep transformers.
 # RMSNorm saves ~10-15% of normalization compute for free.
 ```
+
+<figure class="dg">
+<svg viewBox="0 0 480 272" role="img" aria-label="RMSNorm on x = 2.0, -1.0, 0.5, 1.5: square, mean 1.875, root 1.37, divide, giving 1.46, -0.73, 0.37, 1.10.">
+<defs><marker id="b1202d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="s" x="20" y="40">x</text>
+<rect class="bx" x="116" y="20" width="60" height="30" rx="3"/>
+<text class="mono" x="146" y="40" text-anchor="middle">2.0</text>
+<rect class="bx" x="180" y="20" width="60" height="30" rx="3"/>
+<text class="mono" x="210" y="40" text-anchor="middle">-1.0</text>
+<rect class="bx" x="244" y="20" width="60" height="30" rx="3"/>
+<text class="mono" x="274" y="40" text-anchor="middle">0.5</text>
+<rect class="bx" x="308" y="20" width="60" height="30" rx="3"/>
+<text class="mono" x="338" y="40" text-anchor="middle">1.5</text>
+<path class="ln" d="M240,50 V72" marker-end="url(#b1202d)"/>
+<text class="s m" x="250" y="66">square</text>
+<text class="s" x="20" y="94">x²</text>
+<rect class="bx" x="116" y="74" width="60" height="30" rx="3"/>
+<text class="mono" x="146" y="94" text-anchor="middle">4.0</text>
+<rect class="bx" x="180" y="74" width="60" height="30" rx="3"/>
+<text class="mono" x="210" y="94" text-anchor="middle">1.0</text>
+<rect class="bx" x="244" y="74" width="60" height="30" rx="3"/>
+<text class="mono" x="274" y="94" text-anchor="middle">0.25</text>
+<rect class="bx" x="308" y="74" width="60" height="30" rx="3"/>
+<text class="mono" x="338" y="94" text-anchor="middle">2.25</text>
+<path class="ln" d="M240,104 V126" marker-end="url(#b1202d)"/>
+<text class="s m" x="250" y="120">mean, then √</text>
+<rect class="bxa" x="116" y="128" width="252" height="30" rx="3"/>
+<text class="mono" x="242" y="148" text-anchor="middle">√1.875 = rms ≈ 1.37</text>
+<path class="ln" d="M240,158 V180" marker-end="url(#b1202d)"/>
+<text class="s m" x="250" y="174">x ÷ rms (then × γ)</text>
+<text class="s" x="20" y="202">RMSNorm</text>
+<rect class="bxo" x="116" y="182" width="60" height="30" rx="3"/>
+<text class="mono" x="146" y="202" text-anchor="middle">1.46</text>
+<rect class="bxo" x="180" y="182" width="60" height="30" rx="3"/>
+<text class="mono" x="210" y="202" text-anchor="middle">-0.73</text>
+<rect class="bxo" x="244" y="182" width="60" height="30" rx="3"/>
+<text class="mono" x="274" y="202" text-anchor="middle">0.37</text>
+<rect class="bxo" x="308" y="182" width="60" height="30" rx="3"/>
+<text class="mono" x="338" y="202" text-anchor="middle">1.10</text>
+<text class="s m" x="20" y="240">LayerNorm would also subtract the mean (0.75).</text>
+<text class="s ok" x="20" y="260">RMSNorm skips it: ~10–15% less norm compute.</text>
+</svg>
+<figcaption>RMSNorm only rescales by the root-mean-square; it never centers the vector.</figcaption>
+</figure>
 
 Original transformer FFN: two-layer MLP with ReLU. Project to wider dimension (4×), apply ReLU, project back. Works. Treats every dimension identically — activation applies element-wise, no interaction between dimensions.
 
@@ -185,6 +328,39 @@ Original transformer FFN: two-layer MLP with ReLU. Project to wider dimension (4
 # choke that one off." The network learns WHAT to gate
 # during training. Different tokens get different gates.
 ```
+
+<figure class="dg">
+<svg viewBox="0 0 480 362" role="img" aria-label="SwiGLU: x goes through a Swish gate branch and a main branch; the two are multiplied element by element, then projected back to size d with W2.">
+<defs><marker id="b1202e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b1202f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
+<rect class="bx" x="130" y="24" width="220" height="30" rx="4"/>
+<text class="s mono" x="240" y="44" text-anchor="middle">x = [2.0, -1.0, 0.5, 1.5]</text>
+<path class="ln" d="M200,54 L130,84" marker-end="url(#b1202e)"/>
+<path class="ln" d="M280,54 L350,84" marker-end="url(#b1202e)"/>
+<rect class="bxa" x="20" y="86" width="210" height="48" rx="4"/>
+<text class="s mono" x="125" y="106" text-anchor="middle">Swish(x @ W_gate)</text>
+<text class="s mono" x="125" y="125" text-anchor="middle">[0.9, 0.1, 0.7, 0.3]</text>
+<rect class="bx" x="250" y="86" width="210" height="48" rx="4"/>
+<text class="s mono" x="355" y="106" text-anchor="middle">x @ W₁</text>
+<text class="s mono" x="355" y="125" text-anchor="middle">[1.5, -2.0, 0.8, 1.2]</text>
+<text class="s ac" x="125" y="152" text-anchor="middle">gate</text>
+<text class="s m" x="355" y="152" text-anchor="middle">main</text>
+<path class="la" d="M125,134 L230,176" marker-end="url(#b1202f)"/>
+<path class="ln" d="M355,134 L250,176" marker-end="url(#b1202e)"/>
+<circle class="bxa" cx="240" cy="182" r="11"/>
+<text x="240" y="187" text-anchor="middle">⊙</text>
+<text class="s ok" x="222" y="206" text-anchor="end">0.9 × 1.5 = 1.35: kept</text>
+<text class="s wa" x="258" y="206">0.1 × −2.0 = −0.2: choked</text>
+<path class="la" d="M240,193 V222" marker-end="url(#b1202f)"/>
+<rect class="bxa" x="120" y="224" width="240" height="30" rx="4"/>
+<text class="s mono" x="240" y="244" text-anchor="middle">[1.35, -0.2, 0.56, 0.36]</text>
+<path class="ln" d="M240,254 V274" marker-end="url(#b1202e)"/>
+<rect class="bxo" x="140" y="276" width="200" height="30" rx="4"/>
+<text class="s mono" x="240" y="296" text-anchor="middle">gated @ W₂ → size d</text>
+<text class="s m" x="20" y="332">3 matrices: W_gate, W₁, W₂. Inner size</text>
+<text class="s m" x="20" y="350">d_ff ≈ 8/3 × d keeps total params the same.</text>
+</svg>
+<figcaption>The gate branch decides per dimension how much of the main branch passes; a gate of 0.1 almost blocks it.</figcaption>
+</figure>
 
 No one fully knows why SwiGLU works so well. Shazeer tested dozen gated activation variants. SwiGLU won empirically: ~1–3% better performance for same compute budget. Field adopted it because numbers spoke — no airtight theoretical explanation.
 
@@ -220,6 +396,35 @@ Core idea: imagine 2D vector — arrow on flat plane. Rotate it by some angle. R
 Elegant part: query at position m and key at position n compute dot product (attention scores). Two rotations combine. Dot product of rotated vectors depends on *difference* in angles: m·θ₀ − n·θ₀ = (m−n)·θ₀. Attention score → function of (m−n), relative distance, not absolute positions.
 
 Relative position encoding, free, from rotation.
+
+<figure class="dg">
+<svg viewBox="0 0 480 300" role="img" aria-label="RoPE: query at position 5 and key at position 3 are rotated by 5 and 3 steps; at positions 15 and 13 they are rotated further, but the angle between them is 2 steps both times.">
+<defs><marker id="b1202g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="b1202h" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="120" y="24" text-anchor="middle">positions 5 and 3</text>
+<circle class="gr" cx="120" cy="150" r="80"/>
+<path class="gr" d="M28,150 H212"/>
+<path class="gr" d="M120,58 V242"/>
+<path class="la" d="M120,150 L140.2,74.7" marker-end="url(#b1202g)"/>
+<path class="lo" d="M120,150 L175.2,94.8" marker-end="url(#b1202h)"/>
+<path class="ln" d="M144.0,126.0 A34,34 0 0 0 128.8,117.2"/>
+<text class="s ac" x="144.329" y="63.203" text-anchor="middle">q, pos 5</text>
+<text class="s ok" x="192.468" y="87.532" text-anchor="start">k, pos 3</text>
+<text class="s" x="144" y="112.431" text-anchor="middle">2θ₀</text>
+<text class="h" x="360" y="24" text-anchor="middle">positions 15 and 13</text>
+<circle class="gr" cx="360" cy="150" r="80"/>
+<path class="gr" d="M268,150 H452"/>
+<path class="gr" d="M360,58 V242"/>
+<path class="la" d="M360,150 L304.8,205.2" marker-end="url(#b1202g)"/>
+<path class="lo" d="M360,150 L284.7,170.2" marker-end="url(#b1202h)"/>
+<path class="ln" d="M327.2,158.8 A34,34 0 0 0 336.0,174.0"/>
+<text class="s ac" x="293.532" y="220.468" text-anchor="middle">q, pos 15</text>
+<text class="s ok" x="292" y="140" text-anchor="middle">k, pos 13</text>
+<text class="s" x="318.431" y="178" text-anchor="middle">2θ₀</text>
+<text class="s" x="240" y="268" text-anchor="middle">gap = (m − n)·θ₀ = 2θ₀ in both → same score</text>
+<text class="s m" x="240" y="288" text-anchor="middle">θ₀ = 15° here, only to draw it</text>
+</svg>
+<figcaption>Moving both tokens along the text turns both arrows, but the angle between them, and so their dot product, stays the same.</figcaption>
+</figure>
 
 Real models use 128-dim head vectors. RoPE pairs up dimensions: (dim 1, dim 2), (dim 3, dim 4), etc. Each pair rotates at different frequency — like clock with fast second hand and slow hour hand. Different frequencies → distinguish positions at different scales: nearby tokens via high-frequency, distant via low-frequency.
 
@@ -298,6 +503,290 @@ First fix: **Multi-Query Attention (MQA)** — 64 query heads share single KV pr
 # KV cache drops from 85 GB to ~10.5 GB. Fits on one GPU.
 ```
 
+<figure class="dg">
+<svg viewBox="0 0 480 276" role="img" aria-label="Multi-head attention has 64 KV heads under 64 query heads, about 85 GB of cache. GQA has 8 KV heads, each shared by 8 query heads, about 10.5 GB. MQA has one KV head for all 64.">
+<text class="s m" x="20" y="20">64 query heads, LLaMA-2 70B, 32K context</text>
+<text class="h" x="20" y="64">MHA</text>
+<rect class="fa" x="76" y="36" width="5" height="16" rx="0"/>
+<rect class="fa" x="82" y="36" width="5" height="16" rx="0"/>
+<rect class="fa" x="88" y="36" width="5" height="16" rx="0"/>
+<rect class="fa" x="94" y="36" width="5" height="16" rx="0"/>
+<rect class="fa" x="100" y="36" width="5" height="16" rx="0"/>
+<rect class="fa" x="106" y="36" width="5" height="16" rx="0"/>
+<rect class="fa" x="112" y="36" width="5" height="16" rx="0"/>
+<rect class="fa" x="118" y="36" width="5" height="16" rx="0"/>
+<rect class="fa" x="124" y="36" width="5" height="16" rx="0"/>
+<rect class="fa" x="130" y="36" width="5" height="16" rx="0"/>
+<rect class="fa" x="136" y="36" width="5" height="16" rx="0"/>
+<rect class="fa" x="142" y="36" width="5" height="16" rx="0"/>
+<rect class="fa" x="148" y="36" width="5" height="16" rx="0"/>
+<rect class="fa" x="154" y="36" width="5" height="16" rx="0"/>
+<rect class="fa" x="160" y="36" width="5" height="16" rx="0"/>
+<rect class="fa" x="166" y="36" width="5" height="16" rx="0"/>
+<rect class="fa" x="172" y="36" width="5" height="16" rx="0"/>
+<rect class="fa" x="178" y="36" width="5" height="16" rx="0"/>
+<rect class="fa" x="184" y="36" width="5" height="16" rx="0"/>
+<rect class="fa" x="190" y="36" width="5" height="16" rx="0"/>
+<rect class="fa" x="196" y="36" width="5" height="16" rx="0"/>
+<rect class="fa" x="202" y="36" width="5" height="16" rx="0"/>
+<rect class="fa" x="208" y="36" width="5" height="16" rx="0"/>
+<rect class="fa" x="214" y="36" width="5" height="16" rx="0"/>
+<rect class="fa" x="220" y="36" width="5" height="16" rx="0"/>
+<rect class="fa" x="226" y="36" width="5" height="16" rx="0"/>
+<rect class="fa" x="232" y="36" width="5" height="16" rx="0"/>
+<rect class="fa" x="238" y="36" width="5" height="16" rx="0"/>
+<rect class="fa" x="244" y="36" width="5" height="16" rx="0"/>
+<rect class="fa" x="250" y="36" width="5" height="16" rx="0"/>
+<rect class="fa" x="256" y="36" width="5" height="16" rx="0"/>
+<rect class="fa" x="262" y="36" width="5" height="16" rx="0"/>
+<rect class="fa" x="268" y="36" width="5" height="16" rx="0"/>
+<rect class="fa" x="274" y="36" width="5" height="16" rx="0"/>
+<rect class="fa" x="280" y="36" width="5" height="16" rx="0"/>
+<rect class="fa" x="286" y="36" width="5" height="16" rx="0"/>
+<rect class="fa" x="292" y="36" width="5" height="16" rx="0"/>
+<rect class="fa" x="298" y="36" width="5" height="16" rx="0"/>
+<rect class="fa" x="304" y="36" width="5" height="16" rx="0"/>
+<rect class="fa" x="310" y="36" width="5" height="16" rx="0"/>
+<rect class="fa" x="316" y="36" width="5" height="16" rx="0"/>
+<rect class="fa" x="322" y="36" width="5" height="16" rx="0"/>
+<rect class="fa" x="328" y="36" width="5" height="16" rx="0"/>
+<rect class="fa" x="334" y="36" width="5" height="16" rx="0"/>
+<rect class="fa" x="340" y="36" width="5" height="16" rx="0"/>
+<rect class="fa" x="346" y="36" width="5" height="16" rx="0"/>
+<rect class="fa" x="352" y="36" width="5" height="16" rx="0"/>
+<rect class="fa" x="358" y="36" width="5" height="16" rx="0"/>
+<rect class="fa" x="364" y="36" width="5" height="16" rx="0"/>
+<rect class="fa" x="370" y="36" width="5" height="16" rx="0"/>
+<rect class="fa" x="376" y="36" width="5" height="16" rx="0"/>
+<rect class="fa" x="382" y="36" width="5" height="16" rx="0"/>
+<rect class="fa" x="388" y="36" width="5" height="16" rx="0"/>
+<rect class="fa" x="394" y="36" width="5" height="16" rx="0"/>
+<rect class="fa" x="400" y="36" width="5" height="16" rx="0"/>
+<rect class="fa" x="406" y="36" width="5" height="16" rx="0"/>
+<rect class="fa" x="412" y="36" width="5" height="16" rx="0"/>
+<rect class="fa" x="418" y="36" width="5" height="16" rx="0"/>
+<rect class="fa" x="424" y="36" width="5" height="16" rx="0"/>
+<rect class="fa" x="430" y="36" width="5" height="16" rx="0"/>
+<rect class="fa" x="436" y="36" width="5" height="16" rx="0"/>
+<rect class="fa" x="442" y="36" width="5" height="16" rx="0"/>
+<rect class="fa" x="448" y="36" width="5" height="16" rx="0"/>
+<rect class="fa" x="454" y="36" width="5" height="16" rx="0"/>
+<text class="s" x="70" y="49" text-anchor="end">Q</text>
+<text class="s" x="70" y="73" text-anchor="end">KV</text>
+<text class="h" x="20" y="148">GQA</text>
+<rect class="fa" x="76" y="120" width="5" height="16" rx="0"/>
+<rect class="fa" x="82" y="120" width="5" height="16" rx="0"/>
+<rect class="fa" x="88" y="120" width="5" height="16" rx="0"/>
+<rect class="fa" x="94" y="120" width="5" height="16" rx="0"/>
+<rect class="fa" x="100" y="120" width="5" height="16" rx="0"/>
+<rect class="fa" x="106" y="120" width="5" height="16" rx="0"/>
+<rect class="fa" x="112" y="120" width="5" height="16" rx="0"/>
+<rect class="fa" x="118" y="120" width="5" height="16" rx="0"/>
+<rect class="fa" x="124" y="120" width="5" height="16" rx="0"/>
+<rect class="fa" x="130" y="120" width="5" height="16" rx="0"/>
+<rect class="fa" x="136" y="120" width="5" height="16" rx="0"/>
+<rect class="fa" x="142" y="120" width="5" height="16" rx="0"/>
+<rect class="fa" x="148" y="120" width="5" height="16" rx="0"/>
+<rect class="fa" x="154" y="120" width="5" height="16" rx="0"/>
+<rect class="fa" x="160" y="120" width="5" height="16" rx="0"/>
+<rect class="fa" x="166" y="120" width="5" height="16" rx="0"/>
+<rect class="fa" x="172" y="120" width="5" height="16" rx="0"/>
+<rect class="fa" x="178" y="120" width="5" height="16" rx="0"/>
+<rect class="fa" x="184" y="120" width="5" height="16" rx="0"/>
+<rect class="fa" x="190" y="120" width="5" height="16" rx="0"/>
+<rect class="fa" x="196" y="120" width="5" height="16" rx="0"/>
+<rect class="fa" x="202" y="120" width="5" height="16" rx="0"/>
+<rect class="fa" x="208" y="120" width="5" height="16" rx="0"/>
+<rect class="fa" x="214" y="120" width="5" height="16" rx="0"/>
+<rect class="fa" x="220" y="120" width="5" height="16" rx="0"/>
+<rect class="fa" x="226" y="120" width="5" height="16" rx="0"/>
+<rect class="fa" x="232" y="120" width="5" height="16" rx="0"/>
+<rect class="fa" x="238" y="120" width="5" height="16" rx="0"/>
+<rect class="fa" x="244" y="120" width="5" height="16" rx="0"/>
+<rect class="fa" x="250" y="120" width="5" height="16" rx="0"/>
+<rect class="fa" x="256" y="120" width="5" height="16" rx="0"/>
+<rect class="fa" x="262" y="120" width="5" height="16" rx="0"/>
+<rect class="fa" x="268" y="120" width="5" height="16" rx="0"/>
+<rect class="fa" x="274" y="120" width="5" height="16" rx="0"/>
+<rect class="fa" x="280" y="120" width="5" height="16" rx="0"/>
+<rect class="fa" x="286" y="120" width="5" height="16" rx="0"/>
+<rect class="fa" x="292" y="120" width="5" height="16" rx="0"/>
+<rect class="fa" x="298" y="120" width="5" height="16" rx="0"/>
+<rect class="fa" x="304" y="120" width="5" height="16" rx="0"/>
+<rect class="fa" x="310" y="120" width="5" height="16" rx="0"/>
+<rect class="fa" x="316" y="120" width="5" height="16" rx="0"/>
+<rect class="fa" x="322" y="120" width="5" height="16" rx="0"/>
+<rect class="fa" x="328" y="120" width="5" height="16" rx="0"/>
+<rect class="fa" x="334" y="120" width="5" height="16" rx="0"/>
+<rect class="fa" x="340" y="120" width="5" height="16" rx="0"/>
+<rect class="fa" x="346" y="120" width="5" height="16" rx="0"/>
+<rect class="fa" x="352" y="120" width="5" height="16" rx="0"/>
+<rect class="fa" x="358" y="120" width="5" height="16" rx="0"/>
+<rect class="fa" x="364" y="120" width="5" height="16" rx="0"/>
+<rect class="fa" x="370" y="120" width="5" height="16" rx="0"/>
+<rect class="fa" x="376" y="120" width="5" height="16" rx="0"/>
+<rect class="fa" x="382" y="120" width="5" height="16" rx="0"/>
+<rect class="fa" x="388" y="120" width="5" height="16" rx="0"/>
+<rect class="fa" x="394" y="120" width="5" height="16" rx="0"/>
+<rect class="fa" x="400" y="120" width="5" height="16" rx="0"/>
+<rect class="fa" x="406" y="120" width="5" height="16" rx="0"/>
+<rect class="fa" x="412" y="120" width="5" height="16" rx="0"/>
+<rect class="fa" x="418" y="120" width="5" height="16" rx="0"/>
+<rect class="fa" x="424" y="120" width="5" height="16" rx="0"/>
+<rect class="fa" x="430" y="120" width="5" height="16" rx="0"/>
+<rect class="fa" x="436" y="120" width="5" height="16" rx="0"/>
+<rect class="fa" x="442" y="120" width="5" height="16" rx="0"/>
+<rect class="fa" x="448" y="120" width="5" height="16" rx="0"/>
+<rect class="fa" x="454" y="120" width="5" height="16" rx="0"/>
+<text class="s" x="70" y="133" text-anchor="end">Q</text>
+<text class="s" x="70" y="157" text-anchor="end">KV</text>
+<text class="h" x="20" y="232">MQA</text>
+<rect class="fa" x="76" y="204" width="5" height="16" rx="0"/>
+<rect class="fa" x="82" y="204" width="5" height="16" rx="0"/>
+<rect class="fa" x="88" y="204" width="5" height="16" rx="0"/>
+<rect class="fa" x="94" y="204" width="5" height="16" rx="0"/>
+<rect class="fa" x="100" y="204" width="5" height="16" rx="0"/>
+<rect class="fa" x="106" y="204" width="5" height="16" rx="0"/>
+<rect class="fa" x="112" y="204" width="5" height="16" rx="0"/>
+<rect class="fa" x="118" y="204" width="5" height="16" rx="0"/>
+<rect class="fa" x="124" y="204" width="5" height="16" rx="0"/>
+<rect class="fa" x="130" y="204" width="5" height="16" rx="0"/>
+<rect class="fa" x="136" y="204" width="5" height="16" rx="0"/>
+<rect class="fa" x="142" y="204" width="5" height="16" rx="0"/>
+<rect class="fa" x="148" y="204" width="5" height="16" rx="0"/>
+<rect class="fa" x="154" y="204" width="5" height="16" rx="0"/>
+<rect class="fa" x="160" y="204" width="5" height="16" rx="0"/>
+<rect class="fa" x="166" y="204" width="5" height="16" rx="0"/>
+<rect class="fa" x="172" y="204" width="5" height="16" rx="0"/>
+<rect class="fa" x="178" y="204" width="5" height="16" rx="0"/>
+<rect class="fa" x="184" y="204" width="5" height="16" rx="0"/>
+<rect class="fa" x="190" y="204" width="5" height="16" rx="0"/>
+<rect class="fa" x="196" y="204" width="5" height="16" rx="0"/>
+<rect class="fa" x="202" y="204" width="5" height="16" rx="0"/>
+<rect class="fa" x="208" y="204" width="5" height="16" rx="0"/>
+<rect class="fa" x="214" y="204" width="5" height="16" rx="0"/>
+<rect class="fa" x="220" y="204" width="5" height="16" rx="0"/>
+<rect class="fa" x="226" y="204" width="5" height="16" rx="0"/>
+<rect class="fa" x="232" y="204" width="5" height="16" rx="0"/>
+<rect class="fa" x="238" y="204" width="5" height="16" rx="0"/>
+<rect class="fa" x="244" y="204" width="5" height="16" rx="0"/>
+<rect class="fa" x="250" y="204" width="5" height="16" rx="0"/>
+<rect class="fa" x="256" y="204" width="5" height="16" rx="0"/>
+<rect class="fa" x="262" y="204" width="5" height="16" rx="0"/>
+<rect class="fa" x="268" y="204" width="5" height="16" rx="0"/>
+<rect class="fa" x="274" y="204" width="5" height="16" rx="0"/>
+<rect class="fa" x="280" y="204" width="5" height="16" rx="0"/>
+<rect class="fa" x="286" y="204" width="5" height="16" rx="0"/>
+<rect class="fa" x="292" y="204" width="5" height="16" rx="0"/>
+<rect class="fa" x="298" y="204" width="5" height="16" rx="0"/>
+<rect class="fa" x="304" y="204" width="5" height="16" rx="0"/>
+<rect class="fa" x="310" y="204" width="5" height="16" rx="0"/>
+<rect class="fa" x="316" y="204" width="5" height="16" rx="0"/>
+<rect class="fa" x="322" y="204" width="5" height="16" rx="0"/>
+<rect class="fa" x="328" y="204" width="5" height="16" rx="0"/>
+<rect class="fa" x="334" y="204" width="5" height="16" rx="0"/>
+<rect class="fa" x="340" y="204" width="5" height="16" rx="0"/>
+<rect class="fa" x="346" y="204" width="5" height="16" rx="0"/>
+<rect class="fa" x="352" y="204" width="5" height="16" rx="0"/>
+<rect class="fa" x="358" y="204" width="5" height="16" rx="0"/>
+<rect class="fa" x="364" y="204" width="5" height="16" rx="0"/>
+<rect class="fa" x="370" y="204" width="5" height="16" rx="0"/>
+<rect class="fa" x="376" y="204" width="5" height="16" rx="0"/>
+<rect class="fa" x="382" y="204" width="5" height="16" rx="0"/>
+<rect class="fa" x="388" y="204" width="5" height="16" rx="0"/>
+<rect class="fa" x="394" y="204" width="5" height="16" rx="0"/>
+<rect class="fa" x="400" y="204" width="5" height="16" rx="0"/>
+<rect class="fa" x="406" y="204" width="5" height="16" rx="0"/>
+<rect class="fa" x="412" y="204" width="5" height="16" rx="0"/>
+<rect class="fa" x="418" y="204" width="5" height="16" rx="0"/>
+<rect class="fa" x="424" y="204" width="5" height="16" rx="0"/>
+<rect class="fa" x="430" y="204" width="5" height="16" rx="0"/>
+<rect class="fa" x="436" y="204" width="5" height="16" rx="0"/>
+<rect class="fa" x="442" y="204" width="5" height="16" rx="0"/>
+<rect class="fa" x="448" y="204" width="5" height="16" rx="0"/>
+<rect class="fa" x="454" y="204" width="5" height="16" rx="0"/>
+<text class="s" x="70" y="217" text-anchor="end">Q</text>
+<text class="s" x="70" y="241" text-anchor="end">KV</text>
+<rect class="fw" x="76" y="60" width="5" height="16" rx="0"/>
+<rect class="fw" x="82" y="60" width="5" height="16" rx="0"/>
+<rect class="fw" x="88" y="60" width="5" height="16" rx="0"/>
+<rect class="fw" x="94" y="60" width="5" height="16" rx="0"/>
+<rect class="fw" x="100" y="60" width="5" height="16" rx="0"/>
+<rect class="fw" x="106" y="60" width="5" height="16" rx="0"/>
+<rect class="fw" x="112" y="60" width="5" height="16" rx="0"/>
+<rect class="fw" x="118" y="60" width="5" height="16" rx="0"/>
+<rect class="fw" x="124" y="60" width="5" height="16" rx="0"/>
+<rect class="fw" x="130" y="60" width="5" height="16" rx="0"/>
+<rect class="fw" x="136" y="60" width="5" height="16" rx="0"/>
+<rect class="fw" x="142" y="60" width="5" height="16" rx="0"/>
+<rect class="fw" x="148" y="60" width="5" height="16" rx="0"/>
+<rect class="fw" x="154" y="60" width="5" height="16" rx="0"/>
+<rect class="fw" x="160" y="60" width="5" height="16" rx="0"/>
+<rect class="fw" x="166" y="60" width="5" height="16" rx="0"/>
+<rect class="fw" x="172" y="60" width="5" height="16" rx="0"/>
+<rect class="fw" x="178" y="60" width="5" height="16" rx="0"/>
+<rect class="fw" x="184" y="60" width="5" height="16" rx="0"/>
+<rect class="fw" x="190" y="60" width="5" height="16" rx="0"/>
+<rect class="fw" x="196" y="60" width="5" height="16" rx="0"/>
+<rect class="fw" x="202" y="60" width="5" height="16" rx="0"/>
+<rect class="fw" x="208" y="60" width="5" height="16" rx="0"/>
+<rect class="fw" x="214" y="60" width="5" height="16" rx="0"/>
+<rect class="fw" x="220" y="60" width="5" height="16" rx="0"/>
+<rect class="fw" x="226" y="60" width="5" height="16" rx="0"/>
+<rect class="fw" x="232" y="60" width="5" height="16" rx="0"/>
+<rect class="fw" x="238" y="60" width="5" height="16" rx="0"/>
+<rect class="fw" x="244" y="60" width="5" height="16" rx="0"/>
+<rect class="fw" x="250" y="60" width="5" height="16" rx="0"/>
+<rect class="fw" x="256" y="60" width="5" height="16" rx="0"/>
+<rect class="fw" x="262" y="60" width="5" height="16" rx="0"/>
+<rect class="fw" x="268" y="60" width="5" height="16" rx="0"/>
+<rect class="fw" x="274" y="60" width="5" height="16" rx="0"/>
+<rect class="fw" x="280" y="60" width="5" height="16" rx="0"/>
+<rect class="fw" x="286" y="60" width="5" height="16" rx="0"/>
+<rect class="fw" x="292" y="60" width="5" height="16" rx="0"/>
+<rect class="fw" x="298" y="60" width="5" height="16" rx="0"/>
+<rect class="fw" x="304" y="60" width="5" height="16" rx="0"/>
+<rect class="fw" x="310" y="60" width="5" height="16" rx="0"/>
+<rect class="fw" x="316" y="60" width="5" height="16" rx="0"/>
+<rect class="fw" x="322" y="60" width="5" height="16" rx="0"/>
+<rect class="fw" x="328" y="60" width="5" height="16" rx="0"/>
+<rect class="fw" x="334" y="60" width="5" height="16" rx="0"/>
+<rect class="fw" x="340" y="60" width="5" height="16" rx="0"/>
+<rect class="fw" x="346" y="60" width="5" height="16" rx="0"/>
+<rect class="fw" x="352" y="60" width="5" height="16" rx="0"/>
+<rect class="fw" x="358" y="60" width="5" height="16" rx="0"/>
+<rect class="fw" x="364" y="60" width="5" height="16" rx="0"/>
+<rect class="fw" x="370" y="60" width="5" height="16" rx="0"/>
+<rect class="fw" x="376" y="60" width="5" height="16" rx="0"/>
+<rect class="fw" x="382" y="60" width="5" height="16" rx="0"/>
+<rect class="fw" x="388" y="60" width="5" height="16" rx="0"/>
+<rect class="fw" x="394" y="60" width="5" height="16" rx="0"/>
+<rect class="fw" x="400" y="60" width="5" height="16" rx="0"/>
+<rect class="fw" x="406" y="60" width="5" height="16" rx="0"/>
+<rect class="fw" x="412" y="60" width="5" height="16" rx="0"/>
+<rect class="fw" x="418" y="60" width="5" height="16" rx="0"/>
+<rect class="fw" x="424" y="60" width="5" height="16" rx="0"/>
+<rect class="fw" x="430" y="60" width="5" height="16" rx="0"/>
+<rect class="fw" x="436" y="60" width="5" height="16" rx="0"/>
+<rect class="fw" x="442" y="60" width="5" height="16" rx="0"/>
+<rect class="fw" x="448" y="60" width="5" height="16" rx="0"/>
+<rect class="fw" x="454" y="60" width="5" height="16" rx="0"/>
+<text class="s wa" x="76" y="96">64 KV heads: cache ≈ 85 GB</text>
+<rect class="fo" x="76" y="144" width="47" height="16" rx="0"/>
+<rect class="fo" x="124" y="144" width="47" height="16" rx="0"/>
+<rect class="fo" x="172" y="144" width="47" height="16" rx="0"/>
+<rect class="fo" x="220" y="144" width="47" height="16" rx="0"/>
+<rect class="fo" x="268" y="144" width="47" height="16" rx="0"/>
+<rect class="fo" x="316" y="144" width="47" height="16" rx="0"/>
+<rect class="fo" x="364" y="144" width="47" height="16" rx="0"/>
+<rect class="fo" x="412" y="144" width="47" height="16" rx="0"/>
+<text class="s ok" x="76" y="180">8 KV heads, 8 Q heads each: ≈ 10.5 GB</text>
+<rect class="fm" x="76" y="228" width="383" height="16" rx="0"/>
+<text class="s wa" x="76" y="264">1 KV head: 64× smaller, quality drops</text>
+</svg>
+<figcaption>Each bar is one head: GQA shares one KV head per group of 8 query heads, cutting the cache 8× with almost no quality loss.</figcaption>
+</figure>
+
 GQA quality impact: negligible — within noise of full MHA. KV cache savings: enormous. GQA now standard: LLaMA-2 70B, LLaMA-3 (all sizes), Mistral-7B (8 KV groups, 32 query heads), most new models.
 
 Counterintuitive: share KV projections across 8 query heads and lose nothing. Working intuition: KV captures "what info is available at each position" — doesn't need query-level diversity. Queries need diversity — different heads search different patterns. KV can be shared — underlying info at each position is same regardless of which query asks.
@@ -336,6 +825,33 @@ Immediate objection: "model forgets everything beyond window?" Answer more subtl
 # tower has information from the entire horizon.
 ```
 
+<figure class="dg">
+<svg viewBox="0 0 480 334" role="img" aria-label="Sliding window: at layer 2, token 8000 attends to tokens 3904 to 7999 in layer 1; token 3904 at layer 1 already saw tokens 0 to 3903, so information from the whole text reaches token 8000.">
+<text class="h" x="20" y="22">Token 8000, window W = 4096</text>
+<text class="s" x="20" y="74">layer 2</text>
+<path class="gr" d="M90,70 H462"/>
+<text class="s" x="20" y="144">layer 1</text>
+<path class="gr" d="M90,140 H462"/>
+<text class="s" x="20" y="214">input</text>
+<path class="gr" d="M90,210 H462"/>
+<polygon class="bxa" points="458,70 270,140 458,140"/>
+<polygon class="bxo" points="270,140 90,210 270,210"/>
+<circle class="fa" cx="458" cy="70" r="5"/>
+<circle class="fo" cx="270" cy="140" r="5"/>
+<text class="s ac" x="450" y="58" text-anchor="end">token 8000</text>
+<text class="s ok" x="261.584" y="134" text-anchor="end">3904</text>
+<text class="s ac" x="370" y="160" text-anchor="middle">sees 3904–7999</text>
+<text class="s ok" x="185" y="228" text-anchor="middle">reaches 0–3903</text>
+<text class="s m" x="90" y="250" text-anchor="middle">0</text>
+<text class="s m" x="269.584" y="250" text-anchor="middle">3904</text>
+<text class="s m" x="458" y="250" text-anchor="middle">8000</text>
+<text class="s" x="20" y="282">Reach after L layers ≈ L × W</text>
+<text class="s ac" x="20" y="302">Mistral-7B: 32 × 4096 = 131K tokens</text>
+<text class="s ok" x="20" y="322">Rolling KV cache: fixed 4096 slots, flat memory</text>
+</svg>
+<figcaption>Each layer looks back only 4096 tokens, but stacking layers passes older information upward, step by step.</figcaption>
+</figure>
+
 Early token info propagates up through layer stack, compressed at each layer. Lossy vs. full attention, but quality difference small empirically. Memory benefit: Mistral pairs sliding window with **rolling KV cache** — fixed-size circular buffer. Old positions overwritten. Memory usage constant regardless of sequence length. KV cache never exhausted during inference.
 
 Binoculars analogy: limited local view per layer, information passed upward. 32-layer tower has info from entire horizon.
@@ -365,6 +881,59 @@ Standard transformer: every token passes through same FFN each layer. FFN = bigg
 # Result: The model has the knowledge of a 47B model
 # but the inference speed of a 13B model.
 ```
+
+<figure class="dg">
+<svg viewBox="0 0 480 374" role="img" aria-label="MoE layer: a router scores 8 experts, only the top 2 run on the token and their outputs are mixed by weight. Mixtral has 46.7B total parameters but about 13B active per token.">
+<defs><marker id="b1202i" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b1202j" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
+<rect class="bx" x="190" y="20" width="100" height="28" rx="4"/>
+<text class="s" x="240" y="39" text-anchor="middle">token x</text>
+<path class="ln" d="M240,48 V62" marker-end="url(#b1202i)"/>
+<rect class="bxa" x="140" y="64" width="200" height="28" rx="4"/>
+<text class="s mono" x="240" y="83" text-anchor="middle">router: softmax(x·W)</text>
+<path class="la" d="M240,92 V106" marker-end="url(#b1202j)"/>
+<rect class="fm" x="32" y="172.5" width="24" height="7.5" rx="0"/>
+<rect class="fa" x="88" y="133.5" width="24" height="46.5" rx="0"/>
+<text class="s ac" x="100" y="127.5" text-anchor="middle">0.31</text>
+<rect class="fm" x="144" y="171" width="24" height="9" rx="0"/>
+<rect class="fm" x="200" y="174" width="24" height="6" rx="0"/>
+<rect class="fa" x="256" y="123" width="24" height="57" rx="0"/>
+<text class="s ac" x="268" y="117" text-anchor="middle">0.38</text>
+<rect class="fm" x="312" y="169.5" width="24" height="10.5" rx="0"/>
+<rect class="fm" x="368" y="172.5" width="24" height="7.5" rx="0"/>
+<rect class="fm" x="424" y="174" width="24" height="6" rx="0"/>
+<text class="s m" x="460" y="116" text-anchor="end">scores (example)</text>
+<path class="gr" d="M20,180 H468"/>
+<rect class="bx" x="20" y="186" width="48" height="28" rx="4"/>
+<text class="s m" x="44" y="205" text-anchor="middle">E1</text>
+<rect class="bxa" x="76" y="186" width="48" height="28" rx="4"/>
+<text class="s" x="100" y="205" text-anchor="middle">E2</text>
+<rect class="bx" x="132" y="186" width="48" height="28" rx="4"/>
+<text class="s m" x="156" y="205" text-anchor="middle">E3</text>
+<rect class="bx" x="188" y="186" width="48" height="28" rx="4"/>
+<text class="s m" x="212" y="205" text-anchor="middle">E4</text>
+<rect class="bxa" x="244" y="186" width="48" height="28" rx="4"/>
+<text class="s" x="268" y="205" text-anchor="middle">E5</text>
+<rect class="bx" x="300" y="186" width="48" height="28" rx="4"/>
+<text class="s m" x="324" y="205" text-anchor="middle">E6</text>
+<rect class="bx" x="356" y="186" width="48" height="28" rx="4"/>
+<text class="s m" x="380" y="205" text-anchor="middle">E7</text>
+<rect class="bx" x="412" y="186" width="48" height="28" rx="4"/>
+<text class="s m" x="436" y="205" text-anchor="middle">E8</text>
+<path class="la" d="M100,214 V238" marker-end="url(#b1202j)"/>
+<path class="la" d="M268,214 V238" marker-end="url(#b1202j)"/>
+<rect class="bxo" x="60" y="240" width="300" height="28" rx="4"/>
+<text class="s mono" x="210" y="259" text-anchor="middle">y = w₂·E2(x) + w₅·E5(x)</text>
+<text class="s ac" x="392" y="259">top 2 of 8</text>
+<text class="s" x="20" y="308">total</text>
+<rect class="fw" x="80" y="296" width="300" height="16" rx="2"/>
+<text class="s wa" x="386" y="308">46.7B</text>
+<text class="s" x="20" y="334">active</text>
+<rect class="fo" x="80" y="322" width="83.5118" height="16" rx="2"/>
+<text class="s ok" x="169.512" y="334">~13B per token</text>
+<text class="s m" x="20" y="362">Saves compute, not memory: all 8 experts stay loaded.</text>
+</svg>
+<figcaption>Only 2 of 8 experts run per token, so compute is like a 13B model while memory still holds all 46.7B.</figcaption>
+</figure>
 
 Router learns to specialize during training. Researchers found different experts activate for different content — code, math reasoning, conversational text. Not perfectly clean specialization, but empirical results consistent.
 
