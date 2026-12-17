@@ -80,6 +80,37 @@ Asyncio is the single-threaded concurrency model: coroutines, tasks, the event l
 - **Limiting concurrency with Semaphores.**
 - [checked]
 
+<figure class="dg">
+<svg viewBox="0 0 480 250" role="img" aria-label="Two timelines. Awaiting task1 then task2 runs two one-second sleeps one after the other, about 2 seconds. Creating both tasks first lets the sleeps overlap, about 1 second.">
+<path class="gr dash" d="M280,34 V214"/>
+<path class="gr dash" d="M440,34 V214"/>
+<text class="h" x="20" y="24">await task1(); await task2()</text>
+<text class="s" x="20" y="53">task1</text>
+<rect class="bx" x="120" y="40" width="160" height="18"/>
+<text class="s m" x="200" y="53" text-anchor="middle">sleep(1)</text>
+<text class="s" x="20" y="77">task2</text>
+<rect class="bx" x="280" y="64" width="160" height="18"/>
+<text class="s m" x="360" y="77" text-anchor="middle">sleep(1)</text>
+<text class="s wa" x="436" y="102" text-anchor="end">total ≈ 2s</text>
+<text class="h" x="20" y="136">create_task() both, then await</text>
+<text class="s" x="20" y="161">task1</text>
+<rect class="bxa" x="120" y="148" width="160" height="18"/>
+<text class="s m" x="200" y="161" text-anchor="middle">sleep(1)</text>
+<text class="s" x="20" y="185">task2</text>
+<rect class="bxa" x="120" y="172" width="160" height="18"/>
+<text class="s m" x="200" y="185" text-anchor="middle">sleep(1)</text>
+<text class="s ok" x="276" y="210" text-anchor="end">total ≈ 1s</text>
+<path class="ln" d="M120,222 H440"/>
+<path class="ln" d="M120,218 V226"/>
+<path class="ln" d="M280,218 V226"/>
+<path class="ln" d="M440,218 V226"/>
+<text class="s m" x="120" y="240" text-anchor="middle">0s</text>
+<text class="s m" x="280" y="240" text-anchor="middle">1s</text>
+<text class="s m" x="440" y="240" text-anchor="middle">2s</text>
+</svg>
+<figcaption>Two plain awaits run back to back; create_task() starts both, so the two 1 s sleeps overlap.</figcaption>
+</figure>
+
 ---
 
 ## The Model
@@ -96,6 +127,39 @@ Asyncio is the single-threaded concurrency model: coroutines, tasks, the event l
 | `TaskGroup` (3.12) | Structured concurrency; safe task management |
 | One loop → one core | True parallelism requires multiple loops/processes |
 
+<figure class="dg">
+<svg viewBox="0 0 480 305" role="img" aria-label="The event loop cycle: pick the next task from the ready queue, run it until it hits await, the task then waits on I/O, the OS reports the I/O is ready, and the task goes back into the ready queue. One thread does all of it.">
+<defs><marker id="d040a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="d040b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
+<rect class="bx" x="20" y="40" width="180" height="74" rx="6"/>
+<text class="s" x="110" y="58" text-anchor="middle">ready queue</text>
+<rect class="bxa" x="35" y="70" width="40" height="30" rx="4"/>
+<text x="55" y="90" text-anchor="middle">A</text>
+<rect class="bxa" x="85" y="70" width="40" height="30" rx="4"/>
+<text x="105" y="90" text-anchor="middle">B</text>
+<rect class="bxa" x="135" y="70" width="40" height="30" rx="4"/>
+<text x="155" y="90" text-anchor="middle">C</text>
+<rect class="bxa" x="280" y="40" width="180" height="74" rx="6"/>
+<text x="370" y="70" text-anchor="middle">run one task</text>
+<text class="s" x="370" y="94" text-anchor="middle">until it hits await</text>
+<rect class="bxw" x="280" y="196" width="180" height="74" rx="6"/>
+<text x="370" y="226" text-anchor="middle">waiting on I/O</text>
+<text class="s m" x="370" y="250" text-anchor="middle">socket or timer</text>
+<rect class="bx" x="20" y="196" width="180" height="74" rx="6"/>
+<text x="110" y="226" text-anchor="middle">I/O is ready</text>
+<text class="s m" x="110" y="250" text-anchor="middle">loop asks the OS</text>
+<path class="la" d="M200,77 H278" marker-end="url(#d040b)"/>
+<text class="s ac" x="240" y="68" text-anchor="middle">pick next</text>
+<path class="la" d="M370,114 V194" marker-end="url(#d040b)"/>
+<text class="s mono ac" x="378" y="158">await</text>
+<path class="ln" d="M280,233 H202" marker-end="url(#d040a)"/>
+<text class="s" x="240" y="225" text-anchor="middle">OS event</text>
+<path class="ln" d="M110,196 V116" marker-end="url(#d040a)"/>
+<text class="s" x="118" y="160">back in queue</text>
+<text class="m" x="240" y="296" text-anchor="middle">one thread runs all of this</text>
+</svg>
+<figcaption>The loop runs one ready task until its await, parks it on I/O, and puts it back in the queue when the OS says the I/O is ready.</figcaption>
+</figure>
+
 ## The Concurrency Map
 
 | Model | Cores | Best for | Switching |
@@ -106,6 +170,37 @@ Asyncio is the single-threaded concurrency model: coroutines, tasks, the event l
 | Multiprocessing | N | CPU-bound | None |
 | Free-threading | N | CPU+I/O | Preemptive (3.13+) |
 
+<figure class="dg">
+<svg viewBox="0 0 480 255" role="img" aria-label="Two tasks A and B share one core. With threads the switch points fall anywhere, even inside x += 1. With asyncio the switch happens only at each await.">
+<text class="h" x="20" y="24">Threads: switch at any moment</text>
+<text x="40" y="53" text-anchor="end">A</text>
+<text x="40" y="77" text-anchor="end">B</text>
+<rect class="bxa" x="60" y="40" width="110" height="18"/>
+<rect class="bxa" x="230" y="40" width="100" height="18"/>
+<rect class="bxa" x="170" y="64" width="60" height="18"/>
+<rect class="bxa" x="330" y="64" width="110" height="18"/>
+<path class="lw dash" d="M170,34 V88"/>
+<path class="lw dash" d="M230,34 V88"/>
+<path class="lw dash" d="M330,34 V88"/>
+<text class="s wa" x="60" y="108">a switch can land inside x += 1</text>
+<text class="h" x="20" y="146">asyncio: switch only at await</text>
+<text x="40" y="187" text-anchor="end">A</text>
+<text x="40" y="211" text-anchor="end">B</text>
+<rect class="bxa" x="60" y="174" width="130" height="18"/>
+<rect class="bxa" x="280" y="174" width="100" height="18"/>
+<rect class="bxa" x="190" y="198" width="90" height="18"/>
+<rect class="bxa" x="380" y="198" width="60" height="18"/>
+<path class="la dash" d="M190,170 V220"/>
+<path class="la dash" d="M280,170 V220"/>
+<path class="la dash" d="M380,170 V220"/>
+<text class="s mono ac" x="190" y="166" text-anchor="middle">await</text>
+<text class="s mono ac" x="280" y="166" text-anchor="middle">await</text>
+<text class="s mono ac" x="380" y="166" text-anchor="middle">await</text>
+<text class="s ok" x="60" y="242">code between awaits runs without a break</text>
+</svg>
+<figcaption>Threads are switched for them at any point; coroutines hand over only where the code says await.</figcaption>
+</figure>
+
 ## Key Decisions
 
 1. **Concurrent, not parallel.** asyncio is single-threaded. GIL prevents Python bytecode parallelism in threads; asyncio sidesteps it by not holding the GIL while awaiting I/O.
@@ -113,6 +208,36 @@ Asyncio is the single-threaded concurrency model: coroutines, tasks, the event l
 3. **Tasks make it concurrent.** Sequential `await` calls run one at a time. `create_task()` schedules them to run concurrently.
 4. **One loop → one core.** Run several loops on several cores, or use processes (multiprocessing) or free-threading (3.13+).
 5. **asyncio needs non-blocking libraries.** `requests` is blocking; `aiohttp` is async. One blocking call starves the whole loop.
+
+<figure class="dg">
+<svg viewBox="0 0 480 278" role="img" aria-label="Two timelines of tasks A, B and C. With an awaited aiohttp request, B and C run while A waits. With blocking requests.get, A holds the loop for the whole wait and B and C sit idle until A is done.">
+<text class="h" x="20" y="24">await aiohttp request</text>
+<text class="s" x="20" y="50">A</text>
+<text class="s" x="20" y="72">B</text>
+<text class="s" x="20" y="94">C</text>
+<rect class="bxa" x="60" y="38" width="30" height="16"/>
+<rect class="bx" x="90" y="38" width="210" height="16"/>
+<text class="s m" x="195" y="50" text-anchor="middle">waiting</text>
+<rect class="bxa" x="300" y="38" width="30" height="16"/>
+<rect class="bxa" x="90" y="60" width="60" height="16"/>
+<rect class="bxa" x="150" y="82" width="60" height="16"/>
+<text class="s ok" x="60" y="124">B and C run while A waits</text>
+<text class="h" x="20" y="164">blocking requests.get()</text>
+<text class="s" x="20" y="190">A</text>
+<text class="s" x="20" y="212">B</text>
+<text class="s" x="20" y="234">C</text>
+<rect class="bxa" x="60" y="178" width="30" height="16"/>
+<rect class="bxw" x="90" y="178" width="210" height="16"/>
+<text class="s wa" x="195" y="190" text-anchor="middle">blocks the whole loop</text>
+<rect class="bxa" x="300" y="178" width="30" height="16"/>
+<path class="ln dash" d="M90,208 H330"/>
+<rect class="bxa" x="330" y="200" width="60" height="16"/>
+<path class="ln dash" d="M90,230 H390"/>
+<rect class="bxa" x="390" y="222" width="60" height="16"/>
+<text class="s wa" x="60" y="264">B and C sit idle until A is done</text>
+</svg>
+<figcaption>An awaited request frees the loop for other tasks; a blocking call holds the one thread, so every other task waits.</figcaption>
+</figure>
 
 ## Sources found this session (2026-10-23)
 

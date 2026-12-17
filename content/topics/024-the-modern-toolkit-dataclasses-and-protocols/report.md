@@ -19,6 +19,26 @@
 - **Motivation:** `__init__` with 5-15 fields, repeated in every model class — the boilerplate reducer.
 - **`@dataclass`** with flags: `eq` (generate `__eq__`/`__ne__`), `order` (`__lt__`, `__le__`, `__gt__`, `__ge__`), `unsafe_hash` (generate `__hash__`), `frozen` (write properties via `__setattr__`), `slots` (`__slots__` emitted).
 - **`__init__` generation:** fields in field order, defaults after non-defaults; `@dataclass` assigns to the instance via `setattr`.
+
+<figure class="dg">
+<svg viewBox="0 0 500 250" role="img" aria-label="@dataclass reads the annotated fields x: int and y: int = 0 of class Point and writes __init__(self, x, y=0), a __repr__ giving Point(x=1, y=0), an __eq__ that compares (x, y), and sets __hash__ to None because eq is on and frozen is off.">
+<defs><marker id="d031a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
+<rect class="bx" x="10" y="60" width="160" height="100" rx="6"/>
+<text class="s mono" x="20" y="84">@dataclass</text>
+<text class="s mono" x="20" y="104">class Point:</text>
+<text class="s mono" x="48" y="124">x: int</text>
+<text class="s mono" x="48" y="144">y: int = 0</text>
+<path class="la" d="M170,110 H206" marker-end="url(#d031a)"/>
+<text class="s m" x="330" y="18" text-anchor="middle">written for you</text>
+<rect class="bxo" x="210" y="28" width="280" height="38" rx="5"/><text class="s mono" x="350" y="52" text-anchor="middle">__init__(self, x, y=0)</text>
+<rect class="bxo" x="210" y="74" width="280" height="38" rx="5"/><text class="s mono" x="350" y="98" text-anchor="middle">__repr__ → Point(x=1, y=0)</text>
+<rect class="bxo" x="210" y="120" width="280" height="38" rx="5"/><text class="s mono" x="350" y="144" text-anchor="middle">__eq__: compares (x, y)</text>
+<rect class="bxw" x="210" y="166" width="280" height="48" rx="5"/><text class="s mono" x="350" y="186" text-anchor="middle">__hash__ = None</text><text class="s" x="350" y="204" text-anchor="middle">eq on, not frozen: unhashable</text>
+<text class="s m" x="10" y="240">no __ne__ is written: Python derives != from __eq__</text>
+</svg>
+<figcaption>Four annotated lines become a full constructor, repr and equality; by default the class is not hashable.</figcaption>
+</figure>
+
 - **`dataclasses.fields()`, `asdict()`, `astuple()`** — introspection utilities.
 - **`@dataclass_transform`** (PEP 681) — the declaration-side hook: declare your class as dataclass-like without `@dataclass`. **Became the protocol used by Django/SQAlchemy/FastAPI** (Pydantic's dataclass_transform machinery).
 - Non-default fields must come before default fields (`field(init=True)`). [checked]
@@ -42,11 +62,49 @@
 - Protocol features: generic protocols, recursive protocols, self-types, callback protocols.
 - Designed to complement (not replace) nominal subtyping. [checked]
 
+<figure class="dg">
+<svg viewBox="0 0 480 270" role="img" aria-label="Nominal typing with an ABC: File must inherit from Closer to count as one. Structural typing with a Protocol: File only needs a close method; it never names Closer, and the type checker accepts it because the shape matches.">
+<defs><marker id="d031c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="20" y="22">ABC: nominal</text>
+<rect class="bx" x="20" y="36" width="200" height="50" rx="5"/><text class="s mono" x="120" y="56" text-anchor="middle">class Closer(ABC):</text><text class="s mono" x="120" y="74" text-anchor="middle">close() abstract</text>
+<rect class="bxa" x="20" y="134" width="200" height="50" rx="5"/><text class="s mono" x="120" y="154" text-anchor="middle">class File(Closer):</text><text class="s mono" x="120" y="172" text-anchor="middle">def close(): ...</text>
+<path class="ln" d="M120,132 V88" marker-end="url(#d031c)"/><text class="s m" x="128" y="114">inherits</text>
+<text class="s" x="20" y="214">counts only because it</text><text class="s" x="20" y="232">names Closer as a base</text>
+<line class="gr" x1="240" y1="10" x2="240" y2="260"/>
+<text class="h" x="260" y="22">Protocol: structural</text>
+<rect class="bx" x="260" y="36" width="200" height="50" rx="5"/><text class="s mono" x="360" y="56" text-anchor="middle">Closer(Protocol):</text><text class="s mono" x="360" y="74" text-anchor="middle">def close(): ...</text>
+<rect class="bxo" x="260" y="134" width="200" height="50" rx="5"/><text class="s mono" x="360" y="154" text-anchor="middle">class File:</text><text class="s mono" x="360" y="172" text-anchor="middle">def close(): ...</text>
+<path class="ln dash" d="M360,132 V88" marker-end="url(#d031c)"/><text class="s m" x="368" y="114">same shape</text>
+<text class="s ok" x="260" y="214">no base class needed;</text><text class="s ok" x="260" y="232">mypy/pyright match close()</text>
+</svg>
+<figcaption>An ABC asks "did you inherit from me?"; a Protocol asks only "do you have the right methods?".</figcaption>
+</figure>
+
 ### Source 4: Python docs — typing Protocol classes (3.15.1)
 **URL:** https://docs.python.org/3/library/typing.html#typing.Protocol
 
 - Built-in `Supports*` protocols: `SupportsAbs`, `SupportsBytes`, `SupportsClose`, `SupportsFloat`, `SupportsInt`, `SupportsIndex`, `SupportsLen`, `SupportsRound`, `SupportsRevealType`.
 - `@runtime_checkable` = presence-only check.
+
+<figure class="dg">
+<svg viewBox="0 0 480 270" role="img" aria-label="isinstance(obj, Closer) on a runtime_checkable protocol only checks that obj has an attribute named close. F with def close returns True, X with close = 5 also returns True, Y with no close returns False.">
+<defs><marker id="d031d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
+<rect class="bx" x="120" y="10" width="240" height="34" rx="5"/><text class="s mono" x="240" y="32" text-anchor="middle">isinstance(obj, Closer)</text>
+<path class="ln" d="M240,44 V62" marker-end="url(#d031d)"/>
+<rect class="bxa" x="120" y="64" width="240" height="34" rx="5"/><text class="s mono" x="240" y="86" text-anchor="middle">has attribute 'close'?</text>
+<path class="ln" d="M180,98 L85,130" marker-end="url(#d031d)"/><path class="ln" d="M240,98 V130" marker-end="url(#d031d)"/><path class="ln" d="M300,98 L395,130" marker-end="url(#d031d)"/>
+<rect class="bx" x="20" y="132" width="130" height="34" rx="5"/><text class="s mono" x="85" y="154" text-anchor="middle">F: def close()</text>
+<rect class="bx" x="175" y="132" width="130" height="34" rx="5"/><text class="s mono" x="240" y="154" text-anchor="middle">X: close = 5</text>
+<rect class="bx" x="330" y="132" width="130" height="34" rx="5"/><text class="s mono" x="395" y="154" text-anchor="middle">Y: no close</text>
+<rect class="bxo" x="40" y="180" width="90" height="30" rx="5"/><text class="ok" x="85" y="200" text-anchor="middle">True</text>
+<rect class="bxw" x="195" y="180" width="90" height="30" rx="5"/><text class="wa" x="240" y="200" text-anchor="middle">True</text>
+<rect class="bx" x="350" y="180" width="90" height="30" rx="5"/><text x="395" y="200" text-anchor="middle">False</text>
+<text class="s wa" x="240" y="230" text-anchor="middle">wrong, but passes</text>
+<text class="s m" x="240" y="258" text-anchor="middle">not checked: callable, signature, types</text>
+</svg>
+<figcaption>A runtime-checkable protocol only tests that the names exist, so an int named close still passes.</figcaption>
+</figure>
+
 - Python 3.15: calling `isinstance()`/`issubclass()` on non-runtime_checkable protocols → **TypeError** (deprecated, will be removed in 3.20).
 - Protocol classes can be generic; `Protocol.get_protocol_members()` introspects them. [checked]
 
@@ -128,6 +186,28 @@
 | `__hash__` | `unsafe_hash=True` | Dict/set use |
 | `__slots__` | `slots=True` | Memory |
 | `__post_init__` | user hook | Validation |
+
+<figure class="dg">
+<svg viewBox="0 0 480 300" role="img" aria-label="How @dataclass sets __hash__: if unsafe_hash is true it writes __hash__; else if eq is false it keeps the inherited hash by id; else if frozen is true it writes __hash__ from the fields; else it sets __hash__ to None.">
+<defs><marker id="d031b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
+<rect class="bxa" x="20" y="20" width="200" height="36" rx="5"/><text class="s mono" x="120" y="43" text-anchor="middle">unsafe_hash=True?</text>
+<path class="ln" d="M220,38 H256" marker-end="url(#d031b)"/><text class="s ok" x="226" y="31">yes</text>
+<rect class="bxo" x="258" y="20" width="200" height="36" rx="5"/><text class="s" x="358" y="43" text-anchor="middle">write __hash__</text>
+<path class="ln" d="M120,56 V88" marker-end="url(#d031b)"/><text class="s m" x="128" y="77">no</text>
+<rect class="bxa" x="20" y="90" width="200" height="36" rx="5"/><text class="s mono" x="120" y="113" text-anchor="middle">eq=True?</text>
+<path class="ln" d="M220,108 H256" marker-end="url(#d031b)"/><text class="s m" x="226" y="101">no</text>
+<rect class="bx" x="258" y="90" width="200" height="36" rx="5"/><text class="s" x="358" y="113" text-anchor="middle">keep inherited (by id)</text>
+<path class="ln" d="M120,126 V158" marker-end="url(#d031b)"/><text class="s ok" x="128" y="147">yes</text>
+<rect class="bxa" x="20" y="160" width="200" height="36" rx="5"/><text class="s mono" x="120" y="183" text-anchor="middle">frozen=True?</text>
+<path class="ln" d="M220,178 H256" marker-end="url(#d031b)"/><text class="s ok" x="226" y="171">yes</text>
+<rect class="bxo" x="258" y="160" width="200" height="36" rx="5"/><text class="s" x="358" y="183" text-anchor="middle">write __hash__ of fields</text>
+<path class="ln" d="M120,196 V228" marker-end="url(#d031b)"/><text class="s m" x="128" y="217">no</text>
+<rect class="bxw" x="20" y="230" width="200" height="36" rx="5"/><text class="s mono" x="120" y="253" text-anchor="middle">__hash__ = None</text>
+<text class="s wa" x="236" y="246">default case: cannot go</text><text class="s wa" x="236" y="262">in a set or be a dict key</text>
+<text class="s m" x="20" y="292">defaults: eq=True, frozen=False, unsafe_hash=False</text>
+</svg>
+<figcaption>With the default flags the path ends at __hash__ = None; frozen=True or unsafe_hash=True gives a hash.</figcaption>
+</figure>
 
 **Frogue:** `@dataclass_transform` (PEP 681) — declare your own class as dataclass-like; Django/SQAlchemy/FastAPI use **Pydantic's dataclass_transform machinery**, not `typing.Protocol` directly.
 

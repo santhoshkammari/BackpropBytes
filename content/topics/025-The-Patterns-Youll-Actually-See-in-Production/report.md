@@ -26,6 +26,38 @@ What production Python actually looks like — not the full GoF catalog, but the
 - The strongest: **retry primitives and exception taxonomies** — every ML model server shares these.
 - [checked]
 
+<figure class="dg">
+<svg viewBox="0 0 480 300" role="img" aria-label="A generator pipeline passes one item at a time from chain to filter to map to the consumer. A list version builds every stage in full, so memory grows with the input; the generator version holds one item per stage.">
+<defs><marker id="d032a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="18" y="24">Generator pipeline: one item at a time</text>
+<text class="s m" x="66" y="50" text-anchor="middle">join files</text>
+<text class="s m" x="182" y="50" text-anchor="middle">drop bad</text>
+<text class="s m" x="298" y="50" text-anchor="middle">transform</text>
+<text class="s m" x="414" y="50" text-anchor="middle">use item</text>
+<rect class="bxa" x="18" y="58" width="96" height="34" rx="5"/><text class="s mono" x="66" y="80" text-anchor="middle">chain(...)</text>
+<rect class="bxa" x="134" y="58" width="96" height="34" rx="5"/><text class="s mono" x="182" y="80" text-anchor="middle">filter(...)</text>
+<rect class="bxa" x="250" y="58" width="96" height="34" rx="5"/><text class="s mono" x="298" y="80" text-anchor="middle">map(...)</text>
+<rect class="bxo" x="366" y="58" width="96" height="34" rx="5"/><text class="s mono" x="414" y="80" text-anchor="middle">for x in</text>
+<path class="la" d="M114,75 H132" marker-end="url(#d032a)"/>
+<path class="la" d="M230,75 H248" marker-end="url(#d032a)"/>
+<path class="la" d="M346,75 H364" marker-end="url(#d032a)"/>
+<text class="s ac" x="240" y="114" text-anchor="middle">each next() pulls one item through all stages</text>
+<line class="gr" x1="18" y1="130" x2="462" y2="130"/>
+<text class="h" x="18" y="156">List steps (eager)</text>
+<rect class="bxw" x="18" y="170" width="200" height="26" rx="3"/><text class="s" x="28" y="188">all lines</text>
+<rect class="bxw" x="18" y="204" width="200" height="26" rx="3"/><text class="s" x="28" y="222">all kept lines</text>
+<rect class="bxw" x="18" y="238" width="200" height="26" rx="3"/><text class="s" x="28" y="256">all parsed lines</text>
+<text class="s wa" x="18" y="288">memory grows with input</text>
+<line class="gr" x1="240" y1="142" x2="240" y2="292"/>
+<text class="h" x="260" y="156">Generator steps (lazy)</text>
+<rect class="bxo" x="260" y="170" width="60" height="26" rx="3"/><text class="s" x="290" y="188" text-anchor="middle">1 item</text>
+<rect class="bxo" x="260" y="204" width="60" height="26" rx="3"/><text class="s" x="290" y="222" text-anchor="middle">1 item</text>
+<rect class="bxo" x="260" y="238" width="60" height="26" rx="3"/><text class="s" x="290" y="256" text-anchor="middle">1 item</text>
+<text class="s ok" x="260" y="288">memory stays flat</text>
+</svg>
+<figcaption>Generators hand one item down the whole chain at a time; list steps build each stage in full first.</figcaption>
+</figure>
+
 ### Source 2: Miguel Grinberg — 4-quadrant error handling
 **URL:** https://blog.miguelgrinberg.com/... (search-verified)
 
@@ -96,6 +128,30 @@ What production Python actually looks like — not the full GoF catalog, but the
 - The production logging pattern: one logger per module, handlers at the top.
 - [checked]
 
+<figure class="dg">
+<svg viewBox="0 0 480 400" role="img" aria-label="Two module loggers pass records up to the package logger, which a library gives only a NullHandler, then up to the root logger, where the app adds handlers. Each handler has a formatter and writes to the console or a log file.">
+<defs><marker id="d032b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="d032c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
+<rect class="bxa" x="18" y="16" width="210" height="48" rx="5"/><text x="123" y="37" text-anchor="middle">logger pkg.data</text><text class="s m" x="123" y="55" text-anchor="middle">getLogger(__name__)</text>
+<rect class="bxa" x="252" y="16" width="210" height="48" rx="5"/><text x="357" y="37" text-anchor="middle">logger pkg.model</text><text class="s m" x="357" y="55" text-anchor="middle">getLogger(__name__)</text>
+<path class="la" d="M123,64 L196,98" marker-end="url(#d032c)"/>
+<path class="la" d="M357,64 L284,98" marker-end="url(#d032c)"/>
+<rect class="bx" x="135" y="100" width="210" height="48" rx="5"/><text x="240" y="121" text-anchor="middle">logger pkg</text><text class="s m" x="240" y="139" text-anchor="middle">library: NullHandler only</text>
+<path class="la" d="M240,148 V174" marker-end="url(#d032c)"/>
+<text class="s m" x="250" y="166">propagate up</text>
+<rect class="bx" x="135" y="176" width="210" height="48" rx="5"/><text x="240" y="197" text-anchor="middle">root logger</text><text class="s m" x="240" y="215" text-anchor="middle">app adds handlers here</text>
+<path class="ln" d="M200,224 L125,256" marker-end="url(#d032b)"/>
+<path class="ln" d="M280,224 L355,256" marker-end="url(#d032b)"/>
+<rect class="bx" x="18" y="258" width="210" height="48" rx="5"/><text x="123" y="279" text-anchor="middle">StreamHandler</text><text class="s mono" x="123" y="297" text-anchor="middle">+ Formatter</text>
+<rect class="bx" x="252" y="258" width="210" height="48" rx="5"/><text x="357" y="279" text-anchor="middle">FileHandler</text><text class="s mono" x="357" y="297" text-anchor="middle">+ Formatter</text>
+<path class="ln" d="M123,306 V330" marker-end="url(#d032b)"/>
+<path class="ln" d="M357,306 V330" marker-end="url(#d032b)"/>
+<rect class="bxo" x="63" y="332" width="120" height="34" rx="5"/><text x="123" y="354" text-anchor="middle">console</text>
+<rect class="bxo" x="297" y="332" width="120" height="34" rx="5"/><text class="mono" x="357" y="354" text-anchor="middle">app.log</text>
+<text class="s m" x="240" y="390" text-anchor="middle">Code logs on its module logger, never on root.</text>
+</svg>
+<figcaption>Records go up from module loggers to the root; only the app, at the top, decides where they are written and how they look.</figcaption>
+</figure>
+
 ### Source 11: Dagster — factory patterns
 **URL:** https://docs.dagster.io/... (search-verified)
 
@@ -110,6 +166,37 @@ What production Python actually looks like — not the full GoF catalog, but the
 - The full 5-pattern set: cache-aside, write-through, write-behind, read-through, invalidation.
 - The write-behind (async) distinction is the one used in ML training pipelines (async flush to Redis/S3).
 - [checked]
+
+<figure class="dg">
+<svg viewBox="0 0 480 462" role="img" aria-label="Three caching patterns. Cache-aside: the app asks the cache, on a miss reads the database and puts the value in the cache. Write-through: the app writes the database and updates the cache in the same write. Write-behind: the app writes only the cache, and the cache flushes to the database later.">
+<defs><marker id="d032d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="d032e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="18" y="18">Cache-aside (read)</text>
+<rect class="bx" x="18" y="28" width="100" height="88" rx="5"/><text x="68" y="77" text-anchor="middle">app</text>
+<rect class="bxa" x="330" y="28" width="130" height="36" rx="5"/><text x="395" y="51" text-anchor="middle">cache</text>
+<rect class="bx" x="330" y="80" width="130" height="36" rx="5"/><text x="395" y="103" text-anchor="middle">database</text>
+<path class="la" d="M118,38 H328" marker-end="url(#d032d)"/><text class="s" x="224" y="34" text-anchor="middle">1 get: miss</text>
+<path class="la" d="M118,56 H328" marker-end="url(#d032d)"/><text class="s" x="224" y="52" text-anchor="middle">3 put value</text>
+<path class="la" d="M118,98 H328" marker-end="url(#d032d)"/><text class="s" x="224" y="94" text-anchor="middle">2 read</text>
+<text class="s m" x="18" y="136">The app fills the cache only on a miss.</text>
+<line class="gr" x1="18" y1="148" x2="462" y2="148"/>
+<text class="h" x="18" y="170">Write-through</text>
+<rect class="bx" x="18" y="180" width="100" height="88" rx="5"/><text x="68" y="229" text-anchor="middle">app</text>
+<rect class="bxa" x="330" y="180" width="130" height="36" rx="5"/><text x="395" y="203" text-anchor="middle">cache</text>
+<rect class="bx" x="330" y="232" width="130" height="36" rx="5"/><text x="395" y="255" text-anchor="middle">database</text>
+<path class="la" d="M118,250 H328" marker-end="url(#d032d)"/><text class="s" x="224" y="246" text-anchor="middle">1 write</text>
+<path class="la" d="M118,198 H328" marker-end="url(#d032d)"/><text class="s" x="224" y="194" text-anchor="middle">2 update cache</text>
+<text class="s m" x="18" y="288">Cache stays fresh; every write does both.</text>
+<line class="gr" x1="18" y1="300" x2="462" y2="300"/>
+<text class="h" x="18" y="322">Write-behind (async)</text>
+<rect class="bx" x="18" y="332" width="100" height="94" rx="5"/><text x="68" y="384" text-anchor="middle">app</text>
+<rect class="bxa" x="330" y="332" width="130" height="36" rx="5"/><text x="395" y="355" text-anchor="middle">cache</text>
+<rect class="bx" x="330" y="396" width="130" height="30" rx="5"/><text x="395" y="416" text-anchor="middle">database</text>
+<path class="la" d="M118,350 H328" marker-end="url(#d032d)"/><text class="s" x="224" y="346" text-anchor="middle">1 write</text>
+<path class="lw dash" d="M395,368 V394" marker-end="url(#d032e)"/><text class="s wa" x="386" y="386" text-anchor="end">2 flush later</text>
+<text class="s m" x="18" y="448">Fast writes, but data not yet flushed can be lost.</text>
+</svg>
+<figcaption>Cache-aside fills the cache on reads; write-through and write-behind update it on writes, now or later.</figcaption>
+</figure>
 
 ### Source 14: OPCito — microservices
 **URL:** https://www.opcito.com/... (search-verified)

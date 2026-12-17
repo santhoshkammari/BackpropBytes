@@ -28,6 +28,36 @@ What is an object in CPython? How does the interpreter maintain state, dispatch 
   - Methods to implement standard operations (slots): `tp_dealloc`, `tp_richcompare`, `tp_iter`, `tp_iternext`, `tp_methods`, `tp_members`, `tp_getset`, etc.
 - **Why all objects are PyObject:** only the object's type pointer matters. All types extend PyObject or PyVarObject. [checked]
 
+<figure class="dg">
+<svg viewBox="0 0 480 296" role="img" aria-label="A float object in memory: ob_refcnt, ob_type and ob_fval 3.14 side by side. The first two fields are the PyObject header; all three are the PyFloatObject. ob_type points to the float type object, which holds tp_name, tp_basicsize and slot functions like tp_dealloc and tp_richcompare.">
+<defs><marker id="d006a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="20" y="22">x = 3.14 in memory</text>
+<rect class="bxa" x="60" y="54" width="170" height="34"/><text class="s mono" x="70" y="76">ob_refcnt</text>
+<rect class="bxa" x="60" y="88" width="170" height="34"/><text class="s mono" x="70" y="110">ob_type</text><circle class="fa" cx="206" cy="105" r="4"/>
+<rect class="bxo" x="60" y="122" width="170" height="34"/><text class="s mono" x="70" y="144">ob_fval = 3.14</text>
+<path class="la" d="M54,56 h-6 V120 h6"/>
+<text class="s ac" x="40" y="88" text-anchor="middle" transform="rotate(-90 40 88)">PyObject</text>
+<path class="ln" d="M30,56 h-6 V154 h6"/>
+<text class="s m" x="16" y="105" text-anchor="middle" transform="rotate(-90 16 105)">PyFloatObject</text>
+<text class="s m" x="60" y="180">64-bit: 3 × 8 = 24 bytes</text>
+<path class="la" d="M210,105 H288" marker-end="url(#d006a)"/>
+<rect class="bx" x="290" y="40" width="170" height="184" rx="5"/>
+<text class="h" x="375" y="62" text-anchor="middle">type: float</text>
+<line class="gr" x1="290" y1="72" x2="460" y2="72"/>
+<text class="s mono" x="302" y="92">ob_base</text>
+<text class="s mono" x="302" y="112">tp_name 'float'</text>
+<text class="s mono" x="302" y="132">tp_basicsize</text>
+<text class="s mono" x="302" y="152">tp_dealloc</text>
+<text class="s mono" x="302" y="172">tp_richcompare</text>
+<text class="s mono" x="302" y="192">tp_methods</text>
+<text class="s m" x="302" y="212">… more slots</text>
+<line class="gr" x1="20" y1="240" x2="460" y2="240"/>
+<text class="s m" x="20" y="262">The VM holds every object as PyObject* and</text>
+<text class="s m" x="20" y="282">reads ob_type to learn what it can do.</text>
+</svg>
+<figcaption>Every object starts with the same two-field header; the type pointer leads to a type object full of function slots.</figcaption>
+</figure>
+
 ### Source 2: CPython 3.15 Docs — Common Object Structures (official)
 **URL:** https://docs.python.org/3/c-api/structures.html
 
@@ -60,6 +90,31 @@ What is an object in CPython? How does the interpreter maintain state, dispatch 
 
 - `type` is its own type; `object` is the base of everything; class and instance are both objects. [checked]
 
+<figure class="dg">
+<svg viewBox="0 0 480 288" role="img" aria-label="The object 3.14 has type float. float has type type. type has type type, itself. Both float and type have object as their base class. Classes and instances are all objects.">
+<defs><marker id="d006b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="d006c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
+<rect class="bx" x="30" y="190" width="100" height="36" rx="5"/><text class="mono" x="80" y="213" text-anchor="middle">3.14</text>
+<rect class="bxa" x="190" y="190" width="100" height="36" rx="5"/><text class="mono" x="240" y="213" text-anchor="middle">float</text>
+<rect class="bxa" x="350" y="190" width="100" height="36" rx="5"/><text class="mono" x="400" y="213" text-anchor="middle">type</text>
+<rect class="bxo" x="270" y="40" width="100" height="36" rx="5"/><text class="mono" x="320" y="63" text-anchor="middle">object</text>
+<path class="la" d="M130,208 H188" marker-end="url(#d006b)"/>
+<path class="la" d="M290,208 H348" marker-end="url(#d006b)"/>
+<path class="la" d="M425,226 C425,260 375,260 375,229" marker-end="url(#d006b)"/>
+<path class="ln dash" d="M240,190 L300,78" marker-end="url(#d006c)"/>
+<path class="ln dash" d="M400,190 L340,78" marker-end="url(#d006c)"/>
+<text class="s ac" x="159" y="200" text-anchor="middle">type</text>
+<text class="s ac" x="319" y="200" text-anchor="middle">type</text>
+<text class="s ac" x="400" y="280" text-anchor="middle">type</text>
+<text class="s m" x="230" y="134" text-anchor="end">base</text>
+<text class="s m" x="384" y="134">base</text>
+<path class="la" d="M20,25 H40"/><text class="s" x="48" y="30">type(x): the ob_type pointer</text>
+<path class="ln dash" d="M20,48 H40"/><text class="s" x="48" y="54">base class</text>
+<text class="s m" x="20" y="258">type(type) is type</text>
+<text class="s m" x="20" y="278">every class: base object</text>
+</svg>
+<figcaption>Instances point to their class, classes point to type, type points to itself, and every class inherits from object.</figcaption>
+</figure>
+
 ### Source 6: Hettinger — OOP from scratch (video-based talk)
 **URL:** https://death.andgravity.com/hettinger
 
@@ -71,6 +126,26 @@ What is an object in CPython? How does the interpreter maintain state, dispatch 
   - same name for similar functions (polymorphism)
 - **The mechanics of objects via `ChainMap`:** `ChainMap(instance_dict, class_dict, parent_class_dict, ...)`.
 - Rule: "When to use classes? When your functions take the same arguments." [checked]
+
+<figure class="dg">
+<svg viewBox="0 0 480 250" role="img" aria-label="Attribute lookup as a ChainMap. b.hello looks in the instance dict of b, which has name; not found. Then in the class dict of B, which has greet; not found. Then in the class dict of A, which has hello; found, first hit wins.">
+<defs><marker id="d006d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker><marker id="d006e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="s mono" x="20" y="20">class A: def hello  |  class B(A): def greet</text>
+<text class="s mono" x="20" y="40">b = B(); b.name = 'bob'; b.hello</text>
+<rect class="bx" x="20" y="64" width="130" height="70" rx="5"/><text class="s m" x="85" y="84" text-anchor="middle">b.__dict__</text><text class="s mono" x="85" y="110" text-anchor="middle">name</text>
+<rect class="bx" x="175" y="64" width="130" height="70" rx="5"/><text class="s m" x="240" y="84" text-anchor="middle">B.__dict__</text><text class="s mono" x="240" y="110" text-anchor="middle">greet</text>
+<rect class="bxo" x="330" y="64" width="130" height="70" rx="5"/><text class="s m" x="395" y="84" text-anchor="middle">A.__dict__</text><text class="s mono ok" x="395" y="110" text-anchor="middle">hello</text>
+<path class="lw" d="M150,99 H173" marker-end="url(#d006d)"/>
+<path class="lw" d="M305,99 H328" marker-end="url(#d006d)"/>
+<text class="s wa" x="85" y="156" text-anchor="middle">miss</text>
+<text class="s wa" x="240" y="156" text-anchor="middle">miss</text>
+<text class="s ok" x="395" y="156" text-anchor="middle">hit: stop</text>
+<path class="lo" d="M395,166 V186" marker-end="url(#d006e)"/>
+<text class="s mono ok" x="395" y="206" text-anchor="middle">A.hello</text>
+<text class="s mono" x="20" y="236">ChainMap(vars(b), B.__dict__, A.__dict__)</text>
+</svg>
+<figcaption>Read an attribute by searching the instance dict, then the class, then its parents; the first dict that has the name wins.</figcaption>
+</figure>
 
 ---
 

@@ -21,11 +21,61 @@ The GIL doesn't matter for single-threaded performance (that was the design goal
 - **GIL released during:** `socket.recv()`, `socket.send()`, `file.read()`, `file.write()`, `time.sleep()`, C extensions like NumPy.
 - Workarounds: multiprocessing (each with own interpreter/GIL), alternative interpreters. [checked]
 
+<figure class="dg">
+<svg viewBox="0 0 480 230" role="img" aria-label="Bar chart of the 50 million countdown: 1 thread 6.20 s, 2 threads 6.92 s, 2 processes 4.06 s.">
+<text class="h" x="18" y="24">Countdown from 50M (CPU work)</text>
+<text x="18" y="70">1 thread</text>
+<rect class="bx" x="140" y="54" width="232.5" height="24"/>
+<text class="s " x="378.5" y="71">6.20 s</text>
+<text x="18" y="110">2 threads</text>
+<rect class="bxw" x="140" y="94" width="259.5" height="24"/>
+<text class="s wa" x="405.5" y="111">6.92 s</text>
+<text x="18" y="150">2 processes</text>
+<rect class="bxo" x="140" y="134" width="152.2" height="24"/>
+<text class="s ok" x="298.2" y="151">4.06 s</text>
+<line class="ln" x1="140" y1="174" x2="440.0" y2="174"/>
+<line class="ln" x1="140.0" y1="174" x2="140.0" y2="179"/><text class="s m" x="140.0" y="194" text-anchor="middle">0</text>
+<line class="ln" x1="215.0" y1="174" x2="215.0" y2="179"/><text class="s m" x="215.0" y="194" text-anchor="middle">2</text>
+<line class="ln" x1="290.0" y1="174" x2="290.0" y2="179"/><text class="s m" x="290.0" y="194" text-anchor="middle">4</text>
+<line class="ln" x1="365.0" y1="174" x2="365.0" y2="179"/><text class="s m" x="365.0" y="194" text-anchor="middle">6</text>
+<line class="ln" x1="440.0" y1="174" x2="440.0" y2="179"/><text class="s m" x="440.0" y="194" text-anchor="middle">8</text>
+<text class="s m" x="128" y="194" text-anchor="end">seconds</text>
+<text class="s wa" x="18" y="220">2 threads are slower than 1: they fight for the GIL</text>
+</svg>
+<figcaption>Splitting CPU work across threads makes it slower; splitting it across processes makes it faster.</figcaption>
+</figure>
+
 ### Source 2: LWN — subinterpreters vs free-threading (pi-to-2000 digits)
 **URL:** https://lwn.net/subinterpreters-free-threading-2024-05-18 (search-verified)
 
 - pi to 2000 digits benchmark on 4 cores: threads 2.41s, **free-threaded 0.75s (3.2x speedup)**, subinterpreters 0.99s, multiprocessing 1.57s.
 - The free-threaded build is indeed the strongest CPU-bound general solution. [checked]
+
+<figure class="dg">
+<svg viewBox="0 0 480 296" role="img" aria-label="Bar chart of pi to 2000 digits on 4 cores: threads with the GIL 2.41 s, free-threaded threads 0.75 s, subinterpreters 0.99 s, multiprocessing 1.57 s.">
+<text class="h" x="18" y="24">Pi to 2000 digits, 4 cores</text>
+<text x="18" y="70">threads + GIL</text>
+<rect class="bxw" x="170" y="54" width="216.9" height="24"/>
+<text class="s wa" x="392.9" y="71">2.41 s</text>
+<text x="18" y="110">free-threaded</text>
+<rect class="bxo" x="170" y="94" width="67.5" height="24"/>
+<text class="s ok" x="243.5" y="111">0.75 s</text>
+<text x="18" y="150">subinterpreters</text>
+<rect class="bx" x="170" y="134" width="89.1" height="24"/>
+<text class="s " x="265.1" y="151">0.99 s</text>
+<text x="18" y="190">multiprocessing</text>
+<rect class="bx" x="170" y="174" width="141.3" height="24"/>
+<text class="s " x="317.3" y="191">1.57 s</text>
+<line class="ln" x1="170" y1="214" x2="440.0" y2="214"/>
+<line class="ln" x1="170.0" y1="214" x2="170.0" y2="219"/><text class="s m" x="170.0" y="234" text-anchor="middle">0</text>
+<line class="ln" x1="260.0" y1="214" x2="260.0" y2="219"/><text class="s m" x="260.0" y="234" text-anchor="middle">1</text>
+<line class="ln" x1="350.0" y1="214" x2="350.0" y2="219"/><text class="s m" x="350.0" y="234" text-anchor="middle">2</text>
+<line class="ln" x1="440.0" y1="214" x2="440.0" y2="219"/><text class="s m" x="440.0" y="234" text-anchor="middle">3</text>
+<text class="s ok" x="18" y="260">free-threaded: 2.41 / 0.75 ≈ 3.2× faster</text>
+<text class="s m" x="18" y="280">Python 3.13 beta 1; last two run on the no-GIL build</text>
+</svg>
+<figcaption>Removing the GIL lets plain threads beat both subinterpreters and processes on this CPU-bound test.</figcaption>
+</figure>
 
 ### Source 3: dev-gil-revealed
 **URL:** https://www.dev/gil (search-verified)
@@ -56,6 +106,29 @@ The GIL doesn't matter for single-threaded performance (that was the design goal
 
 - Alban D: "We do release the GIL as soon as we get out of python code. So for pytorch ops, it's more or less all of them."
 - ML libraries bypass the GIL in C. [checked]
+
+<figure class="dg">
+<svg viewBox="0 0 480 252" role="img" aria-label="Thread 1 runs Python while holding the GIL, then calls a C op such as a matmul and releases the GIL. Thread 2 takes the GIL and runs Python while thread 1's C op runs, so both threads are busy at once. Thread 1 takes the GIL back when it returns to Python.">
+<text class="h" x="18" y="24">PyTorch / NumPy op releases the GIL</text>
+<text class="s m" x="18" y="62">thread 1</text>
+<rect class="bxa" x="120" y="44" width="80" height="26"/><text class="s " x="160.0" y="62" text-anchor="middle">Python</text>
+<rect class="bxo" x="200" y="44" width="180" height="26"/><text class="s " x="290.0" y="62" text-anchor="middle">C op (matmul), no GIL</text>
+<rect class="bxa" x="380" y="44" width="70" height="26"/><text class="s " x="415.0" y="62" text-anchor="middle">Python</text>
+<text class="s m" x="18" y="106">thread 2</text>
+<path class="ln dash" d="M124,101 H196"/>
+<rect class="bxa" x="200" y="88" width="180" height="26"/><text class="s " x="290.0" y="106" text-anchor="middle">Python</text>
+<path class="ln dash" d="M384,101 H446"/>
+<text class="s m" x="18" y="150">GIL held by</text>
+<rect class="bx" x="120" y="132" width="80" height="26"/><text class="s " x="160.0" y="150" text-anchor="middle">T1</text>
+<rect class="bx" x="200" y="132" width="180" height="26"/><text class="s " x="290.0" y="150" text-anchor="middle">T2</text>
+<rect class="bx" x="380" y="132" width="70" height="26"/><text class="s " x="415.0" y="150" text-anchor="middle">T1</text>
+<path class="lo" d="M200,172 V180 H380 V172"/>
+<text class="s ok" x="290" y="198" text-anchor="middle">both threads busy at once</text>
+<line class="gr" x1="18" y1="214" x2="462" y2="214"/>
+<text class="s wa" x="18" y="238">dtype=object NumPy ops keep the GIL</text>
+</svg>
+<figcaption>Once an op leaves Python for C code it drops the GIL, so another thread can run Python at the same time.</figcaption>
+</figure>
 
 ### Source 8: tonybaloney — Python webbench
 **URL:** https://tonybaloney.github.io/... (search-verified)

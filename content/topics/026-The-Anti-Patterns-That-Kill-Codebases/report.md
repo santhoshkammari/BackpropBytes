@@ -38,6 +38,29 @@ What kills Python codebases is rarely a single bug — it's a cluster of small d
 - Every change ripples through the graph.
 - [checked]
 
+<figure class="dg">
+<svg viewBox="0 0 480 266" role="img" aria-label="High coupling: five modules all linked to each other, so a change in A can break B, C, D and E. Low coupling: modules talk only through one interface, so a change in A stays in A.">
+<text class="h" x="20" y="24">High coupling</text>
+<path class="ln" d="M125,65 L50,135 M125,65 L200,135 M125,65 L70,205 M125,65 L180,205 M50,135 L200,135 M50,135 L70,205 M50,135 L180,205 M200,135 L70,205 M200,135 L180,205 M70,205 L180,205"/>
+<rect class="fb" x="95" y="50" width="60" height="30" rx="4"/><rect class="bxw" x="95" y="50" width="60" height="30" rx="4"/><text x="125" y="70" text-anchor="middle">A</text>
+<rect class="fb" x="20" y="120" width="60" height="30" rx="4"/><rect class="bxw" x="20" y="120" width="60" height="30" rx="4"/><text x="50" y="140" text-anchor="middle">B</text>
+<rect class="fb" x="170" y="120" width="60" height="30" rx="4"/><rect class="bxw" x="170" y="120" width="60" height="30" rx="4"/><text x="200" y="140" text-anchor="middle">C</text>
+<rect class="fb" x="40" y="190" width="60" height="30" rx="4"/><rect class="bxw" x="40" y="190" width="60" height="30" rx="4"/><text x="70" y="210" text-anchor="middle">D</text>
+<rect class="fb" x="150" y="190" width="60" height="30" rx="4"/><rect class="bxw" x="150" y="190" width="60" height="30" rx="4"/><text x="180" y="210" text-anchor="middle">E</text>
+<text class="s wa" x="125" y="250" text-anchor="middle">change A: all may break</text>
+<line class="gr" x1="240" y1="10" x2="240" y2="256"/>
+<text class="h" x="262" y="24">Low coupling</text>
+<path class="ln" d="M375,80 V115 M375,145 L292,190 M375,145 V190 M375,145 L440,190"/>
+<rect class="bxw" x="345" y="50" width="60" height="30" rx="4"/><text x="375" y="70" text-anchor="middle">A</text>
+<rect class="bxa" x="320" y="115" width="110" height="30" rx="4"/><text class="s" x="375" y="134" text-anchor="middle">interface</text>
+<rect class="bxo" x="262" y="190" width="60" height="30" rx="4"/><text x="292" y="210" text-anchor="middle">B</text>
+<rect class="bxo" x="345" y="190" width="60" height="30" rx="4"/><text x="375" y="210" text-anchor="middle">C</text>
+<rect class="bxo" x="410" y="190" width="60" height="30" rx="4"/><text x="440" y="210" text-anchor="middle">D</text>
+<text class="s ok" x="366" y="250" text-anchor="middle">change A: only A moves</text>
+</svg>
+<figcaption>With many links a change ripples to every module; behind one interface it stays put.</figcaption>
+</figure>
+
 ### Source 4: Medium — Better Programming: Loose Coupling
 **URL:** https://medium.com/@... (search-verified)
 
@@ -51,6 +74,35 @@ What kills Python codebases is rarely a single bug — it's a cluster of small d
 - 10 real production examples: mutable default args, closure captures, over-importing, monkey patching, class variables vs instance variables, global state, no error handling, no tests, no docs.
 - **The before/after format** is the strongest: the actual code that "killed" the codebase.
 - [checked]
+
+<figure class="dg">
+<svg viewBox="0 0 480 272" role="img" aria-label="Class variable: a1 and a2 both find items on class A, so they share one list and a1.items.append('x') shows up in a2.items. Instance variable set in __init__: a1 and a2 each have their own list.">
+<defs><marker id="d033a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="18" y="24">Class variable</text>
+<text class="s mono m" x="18" y="44">class A: items = []</text>
+<rect class="bx" x="18" y="70" width="70" height="30" rx="4"/><text class="mono" x="53" y="90" text-anchor="middle">a1</text>
+<rect class="bx" x="18" y="130" width="70" height="30" rx="4"/><text class="mono" x="53" y="150" text-anchor="middle">a2</text>
+<rect class="bxa" x="120" y="60" width="100" height="60" rx="4"/><text x="170" y="84" text-anchor="middle">class A</text><text class="s mono" x="170" y="106" text-anchor="middle">items</text>
+<path class="ln" d="M88,85 H118" marker-end="url(#d033a)"/>
+<path class="ln" d="M88,145 L118,118" marker-end="url(#d033a)"/>
+<path class="ln" d="M170,120 V166" marker-end="url(#d033a)"/>
+<rect class="bxw" x="120" y="168" width="100" height="32" rx="4"/><text class="mono" x="170" y="189" text-anchor="middle">['x']</text>
+<text class="s mono" x="18" y="236">a1.items.append('x')</text>
+<text class="s mono wa" x="18" y="256">a2.items → ['x']</text>
+<line class="gr" x1="240" y1="10" x2="240" y2="262"/>
+<text class="h" x="256" y="24">Instance variable</text>
+<text class="s mono m" x="256" y="44">self.items = []</text>
+<rect class="bx" x="256" y="70" width="70" height="30" rx="4"/><text class="mono" x="291" y="90" text-anchor="middle">a1</text>
+<rect class="bx" x="256" y="130" width="70" height="30" rx="4"/><text class="mono" x="291" y="150" text-anchor="middle">a2</text>
+<path class="ln" d="M326,85 H366" marker-end="url(#d033a)"/>
+<path class="ln" d="M326,145 H366" marker-end="url(#d033a)"/>
+<rect class="bxo" x="368" y="70" width="94" height="30" rx="4"/><text class="mono" x="415" y="90" text-anchor="middle">['x']</text>
+<rect class="bxo" x="368" y="130" width="94" height="30" rx="4"/><text class="mono" x="415" y="150" text-anchor="middle">[]</text>
+<text class="s mono" x="256" y="236">a1.items.append('x')</text>
+<text class="s mono ok" x="256" y="256">a2.items → []</text>
+</svg>
+<figcaption>A list set on the class is one object every instance reaches; a list set in __init__ is one per instance.</figcaption>
+</figure>
 
 ### Source 6: Quantified Code — The Little Book of Antipatterns
 **URL:** https://quantifiedcode.com/... (search-verified)
@@ -66,6 +118,27 @@ What kills Python codebases is rarely a single bug — it's a cluster of small d
 - The pattern: `def f(arg=[], ...)` → shared list across calls → surprising state.
 - **Another gotcha:** the "loop variable leaking into the enclosing scope" and the "outer-scope typo bug."
 - [checked]
+
+<figure class="dg">
+<svg viewBox="0 0 480 290" role="img" aria-label="def f(arg=[]) makes one list when def runs and stores it in f.__defaults__. Each call appends to that same list: call 1 returns [1], call 2 returns [1, 1], call 3 returns [1, 1, 1]. With arg=None and a new list inside, every call returns [1].">
+<defs><marker id="d033b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="s mono" x="18" y="22">def f(arg=[]): arg.append(1); return arg</text>
+<rect class="bx" x="18" y="36" width="170" height="50" rx="5"/><text x="103" y="56" text-anchor="middle">function f</text><text class="s mono" x="103" y="76" text-anchor="middle">__defaults__</text>
+<path class="lw" d="M188,61 H258" marker-end="url(#d033b)"/>
+<rect class="bxw" x="260" y="44" width="202" height="34" rx="5"/><text class="s" x="361" y="66" text-anchor="middle">one list, made at def</text>
+<text class="s m" x="18" y="108">every call without arg gets this same list</text>
+<line class="gr" x1="18" y1="120" x2="462" y2="120"/>
+<text class="s m" x="18" y="142">call</text>
+<text class="s wa" x="130" y="142">arg=[] returns</text>
+<text class="s ok" x="320" y="142">arg=None fix</text>
+<line class="gr" x1="18" y1="152" x2="462" y2="152"/>
+<text class="mono" x="18" y="180">f() #1</text><text class="mono" x="130" y="180">[1]</text><text class="mono" x="320" y="180">[1]</text>
+<text class="mono" x="18" y="212">f() #2</text><text class="mono wa" x="130" y="212">[1, 1]</text><text class="mono" x="320" y="212">[1]</text>
+<text class="mono" x="18" y="244">f() #3</text><text class="mono wa" x="130" y="244">[1, 1, 1]</text><text class="mono" x="320" y="244">[1]</text>
+<text class="s m" x="18" y="278">fix: if arg is None: arg = []  (new list per call)</text>
+</svg>
+<figcaption>The default list is built once, at def time, so every call keeps adding to the same list.</figcaption>
+</figure>
 
 ### Source 8: InfoQ — Why Global State is so Evil
 **URL:** https://www.infoq.com/... (search-verified)

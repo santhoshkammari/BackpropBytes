@@ -26,6 +26,48 @@ Free-threaded Python: the GIL becomes optional. `--disable-gil` builds (PEP 703)
 - **Weakness:** PEP performance table (~5-8% single/multi-thread overhead) was written 2023 before real measurements. Actual: 40% overhead in 3.13, 5-10% in 3.14.
 - [checked]
 
+<figure class="dg">
+<svg viewBox="0 0 480 320" role="img" aria-label="Object headers. The GIL build has a 16-byte header: ob_refcnt and ob_type. The free-threaded build has 32 bytes: ob_tid, flags, ob_ref_local, ob_ref_shared and ob_type. The owner thread adds to ob_ref_local with a plain add; other threads add to ob_ref_shared with an atomic add.">
+<defs><marker id="d041a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="d041b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="40" y="24">GIL build: 16-byte header</text>
+<rect class="bx" x="40" y="34" width="104" height="30"/>
+<text class="s mono" x="92" y="54" text-anchor="middle">ob_refcnt</text>
+<rect class="bx" x="144" y="34" width="104" height="30"/>
+<text class="s mono" x="196" y="54" text-anchor="middle">ob_type</text>
+<text class="s m" x="40" y="80" text-anchor="middle">0</text>
+<text class="s m" x="144" y="80" text-anchor="middle">8</text>
+<text class="s m" x="248" y="80" text-anchor="middle">16</text>
+<text class="h" x="40" y="112">Free-threaded: 32-byte header</text>
+<rect class="bx" x="40" y="122" width="104" height="30"/>
+<text class="s mono" x="92" y="142" text-anchor="middle">ob_tid</text>
+<rect class="bx" x="144" y="122" width="52" height="30"/>
+<text class="s mono" x="170" y="142" text-anchor="middle">flags</text>
+<rect class="bxa" x="196" y="122" width="52" height="30"/>
+<text class="s mono" x="222" y="142" text-anchor="middle">local</text>
+<rect class="bxa" x="248" y="122" width="104" height="30"/>
+<text class="s mono" x="300" y="142" text-anchor="middle">ref_shared</text>
+<rect class="bx" x="352" y="122" width="104" height="30"/>
+<text class="s mono" x="404" y="142" text-anchor="middle">ob_type</text>
+<text class="s m" x="40" y="168" text-anchor="middle">0</text>
+<text class="s m" x="144" y="168" text-anchor="middle">8</text>
+<text class="s m" x="196" y="168" text-anchor="middle">12</text>
+<text class="s m" x="248" y="168" text-anchor="middle">16</text>
+<text class="s m" x="352" y="168" text-anchor="middle">24</text>
+<text class="s m" x="456" y="168" text-anchor="middle">32</text>
+<rect class="bxa" x="40" y="212" width="150" height="34" rx="5"/>
+<text x="115" y="234" text-anchor="middle">owner thread</text>
+<rect class="bx" x="300" y="212" width="150" height="34" rx="5"/>
+<text x="375" y="234" text-anchor="middle">other thread</text>
+<path class="la" d="M150,210 L232,156" marker-end="url(#d041b)"/>
+<path class="ln" d="M330,210 L302,156" marker-end="url(#d041a)"/>
+<text class="s ac" x="115" y="266" text-anchor="middle">plain +1, no lock</text>
+<text class="s" x="375" y="266" text-anchor="middle">atomic +1</text>
+<text class="s m" x="40" y="290">immortal: local = UINT32_MAX, +1/−1 skipped</text>
+<text class="s m" x="40" y="310">flags = ob_flags, ob_mutex, ob_gc_bits</text>
+</svg>
+<figcaption>Biased refcounting: the owner thread (ob_tid) bumps the local count cheaply, other threads use atomics on the shared count; the header grows from 16 to 32 bytes.</figcaption>
+</figure>
+
 ### Source 2: Python 3.15 Howto — Support for Free Threading (official docs)
 **URL:** https://docs.python.org/3.15/howto/free-threading-python.html
 
@@ -39,6 +81,39 @@ Free-threaded Python: the GIL becomes optional. `--disable-gil` builds (PEP 703)
 - **3.15 new (vs 3.14):** stable ABI for free-threaded (abi3t, PEP 803) — build once, run with or without GIL.
 - **Weakness:** official docs describe behavior, no real-world benchmarks.
 - [checked]
+
+<figure class="dg">
+<svg viewBox="0 0 480 340" role="img" aria-label="Decision flow. A free-threaded build starts with the GIL off. On import of a C extension: if it is marked thread-safe through the Py_mod_gil slot, the GIL stays off. If not, and PYTHON_GIL=0 forces it off, it stays off. Otherwise the GIL is turned on.">
+<defs><marker id="d041d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="d041c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
+<rect class="bxo" x="120" y="16" width="200" height="34" rx="5"/>
+<text x="220" y="38" text-anchor="middle">GIL off at start</text>
+<path class="ln" d="M220,50 V72" marker-end="url(#d041d)"/>
+<rect class="bx" x="120" y="74" width="200" height="34" rx="5"/>
+<text x="220" y="96" text-anchor="middle">import C extension</text>
+<path class="ln" d="M220,108 V130" marker-end="url(#d041d)"/>
+<rect class="bxa" x="110" y="132" width="220" height="48" rx="5"/>
+<text x="220" y="152" text-anchor="middle">marked thread-safe?</text>
+<text class="s mono m" x="220" y="171" text-anchor="middle">Py_mod_gil slot</text>
+<path class="lo" d="M330,156 H378" marker-end="url(#d041c)"/>
+<text class="s ok" x="354" y="150" text-anchor="middle">yes</text>
+<rect class="bxo" x="380" y="139" width="90" height="34" rx="5"/>
+<text x="425" y="161" text-anchor="middle">stays off</text>
+<path class="ln" d="M220,180 V210" marker-end="url(#d041d)"/>
+<text class="s" x="228" y="199">no</text>
+<rect class="bxa" x="110" y="212" width="220" height="48" rx="5"/>
+<text x="220" y="232" text-anchor="middle">forced off?</text>
+<text class="s mono m" x="220" y="251" text-anchor="middle">PYTHON_GIL=0</text>
+<path class="lo" d="M330,236 H378" marker-end="url(#d041c)"/>
+<text class="s ok" x="354" y="230" text-anchor="middle">yes</text>
+<rect class="bxo" x="380" y="219" width="90" height="34" rx="5"/>
+<text x="425" y="241" text-anchor="middle">stays off</text>
+<path class="ln" d="M220,260 V290" marker-end="url(#d041d)"/>
+<text class="s" x="228" y="279">no</text>
+<rect class="bxw" x="120" y="292" width="200" height="36" rx="5"/>
+<text class="wa" x="220" y="315" text-anchor="middle">GIL turned on</text>
+</svg>
+<figcaption>One unmarked C extension turns the GIL back on for the whole process, unless PYTHON_GIL=0 forces it off.</figcaption>
+</figure>
 
 ### Source 3: LWN — Free-threaded Python: past, present, and future (PyCon US 2026 recap of Wouters talk)
 **URL:** https://lwn.net/Articles/1078367
@@ -131,6 +206,35 @@ Free-threaded Python: the GIL becomes optional. `--disable-gil` builds (PEP 703)
 | 3.14 | safer, faster | 0-10% | stable |
 | 3.15 | production | 1-8% | abi3t (stable, PEP 803/779) |
 | 3.16-3.20 | ? | unknown | default may switch |
+
+<figure class="dg">
+<svg viewBox="0 0 480 225" role="img" aria-label="Range bars of single-thread slowdown against the GIL build: 3.13 experimental, 20 to 40 percent; 3.14 safer and faster, 0 to 10 percent; 3.15 with the stable abi3t ABI, 1 to 8 percent; 3.16 to 3.20 unknown, the default may switch.">
+<text class="h" x="20" y="24">Single-thread slowdown vs GIL build</text>
+<text x="20" y="61">3.13</text>
+<rect class="bxw" x="280" y="44" width="160" height="24"/>
+<text class="s" x="360" y="60" text-anchor="middle">experimental</text>
+<text x="20" y="99">3.14</text>
+<rect class="bxa" x="120" y="82" width="80" height="24"/>
+<text class="s" x="208" y="98">safer, faster</text>
+<text x="20" y="137">3.15</text>
+<rect class="bxo" x="128" y="120" width="56" height="24"/>
+<text class="s" x="192" y="136">stable ABI (abi3t)</text>
+<text x="20" y="175">3.16-3.20</text>
+<text class="s m" x="120" y="174">unknown: default may switch</text>
+<path class="ln" d="M120,192 H440"/>
+<path class="ln" d="M120,192 V198"/>
+<text class="s m" x="120" y="214" text-anchor="middle">0%</text>
+<path class="ln" d="M200,192 V198"/>
+<text class="s m" x="200" y="214" text-anchor="middle">10%</text>
+<path class="ln" d="M280,192 V198"/>
+<text class="s m" x="280" y="214" text-anchor="middle">20%</text>
+<path class="ln" d="M360,192 V198"/>
+<text class="s m" x="360" y="214" text-anchor="middle">30%</text>
+<path class="ln" d="M440,192 V198"/>
+<text class="s m" x="440" y="214" text-anchor="middle">40%</text>
+</svg>
+<figcaption>Each bar spans the slowdown range in the table: from 20–40% in 3.13 down to 1–8% in 3.15.</figcaption>
+</figure>
 
 ## Key Decisions
 

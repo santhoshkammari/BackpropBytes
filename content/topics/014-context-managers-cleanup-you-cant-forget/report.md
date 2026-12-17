@@ -85,6 +85,34 @@ with cm as target:
 6.finally:                            # cleanup
 ```
 
+<figure class="dg">
+<svg viewBox="0 0 480 370" role="img" aria-label="with cm as target: __enter__ runs and its value binds to target, then the body runs. On a normal end __exit__ gets None, None, None and code goes on. On an exception __exit__ gets type, value, traceback; if it returns true the exception is swallowed, else it propagates.">
+<defs><marker id="d020a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="d020b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="d020c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker><marker id="d020d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="20" y="22">with cm as target: body</text>
+<rect class="bx" x="110" y="36" width="260" height="46" rx="6"/>
+<text class="s mono" x="240" y="55" text-anchor="middle">target = cm.__enter__()</text>
+<text class="s m" x="240" y="73" text-anchor="middle">looked up on type(cm)</text>
+<path class="ln" d="M240,82 V104" marker-end="url(#d020a)"/>
+<rect class="bxa" x="170" y="108" width="140" height="34" rx="6"/><text x="240" y="130" text-anchor="middle">body</text>
+<path class="lo" d="M240,142 V156 H130 V176" marker-end="url(#d020c)"/>
+<path class="lw" d="M240,156 H360 V176" marker-end="url(#d020d)"/>
+<text class="s ok" x="120" y="172" text-anchor="end">normal end</text>
+<text class="s wa" x="370" y="172">exception</text>
+<rect class="bx" x="20" y="180" width="220" height="34" rx="6"/><text class="s mono" x="130" y="202" text-anchor="middle">__exit__(None, None, None)</text>
+<rect class="bxw" x="250" y="180" width="220" height="34" rx="6"/><text class="s mono" x="360" y="202" text-anchor="middle">__exit__(type, value, tb)</text>
+<path class="lo" d="M130,214 V276" marker-end="url(#d020c)"/>
+<path class="ln" d="M360,214 V232" marker-end="url(#d020a)"/>
+<rect class="bx" x="280" y="236" width="160" height="34" rx="17"/><text class="s" x="360" y="258" text-anchor="middle">returned true?</text>
+<path class="lo" d="M320,270 V297 H244" marker-end="url(#d020c)"/>
+<text class="s ok" x="312" y="288" text-anchor="end">yes</text>
+<path class="lw" d="M400,270 V318" marker-end="url(#d020d)"/>
+<text class="s wa" x="406" y="296">no</text>
+<rect class="bxo" x="20" y="280" width="220" height="34" rx="6"/><text class="s ok" x="130" y="302" text-anchor="middle">go on after the with</text>
+<rect class="bxw" x="290" y="322" width="180" height="34" rx="6"/><text class="s wa" x="380" y="344" text-anchor="middle">exception propagates</text>
+</svg>
+<figcaption>__exit__ runs on both paths; only on the exception path does its return value matter, deciding swallow or propagate.</figcaption>
+</figure>
+
 ## Generator-based CMs (`@contextmanager`)
 
 - `@contextmanager` makes a generator function into a `_GeneratorContextManager`.
@@ -96,12 +124,65 @@ with cm as target:
 - If the generator doesn't stop after `__exit__` → `RuntimeError("generator didn't stop")`.
 - Single use: each instance yields only once.
 
+<figure class="dg">
+<svg viewBox="0 0 480 320" role="img" aria-label="Timeline of a generator-based context manager. __enter__ calls next on the generator, which runs the setup and yields f. The yielded value binds to the as target. The body runs while the generator is paused at yield. __exit__ resumes the generator, which runs the cleanup.">
+<defs><marker id="d020e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="d020f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="20" y="22">@contextmanager: one generator, two halves</text>
+<text class="s m" x="20" y="48">with statement (time ↓)</text>
+<text class="s m" x="230" y="48">generator code</text>
+<rect class="bx" x="230" y="58" width="240" height="50" rx="4"/>
+<text class="s mono" x="240" y="78">f = open(path)</text>
+<text class="s mono" x="240" y="98">try:</text>
+<rect class="bxa" x="230" y="116" width="240" height="30" rx="4"/>
+<text class="s mono ac" x="264" y="136">yield f</text>
+<text class="s m" x="240" y="178">paused at yield</text>
+<rect class="bx" x="230" y="210" width="240" height="50" rx="4"/>
+<text class="s mono" x="240" y="230">finally:</text>
+<text class="s mono" x="264" y="250">f.close()</text>
+<rect class="bx" x="20" y="66" width="180" height="34" rx="6"/><text class="s mono" x="110" y="88" text-anchor="middle">__enter__: next(gen)</text>
+<path class="ln" d="M200,83 H226" marker-end="url(#d020e)"/>
+<rect class="bx" x="20" y="114" width="180" height="34" rx="6"/><text class="s mono" x="110" y="136" text-anchor="middle">as f = yielded f</text>
+<path class="la" d="M230,131 H204" marker-end="url(#d020f)"/>
+<rect class="bxa" x="20" y="160" width="180" height="34" rx="6"/><text x="110" y="182" text-anchor="middle">body runs</text>
+<rect class="bx" x="20" y="218" width="180" height="34" rx="6"/><text class="s mono" x="110" y="240" text-anchor="middle">__exit__: next(gen)</text>
+<path class="ln" d="M200,235 H226" marker-end="url(#d020e)"/>
+<text class="s wa" x="20" y="286">if body raised: __exit__ calls gen.throw(exc) at yield</text>
+<text class="s m" x="20" y="308">gen must stop after cleanup, else RuntimeError</text>
+</svg>
+<figcaption>Code before yield is the enter half, code after yield is the exit half, and the with body runs while the generator waits at yield.</figcaption>
+</figure>
+
 ## ExitStack
 
 - Reverse-order callback stack. Register via `push(cm.__exit__)`, `callback(fn, *args, **kw)`.
 - On close, callbacks run in reverse order of registration — behaving as if nested `with` statements.
 - `enter_context(cm)` = `enter()` then `push(cm.__exit__)`.
 - `pop_all()` transfers the stack — useful for "all or nothing" patterns.
+
+<figure class="dg">
+<svg viewBox="0 0 480 282" role="img" aria-label="An ExitStack gets a.__exit__ first, then b.__exit__, then a print callback. On close it runs them in reverse: the callback first, then b, then a.">
+<defs><marker id="d020g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="20" y="22">ExitStack: last in, first out</text>
+<text class="s mono" x="20" y="48">stack.enter_context(open('a'))</text>
+<text class="s mono" x="20" y="66">stack.enter_context(open('b'))</text>
+<text class="s mono" x="20" y="84">stack.callback(print, 'done')</text>
+<rect class="bxa" x="170" y="104" width="150" height="34"/><text class="mono" x="245" y="126" text-anchor="middle">print('done')</text>
+<rect class="bxa" x="170" y="138" width="150" height="34"/><text class="mono" x="245" y="160" text-anchor="middle">b.__exit__</text>
+<rect class="bxa" x="170" y="172" width="150" height="34"/><text class="mono" x="245" y="194" text-anchor="middle">a.__exit__</text>
+<path class="ln" d="M160,208 H330"/>
+<text class="s m" x="160" y="126" text-anchor="end">pushed 3rd</text>
+<text class="s m" x="160" y="160" text-anchor="end">pushed 2nd</text>
+<text class="s m" x="160" y="194" text-anchor="end">pushed 1st</text>
+<text class="s ok" x="332" y="126">runs 1st</text>
+<text class="s ok" x="332" y="160">runs 2nd</text>
+<text class="s ok" x="332" y="194">runs 3rd</text>
+<path class="lo" d="M424,110 V198" marker-end="url(#d020g)"/>
+<text class="s ok" x="430" y="158">close</text>
+<text class="s m" x="20" y="240">same order as nested with blocks</text>
+<text class="s m" x="20" y="262">pop_all() moves every callback to a new stack</text>
+</svg>
+<figcaption>Callbacks run in reverse order of registration, so the last thing opened is the first thing cleaned up.</figcaption>
+</figure>
 
 ## What is still missing
 

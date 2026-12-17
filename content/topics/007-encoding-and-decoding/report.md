@@ -37,6 +37,20 @@ Encoding = str → bytes. Decoding = bytes → str. The `codecs` module is the r
 - The `errors` parameter handles invalid data: strict, ignore, replace.
 - [checked]
 
+<figure class="dg">
+<svg viewBox="0 0 480 246" role="img" aria-label="The str résumé has 6 code points. Encoding to UTF-8 gives 8 bytes: 72 C3 A9 73 75 6D C3 A9. Each é becomes two bytes C3 A9. Decoding turns the 8 bytes back into the 6 code points.">
+<defs><marker id="d009a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="d009b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="96" y="22">str: 6 code points</text>
+<rect class="bx" x="96" y="32" width="58" height="42"/><text x="125" y="50" text-anchor="middle">r</text><text class="s m" x="125" y="67" text-anchor="middle">0072</text><rect class="bxa" x="154" y="32" width="58" height="42"/><text x="183" y="50" text-anchor="middle">é</text><text class="s m" x="183" y="67" text-anchor="middle">00E9</text><rect class="bx" x="212" y="32" width="58" height="42"/><text x="241" y="50" text-anchor="middle">s</text><text class="s m" x="241" y="67" text-anchor="middle">0073</text><rect class="bx" x="270" y="32" width="58" height="42"/><text x="299" y="50" text-anchor="middle">u</text><text class="s m" x="299" y="67" text-anchor="middle">0075</text><rect class="bx" x="328" y="32" width="58" height="42"/><text x="357" y="50" text-anchor="middle">m</text><text class="s m" x="357" y="67" text-anchor="middle">006D</text><rect class="bxa" x="386" y="32" width="58" height="42"/><text x="415" y="50" text-anchor="middle">é</text><text class="s m" x="415" y="67" text-anchor="middle">00E9</text><rect class="bx" x="92" y="150" width="44" height="32"/><text class="mono" x="114" y="171" text-anchor="middle">72</text><rect class="bxa" x="136" y="150" width="44" height="32"/><text class="mono" x="158" y="171" text-anchor="middle">C3</text><rect class="bxa" x="180" y="150" width="44" height="32"/><text class="mono" x="202" y="171" text-anchor="middle">A9</text><rect class="bx" x="224" y="150" width="44" height="32"/><text class="mono" x="246" y="171" text-anchor="middle">73</text><rect class="bx" x="268" y="150" width="44" height="32"/><text class="mono" x="290" y="171" text-anchor="middle">75</text><rect class="bx" x="312" y="150" width="44" height="32"/><text class="mono" x="334" y="171" text-anchor="middle">6D</text><rect class="bxa" x="356" y="150" width="44" height="32"/><text class="mono" x="378" y="171" text-anchor="middle">C3</text><rect class="bxa" x="400" y="150" width="44" height="32"/><text class="mono" x="422" y="171" text-anchor="middle">A9</text><path class="ln" d="M125,76 L114,148"/><path class="la" d="M183,76 L158,148"/><path class="la" d="M183,76 L202,148"/><path class="ln" d="M241,76 L246,148"/><path class="ln" d="M299,76 L290,148"/><path class="ln" d="M357,76 L334,148"/><path class="la" d="M415,76 L378,148"/><path class="la" d="M415,76 L422,148"/>
+<path class="la" d="M36,40 V176" marker-end="url(#d009a)"/>
+<path class="lo" d="M64,176 V40" marker-end="url(#d009b)"/>
+<text class="h" x="92" y="204">bytes: 8</text>
+<text class="s ac" x="20" y="234">↓ .encode('utf-8')</text>
+<text class="s ok" x="460" y="234" text-anchor="end">↑ .decode('utf-8')</text>
+</svg>
+<figcaption>"résumé" is 6 code points but 8 UTF-8 bytes: each é becomes the pair C3 A9, and decode joins them back.</figcaption>
+</figure>
+
 ### Source 3: Python docs — io module
 **URL:** https://docs.python.org/3/library/io.html
 
@@ -48,6 +62,24 @@ Encoding = str → bytes. Decoding = bytes → str. The `codecs` module is the r
 - PEP 597: Opt-in `EncodingWarning` for default encoding use.
 - `TextIOWrapper` uses incremental decoders internally, so `f.read(n)` never splits a character.
 - [checked]
+
+<figure class="dg">
+<svg viewBox="0 0 480 296" role="img" aria-label="Text mode reads bytes from disk through a buffer and a TextIOWrapper that decodes and fixes newlines, giving str. Binary mode skips the decode layer and gives bytes.">
+<defs><marker id="d009c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="d009d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="20" y="24">'r' text mode</text><rect class="bxo" x="20" y="40" width="220" height="40" rx="6"/><text x="130.0" y="65" text-anchor="middle">your code gets str</text><rect class="bxa" x="20" y="104" width="220" height="56" rx="6"/><text x="130.0" y="124" text-anchor="middle">TextIOWrapper</text><text class="s" x="130.0" y="141" text-anchor="middle">incremental decoder</text><text class="s" x="130.0" y="155" text-anchor="middle">CRLF → \n</text><rect class="bx" x="20" y="184" width="220" height="40" rx="6"/><text x="130.0" y="209" text-anchor="middle">buffered bytes</text><rect class="bx" x="20" y="240" width="220" height="40" rx="6"/><text x="130.0" y="265" text-anchor="middle">file on disk (bytes)</text>
+<path class="ln" d="M130,240 V226" marker-end="url(#d009c)"/>
+<path class="la" d="M130,184 V162" marker-end="url(#d009d)"/>
+<path class="la" d="M130,104 V82" marker-end="url(#d009d)"/>
+<text class="h" x="260" y="24">'rb' binary mode</text>
+<rect class="bxo" x="260" y="40" width="200" height="40" rx="6"/><text x="360" y="65" text-anchor="middle">your code gets bytes</text>
+<rect class="bx dash" x="260" y="104" width="200" height="56" rx="6"/><text class="s m" x="360" y="127" text-anchor="middle">no decode,</text><text class="s m" x="360" y="143" text-anchor="middle">no newline change</text>
+<rect class="bx" x="260" y="184" width="200" height="40" rx="6"/><text x="360" y="209" text-anchor="middle">buffered bytes</text>
+<rect class="bx" x="260" y="240" width="200" height="40" rx="6"/><text x="360" y="265" text-anchor="middle">file on disk (bytes)</text>
+<path class="ln" d="M360,240 V226" marker-end="url(#d009c)"/>
+<path class="ln" d="M360,184 V82" marker-end="url(#d009c)"/>
+</svg>
+<figcaption>Both modes read the same bytes; only text mode adds the TextIOWrapper layer that decodes them into str.</figcaption>
+</figure>
 
 ### Source 4: CS Atlas — File Reading
 **URL:** https://csatlas.com/python-read-file/
@@ -85,6 +117,19 @@ open(f, mode='rb')                  → bytes (no decode)
 | xmlcharrefreplace | Replace with XML chars | XML markup |
 | namereplace | Replace with \N{...} | Debug |
 | surrogateescape | Backdoor for file names | Round-trip |
+
+<figure class="dg">
+<svg viewBox="0 0 480 290" role="img" aria-label="Encoding a, U+1234, b to latin-1: strict raises UnicodeEncodeError, ignore gives b'ab', replace gives b'a?b', backslashreplace gives b'a\u1234b', xmlcharrefreplace gives b'a&amp;#4660;b'.">
+<defs><marker id="d009e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="mono s" x="20" y="22">'a\u1234b'.encode('latin-1', errors=…)</text>
+<rect class="bx" x="120" y="34" width="48" height="34"/><text x="144" y="56" text-anchor="middle">a</text>
+<rect class="bxw" x="168" y="34" width="96" height="34"/><text x="216" y="56" text-anchor="middle">U+1234</text>
+<rect class="bx" x="264" y="34" width="48" height="34"/><text x="288" y="56" text-anchor="middle">b</text>
+<text class="s wa" x="216" y="86" text-anchor="middle">above U+00FF: no latin-1 byte</text>
+<text class="mono" x="186" y="118" text-anchor="end">strict</text><path class="ln" d="M196,113 H246" marker-end="url(#d009e)"/><text class="mono wa" x="256" y="118">UnicodeEncodeError</text><text class="mono" x="186" y="154" text-anchor="end">ignore</text><path class="ln" d="M196,149 H246" marker-end="url(#d009e)"/><text class="mono " x="256" y="154">b'ab'</text><text class="mono" x="186" y="190" text-anchor="end">replace</text><path class="ln" d="M196,185 H246" marker-end="url(#d009e)"/><text class="mono " x="256" y="190">b'a?b'</text><text class="mono" x="186" y="226" text-anchor="end">backslashreplace</text><path class="ln" d="M196,221 H246" marker-end="url(#d009e)"/><text class="mono " x="256" y="226">b'a\\u1234b'</text><text class="mono" x="186" y="262" text-anchor="end">xmlcharrefreplace</text><path class="ln" d="M196,257 H246" marker-end="url(#d009e)"/><text class="mono " x="256" y="262">b'a&amp;#4660;b'</text>
+</svg>
+<figcaption>One character that does not fit: each errors= handler decides what goes in its place.</figcaption>
+</figure>
 
 ## The Encoding Truths
 

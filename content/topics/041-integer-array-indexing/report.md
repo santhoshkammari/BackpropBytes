@@ -96,10 +96,106 @@ Integer array indexing (fancy indexing): the crucial difference between basic an
 
 **Fancy indexing always copies.** This is the single most important rule: when you index with integers or boolean arrays, you get a new array — modifying it does not modify the original.
 
+<figure class="dg">
+<svg viewBox="0 0 480 266" role="img" aria-label="v is a buffer of 0 to 5. v[1:3] is a view: a window over cells 1 and 2 of the same buffer. v[[1,3]] gathers cells 1 and 3 into a new buffer, a copy.">
+<defs><marker id="d057a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="20" y="22">Basic slice = view, fancy index = copy</text>
+<text class="mono s m" x="60" y="46">v = np.arange(6)</text>
+<rect class="bx" x="60" y="56" width="40" height="34"/><text class="mono s" x="80" y="78" text-anchor="middle">0</text>
+<rect class="bx" x="100" y="56" width="40" height="34"/><text class="mono s" x="120" y="78" text-anchor="middle">1</text>
+<rect class="bx" x="140" y="56" width="40" height="34"/><text class="mono s" x="160" y="78" text-anchor="middle">2</text>
+<rect class="bx" x="180" y="56" width="40" height="34"/><text class="mono s" x="200" y="78" text-anchor="middle">3</text>
+<rect class="bx" x="220" y="56" width="40" height="34"/><text class="mono s" x="240" y="78" text-anchor="middle">4</text>
+<rect class="bx" x="260" y="56" width="40" height="34"/><text class="mono s" x="280" y="78" text-anchor="middle">5</text>
+<rect class="la" x="98" y="52" width="84" height="42" rx="4"/>
+<text class="ac" x="60" y="124">v[1:3] → view</text>
+<text class="s m" x="60" y="142">same buffer, no copy</text>
+<path class="lw" d="M120,92 L346,178" marker-end="url(#d057a)"/>
+<path class="lw" d="M220,92 L390,178" marker-end="url(#d057a)"/>
+<rect class="bxw" x="330" y="182" width="40" height="34"/><text class="mono s" x="350" y="204" text-anchor="middle">1</text>
+<rect class="bxw" x="370" y="182" width="40" height="34"/><text class="mono s" x="390" y="204" text-anchor="middle">3</text>
+<text class="wa" x="370" y="238" text-anchor="middle">v[[1,3]] → copy</text>
+<text class="s m" x="370" y="256" text-anchor="middle">new buffer, gathered</text>
+</svg>
+<figcaption>The slice is a window into v's own buffer, so writing to it changes v; the fancy index gathers values into a new buffer, so writing to it does not.</figcaption>
+</figure>
+
 ## Multiple Arrays
 
 `a[[1, 3], [2, 4]]` — paired indexing. Element (1,2) and (3,4).
 `a[np.ix_([1,3],[2,4])]` — cross-product.
+
+<figure class="dg">
+<svg viewBox="0 0 480 250" role="img" aria-label="On a = arange(20) reshaped to 4 by 5, a[[1,3],[2,4]] pairs the indexes and picks (1,2) and (3,4), giving 7 and 19. a[np.ix_([1,3],[2,4])] takes every row-column combination, giving 7, 9, 17, 19 as a 2 by 2 block.">
+<text class="h" x="110" y="22" text-anchor="middle">paired</text>
+<text class="h" x="370" y="22" text-anchor="middle">cross product</text>
+<text class="s m" x="54" y="46" text-anchor="middle">0</text>
+<text class="s m" x="82" y="46" text-anchor="middle">1</text>
+<text class="s m" x="110" y="46" text-anchor="middle">2</text>
+<text class="s m" x="138" y="46" text-anchor="middle">3</text>
+<text class="s m" x="166" y="46" text-anchor="middle">4</text>
+<text class="s m" x="30" y="73" text-anchor="middle">0</text>
+<rect class="bx" x="40" y="54" width="28" height="28"/><text class="mono s" x="54" y="73" text-anchor="middle">0</text>
+<rect class="bx" x="68" y="54" width="28" height="28"/><text class="mono s" x="82" y="73" text-anchor="middle">1</text>
+<rect class="bx" x="96" y="54" width="28" height="28"/><text class="mono s" x="110" y="73" text-anchor="middle">2</text>
+<rect class="bx" x="124" y="54" width="28" height="28"/><text class="mono s" x="138" y="73" text-anchor="middle">3</text>
+<rect class="bx" x="152" y="54" width="28" height="28"/><text class="mono s" x="166" y="73" text-anchor="middle">4</text>
+<text class="s m" x="30" y="101" text-anchor="middle">1</text>
+<rect class="bx" x="40" y="82" width="28" height="28"/><text class="mono s" x="54" y="101" text-anchor="middle">5</text>
+<rect class="bx" x="68" y="82" width="28" height="28"/><text class="mono s" x="82" y="101" text-anchor="middle">6</text>
+<rect class="bx" x="124" y="82" width="28" height="28"/><text class="mono s" x="138" y="101" text-anchor="middle">8</text>
+<rect class="bx" x="152" y="82" width="28" height="28"/><text class="mono s" x="166" y="101" text-anchor="middle">9</text>
+<text class="s m" x="30" y="129" text-anchor="middle">2</text>
+<rect class="bx" x="40" y="110" width="28" height="28"/><text class="mono s" x="54" y="129" text-anchor="middle">10</text>
+<rect class="bx" x="68" y="110" width="28" height="28"/><text class="mono s" x="82" y="129" text-anchor="middle">11</text>
+<rect class="bx" x="96" y="110" width="28" height="28"/><text class="mono s" x="110" y="129" text-anchor="middle">12</text>
+<rect class="bx" x="124" y="110" width="28" height="28"/><text class="mono s" x="138" y="129" text-anchor="middle">13</text>
+<rect class="bx" x="152" y="110" width="28" height="28"/><text class="mono s" x="166" y="129" text-anchor="middle">14</text>
+<text class="s m" x="30" y="157" text-anchor="middle">3</text>
+<rect class="bx" x="40" y="138" width="28" height="28"/><text class="mono s" x="54" y="157" text-anchor="middle">15</text>
+<rect class="bx" x="68" y="138" width="28" height="28"/><text class="mono s" x="82" y="157" text-anchor="middle">16</text>
+<rect class="bx" x="96" y="138" width="28" height="28"/><text class="mono s" x="110" y="157" text-anchor="middle">17</text>
+<rect class="bx" x="124" y="138" width="28" height="28"/><text class="mono s" x="138" y="157" text-anchor="middle">18</text>
+<text class="s m" x="314" y="46" text-anchor="middle">0</text>
+<text class="s m" x="342" y="46" text-anchor="middle">1</text>
+<text class="s m" x="370" y="46" text-anchor="middle">2</text>
+<text class="s m" x="398" y="46" text-anchor="middle">3</text>
+<text class="s m" x="426" y="46" text-anchor="middle">4</text>
+<text class="s m" x="290" y="73" text-anchor="middle">0</text>
+<rect class="bx" x="300" y="54" width="28" height="28"/><text class="mono s" x="314" y="73" text-anchor="middle">0</text>
+<rect class="bx" x="328" y="54" width="28" height="28"/><text class="mono s" x="342" y="73" text-anchor="middle">1</text>
+<rect class="bx" x="356" y="54" width="28" height="28"/><text class="mono s" x="370" y="73" text-anchor="middle">2</text>
+<rect class="bx" x="384" y="54" width="28" height="28"/><text class="mono s" x="398" y="73" text-anchor="middle">3</text>
+<rect class="bx" x="412" y="54" width="28" height="28"/><text class="mono s" x="426" y="73" text-anchor="middle">4</text>
+<text class="s m" x="290" y="101" text-anchor="middle">1</text>
+<rect class="bx" x="300" y="82" width="28" height="28"/><text class="mono s" x="314" y="101" text-anchor="middle">5</text>
+<rect class="bx" x="328" y="82" width="28" height="28"/><text class="mono s" x="342" y="101" text-anchor="middle">6</text>
+<rect class="bx" x="384" y="82" width="28" height="28"/><text class="mono s" x="398" y="101" text-anchor="middle">8</text>
+<text class="s m" x="290" y="129" text-anchor="middle">2</text>
+<rect class="bx" x="300" y="110" width="28" height="28"/><text class="mono s" x="314" y="129" text-anchor="middle">10</text>
+<rect class="bx" x="328" y="110" width="28" height="28"/><text class="mono s" x="342" y="129" text-anchor="middle">11</text>
+<rect class="bx" x="356" y="110" width="28" height="28"/><text class="mono s" x="370" y="129" text-anchor="middle">12</text>
+<rect class="bx" x="384" y="110" width="28" height="28"/><text class="mono s" x="398" y="129" text-anchor="middle">13</text>
+<rect class="bx" x="412" y="110" width="28" height="28"/><text class="mono s" x="426" y="129" text-anchor="middle">14</text>
+<text class="s m" x="290" y="157" text-anchor="middle">3</text>
+<rect class="bx" x="300" y="138" width="28" height="28"/><text class="mono s" x="314" y="157" text-anchor="middle">15</text>
+<rect class="bx" x="328" y="138" width="28" height="28"/><text class="mono s" x="342" y="157" text-anchor="middle">16</text>
+<rect class="bx" x="384" y="138" width="28" height="28"/><text class="mono s" x="398" y="157" text-anchor="middle">18</text>
+<rect class="bxa" x="96" y="82" width="28" height="28"/><text class="mono s" x="110" y="101" text-anchor="middle">7</text>
+<rect class="bxa" x="152" y="138" width="28" height="28"/><text class="mono s" x="166" y="157" text-anchor="middle">19</text>
+<rect class="bxo" x="356" y="82" width="28" height="28"/><text class="mono s" x="370" y="101" text-anchor="middle">7</text>
+<rect class="bxo" x="412" y="82" width="28" height="28"/><text class="mono s" x="426" y="101" text-anchor="middle">9</text>
+<rect class="bxo" x="356" y="138" width="28" height="28"/><text class="mono s" x="370" y="157" text-anchor="middle">17</text>
+<rect class="bxo" x="412" y="138" width="28" height="28"/><text class="mono s" x="426" y="157" text-anchor="middle">19</text>
+<text class="mono s" x="110" y="190" text-anchor="middle">a[[1,3],[2,4]]</text>
+<text class="mono s ac" x="110" y="210" text-anchor="middle">→ [7, 19]</text>
+<text class="s m" x="110" y="230" text-anchor="middle">pairs (1,2) and (3,4)</text>
+<text class="mono s" x="370" y="190" text-anchor="middle">a[np.ix_([1,3],[2,4])]</text>
+<text class="mono s ok" x="370" y="210" text-anchor="middle">→ [[7, 9], [17, 19]]</text>
+<text class="s m" x="370" y="230" text-anchor="middle">shapes (2,1) and (1,2)</text>
+</svg>
+<figcaption>Here a = np.arange(20).reshape(4,5). Two index lists side by side are zipped into pairs; np.ix_ reshapes them to (2,1) and (1,2) so they broadcast into every row and column combination.</figcaption>
+</figure>
 
 ## Boolean Masking
 

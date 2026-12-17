@@ -26,6 +26,29 @@ The GIL: a mutex that allows only one thread to execute Python bytecode at a tim
 - Performance: 6% overhead on Intel Skylake / 5% on AMD Zen 3 for single-threaded; 8% / 7% for multi-threaded.
 - Without the GIL, `list.extend()` is no longer atomic, `list.remove(x)` can remove the wrong object. C extensions must be aware of concurrent access. [checked]
 
+<figure class="dg">
+<svg viewBox="0 0 480 300" role="img" aria-label="Free-threaded object header with ob_tid, ob_mutex, ob_ref_local, ob_ref_shared and ob_type. The owning thread T1 adds to ob_ref_local with a plain add; another thread T2 adds to ob_ref_shared with an atomic add. Immortal objects set ob_ref_local to UINT32_MAX so refcount changes are skipped.">
+<defs><marker id="d036a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker><marker id="d036b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="18" y="24">Key header fields, free-threaded build</text>
+<rect class="bx" x="150" y="44" width="180" height="30"/><text class="s mono" x="240" y="64" text-anchor="middle">ob_tid = T1</text>
+<rect class="bx" x="150" y="74" width="180" height="30"/><text class="s mono" x="240" y="94" text-anchor="middle">ob_mutex</text>
+<rect class="bxo" x="150" y="104" width="180" height="30"/><text class="s mono" x="240" y="124" text-anchor="middle">ob_ref_local</text>
+<rect class="bxw" x="150" y="134" width="180" height="30"/><text class="s mono" x="240" y="154" text-anchor="middle">ob_ref_shared</text>
+<rect class="bx" x="150" y="164" width="180" height="30"/><text class="s mono" x="240" y="184" text-anchor="middle">ob_type</text>
+<rect class="bxo" x="10" y="94" width="110" height="50" rx="5"/><text x="65" y="115" text-anchor="middle">thread T1</text><text class="s m" x="65" y="134" text-anchor="middle">owner</text>
+<path class="lo" d="M120,119 H148" marker-end="url(#d036a)"/>
+<text class="s ok" x="65" y="162" text-anchor="middle">plain +1, fast</text>
+<rect class="bxw" x="360" y="124" width="110" height="50" rx="5"/><text x="415" y="145" text-anchor="middle">thread T2</text><text class="s m" x="415" y="164" text-anchor="middle">not owner</text>
+<path class="lw" d="M360,149 H332" marker-end="url(#d036b)"/>
+<text class="s wa" x="415" y="192" text-anchor="middle">atomic +1</text>
+<rect class="bx" x="10" y="212" width="460" height="72" rx="5"/>
+<text class="s" x="20" y="236">Immortal (None, True, small ints):</text>
+<text class="s mono" x="20" y="256">ob_ref_local = UINT32_MAX</text>
+<text class="s m" x="20" y="276">→ Py_INCREF / Py_DECREF do nothing</text>
+</svg>
+<figcaption>Biased refcounting: the owner thread bumps its own counter cheaply, and only other threads pay for atomic updates.</figcaption>
+</figure>
+
 ### Source 2: Guido van Rossum — It isn't easy to remove the GIL (2007 essay)
 **URL:** https://ulyssesgeorge.com/2007/01/15/compilers-really-replace-python/... (search-verified)
 
@@ -42,6 +65,27 @@ The GIL: a mutex that allows only one thread to execute Python bytecode at a tim
 
 - **The physical ground truth:** under MESI cache coherence, every `Py_INCREF` on a shared object bounces the cache line between cores (~40–100+ cycles each). The GIL is "a license to be non-atomic everywhere else", not just a data-structure lock.
 - Deep dive: the GIL's fence, the `PyEval_AcquireThread` mechanism. [checked]
+
+<figure class="dg">
+<svg viewBox="0 0 480 254" role="img" aria-label="Two cores each run Py_INCREF on the same shared object. The cache line that holds its refcount must move from one core's cache to the other's on every write, which costs about 40 to 100 or more cycles each time.">
+<defs><marker id="d036c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker></defs>
+<rect class="bxa" x="18" y="16" width="160" height="50" rx="5"/><text x="98" y="37" text-anchor="middle">core 1</text><text class="s mono" x="98" y="56" text-anchor="middle">Py_INCREF(obj)</text>
+<rect class="bxa" x="302" y="16" width="160" height="50" rx="5"/><text x="382" y="37" text-anchor="middle">core 2</text><text class="s mono" x="382" y="56" text-anchor="middle">Py_INCREF(obj)</text>
+<path class="ln" d="M98,66 V90 M382,66 V90"/>
+<rect class="bx" x="18" y="92" width="160" height="56" rx="5"/><text class="s" x="98" y="112" text-anchor="middle">L1 cache</text>
+<rect class="bxw" x="38" y="120" width="120" height="22"/><text class="s mono" x="98" y="136" text-anchor="middle">refcount</text>
+<rect class="bx" x="302" y="92" width="160" height="56" rx="5"/><text class="s" x="382" y="112" text-anchor="middle">L1 cache</text>
+<rect class="bxw" x="322" y="120" width="120" height="22"/><text class="s mono" x="382" y="136" text-anchor="middle">refcount</text>
+<path class="lw" d="M158,124 H320" marker-end="url(#d036c)"/>
+<path class="lw" d="M322,138 H160" marker-end="url(#d036c)"/>
+<text class="s wa" x="240" y="168" text-anchor="middle">same cache line bounces</text>
+<text class="s wa" x="240" y="186" text-anchor="middle">~40–100+ cycles per move</text>
+<line class="gr" x1="18" y1="202" x2="462" y2="202"/>
+<text class="s ac" x="240" y="226" text-anchor="middle">With the GIL, only one thread runs Python,</text>
+<text class="s ac" x="240" y="244" text-anchor="middle">so refcounts can use plain, non-atomic adds.</text>
+</svg>
+<figcaption>Every refcount write from another core drags the whole cache line across; the GIL avoids paying for safe shared counters.</figcaption>
+</figure>
 
 ### Source 5: Pirata — Subinterpreter (2019)
 **URL:** https://lwn.net/... (search-verified)
@@ -122,6 +166,29 @@ The GIL: a mutex that allows only one thread to execute Python bytecode at a tim
 | 3.13 | `--disable-gil` build: PEP 703 (biased refcount, immortal, mimalloc, per-object locks) |
 | Cost | ~6% single-threaded overhead; atomic ops via `ob_ref_local`/`ob_ref_shared` |
 | Without GIL | C extensions must be order-atomic-safe; `list.extend()` not atomic |
+
+<figure class="dg">
+<svg viewBox="0 0 480 290" role="img" aria-label="counter += 1 is three steps: LOAD, ADD, STORE. Thread 1 loads 0, then the GIL switches to thread 2, which loads 0, adds 1 and stores 1. Thread 1 resumes, adds 1 to its old 0 and stores 1. Two increments ran but counter is 1, not 2.">
+<text class="h" x="18" y="24">counter += 1 is 3 steps: LOAD, ADD, STORE</text>
+<text class="s m" x="155" y="52" text-anchor="middle">thread 1</text><text class="s m" x="295" y="52" text-anchor="middle">thread 2</text><text class="s m" x="415" y="52" text-anchor="middle">counter</text>
+<rect class="bxa" x="90" y="63" width="130" height="26" rx="3"/><text class="s mono" x="155" y="81" text-anchor="middle">LOAD → 0</text>
+<rect class="bx" x="370" y="63" width="90" height="26" rx="3"/><text class="mono" x="415" y="81" text-anchor="middle">0</text>
+<rect class="bxa" x="230" y="95" width="130" height="26" rx="3"/><text class="s mono" x="295" y="113" text-anchor="middle">LOAD → 0</text>
+<rect class="bx" x="370" y="95" width="90" height="26" rx="3"/><text class="mono" x="415" y="113" text-anchor="middle">0</text>
+<rect class="bxa" x="230" y="127" width="130" height="26" rx="3"/><text class="s mono" x="295" y="145" text-anchor="middle">ADD → 1</text>
+<rect class="bx" x="370" y="127" width="90" height="26" rx="3"/><text class="mono" x="415" y="145" text-anchor="middle">0</text>
+<rect class="bxa" x="230" y="159" width="130" height="26" rx="3"/><text class="s mono" x="295" y="177" text-anchor="middle">STORE 1</text>
+<rect class="bx" x="370" y="159" width="90" height="26" rx="3"/><text class="mono" x="415" y="177" text-anchor="middle">1</text>
+<rect class="bxa" x="90" y="191" width="130" height="26" rx="3"/><text class="s mono" x="155" y="209" text-anchor="middle">ADD → 1</text>
+<rect class="bx" x="370" y="191" width="90" height="26" rx="3"/><text class="mono" x="415" y="209" text-anchor="middle">1</text>
+<rect class="bxa" x="90" y="223" width="130" height="26" rx="3"/><text class="s mono" x="155" y="241" text-anchor="middle">STORE 1</text>
+<rect class="bxw" x="370" y="223" width="90" height="26" rx="3"/><text class="mono" x="415" y="241" text-anchor="middle">1</text>
+<path class="ln dash" d="M86,92 H364 M86,188 H364"/>
+<text class="s m" x="12" y="96">switch</text><text class="s m" x="12" y="192">switch</text>
+<text class="s wa" x="18" y="278">two += 1 ran, but counter is 1, not 2</text>
+</svg>
+<figcaption>A thread switch between LOAD and STORE makes one update overwrite the other: a lost update even with the GIL.</figcaption>
+</figure>
 
 ## Key Decisions
 

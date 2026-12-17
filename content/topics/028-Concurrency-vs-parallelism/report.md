@@ -44,6 +44,71 @@
 | 13 | TestDriven.io (same as #8) | `testdriven-python-concurrency.md` | CPU-bound = computing. I/O-bound = waiting. The right model depends on the bottleneck. | — |
 | 14 | dev.to — "Why Your CPU Can Handle 400 Threads on 4 Cores" (2026-02-13) | `devto-400-threads-4-cores.md` | The 98/2 Rule: a typical HTTP request is 2ms CPU and 98ms wait. I/O-bound threads are off the silicon during the wait. Formula (Little's Law): N_threads = N_cpu × (1 + Wait/Compute). The 1:1 rule is a myth — 200 threads are needed on 4 cores. Python threads still benefit for I/O (GIL released on syscalls). | Java-focused. Python's numbers vary. |
 
+<figure class="dg">
+<svg viewBox="0 0 480 236" role="img" aria-label="One request spends 2 ms on the CPU and 98 ms waiting. While it waits, the core can run other threads, so one core fits 50 such threads. With 4 cores: N = 4 × (1 + 98 / 2) = 200 threads.">
+<text class="h" x="18" y="22">One request: 2 ms CPU, 98 ms wait</text>
+<rect class="bxa" x="18" y="40" width="9" height="30"/>
+<rect class="bx" x="27" y="40" width="431" height="30"/><text class="s m" x="242" y="60" text-anchor="middle">98 ms wait (I/O, off the CPU)</text>
+<text class="s ac" x="18" y="88">2 ms CPU</text><text class="s m" x="458" y="88" text-anchor="end">100 ms</text>
+<text class="s" x="18" y="110">One core, slices from many threads:</text>
+<rect class="fa" x="18.0" y="118" width="8.8" height="24"/>
+<rect class="fm" x="26.8" y="118" width="8.8" height="24"/>
+<rect class="fa" x="35.6" y="118" width="8.8" height="24"/>
+<rect class="fm" x="44.4" y="118" width="8.8" height="24"/>
+<rect class="fa" x="53.2" y="118" width="8.8" height="24"/>
+<rect class="fm" x="62.0" y="118" width="8.8" height="24"/>
+<rect class="fa" x="70.8" y="118" width="8.8" height="24"/>
+<rect class="fm" x="79.6" y="118" width="8.8" height="24"/>
+<rect class="fa" x="88.4" y="118" width="8.8" height="24"/>
+<rect class="fm" x="97.2" y="118" width="8.8" height="24"/>
+<rect class="fa" x="106.0" y="118" width="8.8" height="24"/>
+<rect class="fm" x="114.8" y="118" width="8.8" height="24"/>
+<rect class="fa" x="123.6" y="118" width="8.8" height="24"/>
+<rect class="fm" x="132.4" y="118" width="8.8" height="24"/>
+<rect class="fa" x="141.2" y="118" width="8.8" height="24"/>
+<rect class="fm" x="150.0" y="118" width="8.8" height="24"/>
+<rect class="fa" x="158.8" y="118" width="8.8" height="24"/>
+<rect class="fm" x="167.6" y="118" width="8.8" height="24"/>
+<rect class="fa" x="176.4" y="118" width="8.8" height="24"/>
+<rect class="fm" x="185.2" y="118" width="8.8" height="24"/>
+<rect class="fa" x="194.0" y="118" width="8.8" height="24"/>
+<rect class="fm" x="202.8" y="118" width="8.8" height="24"/>
+<rect class="fa" x="211.6" y="118" width="8.8" height="24"/>
+<rect class="fm" x="220.4" y="118" width="8.8" height="24"/>
+<rect class="fa" x="229.2" y="118" width="8.8" height="24"/>
+<rect class="fm" x="238.0" y="118" width="8.8" height="24"/>
+<rect class="fa" x="246.8" y="118" width="8.8" height="24"/>
+<rect class="fm" x="255.6" y="118" width="8.8" height="24"/>
+<rect class="fa" x="264.4" y="118" width="8.8" height="24"/>
+<rect class="fm" x="273.2" y="118" width="8.8" height="24"/>
+<rect class="fa" x="282.0" y="118" width="8.8" height="24"/>
+<rect class="fm" x="290.8" y="118" width="8.8" height="24"/>
+<rect class="fa" x="299.6" y="118" width="8.8" height="24"/>
+<rect class="fm" x="308.4" y="118" width="8.8" height="24"/>
+<rect class="fa" x="317.2" y="118" width="8.8" height="24"/>
+<rect class="fm" x="326.0" y="118" width="8.8" height="24"/>
+<rect class="fa" x="334.8" y="118" width="8.8" height="24"/>
+<rect class="fm" x="343.6" y="118" width="8.8" height="24"/>
+<rect class="fa" x="352.4" y="118" width="8.8" height="24"/>
+<rect class="fm" x="361.2" y="118" width="8.8" height="24"/>
+<rect class="fa" x="370.0" y="118" width="8.8" height="24"/>
+<rect class="fm" x="378.8" y="118" width="8.8" height="24"/>
+<rect class="fa" x="387.6" y="118" width="8.8" height="24"/>
+<rect class="fm" x="396.4" y="118" width="8.8" height="24"/>
+<rect class="fa" x="405.2" y="118" width="8.8" height="24"/>
+<rect class="fm" x="414.0" y="118" width="8.8" height="24"/>
+<rect class="fa" x="422.8" y="118" width="8.8" height="24"/>
+<rect class="fm" x="431.6" y="118" width="8.8" height="24"/>
+<rect class="fa" x="440.4" y="118" width="8.8" height="24"/>
+<rect class="fm" x="449.2" y="118" width="8.8" height="24"/>
+<text class="s m" x="18" y="160">100 ms / 2 ms = 50 threads keep 1 core busy</text>
+<line class="gr" x1="18" y1="172" x2="462" y2="172"/>
+<text class="mono s" x="18" y="196">N = cores × (1 + wait / compute)</text>
+<text class="mono s ok" x="18" y="222">N = 4 × (1 + 98 / 2) = 200</text>
+</svg>
+<figcaption>A thread that mostly waits uses a core only briefly, so one core can serve many such threads.</figcaption>
+</figure>
+
 ### 6. The demo of finite threads (oversubscription)
 
 | # | Source | Notes file | What it says | Weak on |
@@ -86,6 +151,33 @@
 - Parallelism = doing multiple things at once. Simultaneous on multiple cores. (Jeff Bailey, freeCodeCamp, Pike)
 - The kitchen analogy: one chef juggling dishes = concurrency. Multiple chefs = parallelism. (freeCodeCamp)
 
+<figure class="dg">
+<svg viewBox="0 0 480 262" role="img" aria-label="Concurrency: one core switches between task A and task B, so both are in progress but only one runs at any instant. Parallelism: two cores run A and B at the same instant and both finish sooner.">
+<defs><marker id="d035a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="18" y="24">Concurrency: one core, take turns</text>
+<text class="s m" x="18" y="64">core 1</text>
+<rect class="bxa" x="100" y="44" width="45" height="30"/><text x="122.5" y="64" text-anchor="middle">A</text>
+<rect class="bx" x="145" y="44" width="45" height="30"/><text x="167.5" y="64" text-anchor="middle">B</text>
+<rect class="bxa" x="190" y="44" width="45" height="30"/><text x="212.5" y="64" text-anchor="middle">A</text>
+<rect class="bx" x="235" y="44" width="45" height="30"/><text x="257.5" y="64" text-anchor="middle">B</text>
+<rect class="bxa" x="280" y="44" width="45" height="30"/><text x="302.5" y="64" text-anchor="middle">A</text>
+<rect class="bx" x="325" y="44" width="45" height="30"/><text x="347.5" y="64" text-anchor="middle">B</text>
+<rect class="bxa" x="370" y="44" width="45" height="30"/><text x="392.5" y="64" text-anchor="middle">A</text>
+<rect class="bx" x="415" y="44" width="45" height="30"/><text x="437.5" y="64" text-anchor="middle">B</text>
+<text class="s m" x="100" y="96">one chef juggling two dishes</text>
+<line class="gr" x1="18" y1="110" x2="462" y2="110"/>
+<text class="h" x="18" y="136">Parallelism: two cores, same time</text>
+<text class="s m" x="18" y="168">core 1</text>
+<rect class="bxa" x="100" y="148" width="180" height="30"/><text x="190" y="168" text-anchor="middle">A</text>
+<text class="s m" x="18" y="208">core 2</text>
+<rect class="bx" x="100" y="188" width="180" height="30"/><text x="190" y="208" text-anchor="middle">B</text>
+<path class="lo dash" d="M280,144 V222"/>
+<text class="s ok" x="290" y="188">both done sooner</text>
+<path class="ln" d="M100,240 H458" marker-end="url(#d035a)"/><text class="s m" x="100" y="256">time</text>
+</svg>
+<figcaption>Concurrency interleaves tasks on one core; parallelism runs them at the same instant on several cores.</figcaption>
+</figure>
+
 **Why are they different?**
 - Concurrency needs shared-state management: mutexes, locks, channels. Parallelism needs multiple processors. (gevent docs, Jeff Bailey)
 - A concurrent program is structured for concurrency before parallelism. Identifying independent tasks is concurrency work. Parallelism runs those tasks on different cores. (Jeff Bailey)
@@ -96,6 +188,51 @@
 - Threads are BAD for CPU-bound: the GIL limits to one core. (Real Python, TestDriven, oedokumaci, Alphanome)
 - asyncio is concurrent, not parallel: one thread, many tasks await. Blocking calls in an event loop starve it. (Real Python, TestDriven, oedokumaci)
 - multiprocessing = true parallelism: every process has its own interpreter and its own GIL. But it is heavy: pickling, IPC, memory. (Real Python, TestDriven, Alphanome)
+
+<figure class="dg">
+<svg viewBox="0 0 480 348" role="img" aria-label="Three timelines. Threads doing CPU work take turns holding the GIL, so only one runs at a time. Threads doing I/O release the GIL while they wait, so their waits overlap. Processes each have their own GIL and run at the same time.">
+<text class="h" x="18" y="22">Threads, CPU work</text>
+<text class="s m" x="18" y="50">thread 1</text>
+<rect class="bxa" x="110" y="34" width="42" height="22"/><text class="s" x="131.0" y="50" text-anchor="middle">run</text>
+<path class="ln dash" d="M155,45 H191"/>
+<rect class="bxa" x="194" y="34" width="42" height="22"/><text class="s" x="215.0" y="50" text-anchor="middle">run</text>
+<path class="ln dash" d="M239,45 H275"/>
+<rect class="bxa" x="278" y="34" width="42" height="22"/><text class="s" x="299.0" y="50" text-anchor="middle">run</text>
+<path class="ln dash" d="M323,45 H359"/>
+<rect class="bxa" x="362" y="34" width="42" height="22"/><text class="s" x="383.0" y="50" text-anchor="middle">run</text>
+<path class="ln dash" d="M407,45 H443"/>
+<text class="s m" x="18" y="78">thread 2</text>
+<path class="ln dash" d="M113,73 H149"/>
+<rect class="bxa" x="152" y="62" width="42" height="22"/><text class="s" x="173.0" y="78" text-anchor="middle">run</text>
+<path class="ln dash" d="M197,73 H233"/>
+<rect class="bxa" x="236" y="62" width="42" height="22"/><text class="s" x="257.0" y="78" text-anchor="middle">run</text>
+<path class="ln dash" d="M281,73 H317"/>
+<rect class="bxa" x="320" y="62" width="42" height="22"/><text class="s" x="341.0" y="78" text-anchor="middle">run</text>
+<path class="ln dash" d="M365,73 H401"/>
+<rect class="bxa" x="404" y="62" width="42" height="22"/><text class="s" x="425.0" y="78" text-anchor="middle">run</text>
+<text class="s wa" x="110" y="104">one GIL: only one runs, no speed-up</text>
+<line class="gr" x1="18" y1="116" x2="462" y2="116"/>
+<text class="h" x="18" y="138">Threads, I/O work</text>
+<text class="s m" x="18" y="166">thread 1</text>
+<rect class="bxa" x="110" y="150" width="42" height="22"/><text class="s" x="131.0" y="166" text-anchor="middle">run</text>
+<rect class="bx" x="152" y="150" width="126" height="22"/><text class="s m" x="215.0" y="166" text-anchor="middle">wait I/O</text>
+<rect class="bxa" x="278" y="150" width="42" height="22"/><text class="s" x="299.0" y="166" text-anchor="middle">run</text>
+<text class="s m" x="18" y="194">thread 2</text>
+<path class="ln dash" d="M113,189 H149"/>
+<rect class="bxa" x="152" y="178" width="42" height="22"/><text class="s" x="173.0" y="194" text-anchor="middle">run</text>
+<rect class="bx" x="194" y="178" width="126" height="22"/><text class="s m" x="257.0" y="194" text-anchor="middle">wait I/O</text>
+<rect class="bxa" x="320" y="178" width="42" height="22"/><text class="s" x="341.0" y="194" text-anchor="middle">run</text>
+<text class="s ok" x="110" y="220">GIL released while waiting: waits overlap</text>
+<line class="gr" x1="18" y1="232" x2="462" y2="232"/>
+<text class="h" x="18" y="254">Processes, CPU work</text>
+<text class="s m" x="18" y="282">process 1</text>
+<rect class="bxo" x="110" y="266" width="168" height="22"/><text class="s" x="194.0" y="282" text-anchor="middle">run</text>
+<text class="s m" x="18" y="310">process 2</text>
+<rect class="bxo" x="110" y="294" width="168" height="22"/><text class="s" x="194.0" y="310" text-anchor="middle">run</text>
+<text class="s ok" x="110" y="336">one GIL each: truly parallel</text>
+</svg>
+<figcaption>In CPython threads help only when they wait; for CPU work you need separate processes, each with its own GIL.</figcaption>
+</figure>
 
 **The GIL demise (Python 3.12/3.13/3.14):**
 - Python 3.12: subinterpreters (`concurrent.interpreters`), each with its own GIL. (LWN, oedokumaci)
@@ -122,6 +259,25 @@
 - Capping pools to core count: underutilize. (Callstack, dev.to)
 
 **Rule of thumb (oedokumaci, condensed):** I/O-bound → asyncio (many connections), threads (blocking calls or GIL-releasing libraries). CPU-bound → multiprocessing.
+
+<figure class="dg">
+<svg viewBox="0 0 480 262" role="img" aria-label="Decision tree: if the time is spent waiting on I/O, use asyncio for many connections or threads for blocking calls. If the time is spent computing, use multiprocessing.">
+<defs><marker id="d035b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="d035c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
+<rect class="bxa" x="140" y="14" width="200" height="36" rx="5"/><text class="s" x="240" y="37" text-anchor="middle">where is the time spent?</text>
+<path class="ln" d="M190,50 L125,84" marker-end="url(#d035b)"/>
+<path class="ln" d="M290,50 L355,84" marker-end="url(#d035b)"/>
+<rect class="bx" x="18" y="86" width="210" height="36" rx="5"/><text class="s" x="123" y="109" text-anchor="middle">waiting (I/O-bound)</text>
+<rect class="bx" x="262" y="86" width="200" height="36" rx="5"/><text class="s" x="362" y="109" text-anchor="middle">computing (CPU-bound)</text>
+<path class="la" d="M90,122 L72,166" marker-end="url(#d035c)"/>
+<path class="la" d="M160,122 L194,166" marker-end="url(#d035c)"/>
+<path class="la" d="M362,122 V166" marker-end="url(#d035c)"/>
+<rect class="bxo" x="4" y="168" width="132" height="50" rx="5"/><text x="70" y="189" text-anchor="middle">asyncio</text><text class="s m" x="70" y="208" text-anchor="middle">many connections</text>
+<rect class="bxo" x="142" y="168" width="114" height="50" rx="5"/><text x="199" y="189" text-anchor="middle">threads</text><text class="s m" x="199" y="208" text-anchor="middle">blocking calls</text>
+<rect class="bxo" x="277" y="168" width="170" height="50" rx="5"/><text x="362" y="189" text-anchor="middle">multiprocessing</text><text class="s m" x="362" y="208" text-anchor="middle">one GIL per process</text>
+<text class="s m" x="240" y="248" text-anchor="middle">concurrent.futures: swap thread ↔ process pool</text>
+</svg>
+<figcaption>First ask whether the work waits or computes; the answer picks asyncio, threads or processes.</figcaption>
+</figure>
 
 ## Coverage check
 

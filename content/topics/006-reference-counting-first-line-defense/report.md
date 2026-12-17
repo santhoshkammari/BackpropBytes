@@ -9,6 +9,15 @@
 
 Reference counting is Python's primary memory management strategy. Every object has a count of references to it; when that count hits 0, the object is freed. Understanding refcounting is understanding how Python decides when to destroy an object.
 
+<figure class="dg">
+<svg viewBox="0 0 480 300" role="img" aria-label="Refcount trace: x = [] gives 1, y = x gives 2, del x gives 1, del y gives 0 and the list is freed at once.">
+<defs><marker id="d008a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="s m" x="20" y="22">code</text><text class="s m" x="180" y="22" text-anchor="middle">names</text><text class="s m" x="380" y="22" text-anchor="middle">the list object</text>
+<text class="mono" x="20" y="66">x = []</text><rect class="bx" x="160" y="38" width="40" height="24" rx="4"/><text x="180" y="55" text-anchor="middle">x</text><path class="ln" d="M200,50 L296,58" marker-end="url(#d008a)"/><rect class="bxa" x="300" y="44" width="160" height="40" rx="6"/><text class="" x="380" y="69" text-anchor="middle">refcnt = 1</text><path class="gr" d="M20,96 H460"/><text class="mono" x="20" y="132">y = x</text><rect class="bx" x="160" y="104" width="40" height="24" rx="4"/><text x="180" y="121" text-anchor="middle">x</text><path class="ln" d="M200,116 L296,124" marker-end="url(#d008a)"/><rect class="bx" x="160" y="134" width="40" height="24" rx="4"/><text x="180" y="151" text-anchor="middle">y</text><path class="ln" d="M200,146 L296,138" marker-end="url(#d008a)"/><rect class="bxa" x="300" y="110" width="160" height="40" rx="6"/><text class="" x="380" y="135" text-anchor="middle">refcnt = 2</text><path class="gr" d="M20,162 H460"/><text class="mono" x="20" y="198">del x</text><rect class="bx" x="160" y="200" width="40" height="24" rx="4"/><text x="180" y="217" text-anchor="middle">y</text><path class="ln" d="M200,212 L296,204" marker-end="url(#d008a)"/><rect class="bxa" x="300" y="176" width="160" height="40" rx="6"/><text class="" x="380" y="201" text-anchor="middle">refcnt = 1</text><path class="gr" d="M20,228 H460"/><text class="mono" x="20" y="264">del y</text><rect class="bxw dash" x="300" y="242" width="160" height="40" rx="6"/><text class="wa" x="380" y="267" text-anchor="middle">refcnt 0: freed</text>
+</svg>
+<figcaption>Each new name adds 1 and each del takes 1 away; the moment the count hits 0 the object is freed.</figcaption>
+</figure>
+
 ---
 
 ## Deep reads
@@ -25,6 +34,16 @@ Reference counting is Python's primary memory management strategy. Every object 
 - **Immortal objects:** `None`, `True`, `False` are immortal. Their refcount is never modified. [checked]
 - **`sys.getrefcount(x)`:** Returns the reference count for `x`, but always returns 1 more than actual — the function also has a reference to the object when called. [checked]
 
+<figure class="dg">
+<svg viewBox="0 0 480 290" role="img" aria-label="Obvious code releases dst first, so __del__ code can read dst while it points at freed memory. Py_SETREF sets dst to src first, then releases the old object, so that code sees a valid object.">
+<defs><marker id="d008d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="20" y="26">Obvious code</text><rect class="bx" x="20" y="40" width="210" height="44" rx="6"/><text class="mono" x="125" y="67" text-anchor="middle">Py_DECREF(dst)</text><path class="ln" d="M125,84 V100" marker-end="url(#d008d)"/><rect class="bx" x="20" y="102" width="210" height="44" rx="6"/><text class="s" x="125" y="121" text-anchor="middle">old object freed:</text><text class="s" x="125" y="138" text-anchor="middle">__del__ code runs</text><path class="ln" d="M125,146 V162" marker-end="url(#d008d)"/><rect class="bxw" x="20" y="164" width="210" height="44" rx="6"/><text class="s" x="125" y="183" text-anchor="middle">that code reads dst:</text><text class="s wa" x="125" y="200" text-anchor="middle">freed memory!</text><path class="ln" d="M125,208 V224" marker-end="url(#d008d)"/><rect class="bx" x="20" y="226" width="210" height="44" rx="6"/><text class="mono" x="125" y="253" text-anchor="middle">dst = src</text>
+<text class="h" x="250" y="26">Py_SETREF(dst, src)</text><rect class="bx" x="250" y="40" width="210" height="44" rx="6"/><text class="mono" x="355" y="67" text-anchor="middle">tmp = dst</text><path class="ln" d="M355,84 V100" marker-end="url(#d008d)"/><rect class="bxa" x="250" y="102" width="210" height="44" rx="6"/><text class="mono" x="355" y="129" text-anchor="middle">dst = src</text><path class="ln" d="M355,146 V162" marker-end="url(#d008d)"/><rect class="bx" x="250" y="164" width="210" height="44" rx="6"/><text class="s" x="355" y="183" text-anchor="middle">Py_DECREF(tmp):</text><text class="s" x="355" y="200" text-anchor="middle">__del__ code runs</text><path class="ln" d="M355,208 V224" marker-end="url(#d008d)"/><rect class="bxo" x="250" y="226" width="210" height="44" rx="6"/><text class="s" x="355" y="245" text-anchor="middle">that code reads dst:</text><text class="s ok" x="355" y="262" text-anchor="middle">sees src, valid</text>
+<text class="s wa" x="125" y="284" text-anchor="middle">dst set too late</text>
+</svg>
+<figcaption>The only change is the order: Py_SETREF points dst at the new object before the old one can run any teardown code.</figcaption>
+</figure>
+
 ### Source 2: CPython InternalDocs — Garbage Collector (official)
 **URL:** https://github.com/python/cpython/blob/main/InternalDocs/garbage_collector.md
 
@@ -39,6 +58,18 @@ Reference counting is Python's primary memory management strategy. Every object 
   del container
   ```
   Even when we remove our reference, the count never falls to 0 because the container still has its own internal reference. It would never be cleaned by simple reference counting. [checked]
+
+<figure class="dg">
+<svg viewBox="0 0 480 200" role="img" aria-label="A list that holds itself. Before del its refcount is 2: the name and its own item. After del container the count is 1 and never reaches 0.">
+<defs><marker id="d008b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="d008c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="20" y="24">before del</text><text class="h" x="260" y="24">after del container</text>
+<rect class="bx" x="20" y="44" width="96" height="28" rx="4"/><text x="68" y="63" text-anchor="middle">container</text><path class="ln" d="M68,72 V108" marker-end="url(#d008b)"/><rect class="bxa" x="20" y="110" width="150" height="48" rx="6"/><text x="95" y="132" text-anchor="middle">list</text><text class="s" x="95" y="150" text-anchor="middle">refcnt = 2</text><path class="la" d="M170,134 H200 V92 H140 V108" marker-end="url(#d008c)"/><text class="s ac" x="206" y="88" text-anchor="end">item[0]</text><text class="s m" x="20" y="184">getrefcount shows 3</text>
+<rect class="bx dash" x="260" y="44" width="96" height="28" rx="4"/><text class="m" x="308" y="63" text-anchor="middle">(gone)</text><rect class="bxw" x="260" y="110" width="150" height="48" rx="6"/><text x="335" y="132" text-anchor="middle">list</text><text class="s" x="335" y="150" text-anchor="middle">refcnt = 1</text><path class="la" d="M410,134 H440 V92 H380 V108" marker-end="url(#d008c)"/><text class="s ac" x="446" y="88" text-anchor="end">item[0]</text><text class="s wa" x="260" y="184">stuck at 1, never 0</text>
+<path class="gr" d="M240,36 V190"/>
+</svg>
+<figcaption>The list's own slot keeps one reference to itself, so after del the count stays at 1 and refcounting alone never frees it.</figcaption>
+</figure>
+
 - **For this reason some additional machinery is needed:** the cyclic garbage collector, usually called just GC, even though reference counting is also a form of garbage collection. [checked]
 - **Starting in 3.13, CPython contains two GC implementations.** [checked]
 - **Normal C structure for a regular Python object:**
@@ -76,6 +107,26 @@ Reference counting is Python's primary memory management strategy. Every object 
 - **Performance:** naive implementation ~2-4% slower; with mitigations performance neutral. [checked]
 - **Skewed refcounts (PEP 703, free-threading):** every object got a second refcount: `ob_ref_local` (owned thread, cheap relaxed atomics) + `ob_ref_shared` (foreign threads, atomic). Because most objects are accessed by only one thread, the hot path is a cheap relaxed read. [checked]
 - **Larry Hastings measured 18.9x slowdown on 7 cores (4.4s → 83s) with atomic refcounts.** This is why biased refcounting was the only viable path to removing the GIL. [checked]
+
+<figure class="dg">
+<svg viewBox="0 0 480 300" role="img" aria-label="Free-threaded build: the owner thread updates ob_ref_local cheaply, other threads update ob_ref_shared with atomic operations. Immortal objects like None keep refcount 4294967295 and Py_INCREF and Py_DECREF leave it unchanged.">
+<defs><marker id="d008e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="d008f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="20" y="24">Free-threaded: two counts per object</text>
+<rect class="bxa" x="20" y="60" width="120" height="32" rx="5"/><text x="80" y="81" text-anchor="middle">owner thread</text>
+<rect class="bx" x="20" y="118" width="120" height="32" rx="5"/><text x="80" y="139" text-anchor="middle">other thread</text>
+<rect class="bx" x="20" y="160" width="120" height="32" rx="5"/><text x="80" y="181" text-anchor="middle">other thread</text>
+<rect class="bx" x="220" y="44" width="240" height="134" rx="6"/><text class="s m" x="340" y="62" text-anchor="middle">object header</text>
+<rect class="bxa" x="232" y="72" width="216" height="36" rx="4"/><text x="340" y="95" text-anchor="middle">ob_ref_local</text>
+<rect class="bxw" x="232" y="126" width="216" height="36" rx="4"/><text x="340" y="149" text-anchor="middle">ob_ref_shared</text>
+<path class="la" d="M140,76 H228" marker-end="url(#d008e)"/><text class="s ac" x="184" y="70" text-anchor="middle">cheap</text>
+<path class="lw" d="M140,134 L228,140" marker-end="url(#d008f)"/>
+<path class="lw" d="M140,176 L228,150" marker-end="url(#d008f)"/><text class="s wa" x="184" y="198" text-anchor="middle">atomic</text>
+<rect class="bxo" x="20" y="226" width="440" height="60" rx="6"/>
+<text class="s" x="240" y="250" text-anchor="middle">Immortal None/True/False: refcnt = 4294967295</text>
+<text class="s ok" x="240" y="270" text-anchor="middle">Py_INCREF and Py_DECREF leave it unchanged</text>
+</svg>
+<figcaption>Biased refcounting gives the owning thread its own cheap counter; immortal objects skip counting altogether.</figcaption>
+</figure>
 
 ### Source 6: Devendra Meena — Python Memory Management (tutorial)
 **URL:** https://devendra-meena.hashnode.dev/cpython-memory-management-and-pyreftools

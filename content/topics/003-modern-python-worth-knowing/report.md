@@ -28,6 +28,34 @@ Python 3.10/3.11/3.12/3.13 ship major features that changed how you write Python
 - **stdlib additions** — `itertools.batched()`, `math.sumprod()`, `pathlib.Path.walk()`, `sqlite3` CLI, `uuid` CLI. [checked]
 - **sum() uses Neumaier summation** (Raymond Hettinger) — better accuracy and commutativity for floats. [checked]
 
+<figure class="dg">
+<svg viewBox="0 0 480 268" role="img" aria-label="Before 3.12, a list comprehension inside f made a hidden listcomp function and called it, so the loop ran in a second frame. With PEP 709 in 3.12 the loop runs inline in f's own frame: no extra function object, no extra frame in tracebacks, up to 2 times faster.">
+<defs><marker id="d003a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="s mono" x="20" y="20">def f(data): return [x*2 for x in data]</text>
+<text class="h" x="20" y="50">Before 3.12</text>
+<rect class="bx" x="20" y="60" width="200" height="50" rx="5"/>
+<text class="s" x="120" y="80" text-anchor="middle">frame: f()</text>
+<text class="s wa" x="120" y="99" text-anchor="middle">make &lt;listcomp&gt; func</text>
+<path class="lw" d="M120,110 V138" marker-end="url(#d003a)"/>
+<text class="s wa" x="128" y="128">call</text>
+<rect class="bxw" x="20" y="140" width="200" height="50" rx="5"/>
+<text class="s" x="120" y="160" text-anchor="middle">frame: &lt;listcomp&gt;</text>
+<text class="s" x="120" y="179" text-anchor="middle">loop runs here</text>
+<text class="s wa" x="20" y="214">2 frames, 1 extra call</text>
+<line class="gr" x1="240" y1="36" x2="240" y2="250"/>
+<text class="h" x="260" y="50">3.12, PEP 709</text>
+<rect class="bxo" x="260" y="60" width="200" height="130" rx="5"/>
+<text class="s" x="360" y="80" text-anchor="middle">frame: f()</text>
+<rect class="bxa dash" x="274" y="100" width="172" height="74" rx="4"/>
+<text class="s" x="360" y="130" text-anchor="middle">comprehension</text>
+<text class="s" x="360" y="149" text-anchor="middle">loop, inline</text>
+<text class="s ok" x="260" y="214">1 frame, no call</text>
+<text class="s ok" x="260" y="234">up to 2x faster</text>
+<text class="s m" x="20" y="234">traceback: extra frame</text>
+</svg>
+<figcaption>PEP 709 removes the hidden function and its frame: the comprehension loop now runs inside the caller's frame.</figcaption>
+</figure>
+
 ### Source 2: Python 3.11 What's New
 **URL:** https://docs.python.org/3.12/whatsnew/3.11.html
 
@@ -36,6 +64,32 @@ Python 3.10/3.11/3.12/3.13 ship major features that changed how you write Python
 - **PEP 657: Fine-grained error locations in tracebacks** — Tracebacks point to the exact expression that caused the error, not just the line. `codeobject.co_positions()` API exposes the position data. [checked]
 - **PEP 678: Exceptions with notes** — `BaseException.add_note()` enriches exceptions with context info, shown in tracebacks. [checked]
 - **PEP 680: tomllib** — Standard library TOML parser. [checked]
+
+<figure class="dg">
+<svg viewBox="0 0 480 280" role="img" aria-label="An ExceptionGroup named errors holds ValueError a, ValueError b and TypeError c. except* ValueError receives a subgroup with both ValueErrors. except* TypeError receives a subgroup with TypeError c. Both handlers run.">
+<defs><marker id="d003b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="s mono" x="20" y="20">raise ExceptionGroup('errors', [...])</text>
+<rect class="bxw" x="20" y="32" width="440" height="72" rx="5"/>
+<text class="s" x="32" y="50">ExceptionGroup 'errors'</text>
+<rect class="bx" x="34" y="62" width="126" height="28" rx="4"/><text class="s mono" x="97" y="81" text-anchor="middle">ValueError('a')</text>
+<rect class="bx" x="177" y="62" width="126" height="28" rx="4"/><text class="s mono" x="240" y="81" text-anchor="middle">ValueError('b')</text>
+<rect class="bx" x="320" y="62" width="126" height="28" rx="4"/><text class="s mono" x="383" y="81" text-anchor="middle">TypeError('c')</text>
+<path class="la" d="M97,90 L120,148" marker-end="url(#d003b)"/>
+<path class="la" d="M240,90 L170,148" marker-end="url(#d003b)"/>
+<path class="la" d="M383,90 L375,148" marker-end="url(#d003b)"/>
+<rect class="bxa" x="20" y="150" width="250" height="70" rx="5"/>
+<text class="s mono" x="32" y="170">except* ValueError</text>
+<text class="s m" x="32" y="189">gets a subgroup:</text>
+<text class="s mono" x="32" y="208">ValueError('a'), ValueError('b')</text>
+<rect class="bxa" x="290" y="150" width="170" height="70" rx="5"/>
+<text class="s mono" x="302" y="170">except* TypeError</text>
+<text class="s m" x="302" y="189">gets a subgroup:</text>
+<text class="s mono" x="302" y="208">TypeError('c')</text>
+<text class="s ok" x="20" y="250">Both handlers run, each on its own part.</text>
+<text class="s m" x="20" y="270">A plain except runs one handler only.</text>
+</svg>
+<figcaption>except* splits one exception group by type and hands each handler only the matching part.</figcaption>
+</figure>
 
 ### Source 3: Python 3.10 What's New
 **URL:** https://docs.python.org/3.13/whatsnew/3.10.html
@@ -56,6 +110,34 @@ Python 3.10/3.11/3.12/3.13 ship major features that changed how you write Python
 - **Color in tracebacks and REPL** — `PYTHON_COLORS`/`NO_COLOR`/`FORCE_COLOR` control. [checked]
 - **`dbm.sqlite3`** — new default `dbm` backend. **`__static_attributes__`** — tracks `self.X` attributes (class specialization). **`__firstlineno__`** — first line of class definition. [checked]
 - **Removals** — 19 PEP 594 dead batteries (`aifc`, `audioop`, `cgi`, `cgitb`, `chunk`, `crypt`, `imghdr`, `mailcap`, `msilib`, `nis`, `nntplib`, `ossaudiodev`, `pipes`, `sndhdr`, `spwd`, `sunau`, `telnetlib`, `uu`, `xdrlib`), 2to3, `locale.resetlocale()`. [checked]
+
+<figure class="dg">
+<svg viewBox="0 0 480 306" role="img" aria-label="Three timelines. With one GIL, threads T1 and T2 take turns: only one runs at a time. With PEP 684 in 3.12, two sub-interpreters each have their own GIL and run at the same time on two cores. With the experimental free-threaded 3.13t build there is no GIL, so two threads of one interpreter run at the same time.">
+<text class="h" x="20" y="22">One GIL: one thread at a time</text>
+<text class="s m" x="20" y="45">T1</text>
+<rect class="bxa" x="96" y="32" width="60" height="18" rx="2"/>
+<rect class="bxa" x="216" y="32" width="60" height="18" rx="2"/>
+<rect class="bxa" x="336" y="32" width="60" height="18" rx="2"/>
+<text class="s m" x="20" y="69">T2</text>
+<rect class="bxw" x="156" y="56" width="60" height="18" rx="2"/>
+<rect class="bxw" x="276" y="56" width="60" height="18" rx="2"/>
+<rect class="bxw" x="396" y="56" width="60" height="18" rx="2"/>
+<text class="s wa" x="96" y="94">other thread waits for the GIL</text>
+<text class="h" x="20" y="124">3.12 PEP 684: GIL per interpreter</text>
+<text class="s m" x="20" y="147">interp A</text>
+<rect class="bxo" x="96" y="134" width="360" height="18" rx="2"/>
+<text class="s m" x="20" y="171">interp B</text>
+<rect class="bxo" x="96" y="158" width="360" height="18" rx="2"/>
+<text class="s m" x="96" y="196">both run on 2 cores (C API only in 3.12)</text>
+<text class="h" x="20" y="226">3.13t PEP 703: no GIL (experimental)</text>
+<text class="s m" x="20" y="249">T1</text>
+<rect class="bxo" x="96" y="236" width="360" height="18" rx="2"/>
+<text class="s m" x="20" y="273">T2</text>
+<rect class="bxo" x="96" y="260" width="360" height="18" rx="2"/>
+<text class="s m" x="96" y="298">one interpreter, threads run together</text>
+</svg>
+<figcaption>With one GIL threads take turns; a GIL per interpreter or no GIL at all lets work run on several cores at once.</figcaption>
+</figure>
 
 ---
 
