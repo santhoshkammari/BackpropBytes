@@ -8,9 +8,11 @@ Inputs (all under content/):
   map.json           topic ID -> list of deep-dive folders in topics/
   topics/<folder>/   long deep-dive notes (report.md or report/README.md)
   syllabus/NN.md     full syllabus outline for part NN
-  nav-extra.json     optional: extra sidebar sections, list of
-                     {"title": str, "url": str, "items": [{"title": str, "url": str}]}
-                     (urls relative to the site root)
+  book/chNN/*.md     long reads, shown under their curriculum section as notes/<slug>.html
+  deepdives/<name>/  guides (e.g. vLLM), shown under their section as <name>/...
+  placement.json     which section each long read and guide belongs to
+The map of every page (parts > sections > topics, long reads, guides; reading order; redirects)
+comes from tools/tree.py and is written to content/tree.json and to the site as tree.json.
 """
 import html, json, os, re, sys
 import markdown
@@ -28,8 +30,15 @@ def slug(s):
 
 def md_html(text):
     text = text.replace("<details>", '<details markdown="1">')
-    return markdown.markdown(text, extensions=["fenced_code", "tables", "sane_lists", "md_in_html", "toc"],
-                             extension_configs={"toc": {"permalink": False}})
+    h = markdown.markdown(text, extensions=["fenced_code", "tables", "sane_lists", "md_in_html", "toc"],
+                          extension_configs={"toc": {"permalink": False}})
+    # ```mermaid fences -> <pre class="mermaid"> (drawn in the browser by assets/mermaid.min.js)
+    return re.sub(r'<pre><code class="language-mermaid">(.*?)</code></pre>', r'<pre class="mermaid">\1</pre>', h, flags=re.S)
+
+
+MERMAID = ('<script src="{up}assets/mermaid.min.js"></script><script>(function(){{if(!window.mermaid)return;'
+           "var c=window.BBMERMAID?window.BBMERMAID():{{securityLevel:'strict'}};c.startOnLoad=false;mermaid.initialize(c);"
+           "mermaid.run({{querySelector:'pre.mermaid'}})}})();</script>")
 
 
 def write(rel, content):
@@ -39,97 +48,57 @@ def write(rel, content):
         f.write(content)
 
 
-# ---------------- load data ----------------
-topics = []
-for line in open(os.path.join(SRC, "todos.md"), encoding="utf-8"):
-    c = [x.strip() for x in line.strip().strip("|").split("|")]
-    if len(c) != 5 or not c[0].isdigit():
-        continue
-    st = "done" if "Done" in c[4] else ("wip" if "progress" in c[4].lower() else "up")
-    topics.append(dict(id=int(c[0]), part=c[1], section=c[2], task=c[3], status=st))
-by_id = {t["id"]: t for t in topics}
-parts = []
-for t in topics:
-    if t["part"] not in parts:
-        parts.append(t["part"])
-part_slug = {p: slug(p) for p in parts}
-part_url = {p: "parts/%s.html" % part_slug[p] for p in parts}
-sections_of = {p: [] for p in parts}
-for t in topics:
-    if t["section"] not in sections_of[t["part"]]:
-        sections_of[t["part"]].append(t["section"])
-
-mp = {}
-if os.path.isfile(os.path.join(SRC, "map.json")):
-    mp = {int(k): v for k, v in json.load(open(os.path.join(SRC, "map.json"))).items()}
-folder_topic = {f: k for k, v in mp.items() for f in v}
-
-for t in topics:
-    p = os.path.join(SRC, "pages", "%02d.md" % t["id"])
-    t["page"] = open(p, encoding="utf-8").read() if os.path.isfile(p) else None
-    t["url"] = "learn/%02d-%s.html" % (t["id"], slug(t["task"])) if t["page"] else None
+# ---------------- load data (one tree: see tools/tree.py and content/tree.json) ----------------
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import tree as treemod
+T = treemod.load(SRC)
+treemod.dump(T, SRC)  # keep content/tree.json in step with what is built
+topics, by_id, parts, part_slug, part_url = T["topics"], T["by_id"], T["parts"], T["part_slug"], T["part_url"]
+sections_of, sec_url, dives, dives_of, syllabus = T["sections_of"], T["sec_url"], T["dives"], T["dives_of"], T["syllabus"]
+reads, guides, order = T["reads"], T["guides"], T["order"]
 done_pages = [t for t in topics if t["page"]]
+reads_in = lambda p, s: [r for r in reads if r["part"] == p and r["section"] == s]
+guides_in = lambda p, s: [g for g in guides if g["part"] == p and g["section"] == s]
+pos = {u: i for i, (_, u) in enumerate(order)}
 
-dives = []
-tdir = os.path.join(SRC, "topics")
-for d in sorted(os.listdir(tdir)):
-    p = os.path.join(tdir, d, "report.md")
-    if not os.path.isfile(p):
-        p = os.path.join(tdir, d, "report", "README.md")
-    if not os.path.isfile(p):
-        continue
-    text = open(p, encoding="utf-8").read()
-    if len(text) < 500:
-        continue  # empty placeholder, nothing to show yet
-    m = re.search(r"^#\s+(.+)$", text, re.M)
-    title = m.group(1).strip() if m else d
-    tid = folder_topic.get(d)
-    if tid:
-        part = by_id[tid]["part"]
-    else:
-        pm = re.search(r"^\*\*Part:\*\*\s*(.+)$", text, re.M | re.I)
-        name = pm.group(1).split(">")[0].strip().lower() if pm else ("large language models" if "vllm" in d else "")
-        part = next((x for x in parts if name and name in x.lower()), parts[0])
-    dives.append(dict(folder=d, title=title, part=part, topic=tid, text=text, url="topics/%s.html" % slug(d)))
-dives_of = {}
-for dv in dives:
-    dives_of.setdefault(dv["topic"], []).append(dv)
 
-syllabus = {}
-for p in parts:
-    f = os.path.join(SRC, "syllabus", p[:2] + ".md")
-    if os.path.isfile(f):
-        txt = open(f, encoding="utf-8").read()
-        n = re.search(r"^(\d+) topics", txt, re.M)
-        syllabus[p] = dict(text=txt, count=int(n.group(1)) if n else 0, url="syllabus/%s.html" % part_slug[p])
+def prev_next(url):
+    i = pos.get(url)
+    if i is None:
+        return None, None
+    return (order[i - 1] if i else None), (order[i + 1] if i + 1 < len(order) else None)
 
-extra = []
-if os.path.isfile(os.path.join(SRC, "nav-extra.json")):
-    extra = json.load(open(os.path.join(SRC, "nav-extra.json")))
 
 # ---------------- client data ----------------
+# NAV: parts -> sections -> items. Item: [id, title, url, kind] with kind done|wip|up (topics), read, or
+# guide (then a 5th field lists the guide's pages as [title, url]).
 nav = []
 for p in parts:
     secs = []
     for s in sections_of[p]:
-        secs.append([s, [[t["id"], t["task"], t["url"] or "", t["status"]] for t in topics if t["part"] == p and t["section"] == s]])
+        it = [[t["id"], t["task"], t["url"] or "", t["status"]] for t in topics if t["part"] == p and t["section"] == s]
+        it += [[r["id"], r["title"], r["url"], "read"] for r in reads_in(p, s)]
+        it += [[g["id"], g["title"], g["url"], "guide", [[x["title"], x["url"]] for x in g["sections"]] + [["Whole guide on one page", g["all_url"]]]]
+               for g in guides_in(p, s)]
+        secs.append([s, it])
     nav.append(dict(t=p, u=part_url[p], y=syllabus.get(p, {}).get("url", ""), s=secs))
-nav_extra = [dict(t=e.get("title", ""), u=e.get("url", ""), i=[[x.get("title", ""), x.get("url", "")] for x in e.get("items", [])]) for e in extra]
 
 idx = [[t["task"], t["part"] + " › " + t["section"], t["url"] or "%s#t%d" % (part_url[t["part"]], t["id"]),
         "" if t["page"] else "upcoming"] for t in topics]
+idx += [[r["title"], r["part"] + " › " + r["section"] + " · long read", r["url"], ""] for r in reads]
+for g in guides:
+    idx += [[g["title"], g["part"] + " › " + g["section"] + " · guide", g["url"], ""]]
+    idx += [[x["title"], g["title"][:40] + " · guide", x["url"], ""] for x in g["sections"]]
 idx += [[dv["title"], dv["part"] + " › deep dive", dv["url"], ""] for dv in dives]
-for e in extra:
-    idx += [[x.get("title", ""), e.get("title", ""), x.get("url", ""), ""] for x in e.get("items", [])]
 
-# graph: root -> parts -> sections -> topics, plus "next topic" links inside a section
+# graph: root -> parts -> sections -> topics, long reads and guides, plus "next" links inside a section
 gn, gl = [dict(id="root", n="BackpropBytes", g=0, k=0, u="index.html")], []
 for pi, p in enumerate(parts, 1):
     gn.append(dict(id="p%d" % pi, n=p, g=pi, k=1, u=part_url[p]))
     gl.append(["root", "p%d" % pi])
     for si, s in enumerate(sections_of[p]):
         sid = "s%d_%d" % (pi, si)
-        gn.append(dict(id=sid, n=s, g=pi, k=2, u="%s#%s" % (part_url[p], slug(s))))
+        gn.append(dict(id=sid, n=s, g=pi, k=2, u=sec_url(p, s)))
         gl.append(["p%d" % pi, sid])
         prev = None
         for t in [x for x in topics if x["part"] == p and x["section"] == s]:
@@ -139,6 +108,12 @@ for pi, p in enumerate(parts, 1):
             if prev:
                 gl.append([prev, tid, 1])
             prev = tid
+        for r in reads_in(p, s):
+            gn.append(dict(id=r["id"], n=r["title"], g=pi, k=3, d=1, r="long read", u=r["url"]))
+            gl.append([sid, r["id"]])
+        for g in guides_in(p, s):
+            gn.append(dict(id=g["id"], n=g["title"], g=pi, k=3, d=1, r="guide", u=g["url"]))
+            gl.append([sid, g["id"]])
 
 # ---------------- layout ----------------
 CSS = r"""
@@ -150,7 +125,7 @@ CSS = r"""
 @font-face{font-family:"IBM Plex Mono";src:url(assets/fonts/ibm-plex-mono-latin-400-italic.woff2) format("woff2");font-weight:400;font-style:italic;font-display:swap}
 @font-face{font-family:"IBM Plex Mono";src:url(assets/fonts/ibm-plex-mono-latin-500-normal.woff2) format("woff2");font-weight:500 600;font-style:normal;font-display:swap}
 :root{--serif:"Instrument Serif","Iowan Old Style","Palatino Linotype",Georgia,serif;--mono:"IBM Plex Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace;
- --gutter:clamp(16px,3.5vw,48px);--rule:#f87f4a;--accent:#fe8719;--on-accent:#140504;
+ --gutter:clamp(16px,3.5vw,48px);--measure:118ch;--rule:#f87f4a;--accent:#fe8719;--on-accent:#140504;
  --bg:#0c0e12;--fg:#ebdbb2;--mut:#928374;--faint:#1a1e24;--band:#13161c;--mark:#2c323c;--ink:#f87f4a;--ok:#b8bb26;
  --selection:rgba(196,111,230,.28);--dots:rgba(255,255,255,.04);--glow1:rgba(254,135,25,.06);--glow2:rgba(69,133,136,.05);
  --line:var(--faint);--card:var(--band);--side:var(--bg);--acc:var(--ink);--accbg:rgba(248,127,74,.08);--up:var(--mut);--code:var(--band);color-scheme:dark}
@@ -181,7 +156,7 @@ header.top .in{height:60px;padding:0 var(--gutter);display:flex;gap:20px;align-i
 .theme i{width:14px;height:14px;border-radius:50%;border:1px solid var(--fg);background:linear-gradient(90deg,var(--fg) 50%,transparent 50%);transition:transform .5s cubic-bezier(.6,0,.2,1)}
 :root[data-theme="dark"] .theme i{transform:rotate(180deg)}
 /* layout */
-.layout{display:grid;grid-template-columns:290px minmax(0,1fr) 220px;min-height:calc(100vh - 60px)}
+.layout{display:grid;grid-template-columns:290px minmax(0,1fr) 240px;min-height:calc(100vh - 60px)}
 #side{position:sticky;top:60px;height:calc(100vh - 60px);overflow:auto;border-right:1px solid var(--faint);padding:16px 10px 48px 14px;font-size:13px}
 #side .tools{display:flex;gap:6px;padding:0 4px 12px;flex-wrap:wrap}
 #side .tools a,#side .tools label{font-size:11.5px;border:1px solid var(--mark);border-radius:999px;padding:3px 10px;color:var(--fg);cursor:pointer;user-select:none;text-decoration:none;text-transform:lowercase}
@@ -198,9 +173,11 @@ header.top .in{height:60px;padding:0 var(--gutter);display:flex;gap:20px;align-i
 #side li a,#side li span,#side a.lk{display:block;padding:3px 8px 3px 10px;border-radius:4px;color:var(--fg);font-size:12.5px;line-height:1.45;text-decoration:none}
 #side li span{color:var(--mut)}#side li a:hover,#side a.lk:hover{background:var(--band);color:var(--ink)}
 #side .cur{background:var(--accbg)!important;color:var(--ink)!important;box-shadow:inset 2px 0 0 var(--rule)}
+#side .kd{font-style:normal;font-size:9.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink);border:1px solid var(--mark);border-radius:2px;padding:0 4px;margin-right:7px;vertical-align:1px}
+#side li.gd details{margin:0}#side li.gd summary{padding:0}#side li.gd summary::before{display:none}#side li.gd summary a{flex:1}
 #side .dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--ok);margin-right:7px;vertical-align:1px}
 #side.doneonly li.up{display:none}
-main{padding:28px clamp(18px,3vw,44px) 88px;min-width:0;max-width:900px;width:100%;justify-self:center}
+main{padding:28px clamp(18px,3vw,52px) 88px;min-width:0;width:100%}
 main.home{max-width:none;padding:0 0 88px}
 #toc{position:sticky;top:60px;height:calc(100vh - 60px);overflow:auto;padding:30px 16px;font-size:12px}
 #toc b{display:block;color:var(--mut);font-size:11px;font-weight:400;text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px}
@@ -221,7 +198,7 @@ h2::before{content:"";display:block;width:18px;height:3px;background:var(--rule)
 h3{font:500 13px/1.4 var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--ink);margin:1.9em 0 .6em}
 h4,h5,h6{font:500 14px/1.4 var(--mono);margin:1.5em 0 .5em}
 h1 em,h2 em{color:var(--mut)}
-p,li{max-width:76ch}
+p,li,dd,blockquote{max-width:var(--measure)}
 .muted,.dd-note{color:var(--mut)}
 hr{border:0;height:1px;background:var(--faint);margin:40px 0}
 /* panels & lists */
@@ -261,7 +238,10 @@ article details[open]>summary::after,details.ans[open]>summary::after{content:"�
 article details[open]>summary{border-bottom:1px solid var(--faint);margin-bottom:10px}
 .pn{display:flex;gap:16px;margin-top:48px}.pn a{flex:1;border:1px solid var(--faint);border-radius:6px;padding:12px 16px;color:var(--fg);background:var(--band);text-decoration:none;font-size:14px}
 .pn a small{display:block;color:var(--mut);font-size:11px;text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px}.pn a.nx{text-align:right}.pn a:hover{border-color:var(--mark);color:var(--ink)}
-.mermaid,pre.mermaid{background:none!important;border:0!important}
+.mermaid,pre.mermaid{background:none!important;border:0!important;padding:8px 0!important;margin:1.4em 0;overflow-x:auto;text-align:center}
+.mermaid svg,pre.mermaid svg{max-width:none!important;height:auto}
+article svg,article .dg{max-width:100%}
+.inset{margin:40px 0 0}.inset h2{margin-top:0}
 /* home */
 .mast{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(20px,3vw,48px);padding:clamp(18px,3vw,40px) var(--gutter) 28px}
 .mast>*{min-width:0}.mast .l{display:flex;flex-direction:column;container-type:inline-size}
@@ -308,7 +288,7 @@ function lab(){if(tb)tb.setAttribute('aria-label',th()==='dark'?'Switch to light
 if(tb)tb.addEventListener('click',function(){var n=th()==='dark'?'light':'dark';document.documentElement.setAttribute('data-theme',n);
  try{localStorage.setItem('bb-theme',n)}catch(e){}lab();document.dispatchEvent(new CustomEvent('bb-theme',{detail:n}));
  if(document.querySelector('.mermaid,pre.mermaid'))location.reload()});
-window.BBMERMAID=function(){var d=th()==='dark';return {startOnLoad:false,securityLevel:'strict',theme:'base',flowchart:{useMaxWidth:true},
+window.BBMERMAID=function(){var d=th()==='dark';return {startOnLoad:false,securityLevel:'strict',theme:'base',flowchart:{useMaxWidth:false,htmlLabels:true},sequence:{useMaxWidth:false},class:{useMaxWidth:false},state:{useMaxWidth:false},er:{useMaxWidth:false},gantt:{useMaxWidth:false},journey:{useMaxWidth:false},mindmap:{useMaxWidth:false},timeline:{useMaxWidth:false},
  themeVariables:{fontFamily:'"IBM Plex Mono",ui-monospace,monospace',fontSize:'13px',darkMode:d,background:d?'#0c0e12':'#f4eee2',
  primaryColor:d?'#13161c':'#ded5c2',primaryTextColor:d?'#ebdbb2':'#282828',primaryBorderColor:d?'#2c323c':'#bdae93',
  secondaryColor:d?'#1a1e24':'#e3dbc9',tertiaryColor:d?'#13161c':'#ece4d4',lineColor:d?'#928374':'#665c54',textColor:d?'#ebdbb2':'#282828',
@@ -324,16 +304,20 @@ if(side){
   '<label><input type="checkbox" id="donly">Done only</label></div><div class="grp">Curriculum</div>';
  NAV.forEach(function(p){var dn=0,tot=0,cur=abs(p.u)===here||(p.y&&abs(p.y)===here),secs='';
   p.s.forEach(function(s){var items='',open=false;
-   s[1].forEach(function(t){tot++;if(t[3]==='done')dn++;
+   s[1].forEach(function(t){var k=t[3];
+    if(k==='guide'){var gc=abs(t[2])===here,gl='';t[4].forEach(function(x){var c=abs(x[1])===here;if(c)gc=true;
+      gl+='<li><a href="'+root+x[1]+'"'+(c?' class="cur" aria-current="page"':'')+'>'+e(x[0])+'</a></li>'});
+     if(gc){open=true;cur=true}
+     items+='<li class="gd"><details'+(gc?' open':'')+'><summary><a href="'+root+t[2]+'"'+(abs(t[2])===here?' class="cur" aria-current="page"':'')+'><i class="kd">guide</i>'+e(t[1])+'</a></summary><ul>'+gl+'</ul></details></li>';return}
+    if(k==='read'){var rc=abs(t[2])===here;if(rc){open=true;cur=true}
+     items+='<li class="rd"><a href="'+root+t[2]+'"'+(rc?' class="cur" aria-current="page"':'')+'><i class="kd">read</i>'+e(t[1])+'</a></li>';return}
+    tot++;if(k==='done')dn++;
     if(t[2]){var c=abs(t[2])===here;if(c){open=true;cur=true}
      items+='<li><a href="'+root+t[2]+'"'+(c?' class="cur" aria-current="page"':'')+'><i class="dot"></i>'+e(t[1])+'</a></li>'}
     else items+='<li class="up"><span>'+e(t[1])+'</span></li>'});
    secs+='<details class="sec"'+(open?' open':'')+'><summary>'+e(s[0])+'</summary><ul>'+items+'</ul></details>'});
   h+='<details'+(cur?' open':'')+'><summary><span class="pt">'+e(p.t)+'</span><span class="cnt">'+dn+'/'+tot+'</span></summary>'+
    '<div class="sec"><a class="lk'+(abs(p.u)===here?' cur':'')+'" href="'+root+p.u+'">Overview</a>'+(p.y?'<a class="lk'+(abs(p.y)===here?' cur':'')+'" href="'+root+p.y+'">Full syllabus</a>':'')+'</div>'+secs+'</details>'});
- if(NAVX.length){h+='<div class="grp">More</div>';NAVX.forEach(function(x){var cur=x.u&&abs(x.u)===here,li='';
-  x.i.forEach(function(it){var c=abs(it[1])===here;if(c)cur=true;li+='<li><a href="'+root+it[1]+'"'+(c?' class="cur"':'')+'>'+e(it[0])+'</a></li>'});
-  h+='<details'+(cur?' open':'')+'><summary><span class="pt">'+e(x.t)+'</span></summary><div class="sec">'+(x.u?'<a class="lk" href="'+root+x.u+'">Overview</a>':'')+'</div>'+(li?'<ul>'+li+'</ul>':'')+'</details>'})}
  side.innerHTML=h;
  var d=document.getElementById('donly');try{d.checked=localStorage.getItem('bb-donly')==='1'}catch(x){}side.classList.toggle('doneonly',d.checked);
  d.addEventListener('change',function(){try{localStorage.setItem('bb-donly',d.checked?'1':'0')}catch(x){}side.classList.toggle('doneonly',d.checked)});
@@ -344,7 +328,8 @@ if(side){
 /* ---- on this page ---- */
 var toc=document.getElementById('toc');
 if(toc){var hs=[].slice.call(document.querySelectorAll('main h2[id], main h3[id]'));
- if(hs.length>1){toc.innerHTML='<b>On this page</b>'+hs.map(function(x){return '<a class="'+(x.tagName==='H3'?'l3':'')+'" href="#'+x.id+'">'+e(x.textContent)+'</a>'}).join('');
+ if(hs.length<2){var ly=document.querySelector('.layout');if(ly)ly.classList.add('notoc');toc.remove()}
+ else{toc.innerHTML='<b>On this page</b>'+hs.map(function(x){return '<a class="'+(x.tagName==='H3'?'l3':'')+'" href="#'+x.id+'">'+e(x.textContent)+'</a>'}).join('');
   var ls=toc.querySelectorAll('a');addEventListener('scroll',function(){var k=0;hs.forEach(function(x,i){if(x.getBoundingClientRect().top<120)k=i});
    ls.forEach(function(a,i){a.classList.toggle('on',i===k)})},{passive:true})}}
 /* ---- search ---- */
@@ -395,7 +380,7 @@ var data={nodes:GRAPH.nodes.map(function(n){return Object.assign({},n)}),links:G
 var G=ForceGraph()(el).graphData(data).backgroundColor('rgba(0,0,0,0)')
  .nodeRelSize(3).nodeVal(function(n){return [14,7,3,1][n.k]})
  .nodeColor(function(n){var d=dark(),pal=d?PD:PL,c=pal[(n.g||0)%pal.length];return n.k===3&&!n.d?(d?'#2c323c':'#bdae93'):c})
- .nodeLabel(function(n){return n.n+(n.k===3?(n.d?' · done':' · upcoming'):'')})
+ .nodeLabel(function(n){return n.n+(n.k===3?(n.r?' · '+n.r:n.d?' · done':' · upcoming'):'')})
  .linkColor(function(l){var d=dark();return l.seq?(d?'rgba(235,219,178,.06)':'rgba(40,40,40,.07)'):(d?'rgba(248,127,74,.20)':'rgba(157,60,19,.20)')})
  .onNodeClick(function(n){location.href=root+n.u})
  .nodeCanvasObjectMode(function(){return 'after'})
@@ -434,7 +419,7 @@ def page(title, body, depth, crumbs=None, toc=True, wide=False, home=False):
 <div class="sbox"><input id="q" placeholder="search 500+ topics  ( / )" aria-label="Search" autocomplete="off"><div class="sres" id="sres"></div></div>
 <button class="theme" id="theme" aria-label="Switch to light theme"><i></i></button></div></header>
 <div class="layout{' notoc' if wide or not toc else ''}"><aside id="side"></aside>{main}{'' if wide or not toc else '<aside id="toc"></aside>'}</div>
-<script src="{up}data.js?v={V}"></script><script src="{up}site.js?v={V}"></script></body></html>"""
+<script src="{up}data.js?v={V}"></script><script src="{up}site.js?v={V}"></script>{MERMAID.format(up=up) if 'class="mermaid"' in body else ''}</body></html>"""
 
 
 def pn(prev, nxt, depth):
@@ -444,22 +429,94 @@ def pn(prev, nxt, depth):
     return f'<nav class="pn">{a}</nav>'
 
 
+def crumbs_for(p, s, *more):
+    return [("Home", "index.html"), (p, part_url[p]), (s, sec_url(p, s))] + list(more)
+
+
+def section_box(p, s, here, depth=1):
+    """'In this section' list on topic, long-read and guide pages: the other pages that sit beside this one."""
+    up = "../" * depth
+    rows = [(t["task"], t["url"], "topic") for t in topics if t["part"] == p and t["section"] == s and t["url"]]
+    rows += [(r["title"], r["url"], "long read") for r in reads_in(p, s)]
+    rows += [(g["title"], g["url"], "guide") for g in guides_in(p, s)]
+    rows = [r for r in rows if r[1] != here]
+    if not rows:
+        return ""
+    li = "".join(f"<li><a href='{up}{u}'><span>{esc(n)}</span><span class='b up'>{k}</span></a></li>" for n, u, k in rows)
+    return f"<section class='inset'><h2 id='in-this-section'>In this section</h2><ul class='rows'>{li}</ul></section>"
+
+
+def pn_for(url, depth=1):
+    pv, nx = prev_next(url)
+    return pn(pv, nx, depth)
+
+
 # ---------------- topic pages ----------------
-for i, t in enumerate(done_pages):
+for t in done_pages:
     body_md = re.sub(r"^#\s+.+\n", "", t["page"], count=1)
-    p = t["part"]
-    b = [f"<h1>{esc(t['task'])}</h1><p class='muted'>Topic {t['id']} · {esc(t['section'])}</p>",
+    p, s = t["part"], t["section"]
+    b = [f"<h1>{esc(t['task'])}</h1><p class='muted'>Topic {t['id']} · {esc(s)}</p>",
          "<article>" + md_html(body_md) + "</article>"]
     ds = dives_of.get(t["id"], [])
     if ds:
         b.append("<h2 id='go-deeper'>Go deeper</h2><p class='muted'>Full study notes behind this page.</p><ul class='rows'>")
         b += [f"<li><a href='../{d['url']}'>{esc(d['title'])}</a></li>" for d in ds]
         b.append("</ul>")
-    prev = (done_pages[i - 1]["task"], done_pages[i - 1]["url"]) if i else None
-    nxt = (done_pages[i + 1]["task"], done_pages[i + 1]["url"]) if i + 1 < len(done_pages) else None
-    b.append(pn(prev, nxt, 1))
-    write(t["url"], page(t["task"], "".join(b), 1,
-                         [("Home", "index.html"), (p, part_url[p]), (t["section"], "%s#%s" % (part_url[p], slug(t["section"])))]))
+    b.append(section_box(p, s, t["url"]))
+    b.append(pn_for(t["url"]))
+    write(t["url"], page(t["task"], "".join(b), 1, crumbs_for(p, s)))
+
+# ---------------- long reads (content/book -> notes/) ----------------
+for r in reads:
+    p, s = r["part"], r["section"]
+    body = re.sub(r"^#\s+.+\n", "", r["text"], count=1)
+    b = [f"<h1>{esc(r['title'])}</h1><p class='muted'>Long read · {esc(p)} › {esc(s)}</p>",
+         "<article>" + md_html(body) + "</article>", section_box(p, s, r["url"]), pn_for(r["url"])]
+    write(r["url"], page(r["title"], "".join(b), 1, crumbs_for(p, s)))
+
+# ---------------- guides (content/deepdives/<name> -> <name>/) ----------------
+def link_refs(h, href):
+    """'§05' -> link to section 05, but not inside <pre> blocks."""
+    bits = re.split(r"(<pre.*?</pre>)", h, flags=re.S)
+    for i in range(0, len(bits), 2):
+        bits[i] = re.sub(r"§(\d{2})", lambda m: f'<a href="{href(m.group(1))}">§{m.group(1)}</a>'
+                         if href(m.group(1)) else m.group(0), bits[i])
+    return "".join(bits)
+
+
+for g in guides:
+    p, s = g["part"], g["section"]
+    by_num = {x["num"]: x for x in g["sections"]}
+    page_href = lambda n: (by_num[n]["slug"] + ".html") if n in by_num else None
+    anchor_href = lambda n: ("#s" + n) if n in by_num else None
+    gc = crumbs_for(p, s, (g["title"], g["url"]))
+    rows = "".join(f"<li><a href='{x['slug']}.html'><span class='n'>{x['num']}</span><span>{esc(x['title'])}</span></a></li>" for x in g["sections"])
+    body = (f"<p class='muted'>Guide · {esc(p)} › {esc(s)}</p>"
+            + "<article>" + link_refs(md_html(g["overview"]["text"]), page_href) + "</article>"
+            + "<h2 id='sections'>All sections</h2><ul class='rows'>" + rows
+            + "<li><a href='all.html'><span class='n'>all</span><span>The whole guide on one page</span></a></li></ul>"
+            + section_box(p, s, g["url"]) + pn_for(g["url"]))
+    write(g["url"], page(g["title"], body, 1, crumbs_for(p, s)))
+    for x in g["sections"]:
+        art = link_refs(md_html(x["text"]), page_href)
+        write(x["url"], page(x["title"], "<article>" + art + "</article>" + pn_for(x["url"]), 1, gc))
+    out = [f"<h1>{esc(g['title'])}: the whole guide</h1>",
+           "<p class='muted'>Every section below is the full text, stitched in reading order.</p>"]
+    for x in [g["overview"]] + g["sections"]:
+        h = md_html(x["text"])
+        h = re.sub(r"<(/?)h([1-5])", lambda m: f"<{m.group(1)}h{int(m.group(2)) + 1}", h)
+        h = re.sub(r'<h([3-6]) id="[^"]*"', r"<h\1", h)  # keep only section titles in the toc
+        h = re.sub(r'<h2 id="[^"]*"', f'<h2 id="s{x["num"]}"', h, count=1)
+        out.append("<article>" + link_refs(h, anchor_href) + "</article><hr>")
+    write(g["all_url"], page(g["title"] + ": whole guide", "".join(out), 1, gc + [("Whole guide", None)]))
+
+# ---------------- redirects (old URLs keep working) ----------------
+for old, new in T["redirects"].items():
+    rel = "../" * old.count("/") + new
+    write(old, f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Moved · BackpropBytes</title>
+<link rel="canonical" href="{rel}"><meta http-equiv="refresh" content="0;url={rel}">
+<script>location.replace("{rel}"+(location.hash&&"{rel}".indexOf("#")<0?location.hash:""))</script></head>
+<body><p>This page moved to <a href="{rel}">{esc(new)}</a>.</p></body></html>""")
 
 # ---------------- deep-dive pages ----------------
 for dv in dives:
@@ -474,7 +531,8 @@ for dv in dives:
     j = sib.index(dv)
     prev = (sib[j - 1]["title"], sib[j - 1]["url"]) if j else None
     nxt = (sib[j + 1]["title"], sib[j + 1]["url"]) if j + 1 < len(sib) else None
-    write(dv["url"], page(dv["title"], head + "<article>" + md_html(dv["text"]) + "</article>" + pn(prev, nxt, 1), 1, crumbs))
+    art = re.sub(r'<a href="(?!https?:)[^"]*\.md">(.*?)</a>', r"\1", md_html(dv["text"]))  # source notes are not published
+    write(dv["url"], page(dv["title"], head + "<article>" + art + "</article>" + pn(prev, nxt, 1), 1, crumbs))
 
 # ---------------- syllabus pages ----------------
 for p, sy in syllabus.items():
@@ -499,6 +557,10 @@ for pi, p in enumerate(parts):
             inner = f"<span class='n'>{t['id']}</span><span>{esc(t['task'])}</span><span class='b {t['status']}'>{lab}</span>"
             b.append(f"<li id='t{t['id']}'><a href='../{t['url']}'>{inner}</a></li>" if t["url"]
                      else f"<li id='t{t['id']}' class='up'><span>{inner}</span></li>")
+        for r in reads_in(p, s):
+            b.append(f"<li id='{r['id']}'><a href='../{r['url']}'><span class='n'>read</span><span>{esc(r['title'])}</span><span class='b'>Long read</span></a></li>")
+        for g in guides_in(p, s):
+            b.append(f"<li id='{g['id']}'><a href='../{g['url']}'><span class='n'>guide</span><span>{esc(g['title'])}</span><span class='b wip'>{len(g['sections'])} sections</span></a></li>")
         b.append("</ul>")
     ex = [d for d in dives if d["part"] == p and not d["topic"]]
     if ex:
@@ -525,7 +587,8 @@ if done_pages:
 if nxt_up:
     start.append(("Up next: " + nxt_up["task"], nx_link))
 start.append(("The knowledge graph", "graph.html"))
-start += [(e.get("title", ""), e.get("url") or (e.get("items") or [{}])[0].get("url", "#")) for e in extra]
+for g in guides:
+    start.append((g["title"].split(":")[0] + " guide", g["url"]))
 home = ["<section class='mast'><div class='l'>",
         "<h1 class='wordmark'>backprop<span>bytes</span></h1>",
         "<p class='tagline'>AI from zero to hero, one topic at a time. Short pages: the idea, a picture, a little code, recall questions.</p>",
@@ -536,17 +599,13 @@ home = ["<section class='mast'><div class='l'>",
         "<div class='cv'><canvas id='bg' aria-hidden='true'></canvas><a class='cap' href='graph.html'>fig. 00 — the curriculum as a graph ↗</a></div></div>",
         "</section><hr class='coral'>",
         f"<div class='band'><span><b>{len(parts)}</b>parts</span><span><b>{tot}</b>topics</span><span><b>{dn}</b>done</span>"
-        f"<span><b>{len(dives)}</b>deep dives</span>" + (f"<span><b>{subs:,}</b>subtopics</span>" if subs else "")
+        f"<span><b>{len(reads)}</b>long reads</span><span><b>{len(dives)}</b>deep dives</span>" + (f"<span><b>{subs:,}</b>subtopics</span>" if subs else "")
         + "<div class='bar'><i style='width:%d%%'></i></div></div>" % (100 * dn // max(tot, 1))]
 if done_pages:
     home.append(f"<div class='chips' style='margin:18px var(--gutter) 0'><a class='pri' href='{done_pages[0]['url']}'>start learning</a>"
                 "<a href='graph.html'>open the graph ↗</a></div>")
 home.append("<section class='hsec' id='parts'><p class='lab'>01 / parts</p><div><h2>Twelve parts, <em>from Python to production.</em></h2>"
             f"<div class='grid'>{''.join(cards)}</div></div></section>")
-if extra:
-    home.append("<section class='hsec' id='more'><p class='lab'>02 / more</p><div><h2>Long reads, <em>stitched whole.</em></h2><div class='grid'>" + "".join(
-        f"<a class='card' href='{e.get('url') or (e.get('items') or [{}])[0].get('url', '#')}'><span class='ix'>{len(e.get('items', []))} pages</span><h3>{esc(e.get('title', ''))}</h3></a>"
-        for e in extra) + "</div></div></section>")
 write("index.html", page("Home", "".join(home), 0, toc=False, home=True))
 
 # ---------------- graph ----------------
@@ -572,8 +631,9 @@ write("reports.html", "<!doctype html><meta http-equiv='refresh' content='0;url=
 write("style.css", CSS)
 write("site.js", JS)
 write("graph.js", GRAPH_PAGE_JS)
-write("data.js", "var NAV=%s;var NAVX=%s;var IDX=%s;var GRAPH=%s;" % tuple(
-    json.dumps(x, ensure_ascii=False, separators=(",", ":")) for x in (nav, nav_extra, idx, dict(nodes=gn, links=gl))))
+write("data.js", "var NAV=%s;var IDX=%s;var GRAPH=%s;" % tuple(
+    json.dumps(x, ensure_ascii=False, separators=(",", ":")) for x in (nav, idx, dict(nodes=gn, links=gl))))
+write("tree.json", json.dumps(T["tree"], ensure_ascii=False, indent=1))
 write(".nojekyll", "")
 import shutil
 adir = os.path.join(os.path.dirname(os.path.abspath(SRC)), "assets")
