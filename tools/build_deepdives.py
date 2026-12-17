@@ -25,7 +25,7 @@ def md_html(text):
 
 def find_shell():
     """Return (head, tail) around <main>...</main> from a depth-1 page with an on-this-page box."""
-    for p in sorted(glob.glob(os.path.join(OUT, "*", "*.html"))):
+    for p in sorted(glob.glob(os.path.join(OUT, "learn", "*.html"))) + sorted(glob.glob(os.path.join(OUT, "*", "*.html"))):
         t = open(p, encoding="utf-8").read()
         m = re.search(r"<main[^>]*>", t)
         if 'data-root="../"' in t and '<aside id="toc">' in t and m:

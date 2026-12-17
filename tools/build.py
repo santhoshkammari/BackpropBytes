@@ -204,7 +204,8 @@ main.home{max-width:none;padding:0 0 88px}
 #toc b::before{content:"";display:inline-block;width:18px;height:3px;background:var(--rule);vertical-align:middle;margin-right:10px}
 #toc a{display:block;color:var(--mut);padding:3px 0 3px 12px;border-left:1px solid var(--faint);text-decoration:none;line-height:1.45}#toc a.l3{padding-left:22px}
 #toc a:hover{color:var(--fg)}#toc a.on{color:var(--ink);border-left:2px solid var(--rule)}
-@media (max-width:1150px){.layout{grid-template-columns:270px minmax(0,1fr)}#toc{display:none}}
+.layout.notoc{grid-template-columns:290px minmax(0,1fr)}
+@media (max-width:1150px){.layout,.layout.notoc{grid-template-columns:270px minmax(0,1fr)}#toc{display:none}}
 @media (max-width:860px){.layout{display:block}.menu{display:block}.tlinks{display:none}.sbox{max-width:none;flex:1}
  #side{position:fixed;left:0;top:60px;width:86vw;max-width:330px;z-index:25;background:var(--bg);transform:translateX(-105%);transition:transform .2s;box-shadow:0 0 40px rgba(0,0,0,.45)}
  body.navopen #side{transform:none}main{padding:20px 16px 72px}}
@@ -212,7 +213,7 @@ main.home{max-width:none;padding:0 0 88px}
 /* type */
 .crumb{font-size:12px;color:var(--mut);margin-bottom:10px;text-transform:lowercase}.crumb a{color:var(--mut)}
 h1{font:400 clamp(36px,4.4vw,58px)/1.05 var(--serif);letter-spacing:-.025em;margin:.1em 0 .35em;overflow-wrap:anywhere}
-h2{font:400 clamp(26px,2.8vw,36px)/1.1 var(--serif);letter-spacing:-.02em;margin:2em 0 .55em;overflow-wrap:anywhere}
+h2{font:400 clamp(26px,2.8vw,36px)/1.1 var(--serif);letter-spacing:-.02em;margin:1.6em 0 .5em;overflow-wrap:anywhere}
 h2::before{content:"";display:block;width:18px;height:3px;background:var(--rule);margin-bottom:14px}
 h3{font:500 13px/1.4 var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--ink);margin:1.9em 0 .6em}
 h4,h5,h6{font:500 14px/1.4 var(--mono);margin:1.5em 0 .5em}
@@ -249,8 +250,9 @@ article blockquote{border-left:3px solid var(--rule);margin:0;padding:2px 16px;c
 article.syl ul{padding-left:20px}article.syl li{margin:2px 0}
 article details,details.ans{background:var(--band);border:1px solid var(--faint);border-radius:6px;padding:0 18px;margin:12px 0}
 article details[open],details.ans[open]{border-color:var(--mark);padding-bottom:12px}
-summary{cursor:pointer;font-weight:500;list-style:none;display:flex;justify-content:space-between;gap:12px;padding:14px 0;font-size:14px}
-summary::-webkit-details-marker{display:none}
+article summary,details.ans summary{cursor:pointer;font-weight:500;list-style:none;display:flex;justify-content:space-between;gap:12px;padding:14px 0;font-size:14px}
+summary{cursor:pointer}
+article summary::-webkit-details-marker{display:none}
 article summary::after,details.ans summary::after{content:"+";color:var(--rule);font-size:16px}
 article details[open]>summary::after,details.ans[open]>summary::after{content:"−"}
 article details[open]>summary{border-bottom:1px solid var(--faint);margin-bottom:10px}
@@ -267,12 +269,12 @@ article details[open]>summary{border-bottom:1px solid var(--faint);margin-bottom
 .start{margin-top:auto;padding-top:36px}.start b{display:block;font-weight:500;font-size:clamp(15px,1.3vw,18px);margin-bottom:8px}
 .start ol{list-style:none;margin:0;padding:0 0 0 20px;font-size:clamp(14px,1.2vw,17px);line-height:1.7}
 .start ol a{color:var(--fg)}.start .k{color:var(--ink);font-size:.8em;margin-right:8px;font-variant-numeric:tabular-nums}
-.win{border:1px solid var(--mark);border-radius:8px;overflow:hidden;background:var(--band);box-shadow:0 16px 24px rgba(0,0,0,.12),0 0 0 1px rgba(254,128,25,.15);transition:box-shadow .4s}
+.win{display:flex;flex-direction:column;align-self:start;border:1px solid var(--mark);border-radius:8px;overflow:hidden;background:var(--band);box-shadow:0 16px 24px rgba(0,0,0,.12),0 0 0 1px rgba(254,128,25,.15);transition:box-shadow .4s}
 .win:hover{box-shadow:0 20px 32px rgba(0,0,0,.22),0 0 12px rgba(254,128,25,.22)}
 .win .tb{height:28px;padding:0 10px;display:flex;align-items:center;gap:5px;background:var(--rule);color:var(--on-accent);font:500 11px var(--mono);letter-spacing:.02em}
 .win .tb i{width:8px;height:8px;border-radius:50%;background:#fb4934}.win .tb i:nth-child(2){background:#fabd2f}.win .tb i:nth-child(3){background:#b8bb26}
 .win .tb span{margin:0 auto;padding-right:39px}
-.win .cv{position:relative;height:clamp(260px,30vw,400px)}.win canvas{position:absolute;inset:0;width:100%;height:100%}
+.win .cv{position:relative;height:clamp(280px,34vw,460px)}.win canvas{position:absolute;inset:0;width:100%;height:100%}
 .win .cap{position:absolute;right:10px;bottom:10px;font-size:11px;background:rgba(12,14,18,.72);color:#ebdbb2;padding:3px 8px;border-radius:4px;text-decoration:none}
 .coral{border:0;height:2px;margin:0 var(--gutter);background:var(--rule)}
 .band{display:flex;gap:10px 28px;flex-wrap:wrap;align-items:center;margin:28px var(--gutter) 0;padding:10px 14px;background:var(--band);border:1px solid var(--faint);border-radius:6px;font-size:13px;color:var(--mut)}
@@ -359,14 +361,14 @@ var cx0=cv&&cv.getContext&&cv.getContext('2d');
 if(cx0&&window.GRAPH){var cx=cx0,W,H,dpr=window.devicePixelRatio||1,P=[],L=[];
  var nodes=GRAPH.nodes.filter(function(n){return n.k<3||n.d});var ix={};nodes.forEach(function(n,i){ix[n.id]=i});
  GRAPH.links.forEach(function(l){if(l[0] in ix&&l[1] in ix)L.push([ix[l[0]],ix[l[1]]])});
- function size(){W=cv.clientWidth;H=cv.clientHeight;cv.width=W*dpr;cv.height=H*dpr;cx.setTransform(dpr,0,0,dpr,0,0)}size();addEventListener('resize',size);
+ var K=1;function size(){W=cv.clientWidth;H=cv.clientHeight;K=Math.min(1,Math.sqrt(W*H)/520);cv.width=W*dpr;cv.height=H*dpr;cx.setTransform(dpr,0,0,dpr,0,0)}size();addEventListener('resize',size);
  nodes.forEach(function(n,i){P.push({x:Math.random()*W,y:Math.random()*H,vx:0,vy:0,k:n.k,g:n.g})});
  var col,fgc,t=0;function cols(){var cs=getComputedStyle(document.documentElement);col=cs.getPropertyValue('--rule').trim()||'#f87f4a';fgc=cs.getPropertyValue('--fg').trim()||'#ebdbb2'}cols();
  document.addEventListener('bb-theme',function(){cols();if(still)step()});
  function step(){t++;var cxm=W/2,cym=H/2;
-  for(var i=0;i<P.length;i++){var a=P[i];for(var j=i+1;j<P.length;j++){var b=P[j],dx=a.x-b.x,dy=a.y-b.y,d2=dx*dx+dy*dy+.01;if(d2<9000){var f=60/d2;a.vx+=dx*f;a.vy+=dy*f;b.vx-=dx*f;b.vy-=dy*f}}
-   a.vx+=(cxm-a.x)*.0012;a.vy+=(cym-a.y)*.005}
-  L.forEach(function(l){var a=P[l[0]],b=P[l[1]],dx=b.x-a.x,dy=b.y-a.y,d=Math.sqrt(dx*dx+dy*dy)||1,f=(d-(a.k===0?90:a.k===1?55:28))*.004;a.vx+=dx/d*f*d*.1;a.vy+=dy/d*f*d*.1;b.vx-=dx/d*f*d*.1;b.vy-=dy/d*f*d*.1});
+  for(var i=0;i<P.length;i++){var a=P[i];for(var j=i+1;j<P.length;j++){var b=P[j],dx=a.x-b.x,dy=a.y-b.y,d2=dx*dx+dy*dy+.01;if(d2<9000){var f=14*K*K/d2;a.vx+=dx*f;a.vy+=dy*f;b.vx-=dx*f;b.vy-=dy*f}}
+   a.vx+=(cxm-a.x)*.006;a.vy+=(cym-a.y)*.008}
+  L.forEach(function(l){var a=P[l[0]],b=P[l[1]],dx=b.x-a.x,dy=b.y-a.y,d=Math.sqrt(dx*dx+dy*dy)||1,f=(d-(a.k===0?90:a.k===1?55:28)*K)*.004;a.vx+=dx/d*f*d*.1;a.vy+=dy/d*f*d*.1;b.vx-=dx/d*f*d*.1;b.vy-=dy/d*f*d*.1});
   P.forEach(function(p,i){p.vx*=.82;p.vy*=.82;p.x+=p.vx+Math.sin(t/90+i)*.08;p.y+=p.vy+Math.cos(t/110+i)*.08;p.x=Math.max(10,Math.min(W-10,p.x));p.y=Math.max(10,Math.min(H-10,p.y))});
   cx.clearRect(0,0,W,H);cx.strokeStyle=fgc;cx.globalAlpha=.16;cx.lineWidth=1;cx.beginPath();
   L.forEach(function(l){var a=P[l[0]],b=P[l[1]];cx.moveTo(a.x,a.y);cx.lineTo(b.x,b.y)});cx.stroke();
@@ -424,7 +426,7 @@ def page(title, body, depth, crumbs=None, toc=True, wide=False, home=False):
 <span class="tlinks"><a href="{up}index.html#parts">Parts</a><a href="{up}graph.html">Graph</a><a href="{up}library.html">Deep dives</a></span>
 <div class="sbox"><input id="q" placeholder="search 500+ topics  ( / )" aria-label="Search" autocomplete="off"><div class="sres" id="sres"></div></div>
 <button class="theme" id="theme" aria-label="Switch to light theme"><i></i></button></div></header>
-<div class="layout"{' style="grid-template-columns:290px minmax(0,1fr)"' if wide else ''}><aside id="side"></aside>{main}{'' if wide or not toc else '<aside id="toc"></aside>'}</div>
+<div class="layout{' notoc' if wide or not toc else ''}"><aside id="side"></aside>{main}{'' if wide or not toc else '<aside id="toc"></aside>'}</div>
 <script src="{up}data.js"></script><script src="{up}site.js"></script></body></html>"""
 
 
