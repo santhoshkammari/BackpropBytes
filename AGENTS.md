@@ -9,6 +9,10 @@ Every push to `main` rebuilds and redeploys the site (`.github/workflows/pages.y
 - `content/pages/NN.md`: short topic page for topic ID NN, in `TEMPLATE.md` shape. Only done topics have one.
 - `content/map.json`: topic ID -> deep-dive folders in `content/topics/` (the "Go deeper" links).
 - `content/topics/<folder>/report.md`: long deep-dive notes. Source material; do not reshape them.
+- `content/syllabus/NN.md`: full syllabus outline for part NN (every subtopic).
+- `content/nav-extra.json` (optional): extra sidebar groups for sections outside the 12 parts, e.g.
+  `[{"title": "vLLM deep dive", "url": "vllm/index.html", "items": [{"title": "Scheduler", "url": "vllm/scheduler.html"}]}]`.
+  URLs are relative to the site root. Pages there can be plain HTML copied into the site by the build workflow, or added to `tools/build.py`.
 
 ## Finishing a new topic
 1. Write the deep-dive notes in `content/topics/<NNN-name>/report.md`.
