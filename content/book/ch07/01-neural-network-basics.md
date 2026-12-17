@@ -49,6 +49,39 @@ b = -1.0
 print(neuron(x, w, b))    # 0.73 — looks fairly spammy
 ```
 
+<figure class="dg">
+<svg viewBox="0 0 480 230" role="img" aria-label="Spam neuron: 150 times 0.01 gives 1.5, 1 times 0.9 gives 0.9, plus bias minus 1.0 gives z = 1.4, then sigmoid squashes z into a score between 0 and 1.">
+<defs><marker id="b0701a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="b0701a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
+<rect class="bx" x="10" y="30" width="120" height="44" rx="5"/>
+<text x="70" y="47.4" text-anchor="middle">x₁ = 150</text>
+<text class="s m" x="70" y="64.9" text-anchor="middle">words</text>
+<rect class="bx" x="10" y="140" width="120" height="44" rx="5"/>
+<text x="70" y="157.4" text-anchor="middle">x₂ = 1</text>
+<text class="s m" x="70" y="174.9" text-anchor="middle">has link</text>
+<rect class="bx" x="225" y="10" width="100" height="32" rx="5"/>
+<text x="275" y="29.9" text-anchor="middle">b = −1.0</text>
+<rect class="bxa" x="200" y="70" width="150" height="74" rx="5"/>
+<text x="275" y="93.9" text-anchor="middle">z = w·x + b</text>
+<text class="s" x="275" y="111.4" text-anchor="middle">1.5+0.9−1.0</text>
+<text class="s ac" x="275" y="128.4" text-anchor="middle">= 1.4</text>
+<rect class="bx" x="380" y="82" width="90" height="50" rx="5"/>
+<text x="425" y="102.4" text-anchor="middle">sigmoid</text>
+<text class="s m" x="425" y="119.9" text-anchor="middle">σ(z)</text>
+<rect class="bxo" x="370" y="162" width="100" height="48" rx="5"/>
+<text x="420" y="181.4" text-anchor="middle">score</text>
+<text class="s" x="420" y="198.9" text-anchor="middle">in (0, 1)</text>
+<path class="la" d="M130,52 L198,90" marker-end="url(#b0701a1)"/>
+<path class="la" d="M130,162 L198,124" marker-end="url(#b0701a1)"/>
+<path class="ln" d="M275,42 V68" marker-end="url(#b0701a2)"/>
+<path class="la" d="M350,107 H378" marker-end="url(#b0701a1)"/>
+<path class="la" d="M425,132 V160" marker-end="url(#b0701a1)"/>
+<text class="s ac" x="136" y="50">×0.01 → 1.5</text>
+<text class="s ac" x="136" y="182">×0.9 → 0.9</text>
+<text class="s m" x="10" y="222">weights and bias are what it learns</text>
+</svg>
+<figcaption>Each input is scaled by its weight, the bias is added, and the sigmoid turns z into a score.</figcaption>
+</figure>
+
 Weight on link feature = 0.9 — neuron heavily suspicious of links. Weight on word count = 0.01 — cares little. Bias −1.0 means neuron starts skeptical; inputs must overcome negative baseline before output climbs above 0.5. Change weights and bias → completely different detector. Weights = what neuron *learns*. Activation function = what makes learning interesting.
 
 First reaction: "dot product and squashing function, what's the big deal?" Big deal isn't one neuron. It's what happens when you stack them.
@@ -101,11 +134,85 @@ Plot XOR on 2D grid. (0,0)→0. (0,1)→1. (1,0)→1. (1,1)→0. Positives sit o
 
 Can't. No line works. XOR is *not linearly separable*.
 
+<figure class="dg">
+<svg viewBox="0 0 480 252" role="img" aria-label="Left: AND points, only (1,1) is positive, and one straight line cuts it off. Right: XOR points, positives on opposite corners, and every straight line leaves a point on the wrong side.">
+<text class="h" x="20" y="26">AND: one line works</text>
+<line class="gr" x1="60" y1="190" x2="220" y2="190"/>
+<line class="gr" x1="70" y1="198" x2="70" y2="48"/>
+<text class="s m" x="70" y="212" text-anchor="middle">0</text>
+<text class="s m" x="190" y="212" text-anchor="middle">1</text>
+<text class="s m" x="60" y="74" text-anchor="end">1</text>
+<text class="s m" x="220" y="212" text-anchor="middle">x₁</text>
+<text class="s m" x="60" y="52" text-anchor="end">x₂</text>
+<path class="lo" d="M112.0,52.0 L208.0,148.0"/>
+<circle class="bx" cx="70" cy="190" r="9"/>
+<circle class="bx" cx="70" cy="70" r="9"/>
+<circle class="bx" cx="190" cy="190" r="9"/>
+<circle class="fa" cx="190" cy="70" r="9"/>
+<text class="h" x="260" y="26">XOR: no line works</text>
+<line class="gr" x1="300" y1="190" x2="460" y2="190"/>
+<line class="gr" x1="310" y1="198" x2="310" y2="48"/>
+<text class="s m" x="310" y="212" text-anchor="middle">0</text>
+<text class="s m" x="430" y="212" text-anchor="middle">1</text>
+<text class="s m" x="300" y="74" text-anchor="end">1</text>
+<text class="s m" x="460" y="212" text-anchor="middle">x₁</text>
+<text class="s m" x="300" y="52" text-anchor="end">x₂</text>
+<path class="lw dash" d="M352.0,52.0 L448.0,148.0"/>
+<path class="lw dash" d="M295.6,115.6 L384.4,204.4"/>
+<circle class="bx" cx="310" cy="190" r="9"/>
+<circle class="fa" cx="310" cy="70" r="9"/>
+<circle class="fa" cx="430" cy="190" r="9"/>
+<circle class="bx" cx="430" cy="70" r="9"/>
+<circle class="fa" cx="26" cy="236" r="6"/>
+<text class="s" x="38" y="240">output 1</text>
+<circle class="bx" cx="126" cy="236" r="6"/>
+<text class="s" x="138" y="240">output 0</text>
+<text class="s wa" x="260" y="240">each line: a point wrong</text>
+</svg>
+<figcaption>AND can be split by one line; XOR cannot, because its positives sit on opposite corners.</figcaption>
+</figure>
+
 In 1969, Minsky and Papert published *Perceptrons* — proved this limitation with mathematical rigor. Reaction was severe: funding dried up, labs pivoted to symbolic AI, neural networks entered **first AI winter**. For roughly a decade, field considered dead end.
 
 XOR confused me for years. Not the math — the *response*. Fix is obvious in hindsight: use more than one layer. Single neuron draws one line. Two neurons in hidden layer draw two lines. Third neuron on top combines those boundaries, carves out XOR pattern. Hidden layer *transforms* input space — folding it like origami until tangled classes become separable.
 
 Think: sheet of paper with two blue dots and two red dots on opposite corners. Can't separate colors with one straight cut. But fold paper in half → both blue dots on one side, both red on other. One cut does it. That fold = what hidden layer does to input space.
+
+<figure class="dg">
+<svg viewBox="0 0 480 272" role="img" aria-label="Input space has XOR positives on opposite corners. After a hidden layer with h1 = ReLU(x1 + x2) and h2 = ReLU(x1 + x2 - 1), both positives land on the same point (1, 0), and one line splits them from (0,0) and (2,1).">
+<defs><marker id="b0701c1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="20" y="24">input space</text>
+<text class="h" x="270" y="24">hidden space</text>
+<line class="gr" x1="40" y1="170" x2="185" y2="170"/>
+<line class="gr" x1="50" y1="178" x2="50" y2="50"/>
+<circle class="bx" cx="50" cy="170" r="9"/>
+<text class="s m" x="50" y="192" text-anchor="middle">(0,0)</text>
+<circle class="fa" cx="160" cy="170" r="9"/>
+<text class="s m" x="160" y="192" text-anchor="middle">(1,0)</text>
+<circle class="fa" cx="50" cy="70" r="9"/>
+<text class="s m" x="50" y="56" text-anchor="middle">(0,1)</text>
+<circle class="bx" cx="160" cy="70" r="9"/>
+<text class="s m" x="160" y="56" text-anchor="middle">(1,1)</text>
+<path class="la" d="M195,120 H264" marker-end="url(#b0701c1)"/>
+<text class="s ac" x="230" y="108" text-anchor="middle">hidden</text>
+<text class="s ac" x="230" y="140" text-anchor="middle">layer</text>
+<line class="gr" x1="280" y1="170" x2="465" y2="170"/>
+<line class="gr" x1="290" y1="178" x2="290" y2="50"/>
+<path class="lo" d="M312.5,180.0 L462.5,80.0"/>
+<circle class="bx" cx="290" cy="170" r="9"/>
+<text class="s m" x="290" y="192" text-anchor="middle">(0,0)</text>
+<circle class="fa" cx="365" cy="170" r="9"/>
+<text class="s m" x="369" y="192" text-anchor="middle">(0,1),(1,0)</text>
+<circle class="bx" cx="440" cy="70" r="9"/>
+<text class="s m" x="440" y="56" text-anchor="middle">(1,1)</text>
+<text class="s mono" x="20" y="222">h₁ = ReLU(x₁ + x₂)</text>
+<text class="s mono" x="20" y="242">h₂ = ReLU(x₁ + x₂ − 1)</text>
+<text class="s m" x="20" y="262">(one choice of weights)</text>
+<text class="s" x="290" y="222">the two 1s merge:</text>
+<text class="s ok" x="290" y="242">one line now works</text>
+</svg>
+<figcaption>The hidden layer moves points so that the two positives meet; then one straight line is enough.</figcaption>
+</figure>
 
 Problem wasn't imagining stacked layers. Problem was nobody knew how to *train* them. Perceptron learning rule works for one layer, breaks for two. Took until 1986 — Rumelhart, Hinton, Williams published **backpropagation** — for training deep networks to become practical.
 
@@ -136,6 +243,46 @@ out = sigmoid(W2 @ h + b2)        # output layer: spam probability
 print(f"Spam score: {out[0]:.3f}")
 ```
 
+<figure class="dg">
+<svg viewBox="0 0 480 296" role="img" aria-label="A 2 to 4 to 1 network. Input x has shape (2,), W1 is (4, 2), hidden h has shape (4,), W2 is (1, 4), output has shape (1,).">
+<path class="ln" d="M60,120 L240,75"/>
+<path class="ln" d="M60,120 L240,125"/>
+<path class="ln" d="M60,120 L240,175"/>
+<path class="ln" d="M60,120 L240,225"/>
+<path class="ln" d="M60,190 L240,75"/>
+<path class="ln" d="M60,190 L240,125"/>
+<path class="ln" d="M60,190 L240,175"/>
+<path class="ln" d="M60,190 L240,225"/>
+<path class="ln" d="M240,75 L410,150"/>
+<path class="ln" d="M240,125 L410,150"/>
+<path class="ln" d="M240,175 L410,150"/>
+<path class="ln" d="M240,225 L410,150"/>
+<circle class="bx" cx="60" cy="120" r="20"/>
+<text class="s" x="60" y="125" text-anchor="middle">150</text>
+<circle class="bx" cx="60" cy="190" r="20"/>
+<text class="s" x="60" y="195" text-anchor="middle">1</text>
+<circle class="bxa" cx="240" cy="75" r="18"/>
+<text class="s" x="240" y="80" text-anchor="middle">h₁</text>
+<circle class="bxa" cx="240" cy="125" r="18"/>
+<text class="s" x="240" y="130" text-anchor="middle">h₂</text>
+<circle class="bxa" cx="240" cy="175" r="18"/>
+<text class="s" x="240" y="180" text-anchor="middle">h₃</text>
+<circle class="bxa" cx="240" cy="225" r="18"/>
+<text class="s" x="240" y="230" text-anchor="middle">h₄</text>
+<circle class="bxo" cx="410" cy="150" r="22"/>
+<text x="410" y="155" text-anchor="middle">p</text>
+<text class="h" x="60" y="24" text-anchor="middle">input</text>
+<text class="h" x="240" y="24" text-anchor="middle">hidden: ReLU</text>
+<text class="h" x="410" y="24" text-anchor="middle">out: sigmoid</text>
+<text class="s mono" x="60" y="262" text-anchor="middle">x (2,)</text>
+<text class="s mono" x="240" y="262" text-anchor="middle">h (4,)</text>
+<text class="s mono" x="410" y="262" text-anchor="middle">out (1,)</text>
+<text class="s mono ac" x="150" y="286" text-anchor="middle">W1 (4,2) + b1</text>
+<text class="s mono ac" x="330" y="286" text-anchor="middle">W2 (1,4) + b2</text>
+</svg>
+<figcaption>Every input feeds every hidden neuron, and every hidden neuron feeds the output; the shapes chain as (2,) to (4,) to (1,).</figcaption>
+</figure>
+
 Each layer applies linear transformation (matrix multiply + bias) followed by nonlinear activation. Linear part rotates and scales space. Nonlinear part *bends* it. Stack enough bend-and-rotate operations → warp input space into nearly any shape, separating classes no single line could touch.
 
 That's depth in "deep learning." Single neuron = one weighted sum. Deep network composes hundreds, each building on representations from layer before. First layer of image network detects edges. Second combines edges into textures. Third composes textures into parts. Fourth recognizes object. Each layer = assembly line station. Origami analogy works here too — each layer is another fold, enough folds → remarkably complex shapes.
@@ -149,6 +296,47 @@ But if discomfort of not knowing what's underneath nags, read on.
 ## Why Nonlinearity Is Everything
 
 Experiment revealing why activation functions aren't optional decoration. Two linear layers: y = W₂(W₁x). Expand: y = (W₂W₁)x = Wx. Two layers collapse into one matrix multiply. Stack hundred linear layers → still single matrix multiply. Proof is one line of algebra, implication devastating: **without nonlinear activation between layers, depth is illusion.**
+
+<figure class="dg">
+<svg viewBox="0 0 480 232" role="img" aria-label="Top: two linear layers with nothing between them equal one matrix W = W2 W1. Bottom: with ReLU between them the layers cannot merge.">
+<defs><marker id="b0701e1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b0701e2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="10" y="24">No activation: layers merge</text>
+<rect class="bx" x="10" y="40" width="44" height="40" rx="5"/>
+<text x="32" y="63.9" text-anchor="middle">x</text>
+<rect class="bx" x="80" y="40" width="60" height="40" rx="5"/>
+<text x="110" y="63.9" text-anchor="middle">W₁</text>
+<rect class="bx" x="166" y="40" width="60" height="40" rx="5"/>
+<text x="196" y="63.9" text-anchor="middle">W₂</text>
+<rect class="bx" x="252" y="40" width="44" height="40" rx="5"/>
+<text x="274" y="63.9" text-anchor="middle">y</text>
+<path class="ln" d="M54,60 H78" marker-end="url(#b0701e1)"/>
+<path class="ln" d="M140,60 H164" marker-end="url(#b0701e1)"/>
+<path class="ln" d="M226,60 H250" marker-end="url(#b0701e1)"/>
+<text class="l" x="318" y="66" text-anchor="middle">=</text>
+<rect class="bxw" x="340" y="40" width="130" height="40" rx="5"/>
+<text x="405" y="63.9" text-anchor="middle">W = W₂W₁</text>
+<text class="s mono" x="10" y="104">y = W₂(W₁x) = (W₂W₁)x</text>
+<text class="s wa" x="330" y="104">depth is wasted</text>
+<line class="gr" x1="10" y1="122" x2="470" y2="122"/>
+<text class="h" x="10" y="148">With ReLU between: no merge</text>
+<rect class="bx" x="10" y="162" width="44" height="40" rx="5"/>
+<text x="32" y="185.9" text-anchor="middle">x</text>
+<rect class="bx" x="80" y="162" width="60" height="40" rx="5"/>
+<text x="110" y="185.9" text-anchor="middle">W₁</text>
+<rect class="bxa" x="166" y="162" width="64" height="40" rx="5"/>
+<text x="198" y="185.9" text-anchor="middle">ReLU</text>
+<rect class="bx" x="256" y="162" width="60" height="40" rx="5"/>
+<text x="286" y="185.9" text-anchor="middle">W₂</text>
+<rect class="bxo" x="342" y="162" width="44" height="40" rx="5"/>
+<text x="364" y="185.9" text-anchor="middle">y</text>
+<path class="la" d="M54,182 H78" marker-end="url(#b0701e2)"/>
+<path class="la" d="M140,182 H164" marker-end="url(#b0701e2)"/>
+<path class="la" d="M230,182 H254" marker-end="url(#b0701e2)"/>
+<path class="la" d="M316,182 H340" marker-end="url(#b0701e2)"/>
+<text class="s ok" x="10" y="224">each bend adds a shape one matrix cannot make</text>
+</svg>
+<figcaption>Without a nonlinearity two layers are one matrix; a ReLU between them stops the merge.</figcaption>
+</figure>
 
 50-layer network would compute same family of functions as single layer. All that depth, all those parameters → expensive way to do linear regression.
 
@@ -191,6 +379,54 @@ print(F.leaky_relu(x, negative_slope=0.01))
 # negative side: tiny but nonzero — a lifeline for dead neurons
 ```
 
+<figure class="dg">
+<svg viewBox="0 0 480 226" role="img" aria-label="ReLU and Leaky ReLU plotted from x = -3 to 3. Below x = 0, ReLU is flat with gradient 0, so a neuron stuck there is dead. Leaky ReLU has slope 0.01 there, so it can recover. Above 0 both have gradient 1.">
+<text class="h" x="20" y="24">ReLU</text>
+<line class="gr" x1="20" y1="125" x2="210" y2="125"/>
+<line class="gr" x1="115" y1="138" x2="115" y2="42"/>
+<text class="s m" x="25" y="141" text-anchor="middle">−3</text>
+<text class="s m" x="205" y="141" text-anchor="middle">3</text>
+<text class="s m" x="109" y="54" text-anchor="end">3</text>
+<path class="la" d="M25.0,125.0 L115.0,125.0 L205.0,50.0"/>
+<circle class="fa" cx="25" cy="125" r="3"/>
+<circle class="fa" cx="55" cy="125" r="3"/>
+<circle class="fa" cx="85" cy="125" r="3"/>
+<circle class="fa" cx="115" cy="125" r="3"/>
+<circle class="fa" cx="145" cy="100" r="3"/>
+<circle class="fa" cx="175" cy="75" r="3"/>
+<circle class="fa" cx="205" cy="50" r="3"/>
+<rect class="bxw" x="25" y="152" width="88" height="40" rx="5"/>
+<text class="s" x="69" y="166.9" text-anchor="middle">x &lt; 0</text>
+<text class="s" x="69" y="183.9" text-anchor="middle">grad 0</text>
+<text class="s wa" x="25" y="214">stuck below 0: dead</text>
+<rect class="bxa" x="117" y="152" width="88" height="40" rx="5"/>
+<text class="s" x="161" y="166.9" text-anchor="middle">x &gt; 0</text>
+<text class="s" x="161" y="183.9" text-anchor="middle">grad 1</text>
+<text class="h" x="260" y="24">Leaky ReLU, α = 0.01</text>
+<line class="gr" x1="260" y1="125" x2="450" y2="125"/>
+<line class="gr" x1="355" y1="138" x2="355" y2="42"/>
+<text class="s m" x="265" y="141" text-anchor="middle">−3</text>
+<text class="s m" x="445" y="141" text-anchor="middle">3</text>
+<text class="s m" x="349" y="54" text-anchor="end">3</text>
+<path class="la" d="M265.0,125.8 L355.0,125.0 L445.0,50.0"/>
+<circle class="fa" cx="265" cy="125.75" r="3"/>
+<circle class="fa" cx="295" cy="125.5" r="3"/>
+<circle class="fa" cx="325" cy="125.25" r="3"/>
+<circle class="fa" cx="355" cy="125" r="3"/>
+<circle class="fa" cx="385" cy="100" r="3"/>
+<circle class="fa" cx="415" cy="75" r="3"/>
+<circle class="fa" cx="445" cy="50" r="3"/>
+<rect class="bxo" x="265" y="152" width="88" height="40" rx="5"/>
+<text class="s" x="309" y="166.9" text-anchor="middle">x &lt; 0</text>
+<text class="s" x="309" y="183.9" text-anchor="middle">grad 0.01</text>
+<text class="s ok" x="265" y="214">small slope: can recover</text>
+<rect class="bxa" x="357" y="152" width="88" height="40" rx="5"/>
+<text class="s" x="401" y="166.9" text-anchor="middle">x &gt; 0</text>
+<text class="s" x="401" y="183.9" text-anchor="middle">grad 1</text>
+</svg>
+<figcaption>Below zero ReLU has gradient 0 (dead); Leaky ReLU keeps a small gradient of 0.01 (can recover).</figcaption>
+</figure>
+
 ReLU's limitation — hard cutoff at zero — motivated next generation of activation functions.
 
 ## The Smooth Gates — GELU and Swish
@@ -213,6 +449,37 @@ print(F.gelu(x))
 # tensor([-0.0036, -0.0454, -0.1587, 0.0000, 0.8413, 1.9546, 2.9964])
 # small negatives produce small negative outputs — the smooth gate in action
 ```
+
+<figure class="dg">
+<svg viewBox="0 0 480 252" role="img" aria-label="GELU and ReLU from x = -3 to 3. GELU follows x for large x, dips slightly below zero for small negatives, lowest marked point GELU(-1) = -0.159, and fades to 0 for large negatives.">
+<defs><marker id="b0701g1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
+<line class="gr" x1="50" y1="190" x2="430" y2="190"/>
+<line class="gr" x1="240" y1="222" x2="240" y2="32"/>
+<path class="ln dash" d="M60.0,190.0 L240.0,190.0 L420.0,40.0"/>
+<path class="la" d="M60.0,190.2 L63.0,190.2 L66.0,190.3 L69.0,190.3 L72.0,190.4 L75.0,190.4 L78.0,190.5 L81.0,190.5 L84.0,190.6 L87.0,190.7 L90.0,190.8 L93.0,190.9 L96.0,191.0 L99.0,191.1 L102.0,191.2 L105.0,191.4 L108.0,191.5 L111.0,191.7 L114.0,191.9 L117.0,192.1 L120.0,192.3 L123.0,192.5 L126.0,192.7 L129.0,193.0 L132.0,193.2 L135.0,193.5 L138.0,193.8 L141.0,194.1 L144.0,194.4 L147.0,194.7 L150.0,195.0 L153.0,195.3 L156.0,195.7 L159.0,196.0 L162.0,196.3 L165.0,196.6 L168.0,196.9 L171.0,197.2 L174.0,197.5 L177.0,197.7 L180.0,197.9 L183.0,198.1 L186.0,198.3 L189.0,198.4 L192.0,198.5 L195.0,198.5 L198.0,198.5 L201.0,198.4 L204.0,198.2 L207.0,198.0 L210.0,197.7 L213.0,197.3 L216.0,196.9 L219.0,196.4 L222.0,195.7 L225.0,195.0 L228.0,194.2 L231.0,193.3 L234.0,192.3 L237.0,191.2 L240.0,190.0 L243.0,188.7 L246.0,187.3 L249.0,185.8 L252.0,184.2 L255.0,182.5 L258.0,180.7 L261.0,178.9 L264.0,176.9 L267.0,174.8 L270.0,172.7 L273.0,170.5 L276.0,168.2 L279.0,165.9 L282.0,163.5 L285.0,161.0 L288.0,158.5 L291.0,155.9 L294.0,153.3 L297.0,150.6 L300.0,147.9 L303.0,145.2 L306.0,142.5 L309.0,139.7 L312.0,136.9 L315.0,134.1 L318.0,131.3 L321.0,128.5 L324.0,125.7 L327.0,122.8 L330.0,120.0 L333.0,117.2 L336.0,114.4 L339.0,111.6 L342.0,108.8 L345.0,106.0 L348.0,103.2 L351.0,100.5 L354.0,97.7 L357.0,95.0 L360.0,92.3 L363.0,89.6 L366.0,86.9 L369.0,84.2 L372.0,81.5 L375.0,78.9 L378.0,76.2 L381.0,73.6 L384.0,71.0 L387.0,68.4 L390.0,65.8 L393.0,63.2 L396.0,60.6 L399.0,58.0 L402.0,55.5 L405.0,52.9 L408.0,50.4 L411.0,47.8 L414.0,45.3 L417.0,42.7 L420.0,40.2"/>
+<circle class="fa" cx="60" cy="190.202" r="3.5"/>
+<circle class="fa" cx="120" cy="192.275" r="3.5"/>
+<circle class="fa" cx="180" cy="197.933" r="3.5"/>
+<circle class="fa" cx="240" cy="190" r="3.5"/>
+<circle class="fa" cx="300" cy="147.933" r="3.5"/>
+<circle class="fa" cx="360" cy="92.275" r="3.5"/>
+<circle class="fa" cx="420" cy="40.2025" r="3.5"/>
+<text class="s m" x="60" y="208" text-anchor="middle">−3</text>
+<text class="s m" x="420" y="208" text-anchor="middle">3</text>
+<text class="s m" x="300" y="208" text-anchor="middle">1</text>
+<text class="s m" x="232" y="44" text-anchor="end">3</text>
+<path class="la" d="M56,50 H84"/>
+<text x="92" y="55">GELU = x·Φ(x)</text>
+<path class="ln dash" d="M56,76 H84"/>
+<text x="92" y="81">ReLU</text>
+<text class="s" x="56" y="116">big x: GELU ≈ x</text>
+<text class="s" x="56" y="136">negative x: small</text>
+<text class="s" x="56" y="154">leak, then fades</text>
+<text class="s ac" x="180" y="236" text-anchor="middle">GELU(−1) = −0.159</text>
+<path class="ln" d="M180,223 V203.93276269657287" marker-end="url(#b0701g1)"/>
+</svg>
+<figcaption>GELU eases the gate shut: near zero it bends smoothly and lets small negatives through a little.</figcaption>
+</figure>
 
 GELU = default in BERT, GPT, Vision Transformers. Frameworks provide efficient approximation: `nn.GELU()`. Use for transformer architectures.
 
@@ -247,6 +514,48 @@ print(F.softmax(logits / 0.5, dim=0))  # sharp:  [0.836, 0.113, 0.051]
 print(F.softmax(logits / 1.0, dim=0))  # normal: [0.659, 0.242, 0.099]
 print(F.softmax(logits / 2.0, dim=0))  # flat:   [0.457, 0.278, 0.265]
 ```
+
+<figure class="dg">
+<svg viewBox="0 0 480 266" role="img" aria-label="Softmax of logits 2.0, 1.0, 0.1 at three temperatures. T = 0.5 gives 0.836, 0.113, 0.051. T = 1 gives 0.659, 0.242, 0.099. T = 2 gives 0.457, 0.278, 0.265.">
+<text class="h" x="20" y="22">softmax(logits / T)</text>
+<text class="s m" x="220" y="22">logits 2.0, 1.0, 0.1</text>
+<line class="gr" x1="20" y1="200" x2="460" y2="200"/>
+<rect class="bxa" x="34" y="74.6" width="34" height="125.4" rx="2"/>
+<text class="s" x="51" y="68.6" text-anchor="middle">0.836</text>
+<text class="s m" x="51" y="216" text-anchor="middle">2.0</text>
+<rect class="bx" x="76" y="183.05" width="34" height="16.95" rx="2"/>
+<text class="s" x="93" y="177.05" text-anchor="middle">0.113</text>
+<text class="s m" x="93" y="216" text-anchor="middle">1.0</text>
+<rect class="bx" x="118" y="192.35" width="34" height="7.65" rx="2"/>
+<text class="s" x="135" y="186.35" text-anchor="middle">0.051</text>
+<text class="s m" x="135" y="216" text-anchor="middle">0.1</text>
+<text x="93" y="240" text-anchor="middle">T = 0.5</text>
+<text class="s m" x="93" y="258" text-anchor="middle">sharp</text>
+<rect class="bxa" x="184" y="101.15" width="34" height="98.85" rx="2"/>
+<text class="s" x="201" y="95.15" text-anchor="middle">0.659</text>
+<text class="s m" x="201" y="216" text-anchor="middle">2.0</text>
+<rect class="bx" x="226" y="163.7" width="34" height="36.3" rx="2"/>
+<text class="s" x="243" y="157.7" text-anchor="middle">0.242</text>
+<text class="s m" x="243" y="216" text-anchor="middle">1.0</text>
+<rect class="bx" x="268" y="185.15" width="34" height="14.85" rx="2"/>
+<text class="s" x="285" y="179.15" text-anchor="middle">0.099</text>
+<text class="s m" x="285" y="216" text-anchor="middle">0.1</text>
+<text x="243" y="240" text-anchor="middle">T = 1</text>
+<text class="s m" x="243" y="258" text-anchor="middle">normal</text>
+<rect class="bxa" x="334" y="131.45" width="34" height="68.55" rx="2"/>
+<text class="s" x="351" y="125.45" text-anchor="middle">0.457</text>
+<text class="s m" x="351" y="216" text-anchor="middle">2.0</text>
+<rect class="bx" x="376" y="158.3" width="34" height="41.7" rx="2"/>
+<text class="s" x="393" y="152.3" text-anchor="middle">0.278</text>
+<text class="s m" x="393" y="216" text-anchor="middle">1.0</text>
+<rect class="bx" x="418" y="160.25" width="34" height="39.75" rx="2"/>
+<text class="s" x="435" y="154.25" text-anchor="middle">0.265</text>
+<text class="s m" x="435" y="216" text-anchor="middle">0.1</text>
+<text x="393" y="240" text-anchor="middle">T = 2</text>
+<text class="s m" x="393" y="258" text-anchor="middle">flat</text>
+</svg>
+<figcaption>Low temperature sharpens the distribution toward the top logit; high temperature flattens it.</figcaption>
+</figure>
 
 ## Weight Initialization — Xavier and He
 

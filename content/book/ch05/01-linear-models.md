@@ -66,6 +66,58 @@ Why square distances instead of absolute values? Three reasons.
 
 First, squaring makes every error positive—over by $100 and under by $100 get same penalty. Absolute values do that too, so not decisive. Second, squaring punishes big errors harder. One prediction off by $200 adds 40,000; four predictions off by $100 add 40,000 total. Squared loss hates wild misses. Third—and main reason—squared loss makes smooth bowl-shaped surface with one bottom. Think valley with one lowest point. Start anywhere, walk downhill, reach it. Bowl shape is **convexity**. Means exactly one best answer. We'll return to bowl analogy.
 
+<figure class="dg">
+<svg viewBox="0 0 480 290" role="img" aria-label="A noisy cloud of 12 shops with a fitted line and vertical errors. One miss of 200 squared equals four misses of 100 squared: both add 40,000.">
+<defs><marker id="b0501an" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
+<path class="ln" d="M44,230 H264" marker-end="url(#b0501an)"/>
+<path class="ln" d="M44,230 V30" marker-end="url(#b0501an)"/>
+<text class="s m" x="254" y="248" text-anchor="end">foot traffic</text>
+<text class="s m" x="40" y="24">revenue</text>
+<line class="lw" x1="60.8" y1="188.2" x2="60.8" y2="198.8"/>
+<line class="lw" x1="75.5" y1="199.6" x2="75.5" y2="188.2"/>
+<line class="lw" x1="90.2" y1="165.4" x2="90.2" y2="177.6"/>
+<line class="lw" x1="104.9" y1="182.5" x2="104.9" y2="166.9"/>
+<line class="lw" x1="119.6" y1="142.6" x2="119.6" y2="156.3"/>
+<line class="lw" x1="134.3" y1="159.7" x2="134.3" y2="145.6"/>
+<line class="lw" x1="149" y1="123.6" x2="149" y2="135"/>
+<line class="lw" x1="163.7" y1="142.6" x2="163.7" y2="124.4"/>
+<line class="lw" x1="178.4" y1="98.9" x2="178.4" y2="113.7"/>
+<line class="lw" x1="193.1" y1="117.9" x2="193.1" y2="103.1"/>
+<line class="lw" x1="207.8" y1="76.1" x2="207.8" y2="92.4"/>
+<line class="lw" x1="224.6" y1="93.2" x2="224.6" y2="80.3"/>
+<path class="la" d="M48.2,208 L241.4,68.1"/>
+<circle class="fm" cx="60.8" cy="188.2" r="3.5"/>
+<circle class="fm" cx="75.5" cy="199.6" r="3.5"/>
+<circle class="fm" cx="90.2" cy="165.4" r="3.5"/>
+<circle class="fm" cx="104.9" cy="182.5" r="3.5"/>
+<circle class="fm" cx="119.6" cy="142.6" r="3.5"/>
+<circle class="fm" cx="134.3" cy="159.7" r="3.5"/>
+<circle class="fm" cx="149" cy="123.6" r="3.5"/>
+<circle class="fm" cx="163.7" cy="142.6" r="3.5"/>
+<circle class="fm" cx="178.4" cy="98.9" r="3.5"/>
+<circle class="fm" cx="193.1" cy="117.9" r="3.5"/>
+<circle class="fm" cx="207.8" cy="76.1" r="3.5"/>
+<circle class="fm" cx="224.6" cy="93.2" r="3.5"/>
+<text class="s ac" x="241.4" y="60.1" text-anchor="end">ŷ = w₀ + w₁x</text>
+<text class="s m" x="44" y="262">Each short bar is one error yᵢ − ŷᵢ.</text>
+<text class="s ac" x="44" y="280">Loss = Σ (yᵢ − ŷᵢ)²</text>
+<text class="s" x="282" y="30">Squares punish big misses</text>
+<rect class="bxw" x="282" y="46" width="60" height="60" rx="0"/>
+<text class="s" x="356" y="68">1 miss of 200</text>
+<text class="s wa" x="356" y="86">200² = 40,000</text>
+<rect class="bx" x="282" y="126" width="30" height="30" rx="0"/>
+<rect class="bx" x="314" y="126" width="30" height="30" rx="0"/>
+<rect class="bx" x="282" y="158" width="30" height="30" rx="0"/>
+<rect class="bx" x="314" y="158" width="30" height="30" rx="0"/>
+<text class="s" x="356" y="150">4 misses of 100</text>
+<text class="s m" x="356" y="168">4 × 100²</text>
+<text class="s m" x="356" y="184">= 40,000</text>
+<text class="s m" x="282" y="222">Side = error size,</text>
+<text class="s m" x="282" y="238">area = its loss.</text>
+</svg>
+<figcaption>Loss adds the square of each vertical miss, so one big miss of 200 costs as much as four misses of 100.</figcaption>
+</figure>
+
 Deeper reason too. Assume noise follows bell curve—a Gaussian distribution. Then minimizing squared error equals maximizing data likelihood. **Ordinary Least Squares** (OLS) and **Maximum Likelihood Estimation** (MLE) are same calculation with different labels. Legendre and Gauss figured this out around 1805. Still default.
 
 You *could* minimize absolute errors instead—L1 loss or Least Absolute Deviations. Better with wild outliers that drag squared-error line off course. But no closed-form solution, and not differentiable at zero, so optimization gets trickier. Squared errors win for common case.
@@ -92,6 +144,107 @@ Catch: formula needs inverse of XᵀX. Matrix inversion costs O(p³). With 100 f
 
 Practical note: production code should never literally compute (XᵀX)⁻¹. Libraries use QR decomposition or SVD; much more stable numerically. Formula still worth knowing because it shows structure: answer depends on XᵀX (feature-feature relationships) and Xᵀy (feature-target relationships). That structure appears everywhere.
 
+<figure class="dg">
+<svg viewBox="0 0 480 380" role="img" aria-label="Shapes in the normal equation for 12 shops and 4 columns: X transpose times X is 4 by 4, X transpose times y is 4 by 1, and w is 4 by 1.">
+<text class="s m" x="20" y="22">n = 12 shops, p + 1 = 4 columns (ones + 3 features)</text>
+<rect class="bxa" x="20" y="80" width="120" height="40" rx="0"/>
+<line class="gr" x1="30" y1="80" x2="30" y2="120"/>
+<line class="gr" x1="40" y1="80" x2="40" y2="120"/>
+<line class="gr" x1="50" y1="80" x2="50" y2="120"/>
+<line class="gr" x1="60" y1="80" x2="60" y2="120"/>
+<line class="gr" x1="70" y1="80" x2="70" y2="120"/>
+<line class="gr" x1="80" y1="80" x2="80" y2="120"/>
+<line class="gr" x1="90" y1="80" x2="90" y2="120"/>
+<line class="gr" x1="100" y1="80" x2="100" y2="120"/>
+<line class="gr" x1="110" y1="80" x2="110" y2="120"/>
+<line class="gr" x1="120" y1="80" x2="120" y2="120"/>
+<line class="gr" x1="130" y1="80" x2="130" y2="120"/>
+<line class="gr" x1="20" y1="90" x2="140" y2="90"/>
+<line class="gr" x1="20" y1="100" x2="140" y2="100"/>
+<line class="gr" x1="20" y1="110" x2="140" y2="110"/>
+<text x="80" y="140" text-anchor="middle">Xᵀ</text>
+<text class="s m" x="80" y="156" text-anchor="middle">4 × 12</text>
+<text x="156" y="105" text-anchor="middle">×</text>
+<rect class="bxa" x="176" y="40" width="40" height="120" rx="0"/>
+<rect class="bxo" x="176" y="40" width="10" height="120" rx="0"/>
+<line class="gr" x1="186" y1="40" x2="186" y2="160"/>
+<line class="gr" x1="196" y1="40" x2="196" y2="160"/>
+<line class="gr" x1="206" y1="40" x2="206" y2="160"/>
+<line class="gr" x1="176" y1="50" x2="216" y2="50"/>
+<line class="gr" x1="176" y1="60" x2="216" y2="60"/>
+<line class="gr" x1="176" y1="70" x2="216" y2="70"/>
+<line class="gr" x1="176" y1="80" x2="216" y2="80"/>
+<line class="gr" x1="176" y1="90" x2="216" y2="90"/>
+<line class="gr" x1="176" y1="100" x2="216" y2="100"/>
+<line class="gr" x1="176" y1="110" x2="216" y2="110"/>
+<line class="gr" x1="176" y1="120" x2="216" y2="120"/>
+<line class="gr" x1="176" y1="130" x2="216" y2="130"/>
+<line class="gr" x1="176" y1="140" x2="216" y2="140"/>
+<line class="gr" x1="176" y1="150" x2="216" y2="150"/>
+<text x="196" y="176" text-anchor="middle">X</text>
+<text class="s m" x="196" y="192" text-anchor="middle">12 × 4</text>
+<text x="236" y="105" text-anchor="middle">=</text>
+<rect class="bxo" x="256" y="80" width="40" height="40" rx="0"/>
+<line class="gr" x1="266" y1="80" x2="266" y2="120"/>
+<line class="gr" x1="276" y1="80" x2="276" y2="120"/>
+<line class="gr" x1="286" y1="80" x2="286" y2="120"/>
+<line class="gr" x1="256" y1="90" x2="296" y2="90"/>
+<line class="gr" x1="256" y1="100" x2="296" y2="100"/>
+<line class="gr" x1="256" y1="110" x2="296" y2="110"/>
+<text x="276" y="140" text-anchor="middle">XᵀX</text>
+<text class="s m" x="276" y="156" text-anchor="middle">4 × 4</text>
+<text class="s" x="316" y="92">feature-feature</text>
+<text class="s m" x="316" y="108">relationships</text>
+<rect class="bxa" x="20" y="268" width="120" height="40" rx="0"/>
+<line class="gr" x1="30" y1="268" x2="30" y2="308"/>
+<line class="gr" x1="40" y1="268" x2="40" y2="308"/>
+<line class="gr" x1="50" y1="268" x2="50" y2="308"/>
+<line class="gr" x1="60" y1="268" x2="60" y2="308"/>
+<line class="gr" x1="70" y1="268" x2="70" y2="308"/>
+<line class="gr" x1="80" y1="268" x2="80" y2="308"/>
+<line class="gr" x1="90" y1="268" x2="90" y2="308"/>
+<line class="gr" x1="100" y1="268" x2="100" y2="308"/>
+<line class="gr" x1="110" y1="268" x2="110" y2="308"/>
+<line class="gr" x1="120" y1="268" x2="120" y2="308"/>
+<line class="gr" x1="130" y1="268" x2="130" y2="308"/>
+<line class="gr" x1="20" y1="278" x2="140" y2="278"/>
+<line class="gr" x1="20" y1="288" x2="140" y2="288"/>
+<line class="gr" x1="20" y1="298" x2="140" y2="298"/>
+<text x="80" y="328" text-anchor="middle">Xᵀ</text>
+<text class="s m" x="80" y="344" text-anchor="middle">4 × 12</text>
+<text x="156" y="293" text-anchor="middle">×</text>
+<rect class="bxa" x="191" y="228" width="10" height="120" rx="0"/>
+<line class="gr" x1="191" y1="238" x2="201" y2="238"/>
+<line class="gr" x1="191" y1="248" x2="201" y2="248"/>
+<line class="gr" x1="191" y1="258" x2="201" y2="258"/>
+<line class="gr" x1="191" y1="268" x2="201" y2="268"/>
+<line class="gr" x1="191" y1="278" x2="201" y2="278"/>
+<line class="gr" x1="191" y1="288" x2="201" y2="288"/>
+<line class="gr" x1="191" y1="298" x2="201" y2="298"/>
+<line class="gr" x1="191" y1="308" x2="201" y2="308"/>
+<line class="gr" x1="191" y1="318" x2="201" y2="318"/>
+<line class="gr" x1="191" y1="328" x2="201" y2="328"/>
+<line class="gr" x1="191" y1="338" x2="201" y2="338"/>
+<text x="196" y="364" text-anchor="middle">y</text>
+<text class="s m" x="216" y="364">12 × 1</text>
+<text x="236" y="293" text-anchor="middle">=</text>
+<rect class="bxo" x="256" y="268" width="10" height="40" rx="0"/>
+<line class="gr" x1="256" y1="278" x2="266" y2="278"/>
+<line class="gr" x1="256" y1="288" x2="266" y2="288"/>
+<line class="gr" x1="256" y1="298" x2="266" y2="298"/>
+<text x="276" y="290">Xᵀy</text>
+<text class="s m" x="276" y="306">4 × 1</text>
+<text class="s" x="326" y="290">feature-target</text>
+<text class="s m" x="326" y="306">relationships</text>
+<line class="gr" x1="20" y1="216" x2="470" y2="216"/>
+<text class="s m" x="20" y="206">Shaded column of X: the ones for the intercept.</text>
+<rect class="bxw" x="316" y="336" width="154" height="40" rx="5"/>
+<text class="s wa" x="393" y="352" text-anchor="middle">(XᵀX)⁻¹: O(p³)</text>
+<text class="s m" x="393" y="368" text-anchor="middle">singular if collinear</text>
+</svg>
+<figcaption>XᵀX is a small square of feature-feature sums and Xᵀy holds feature-target sums; inverting the square costs O(p³).</figcaption>
+</figure>
+
 ## When the Matrix Gets Too Big: Gradient Descent
 
 When feature count makes XᵀX inversion impractical—or data volume makes even building matrix blow memory—you need different approach. Don't solve answer in one shot. Sneak up on it.
@@ -109,6 +262,31 @@ Learning rate α is first real hyperparameter. Too large: overshoot valley botto
 Three flavors of gradient descent, defined by data used per step. **Batch gradient descent** uses all n points—accurate, expensive when n is huge. **Stochastic gradient descent** (SGD) uses one random point—fast, noisy, downhill on average. **Mini-batch gradient descent** uses random subset, usually 32 to 512 samples—cheap enough to scale, noisy enough to help. Mini-batch wins in practice.
 
 Gradient descent needs something normal equation does not: **feature scaling**. If foot traffic ranges 50 to 3,000 and median income ranges 30,000 to 150,000, loss surface stretches into long narrow valley. Gradient points mostly along narrow axis. Convergence crawls. Standardizing each feature to zero mean and unit variance—(x - mean) / std—makes valley more like round bowl, so convergence speeds up.
+
+<figure class="dg">
+<svg viewBox="0 0 480 270" role="img" aria-label="Left: unscaled features give a long narrow valley and gradient descent zigzags. Right: standardized features give a round bowl and the path goes almost straight to the bottom.">
+<defs><marker id="b0501co" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker><marker id="b0501cw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="120" y="24" text-anchor="middle">Unscaled</text>
+<text class="s m" x="120" y="42" text-anchor="middle">long narrow valley</text>
+<ellipse class="ln" cx="120" cy="140" rx="100" ry="26"/>
+<ellipse class="ln" cx="120" cy="140" rx="70" ry="18.2"/>
+<ellipse class="ln" cx="120" cy="140" rx="40" ry="10.4"/>
+<circle class="fo" cx="120" cy="140" r="4"/>
+<text class="h" x="360" y="24" text-anchor="middle">Standardized</text>
+<text class="s m" x="360" y="42" text-anchor="middle">round bowl</text>
+<ellipse class="ln" cx="360" cy="140" rx="70" ry="60"/>
+<ellipse class="ln" cx="360" cy="140" rx="49" ry="42"/>
+<ellipse class="ln" cx="360" cy="140" rx="28" ry="24"/>
+<circle class="fo" cx="360" cy="140" r="4"/>
+<path class="lw" d="M32,118 L52,162 L72,122 L90,157 L106,128 L118,150 L120,142" marker-end="url(#b0501cw)"/>
+<text class="s wa" x="120" y="220" text-anchor="middle">many steps, slow</text>
+<path class="lo" d="M302,92 L352,134" marker-end="url(#b0501co)"/>
+<text class="s ok" x="360" y="220" text-anchor="middle">few steps, fast</text>
+<line class="gr" x1="240" y1="20" x2="240" y2="230"/>
+<text class="s" x="240" y="256" text-anchor="middle">Standardize each feature: (x − mean) / std</text>
+</svg>
+<figcaption>Without scaling the valley is long and narrow and steps zigzag; after standardizing it is round and steps head straight down.</figcaption>
+</figure>
 
 ## More Features, More Problems: Multicollinearity
 
@@ -184,6 +362,38 @@ Key point: oval touching circle can land anywhere on smooth boundary. Almost nev
 
 Full explanation. Diamond has corners; circle does not. Corners sit on axes; axes are where weights are zero. Lasso creates sparsity because constraint geometry funnels solutions into corners. In higher dimensions, diamond becomes cross-polytope with even more corners—2p corners in p dimensions—so hitting one gets even more likely.
 
+<figure class="dg">
+<svg viewBox="0 0 480 300" role="img" aria-label="Two weight planes. Loss ovals grow from the best-fit point. They first touch the L1 diamond at its top corner, where w1 is zero, and touch the L2 circle at a smooth point where both weights are nonzero.">
+<defs><marker id="b0501dn" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="120" y="22" text-anchor="middle">L1 (Lasso): diamond</text>
+<path class="ln" d="M25.0,190.7 H215.0" marker-end="url(#b0501dn)"/>
+<path class="ln" d="M84.1,245.6 V64.0" marker-end="url(#b0501dn)"/>
+<text class="s m" x="215" y="208.7" text-anchor="end">w₁</text>
+<text class="s m" x="92.1" y="68">w₂</text>
+<polygon class="bxa" points="126.3,190.7 84.1,148.5 41.9,190.7 84.1,232.9"/>
+<ellipse class="lw" cx="139.0" cy="118.9" rx="69.0" ry="48.8"/>
+<ellipse class="ln dash" cx="139.0" cy="118.9" rx="46.3" ry="32.7"/>
+<ellipse class="ln dash" cx="139.0" cy="118.9" rx="23.9" ry="16.9"/>
+<circle class="fm" cx="139" cy="118.9" r="3.5"/>
+<circle class="fo" cx="84.1" cy="148.5" r="5"/>
+<text class="h" x="360" y="22" text-anchor="middle">L2 (Ridge): circle</text>
+<path class="ln" d="M265.0,190.7 H455.0" marker-end="url(#b0501dn)"/>
+<path class="ln" d="M324.1,245.6 V64.0" marker-end="url(#b0501dn)"/>
+<text class="s m" x="455" y="208.7" text-anchor="end">w₁</text>
+<text class="s m" x="332.1" y="68">w₂</text>
+<circle class="bxa" cx="324.1" cy="190.7" r="42.2"/>
+<ellipse class="lw" cx="379.0" cy="118.9" rx="60.0" ry="42.5"/>
+<ellipse class="ln dash" cx="379.0" cy="118.9" rx="40.3" ry="28.5"/>
+<ellipse class="ln dash" cx="379.0" cy="118.9" rx="20.8" ry="14.7"/>
+<circle class="fm" cx="379" cy="118.9" r="3.5"/>
+<circle class="fo" cx="343.5" cy="153.2" r="5"/>
+<text class="s ok" x="120" y="290" text-anchor="middle">touch at corner: w₁ = 0</text>
+<text class="s" x="360" y="290" text-anchor="middle">touch on curve: w₁, w₂ ≠ 0</text>
+<text class="s m" x="240" y="44" text-anchor="middle">● best fit (no penalty)</text>
+</svg>
+<figcaption>Loss ovals first touch the diamond at a corner on an axis (a weight is exactly 0); they touch the circle at a smooth point (no zeros).</figcaption>
+</figure>
+
 Still remarkable: such fundamental behavior—zero versus nonzero—comes down to sharp corners in constraint shape. Formulas alone never gave that intuition. Picture makes it stick.
 
 ## The Bayesian Secret Identity
@@ -236,6 +446,33 @@ Sigmoid derivative has useful property: σ'(z) = σ(z) · (1 − σ(z)). Derivat
 
 At z = 0, sigmoid outputs 0.5—maximum uncertainty. At z = 5, about 0.993. At z = −5, about 0.007. Interesting transition happens roughly in [−5, 5]. Outside that, function is basically flat. Important for optimization.
 
+<figure class="dg">
+<svg viewBox="0 0 480 270" role="img" aria-label="Sigmoid curve from z equals minus 7 to 7. It gives 0.007 at minus 5, 0.5 at 0, and 0.993 at 5, and is almost flat outside minus 5 to 5.">
+<defs><marker id="b0501en" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
+<rect class="bxa" x="107.1" y="30" width="285.8" height="190" rx="0"/>
+<path class="ln" d="M50,220 H460" marker-end="url(#b0501en)"/>
+<path class="ln" d="M50,220 V20" marker-end="url(#b0501en)"/>
+<text class="s m" x="46" y="14">σ(z)</text>
+<line class="gr dash" x1="50" y1="125" x2="450" y2="125"/>
+<line class="gr dash" x1="50" y1="30" x2="450" y2="30"/>
+<text class="s m" x="44" y="34" text-anchor="end">1</text>
+<text class="s m" x="44" y="129" text-anchor="end">0.5</text>
+<text class="s m" x="44" y="224" text-anchor="end">0</text>
+<path class="la" d="M50,219.8 L55,219.8 L60,219.8 L65,219.7 L70,219.7 L75,219.6 L80,219.5 L85,219.4 L90,219.3 L95,219.2 L100,219 L105,218.8 L110,218.6 L115,218.3 L120,218 L125,217.6 L130,217.2 L135,216.7 L140,216 L145,215.3 L150,214.4 L155,213.4 L160,212.2 L165,210.8 L170,209.1 L175,207.2 L180,204.9 L185,202.3 L190,199.3 L195,195.8 L200,191.9 L205,187.4 L210,182.4 L215,176.9 L220,170.7 L225,164.1 L230,157 L235,149.4 L240,141.5 L245,133.3 L250,125 L255,116.7 L260,108.5 L265,100.6 L270,93 L275,85.9 L280,79.3 L285,73.1 L290,67.6 L295,62.6 L300,58.1 L305,54.2 L310,50.7 L315,47.7 L320,45.1 L325,42.8 L330,40.9 L335,39.2 L340,37.8 L345,36.6 L350,35.6 L355,34.7 L360,34 L365,33.3 L370,32.8 L375,32.4 L380,32 L385,31.7 L390,31.4 L395,31.2 L400,31 L405,30.8 L410,30.7 L415,30.6 L420,30.5 L425,30.4 L430,30.3 L435,30.3 L440,30.2 L445,30.2 L450,30.2"/>
+<circle class="fo" cx="107.1" cy="218.7" r="4"/>
+<text class="s ok" x="113.1" y="208.7">0.007</text>
+<circle class="fo" cx="250" cy="125" r="4"/>
+<text class="s ok" x="258" y="129">0.5</text>
+<circle class="fo" cx="392.9" cy="31.3" r="4"/>
+<text class="s ok" x="384.9" y="47.3" text-anchor="end">0.993</text>
+<text class="s m" x="107.1" y="238" text-anchor="middle">−5</text>
+<text class="s m" x="250" y="238" text-anchor="middle">0</text>
+<text class="s m" x="392.9" y="238" text-anchor="middle">5</text>
+<text class="s m" x="250" y="258" text-anchor="middle">z = wᵀx + b; shaded: where it changes</text>
+</svg>
+<figcaption>The sigmoid squashes any score z into (0, 1); almost all of the change happens between z = −5 and z = 5.</figcaption>
+</figure>
+
 That is logistic regression. Same linear core, same weights, same features—plus one extra function call converting linear score into probability. Loss, optimization, regularization—all follow from that choice.
 
 ## Log-Loss: A New Measure of Wrongness
@@ -252,6 +489,29 @@ Build intuition with shop that actually survived (y = 1). Predict p = 0.99, samp
 
 Logarithm makes penalty asymptotic. As predicted probability for true class approaches zero, loss shoots toward infinity. Being 99% sure and wrong costs vastly more than being 60% sure and wrong. Exactly what you want.
 
+<figure class="dg">
+<svg viewBox="0 0 480 270" role="img" aria-label="Log-loss for a true label of 1, minus log p, against predicted p. It is 0.01 at p 0.99, 0.69 at p 0.5, and 4.61 at p 0.01, rising toward infinity as p goes to 0.">
+<defs><marker id="b0501fn" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
+<path class="ln" d="M50,220 H460" marker-end="url(#b0501fn)"/>
+<path class="ln" d="M50,220 V20" marker-end="url(#b0501fn)"/>
+<text class="s m" x="46" y="14">loss</text>
+<path class="lw" d="M52.7,30.3 L56,60.6 L59.3,77.2 L62.7,88.8 L66,97.6 L69.3,104.8 L72.6,110.8 L75.9,116 L79.2,120.5 L82.5,124.6 L85.8,128.3 L89.1,131.7 L92.4,134.8 L95.8,137.6 L99.1,140.3 L102.4,142.7 L105.7,145.1 L109,147.3 L112.3,149.3 L115.6,151.3 L118.9,153.2 L122.2,155 L125.6,156.7 L128.9,158.3 L132.2,159.9 L135.5,161.4 L138.8,162.8 L142.1,164.2 L145.4,165.5 L148.7,166.8 L152,168.1 L155.4,169.3 L158.7,170.5 L162,171.6 L165.3,172.7 L168.6,173.8 L171.9,174.8 L175.2,175.9 L178.5,176.9 L181.8,177.8 L185.1,178.8 L188.5,179.7 L191.8,180.6 L195.1,181.5 L198.4,182.3 L201.7,183.2 L205,184 L208.3,184.8 L211.6,185.6 L214.9,186.3 L218.3,187.1 L221.6,187.8 L224.9,188.6 L228.2,189.3 L231.5,190 L234.8,190.7 L238.1,191.3 L241.4,192 L244.7,192.6 L248,193.3 L251.4,193.9 L254.7,194.5 L258,195.1 L261.3,195.7 L264.6,196.3 L267.9,196.9 L271.2,197.5 L274.5,198.1 L277.8,198.6 L281.2,199.2 L284.5,199.7 L287.8,200.2 L291.1,200.8 L294.4,201.3 L297.7,201.8 L301,202.3 L304.3,202.8 L307.6,203.3 L311,203.8 L314.3,204.2 L317.6,204.7 L320.9,205.2 L324.2,205.7 L327.5,206.1 L330.8,206.6 L334.1,207 L337.4,207.4 L340.7,207.9 L344.1,208.3 L347.4,208.7 L350.7,209.2 L354,209.6 L357.3,210 L360.6,210.4 L363.9,210.8 L367.2,211.2 L370.5,211.6 L373.9,212 L377.2,212.4 L380.5,212.7 L383.8,213.1 L387.1,213.5 L390.4,213.9 L393.7,214.2 L397,214.6 L400.3,215 L403.7,215.3 L407,215.7 L410.3,216 L413.6,216.4 L416.9,216.7 L420.2,217.1 L423.5,217.4 L426.8,217.7 L430.1,218.1 L433.4,218.4 L436.8,218.7 L440.1,219 L443.4,219.4 L446.7,219.7 L450,220"/>
+<circle class="fa" cx="54" cy="45" r="4"/>
+<text class="s" x="64" y="49">4.61: sure and wrong</text>
+<circle class="fa" cx="250" cy="193.7" r="4"/>
+<text class="s" x="258" y="185.7">0.69: unsure</text>
+<circle class="fa" cx="446" cy="219.6" r="4"/>
+<text class="s" x="440" y="209.6" text-anchor="end">0.01</text>
+<text class="s m" x="50" y="238" text-anchor="middle">0</text>
+<text class="s m" x="250" y="238" text-anchor="middle">0.5</text>
+<text class="s m" x="450" y="238" text-anchor="middle">1</text>
+<text class="s m" x="44" y="34" text-anchor="end">5</text>
+<text class="s m" x="44" y="224" text-anchor="end">0</text>
+<text class="s m" x="250" y="258" text-anchor="middle">x: predicted p for the true class (y = 1)</text>
+</svg>
+<figcaption>For a true 1, the loss −log(p) is near zero when confident and right, and shoots up when confident and wrong.</figcaption>
+</figure>
+
 This loss has two names: **binary cross-entropy** and **negative log-likelihood**. Minimizing it equals maximum likelihood estimation—finding weights that make observed data most probable. Two names. Same math. Same pattern as OLS and Gaussian MLE in linear regression.
 
 ## The Decision Boundary and Odds Ratios
@@ -267,6 +527,32 @@ One-unit increase in feature xⱼ multiplies positive-class odds by e^(wⱼ). If
 Banker can understand this. Regulator can audit this. Business owner can act on this. Hard to get same precision from random forest.
 
 Common trap: odds ≠ probability. "Doubles the odds" does NOT mean "doubles the probability." If baseline probability is 5%, doubling odds moves it to about 10%. If baseline is 40%, doubling odds moves it to about 57%. Conversion is nonlinear. Always state baseline when translating odds ratios into probabilities for stakeholders.
+
+<figure class="dg">
+<svg viewBox="0 0 480 240" role="img" aria-label="Doubling the odds moves probability from 5 percent to about 10 percent, but from 40 percent to about 57 percent.">
+<text class="h" x="20" y="24">Same change: odds × 2</text>
+<rect class="bx" x="70" y="62" width="380" height="24" rx="3"/>
+<rect class="bxa" x="70" y="62" width="19" height="24" rx="3"/>
+<rect class="bx" x="70" y="92" width="380" height="24" rx="3"/>
+<rect class="bxo" x="70" y="92" width="36.1" height="24" rx="3"/>
+<text class="s" x="62" y="79" text-anchor="end">5%</text>
+<text class="s ok" x="62" y="109" text-anchor="end">≈10%</text>
+<text class="s m" x="444" y="79" text-anchor="end">odds 0.053</text>
+<text class="s m" x="444" y="109" text-anchor="end">odds 0.105</text>
+<rect class="bx" x="70" y="148" width="380" height="24" rx="3"/>
+<rect class="bxa" x="70" y="148" width="152" height="24" rx="3"/>
+<rect class="bx" x="70" y="178" width="380" height="24" rx="3"/>
+<rect class="bxo" x="70" y="178" width="216.98" height="24" rx="3"/>
+<text class="s" x="62" y="165" text-anchor="end">40%</text>
+<text class="s ok" x="62" y="195" text-anchor="end">≈57%</text>
+<text class="s m" x="444" y="165" text-anchor="end">odds 0.67</text>
+<text class="s m" x="444" y="195" text-anchor="end">odds 1.33</text>
+<text class="s m" x="70" y="228" text-anchor="middle">0%</text>
+<text class="s m" x="450" y="228" text-anchor="middle">100%</text>
+<text class="s m" x="260" y="228" text-anchor="middle">probability</text>
+</svg>
+<figcaption>Doubling the odds is not doubling the probability: the move depends on the baseline.</figcaption>
+</figure>
 
 ## Finding the Weights: Why We Must Iterate
 
@@ -291,6 +577,44 @@ For linear regression, link function is identity: g(μ) = μ. Expected y equals 
 Same framework. Same estimation machinery—IRLS works for all GLMs. Different distribution assumption, different link function. Once this clicks, meeting new GLM—gamma regression for insurance claims, negative binomial regression for overdispersed counts—is not learning whole new model. It is picking new row from table.
 
 Link functions are not arbitrary. Each distribution in exponential family has **canonical link**—link that falls naturally out of distribution math. Identity for Gaussian, logit for Bernoulli, log for Poisson. Canonical links usually give best mathematical properties, though others are possible if problem needs them.
+
+<figure class="dg">
+<svg viewBox="0 0 480 290" role="img" aria-label="One linear predictor eta feeds three GLMs. Identity link gives any real mean, logit link gives a mean between 0 and 1, log link gives a positive mean.">
+<defs><marker id="b0501ha" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
+<rect class="bxa" x="10" y="120" width="92" height="50" rx="5"/>
+<text x="56" y="141.9" text-anchor="middle">η = Xβ</text>
+<text class="s m" x="56" y="158.2" text-anchor="middle">any number</text>
+<text class="s m" x="184" y="26" text-anchor="middle">distribution, link</text>
+<text class="s m" x="316" y="26" text-anchor="middle">shape of μ</text>
+<text class="s m" x="422" y="26" text-anchor="middle">μ range</text>
+<path class="la" d="M102,145 C118,145 114,71 128,71" marker-end="url(#b0501ha)"/>
+<rect class="bx" x="130" y="40" width="116" height="62" rx="5"/>
+<text x="188" y="59.9" text-anchor="middle">Gaussian</text>
+<text class="s m" x="188" y="76.2" text-anchor="middle">identity link</text>
+<text class="s ac" x="188" y="92.2" text-anchor="middle">μ = η</text>
+<rect class="bx" x="264" y="46" width="106" height="50" rx="2"/>
+<path class="la" d="M264,96 L265.3,95.4 L266.6,94.8 L268,94.1 L269.3,93.5 L270.6,92.9 L271.9,92.2 L273.3,91.6 L274.6,91 L275.9,90.4 L277.2,89.8 L278.6,89.1 L279.9,88.5 L281.2,87.9 L282.6,87.2 L283.9,86.6 L285.2,86 L286.5,85.4 L287.9,84.8 L289.2,84.1 L290.5,83.5 L291.8,82.9 L293.1,82.2 L294.5,81.6 L295.8,81 L297.1,80.4 L298.4,79.8 L299.8,79.1 L301.1,78.5 L302.4,77.9 L303.8,77.2 L305.1,76.6 L306.4,76 L307.7,75.4 L309.1,74.8 L310.4,74.1 L311.7,73.5 L313,72.9 L314.4,72.2 L315.7,71.6 L317,71 L318.3,70.4 L319.6,69.8 L321,69.1 L322.3,68.5 L323.6,67.9 L324.9,67.2 L326.3,66.6 L327.6,66 L328.9,65.4 L330.2,64.8 L331.6,64.1 L332.9,63.5 L334.2,62.9 L335.6,62.2 L336.9,61.6 L338.2,61 L339.5,60.4 L340.9,59.8 L342.2,59.1 L343.5,58.5 L344.8,57.9 L346.1,57.2 L347.5,56.6 L348.8,56 L350.1,55.4 L351.4,54.8 L352.8,54.1 L354.1,53.5 L355.4,52.9 L356.8,52.2 L358.1,51.6 L359.4,51 L360.7,50.4 L362.1,49.8 L363.4,49.1 L364.7,48.5 L366,47.9 L367.4,47.3 L368.7,46.6 L370,46"/>
+<text class="s ok" x="422" y="76" text-anchor="middle">any real</text>
+<path class="la" d="M102,145 C118,145 114,153 128,153" marker-end="url(#b0501ha)"/>
+<rect class="bx" x="130" y="122" width="116" height="62" rx="5"/>
+<text x="188" y="141.9" text-anchor="middle">Bernoulli</text>
+<text class="s m" x="188" y="158.2" text-anchor="middle">logit link</text>
+<text class="s ac" x="188" y="174.2" text-anchor="middle">μ = σ(η)</text>
+<rect class="bx" x="264" y="128" width="106" height="50" rx="2"/>
+<path class="la" d="M264,177.6 L265.3,177.5 L266.6,177.5 L268,177.4 L269.3,177.3 L270.6,177.3 L271.9,177.2 L273.3,177.1 L274.6,176.9 L275.9,176.8 L277.2,176.7 L278.6,176.5 L279.9,176.3 L281.2,176.1 L282.6,175.9 L283.9,175.6 L285.2,175.3 L286.5,175 L287.9,174.7 L289.2,174.3 L290.5,173.8 L291.8,173.4 L293.1,172.8 L294.5,172.2 L295.8,171.6 L297.1,170.9 L298.4,170.1 L299.8,169.3 L301.1,168.4 L302.4,167.5 L303.8,166.4 L305.1,165.3 L306.4,164.2 L307.7,162.9 L309.1,161.6 L310.4,160.3 L311.7,158.9 L313,157.5 L314.4,156 L315.7,154.5 L317,153 L318.3,151.5 L319.6,150 L321,148.5 L322.3,147.1 L323.6,145.7 L324.9,144.4 L326.3,143.1 L327.6,141.8 L328.9,140.7 L330.2,139.6 L331.6,138.5 L332.9,137.6 L334.2,136.7 L335.6,135.9 L336.9,135.1 L338.2,134.4 L339.5,133.8 L340.9,133.2 L342.2,132.6 L343.5,132.2 L344.8,131.7 L346.1,131.3 L347.5,131 L348.8,130.7 L350.1,130.4 L351.4,130.1 L352.8,129.9 L354.1,129.7 L355.4,129.5 L356.8,129.3 L358.1,129.2 L359.4,129.1 L360.7,128.9 L362.1,128.8 L363.4,128.7 L364.7,128.7 L366,128.6 L367.4,128.5 L368.7,128.5 L370,128.4"/>
+<text class="s ok" x="422" y="158" text-anchor="middle">0 to 1</text>
+<path class="la" d="M102,145 C118,145 114,235 128,235" marker-end="url(#b0501ha)"/>
+<rect class="bx" x="130" y="204" width="116" height="62" rx="5"/>
+<text x="188" y="223.9" text-anchor="middle">Poisson</text>
+<text class="s m" x="188" y="240.2" text-anchor="middle">log link</text>
+<text class="s ac" x="188" y="256.2" text-anchor="middle">μ = e^η</text>
+<rect class="bx" x="264" y="210" width="106" height="50" rx="2"/>
+<path class="la" d="M264,259.9 L265.3,259.9 L266.6,259.9 L268,259.8 L269.3,259.8 L270.6,259.8 L271.9,259.8 L273.3,259.8 L274.6,259.8 L275.9,259.8 L277.2,259.7 L278.6,259.7 L279.9,259.7 L281.2,259.7 L282.6,259.6 L283.9,259.6 L285.2,259.6 L286.5,259.6 L287.9,259.5 L289.2,259.5 L290.5,259.4 L291.8,259.4 L293.1,259.4 L294.5,259.3 L295.8,259.3 L297.1,259.2 L298.4,259.1 L299.8,259.1 L301.1,259 L302.4,258.9 L303.8,258.8 L305.1,258.7 L306.4,258.6 L307.7,258.5 L309.1,258.4 L310.4,258.3 L311.7,258.2 L313,258 L314.4,257.9 L315.7,257.7 L317,257.5 L318.3,257.3 L319.6,257.1 L321,256.9 L322.3,256.6 L323.6,256.4 L324.9,256.1 L326.3,255.8 L327.6,255.5 L328.9,255.1 L330.2,254.7 L331.6,254.3 L332.9,253.9 L334.2,253.4 L335.6,252.9 L336.9,252.3 L338.2,251.7 L339.5,251.1 L340.9,250.4 L342.2,249.6 L343.5,248.8 L344.8,248 L346.1,247 L347.5,246 L348.8,244.9 L350.1,243.8 L351.4,242.5 L352.8,241.1 L354.1,239.7 L355.4,238.1 L356.8,236.4 L358.1,234.5 L359.4,232.6 L360.7,230.4 L362.1,228.1 L363.4,225.6 L364.7,223 L366,220.1 L367.4,217 L368.7,213.6 L370,210"/>
+<text class="s ok" x="422" y="240" text-anchor="middle">above 0</text>
+<text class="s m" x="240" y="282" text-anchor="middle">The same IRLS fit works for every row.</text>
+</svg>
+<figcaption>One linear predictor η = Xβ; the link decides what range the mean μ can take.</figcaption>
+</figure>
 
 Favorite part of GLM framework: it took two models I treated as unrelated and showed same engine with different fuel. That changed my modeling question from "which model should I use?" to "what distribution does response follow, and what is natural link?"
 

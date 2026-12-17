@@ -97,6 +97,28 @@ print(x.grad)                 # tensor(8.)
 
 Under hood: `x ** 2` creates PowBackward and saves `x` for derivative of x². `+ 2 * x` creates MulBackward and AddBackward. `+ 1` creates another AddBackward. Nodes form directed acyclic graph from `y` back to `x`.
 
+<figure class="dg">
+<svg viewBox="0 0 480 270" role="img" aria-label="Autograd graph for y equals x squared plus 2x plus 1 at x equals 3. x squared gives 9, 2 times x gives 6, they add to 15, plus 1 gives 16. Backward walks the graph in reverse and writes dy/dx equal to 8 into x.grad.">
+<defs><marker id="b0803a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b0803b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="s m" x="10" y="26">requires_grad=True</text>
+<rect class="bxa" x="10" y="98" width="60" height="30" rx="6"/><text x="40" y="118" text-anchor="middle">x = 3</text>
+<rect class="bx" x="100" y="40" width="110" height="44" rx="6"/><text x="155.0" y="60" text-anchor="middle">x ** 2 = 9</text><text class="s m" x="155.0" y="76" text-anchor="middle">PowBackward0</text>
+<rect class="bx" x="100" y="142" width="110" height="44" rx="6"/><text x="155.0" y="162" text-anchor="middle">2 * x = 6</text><text class="s m" x="155.0" y="178" text-anchor="middle">MulBackward0</text>
+<rect class="bx" x="248" y="91" width="100" height="44" rx="6"/><text x="298.0" y="111" text-anchor="middle">add = 15</text><text class="s m" x="298.0" y="127" text-anchor="middle">AddBackward0</text>
+<rect class="bxo" x="374" y="91" width="100" height="44" rx="6"/><text x="424.0" y="111" text-anchor="middle">+ 1 = 16</text><text class="s m" x="424.0" y="127" text-anchor="middle">AddBackward0</text>
+<text class="s" x="424" y="82" text-anchor="middle">y (y.grad_fn)</text>
+<path class="ln" d="M70,106 L98,70" marker-end="url(#b0803a)"/>
+<path class="ln" d="M70,120 L98,156" marker-end="url(#b0803a)"/>
+<path class="ln" d="M210,62 L246,102" marker-end="url(#b0803a)"/>
+<path class="ln" d="M210,164 L246,124" marker-end="url(#b0803a)"/>
+<path class="ln" d="M348,113 H372" marker-end="url(#b0803a)"/>
+<path class="la dash" d="M424,135 V212 H40 V130" marker-end="url(#b0803b)"/>
+<text class="s ac" x="60" y="236">y.backward(): dy/dx = 2·3 + 2 = 8 → x.grad</text>
+<text class="s wa" x="60" y="256">then the graph is freed</text>
+</svg>
+<figcaption>Forward builds one node per op that ran; backward walks the nodes in reverse and leaves 8.0 in x.grad.</figcaption>
+</figure>
+
 Calling `y.backward()` walks graph in reverse — that is "back" in backpropagation — computing ∂y/∂x with chain rule at each step. Result lands in `x.grad`. Then graph is destroyed. Freed from memory. Next forward pass builds new one.
 
 This is **define-by-run**: graph IS your Python code. Want `if` statement? Fine. Want `for` loop whose length depends on input? Fine. Graph captures whatever actually executed.
@@ -226,6 +248,31 @@ With `num_workers=0`, data loading happens in main process, sequentially. GPU fi
 
 With `num_workers=4`, PyTorch spawns four Python processes. Each one calls `__getitem__`, loads data, applies transforms, and puts result into shared-memory queue. Main process pulls from queue. While GPU crunches one batch, workers prepare next. With `prefetch_factor=2`, each worker stays two batches ahead, so up to `num_workers × prefetch_factor` batches wait in queue.
 
+<figure class="dg">
+<svg viewBox="0 0 480 280" role="img" aria-label="Timeline. With num_workers 0 the main process loads a batch, then the GPU trains on it, then it loads again, so the GPU waits. With 4 workers, batches load in parallel and the GPU runs one batch after another with no gaps.">
+<text class="h" x="20" y="22">num_workers = 0</text>
+<text class="s m" x="70" y="50" text-anchor="end">main</text>
+<rect class="bxw" x="80" y="34" width="50" height="22" rx="3"/><text class="s" x="105.0" y="49.0" text-anchor="middle">load</text><rect class="bxw" x="170" y="34" width="50" height="22" rx="3"/><text class="s" x="195.0" y="49.0" text-anchor="middle">load</text><rect class="bxw" x="260" y="34" width="50" height="22" rx="3"/><text class="s" x="285.0" y="49.0" text-anchor="middle">load</text><rect class="bxw" x="350" y="34" width="50" height="22" rx="3"/><text class="s" x="375.0" y="49.0" text-anchor="middle">load</text>
+<rect class="bxa" x="130" y="34" width="40" height="22" rx="3"/><text class="s" x="150.0" y="49.0" text-anchor="middle">GPU</text><rect class="bxa" x="220" y="34" width="40" height="22" rx="3"/><text class="s" x="240.0" y="49.0" text-anchor="middle">GPU</text><rect class="bxa" x="310" y="34" width="40" height="22" rx="3"/><text class="s" x="330.0" y="49.0" text-anchor="middle">GPU</text><rect class="bxa" x="400" y="34" width="40" height="22" rx="3"/><text class="s" x="420.0" y="49.0" text-anchor="middle">GPU</text>
+<text class="s wa" x="80" y="78">GPU idles while each batch loads</text>
+<line class="gr" x1="20" y1="92" x2="460" y2="92"/>
+<text class="h" x="20" y="116">num_workers = 4</text>
+<text class="s m" x="70" y="140" text-anchor="end">w0</text>
+<text class="s m" x="70" y="162" text-anchor="end">w1</text>
+<text class="s m" x="70" y="184" text-anchor="end">w2</text>
+<text class="s m" x="70" y="206" text-anchor="end">w3</text>
+<rect class="bxw" x="80" y="128" width="50" height="18" rx="3"/><text class="s" x="105.0" y="141.0" text-anchor="middle">load</text><rect class="bxw" x="250" y="128" width="50" height="18" rx="3"/><text class="s" x="275.0" y="141.0" text-anchor="middle">load</text>
+<rect class="bxw" x="84" y="150" width="50" height="18" rx="3"/><text class="s" x="109.0" y="163.0" text-anchor="middle">load</text><rect class="bxw" x="290" y="150" width="50" height="18" rx="3"/><text class="s" x="315.0" y="163.0" text-anchor="middle">load</text>
+<rect class="bxw" x="88" y="172" width="50" height="18" rx="3"/><text class="s" x="113.0" y="185.0" text-anchor="middle">load</text><rect class="bxw" x="330" y="172" width="50" height="18" rx="3"/><text class="s" x="355.0" y="185.0" text-anchor="middle">load</text>
+<rect class="bxw" x="92" y="194" width="50" height="18" rx="3"/><text class="s" x="117.0" y="207.0" text-anchor="middle">load</text><rect class="bxw" x="370" y="194" width="50" height="18" rx="3"/><text class="s" x="395.0" y="207.0" text-anchor="middle">load</text>
+<text class="s m" x="70" y="232" text-anchor="end">GPU</text>
+<rect class="bxa" x="130" y="216" width="40" height="22" rx="3"/><text class="s" x="150.0" y="231.0" text-anchor="middle">GPU</text><rect class="bxa" x="170" y="216" width="40" height="22" rx="3"/><text class="s" x="190.0" y="231.0" text-anchor="middle">GPU</text><rect class="bxa" x="210" y="216" width="40" height="22" rx="3"/><text class="s" x="230.0" y="231.0" text-anchor="middle">GPU</text><rect class="bxa" x="250" y="216" width="40" height="22" rx="3"/><text class="s" x="270.0" y="231.0" text-anchor="middle">GPU</text><rect class="bxa" x="290" y="216" width="40" height="22" rx="3"/><text class="s" x="310.0" y="231.0" text-anchor="middle">GPU</text><rect class="bxa" x="330" y="216" width="40" height="22" rx="3"/><text class="s" x="350.0" y="231.0" text-anchor="middle">GPU</text><rect class="bxa" x="370" y="216" width="40" height="22" rx="3"/><text class="s" x="390.0" y="231.0" text-anchor="middle">GPU</text><rect class="bxa" x="410" y="216" width="40" height="22" rx="3"/><text class="s" x="430.0" y="231.0" text-anchor="middle">GPU</text>
+<text class="s ok" x="130" y="258">GPU never waits</text>
+<text class="s m" x="130" y="276">queue holds up to 4 × 2 = 8 batches</text>
+</svg>
+<figcaption>Workers prepare the next batches while the GPU trains, so the GPU stays busy instead of waiting on loading.</figcaption>
+</figure>
+
 Think kitchen: four prep cooks, one chef. Chef (GPU) should never wait for ingredients. If chef finishes dish and nothing is prepped, restaurant slows down. You want enough prep cooks to keep chef busy, not so many that they fight for counter space (RAM).
 
 `pin_memory=True` ties pipeline to GPU. Page-locked CPU memory enables asynchronous, non-blocking transfers to GPU via `cuda.Stream`. Without it, each CPU→GPU transfer waits for copy to finish. With it, transfer happens in background while other work continues. Use this when training on CUDA.
@@ -289,6 +336,32 @@ class GoodModel(nn.Module):
 ```
 
 Plain list bypasses `__setattr__`. PyTorch never knows those layers exist. `model.parameters()` returns nothing. Optimizer has nothing to update. Training runs, loss never improves, nothing crashes.
+
+<figure class="dg">
+<svg viewBox="0 0 480 284" role="img" aria-label="Assigning an attribute on an nn.Module calls __setattr__, which checks the type. An nn.Parameter goes to _parameters, an nn.Module goes to _modules, a plain list stays a plain attribute that model.parameters() cannot see.">
+<defs><marker id="b0803c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b0803d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker></defs>
+<rect class="bxa" x="140" y="12" width="200" height="32" rx="6"/><text class="s mono" x="240" y="33" text-anchor="middle">self.name = value</text>
+<path class="ln" d="M240,44 V62" marker-end="url(#b0803c)"/>
+<rect class="bx" x="120" y="64" width="240" height="32" rx="6"/><text class="s mono" x="240" y="85" text-anchor="middle">__setattr__ checks type</text>
+<path class="ln" d="M190,96 L90,134" marker-end="url(#b0803c)"/>
+<path class="ln" d="M240,96 V134" marker-end="url(#b0803c)"/>
+<path class="lw" d="M290,96 L390,134" marker-end="url(#b0803d)"/>
+<rect class="bx" x="20" y="136" width="140" height="32" rx="6"/><text class="s" x="90" y="157" text-anchor="middle">nn.Parameter</text>
+<rect class="bx" x="170" y="136" width="140" height="32" rx="6"/><text class="s" x="240" y="157" text-anchor="middle">nn.Module</text>
+<rect class="bxw" x="320" y="136" width="140" height="32" rx="6"/><text class="s" x="390" y="157" text-anchor="middle">plain list</text>
+<path class="ln" d="M90,168 V186" marker-end="url(#b0803c)"/>
+<path class="ln" d="M240,168 V186" marker-end="url(#b0803c)"/>
+<path class="lw" d="M390,168 V186" marker-end="url(#b0803d)"/>
+<rect class="bxo" x="20" y="188" width="140" height="32" rx="6"/><text class="s mono" x="90" y="209" text-anchor="middle">_parameters</text>
+<rect class="bxo" x="170" y="188" width="140" height="32" rx="6"/><text class="s mono" x="240" y="209" text-anchor="middle">_modules</text>
+<rect class="bxw" x="320" y="188" width="140" height="32" rx="6"/><text class="s" x="390" y="209" text-anchor="middle">plain attribute</text>
+<path class="lo" d="M20,236 H310"/>
+<text class="s ok" x="165" y="256" text-anchor="middle">model.parameters() walks these</text>
+<text class="s wa" x="390" y="256" text-anchor="middle">optimizer never</text>
+<text class="s wa" x="390" y="274" text-anchor="middle">sees these layers</text>
+</svg>
+<figcaption>Only values that __setattr__ files under _parameters or _modules reach model.parameters(); a plain list hides its layers.</figcaption>
+</figure>
 
 Another registration mechanism matters: `register_buffer`. It stores tensors that belong to model state but are not parameters — things like BatchNorm running mean and variance. Buffers go into `state_dict()`, move with `.to(device)`, but optimizer never updates them.
 
@@ -386,6 +459,22 @@ with torch.inference_mode():              # switch 2: disable gradient tracking
 
 These two switches are independent. `eval()` changes layer behavior but not gradients. `inference_mode()` disables gradients but not layer behavior. You need both. Using only one is real production bug.
 
+<figure class="dg">
+<svg viewBox="0 0 480 236" role="img" aria-label="Two by two grid of model.train or model.eval against no inference_mode or inference_mode. Only eval plus inference_mode gives correct layers and no graph.">
+<text class="s m" x="200" y="40" text-anchor="middle">no inference_mode</text>
+<text class="s m" x="380" y="40" text-anchor="middle">inference_mode()</text>
+<text x="108" y="90" text-anchor="end">train()</text>
+<text x="108" y="160" text-anchor="end">eval()</text>
+<rect class="bxw" x="115" y="52" width="170" height="64" rx="6"/><text class="s" x="200" y="79" text-anchor="middle">dropout + batch stats</text><text class="s" x="200" y="98" text-anchor="middle">graph built</text>
+<rect class="bxw" x="295" y="52" width="170" height="64" rx="6"/><text class="s" x="380" y="79" text-anchor="middle">dropout + batch stats</text><text class="s" x="380" y="98" text-anchor="middle">no graph</text>
+<rect class="bxw" x="115" y="124" width="170" height="64" rx="6"/><text class="s" x="200" y="151" text-anchor="middle">right layers</text><text class="s" x="200" y="170" text-anchor="middle">graph wastes memory</text>
+<rect class="bxo" x="295" y="124" width="170" height="64" rx="6"/><text class="s" x="380" y="151" text-anchor="middle">right layers</text><text class="s" x="380" y="170" text-anchor="middle">no graph: correct</text>
+<text class="s m" x="20" y="214">rows: layer switch (dropout, BatchNorm)</text>
+<text class="s m" x="20" y="232">columns: gradient switch (tape on or off)</text>
+</svg>
+<figcaption>The two switches control different things; only the bottom-right cell is correct, fast inference.</figcaption>
+</figure>
+
 After evaluation, switch back: `model.train()`. Otherwise next training epoch runs with dropout disabled.
 
 ## The Patterns That Matter: Gradient Accumulation
@@ -443,6 +532,27 @@ for inputs, targets in train_loader:
 
 `GradScaler` solves float16 range problem: dynamic range is tiny (roughly 6×10⁻⁵ to 6.5×10⁴). Small gradients — especially in early layers of deep networks — can underflow to zero. GradScaler multiplies loss by large factor before backward, pushing gradients into representable range. Before optimizer step, it scales them back down. If it sees inf or nan, it skips optimizer step and lowers scale factor. Over time, scale factor finds workable range automatically.
 
+<figure class="dg">
+<svg viewBox="0 0 480 214" role="img" aria-label="Log number line from 1e-8 to 1e4. The float16 range from about 6e-5 to 6.5e4 is highlighted. A tiny gradient of 1e-8 falls below it and becomes zero. Multiplying by a scale such as 2 to the 16 moves it to about 6.6e-4, inside the range.">
+<defs><marker id="b0803e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="s wa" x="20" y="28">grad 1e-8: becomes 0 in float16</text>
+<text class="s ac" x="230" y="64">× 2¹⁶ = 65536 → 6.6e-4</text>
+<rect class="bxo" x="177" y="98" width="258" height="28"/>
+<path class="ln" d="M30,112 H460"/>
+<path class="ln" d="M69,106 V118 M183,106 V118 M297,106 V118 M411,106 V118"/>
+<circle class="fw" cx="69" cy="112" r="5"/>
+<circle class="fa" cx="206" cy="112" r="5"/>
+<path class="la" d="M74,104 Q138,40 202,102" marker-end="url(#b0803e)"/>
+<text class="s mono" x="69" y="144" text-anchor="middle">1e-8</text>
+<text class="s mono" x="183" y="144" text-anchor="middle">1e-4</text>
+<text class="s mono" x="297" y="144" text-anchor="middle">1</text>
+<text class="s mono" x="411" y="144" text-anchor="middle">1e4</text>
+<text class="s ok" x="306" y="172" text-anchor="middle">float16: about 6×10⁻⁵ to 6.5×10⁴</text>
+<text class="s m" x="20" y="202">GradScaler unscales before the step, skips it on inf/NaN</text>
+</svg>
+<figcaption>Scaling the loss shifts tiny gradients up into the range float16 can hold; they are scaled back before the update.</figcaption>
+</figure>
+
 Important development: **bfloat16** has same exponent range as float32 (8 exponent bits vs. float16's 5), so gradient underflow is much less likely. On Ampere and newer NVIDIA GPUs (A100, H100), bfloat16 is often preferred because you may not need GradScaler at all:
 
 ```python
@@ -475,6 +585,22 @@ class CheckpointedModel(nn.Module):
 
 With checkpointing, forward saves only inputs to each block. During backward, when autograd needs intermediate activations from block1, it re-runs block1 forward pass to regenerate them. This roughly halves memory use for models with many sequential blocks, at cost of one extra forward pass. For N layers, optimal checkpointing drops memory from O(N) to O(√N).
 
+<figure class="dg">
+<svg viewBox="0 0 480 270" role="img" aria-label="Six layers. Normal training stores the activation of every layer. With checkpointing in two blocks, only each block's input is stored and the other activations are recomputed during backward.">
+<text class="h" x="20" y="22">Normal: store every activation</text>
+<rect class="bx" x="30" y="34" width="60" height="26" rx="4"/><text class="s" x="60" y="52" text-anchor="middle">L1</text><rect class="bxa" x="38" y="68" width="44" height="20" rx="3"/><text class="s" x="60" y="83" text-anchor="middle">act</text><rect class="bx" x="102" y="34" width="60" height="26" rx="4"/><text class="s" x="132" y="52" text-anchor="middle">L2</text><rect class="bxa" x="110" y="68" width="44" height="20" rx="3"/><text class="s" x="132" y="83" text-anchor="middle">act</text><rect class="bx" x="174" y="34" width="60" height="26" rx="4"/><text class="s" x="204" y="52" text-anchor="middle">L3</text><rect class="bxa" x="182" y="68" width="44" height="20" rx="3"/><text class="s" x="204" y="83" text-anchor="middle">act</text><rect class="bx" x="246" y="34" width="60" height="26" rx="4"/><text class="s" x="276" y="52" text-anchor="middle">L4</text><rect class="bxa" x="254" y="68" width="44" height="20" rx="3"/><text class="s" x="276" y="83" text-anchor="middle">act</text><rect class="bx" x="318" y="34" width="60" height="26" rx="4"/><text class="s" x="348" y="52" text-anchor="middle">L5</text><rect class="bxa" x="326" y="68" width="44" height="20" rx="3"/><text class="s" x="348" y="83" text-anchor="middle">act</text><rect class="bx" x="390" y="34" width="60" height="26" rx="4"/><text class="s" x="420" y="52" text-anchor="middle">L6</text><rect class="bxa" x="398" y="68" width="44" height="20" rx="3"/><text class="s" x="420" y="83" text-anchor="middle">act</text>
+<text class="s m" x="20" y="112">memory grows with layers: O(N)</text>
+<text class="h" x="20" y="146">Checkpointing: store block inputs</text>
+<rect class="gr dash" x="24" y="152" width="208" height="66" rx="6"/>
+<rect class="gr dash" x="240" y="152" width="208" height="66" rx="6"/>
+<text class="s m" x="128" y="236" text-anchor="middle">block1</text>
+<text class="s m" x="344" y="236" text-anchor="middle">block2</text>
+<rect class="bx" x="30" y="158" width="60" height="26" rx="4"/><text class="s" x="60" y="176" text-anchor="middle">L1</text><rect class="bxo" x="38" y="192" width="44" height="20" rx="3"/><text class="s" x="60" y="207" text-anchor="middle">in</text><rect class="bx" x="102" y="158" width="60" height="26" rx="4"/><text class="s" x="132" y="176" text-anchor="middle">L2</text><rect class="bx dash" x="110" y="192" width="44" height="20" rx="3"/><text class="s m" x="132" y="207" text-anchor="middle">redo</text><rect class="bx" x="174" y="158" width="60" height="26" rx="4"/><text class="s" x="204" y="176" text-anchor="middle">L3</text><rect class="bx dash" x="182" y="192" width="44" height="20" rx="3"/><text class="s m" x="204" y="207" text-anchor="middle">redo</text><rect class="bx" x="246" y="158" width="60" height="26" rx="4"/><text class="s" x="276" y="176" text-anchor="middle">L4</text><rect class="bxo" x="254" y="192" width="44" height="20" rx="3"/><text class="s" x="276" y="207" text-anchor="middle">in</text><rect class="bx" x="318" y="158" width="60" height="26" rx="4"/><text class="s" x="348" y="176" text-anchor="middle">L5</text><rect class="bx dash" x="326" y="192" width="44" height="20" rx="3"/><text class="s m" x="348" y="207" text-anchor="middle">redo</text><rect class="bx" x="390" y="158" width="60" height="26" rx="4"/><text class="s" x="420" y="176" text-anchor="middle">L6</text><rect class="bx dash" x="398" y="192" width="44" height="20" rx="3"/><text class="s m" x="420" y="207" text-anchor="middle">redo</text>
+<text class="s wa" x="20" y="262">backward re-runs each block: +1 forward pass</text>
+</svg>
+<figcaption>Checkpointing keeps only each block's input and rebuilds the rest during backward: less memory, one extra forward.</figcaption>
+</figure>
+
 Checkpointing payoff depends on ratio of memory savings to compute overhead. For transformers with many identical blocks, usually worth it. For models with lightweight layers, recomputation overhead may not justify memory savings.
 
 One critical requirement: checkpointed function must be deterministic. If it contains dropout with different random seed during recomputation, gradients go wrong. PyTorch handles this by saving and restoring RNG state, but custom stochastic operations need explicit care.
@@ -491,6 +617,36 @@ model = torch.compile(model)               # one line — that's it
 Under hood, three systems work together. **TorchDynamo** hooks into Python interpreter at bytecode level, watches model forward pass, and captures PyTorch operations into FX graph — clean intermediate representation. **TorchInductor**, compiler backend, takes FX graph and generates optimized machine code: fusing operations, cutting memory round-trips, and generating custom Triton kernels for GPU (or C++ for CPU). Compiled code gets cached, so future calls skip compilation step.
 
 When Dynamo hits Python code it cannot trace — dynamic control flow, calls to non-PyTorch libraries — it creates **graph break**. Code on one side runs compiled, break itself runs in eager mode, and code after break gets compiled separately. This fallback is why `torch.compile` works on real models where TorchScript choked.
+
+<figure class="dg">
+<svg viewBox="0 0 480 300" role="img" aria-label="torch.compile pipeline: Python forward, TorchDynamo reads bytecode, FX graph, TorchInductor fuses ops, then Triton kernels for GPU or C++ for CPU. With a graph break, code runs as compiled graph 1, then eager Python, then compiled graph 2.">
+<defs><marker id="b0803f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="140" y="22" text-anchor="middle">torch.compile</text>
+<rect class="bxa" x="30" y="34" width="220" height="32" rx="6"/><text class="s" x="140.0" y="55" text-anchor="middle">forward() in Python</text>
+<path class="ln" d="M140,66 V84" marker-end="url(#b0803f)"/>
+<rect class="bx" x="30" y="86" width="220" height="32" rx="6"/><text class="s" x="140.0" y="107" text-anchor="middle">TorchDynamo: reads bytecode</text>
+<path class="ln" d="M140,118 V136" marker-end="url(#b0803f)"/>
+<rect class="bx" x="30" y="138" width="220" height="32" rx="6"/><text class="s" x="140.0" y="159" text-anchor="middle">FX graph</text>
+<path class="ln" d="M140,170 V188" marker-end="url(#b0803f)"/>
+<rect class="bx" x="30" y="190" width="220" height="32" rx="6"/><text class="s" x="140.0" y="211" text-anchor="middle">TorchInductor: fuses ops</text>
+<path class="ln" d="M100,222 L84,240" marker-end="url(#b0803f)"/>
+<path class="ln" d="M180,222 L196,240" marker-end="url(#b0803f)"/>
+<rect class="bxo" x="30" y="242" width="105" height="32" rx="6"/><text class="s" x="82.5" y="263" text-anchor="middle">Triton (GPU)</text>
+<rect class="bxo" x="145" y="242" width="105" height="32" rx="6"/><text class="s" x="197.5" y="263" text-anchor="middle">C++ (CPU)</text>
+<text class="s m" x="140" y="292" text-anchor="middle">compiled code is cached</text>
+<line class="gr" x1="275" y1="10" x2="275" y2="290"/>
+<text class="h" x="380" y="22" text-anchor="middle">with a graph break</text>
+<rect class="bxa" x="295" y="86" width="170" height="32" rx="6"/><text class="s" x="380.0" y="107" text-anchor="middle">graph 1: compiled</text>
+<path class="ln" d="M380,118 V136" marker-end="url(#b0803f)"/>
+<rect class="bxw" x="295" y="138" width="170" height="32" rx="6"/><text class="s" x="380.0" y="159" text-anchor="middle">eager: untraceable</text>
+<path class="ln" d="M380,170 V188" marker-end="url(#b0803f)"/>
+<rect class="bxa" x="295" y="190" width="170" height="32" rx="6"/><text class="s" x="380.0" y="211" text-anchor="middle">graph 2: compiled</text>
+<text class="s m" x="380" y="60" text-anchor="middle">Dynamo splits the code</text>
+<text class="s ok" x="380" y="250" text-anchor="middle">keeps running,</text>
+<text class="s ok" x="380" y="268" text-anchor="middle">no crash</text>
+</svg>
+<figcaption>Dynamo captures a graph and Inductor turns it into fused kernels; code it cannot trace runs eagerly between two compiled pieces.</figcaption>
+</figure>
 
 Three compilation modes matter:
 
@@ -525,6 +681,21 @@ model = DDP(model, device_ids=[local_rank])
 FSDP goes further. Instead of replicating full model on each GPU, it **shards** parameters, gradients, and optimizer states across GPUs. Each GPU holds only fraction of model. During forward, it gathers needed parameters from other GPUs, computes, then releases them. This is PyTorch equivalent of DeepSpeed's ZeRO-3. It enables training models far larger than one GPU's memory.
 
 Tradeoff: DDP is simpler, more mature, and faster for models that fit in GPU memory. FSDP has more communication overhead but unlocks models that otherwise cannot train. If model fits on one GPU, use DDP. If not, use FSDP.
+
+<figure class="dg">
+<svg viewBox="0 0 480 300" role="img" aria-label="Four GPUs. With DDP each GPU holds full params, grads and optimizer state, and gradients are all-reduced. With FSDP each GPU holds only a quarter shard of each, and gathers params when it needs them.">
+<defs><marker id="b0803g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="20" y="22">DDP: full copy on every GPU</text>
+<rect class="bx" x="30" y="32" width="96" height="66" rx="6"/><rect class="bxa" x="36" y="38" width="84" height="16"/><text class="s" x="78" y="50" text-anchor="middle">params</text><rect class="bxa" x="36" y="58" width="84" height="16"/><text class="s" x="78" y="70" text-anchor="middle">grads</text><rect class="bxa" x="36" y="78" width="84" height="16"/><text class="s" x="78" y="90" text-anchor="middle">optim</text><text class="s m" x="78" y="114" text-anchor="middle">GPU 0</text><rect class="bx" x="142" y="32" width="96" height="66" rx="6"/><rect class="bxa" x="148" y="38" width="84" height="16"/><text class="s" x="190" y="50" text-anchor="middle">params</text><rect class="bxa" x="148" y="58" width="84" height="16"/><text class="s" x="190" y="70" text-anchor="middle">grads</text><rect class="bxa" x="148" y="78" width="84" height="16"/><text class="s" x="190" y="90" text-anchor="middle">optim</text><text class="s m" x="190" y="114" text-anchor="middle">GPU 1</text><rect class="bx" x="254" y="32" width="96" height="66" rx="6"/><rect class="bxa" x="260" y="38" width="84" height="16"/><text class="s" x="302" y="50" text-anchor="middle">params</text><rect class="bxa" x="260" y="58" width="84" height="16"/><text class="s" x="302" y="70" text-anchor="middle">grads</text><rect class="bxa" x="260" y="78" width="84" height="16"/><text class="s" x="302" y="90" text-anchor="middle">optim</text><text class="s m" x="302" y="114" text-anchor="middle">GPU 2</text><rect class="bx" x="366" y="32" width="96" height="66" rx="6"/><rect class="bxa" x="372" y="38" width="84" height="16"/><text class="s" x="414" y="50" text-anchor="middle">params</text><rect class="bxa" x="372" y="58" width="84" height="16"/><text class="s" x="414" y="70" text-anchor="middle">grads</text><rect class="bxa" x="372" y="78" width="84" height="16"/><text class="s" x="414" y="90" text-anchor="middle">optim</text><text class="s m" x="414" y="114" text-anchor="middle">GPU 3</text>
+<path class="la" d="M80,126 H400" marker-start="url(#b0803g)" marker-end="url(#b0803g)"/>
+<text class="s ac" x="240" y="144" text-anchor="middle">all-reduce gradients</text>
+<text class="h" x="20" y="176">FSDP: each GPU holds 1/4</text>
+<text class="s m" x="460" y="176" text-anchor="end">same rows as above</text>
+<rect class="bx" x="30" y="186" width="96" height="66" rx="6"/><rect class="gr dash" x="36" y="192" width="84" height="16"/><rect class="bxa" x="36" y="192" width="21" height="16"/><rect class="gr dash" x="36" y="212" width="84" height="16"/><rect class="bxa" x="36" y="212" width="21" height="16"/><rect class="gr dash" x="36" y="232" width="84" height="16"/><rect class="bxa" x="36" y="232" width="21" height="16"/><text class="s m" x="78" y="268" text-anchor="middle">GPU 0</text><rect class="bx" x="142" y="186" width="96" height="66" rx="6"/><rect class="gr dash" x="148" y="192" width="84" height="16"/><rect class="bxa" x="169" y="192" width="21" height="16"/><rect class="gr dash" x="148" y="212" width="84" height="16"/><rect class="bxa" x="169" y="212" width="21" height="16"/><rect class="gr dash" x="148" y="232" width="84" height="16"/><rect class="bxa" x="169" y="232" width="21" height="16"/><text class="s m" x="190" y="268" text-anchor="middle">GPU 1</text><rect class="bx" x="254" y="186" width="96" height="66" rx="6"/><rect class="gr dash" x="260" y="192" width="84" height="16"/><rect class="bxa" x="302" y="192" width="21" height="16"/><rect class="gr dash" x="260" y="212" width="84" height="16"/><rect class="bxa" x="302" y="212" width="21" height="16"/><rect class="gr dash" x="260" y="232" width="84" height="16"/><rect class="bxa" x="302" y="232" width="21" height="16"/><text class="s m" x="302" y="268" text-anchor="middle">GPU 2</text><rect class="bx" x="366" y="186" width="96" height="66" rx="6"/><rect class="gr dash" x="372" y="192" width="84" height="16"/><rect class="bxa" x="435" y="192" width="21" height="16"/><rect class="gr dash" x="372" y="212" width="84" height="16"/><rect class="bxa" x="435" y="212" width="21" height="16"/><rect class="gr dash" x="372" y="232" width="84" height="16"/><rect class="bxa" x="435" y="232" width="21" height="16"/><text class="s m" x="414" y="268" text-anchor="middle">GPU 3</text>
+<text class="s m" x="20" y="292">gather params for a layer, compute, free them</text>
+</svg>
+<figcaption>DDP copies the whole model state to every GPU; FSDP shards params, grads and optimizer state so each GPU keeps a quarter.</figcaption>
+</figure>
 
 ## The Gotchas That Will Eat Your Afternoon
 

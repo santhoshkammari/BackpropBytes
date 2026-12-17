@@ -34,6 +34,39 @@ Then colleague shuffles data differently and runs same experiment. She gets 91.2
 
 Model didn't change. *Data partition* changed. Five-point swing between worst and best split says nothing about model. Says luck of draw — which spam emails land in test set, which legitimate ones land in training.
 
+<figure class="dg">
+<svg viewBox="0 0 480 170" role="img" aria-label="Dot plot of accuracy for the same model on three shuffles: 91.2, 94.5 and 96.1 percent, a swing of about five points.">
+<text class="h" x="20" y="22">Same model, three shuffles</text>
+<text class="s wa" x="258.143" y="44" text-anchor="middle">≈5-point swing</text>
+<path class="lw" d="M125.1,58 V50 H391.1 V58"/>
+<text class="s" x="125.143" y="76" text-anchor="middle">91.2%</text>
+<circle class="fa" cx="125.1" cy="92" r="6"/>
+<text class="s" x="304.286" y="76" text-anchor="middle">94.5%</text>
+<circle class="fa" cx="304.3" cy="92" r="6"/>
+<text class="s" x="391.143" y="76" text-anchor="middle">96.1%</text>
+<circle class="fa" cx="391.1" cy="92" r="6"/>
+<line class="ln" x1="60" y1="112" x2="440" y2="112"/>
+<line class="ln" x1="60" y1="108" x2="60" y2="116"/>
+<text class="s m" x="60" y="132" text-anchor="middle">90</text>
+<line class="ln" x1="114.286" y1="108" x2="114.286" y2="116"/>
+<text class="s m" x="114.286" y="132" text-anchor="middle">91</text>
+<line class="ln" x1="168.571" y1="108" x2="168.571" y2="116"/>
+<text class="s m" x="168.571" y="132" text-anchor="middle">92</text>
+<line class="ln" x1="222.857" y1="108" x2="222.857" y2="116"/>
+<text class="s m" x="222.857" y="132" text-anchor="middle">93</text>
+<line class="ln" x1="277.143" y1="108" x2="277.143" y2="116"/>
+<text class="s m" x="277.143" y="132" text-anchor="middle">94</text>
+<line class="ln" x1="331.429" y1="108" x2="331.429" y2="116"/>
+<text class="s m" x="331.429" y="132" text-anchor="middle">95</text>
+<line class="ln" x1="385.714" y1="108" x2="385.714" y2="116"/>
+<text class="s m" x="385.714" y="132" text-anchor="middle">96</text>
+<line class="ln" x1="440" y1="108" x2="440" y2="116"/>
+<text class="s m" x="440" y="132" text-anchor="middle">97</text>
+<text class="s m" x="20" y="160">one split = one lucky or unlucky draw</text>
+</svg>
+<figcaption>Only the shuffle changed, yet the score moved by about five points.</figcaption>
+</figure>
+
 Think this way. To judge chef, do not use one dish from one night. Oven may be bad. Ingredients may be off. Watch multiple meals, different nights, different ingredients. Same idea behind cross-validation: don't judge model on one random slice. Judge on several.
 
 Single test score = anecdote. Distribution of test scores = evidence.
@@ -47,6 +80,104 @@ Want to evaluate classifier without wasting data or depending on one lucky split
 Folds: 1 [A, B]. 2 [C, D]. 3 [E, F]. 4 [G, H]. 5 [I, J].
 
 Now run five rounds. Round 1: hold out Fold 1 as test set, train on Folds 2 through 5 (eight emails). Measure accuracy on Fold 1. Round 2: hold out Fold 2, train on rest. Keep going until every fold serves as test set once.
+
+<figure class="dg">
+<svg viewBox="0 0 480 276" role="img" aria-label="Five rounds of 5-fold cross-validation on emails A to J. In each round a different fold of two emails is the test set and the other eight emails train the model; the five scores are averaged.">
+<text class="s m" x="120" y="36" text-anchor="middle">fold 1</text>
+<text class="s m" x="186" y="36" text-anchor="middle">fold 2</text>
+<text class="s m" x="252" y="36" text-anchor="middle">fold 3</text>
+<text class="s m" x="318" y="36" text-anchor="middle">fold 4</text>
+<text class="s m" x="384" y="36" text-anchor="middle">fold 5</text>
+<text class="s" x="20" y="66">round 1</text>
+<rect class="bxa" x="90" y="46" width="60" height="30" rx="4"/>
+<text class="mono" x="110" y="66" text-anchor="middle">A</text>
+<text class="mono" x="130" y="66" text-anchor="middle">B</text>
+<rect class="bx" x="156" y="46" width="60" height="30" rx="4"/>
+<text class="mono wa" x="176" y="66" text-anchor="middle">C</text>
+<text class="mono" x="196" y="66" text-anchor="middle">D</text>
+<rect class="bx" x="222" y="46" width="60" height="30" rx="4"/>
+<text class="mono" x="242" y="66" text-anchor="middle">E</text>
+<text class="mono wa" x="262" y="66" text-anchor="middle">F</text>
+<rect class="bx" x="288" y="46" width="60" height="30" rx="4"/>
+<text class="mono" x="308" y="66" text-anchor="middle">G</text>
+<text class="mono" x="328" y="66" text-anchor="middle">H</text>
+<rect class="bx" x="354" y="46" width="60" height="30" rx="4"/>
+<text class="mono wa" x="374" y="66" text-anchor="middle">I</text>
+<text class="mono" x="394" y="66" text-anchor="middle">J</text>
+<text class="s ac" x="424" y="66">acc 1</text>
+<text class="s" x="20" y="102">round 2</text>
+<rect class="bx" x="90" y="82" width="60" height="30" rx="4"/>
+<text class="mono" x="110" y="102" text-anchor="middle">A</text>
+<text class="mono" x="130" y="102" text-anchor="middle">B</text>
+<rect class="bxa" x="156" y="82" width="60" height="30" rx="4"/>
+<text class="mono wa" x="176" y="102" text-anchor="middle">C</text>
+<text class="mono" x="196" y="102" text-anchor="middle">D</text>
+<rect class="bx" x="222" y="82" width="60" height="30" rx="4"/>
+<text class="mono" x="242" y="102" text-anchor="middle">E</text>
+<text class="mono wa" x="262" y="102" text-anchor="middle">F</text>
+<rect class="bx" x="288" y="82" width="60" height="30" rx="4"/>
+<text class="mono" x="308" y="102" text-anchor="middle">G</text>
+<text class="mono" x="328" y="102" text-anchor="middle">H</text>
+<rect class="bx" x="354" y="82" width="60" height="30" rx="4"/>
+<text class="mono wa" x="374" y="102" text-anchor="middle">I</text>
+<text class="mono" x="394" y="102" text-anchor="middle">J</text>
+<text class="s ac" x="424" y="102">acc 2</text>
+<text class="s" x="20" y="138">round 3</text>
+<rect class="bx" x="90" y="118" width="60" height="30" rx="4"/>
+<text class="mono" x="110" y="138" text-anchor="middle">A</text>
+<text class="mono" x="130" y="138" text-anchor="middle">B</text>
+<rect class="bx" x="156" y="118" width="60" height="30" rx="4"/>
+<text class="mono wa" x="176" y="138" text-anchor="middle">C</text>
+<text class="mono" x="196" y="138" text-anchor="middle">D</text>
+<rect class="bxa" x="222" y="118" width="60" height="30" rx="4"/>
+<text class="mono" x="242" y="138" text-anchor="middle">E</text>
+<text class="mono wa" x="262" y="138" text-anchor="middle">F</text>
+<rect class="bx" x="288" y="118" width="60" height="30" rx="4"/>
+<text class="mono" x="308" y="138" text-anchor="middle">G</text>
+<text class="mono" x="328" y="138" text-anchor="middle">H</text>
+<rect class="bx" x="354" y="118" width="60" height="30" rx="4"/>
+<text class="mono wa" x="374" y="138" text-anchor="middle">I</text>
+<text class="mono" x="394" y="138" text-anchor="middle">J</text>
+<text class="s ac" x="424" y="138">acc 3</text>
+<text class="s" x="20" y="174">round 4</text>
+<rect class="bx" x="90" y="154" width="60" height="30" rx="4"/>
+<text class="mono" x="110" y="174" text-anchor="middle">A</text>
+<text class="mono" x="130" y="174" text-anchor="middle">B</text>
+<rect class="bx" x="156" y="154" width="60" height="30" rx="4"/>
+<text class="mono wa" x="176" y="174" text-anchor="middle">C</text>
+<text class="mono" x="196" y="174" text-anchor="middle">D</text>
+<rect class="bx" x="222" y="154" width="60" height="30" rx="4"/>
+<text class="mono" x="242" y="174" text-anchor="middle">E</text>
+<text class="mono wa" x="262" y="174" text-anchor="middle">F</text>
+<rect class="bxa" x="288" y="154" width="60" height="30" rx="4"/>
+<text class="mono" x="308" y="174" text-anchor="middle">G</text>
+<text class="mono" x="328" y="174" text-anchor="middle">H</text>
+<rect class="bx" x="354" y="154" width="60" height="30" rx="4"/>
+<text class="mono wa" x="374" y="174" text-anchor="middle">I</text>
+<text class="mono" x="394" y="174" text-anchor="middle">J</text>
+<text class="s ac" x="424" y="174">acc 4</text>
+<text class="s" x="20" y="210">round 5</text>
+<rect class="bx" x="90" y="190" width="60" height="30" rx="4"/>
+<text class="mono" x="110" y="210" text-anchor="middle">A</text>
+<text class="mono" x="130" y="210" text-anchor="middle">B</text>
+<rect class="bx" x="156" y="190" width="60" height="30" rx="4"/>
+<text class="mono wa" x="176" y="210" text-anchor="middle">C</text>
+<text class="mono" x="196" y="210" text-anchor="middle">D</text>
+<rect class="bx" x="222" y="190" width="60" height="30" rx="4"/>
+<text class="mono" x="242" y="210" text-anchor="middle">E</text>
+<text class="mono wa" x="262" y="210" text-anchor="middle">F</text>
+<rect class="bx" x="288" y="190" width="60" height="30" rx="4"/>
+<text class="mono" x="308" y="210" text-anchor="middle">G</text>
+<text class="mono" x="328" y="210" text-anchor="middle">H</text>
+<rect class="bxa" x="354" y="190" width="60" height="30" rx="4"/>
+<text class="mono wa" x="374" y="210" text-anchor="middle">I</text>
+<text class="mono" x="394" y="210" text-anchor="middle">J</text>
+<text class="s ac" x="424" y="210">acc 5</text>
+<text class="s m" x="20" y="244">highlighted: test fold · spam (marked): C, F, I</text>
+<text class="s ok" x="20" y="266">CV score = mean of acc 1 … acc 5</text>
+</svg>
+<figcaption>Each round tests on a new fold; every email is tested once and trains four times.</figcaption>
+</figure>
 
 End result: five accuracy scores — one per round. Average them. That average estimates how model performs on unseen emails.
 
@@ -63,6 +194,29 @@ When k is small — say k=2 — each fold uses only 50% of data for training. Mo
 When k is large — say k = n, Leave-One-Out Cross-Validation (LOOCV) — each fold trains on n−1 examples, almost whole dataset. Bias is tiny. Surprise: estimate variance actually *increases*. Feels backward first time. Training on nearly all data sounds stable. But training sets overlap almost completely — difference between any two is one data point — so models are nearly identical, and per-fold scores are highly correlated. Averaging highly correlated numbers barely reduces variance. If one data point is influential — outlier or mislabeled example — leaving it out swings score hard.
 
 Sweet spot sits between extremes. Kohavi's 1995 empirical study — still heavily cited — found k=10 usually gives best tradeoff: low enough bias (train on 90% of data per fold) and enough diversity between folds to keep variance manageable. k=5 is nearly as good and takes half time. Reason 5 and 10 became community defaults.
+
+<figure class="dg">
+<svg viewBox="0 0 480 226" role="img" aria-label="Bar chart of training share per fold: k=2 trains on 50 percent, k=5 on 80, k=10 on 90, and leave-one-out on all but one row, with the bias and variance trade for each.">
+<text class="h" x="20" y="22">Training share per fold</text>
+<text class="s" x="20" y="54">k = 2</text>
+<rect class="bxw" x="100" y="38" width="130" height="22" rx="2"/>
+<text class="s" x="236" y="54">50%</text>
+<text class="s wa" x="100" y="76">pessimistic: high bias</text>
+<text class="s" x="20" y="100">k = 5</text>
+<rect class="bxo" x="100" y="84" width="208" height="22" rx="2"/>
+<text class="s" x="314" y="100">80%</text>
+<text class="s m" x="100" y="122">nearly as good, half the time</text>
+<text class="s" x="20" y="146">k = 10</text>
+<rect class="bxo" x="100" y="130" width="234" height="22" rx="2"/>
+<text class="s" x="340" y="146">90%</text>
+<text class="s ok" x="100" y="168">Kohavi 1995: best trade</text>
+<text class="s" x="20" y="192">LOOCV</text>
+<rect class="bxw" x="100" y="176" width="258.7" height="22" rx="2"/>
+<text class="s" x="364.7" y="192">n−1</text>
+<text class="s wa" x="100" y="214">near-same folds: high variance</text>
+</svg>
+<figcaption>Small k trains on too little (pessimistic); k = n gives near-identical folds (jumpy); 5 and 10 sit between.</figcaption>
+</figure>
 
 In practice, I use 5-fold for exploratory work and early experiments. For final performance reporting — number that goes in paper or stakeholder presentation — I use 10, or Repeated K-Fold (more later).
 
@@ -95,6 +249,53 @@ Back to spam classifier. Out of 2,000 emails, 300 are spam — 15%. In standard 
 When fold with 90 spam emails becomes test set, model trained on fewer spam examples. When fold with 30 spam emails is test set, model looks great — only because test set underrepresents hard cases. Fold scores bounce around because splits are imbalanced, not because model changed.
 
 **Stratified K-Fold** fixes this. Each fold gets about same class proportions as full dataset. If full dataset is 15% spam, each fold stays near 15% spam. Mechanics stay same as regular K-Fold — five rounds, hold one out, average scores — but example-to-fold assignment is constrained to preserve class ratios.
+
+<figure class="dg">
+<svg viewBox="0 0 480 244" role="img" aria-label="Spam emails per fold of 400. A random split can give folds 90, 30, 60, 60 and 60 spam. Stratified K-Fold gives every fold 60, which is 15 percent.">
+<text class="h" x="20" y="22">K-Fold, random</text>
+<text class="s m" x="20" y="40">spam per fold of 400</text>
+<line class="ln" x1="24" y1="170" x2="222" y2="170"/>
+<line class="gr dash" x1="24" y1="110" x2="222" y2="110"/>
+<rect class="bxw" x="34" y="80" width="26" height="90" rx="2"/>
+<text class="s" x="47" y="74" text-anchor="middle">90</text>
+<text class="s m" x="47" y="188" text-anchor="middle">1</text>
+<rect class="bxw" x="72" y="140" width="26" height="30" rx="2"/>
+<text class="s" x="85" y="134" text-anchor="middle">30</text>
+<text class="s m" x="85" y="188" text-anchor="middle">2</text>
+<rect class="bxa" x="110" y="110" width="26" height="60" rx="2"/>
+<text class="s" x="123" y="104" text-anchor="middle">60</text>
+<text class="s m" x="123" y="188" text-anchor="middle">3</text>
+<rect class="bxa" x="148" y="110" width="26" height="60" rx="2"/>
+<text class="s" x="161" y="104" text-anchor="middle">60</text>
+<text class="s m" x="161" y="188" text-anchor="middle">4</text>
+<rect class="bxa" x="186" y="110" width="26" height="60" rx="2"/>
+<text class="s" x="199" y="104" text-anchor="middle">60</text>
+<text class="s m" x="199" y="188" text-anchor="middle">5</text>
+<text class="s wa" x="20" y="212">scores bounce</text>
+<text class="h" x="260" y="22">Stratified</text>
+<text class="s m" x="260" y="40">spam per fold of 400</text>
+<line class="ln" x1="264" y1="170" x2="462" y2="170"/>
+<line class="gr dash" x1="264" y1="110" x2="462" y2="110"/>
+<rect class="bxa" x="274" y="110" width="26" height="60" rx="2"/>
+<text class="s" x="287" y="104" text-anchor="middle">60</text>
+<text class="s m" x="287" y="188" text-anchor="middle">1</text>
+<rect class="bxa" x="312" y="110" width="26" height="60" rx="2"/>
+<text class="s" x="325" y="104" text-anchor="middle">60</text>
+<text class="s m" x="325" y="188" text-anchor="middle">2</text>
+<rect class="bxa" x="350" y="110" width="26" height="60" rx="2"/>
+<text class="s" x="363" y="104" text-anchor="middle">60</text>
+<text class="s m" x="363" y="188" text-anchor="middle">3</text>
+<rect class="bxa" x="388" y="110" width="26" height="60" rx="2"/>
+<text class="s" x="401" y="104" text-anchor="middle">60</text>
+<text class="s m" x="401" y="188" text-anchor="middle">4</text>
+<rect class="bxa" x="426" y="110" width="26" height="60" rx="2"/>
+<text class="s" x="439" y="104" text-anchor="middle">60</text>
+<text class="s m" x="439" y="188" text-anchor="middle">5</text>
+<text class="s ok" x="260" y="212">each fold 15%</text>
+<text class="s m" x="20" y="236">dashed line: 60 spam = 15% of 400</text>
+</svg>
+<figcaption>A random split can pile spam into one fold; stratified folds each keep the same 15% spam.</figcaption>
+</figure>
 
 For classification tasks, Stratified K-Fold should be default. Not nice option. Default.
 
@@ -143,6 +344,47 @@ for i, (train_idx, test_idx) in enumerate(tscv.split(np.arange(n_samples))):
 # Fold 4: Train [0..833]   (834 samples) → Test [834..999]  (166 samples)
 ```
 
+<figure class="dg">
+<svg viewBox="0 0 480 244" role="img" aria-label="TimeSeriesSplit with 5 splits on 1000 rows: the training window grows from 166 to 834 rows and each test chunk of about 167 rows always comes right after it in time.">
+<text class="h" x="20" y="22">TimeSeriesSplit(n_splits=5), 1000 rows</text>
+<text class="s" x="20" y="53">fold 0</text>
+<rect class="bxa" x="80" y="38" width="63.08" height="20" rx="2"/>
+<text class="s" x="111.54" y="53" text-anchor="middle">166</text>
+<rect class="bxo" x="143.08" y="38" width="63.46" height="20" rx="2"/>
+<text class="s" x="174.81" y="53" text-anchor="middle">167</text>
+<text class="s" x="20" y="83">fold 1</text>
+<rect class="bxa" x="80" y="68" width="126.54" height="20" rx="2"/>
+<text class="s" x="143.27" y="83" text-anchor="middle">333</text>
+<rect class="bxo" x="206.54" y="68" width="63.46" height="20" rx="2"/>
+<text class="s" x="238.27" y="83" text-anchor="middle">167</text>
+<text class="s" x="20" y="113">fold 2</text>
+<rect class="bxa" x="80" y="98" width="190" height="20" rx="2"/>
+<text class="s" x="175" y="113" text-anchor="middle">500</text>
+<rect class="bxo" x="270" y="98" width="63.46" height="20" rx="2"/>
+<text class="s" x="301.73" y="113" text-anchor="middle">167</text>
+<text class="s" x="20" y="143">fold 3</text>
+<rect class="bxa" x="80" y="128" width="253.46" height="20" rx="2"/>
+<text class="s" x="206.73" y="143" text-anchor="middle">667</text>
+<rect class="bxo" x="333.46" y="128" width="63.46" height="20" rx="2"/>
+<text class="s" x="365.19" y="143" text-anchor="middle">167</text>
+<text class="s" x="20" y="173">fold 4</text>
+<rect class="bxa" x="80" y="158" width="316.92" height="20" rx="2"/>
+<text class="s" x="238.46" y="173" text-anchor="middle">834</text>
+<rect class="bxo" x="396.92" y="158" width="63.08" height="20" rx="2"/>
+<text class="s" x="428.46" y="173" text-anchor="middle">166</text>
+<line class="ln" x1="80" y1="196" x2="460" y2="196"/>
+<line class="ln" x1="80" y1="192" x2="80" y2="200"/>
+<text class="s m" x="80" y="214" text-anchor="middle">0</text>
+<line class="ln" x1="270" y1="192" x2="270" y2="200"/>
+<text class="s m" x="270" y="214" text-anchor="middle">500</text>
+<line class="ln" x1="460" y1="192" x2="460" y2="200"/>
+<text class="s m" x="460" y="214" text-anchor="middle">1000</text>
+<text class="s m" x="20" y="236">left bar: train · right bar: test</text>
+<text class="s m" x="460" y="236" text-anchor="end">time →</text>
+</svg>
+<figcaption>The training window only grows forward, and the test chunk always comes after it in time.</figcaption>
+</figure>
+
 Notice training set grows with each fold. First fold trains on very little data, so score may be poor. Not problem — this reflects reality. Early in time series, you do not have much history to learn from.
 
 For financial data, story gets subtler. Marcos López de Prado introduced **purged cross-validation** in *Advances in Financial Machine Learning*. Idea: even after splitting by time, some training samples may have label windows overlapping test period. Purging removes contaminated training samples. Add **embargo** period — buffer between training and test — to guard against delayed information leakage from slow market reactions. If you work with financial time series, read this.
@@ -156,6 +398,65 @@ Back to email classifier. New wrinkle: 50 users are power users, each contributi
 This is **group leakage**. Model learned source, not pattern. Shows up everywhere: medical imaging where one patient contributes multiple scans, NLP datasets where one author writes multiple documents, sensor data where one device generates thousands of readings.
 
 **Group K-Fold** keeps all data from same group in same fold. All of Alice's emails stay together — either all in training or all in testing, never split across both. You provide `groups` array telling splitter which rows belong together.
+
+<figure class="dg">
+<svg viewBox="0 0 480 232" role="img" aria-label="Four users with five emails each. Plain K-Fold puts some of Alice's emails in test and the rest in train. Group K-Fold puts all of Alice's emails in test and none in train.">
+<text class="h" x="20" y="22">K-Fold by row</text>
+<text class="s" x="20" y="55">Alice</text>
+<rect class="fa" x="80" y="42" width="18" height="18" rx="3"/>
+<rect class="bx" x="104" y="42" width="18" height="18" rx="3"/>
+<rect class="bx" x="128" y="42" width="18" height="18" rx="3"/>
+<rect class="fa" x="152" y="42" width="18" height="18" rx="3"/>
+<rect class="bx" x="176" y="42" width="18" height="18" rx="3"/>
+<text class="s" x="20" y="85">user 2</text>
+<rect class="bx" x="80" y="72" width="18" height="18" rx="3"/>
+<rect class="bx" x="104" y="72" width="18" height="18" rx="3"/>
+<rect class="fa" x="128" y="72" width="18" height="18" rx="3"/>
+<rect class="bx" x="152" y="72" width="18" height="18" rx="3"/>
+<rect class="bx" x="176" y="72" width="18" height="18" rx="3"/>
+<text class="s" x="20" y="115">user 3</text>
+<rect class="bx" x="80" y="102" width="18" height="18" rx="3"/>
+<rect class="fa" x="104" y="102" width="18" height="18" rx="3"/>
+<rect class="bx" x="128" y="102" width="18" height="18" rx="3"/>
+<rect class="bx" x="152" y="102" width="18" height="18" rx="3"/>
+<rect class="bx" x="176" y="102" width="18" height="18" rx="3"/>
+<text class="s" x="20" y="145">user 4</text>
+<rect class="bx" x="80" y="132" width="18" height="18" rx="3"/>
+<rect class="bx" x="104" y="132" width="18" height="18" rx="3"/>
+<rect class="bx" x="128" y="132" width="18" height="18" rx="3"/>
+<rect class="bx" x="152" y="132" width="18" height="18" rx="3"/>
+<rect class="fa" x="176" y="132" width="18" height="18" rx="3"/>
+<text class="s wa" x="20" y="180">Alice on both sides</text>
+<text class="h" x="260" y="22">Group K-Fold</text>
+<text class="s" x="260" y="55">Alice</text>
+<rect class="fa" x="320" y="42" width="18" height="18" rx="3"/>
+<rect class="fa" x="344" y="42" width="18" height="18" rx="3"/>
+<rect class="fa" x="368" y="42" width="18" height="18" rx="3"/>
+<rect class="fa" x="392" y="42" width="18" height="18" rx="3"/>
+<rect class="fa" x="416" y="42" width="18" height="18" rx="3"/>
+<text class="s" x="260" y="85">user 2</text>
+<rect class="bx" x="320" y="72" width="18" height="18" rx="3"/>
+<rect class="bx" x="344" y="72" width="18" height="18" rx="3"/>
+<rect class="bx" x="368" y="72" width="18" height="18" rx="3"/>
+<rect class="bx" x="392" y="72" width="18" height="18" rx="3"/>
+<rect class="bx" x="416" y="72" width="18" height="18" rx="3"/>
+<text class="s" x="260" y="115">user 3</text>
+<rect class="bx" x="320" y="102" width="18" height="18" rx="3"/>
+<rect class="bx" x="344" y="102" width="18" height="18" rx="3"/>
+<rect class="bx" x="368" y="102" width="18" height="18" rx="3"/>
+<rect class="bx" x="392" y="102" width="18" height="18" rx="3"/>
+<rect class="bx" x="416" y="102" width="18" height="18" rx="3"/>
+<text class="s" x="260" y="145">user 4</text>
+<rect class="bx" x="320" y="132" width="18" height="18" rx="3"/>
+<rect class="bx" x="344" y="132" width="18" height="18" rx="3"/>
+<rect class="bx" x="368" y="132" width="18" height="18" rx="3"/>
+<rect class="bx" x="392" y="132" width="18" height="18" rx="3"/>
+<rect class="bx" x="416" y="132" width="18" height="18" rx="3"/>
+<text class="s ok" x="260" y="180">Alice only in test</text>
+<text class="s m" x="20" y="220">filled: test email · open: train email</text>
+</svg>
+<figcaption>Group K-Fold keeps each user whole: all of Alice's emails sit on one side.</figcaption>
+</figure>
 
 ```python
 from sklearn.model_selection import GroupKFold
@@ -265,6 +566,43 @@ print(f"Unbiased estimate: {nested_scores.mean():.4f} ± {nested_scores.std():.4
 
 When do you need this? Whenever you tune hyperparameters *and* report final performance in same experiment. If you have completely separate held-out test set that you never use for decisions, single-level CV for tuning is fine. But if paper or dashboard quotes CV score as "expected performance," that number must come from outer loop. Cost is computational — 5 outer folds × 3 inner folds × 12 hyperparameter combos = 180 model fits. Worth it for honesty.
 
+<figure class="dg">
+<svg viewBox="0 0 480 310" role="img" aria-label="Nested cross-validation: the outer loop has 5 folds. Inside each outer training part, an inner 3-fold grid search tries 12 combinations, refits the best one, and the outer test fold scores it. That is 180 fits.">
+<defs><marker id="b0403g1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b0403g2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="20" y="22">Nested CV: tune inside, score outside</text>
+<text class="s m" x="20" y="48">outer loop: 5 folds</text>
+<rect class="bx" x="20" y="56" width="88" height="30" rx="5"/>
+<text class="s" x="64" y="74.4" text-anchor="middle">train</text>
+<rect class="bx" x="108" y="56" width="88" height="30" rx="5"/>
+<text class="s" x="152" y="74.4" text-anchor="middle">train</text>
+<rect class="bx" x="196" y="56" width="88" height="30" rx="5"/>
+<text class="s" x="240" y="74.4" text-anchor="middle">train</text>
+<rect class="bx" x="284" y="56" width="88" height="30" rx="5"/>
+<text class="s" x="328" y="74.4" text-anchor="middle">train</text>
+<rect class="bxw" x="372" y="56" width="88" height="30" rx="5"/>
+<text class="s" x="416" y="74.4" text-anchor="middle">test</text>
+<path class="ln dash" d="M20,88 V128"/>
+<path class="ln dash" d="M372,88 V128"/>
+<text class="s m" x="196" y="114" text-anchor="middle">inner loop: 3 folds</text>
+<rect class="bx" x="20" y="130" width="117.33" height="30" rx="5"/>
+<text class="s" x="78.665" y="148.4" text-anchor="middle">fit</text>
+<rect class="bx" x="137.33" y="130" width="117.33" height="30" rx="5"/>
+<text class="s" x="195.995" y="148.4" text-anchor="middle">fit</text>
+<rect class="bxa" x="254.66" y="130" width="117.33" height="30" rx="5"/>
+<text class="s" x="313.325" y="148.4" text-anchor="middle">val</text>
+<path class="ln" d="M196,160 V180" marker-end="url(#b0403g1)"/>
+<rect class="bxa" x="20" y="182" width="352" height="34" rx="5"/>
+<text class="s" x="196" y="202.4" text-anchor="middle">GridSearchCV: 12 combos × 3 folds</text>
+<path class="ln" d="M196,216 V236" marker-end="url(#b0403g1)"/>
+<rect class="bx" x="20" y="238" width="352" height="30" rx="5"/>
+<text class="s" x="196" y="256.4" text-anchor="middle">best combo → refit on outer train</text>
+<path class="la" d="M372,253 H416 V88" marker-end="url(#b0403g2)"/>
+<text class="s ac" x="422" y="176">score</text>
+<text class="s m" x="20" y="296">5 outer × 3 inner × 12 combos = 180 fits</text>
+</svg>
+<figcaption>The inner loop tunes on the outer training part only; the outer test fold never sees the tuning.</figcaption>
+</figure>
+
 ## Comparing Models on the Same Folds
 
 If you compare two models — Random Forest versus Logistic Regression — on *different* random folds, comparison is apples to oranges. One model may get lucky folds. Other gets hard ones. Difference comes from splits, not algorithms.
@@ -321,6 +659,54 @@ If fold scores have **high variance on small data**, each fold is small, noisy s
 If one or two folds are **dramatically worse** than rest, data likely contains subpopulation or context shift. Some folds hold cluster of unusual examples — different region, different time period, different user segment. Valuable signal. It says model performance varies by context, and production will show same thing.
 
 If fold scores are **suspiciously uniform** and mean is **suspiciously high**, check for data leakage. When information leaks from test to train, model performs consistently well everywhere — too well. Scariest pattern because it looks like success.
+
+<figure class="dg">
+<svg viewBox="0 0 480 252" role="img" aria-label="Three dot plots of five fold scores each. Wide spread means small noisy data. Four folds at 0.95 and one at 0.82 means a subgroup or shift. All folds equal and very high means check for leakage.">
+<text class="s ac" x="20" y="26">wide spread → get more data</text>
+<line class="gr" x1="120" y1="34" x2="120" y2="74"/>
+<line class="gr" x1="200" y1="34" x2="200" y2="74"/>
+<line class="gr" x1="280" y1="34" x2="280" y2="74"/>
+<line class="gr" x1="360" y1="34" x2="360" y2="74"/>
+<line class="gr" x1="440" y1="34" x2="440" y2="74"/>
+<line class="ln" x1="120" y1="54" x2="440" y2="54"/>
+<circle class="fa" cx="184.0" cy="54" r="4.5"/>
+<circle class="fa" cx="232.0" cy="54" r="4.5"/>
+<circle class="fa" cx="280.0" cy="54" r="4.5"/>
+<circle class="fa" cx="360.0" cy="54" r="4.5"/>
+<circle class="fa" cx="392.0" cy="54" r="4.5"/>
+<text class="s wa" x="20" y="92">one fold far worse → subgroup</text>
+<line class="gr" x1="120" y1="100" x2="120" y2="140"/>
+<line class="gr" x1="200" y1="100" x2="200" y2="140"/>
+<line class="gr" x1="280" y1="100" x2="280" y2="140"/>
+<line class="gr" x1="360" y1="100" x2="360" y2="140"/>
+<line class="gr" x1="440" y1="100" x2="440" y2="140"/>
+<line class="ln" x1="120" y1="120" x2="440" y2="120"/>
+<circle class="fa" cx="152.0" cy="120" r="4.5"/>
+<circle class="fa" cx="360.0" cy="105" r="4.5"/>
+<circle class="fa" cx="360.0" cy="115" r="4.5"/>
+<circle class="fa" cx="360.0" cy="125" r="4.5"/>
+<circle class="fa" cx="360.0" cy="135" r="4.5"/>
+<text class="s wa" x="20" y="158">equal and very high → leak?</text>
+<line class="gr" x1="120" y1="166" x2="120" y2="206"/>
+<line class="gr" x1="200" y1="166" x2="200" y2="206"/>
+<line class="gr" x1="280" y1="166" x2="280" y2="206"/>
+<line class="gr" x1="360" y1="166" x2="360" y2="206"/>
+<line class="gr" x1="440" y1="166" x2="440" y2="206"/>
+<line class="ln" x1="120" y1="186" x2="440" y2="186"/>
+<circle class="fa" cx="416.0" cy="181" r="4.5"/>
+<circle class="fa" cx="416.0" cy="191" r="4.5"/>
+<circle class="fa" cx="424.0" cy="176" r="4.5"/>
+<circle class="fa" cx="424.0" cy="186" r="4.5"/>
+<circle class="fa" cx="424.0" cy="196" r="4.5"/>
+<text class="s m" x="120" y="232" text-anchor="middle">0.80</text>
+<text class="s m" x="200" y="232" text-anchor="middle">0.85</text>
+<text class="s m" x="280" y="232" text-anchor="middle">0.90</text>
+<text class="s m" x="360" y="232" text-anchor="middle">0.95</text>
+<text class="s m" x="440" y="232" text-anchor="middle">1.00</text>
+<text class="s m" x="20" y="232">score</text>
+</svg>
+<figcaption>Look at the five dots, not only their mean: the pattern tells you what to fix.</figcaption>
+</figure>
 
 I always look at worst fold first. If worst fold is acceptable for use case, model is ready. If not, mean does not matter.
 

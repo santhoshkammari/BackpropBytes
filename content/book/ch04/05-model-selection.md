@@ -79,6 +79,32 @@ print(f"Logistic Regression accuracy: {accuracy_score(y_test, y_pred):.3f}")
 
 From 0.650 to 0.742. Real improvement. Model learns something. Next question: can we do better, and is extra cost worth it?
 
+<figure class="dg">
+<svg viewBox="0 0 440 256" role="img" aria-label="Bar chart: the dummy baseline gets 0.650 accuracy, logistic regression gets 0.742, a gain of 0.092 above the floor.">
+<defs><marker id="b0405a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="20" y="24">Accuracy on the 5,000 houses</text>
+<text class="s m" x="420" y="42" text-anchor="end">axis starts at 0.60</text>
+<path class="ln" d="M70,50 V210 H420"/>
+<line class="gr" x1="70" y1="130" x2="420" y2="130"/>
+<text class="s m" x="62" y="214" text-anchor="end">0.60</text>
+<text class="s m" x="62" y="134" text-anchor="end">0.70</text>
+<text class="s m" x="62" y="54" text-anchor="end">0.80</text>
+<rect class="bx" x="110" y="170" width="90" height="40"/>
+<rect class="bxa" x="250" y="96" width="90" height="114"/>
+<text class="s" x="155" y="162" text-anchor="middle">0.650</text>
+<text class="s" x="295" y="88" text-anchor="middle">0.742</text>
+<path class="ln dash" d="M70,170 H420"/>
+<text class="s m" x="414" y="186" text-anchor="end">floor</text>
+<path class="la" d="M368,170 V100" marker-end="url(#b0405a)"/>
+<text class="s ac" x="376" y="140">+0.092</text>
+<text x="155" y="230" text-anchor="middle">Dummy</text>
+<text x="295" y="230" text-anchor="middle">LogReg</text>
+<text class="s m" x="155" y="248" text-anchor="middle">most_frequent</text>
+<text class="s m" x="295" y="248" text-anchor="middle">12 features</text>
+</svg>
+<figcaption>The baseline sets the floor at 0.650; only the 0.092 above it is what logistic regression really learned.</figcaption>
+</figure>
+
 Random forest is natural next step. More complex. Harder to interpret. Captures non-linear relationships logistic regression misses. Then gradient boosting. Maybe neural net if data is large enough to justify it.
 
 Think of model complexity like floors in building. Ground floor (baseline) is free. Each extra floor costs more, takes longer, and is harder to maintain. If most value sits on second floor (logistic regression), you do not need skyscraper. Pull toward fanciest tool is real. Resist it.
@@ -121,6 +147,33 @@ In 2012, Bergstra and Bengio published result that surprised many people: sampli
 
 Reason is simple. If only learning rate matters much, and you run 60 random trials, you get 60 different learning rate values. Grid search with same budget may give only 4 or 5 unique learning rate values, because rest of budget gets burned on unimportant parameters. Random search does not waste trials on grid. It covers important dimensions more thoroughly by accident.
 
+<figure class="dg">
+<svg viewBox="0 0 480 306" role="img" aria-label="Two panels with 9 trials each. Grid search puts 9 points on a 3 by 3 grid, so the important horizontal knob gets only 3 unique values. Random search puts 9 points at random, so the important knob gets 9 unique values.">
+<text class="h" x="30" y="24">Grid: 9 trials</text>
+<text class="h" x="270" y="24">Random: 9 trials</text>
+<rect class="bx" x="30" y="40" width="180" height="180"/>
+<rect class="bx" x="270" y="40" width="180" height="180"/>
+<text class="s m" x="22" y="130" text-anchor="middle" transform="rotate(-90 22 130)">unimportant knob</text>
+<text class="s m" x="262" y="130" text-anchor="middle" transform="rotate(-90 262 130)">unimportant knob</text>
+<line class="gr" x1="60" y1="40" x2="60" y2="220"/><line class="gr" x1="120" y1="40" x2="120" y2="220"/><line class="gr" x1="180" y1="40" x2="180" y2="220"/>
+<circle class="fa" cx="60" cy="70" r="6"/><circle class="fa" cx="120" cy="70" r="6"/><circle class="fa" cx="180" cy="70" r="6"/>
+<circle class="fa" cx="60" cy="130" r="6"/><circle class="fa" cx="120" cy="130" r="6"/><circle class="fa" cx="180" cy="130" r="6"/>
+<circle class="fa" cx="60" cy="190" r="6"/><circle class="fa" cx="120" cy="190" r="6"/><circle class="fa" cx="180" cy="190" r="6"/>
+<circle class="fa" cx="288" cy="150" r="6"/><circle class="fa" cx="305" cy="80" r="6"/><circle class="fa" cx="322" cy="200" r="6"/>
+<circle class="fa" cx="341" cy="110" r="6"/><circle class="fa" cx="360" cy="170" r="6"/><circle class="fa" cx="378" cy="62" r="6"/>
+<circle class="fa" cx="396" cy="135" r="6"/><circle class="fa" cx="414" cy="190" r="6"/><circle class="fa" cx="433" cy="96" r="6"/>
+<path class="lw" d="M60,214 V226 M120,214 V226 M180,214 V226"/>
+<path class="lo" d="M288,214 V226 M305,214 V226 M322,214 V226 M341,214 V226 M360,214 V226 M378,214 V226 M396,214 V226 M414,214 V226 M433,214 V226"/>
+<text class="s m" x="120" y="242" text-anchor="middle">important knob</text>
+<text class="s m" x="360" y="242" text-anchor="middle">important knob</text>
+<text class="s wa" x="120" y="262" text-anchor="middle">3 unique values</text>
+<text class="s wa" x="120" y="280" text-anchor="middle">6 trials repeat</text>
+<text class="s ok" x="360" y="262" text-anchor="middle">9 unique values</text>
+<text class="s m" x="30" y="300">Only the horizontal knob changes the score.</text>
+</svg>
+<figcaption>Same budget of 9 trials: the grid tests only 3 values of the knob that matters, random search tests 9.</figcaption>
+</figure>
+
 ```python
 from sklearn.model_selection import RandomizedSearchCV
 from sklearn.ensemble import GradientBoostingClassifier
@@ -155,6 +208,31 @@ Random search has own limit. Each trial is independent. Trial 50 knows nothing a
 What if each trial taught search where to go next? That is **Bayesian optimization**. After evaluating configuration, it updates probabilistic model — **surrogate model** — of objective function. Then it uses surrogate to pick next configuration, spending more time in promising regions and less time in regions that keep failing.
 
 Most popular practical flavor is **TPE** — Tree-structured Parzen Estimators. It splits observed trials into two groups: good ones, usually top 20%, and bad ones. Then it fits density estimate for each group. Candidate configuration looks promising if it resembles good trials and not bad ones. Mathematically, it picks candidate that maximizes ratio l(x)/g(x), where l(x) is density of good trials and g(x) is density of bad ones.
+
+<figure class="dg">
+<svg viewBox="0 0 480 330" role="img" aria-label="TPE: past trials are split by score into the top 20 percent (good) and the rest (bad). A density l of x is fit to good trials and g of x to bad trials. The next trial goes where l of x divided by g of x is largest.">
+<defs><marker id="b0405b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="s m" x="50" y="40">score</text>
+<path class="ln" d="M50,44 V160 H440"/>
+<path class="ln dash" d="M50,80 H440"/>
+<text class="s ok" x="440" y="74" text-anchor="end">top 20% = good</text>
+<text class="s m" x="440" y="96" text-anchor="end">rest = bad</text>
+<circle class="fm" cx="70" cy="150" r="5"/><circle class="fm" cx="110" cy="135" r="5"/><circle class="fm" cx="150" cy="120" r="5"/>
+<circle class="fm" cx="185" cy="95" r="5"/><circle class="fo" cx="210" cy="70" r="6"/><circle class="fo" cx="232" cy="62" r="6"/>
+<circle class="fm" cx="260" cy="100" r="5"/><circle class="fm" cx="300" cy="125" r="5"/><circle class="fm" cx="350" cy="140" r="5"/>
+<circle class="fm" cx="410" cy="152" r="5"/>
+<text class="s m" x="440" y="178" text-anchor="end">hyperparameter value x</text>
+<text class="s m" x="50" y="200">density</text>
+<path class="ln" d="M50,204 V280 H440"/>
+<path class="lo" d="M50,279 C150,279 180,212 221,212 C262,212 290,279 440,279"/>
+<path class="lw dash" d="M50,276 C60,236 130,232 160,244 C200,262 240,262 280,244 C330,222 400,226 440,264"/>
+<text class="s ac" x="300" y="200" text-anchor="middle">max l/g: next trial</text>
+<path class="la dash" d="M221,218 V276" marker-end="url(#b0405b)"/>
+<path class="lo" d="M50,306 H80"/><text class="s" x="88" y="310">l(x) density of good</text>
+<path class="lw dash" d="M260,306 H290"/><text class="s" x="298" y="310">g(x) density of bad</text>
+</svg>
+<figcaption>TPE splits past trials into good and bad, fits a density to each, and tries next where good is likely and bad is not.</figcaption>
+</figure>
 
 TPE models P(x|y) instead of P(y|x). In plain words: it asks "given good outcome, what do parameters look like?" instead of "given these parameters, what outcome should we expect?" Feels backward at first. But this inversion helps TPE handle categorical parameters, conditional spaces, and high dimensions well. Traditional Gaussian Process Bayesian optimization works beautifully in low-dimensional continuous spaces, but struggles in messy mixed-type spaces common in real hyperparameter tuning.
 
@@ -211,6 +289,36 @@ AIC for full model: 2(13) − 2(−1,420) = 26 + 2,840 = 2,866. AIC for reduced 
 
 **Bayesian Information Criterion (BIC)** uses harsher penalty that grows with sample size: BIC = ln(n)·k − 2 ln(L). With n = 5,000, ln(5000) ≈ 8.5, so each parameter costs 8.5 instead of 2. BIC punishes complexity more aggressively, especially on large datasets. It usually prefers simpler models, which helps when goal is finding true underlying model, not squeezing out last bit of predictive accuracy.
 
+<figure class="dg">
+<svg viewBox="0 0 480 300" role="img" aria-label="Worked AIC and BIC for the full logistic model with k 13 and the reduced model with k 5. AIC: 26 plus 2840 is 2866 against 10 plus 2890 is 2900, so the full model wins. BIC with ln 5000 about 8.5: about 111 plus 2840 is about 2951 against about 43 plus 2890 is about 2933, so the reduced model wins.">
+<text class="h" x="20" y="22">Full vs reduced logistic model</text>
+<text class="s m" x="20" y="46">model</text><text class="s m" x="150" y="46">penalty</text><text class="s m" x="300" y="46">fit −2lnL</text><text class="s m" x="433" y="46" text-anchor="middle">total</text>
+<text class="s ac" x="20" y="72">AIC: penalty 2 per parameter</text>
+<text x="20" y="98">full k=13</text>
+<rect class="bxa" x="150" y="86" width="21" height="16"/><text class="s" x="177" y="99">26</text>
+<text class="mono" x="300" y="98">2,840</text>
+<rect class="bxo" x="398" y="83" width="70" height="22" rx="4"/><text class="mono" x="433" y="98" text-anchor="middle">2,866</text>
+<text x="20" y="124">reduced k=5</text>
+<rect class="bxa" x="150" y="112" width="8" height="16"/><text class="s" x="164" y="125">10</text>
+<text class="mono" x="300" y="124">2,890</text>
+<text class="mono" x="433" y="124" text-anchor="middle">2,900</text>
+<text class="s ac" x="20" y="158">BIC: penalty ln(5000) ≈ 8.5 per parameter</text>
+<text x="20" y="184">full k=13</text>
+<rect class="bxw" x="150" y="172" width="89" height="16"/><text class="s" x="245" y="185">≈111</text>
+<text class="mono" x="300" y="184">2,840</text>
+<text class="mono" x="433" y="184" text-anchor="middle">≈2,951</text>
+<text x="20" y="210">reduced k=5</text>
+<rect class="bxw" x="150" y="198" width="34" height="16"/><text class="s" x="190" y="211">≈43</text>
+<text class="mono" x="300" y="210">2,890</text>
+<rect class="bxo" x="398" y="195" width="70" height="22" rx="4"/><text class="mono" x="433" y="210" text-anchor="middle">≈2,933</text>
+<line class="gr" x1="20" y1="228" x2="468" y2="228"/>
+<text class="s" x="20" y="250">AIC: full wins by 34 (over 10 is strong).</text>
+<text class="s wa" x="20" y="270">BIC: reduced wins by ≈18. They disagree.</text>
+<text class="s m" x="20" y="290">Lower total wins (highlighted).</text>
+</svg>
+<figcaption>Same two models, same fit: AIC's small penalty keeps the 8 extra features, BIC's bigger penalty drops them.</figcaption>
+</figure>
+
 Practical rule: use AIC when goal is prediction — you accept extra parameters if they help. Use BIC when goal is inference or understanding — you want simplest model that captures real signal. When they agree, confidence goes up. When they disagree, AIC says "extra complexity helps prediction" and BIC says "it may not reflect true structure." Both views matter.
 
 Important limit: AIC and BIC assume models fit with maximum likelihood estimation. For tree-based models like random forests or gradient boosting, they do not apply directly. For those models, cross-validation stays primary tool.
@@ -222,6 +330,32 @@ Important limit: AIC and BIC assume models fit with maximum likelihood estimatio
 How read it. If training and validation scores are both low and converge close together, model is **underfitting**. Too simple to capture patterns in data. More data will not help — you need more complex model or better features. Building analogy again: you are on floor that is too low, and more furniture changes nothing.
 
 If training score is high but validation score is much lower — visible gap between curves — model is **overfitting**. It memorized training data but cannot generalize. Fix: more data if validation curve still climbs as you add samples, more regularization, or simpler model.
+
+<figure class="dg">
+<svg viewBox="0 0 480 262" role="img" aria-label="Two learning curves. Underfit: train and validation scores are both low and close together. Overfit: train score is high, validation score is much lower and still rising, with a big gap.">
+<text class="h" x="40" y="26">Underfit</text>
+<text class="h" x="280" y="26">Overfit</text>
+<path class="ln" d="M40,40 V190 H220"/>
+<path class="ln" d="M280,40 V190 H460"/>
+<text class="s m" x="34" y="52" text-anchor="end" transform="rotate(-90 34 52)">score</text>
+<text class="s m" x="274" y="52" text-anchor="end" transform="rotate(-90 274 52)">score</text>
+<path class="la" d="M40,105 C90,125 150,138 220,142"/>
+<path class="lo dash" d="M40,178 C90,160 150,150 220,148"/>
+<text class="s wa" x="130" y="80" text-anchor="middle">both low, close</text>
+<path class="la" d="M280,52 C330,55 400,58 460,62"/>
+<path class="lo dash" d="M280,175 C330,150 400,128 460,115"/>
+<path class="lw" d="M446,66 V112"/>
+<text class="s wa" x="440" y="94" text-anchor="end">gap</text>
+<text class="s m" x="370" y="172" text-anchor="middle">val still rising</text>
+<text class="s m" x="130" y="206" text-anchor="middle">training samples</text>
+<text class="s m" x="370" y="206" text-anchor="middle">training samples</text>
+<text class="s" x="40" y="228">fix: bigger model</text>
+<text class="s" x="280" y="228">fix: more data, regularize</text>
+<path class="la" d="M140,250 H170"/><text class="s" x="176" y="254">train</text>
+<path class="lo dash" d="M250,250 H280"/><text class="s" x="286" y="254">validation</text>
+</svg>
+<figcaption>Two low curves that meet mean underfitting; a high train curve far above validation means overfitting.</figcaption>
+</figure>
 
 ```python
 from sklearn.model_selection import learning_curve
@@ -264,6 +398,36 @@ Outer scores are honest estimate of how entire pipeline — including hyperparam
 
 Limit: nested CV is expensive. With 5 outer folds and 3 inner folds, you fit 15x as many models. For quick iteration, regular cross-validation is fine. For final reported numbers — paper, manager, production justification — nested CV is honest answer.
 
+<figure class="dg">
+<svg viewBox="0 0 480 300" role="img" aria-label="Nested cross-validation for one outer fold. The outer loop holds out one of 5 folds as test. The other 4 folds are split 3 ways by the inner loop to tune hyperparameters. The best params are refit and scored once on the outer test fold.">
+<defs><marker id="b0405c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b0405d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="s m" x="20" y="44">outer loop (cv=5): one fold shown</text>
+<rect class="bxo" x="20" y="52" width="88" height="30"/><text class="s" x="64" y="72" text-anchor="middle">test</text>
+<rect class="bx" x="108" y="52" width="88" height="30"/><text class="s" x="152" y="72" text-anchor="middle">train</text>
+<rect class="bx" x="196" y="52" width="88" height="30"/><text class="s" x="240" y="72" text-anchor="middle">train</text>
+<rect class="bx" x="284" y="52" width="88" height="30"/><text class="s" x="328" y="72" text-anchor="middle">train</text>
+<rect class="bx" x="372" y="52" width="88" height="30"/><text class="s" x="416" y="72" text-anchor="middle">train</text>
+<path class="ln dash" d="M108,82 V112 M460,82 V112"/>
+<text class="s m" x="20" y="134">inner</text><text class="s m" x="20" y="152">cv=3</text>
+<rect class="bxa" x="108" y="114" width="117" height="26"/><text class="s" x="166" y="132" text-anchor="middle">val</text>
+<rect class="bx" x="225" y="114" width="117" height="26"/><text class="s" x="283" y="132" text-anchor="middle">fit</text>
+<rect class="bx" x="342" y="114" width="118" height="26"/><text class="s" x="401" y="132" text-anchor="middle">fit</text>
+<rect class="bx" x="108" y="146" width="117" height="26"/><text class="s" x="166" y="164" text-anchor="middle">fit</text>
+<rect class="bxa" x="225" y="146" width="117" height="26"/><text class="s" x="283" y="164" text-anchor="middle">val</text>
+<rect class="bx" x="342" y="146" width="118" height="26"/><text class="s" x="401" y="164" text-anchor="middle">fit</text>
+<rect class="bx" x="108" y="178" width="117" height="26"/><text class="s" x="166" y="196" text-anchor="middle">fit</text>
+<rect class="bx" x="225" y="178" width="117" height="26"/><text class="s" x="283" y="196" text-anchor="middle">fit</text>
+<rect class="bxa" x="342" y="178" width="118" height="26"/><text class="s" x="401" y="196" text-anchor="middle">val</text>
+<path class="ln" d="M284,204 V218" marker-end="url(#b0405c)"/>
+<rect class="bxa" x="150" y="220" width="268" height="32" rx="5"/><text x="284" y="241" text-anchor="middle">pick best params, refit</text>
+<path class="lo" d="M150,236 H64 V86" marker-end="url(#b0405d)"/>
+<text class="s ok" x="70" y="228">score</text>
+<text class="s" x="20" y="274">Repeat for all 5 outer folds: 5 × 3 = 15× fits.</text>
+<text class="s ok" x="20" y="292">Outer scores = honest estimate.</text>
+</svg>
+<figcaption>The inner loop tunes on the 4 training folds only; the outer test fold scores the whole tuning process once.</figcaption>
+</figure>
+
 ## Explaining Yourself: SHAP
 
 You picked gradient boosting for house dataset. It gets 0.87 AUC. Good. Then CEO asks: "Why did model predict house on Maple Street would sell slowly?" If answer is "model thinks so," trust is gone.
@@ -273,6 +437,30 @@ You picked gradient boosting for house dataset. It gets 0.87 AUC. Good. Then CEO
 In our context, "players" are features and "outcome" is model prediction. For Maple Street house, SHAP might say: listing price pushed prediction toward "slow sale" by +0.15, school rating pushed toward "fast sale" by −0.08, distance to downtown pushed toward "slow sale" by +0.06, and so on. Sum of these contributions, plus baseline — average prediction — equals model prediction for that house.
 
 Additivity property — baseline + sum of SHAP values = prediction — makes SHAP powerful. Not approximation. Exact decomposition. Every piece of prediction gets accounted for.
+
+<figure class="dg">
+<svg viewBox="0 0 480 256" role="img" aria-label="SHAP waterfall for the Maple Street house. From the baseline, listing price adds 0.15 toward slow sale, school rating subtracts 0.08 toward fast sale, distance to downtown adds 0.06, other features add more. Baseline plus all bars equals the prediction.">
+<text class="s m" x="140" y="28" text-anchor="middle">baseline</text>
+<path class="ln dash" d="M140,34 V170"/>
+<text class="s" x="20" y="54">listing price</text>
+<rect class="bxw" x="140" y="40" width="90" height="20"/><text class="s wa" x="236" y="54">+0.15</text>
+<path class="gr" d="M230,60 V74"/>
+<text class="s" x="20" y="88">school rating</text>
+<rect class="bxo" x="182" y="74" width="48" height="20"/><text class="s ok" x="236" y="88">−0.08</text>
+<path class="gr" d="M182,94 V108"/>
+<text class="s" x="20" y="122">distance</text>
+<rect class="bxw" x="182" y="108" width="36" height="20"/><text class="s wa" x="224" y="122">+0.06</text>
+<path class="gr" d="M218,128 V142"/>
+<text class="s" x="20" y="156">other features</text>
+<text class="s m" x="226" y="156">… each adds its bar</text>
+<path class="ln" d="M60,178 H460"/>
+<text class="s m" x="60" y="196">← toward fast sale</text>
+<text class="s m" x="460" y="196" text-anchor="end">toward slow sale →</text>
+<text class="s ac" x="240" y="226" text-anchor="middle">baseline + sum of bars = prediction</text>
+<text class="s m" x="240" y="246" text-anchor="middle">exact split, not an approximation</text>
+</svg>
+<figcaption>Each feature pushes the Maple Street prediction left or right from the average; the pushes add up exactly to the prediction.</figcaption>
+</figure>
 
 ```python
 import shap

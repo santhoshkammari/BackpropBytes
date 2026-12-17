@@ -46,6 +46,28 @@ Third error source stays out of reach: **irreducible noise**. Tomorrow's tempera
 
 Powerful part. Frustrating part. Bias and variance pull in opposite directions. Make model more complex to reduce bias, variance usually rises. Simplify model to reduce variance, bias usually rises. Every model sits somewhere on this lever. Every choice — architecture, features, regularization, training duration — pushes lever one way or other. Trick: know which end you are on before pushing.
 
+<figure class="dg">
+<svg viewBox="0 0 480 266" role="img" aria-label="Sketch of error against model complexity. Bias squared falls, variance rises, noise is a flat floor, and total error is a U with its low point in the middle.">
+<line class="ln" x1="60" y1="28" x2="60" y2="214"/>
+<line class="ln" x1="60" y1="214" x2="456" y2="214"/>
+<text class="s m" x="20" y="22">error</text>
+<text class="s m" x="258" y="254" text-anchor="middle">model complexity →</text>
+<path class="la" d="M62.0,61.0 L68.6,67.7 L75.2,74.1 L81.8,80.4 L88.4,86.5 L95.1,92.5 L101.7,98.2 L108.3,103.8 L114.9,109.2 L121.5,114.5 L128.1,119.6 L134.7,124.5 L141.3,129.3 L147.9,133.9 L154.5,138.3 L161.2,142.6 L167.8,146.8 L174.4,150.8 L181.0,154.6 L187.6,158.3 L194.2,161.9 L200.8,165.3 L207.4,168.5 L214.0,171.6 L220.6,174.6 L227.3,177.5 L233.9,180.2 L240.5,182.8 L247.1,185.3 L253.7,187.6 L260.3,189.9 L266.9,192.0 L273.5,194.0 L280.1,195.8 L286.7,197.6 L293.4,199.2 L300.0,200.8 L306.6,202.2 L313.2,203.6 L319.8,204.8 L326.4,206.0 L333.0,207.0 L339.6,208.0 L346.2,208.9 L352.8,209.7 L359.5,210.4 L366.1,211.0 L372.7,211.6 L379.3,212.1 L385.9,212.5 L392.5,212.8 L399.1,213.2 L405.7,213.4 L412.3,213.6 L418.9,213.8 L425.6,213.9 L432.2,213.9 L438.8,214.0 L445.4,214.0 L452.0,214.0"/>
+<path class="lw" d="M62.0,214.0 L68.6,214.0 L75.2,214.0 L81.8,213.9 L88.4,213.9 L95.1,213.8 L101.7,213.6 L108.3,213.4 L114.9,213.2 L121.5,212.8 L128.1,212.5 L134.7,212.1 L141.3,211.6 L147.9,211.0 L154.5,210.4 L161.2,209.7 L167.8,208.9 L174.4,208.0 L181.0,207.0 L187.6,206.0 L194.2,204.8 L200.8,203.6 L207.4,202.2 L214.0,200.8 L220.6,199.2 L227.3,197.6 L233.9,195.8 L240.5,194.0 L247.1,192.0 L253.7,189.9 L260.3,187.6 L266.9,185.3 L273.5,182.8 L280.1,180.2 L286.7,177.5 L293.4,174.6 L300.0,171.6 L306.6,168.5 L313.2,165.3 L319.8,161.9 L326.4,158.3 L333.0,154.6 L339.6,150.8 L346.2,146.8 L352.8,142.6 L359.5,138.3 L366.1,133.9 L372.7,129.3 L379.3,124.5 L385.9,119.6 L392.5,114.5 L399.1,109.2 L405.7,103.8 L412.3,98.2 L418.9,92.5 L425.6,86.5 L432.2,80.4 L438.8,74.1 L445.4,67.7 L452.0,61.0"/>
+<path class="ln dash" d="M62.0,192.4 L68.6,192.4 L75.2,192.4 L81.8,192.4 L88.4,192.4 L95.1,192.4 L101.7,192.4 L108.3,192.4 L114.9,192.4 L121.5,192.4 L128.1,192.4 L134.7,192.4 L141.3,192.4 L147.9,192.4 L154.5,192.4 L161.2,192.4 L167.8,192.4 L174.4,192.4 L181.0,192.4 L187.6,192.4 L194.2,192.4 L200.8,192.4 L207.4,192.4 L214.0,192.4 L220.6,192.4 L227.3,192.4 L233.9,192.4 L240.5,192.4 L247.1,192.4 L253.7,192.4 L260.3,192.4 L266.9,192.4 L273.5,192.4 L280.1,192.4 L286.7,192.4 L293.4,192.4 L300.0,192.4 L306.6,192.4 L313.2,192.4 L319.8,192.4 L326.4,192.4 L333.0,192.4 L339.6,192.4 L346.2,192.4 L352.8,192.4 L359.5,192.4 L366.1,192.4 L372.7,192.4 L379.3,192.4 L385.9,192.4 L392.5,192.4 L399.1,192.4 L405.7,192.4 L412.3,192.4 L418.9,192.4 L425.6,192.4 L432.2,192.4 L438.8,192.4 L445.4,192.4 L452.0,192.4"/>
+<path class="lo" d="M114.9,86.8 L121.5,91.8 L128.1,96.5 L134.7,101.0 L141.3,105.3 L147.9,109.3 L154.5,113.1 L161.2,116.7 L167.8,120.0 L174.4,123.1 L181.0,126.0 L187.6,128.7 L194.2,131.1 L200.8,133.2 L207.4,135.2 L214.0,136.8 L220.6,138.3 L227.3,139.5 L233.9,140.5 L240.5,141.2 L247.1,141.7 L253.7,141.9 L260.3,141.9 L266.9,141.7 L273.5,141.2 L280.1,140.5 L286.7,139.5 L293.4,138.3 L300.0,136.8 L306.6,135.2 L313.2,133.2 L319.8,131.1 L326.4,128.7 L333.0,126.0 L339.6,123.1 L346.2,120.0 L352.8,116.7 L359.5,113.1 L366.1,109.3 L372.7,105.3 L379.3,101.0 L385.9,96.5 L392.5,91.8 L399.1,86.8"/>
+<circle class="fo" cx="253.7" cy="141.9" r="4"/>
+<text class="s ok" x="253.695" y="131.899" text-anchor="middle">sweet spot</text>
+<text class="s ac" x="70" y="52">bias²</text>
+<text class="s wa" x="450" y="52" text-anchor="end">variance</text>
+<text class="s m" x="450" y="186.4" text-anchor="end">noise σ²</text>
+<text class="s ok" x="124.4" y="88.4817">total</text>
+<text class="s m" x="66" y="232">too simple</text>
+<text class="s m" x="450" y="232" text-anchor="end">too complex</text>
+</svg>
+<figcaption>As the model grows, bias falls and variance rises; total error is lowest where the two balance, never below the noise floor.</figcaption>
+</figure>
+
 ## The Dartboard
 
 Use dartboard analogy. Bullseye is true temperature for tomorrow. Now imagine training temperature model on hundred different decades of data — thought experiment, same city, same climate, different random weather samples. Each trained model throws one dart — its prediction for tomorrow.
@@ -53,6 +75,53 @@ Use dartboard analogy. Bullseye is true temperature for tomorrow. Now imagine tr
 Model A (constant) throws all darts into tight little cluster... two feet left of board. Every dart lands in nearly same place because model barely changes when retrained. But that place is wrong. Cluster is tight (low variance) but off-center (high bias). **Reliably wrong.** Model B (memorizer) scatters darts all over board. Some land near bullseye. Some miss badly. On average, center of scatter may sit near bullseye — but any individual dart could land anywhere. Cluster center may be right (low bias) but spread is enormous (high variance). **Unreliably right.**
 
 Model C's darts cluster tightly around bullseye. Low bias. Low variance. Dream case.
+
+<figure class="dg">
+<svg viewBox="0 0 480 244" role="img" aria-label="Three dartboards. Model A darts form a tight cluster away from the bullseye. Model B darts scatter widely around the bullseye. Model C darts form a tight cluster on the bullseye.">
+<circle class="bx" cx="80" cy="100" r="62"/>
+<circle class="gr" cx="80" cy="100" r="42"/>
+<circle class="gr" cx="80" cy="100" r="22"/>
+<circle class="fm" cx="80" cy="100" r="5"/>
+<circle class="fa" cx="40" cy="96" r="3.5"/>
+<circle class="fa" cx="46" cy="102" r="3.5"/>
+<circle class="fa" cx="42" cy="107" r="3.5"/>
+<circle class="fa" cx="48" cy="94" r="3.5"/>
+<circle class="fa" cx="44" cy="100" r="3.5"/>
+<circle class="fa" cx="38" cy="103" r="3.5"/>
+<circle class="bx" cx="240" cy="100" r="62"/>
+<circle class="gr" cx="240" cy="100" r="42"/>
+<circle class="gr" cx="240" cy="100" r="22"/>
+<circle class="fm" cx="240" cy="100" r="5"/>
+<circle class="fa" cx="212" cy="72" r="3.5"/>
+<circle class="fa" cx="274" cy="84" r="3.5"/>
+<circle class="fa" cx="224" cy="130" r="3.5"/>
+<circle class="fa" cx="262" cy="128" r="3.5"/>
+<circle class="fa" cx="238" cy="52" r="3.5"/>
+<circle class="fa" cx="196" cy="104" r="3.5"/>
+<circle class="fa" cx="284" cy="110" r="3.5"/>
+<circle class="fa" cx="250" cy="96" r="3.5"/>
+<circle class="bx" cx="400" cy="100" r="62"/>
+<circle class="gr" cx="400" cy="100" r="42"/>
+<circle class="gr" cx="400" cy="100" r="22"/>
+<circle class="fm" cx="400" cy="100" r="5"/>
+<circle class="fa" cx="397" cy="98" r="3.5"/>
+<circle class="fa" cx="404" cy="102" r="3.5"/>
+<circle class="fa" cx="401" cy="95" r="3.5"/>
+<circle class="fa" cx="395" cy="104" r="3.5"/>
+<circle class="fa" cx="406" cy="97" r="3.5"/>
+<circle class="fa" cx="400" cy="106" r="3.5"/>
+<text x="80" y="192" text-anchor="middle">A: constant</text>
+<text x="240" y="192" text-anchor="middle">B: memorizer</text>
+<text x="400" y="192" text-anchor="middle">C: sweet spot</text>
+<text class="s wa" x="80" y="212" text-anchor="middle">reliably wrong</text>
+<text class="s wa" x="240" y="212" text-anchor="middle">unreliably right</text>
+<text class="s ok" x="400" y="212" text-anchor="middle">low bias + var</text>
+<text class="s m" x="80" y="232" text-anchor="middle">tight, off</text>
+<text class="s m" x="240" y="232" text-anchor="middle">wide, centered</text>
+<text class="s m" x="400" y="232" text-anchor="middle">tight, centered</text>
+</svg>
+<figcaption>Bias is where the cluster sits; variance is how wide it spreads.</figcaption>
+</figure>
 
 Bias is where *center* of dart cluster falls. Variance is how *wide* cluster is. Problem changes fix. Tightening cluster that is already tight but off-center (adding regularization to underfitting model) does not move center. It can make things worse. We come back to dartboard for ensembles and regularization.
 
@@ -136,6 +205,33 @@ Polynomial (degree=5)     Bias²=0.0003  Var=0.0182  σ²=0.0625  Total=0.0185
 Polynomial (degree=15)    Bias²=0.0005  Var=0.1253  σ²=0.0625  Total=0.1258
 ```
 
+<figure class="dg">
+<svg viewBox="0 0 480 248" role="img" aria-label="Stacked bars of bias squared and variance from 300 retrainings: degree 1 total 0.2035, mostly bias; degree 5 total 0.0185; degree 15 total 0.1258, mostly variance.">
+<text class="h" x="20" y="22">Error parts after 300 retrainings</text>
+<rect class="bxa" x="20" y="34" width="14" height="12" rx="2"/>
+<text class="s" x="40" y="45">bias²</text>
+<rect class="fw" x="100" y="34" width="14" height="12" rx="2"/>
+<text class="s" x="120" y="45">variance</text>
+<text class="s" x="20" y="77">degree 1</text>
+<rect class="bxa" x="110" y="60" width="257.32" height="24" rx="0"/>
+<rect class="fw" x="367.32" y="60" width="27.44" height="24" rx="0"/>
+<text class="s" x="400.76" y="77">0.2035</text>
+<text class="s m" x="110" y="102">bias² 0.1838 · var 0.0196</text>
+<text class="s" x="20" y="131">degree 5</text>
+<rect class="bxa" x="110" y="114" width="1" height="24" rx="0"/>
+<rect class="fw" x="111" y="114" width="25.48" height="24" rx="0"/>
+<text class="s ok" x="142.48" y="131">0.0185</text>
+<text class="s m" x="110" y="156">bias² 0.0003 · var 0.0182</text>
+<text class="s" x="20" y="185">degree 15</text>
+<rect class="bxa" x="110" y="168" width="1" height="24" rx="0"/>
+<rect class="fw" x="111" y="168" width="175.42" height="24" rx="0"/>
+<text class="s" x="292.42" y="185">0.1258</text>
+<text class="s m" x="110" y="210">bias² 0.0005 · var 0.1253</text>
+<text class="s m" x="20" y="238">σ² = 0.0625 for all three (not in Total)</text>
+</svg>
+<figcaption>Degree 1 loses to bias, degree 15 loses to variance, degree 5 keeps both small.</figcaption>
+</figure>
+
 Read table slowly. Whole tradeoff sits right there.
 
 Degree 1 is constant-ish model (well, line). Massive bias — 0.18. Line will never capture sine curve, no matter how you tilt it. Variance is tiny — 0.02 — because straight lines through scattered sine data look roughly same. Retrain hundred times, get hundred similar-looking lines. Back to dartboard: tight cluster, far off-center. **Consistently wrong.**
@@ -193,6 +289,37 @@ Training error keeps dropping because model is memorizing. Validation error drop
 > - **Train error low, test error high, large gap** → High variance. You need constraints.
 > - **Both errors low, small gap** → Ship it.
 
+<figure class="dg">
+<svg viewBox="0 0 480 236" role="img" aria-label="Three small learning-curve sketches. High bias: both errors high and close. High variance: training error low, validation error rises, big gap. Ship it: both errors low and close.">
+<text class="h wa" x="20" y="22">high bias</text>
+<line class="ln" x1="20" y1="34" x2="20" y2="134"/>
+<line class="ln" x1="20" y1="134" x2="154" y2="134"/>
+<path class="la" d="M22,50 C50,72 90,66 152,66"/>
+<path class="lw dash" d="M22,44 C50,62 90,56 152,56"/>
+<text class="s" x="20" y="156">both high,</text>
+<text class="s" x="20" y="174">small gap</text>
+<text class="s ac" x="20" y="192">→ more model</text>
+<text class="h wa" x="175" y="22">high variance</text>
+<line class="ln" x1="175" y1="34" x2="175" y2="134"/>
+<line class="ln" x1="175" y1="134" x2="309" y2="134"/>
+<path class="la" d="M177,50 C205,100 245,124 307,126"/>
+<path class="lw dash" d="M177,44 C215,100 245,90 307,50"/>
+<text class="s" x="175" y="156">train low,</text>
+<text class="s" x="175" y="174">big gap</text>
+<text class="s ac" x="175" y="192">→ constraints</text>
+<text class="h ok" x="330" y="22">ship it</text>
+<line class="ln" x1="330" y1="34" x2="330" y2="134"/>
+<line class="ln" x1="330" y1="134" x2="464" y2="134"/>
+<path class="la" d="M332,50 C360,110 400,120 462,122"/>
+<path class="lw dash" d="M332,44 C360,104 400,112 462,114"/>
+<text class="s" x="330" y="156">both low,</text>
+<text class="s" x="330" y="174">small gap</text>
+<text class="s ok" x="330" y="192">→ deploy</text>
+<text class="s m" x="20" y="228">solid: training · dashed: validation</text>
+</svg>
+<figcaption>Read the two curves: both high means more model, a big gap means more constraints, both low means ship.</figcaption>
+</figure>
+
 This three-line heuristic is first thing to check when model disappoints. It takes thirty seconds to plot and saves hours of guessing. Engineers often throw more data at high-bias problem (useless) or add regularization to already-underfitting model (harmful). Diagnosis first.
 
 ## The Remedy Toolkit
@@ -204,6 +331,36 @@ For **overfitting** (high variance, big gap between train and test error), remed
 For **underfitting** (high bias, both errors high), remedies remove constraints. Use more complex model — give architecture capacity to represent real pattern. Add features — model cannot learn relationships in data it does not have. Reduce regularization — you may have constrained model into stupidity. Train longer — optimizer may not have converged yet.
 
 Notice symmetry. Overfitting remedies are brakes. Underfitting remedies are accelerators. Hitting brakes when you need acceleration makes things worse. Diagnosis comes first.
+
+<figure class="dg">
+<svg viewBox="0 0 480 262" role="img" aria-label="A lever from too simple to too complex. Underfitting fixes push the model toward more complexity; overfitting fixes push it back toward less.">
+<defs><marker id="b0402e1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="b0402e2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
+<rect class="bxw" x="20" y="20" width="140" height="30" rx="5"/>
+<text class="s" x="90" y="38.4" text-anchor="middle">underfit</text>
+<rect class="bxo" x="160" y="20" width="160" height="30" rx="5"/>
+<text class="s" x="240" y="38.4" text-anchor="middle">sweet spot</text>
+<rect class="bxw" x="320" y="20" width="140" height="30" rx="5"/>
+<text class="s" x="390" y="38.4" text-anchor="middle">overfit</text>
+<text class="s m" x="20" y="70">simple</text>
+<text class="s m" x="460" y="70" text-anchor="end">complex</text>
+<path class="la" d="M90,84 H224" marker-end="url(#b0402e1)"/>
+<path class="lo" d="M390,84 H256" marker-end="url(#b0402e2)"/>
+<text class="h ac" x="20" y="116">Accelerators</text>
+<text class="h ok" x="256" y="116">Brakes</text>
+<text class="s" x="20" y="140">bigger model</text>
+<text class="s" x="20" y="158">more features</text>
+<text class="s" x="20" y="176">less regularization</text>
+<text class="s" x="20" y="194">train longer</text>
+<text class="s" x="256" y="140">more data</text>
+<text class="s" x="256" y="158">L1 / L2 penalty</text>
+<text class="s" x="256" y="176">early stopping</text>
+<text class="s" x="256" y="194">dropout</text>
+<text class="s" x="256" y="212">ensembles, bagging</text>
+<text class="s" x="256" y="230">data augmentation</text>
+<text class="s wa" x="20" y="252">wrong direction makes it worse</text>
+</svg>
+<figcaption>Fixes for underfitting push right, fixes for overfitting push left; push the wrong way and it gets worse.</figcaption>
+</figure>
 
 **Data augmentation** deserves special mention. It creates new training examples by applying realistic transformations — flipping image, adding slight noise to temperature reading, replacing word with synonym. You are not collecting new data; you are telling model "these transformations should not change your answer." It fights overfitting by increasing effective dataset size and building invariances that help model generalize.
 
@@ -222,6 +379,36 @@ Because circle is smooth with no corners, touching point can land anywhere on bo
 L1 regularization adds sum of absolute weights: Loss + α·Σ|wᵢ|. Same geometry exercise, but constraint region is now **diamond** (rotated square in 2D, cross-polytope in higher dimensions). Diamonds have sharp corners, and those corners sit right on axes — where one or more weights are exactly zero.
 
 Because loss contours are smooth ellipses and diamond has pointy corners, first contact point is much more likely at corner. Some weights get pushed to precisely zero. Features get eliminated entirely. L1 performs automatic feature selection. This is not vague tendency — it is literal geometry. Shape of constraint region determines whether you get sparsity or shrinkage.
+
+<figure class="dg">
+<svg viewBox="0 0 480 306" role="img" aria-label="Two plots of weights w1 and w2. Loss ellipses around the best fit first touch the L2 circle at a point where both weights are small but not zero, and touch the L1 diamond at a corner where w1 is exactly zero.">
+<text class="h" x="20" y="22">L2: circle</text>
+<text class="s m" x="20" y="40">shrinks weights</text>
+<line class="ln" x1="20" y1="196" x2="200" y2="196"/>
+<line class="ln" x1="100" y1="260" x2="100" y2="52"/>
+<text class="s m" x="200" y="212" text-anchor="end">w₁</text>
+<text class="s m" x="94" y="64" text-anchor="end">w₂</text>
+<circle class="bxa" cx="100" cy="196" r="56"/>
+<path class="ln dash" d="M110.3,104.0 L110.8,102.7 L111.4,101.4 L112.1,100.2 L113.0,99.0 L114.0,97.9 L115.1,96.8 L116.3,95.9 L117.7,95.0 L119.1,94.2 L120.7,93.5 L122.3,92.9 L124.1,92.4 L125.9,91.9 L127.8,91.6 L129.7,91.4 L131.7,91.3 L133.7,91.3 L135.7,91.3 L137.8,91.5 L139.9,91.8 L141.9,92.2 L144.0,92.7 L146.0,93.3 L148.0,94.0 L150.0,94.8 L151.9,95.6 L153.7,96.6 L155.5,97.6 L157.1,98.7 L158.7,99.8 L160.2,101.0 L161.6,102.3 L162.9,103.6 L164.1,105.0 L165.1,106.4 L166.0,107.8 L166.8,109.2 L167.4,110.7 L167.9,112.1 L168.3,113.6 L168.5,115.1 L168.5,116.5 L168.5,117.9 L168.2,119.3 L167.9,120.7 L167.3,122.0 L166.7,123.2 L165.9,124.4 L165.0,125.6 L163.9,126.6 L162.7,127.6 L161.4,128.6 L160.0,129.4 L158.5,130.2 L156.9,130.8 L155.2,131.4 L153.4,131.9 L151.6,132.2 L149.7,132.5 L147.7,132.7 L145.7,132.7 L143.7,132.7 L141.6,132.6 L139.6,132.3 L137.5,132.0 L135.4,131.5 L133.4,131.0 L131.4,130.4 L129.4,129.6 L127.5,128.8 L125.6,127.9 L123.8,127.0 L122.1,125.9 L120.4,124.8 L118.9,123.6 L117.5,122.4 L116.1,121.1 L114.9,119.7 L113.8,118.3 L112.8,116.9 L112.0,115.5 L111.3,114.0 L110.7,112.6 L110.3,111.1 L110.0,109.7 L109.9,108.2 L109.9,106.8 L110.0,105.4 L110.3,104.0z"/>
+<path class="lw" d="M86.5,97.4 L87.3,95.0 L88.4,92.6 L89.7,90.4 L91.3,88.2 L93.1,86.2 L95.1,84.3 L97.4,82.6 L99.9,81.0 L102.5,79.5 L105.4,78.2 L108.4,77.1 L111.6,76.1 L114.9,75.4 L118.3,74.8 L121.8,74.4 L125.5,74.2 L129.1,74.1 L132.9,74.3 L136.6,74.6 L140.4,75.2 L144.2,75.9 L148.0,76.8 L151.7,77.9 L155.3,79.1 L158.9,80.5 L162.3,82.1 L165.7,83.8 L168.9,85.6 L172.0,87.6 L174.9,89.7 L177.6,92.0 L180.1,94.3 L182.5,96.7 L184.6,99.2 L186.5,101.7 L188.2,104.3 L189.6,106.9 L190.7,109.6 L191.6,112.3 L192.3,114.9 L192.7,117.6 L192.8,120.2 L192.6,122.8 L192.2,125.4 L191.5,127.8 L190.6,130.2 L189.4,132.5 L187.9,134.7 L186.2,136.8 L184.3,138.7 L182.1,140.6 L179.8,142.3 L177.2,143.8 L174.5,145.2 L171.5,146.4 L168.4,147.4 L165.2,148.3 L161.8,148.9 L158.3,149.4 L154.8,149.8 L151.1,149.9 L147.4,149.8 L143.6,149.6 L139.9,149.1 L136.1,148.5 L132.3,147.7 L128.6,146.7 L124.9,145.5 L121.3,144.2 L117.8,142.7 L114.4,141.1 L111.1,139.3 L107.9,137.4 L105.0,135.3 L102.1,133.2 L99.5,130.9 L97.1,128.5 L94.8,126.1 L92.8,123.6 L91.0,121.0 L89.5,118.4 L88.2,115.7 L87.2,113.1 L86.4,110.4 L85.9,107.7 L85.7,105.1 L85.7,102.5 L86.0,99.9 L86.5,97.4z"/>
+<circle class="fw" cx="139.2" cy="112.0" r="3.5"/>
+<circle class="fo" cx="120.9" cy="144.0" r="5"/>
+<text class="h" x="260" y="22">L1: diamond</text>
+<text class="s m" x="260" y="40">zeros weights</text>
+<line class="ln" x1="260" y1="196" x2="440" y2="196"/>
+<line class="ln" x1="340" y1="260" x2="340" y2="52"/>
+<text class="s m" x="440" y="212" text-anchor="end">w₁</text>
+<text class="s m" x="334" y="64" text-anchor="end">w₂</text>
+<path class="bxa" d="M396,196 L340,140 L284,196 L340,252z"/>
+<path class="ln dash" d="M345.4,102.6 L345.9,101.1 L346.6,99.6 L347.4,98.1 L348.5,96.8 L349.6,95.5 L350.9,94.2 L352.4,93.1 L354.0,92.1 L355.7,91.1 L357.5,90.3 L359.4,89.6 L361.5,89.0 L363.6,88.5 L365.8,88.1 L368.1,87.9 L370.4,87.7 L372.7,87.7 L375.1,87.8 L377.6,88.0 L380.0,88.4 L382.4,88.8 L384.8,89.4 L387.2,90.1 L389.5,90.9 L391.8,91.8 L394.0,92.8 L396.2,93.9 L398.3,95.1 L400.2,96.4 L402.1,97.7 L403.9,99.1 L405.5,100.6 L407.0,102.2 L408.3,103.8 L409.6,105.4 L410.6,107.1 L411.5,108.8 L412.3,110.5 L412.9,112.2 L413.3,113.9 L413.5,115.6 L413.6,117.3 L413.5,118.9 L413.2,120.6 L412.8,122.2 L412.2,123.7 L411.4,125.2 L410.5,126.6 L409.4,127.9 L408.1,129.2 L406.8,130.3 L405.2,131.4 L403.6,132.4 L401.8,133.3 L399.9,134.1 L398.0,134.7 L395.9,135.3 L393.7,135.7 L391.5,136.0 L389.2,136.2 L386.8,136.3 L384.5,136.3 L382.1,136.1 L379.6,135.8 L377.2,135.4 L374.8,134.9 L372.4,134.3 L370.0,133.5 L367.7,132.7 L365.5,131.7 L363.3,130.7 L361.2,129.5 L359.1,128.3 L357.2,127.0 L355.4,125.6 L353.7,124.1 L352.2,122.6 L350.7,121.0 L349.4,119.4 L348.3,117.8 L347.3,116.1 L346.5,114.4 L345.8,112.7 L345.3,111.0 L345.0,109.3 L344.8,107.6 L344.8,105.9 L345.0,104.2 L345.4,102.6z"/>
+<path class="lw" d="M317.5,94.9 L318.4,92.1 L319.7,89.3 L321.2,86.7 L323.1,84.2 L325.2,81.8 L327.6,79.6 L330.2,77.5 L333.1,75.6 L336.2,73.9 L339.6,72.4 L343.1,71.1 L346.8,70.0 L350.7,69.1 L354.7,68.4 L358.9,67.9 L363.1,67.7 L367.4,67.6 L371.8,67.8 L376.2,68.2 L380.6,68.8 L385.1,69.7 L389.5,70.7 L393.8,72.0 L398.1,73.5 L402.2,75.1 L406.3,76.9 L410.2,78.9 L414.0,81.1 L417.6,83.4 L421.0,85.9 L424.2,88.5 L427.2,91.2 L429.9,94.0 L432.4,97.0 L434.6,99.9 L436.6,103.0 L438.2,106.1 L439.6,109.2 L440.6,112.3 L441.4,115.5 L441.8,118.6 L442.0,121.6 L441.8,124.7 L441.3,127.6 L440.5,130.5 L439.4,133.3 L438.0,136.0 L436.3,138.6 L434.3,141.0 L432.1,143.3 L429.5,145.5 L426.8,147.5 L423.7,149.2 L420.5,150.9 L417.1,152.3 L413.5,153.5 L409.7,154.5 L405.7,155.3 L401.6,155.9 L397.4,156.2 L393.2,156.4 L388.8,156.3 L384.4,156.0 L380.0,155.5 L375.5,154.8 L371.1,153.8 L366.8,152.7 L362.5,151.3 L358.2,149.7 L354.1,148.0 L350.1,146.1 L346.3,144.0 L342.6,141.7 L339.1,139.3 L335.8,136.8 L332.7,134.1 L329.8,131.4 L327.2,128.5 L324.9,125.6 L322.8,122.5 L321.0,119.5 L319.5,116.4 L318.2,113.2 L317.3,110.1 L316.7,107.0 L316.5,103.9 L316.5,100.8 L316.8,97.8 L317.5,94.9z"/>
+<circle class="fw" cx="379.2" cy="112.0" r="3.5"/>
+<circle class="fo" cx="340.0" cy="140.0" r="5"/>
+<text class="s m" x="20" y="282">dot inside ellipses: best fit, no penalty</text>
+<text class="s m" x="20" y="300">bold dot: answer with penalty</text>
+</svg>
+<figcaption>The ellipse touches the round L2 region off the axes, but hits the L1 diamond at a corner, where one weight is exactly zero.</figcaption>
+</figure>
 
 Diamond-versus-circle picture makes "L1 gives sparse solutions" obvious. It stops being memorized fact. It becomes something you can see.
 
@@ -299,6 +486,23 @@ Test Error ->
 
 The classical U-shape peaks at the interpolation threshold, then a second descent brings test error down again as model size keeps growing. This is why GPT-scale models don't collapse under their own complexity.
 
+<figure class="dg">
+<svg viewBox="0 0 480 262" role="img" aria-label="Sketch of test error against model complexity. A classical U shape rises to a sharp peak at the interpolation threshold, then test error falls again in the overparameterized regime.">
+<line class="ln" x1="60" y1="30" x2="60" y2="212"/>
+<line class="ln" x1="60" y1="212" x2="456" y2="212"/>
+<text class="s m" x="20" y="24">test error</text>
+<path class="lw" d="M62,70 C100,150 140,166 180,160 C220,154 244,110 262,58 C272,82 290,150 340,172 C380,188 420,192 452,194"/>
+<path class="ln dash" d="M262,40 V210"/>
+<text class="s" x="262" y="32" text-anchor="middle">interpolation threshold</text>
+<text class="s m" x="160" y="232" text-anchor="middle">classical</text>
+<text class="s m" x="370" y="232" text-anchor="middle">overparameterized</text>
+<text class="s ac" x="120" y="186" text-anchor="middle">U-shape</text>
+<text class="s ok" x="400" y="172" text-anchor="middle">second descent</text>
+<text class="s m" x="456" y="254" text-anchor="end">model complexity</text>
+</svg>
+<figcaption>Test error peaks where the model can just fit the training data, then falls again as the model keeps growing.</figcaption>
+</figure>
+
 Intuition for why this happens. At interpolation threshold, model has *barely* enough parameters to fit training data. It must use extreme, jagged weight configurations to thread through every point — picture tightrope walker staying on rope only by contorting wildly. Test error spikes because those extreme configurations are fragile and do not generalize.
 
 But once model is heavily overparameterized — far more parameters than data points — there are now *many* different weight configurations that perfectly fit training data. Among those solutions, gradient-based optimization tends to find one with smallest weight norms, smoothest function, least complexity. Model has so much room that it can fit training data *and still be simple*. That simplicity drives generalization.
@@ -322,6 +526,26 @@ Use dartboard one more time. Overparameterized model has infinitely many ways to
 Exact reason SGD does this remains open — for me and for field. Implicit regularization has high-level explanations, but no complete answer for why it works so well in so many settings. It is one of deepest open questions in deep learning theory.
 
 Related phenomenon worth knowing: **grokking** (Power et al., 2022). On certain algorithmic tasks, neural networks first memorize training data entirely, then — after vastly more training — suddenly snap into generalization. Validation accuracy jumps from chance to near-perfect, long after training loss hit zero. It is as if network needed to memorize first, then slowly discovered underlying rule buried in memorized patterns. Weight decay accelerates this transition, suggesting it helps network find generalizing solution faster. This is still active research, but it reinforces theme: relationship between memorization and generalization is far more nuanced than "memorization bad, generalization good."
+
+<figure class="dg">
+<svg viewBox="0 0 480 250" role="img" aria-label="Sketch of accuracy against training steps. Training accuracy reaches 100 percent early. Validation accuracy stays at chance for a long time, then jumps to near perfect.">
+<line class="ln" x1="60" y1="30" x2="60" y2="200"/>
+<line class="ln" x1="60" y1="200" x2="456" y2="200"/>
+<text class="s m" x="20" y="24">accuracy</text>
+<text class="s m" x="54" y="50" text-anchor="end">100%</text>
+<text class="s m" x="54" y="184" text-anchor="end">chance</text>
+<line class="gr dash" x1="60" y1="46" x2="456" y2="46"/>
+<path class="la" d="M62,190 C90,150 100,50 130,48 L452,48"/>
+<path class="lo" d="M62,184 L330,182 C350,180 356,60 380,54 L452,52"/>
+<text class="s ac" x="150" y="76">training</text>
+<text class="s ok" x="160" y="172">validation: chance</text>
+<text class="s ok" x="330" y="112" text-anchor="end">snaps</text>
+<text class="s m" x="140" y="228" text-anchor="middle">memorized</text>
+<text class="s m" x="370" y="228" text-anchor="middle">generalizes</text>
+<text class="s m" x="456" y="246" text-anchor="end">training steps</text>
+</svg>
+<figcaption>Grokking: the network memorizes first, then much later suddenly generalizes.</figcaption>
+</figure>
 
 ## Learning Theory Foundations
 

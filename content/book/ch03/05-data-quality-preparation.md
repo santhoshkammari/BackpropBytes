@@ -61,6 +61,70 @@ print(f"Cohen's Kappa: {kappa:.3f}")  # 0.800
 
 Code compares two label lists element by element. Score of 0.80 means annotators agree substantially beyond chance. When you have three or more annotators, **Fleiss' Kappa** generalizes same idea — chance-corrected agreement across N raters, not two.
 
+<figure class="dg">
+<svg viewBox="0 0 480 264" role="img" aria-label="Two rows of ten labels differ at one email. Observed agreement 0.9, chance agreement 0.5, so kappa is 0.80, at the start of the strong band on a scale where below 0.60 means fix the guidelines.">
+<text class="h" x="20" y="22">Cohen's Kappa on 10 emails</text>
+<text class="s m" x="20" y="56">ann 1</text>
+<rect class="bxa" x="80" y="36" width="34" height="28" rx="3"/>
+<text class="mono s" x="97" y="55" text-anchor="middle">S</text>
+<rect class="bxa" x="118" y="36" width="34" height="28" rx="3"/>
+<text class="mono s" x="135" y="55" text-anchor="middle">S</text>
+<rect class="bx" x="156" y="36" width="34" height="28" rx="3"/>
+<text class="mono s" x="173" y="55" text-anchor="middle">H</text>
+<rect class="bxw" x="194" y="36" width="34" height="28" rx="3"/>
+<text class="mono s wa" x="211" y="55" text-anchor="middle">S</text>
+<rect class="bx" x="232" y="36" width="34" height="28" rx="3"/>
+<text class="mono s" x="249" y="55" text-anchor="middle">H</text>
+<rect class="bx" x="270" y="36" width="34" height="28" rx="3"/>
+<text class="mono s" x="287" y="55" text-anchor="middle">H</text>
+<rect class="bxa" x="308" y="36" width="34" height="28" rx="3"/>
+<text class="mono s" x="325" y="55" text-anchor="middle">S</text>
+<rect class="bxa" x="346" y="36" width="34" height="28" rx="3"/>
+<text class="mono s" x="363" y="55" text-anchor="middle">S</text>
+<rect class="bx" x="384" y="36" width="34" height="28" rx="3"/>
+<text class="mono s" x="401" y="55" text-anchor="middle">H</text>
+<rect class="bxa" x="422" y="36" width="34" height="28" rx="3"/>
+<text class="mono s" x="439" y="55" text-anchor="middle">S</text>
+<text class="s m" x="20" y="90">ann 2</text>
+<rect class="bxa" x="80" y="70" width="34" height="28" rx="3"/>
+<text class="mono s" x="97" y="89" text-anchor="middle">S</text>
+<rect class="bxa" x="118" y="70" width="34" height="28" rx="3"/>
+<text class="mono s" x="135" y="89" text-anchor="middle">S</text>
+<rect class="bx" x="156" y="70" width="34" height="28" rx="3"/>
+<text class="mono s" x="173" y="89" text-anchor="middle">H</text>
+<rect class="bxw" x="194" y="70" width="34" height="28" rx="3"/>
+<text class="mono s wa" x="211" y="89" text-anchor="middle">H</text>
+<rect class="bx" x="232" y="70" width="34" height="28" rx="3"/>
+<text class="mono s" x="249" y="89" text-anchor="middle">H</text>
+<rect class="bx" x="270" y="70" width="34" height="28" rx="3"/>
+<text class="mono s" x="287" y="89" text-anchor="middle">H</text>
+<rect class="bxa" x="308" y="70" width="34" height="28" rx="3"/>
+<text class="mono s" x="325" y="89" text-anchor="middle">S</text>
+<rect class="bxa" x="346" y="70" width="34" height="28" rx="3"/>
+<text class="mono s" x="363" y="89" text-anchor="middle">S</text>
+<rect class="bx" x="384" y="70" width="34" height="28" rx="3"/>
+<text class="mono s" x="401" y="89" text-anchor="middle">H</text>
+<rect class="bxa" x="422" y="70" width="34" height="28" rx="3"/>
+<text class="mono s" x="439" y="89" text-anchor="middle">S</text>
+<text class="s m" x="80" y="124">S = spam, H = ham; 1 of 10 differ</text>
+<text class="mono s" x="20" y="154">p_obs = 9/10 = 0.9</text>
+<text class="mono s" x="20" y="174">p_exp = 0.6·0.5 + 0.4·0.5 = 0.5</text>
+<text class="mono s ac" x="20" y="194">κ = (0.9 − 0.5) / (1 − 0.5) = 0.80</text>
+<rect class="bxw" x="20" y="214" width="264" height="22" rx="0"/>
+<rect class="bx" x="284" y="214" width="88" height="22" rx="0"/>
+<rect class="bxo" x="372" y="214" width="88" height="22" rx="0"/>
+<text class="s wa" x="152" y="229" text-anchor="middle">fix guidelines</text>
+<text class="s m" x="328" y="229" text-anchor="middle">gray</text>
+<text class="s ok" x="416" y="229" text-anchor="middle">strong</text>
+<text class="s m" x="28" y="254" text-anchor="middle">0</text>
+<text class="s m" x="284" y="254" text-anchor="middle">0.6</text>
+<text class="s m" x="372" y="254" text-anchor="middle">0.8</text>
+<text class="s m" x="452" y="254" text-anchor="middle">1</text>
+<path class="la" d="M372.0,208 l-5,-8 h10 z"/>
+</svg>
+<figcaption>Kappa takes away the agreement you would get by chance: 0.9 raw becomes 0.80.</figcaption>
+</figure>
+
 Quality-control trick: **honeypot examples**. These are items with known correct answers slipped into annotation queue without telling annotators. If someone misses honeypots consistently, whole batch needs review. Pair this with adjudication process — two annotators label everything, auto-accept agreements, send disagreements to senior reviewer. Combo catches errors without doubling cost.
 
 ## Weak Supervision — When You Can't Afford to Label Everything
@@ -99,6 +163,61 @@ Each labeling function stays intentionally narrow. `lf_contains_free_money` fire
 
 Snorkel's **LabelModel** takes all votes from all labeling functions and learns which ones to trust. Functions that agree with each other and with high-confidence examples get more weight. Functions that contradict reliable ones get discounted. Output is **probabilistic labels** — not hard spam/ham decisions, but confidence scores like "82% likely spam." You can use them directly as soft labels or threshold them into hard labels for training.
 
+<figure class="dg">
+<svg viewBox="0 0 480 254" role="img" aria-label="A grid of four emails by four labeling functions. Each cell is a spam vote, a ham vote or an abstain. The LabelModel weighs the functions and outputs soft labels such as 82 percent spam.">
+<defs><marker id="b0305a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="20" y="22">Labeling functions vote</text>
+<text class="s m" x="119" y="48" text-anchor="middle">money</text>
+<text class="s m" x="181" y="48" text-anchor="middle">short</text>
+<text class="s m" x="243" y="48" text-anchor="middle">known</text>
+<text class="s m" x="305" y="48" text-anchor="middle">url</text>
+<text class="s m" x="20" y="76">email 1</text>
+<rect class="bxa" x="88" y="56" width="58" height="26" rx="3"/>
+<text class="mono s" x="117" y="74" text-anchor="middle">S</text>
+<rect class="bx" x="150" y="56" width="58" height="26" rx="3"/>
+<text class="mono s m" x="179" y="74" text-anchor="middle">–</text>
+<rect class="bx" x="212" y="56" width="58" height="26" rx="3"/>
+<text class="mono s m" x="241" y="74" text-anchor="middle">–</text>
+<rect class="bxa" x="274" y="56" width="58" height="26" rx="3"/>
+<text class="mono s" x="303" y="74" text-anchor="middle">S</text>
+<text class="s m" x="20" y="108">email 2</text>
+<rect class="bx" x="88" y="88" width="58" height="26" rx="3"/>
+<text class="mono s m" x="117" y="106" text-anchor="middle">–</text>
+<rect class="bxo" x="150" y="88" width="58" height="26" rx="3"/>
+<text class="mono s" x="179" y="106" text-anchor="middle">H</text>
+<rect class="bxo" x="212" y="88" width="58" height="26" rx="3"/>
+<text class="mono s" x="241" y="106" text-anchor="middle">H</text>
+<rect class="bx" x="274" y="88" width="58" height="26" rx="3"/>
+<text class="mono s m" x="303" y="106" text-anchor="middle">–</text>
+<text class="s m" x="20" y="140">email 3</text>
+<rect class="bx" x="88" y="120" width="58" height="26" rx="3"/>
+<text class="mono s m" x="117" y="138" text-anchor="middle">–</text>
+<rect class="bx" x="150" y="120" width="58" height="26" rx="3"/>
+<text class="mono s m" x="179" y="138" text-anchor="middle">–</text>
+<rect class="bxo" x="212" y="120" width="58" height="26" rx="3"/>
+<text class="mono s" x="241" y="138" text-anchor="middle">H</text>
+<rect class="bxa" x="274" y="120" width="58" height="26" rx="3"/>
+<text class="mono s" x="303" y="138" text-anchor="middle">S</text>
+<text class="s m" x="20" y="172">email 4</text>
+<rect class="bx" x="88" y="152" width="58" height="26" rx="3"/>
+<text class="mono s m" x="117" y="170" text-anchor="middle">–</text>
+<rect class="bx" x="150" y="152" width="58" height="26" rx="3"/>
+<text class="mono s m" x="179" y="170" text-anchor="middle">–</text>
+<rect class="bx" x="212" y="152" width="58" height="26" rx="3"/>
+<text class="mono s m" x="241" y="170" text-anchor="middle">–</text>
+<rect class="bx" x="274" y="152" width="58" height="26" rx="3"/>
+<text class="mono s m" x="303" y="170" text-anchor="middle">–</text>
+<text class="s m" x="20" y="202">S spam · H ham · – abstain</text>
+<line class="la" x1="338" y1="120" x2="346" y2="120" marker-end="url(#b0305a)"/>
+<rect class="bxa" x="348" y="92" width="112" height="56" rx="5"/><text class="s" x="404" y="116.2" text-anchor="middle">LabelModel</text><text class="s" x="404" y="132.2" text-anchor="middle">learns trust</text>
+<text class="s ok" x="348" y="174">soft labels:</text>
+<text class="s ok" x="348" y="192">e.g. 82% spam</text>
+<text class="s ac" x="20" y="224">email 3: votes clash, weights decide</text>
+<text class="s wa" x="20" y="242">email 4: no vote, no label</text>
+</svg>
+<figcaption>Each narrow function votes or abstains; the LabelModel weighs them into probabilistic labels.</figcaption>
+</figure>
+
 First time I saw Snorkel's noisy heuristic labels beat labels I curated by hand, I did not believe result. I re-ran experiment twice. Reason: statistics. Twenty imperfect signals, weighted properly, can beat small set of perfect signals when imperfect signals cover much more data. Production teams have reported 70% reductions in manual labeling effort with this approach.
 
 Tradeoff is real. Weak supervision works beautifully for tasks with clear heuristic signals — spam detection, information extraction, medical coding. For highly subjective tasks like sarcasm detection or aesthetic judgment, where "rules" are too subtle to encode in functions, it produces unreliable labels. Use it when heuristics exist. Invest in manual annotation when they do not.
@@ -130,6 +249,32 @@ Full loop: train model on initial labeled set, score unlabeled pool, select most
 More sophisticated variant: **query by committee**. Train multiple models — ensemble or committee — and pick examples where members disagree most. If three random forests and two neural networks disagree on whether email is spam, that email is genuinely ambiguous and worth labeling.
 
 Real-world results are strong. Teams using active learning often reach same accuracy with 50–80% fewer labels than random sampling. In one medical imaging study, uncertainty sampling matched 450 random labels using only 200 targeted ones — 55% less annotation effort. Catch: infrastructure. You need pipeline that retrains models, scores unlabeled pools, and routes selected examples to annotators in tight loop. Engineering work. Usually worth label savings.
+
+<figure class="dg">
+<svg viewBox="0 0 480 276" role="img" aria-label="A loop: train model, score the unlabeled pool, pick the most uncertain examples, annotate them, retrain. Uncertainty is one minus the top probability. In one medical study 200 targeted labels matched 450 random ones.">
+<defs><marker id="b0305b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="20" y="22">Active learning loop</text>
+<rect class="bxa" x="170" y="40" width="140" height="34" rx="5"/><text class="s" x="240" y="61.2" text-anchor="middle">train model</text>
+<rect class="bxa" x="320" y="96" width="140" height="34" rx="5"/><text class="s" x="390" y="117.2" text-anchor="middle">score pool</text>
+<rect class="bxa" x="170" y="152" width="140" height="34" rx="5"/><text class="s" x="240" y="173.2" text-anchor="middle">pick top-n</text>
+<rect class="bx" x="20" y="96" width="140" height="34" rx="5"/><text class="s" x="90" y="117.2" text-anchor="middle">annotate</text>
+<path class="la" d="M310,57 H390 V94" marker-end="url(#b0305b)"/>
+<path class="la" d="M390,130 V169 H312" marker-end="url(#b0305b)"/>
+<path class="la" d="M170,169 H90 V132" marker-end="url(#b0305b)"/>
+<path class="la" d="M90,96 V57 H168" marker-end="url(#b0305b)"/>
+<text class="mono s" x="212" y="214">uncertainty = 1 − max(prob)</text>
+<text class="mono s m" x="212" y="234">p = 0.99 → 0.01  skip</text>
+<text class="mono s ok" x="212" y="252">p = 0.52 → 0.48  label</text>
+<text class="s m" x="20" y="214">labels to same accuracy</text>
+<text class="s" x="20" y="236">random</text>
+<rect class="bxw" x="90" y="224" width="110" height="16" rx="2"/>
+<text class="s" x="20" y="262">active</text>
+<rect class="bxo" x="90" y="250" width="48.8889" height="16" rx="2"/>
+<text class="s wa" x="94" y="236">450</text>
+<text class="s ok" x="144" y="262">200</text>
+</svg>
+<figcaption>Label where the model is unsure; in one study 200 chosen labels did the work of 450 random ones.</figcaption>
+</figure>
 
 ## Finding Bad Labels After the Fact
 
@@ -191,6 +336,34 @@ Standard transforms modify one image. Mixing strategies go further — they comb
 
 **MixUp** uses different approach: linearly blend two whole images together, and blend labels by same ratio. Result is ghostly superimposition. This creates smoother decision boundaries and strongly regularizes against overconfidence. In practice, MixUp is better for classification with noisy labels, while CutMix is better when you need localization. Both can be combined, and modern Vision Transformer recipes often stack both.
 
+<figure class="dg">
+<svg viewBox="0 0 480 274" role="img" aria-label="CutMix pastes a patch of image B covering 30 percent of image A, so the label is 0.7 cat plus 0.3 dog. MixUp blends both whole images by a ratio lambda and blends the labels the same way.">
+<text class="h" x="20" y="22">Mix two images, mix the labels</text>
+<text class="s m" x="20" y="48">A: cat</text>
+<rect class="bxa" x="20" y="56" width="80" height="80" rx="2"/>
+<text class="s m" x="120" y="48">B: dog</text>
+<rect class="bxo" x="120" y="56" width="80" height="80" rx="2"/>
+<line class="gr" x1="220" y1="40" x2="220" y2="236"/>
+<text class="h" x="240" y="48">CutMix</text>
+<rect class="bxa" x="240" y="56" width="80" height="80" rx="2"/>
+<rect class="bxo" x="268" y="92" width="48" height="40" rx="0"/>
+<text class="s ok" x="336" y="80">patch = 30%</text>
+<text class="s ok" x="336" y="100">of the area</text>
+<text class="mono s" x="240" y="160">label = 0.7 cat + 0.3 dog</text>
+<text class="h" x="240" y="190">MixUp</text>
+<rect class="bxa" x="240" y="198" width="80" height="40" rx="2"/>
+<rect class="bxo" x="244" y="202" width="80" height="40" rx="2"/>
+<text class="s ac" x="336" y="216">blend whole</text>
+<text class="s ac" x="336" y="234">images by λ</text>
+<text class="mono s" x="240" y="262">label = λ·A + (1−λ)·B</text>
+<text class="s m" x="20" y="170">CutMix: helps when</text>
+<text class="s m" x="20" y="188">parts are hidden</text>
+<text class="s m" x="20" y="218">MixUp: smoother</text>
+<text class="s m" x="20" y="236">edges, less overconfident</text>
+</svg>
+<figcaption>CutMix pastes a patch and MixUp blends whole images; both mix the labels in the same ratio.</figcaption>
+</figure>
+
 For text, augmentation is trickier because language has structure and random perturbation can destroy it. **Back-translation** — translating to another language and back — gives highest-quality paraphrases but is slow. **Synonym replacement** via WordNet is fast but shallow. **LLM paraphrasing** gives best quality-to-effort ratio in 2024, though per-example cost adds up.
 
 For tabular data, augmentation is less mature. **SMOTE** synthesizes minority-class examples by interpolating between neighbors — useful for class imbalance. **Gaussian noise injection** adds small random perturbations to numeric features. Both act as regularizers, though neither is as transformative as image augmentation.
@@ -198,6 +371,31 @@ For tabular data, augmentation is less mature. **SMOTE** synthesizes minority-cl
 #### The One Rule of Augmentation
 
 Rule: every transformation must preserve label. Flipping car horizontally? Fine — car stays car. Rotating handwritten "6" by 180°? Now "9." Transformation broke label. If you are unsure whether transform preserves label, do not apply it. Domain knowledge required. No shortcut.
+
+<figure class="dg">
+<svg viewBox="0 0 480 254" role="img" aria-label="A handwritten 6 rotated by 15 degrees is still a 6, so the augmentation is safe. Rotated by 180 degrees it reads as a 9, so the label breaks.">
+<defs><marker id="b0305c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker><marker id="b0305d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="20" y="22">Does the label survive?</text>
+<rect class="bx" x="20" y="40" width="60" height="60" rx="5"/><text class="s" x="50" y="74.2" text-anchor="middle"></text>
+<text class="l" x="50" y="78" text-anchor="middle">6</text>
+<line class="lo" x1="84" y1="62" x2="180" y2="62" marker-end="url(#b0305c)"/>
+<text class="s ok" x="132" y="54" text-anchor="middle">rotate 15°</text>
+<rect class="bxo" x="184" y="40" width="60" height="60" rx="5"/><text class="s" x="214" y="74.2" text-anchor="middle"></text>
+<text class="l" x="214" y="78" text-anchor="middle" transform="rotate(15 214 72)">6</text>
+<text class="s ok" x="260" y="66">still a 6: keep</text>
+<rect class="bx" x="20" y="130" width="60" height="60" rx="5"/><text class="s" x="50" y="164.2" text-anchor="middle"></text>
+<text class="l" x="50" y="168" text-anchor="middle">6</text>
+<line class="lw" x1="84" y1="152" x2="180" y2="152" marker-end="url(#b0305d)"/>
+<text class="s wa" x="132" y="144" text-anchor="middle">rotate 180°</text>
+<rect class="bxw" x="184" y="130" width="60" height="60" rx="5"/><text class="s" x="214" y="164.2" text-anchor="middle"></text>
+<text class="l" x="214" y="168" text-anchor="middle" transform="rotate(180 214 162)">6</text>
+<text class="s wa" x="260" y="156">reads as 9:</text>
+<text class="s wa" x="260" y="174">label broken, drop it</text>
+<text class="s m" x="20" y="222">RandomRotation(degrees=15) is safe for digits</text>
+<text class="s m" x="20" y="242">flip a car: still a car, also safe</text>
+</svg>
+<figcaption>A small turn keeps the label; a half turn turns a 6 into a 9 and breaks it.</figcaption>
+</figure>
 
 ## Test-Time Augmentation
 
@@ -217,6 +415,53 @@ with torch.no_grad():
 ```
 
 Each loop pass applies different random augmentation. Five predictions represent model judgment from five slightly different views, and averaging cancels noise. Tradeoff: inference latency — five forward passes take five times as long. Use TTA when accuracy matters more than speed, like medical diagnosis or competition submissions.
+
+<figure class="dg">
+<svg viewBox="0 0 480 272" role="img" aria-label="One image becomes five random views. The model predicts on each, giving p1 to p5, and the five predictions are averaged.">
+<defs><marker id="b0305e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b0305f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="20" y="22">Test-time augmentation: 5 views</text>
+<rect class="bxa" x="20" y="110" width="80" height="40" rx="5"/><text class="s" x="60" y="134.2" text-anchor="middle">image</text>
+<path class="ln" d="M100,130 C120,130 120,54 140,54" marker-end="url(#b0305e)"/>
+<rect class="bx" x="142" y="40" width="90" height="28" rx="5"/><text class="s" x="187" y="58.2" text-anchor="middle">view 1</text>
+<line class="ln" x1="232" y1="54" x2="250" y2="54" marker-end="url(#b0305e)"/>
+<rect class="bxa" x="252" y="40" width="70" height="28" rx="5"/><text class="s" x="287" y="58.2" text-anchor="middle">model</text>
+<line class="ln" x1="322" y1="54" x2="340" y2="54" marker-end="url(#b0305e)"/>
+<rect class="bx" x="342" y="40" width="36" height="28" rx="5"/><text class="mono s" x="360" y="58.2" text-anchor="middle">p1</text>
+<path class="la" d="M378,54 C398,54 398,130 416,130" marker-end="url(#b0305f)"/>
+<path class="ln" d="M100,130 C120,130 120,90 140,90" marker-end="url(#b0305e)"/>
+<rect class="bx" x="142" y="76" width="90" height="28" rx="5"/><text class="s" x="187" y="94.2" text-anchor="middle">view 2</text>
+<line class="ln" x1="232" y1="90" x2="250" y2="90" marker-end="url(#b0305e)"/>
+<rect class="bxa" x="252" y="76" width="70" height="28" rx="5"/><text class="s" x="287" y="94.2" text-anchor="middle">model</text>
+<line class="ln" x1="322" y1="90" x2="340" y2="90" marker-end="url(#b0305e)"/>
+<rect class="bx" x="342" y="76" width="36" height="28" rx="5"/><text class="mono s" x="360" y="94.2" text-anchor="middle">p2</text>
+<path class="la" d="M378,90 C398,90 398,130 416,130" marker-end="url(#b0305f)"/>
+<path class="ln" d="M100,130 C120,130 120,126 140,126" marker-end="url(#b0305e)"/>
+<rect class="bx" x="142" y="112" width="90" height="28" rx="5"/><text class="s" x="187" y="130.2" text-anchor="middle">view 3</text>
+<line class="ln" x1="232" y1="126" x2="250" y2="126" marker-end="url(#b0305e)"/>
+<rect class="bxa" x="252" y="112" width="70" height="28" rx="5"/><text class="s" x="287" y="130.2" text-anchor="middle">model</text>
+<line class="ln" x1="322" y1="126" x2="340" y2="126" marker-end="url(#b0305e)"/>
+<rect class="bx" x="342" y="112" width="36" height="28" rx="5"/><text class="mono s" x="360" y="130.2" text-anchor="middle">p3</text>
+<path class="la" d="M378,126 C398,126 398,130 416,130" marker-end="url(#b0305f)"/>
+<path class="ln" d="M100,130 C120,130 120,162 140,162" marker-end="url(#b0305e)"/>
+<rect class="bx" x="142" y="148" width="90" height="28" rx="5"/><text class="s" x="187" y="166.2" text-anchor="middle">view 4</text>
+<line class="ln" x1="232" y1="162" x2="250" y2="162" marker-end="url(#b0305e)"/>
+<rect class="bxa" x="252" y="148" width="70" height="28" rx="5"/><text class="s" x="287" y="166.2" text-anchor="middle">model</text>
+<line class="ln" x1="322" y1="162" x2="340" y2="162" marker-end="url(#b0305e)"/>
+<rect class="bx" x="342" y="148" width="36" height="28" rx="5"/><text class="mono s" x="360" y="166.2" text-anchor="middle">p4</text>
+<path class="la" d="M378,162 C398,162 398,130 416,130" marker-end="url(#b0305f)"/>
+<path class="ln" d="M100,130 C120,130 120,198 140,198" marker-end="url(#b0305e)"/>
+<rect class="bx" x="142" y="184" width="90" height="28" rx="5"/><text class="s" x="187" y="202.2" text-anchor="middle">view 5</text>
+<line class="ln" x1="232" y1="198" x2="250" y2="198" marker-end="url(#b0305e)"/>
+<rect class="bxa" x="252" y="184" width="70" height="28" rx="5"/><text class="s" x="287" y="202.2" text-anchor="middle">model</text>
+<line class="ln" x1="322" y1="198" x2="340" y2="198" marker-end="url(#b0305e)"/>
+<rect class="bx" x="342" y="184" width="36" height="28" rx="5"/><text class="mono s" x="360" y="202.2" text-anchor="middle">p5</text>
+<path class="la" d="M378,198 C398,198 398,130 416,130" marker-end="url(#b0305f)"/>
+<rect class="bxo" x="418" y="112" width="52" height="36" rx="5"/><text class="s" x="444" y="134.2" text-anchor="middle">mean</text>
+<text class="s ok" x="20" y="240">+1–2% accuracy, no retraining</text>
+<text class="s wa" x="20" y="260">cost: 5 forward passes = 5× latency</text>
+</svg>
+<figcaption>TTA averages the model's guesses over five views: a small accuracy gain for five times the compute.</figcaption>
+</figure>
 
 ## Data Validation — Unit Tests for DataFrames
 
@@ -277,6 +522,32 @@ if p_value < 0.05:
 
 `ks_2samp` takes two value arrays — feature distribution in training and production — and returns test statistic and p-value. P-value below 0.05 means distributions are statistically different at 95% confidence level. In practice, you run this for every feature and flag ones that drift.
 
+<figure class="dg">
+<svg viewBox="0 0 480 266" role="img" aria-label="Two cumulative curves for age, train and production. The largest vertical gap between them is the KS statistic. Below, the PSI scale: under 0.1 no drift, 0.1 to 0.2 moderate, over 0.2 significant.">
+<text class="h" x="20" y="22">KS statistic = biggest CDF gap</text>
+<line class="ln" x1="50" y1="200" x2="450" y2="200"/>
+<line class="ln" x1="50" y1="200" x2="50" y2="40"/>
+<path class="la" d="M50.0,199.8 L54.0,199.7 L58.0,199.7 L62.0,199.6 L66.0,199.5 L70.0,199.4 L74.0,199.2 L78.0,199.1 L82.0,198.9 L86.0,198.6 L90.0,198.3 L94.0,198.0 L98.0,197.6 L102.0,197.1 L106.0,196.6 L110.0,196.0 L114.0,195.3 L118.0,194.4 L122.0,193.5 L126.0,192.5 L130.0,191.3 L134.0,190.0 L138.0,188.5 L142.0,186.9 L146.0,185.1 L150.0,183.2 L154.0,181.0 L158.0,178.7 L162.0,176.2 L166.0,173.5 L170.0,170.6 L174.0,167.6 L178.0,164.4 L182.0,161.0 L186.0,157.4 L190.0,153.7 L194.0,149.9 L198.0,145.9 L202.0,141.9 L206.0,137.7 L210.0,133.5 L214.0,129.3 L218.0,125.0 L222.0,120.7 L226.0,116.5 L230.0,112.3 L234.0,108.1 L238.0,104.1 L242.0,100.1 L246.0,96.3 L250.0,92.6 L254.0,89.0 L258.0,85.6 L262.0,82.4 L266.0,79.4 L270.0,76.5 L274.0,73.8 L278.0,71.3 L282.0,69.0 L286.0,66.8 L290.0,64.9 L294.0,63.1 L298.0,61.5 L302.0,60.0 L306.0,58.7 L310.0,57.5 L314.0,56.5 L318.0,55.6 L322.0,54.7 L326.0,54.0 L330.0,53.4 L334.0,52.9 L338.0,52.4 L342.0,52.0 L346.0,51.7 L350.0,51.4 L354.0,51.1 L358.0,50.9 L362.0,50.8 L366.0,50.6 L370.0,50.5 L374.0,50.4 L378.0,50.3 L382.0,50.3 L386.0,50.2 L390.0,50.2 L394.0,50.1 L398.0,50.1 L402.0,50.1 L406.0,50.1 L410.0,50.0 L414.0,50.0 L418.0,50.0 L422.0,50.0 L426.0,50.0 L430.0,50.0 L434.0,50.0 L438.0,50.0 L442.0,50.0 L446.0,50.0 L450.0,50.0"/>
+<path class="lw dash" d="M50.0,200.0 L54.0,200.0 L58.0,200.0 L62.0,200.0 L66.0,200.0 L70.0,200.0 L74.0,200.0 L78.0,200.0 L82.0,200.0 L86.0,199.9 L90.0,199.9 L94.0,199.9 L98.0,199.9 L102.0,199.8 L106.0,199.8 L110.0,199.7 L114.0,199.7 L118.0,199.6 L122.0,199.5 L126.0,199.4 L130.0,199.2 L134.0,199.1 L138.0,198.9 L142.0,198.6 L146.0,198.3 L150.0,198.0 L154.0,197.6 L158.0,197.1 L162.0,196.6 L166.0,196.0 L170.0,195.3 L174.0,194.4 L178.0,193.5 L182.0,192.5 L186.0,191.3 L190.0,190.0 L194.0,188.5 L198.0,186.9 L202.0,185.1 L206.0,183.2 L210.0,181.0 L214.0,178.7 L218.0,176.2 L222.0,173.5 L226.0,170.6 L230.0,167.6 L234.0,164.4 L238.0,161.0 L242.0,157.4 L246.0,153.7 L250.0,149.9 L254.0,145.9 L258.0,141.9 L262.0,137.7 L266.0,133.5 L270.0,129.3 L274.0,125.0 L278.0,120.7 L282.0,116.5 L286.0,112.3 L290.0,108.1 L294.0,104.1 L298.0,100.1 L302.0,96.3 L306.0,92.6 L310.0,89.0 L314.0,85.6 L318.0,82.4 L322.0,79.4 L326.0,76.5 L330.0,73.8 L334.0,71.3 L338.0,69.0 L342.0,66.8 L346.0,64.9 L350.0,63.1 L354.0,61.5 L358.0,60.0 L362.0,58.7 L366.0,57.5 L370.0,56.5 L374.0,55.6 L378.0,54.7 L382.0,54.0 L386.0,53.4 L390.0,52.9 L394.0,52.4 L398.0,52.0 L402.0,51.7 L406.0,51.4 L410.0,51.1 L414.0,50.9 L418.0,50.8 L422.0,50.6 L426.0,50.5 L430.0,50.4 L434.0,50.3 L438.0,50.3 L442.0,50.2 L446.0,50.2 L450.0,50.1"/>
+<line class="ln" x1="246" y1="96.2806" x2="246" y2="153.719"/>
+<text class="s" x="240" y="77" text-anchor="end">max gap = KS</text>
+<line class="ln" x1="216" y1="81.5" x2="244" y2="93.5"/>
+<text class="s ac" x="82" y="107">train age</text>
+<text class="s wa" x="330" y="140">prod age</text>
+<text class="s m" x="44" y="54" text-anchor="end">1</text>
+<text class="s m" x="44" y="204" text-anchor="end">0</text>
+<text class="s m" x="250" y="220" text-anchor="middle">age →</text>
+<text class="s m" x="20" y="250">PSI:</text>
+<rect class="bxo" x="60" y="238" width="120" height="18" rx="0"/>
+<rect class="bx" x="180" y="238" width="120" height="18" rx="0"/>
+<rect class="bxw" x="300" y="238" width="150" height="18" rx="0"/>
+<text class="s ok" x="120" y="251" text-anchor="middle">&lt; 0.1 none</text>
+<text class="s m" x="240" y="251" text-anchor="middle">0.1–0.2 mod</text>
+<text class="s wa" x="375" y="251" text-anchor="middle">&gt; 0.2 act</text>
+</svg>
+<figcaption>KS measures the widest gap between the two cumulative curves; PSI bands say how worried to be.</figcaption>
+</figure>
+
 **Evidently AI** wraps these statistical tests, and more, into monitoring framework built for ML. You pass reference dataset and current dataset, and it generates reports showing which features drifted, by how much, and whether target distribution shifted too.
 
 ```python
@@ -320,6 +591,36 @@ def train_pipeline():
 ```
 
 Each gate catches different problem class. Schema validation catches structural issues — missing columns, wrong types, unexpected nulls. Drift detection catches distributional issues — data is structurally correct but statistically different from what model expects. Label auditing catches annotation issues — data looks normal but some labels are wrong. Together they form layered defense that catches problems at earliest, cheapest intervention point.
+
+<figure class="dg">
+<svg viewBox="0 0 480 312" role="img" aria-label="Data passes three gates before training: schema checks stop missing columns, wrong types and nulls; drift checks stop changed statistics; a label audit stops wrong labels. Only data that passes all three reaches training.">
+<defs><marker id="b0305g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="b0305h" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="20" y="22">Gates before training</text>
+<rect class="bx" x="20" y="36" width="150" height="34" rx="5"/><text class="s" x="95" y="57.2" text-anchor="middle">load_data</text>
+<line class="la" x1="95" y1="70" x2="95" y2="84" marker-end="url(#b0305g)"/>
+<rect class="bxa" x="20" y="86" width="150" height="34" rx="5"/><text class="s" x="95" y="107.2" text-anchor="middle">1 schema</text>
+<line class="la" x1="95" y1="120" x2="95" y2="134" marker-end="url(#b0305g)"/>
+<line class="lw dash" x1="170" y1="103" x2="240" y2="103" marker-end="url(#b0305h)"/>
+<rect class="bxw" x="242" y="86" width="218" height="34" rx="4"/>
+<text class="s wa" x="250" y="100">stop: missing cols,</text>
+<text class="s wa" x="250" y="115">      wrong types, nulls</text>
+<rect class="bxa" x="20" y="136" width="150" height="34" rx="5"/><text class="s" x="95" y="157.2" text-anchor="middle">2 drift</text>
+<line class="la" x1="95" y1="170" x2="95" y2="184" marker-end="url(#b0305g)"/>
+<line class="lw dash" x1="170" y1="153" x2="240" y2="153" marker-end="url(#b0305h)"/>
+<rect class="bxw" x="242" y="136" width="218" height="34" rx="4"/>
+<text class="s wa" x="250" y="150">stop: same shape,</text>
+<text class="s wa" x="250" y="165">      new statistics</text>
+<rect class="bxa" x="20" y="186" width="150" height="34" rx="5"/><text class="s" x="95" y="207.2" text-anchor="middle">3 label audit</text>
+<line class="la" x1="95" y1="220" x2="95" y2="234" marker-end="url(#b0305g)"/>
+<line class="lw dash" x1="170" y1="203" x2="240" y2="203" marker-end="url(#b0305h)"/>
+<rect class="bxw" x="242" y="186" width="218" height="34" rx="4"/>
+<text class="s wa" x="250" y="200">stop: normal rows,</text>
+<text class="s wa" x="250" y="215">      wrong labels</text>
+<rect class="bxo" x="20" y="236" width="150" height="34" rx="5"/><text class="s" x="95" y="257.2" text-anchor="middle">train</text>
+<text class="s m" x="20" y="300">each gate catches a different problem</text>
+</svg>
+<figcaption>Three gates in a row, each stopping a different kind of bad data before training.</figcaption>
+</figure>
 
 ## Recall
 1. Why is raw annotator agreement misleading, and what metric fixes it?

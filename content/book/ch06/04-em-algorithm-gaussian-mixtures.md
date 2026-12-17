@@ -80,6 +80,28 @@ N_k  = Σ_i r_ik                                            (effective count for
 
 Same formulas as hard-label case — compute group means, variances, proportions. Only difference: each user contributes fractional count to every group based on responsibility, not "1" in exactly one group. That's entire M-step. Weighted maximum likelihood.
 
+<figure class="dg">
+<svg viewBox="0 0 480 330" role="img" aria-label="EM loop. Start with guessed means, covariances and weights. The E-step computes responsibilities r i k with Bayes rule. The M-step uses them as soft counts to compute N k, new means, covariances and weights. Repeat until the log-likelihood stops rising.">
+<defs><marker id="b0604a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b0604a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="b0604a3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
+<rect class="bx" x="140" y="14" width="200" height="44" rx="5"/>
+<text class="s" x="240" y="39.8" text-anchor="middle">guess μ, Σ, π</text>
+<rect class="bxa" x="20" y="92" width="440" height="70" rx="5"/>
+<text x="240" y="123.5" text-anchor="middle">E-step: who belongs where?</text>
+<text class="s mono" x="240" y="139.8" text-anchor="middle">r_ik = π_k N(x_i|μ_k,Σ_k) / Σ_j π_j N(x_i|μ_j,Σ_j)</text>
+<rect class="bxo" x="20" y="196" width="440" height="84" rx="5"/>
+<text x="240" y="226.5" text-anchor="middle">M-step: refit from soft counts</text>
+<text class="s mono" x="240" y="242.8" text-anchor="middle">N_k = Σ_i r_ik,  π_k = N_k / N</text>
+<text class="s mono" x="240" y="258.8" text-anchor="middle">μ_k = Σ_i r_ik x_i / N_k,  Σ_k: weighted</text>
+<line class="ln" x1="240" y1="58" x2="240" y2="90" marker-end="url(#b0604a1)"/>
+<line class="la" x1="200" y1="162" x2="200" y2="194" marker-end="url(#b0604a2)"/>
+<text class="s ac" x="190" y="184" text-anchor="end">soft labels</text>
+<path class="lo" d="M460,238 H474 V127 H462" marker-end="url(#b0604a3)"/>
+<text class="s m" x="466" y="300" text-anchor="end">repeat until log-likelihood</text>
+<text class="s m" x="466" y="318" text-anchor="end">stops rising (10–20 rounds)</text>
+</svg>
+<figcaption>E-step turns parameters into soft labels; M-step turns soft labels into parameters; loop until the likelihood stops rising.</figcaption>
+</figure>
+
 ## Walking Through One Full Iteration
 
 Tracing six users, two personas, random initialization. Initial guess:
@@ -93,7 +115,85 @@ Persona 1: initial guess for "pop-leaning listeners." Persona 2: "rock-leaning l
 
 E-step: compute how likely each user's data is under each persona's Gaussian, then normalize. User A at (8, 2) is close to Persona 1's mean (6, 3) and far from Persona 2's (4, 7) — responsibility ~0.95 toward Persona 1, ~0.05 toward Persona 2. User C at (2, 8.5): opposite. User E at (5, 5.5): roughly 0.45/0.55 split.
 
+<figure class="dg">
+<svg viewBox="0 0 480 300" role="img" aria-label="Responsibilities after the first E-step, computed exactly from the initial guess: A 1.00 to persona 1, B 1.00, C 0.00, D 0.00, E 0.27, F 0.95; the rest goes to persona 2.">
+<text class="h" x="20" y="24">Responsibility to persona 1 vs 2</text>
+<text class="s" x="20" y="65">A (8, 2)</text>
+<rect class="bxa" x="150" y="48" width="270" height="24"/>
+<text class="s ac" x="428" y="65">1.00</text>
+<text class="s" x="20" y="99">B (7.5, 3)</text>
+<rect class="bxa" x="150" y="82" width="269.6" height="24"/>
+<text class="s ac" x="428" y="99">1.00</text>
+<text class="s" x="20" y="133">C (2, 8.5)</text>
+<rect class="bxo" x="150" y="116" width="270" height="24"/>
+<text class="s ok" x="428" y="133">0.00</text>
+<text class="s" x="20" y="167">D (3, 7)</text>
+<rect class="bxo" x="150.7" y="150" width="269.3" height="24"/>
+<text class="s ok" x="428" y="167">0.00</text>
+<text class="s" x="20" y="201">E (5, 5.5)</text>
+<rect class="bxa" x="150" y="184" width="72.6" height="24"/>
+<rect class="bxo" x="222.6" y="184" width="197.4" height="24"/>
+<text class="s ok" x="428" y="201">0.27</text>
+<text class="s" x="20" y="235">F (6, 4)</text>
+<rect class="bxa" x="150" y="218" width="257.2" height="24"/>
+<rect class="bxo" x="407.2" y="218" width="12.8" height="24"/>
+<text class="s ac" x="428" y="235">0.95</text>
+<rect class="bxa" x="150" y="262" width="14" height="12"/>
+<text class="s" x="170" y="273">persona 1</text>
+<rect class="bxo" x="270" y="262" width="14" height="12"/>
+<text class="s" x="290" y="273">persona 2</text>
+<text class="s m" x="20" y="294">Start: μ₁ = (6, 3), μ₂ = (4, 7), σ² = 2, π = 0.5 each</text>
+</svg>
+<figcaption>Exact first E-step: clear users get almost all credit; E sits between and splits 0.27 / 0.73.</figcaption>
+</figure>
+
 M-step: responsibilities as weights, recompute persona means. Persona 1 pulled toward users A, B, F — new mean ~(7.2, 2.8). Persona 2 pulled toward C, D, E — new mean ~(3.1, 7.2). Covariances and mixing weights update too.
+
+<figure class="dg">
+<svg viewBox="0 0 480 300" role="img" aria-label="Six users plotted by pop and rock hours. Initial means at 6,3 and 4,7 with circles of one standard deviation. After one exact M-step the means move to about 7.0,3.2 and 3.2,7.1, toward the pop users and the rock users.">
+<defs><marker id="b0604c1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="b0604c2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
+<line class="ln" x1="40" y1="276" x2="300" y2="276"/>
+<line class="ln" x1="40" y1="276" x2="40" y2="16"/>
+<text class="s m" x="300" y="268" text-anchor="end">pop h</text>
+<text class="s m" x="46" y="26">rock h</text>
+<text class="s m" x="92" y="292" text-anchor="middle">2</text>
+<text class="s m" x="34" y="228" text-anchor="end">2</text>
+<text class="s m" x="144" y="292" text-anchor="middle">4</text>
+<text class="s m" x="34" y="176" text-anchor="end">4</text>
+<text class="s m" x="196" y="292" text-anchor="middle">6</text>
+<text class="s m" x="34" y="124" text-anchor="end">6</text>
+<text class="s m" x="248" y="292" text-anchor="middle">8</text>
+<text class="s m" x="34" y="72" text-anchor="end">8</text>
+<circle class="la dash" cx="196" cy="198" r="36.8"/>
+<circle class="lo dash" cx="144" cy="94" r="36.8"/>
+<circle class="fa" cx="248" cy="224" r="5"/>
+<text class="s" x="256" y="218">A</text>
+<circle class="fa" cx="235" cy="198" r="5"/>
+<text class="s" x="243" y="192">B</text>
+<circle class="fo" cx="92" cy="55" r="5"/>
+<text class="s" x="100" y="49">C</text>
+<circle class="fo" cx="118" cy="94" r="5"/>
+<text class="s" x="110" y="112" text-anchor="end">D</text>
+<circle class="fo" cx="170" cy="133" r="5"/>
+<text class="s" x="178" y="127">E</text>
+<circle class="fa" cx="196" cy="172" r="5"/>
+<text class="s" x="204" y="166">F</text>
+<path class="la" d="M191,193 L201,203 M191,203 L201,193"/>
+<line class="la" x1="196" y1="198" x2="218.1" y2="193.6" marker-end="url(#b0604c1)"/>
+<path class="lo" d="M139,89 L149,99 M139,99 L149,89"/>
+<line class="lo" x1="144" y1="94" x2="127.7" y2="92.1" marker-end="url(#b0604c2)"/>
+<text class="s m" x="330" y="40">start (×)</text>
+<text class="s ac" x="330" y="58">μ₁ = (6, 3)</text>
+<text class="s ok" x="330" y="76">μ₂ = (4, 7)</text>
+<text class="s m" x="330" y="116">after 1 M-step</text>
+<text class="s ac" x="330" y="134">μ₁ ≈ (7.0, 3.2)</text>
+<text class="s ok" x="330" y="152">μ₂ ≈ (3.2, 7.1)</text>
+<text class="s m" x="330" y="170">π ≈ (0.54, 0.46)</text>
+<text class="s m" x="330" y="210">dashed: 1 std</text>
+<text class="s m" x="330" y="228">(σ² = 2)</text>
+</svg>
+<figcaption>One M-step pulls each mean toward the users it is responsible for (values computed exactly from the start guess).</figcaption>
+</figure>
 
 One iteration done. Detective has refined profiles. Back to E-step with updated parameters, recompute responsibilities, repeat. Each cycle, profiles sharpen. After 10–20 iterations, changes become negligible — converged.
 
@@ -118,6 +218,31 @@ log p(X|θ) ≥ ∫ q(Z) · log[p(X, Z|θ) / q(Z)] dZ = ELBO(q, θ)
 
 ELBO ≤ true log-likelihood. That's "lower bound." E-step sets q(Z) to exact posterior p(Z|X, θ\_old) — makes bound *tight*, ELBO touches true log-likelihood at current parameters. M-step maximizes tightened bound w.r.t. θ. Bound touched true likelihood, then pushed upward — true likelihood went up too (or stayed same).
 
+<figure class="dg">
+<svg viewBox="0 0 480 310" role="img" aria-label="Log-likelihood curve over theta and the ELBO curve below it. At theta old the E-step makes the ELBO touch the log-likelihood. The M-step moves to theta new, the top of the ELBO, where the log-likelihood is higher. The gap between the curves is KL, never negative.">
+<line class="ln" x1="50" y1="260" x2="450" y2="260"/>
+<line class="ln" x1="50" y1="260" x2="50" y2="40"/>
+<text class="s m" x="450" y="278" text-anchor="end">θ</text>
+<path class="la" d="M50,239 L53.2,234.7 L56.4,230.4 L59.6,226.1 L62.8,222 L66,217.9 L69.2,213.8 L72.4,209.8 L75.5,205.8 L78.7,202 L81.9,198.1 L85.1,194.4 L88.3,190.6 L91.5,187 L94.7,183.4 L97.9,179.8 L101.1,176.3 L104.3,172.9 L107.5,169.5 L110.7,166.2 L113.9,162.9 L117.1,159.7 L120.3,156.5 L123.4,153.4 L126.6,150.4 L129.8,147.4 L133,144.5 L136.2,141.6 L139.4,138.8 L142.6,136 L145.8,133.3 L149,130.7 L152.2,128.1 L155.4,125.6 L158.6,123.1 L161.8,120.7 L165,118.3 L168.2,116 L171.3,113.7 L174.5,111.5 L177.7,109.4 L180.9,107.3 L184.1,105.3 L187.3,103.3 L190.5,101.4 L193.7,99.6 L196.9,97.8 L200.1,96 L203.3,94.3 L206.5,92.7 L209.7,91.1 L212.9,89.6 L216.1,88.2 L219.2,86.7 L222.4,85.4 L225.6,84.1 L228.8,82.9 L232,81.7 L235.2,80.6 L238.4,79.5 L241.6,78.5 L244.8,77.6 L248,76.7 L251.2,75.8 L254.4,75 L257.6,74.3 L260.8,73.6 L263.9,73 L267.1,72.5 L270.3,72 L273.5,71.5 L276.7,71.1 L279.9,70.8 L283.1,70.5 L286.3,70.3 L289.5,70.2 L292.7,70.1 L295.9,70 L299.1,70 L302.3,70.1 L305.5,70.2 L308.7,70.4 L311.8,70.6 L315,70.9 L318.2,71.2 L321.4,71.7 L324.6,72.1 L327.8,72.6 L331,73.2 L334.2,73.8 L337.4,74.5 L340.6,75.3 L343.8,76.1 L347,76.9 L350.2,77.8 L353.4,78.8 L356.6,79.8 L359.7,80.9 L362.9,82 L366.1,83.2 L369.3,84.5 L372.5,85.8 L375.7,87.2 L378.9,88.6 L382.1,90.1 L385.3,91.6 L388.5,93.2 L391.7,94.8 L394.9,96.5 L398.1,98.3 L401.3,100.1 L404.5,102 L407.6,103.9 L410.8,105.9 L414,107.9 L417.2,110 L420.4,112.2 L423.6,114.4 L426.8,116.7 L430,119"/>
+<path class="lo dash" d="M81.9,214.7 L85.1,209.2 L88.3,204 L91.5,198.9 L94.7,193.9 L97.9,189 L101.1,184.3 L104.3,179.8 L107.5,175.3 L110.7,171.1 L113.9,166.9 L117.1,162.9 L120.3,159.1 L123.4,155.4 L126.6,151.8 L129.8,148.4 L133,145.1 L136.2,141.9 L139.4,138.9 L142.6,136.1 L145.8,133.3 L149,130.7 L152.2,128.3 L155.4,126 L158.6,123.8 L161.8,121.8 L165,120 L168.2,118.2 L171.3,116.6 L174.5,115.2 L177.7,113.9 L180.9,112.7 L184.1,111.7 L187.3,110.8 L190.5,110 L193.7,109.4 L196.9,108.9 L200.1,108.6 L203.3,108.4 L206.5,108.4 L209.7,108.5 L212.9,108.7 L216.1,109.1 L219.2,109.7 L222.4,110.3 L225.6,111.1 L228.8,112.1 L232,113.2 L235.2,114.4 L238.4,115.8 L241.6,117.3 L244.8,118.9 L248,120.7 L251.2,122.7 L254.4,124.7 L257.6,127 L260.8,129.3 L263.9,131.8 L267.1,134.5 L270.3,137.2 L273.5,140.2 L276.7,143.2 L279.9,146.4 L283.1,149.8 L286.3,153.3 L289.5,156.9 L292.7,160.7 L295.9,164.6 L299.1,168.7 L302.3,172.8 L305.5,177.2 L308.7,181.7 L311.8,186.3 L315,191 L318.2,195.9 L321.4,201 L324.6,206.2 L327.8,211.5 L331,217"/>
+<line class="gr" x1="145" y1="260" x2="145" y2="134"/>
+<line class="gr" x1="205.8" y1="260" x2="205.8" y2="93"/>
+<circle class="fa" cx="145" cy="134" r="4.5"/>
+<circle class="fo" cx="205.8" cy="108.4" r="4.5"/>
+<circle class="fa" cx="205.8" cy="93" r="4.5"/>
+<text class="s" x="145" y="278" text-anchor="middle">θ_old</text>
+<text class="s" x="205.8" y="278" text-anchor="middle">θ_new</text>
+<text class="s ac" x="300.8" y="58" text-anchor="middle">log p(X|θ)</text>
+<text class="s ok" x="316" y="170">ELBO (floor)</text>
+<line class="lw" x1="213.8" y1="93" x2="213.8" y2="108.4"/>
+<text class="s wa" x="219.8" y="104.7">gap = KL ≥ 0</text>
+<text class="s ac" x="20" y="24">E-step: touch at θ_old</text>
+<text class="s ok" x="20" y="42">M-step: go to top of the floor</text>
+<text class="s m" x="56" y="300">log p never goes down</text>
+</svg>
+<figcaption>E-step lifts the floor to touch the curve; M-step climbs to the top of the floor, so the true log-likelihood can only go up.</figcaption>
+</figure>
+
 EM's convergence guarantee: coordinate ascent on ELBO. Optimize q in E-step, optimize θ in M-step. Each step never decreases objective. Floor keeps rising until it can't.
 
 KL divergence view: gap between log-likelihood and ELBO = KL(q || p(Z|X,θ)). E-step closes gap to zero. M-step may reopen slightly (changing θ changes true posterior), but net effect on log-likelihood is always non-negative.
@@ -137,6 +262,32 @@ Second: all covariance matrices are **spherical and identical** — every cluste
 Third: mixing weights are **uniform** — K-Means implicitly assumes all clusters equally likely regardless of point counts.
 
 K-Means' "recompute centroids" step is M-step under those three constraints: with hard assignments and spherical equal covariances, weighted mean simplifies to plain mean of assigned points. Relax any constraint and you move toward full GMM. Relax all three and you get EM for Gaussian mixtures.
+
+<figure class="dg">
+<svg viewBox="0 0 480 300" role="img" aria-label="Side by side. GMM: two ellipses of different size and tilt, weights 0.7 and 0.3, and a middle point split 0.6 and 0.4. K-Means: two equal circles, equal weights, a straight border, and the middle point given 1 and 0.">
+<text class="h" x="115" y="24" text-anchor="middle">GMM</text>
+<text class="h" x="355" y="24" text-anchor="middle">K-Means</text>
+<line class="gr" x1="238" y1="34" x2="238" y2="290"/>
+<ellipse class="la" cx="80" cy="110" rx="56" ry="24" transform="rotate(-30 80 110)"/>
+<ellipse class="lo" cx="165" cy="150" rx="34" ry="20" transform="rotate(20 165 150)"/>
+<circle class="fw" cx="124" cy="128" r="5"/>
+<text class="s wa" x="142" y="110">0.6 / 0.4</text>
+<text class="s m" x="80" y="74" text-anchor="middle">π = 0.7</text>
+<text class="s m" x="176" y="196" text-anchor="middle">π = 0.3</text>
+<circle class="la" cx="310" cy="120" r="36"/>
+<circle class="lo" cx="410" cy="120" r="36"/>
+<line class="lw dash" x1="360" y1="64" x2="360" y2="176"/>
+<circle class="fw" cx="352" cy="128" r="5"/>
+<text class="s wa" x="352" y="196" text-anchor="middle">1 / 0</text>
+<text class="s ac" x="20" y="226">soft r</text>
+<text class="s ok" x="254" y="226">hard r (0 or 1)</text>
+<text class="s ac" x="20" y="248">own Σ per group</text>
+<text class="s ok" x="254" y="248">same round Σ</text>
+<text class="s ac" x="20" y="270">own weight π</text>
+<text class="s ok" x="254" y="270">equal weights</text>
+</svg>
+<figcaption>K-Means is GMM with hard labels, equal round covariances and equal weights.</figcaption>
+</figure>
 
 Interview relevance: when asked "why not K-Means?" — K-Means assumes clusters are identical perfect spheres with hard boundaries. If clusters are elliptical, different sizes, or overlapping — and real data almost always is — use full GMM.
 
@@ -160,6 +311,33 @@ Covariance matrix: where complexity lives. Right type = tradeoff between express
 
 `spherical` covariance: perfect sphere — single variance shared across all features. What K-Means uses implicitly. Most constrained: 1 parameter per component. Only finds round clusters.
 
+<figure class="dg">
+<svg viewBox="0 0 480 330" role="img" aria-label="Four panels of two clusters each. Full: tilted ellipses with different shapes, d times d plus 1 over 2 numbers per component. Tied: two ellipses with the same shape and tilt, one shared matrix. Diag: axis-aligned ellipses, d numbers. Spherical: circles, 1 number.">
+<rect class="bx" x="10" y="10" width="220" height="136" rx="6"/>
+<text class="h" x="22" y="32">full</text>
+<text class="s m" x="218" y="32" text-anchor="end">d(d+1)/2 each</text>
+<rect class="bx" x="250" y="10" width="220" height="136" rx="6"/>
+<text class="h" x="262" y="32">tied</text>
+<text class="s m" x="458" y="32" text-anchor="end">one shared</text>
+<rect class="bx" x="10" y="160" width="220" height="136" rx="6"/>
+<text class="h" x="22" y="182">diag</text>
+<text class="s m" x="218" y="182" text-anchor="end">d each</text>
+<rect class="bx" x="250" y="160" width="220" height="136" rx="6"/>
+<text class="h" x="262" y="182">spherical</text>
+<text class="s m" x="458" y="182" text-anchor="end">1 each</text>
+<ellipse class="la" cx="70" cy="92" rx="42" ry="16" transform="rotate(-35 70 92)"/>
+<ellipse class="lo" cx="170" cy="100" rx="30" ry="20" transform="rotate(30 170 100)"/>
+<ellipse class="la" cx="310" cy="92" rx="40" ry="16" transform="rotate(-30 310 92)"/>
+<ellipse class="lo" cx="410" cy="100" rx="40" ry="16" transform="rotate(-30 410 100)"/>
+<ellipse class="la" cx="70" cy="244" rx="44" ry="16"/>
+<ellipse class="lo" cx="170" cy="250" rx="16" ry="30"/>
+<circle class="la" cx="310" cy="248" r="22"/>
+<circle class="lo" cx="410" cy="248" r="32"/>
+<text class="s" x="20" y="318">d = 100: full 5,050 · diag 100 · spherical 1</text>
+</svg>
+<figcaption>Fewer numbers per component means less data needed, but fewer shapes allowed; for d = 100: 5,050 vs 100 vs 1.</figcaption>
+</figure>
+
 Default strategy: start with `diag`. Low-dimensional data with many samples → try `full`. High dimensions or limited data → `diag` or `spherical`.
 
 ## Choosing K: BIC, AIC, and the Bayesian Escape Hatch
@@ -171,6 +349,40 @@ K-Means requires staring at elbow plots and squinting. GMMs offer more principle
 **AIC** (Akaike Information Criterion): -2·log(L) + 2k. Fixed penalty regardless of sample size. Favors more components than BIC, especially with large datasets. Better for prediction rather than finding "true" K. In practice, reach for BIC first.
 
 Practical recipe: fit GMMs with K from 1 to reasonable upper bound, compute BIC for each, pick K where BIC is lowest (or first stops dropping significantly).
+
+<figure class="dg">
+<svg viewBox="0 0 480 290" role="img" aria-label="Sketch against K from 1 to 8: minus 2 log L falls as K grows, the penalty k log n rises in a straight line, and their sum, BIC, makes a valley. Pick the K at the bottom.">
+<line class="ln" x1="60" y1="240" x2="430" y2="240"/>
+<line class="ln" x1="60" y1="240" x2="60" y2="30"/>
+<text class="s m" x="60" y="258" text-anchor="middle">1</text>
+<text class="s m" x="110" y="258" text-anchor="middle">2</text>
+<text class="s m" x="160" y="258" text-anchor="middle">3</text>
+<text class="s m" x="210" y="258" text-anchor="middle">4</text>
+<text class="s m" x="260" y="258" text-anchor="middle">5</text>
+<text class="s m" x="310" y="258" text-anchor="middle">6</text>
+<text class="s m" x="360" y="258" text-anchor="middle">7</text>
+<text class="s m" x="410" y="258" text-anchor="middle">8</text>
+<text class="s m" x="430" y="276" text-anchor="end">K</text>
+<path class="ln dash" d="M60,56.2 L110,137.9 L160,186.9 L210,197.1 L260,203.2 L310,207.3 L360,210.4 L410,212.4"/>
+<path class="lw dash" d="M60,227.8 L110,211.4 L160,195.1 L210,178.8 L260,162.4 L310,146.1 L360,129.8 L410,113.4"/>
+<path class="la" d="M60,44 L110,109.3 L160,142 L210,135.9 L260,125.7 L310,113.4 L360,100.1 L410,85.9"/>
+<circle class="fa" cx="60" cy="44" r="3.5"/>
+<circle class="fa" cx="110" cy="109.3" r="3.5"/>
+<circle class="fa" cx="160" cy="142" r="3.5"/>
+<circle class="fa" cx="210" cy="135.9" r="3.5"/>
+<circle class="fa" cx="260" cy="125.7" r="3.5"/>
+<circle class="fa" cx="310" cy="113.4" r="3.5"/>
+<circle class="fa" cx="360" cy="100.1" r="3.5"/>
+<circle class="fa" cx="410" cy="85.9" r="3.5"/>
+<circle class="bxo" cx="160" cy="142" r="7"/>
+<text class="s ok" x="160" y="168" text-anchor="middle">lowest BIC</text>
+<text class="s ac" x="410" y="75.9" text-anchor="end">BIC</text>
+<text class="s wa" x="360" y="159.8" text-anchor="middle">k · log n</text>
+<text class="s m" x="410" y="204.4" text-anchor="end">−2 log L</text>
+<text class="h" x="20" y="22">BIC = −2 log L + k log n</text>
+</svg>
+<figcaption>Fit always improves with more components; the penalty grows; BIC is lowest where the two balance.</figcaption>
+</figure>
 
 Third option: sklearn's `BayesianGaussianMixture` places Dirichlet process prior on mixing weights. Set large upper bound on K — model automatically deactivates unnecessary components by driving weights toward zero. Check which components survived after fitting. Sensitive to concentration parameter, but removes need to sweep K values.
 
@@ -197,6 +409,42 @@ Common failure mode: Gaussian component collapses onto single data point — mea
 **Singularity problem**. Genuine hazard with GMMs, especially high dimensions or too many components relative to data. Maximum likelihood doesn't penalize degenerate solutions. Component that perfectly memorizes one point achieves infinite density — EM faithfully maximizes likelihood and marches toward that degenerate solution.
 
 Standard fix: **covariance regularization** — add small λ (typically 1e-6) to diagonal of each covariance after every M-step. Prevents eigenvalues reaching zero, keeps matrix invertible and density finite. In sklearn: `reg_covar` parameter, default 1e-6. Convergence warnings or NaN values → bump it up.
+
+<figure class="dg">
+<svg viewBox="0 0 480 270" role="img" aria-label="Left: one Gaussian shrinks onto a single data point, its variance goes to zero and its height to infinity. Right: adding a small value lambda, 1e-6, to the diagonal keeps the variance above zero and the density finite.">
+<defs><marker id="b0604h1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="115" y="24" text-anchor="middle">collapse</text>
+<text class="h" x="355" y="24" text-anchor="middle">reg_covar = 1e-6</text>
+<line class="gr" x1="238" y1="34" x2="238" y2="260"/>
+<line class="ln" x1="20" y1="220" x2="220" y2="220"/>
+<circle class="fm" cx="50" cy="220" r="3.5"/>
+<circle class="fm" cx="70" cy="220" r="3.5"/>
+<circle class="fm" cx="85" cy="220" r="3.5"/>
+<circle class="fm" cx="120" cy="220" r="3.5"/>
+<circle class="fm" cx="150" cy="220" r="3.5"/>
+<circle class="fm" cx="170" cy="220" r="3.5"/>
+<circle class="fm" cx="190" cy="220" r="3.5"/>
+<line class="ln" x1="260" y1="220" x2="460" y2="220"/>
+<circle class="fm" cx="290" cy="220" r="3.5"/>
+<circle class="fm" cx="310" cy="220" r="3.5"/>
+<circle class="fm" cx="325" cy="220" r="3.5"/>
+<circle class="fm" cx="360" cy="220" r="3.5"/>
+<circle class="fm" cx="390" cy="220" r="3.5"/>
+<circle class="fm" cx="410" cy="220" r="3.5"/>
+<circle class="fm" cx="430" cy="220" r="3.5"/>
+<path class="lo" d="M20,219.6 L22.5,219.4 L25.1,219.3 L27.6,219.1 L30.1,218.9 L32.7,218.6 L35.2,218.3 L37.7,217.9 L40.3,217.4 L42.8,216.8 L45.3,216.2 L47.8,215.4 L50.4,214.5 L52.9,213.5 L55.4,212.3 L58,211 L60.5,209.6 L63,207.9 L65.6,206.1 L68.1,204.1 L70.6,202 L73.2,199.7 L75.7,197.2 L78.2,194.7 L80.8,192 L83.3,189.2 L85.8,186.3 L88.4,183.4 L90.9,180.5 L93.4,177.7 L95.9,174.9 L98.5,172.3 L101,169.8 L103.5,167.5 L106.1,165.5 L108.6,163.7 L111.1,162.3 L113.7,161.2 L116.2,160.4 L118.7,160 L121.3,160 L123.8,160.4 L126.3,161.2 L128.9,162.3 L131.4,163.7 L133.9,165.5 L136.5,167.5 L139,169.8 L141.5,172.3 L144.1,174.9 L146.6,177.7 L149.1,180.5 L151.6,183.4 L154.2,186.3 L156.7,189.2 L159.2,192 L161.8,194.7 L164.3,197.2 L166.8,199.7 L169.4,202 L171.9,204.1 L174.4,206.1 L177,207.9 L179.5,209.6 L182,211 L184.6,212.3 L187.1,213.5 L189.6,214.5 L192.2,215.4 L194.7,216.2 L197.2,216.8 L199.7,217.4 L202.3,217.9 L204.8,218.3 L207.3,218.6 L209.9,218.9 L212.4,219.1 L214.9,219.3 L217.5,219.4 L220,219.6"/>
+<path class="lw" d="M108,220 L108.6,220 L109.2,220 L109.8,220 L110.5,220 L111.1,220 L111.7,219.9 L112.3,219.8 L112.9,219.4 L113.5,218.5 L114.2,216.6 L114.8,212.8 L115.4,205.9 L116,194.6 L116.6,178 L117.2,156 L117.8,130.4 L118.5,104.7 L119.1,83.5 L119.7,71.6 L120.3,71.6 L120.9,83.5 L121.5,104.7 L122.2,130.4 L122.8,156 L123.4,178 L124,194.6 L124.6,205.9 L125.2,212.8 L125.8,216.6 L126.5,218.5 L127.1,219.4 L127.7,219.8 L128.3,219.9 L128.9,220 L129.5,220 L130.2,220 L130.8,220 L131.4,220 L132,220"/>
+<line class="lw" x1="120" y1="66" x2="120" y2="46" marker-end="url(#b0604h1)"/>
+<text class="s wa" x="132" y="58">σ² → 0</text>
+<text class="s wa" x="132" y="76">density → ∞</text>
+<path class="lo" d="M260,219.6 L262.5,219.4 L265.1,219.3 L267.6,219.1 L270.1,218.9 L272.7,218.6 L275.2,218.3 L277.7,217.9 L280.3,217.4 L282.8,216.8 L285.3,216.2 L287.8,215.4 L290.4,214.5 L292.9,213.5 L295.4,212.3 L298,211 L300.5,209.6 L303,207.9 L305.6,206.1 L308.1,204.1 L310.6,202 L313.2,199.7 L315.7,197.2 L318.2,194.7 L320.8,192 L323.3,189.2 L325.8,186.3 L328.4,183.4 L330.9,180.5 L333.4,177.7 L335.9,174.9 L338.5,172.3 L341,169.8 L343.5,167.5 L346.1,165.5 L348.6,163.7 L351.1,162.3 L353.7,161.2 L356.2,160.4 L358.7,160 L361.3,160 L363.8,160.4 L366.3,161.2 L368.9,162.3 L371.4,163.7 L373.9,165.5 L376.5,167.5 L379,169.8 L381.5,172.3 L384.1,174.9 L386.6,177.7 L389.1,180.5 L391.6,183.4 L394.2,186.3 L396.7,189.2 L399.2,192 L401.8,194.7 L404.3,197.2 L406.8,199.7 L409.4,202 L411.9,204.1 L414.4,206.1 L417,207.9 L419.5,209.6 L422,211 L424.6,212.3 L427.1,213.5 L429.6,214.5 L432.2,215.4 L434.7,216.2 L437.2,216.8 L439.7,217.4 L442.3,217.9 L444.8,218.3 L447.3,218.6 L449.9,218.9 L452.4,219.1 L454.9,219.3 L457.5,219.4 L460,219.6"/>
+<path class="la" d="M336,219.9 L337.2,219.8 L338.5,219.7 L339.7,219.4 L340.9,218.9 L342.2,218 L343.4,216.7 L344.6,214.6 L345.8,211.6 L347.1,207.3 L348.3,201.5 L349.5,194.1 L350.8,185.1 L352,174.6 L353.2,163.2 L354.5,151.5 L355.7,140.5 L356.9,131 L358.2,124.1 L359.4,120.5 L360.6,120.5 L361.8,124.1 L363.1,131 L364.3,140.5 L365.5,151.5 L366.8,163.2 L368,174.6 L369.2,185.1 L370.5,194.1 L371.7,201.5 L372.9,207.3 L374.2,211.6 L375.4,214.6 L376.6,216.7 L377.8,218 L379.1,218.9 L380.3,219.4 L381.5,219.7 L382.8,219.8 L384,219.9"/>
+<text class="s ac" x="360" y="100" text-anchor="middle">Σ + λI: stays finite</text>
+<text class="s wa" x="20" y="256">likelihood ∞, model useless</text>
+<text class="s m" x="260" y="256">bump reg_covar on NaN</text>
+</svg>
+<figcaption>A component that sits on one point can grow without limit; reg_covar adds 1e-6 to the diagonal so it cannot.</figcaption>
+</figure>
 
 Other defenses: use `diag` or `spherical` covariance (fewer parameters, harder to collapse), reduce dimensionality with PCA before fitting, use Bayesian variant (priors on covariance matrices naturally resist degeneracy).
 

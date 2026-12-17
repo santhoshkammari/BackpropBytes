@@ -33,6 +33,24 @@ Think house build. PyTorch = construction crew following orders in real time —
 
 Same house. Three very different relationships with process.
 
+<figure class="dg">
+<svg viewBox="0 0 480 248" role="img" aria-label="Three contracts. PyTorch runs each op right away. TensorFlow traces a Python function into a graph, then compiles and runs it. JAX takes a pure function and a transform such as grad, jit or vmap returns a new function.">
+<defs><marker id="b0804a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="85" y="24" text-anchor="middle">PyTorch</text><rect class="bxa" x="15" y="40" width="140" height="34" rx="6"/><text class="s" x="85.0" y="61.0" text-anchor="middle">op 1: run now</text><path class="ln" d="M85,74 V90" marker-end="url(#b0804a)"/><rect class="bxa" x="15" y="92" width="140" height="34" rx="6"/><text class="s" x="85.0" y="113.0" text-anchor="middle">op 2: run now</text><path class="ln" d="M85,126 V142" marker-end="url(#b0804a)"/><rect class="bxa" x="15" y="144" width="140" height="34" rx="6"/><text class="s" x="85.0" y="165.0" text-anchor="middle">op 3: run now</text>
+<text class="h" x="240" y="24" text-anchor="middle">TensorFlow</text><rect class="bx" x="170" y="40" width="140" height="34" rx="6"/><text class="s" x="240.0" y="61.0" text-anchor="middle">Python function</text><path class="ln" d="M240,74 V90" marker-end="url(#b0804a)"/><rect class="bx" x="170" y="92" width="140" height="34" rx="6"/><text class="s" x="240.0" y="113.0" text-anchor="middle">trace → graph</text><path class="ln" d="M240,126 V142" marker-end="url(#b0804a)"/><rect class="bxa" x="170" y="144" width="140" height="34" rx="6"/><text class="s" x="240.0" y="165.0" text-anchor="middle">compile + run</text>
+<text class="h" x="395" y="24" text-anchor="middle">JAX</text><rect class="bx" x="325" y="40" width="140" height="34" rx="6"/><text class="s" x="395.0" y="61.0" text-anchor="middle">pure function f</text><path class="ln" d="M395,74 V90" marker-end="url(#b0804a)"/><rect class="bxa" x="325" y="92" width="140" height="34" rx="6"/><text class="s" x="395.0" y="113.0" text-anchor="middle">grad/jit/vmap</text><path class="ln" d="M395,126 V142" marker-end="url(#b0804a)"/><rect class="bxo" x="325" y="144" width="140" height="34" rx="6"/><text class="s" x="395.0" y="165.0" text-anchor="middle">new function</text>
+<line class="gr" x1="162" y1="12" x2="162" y2="240"/>
+<line class="gr" x1="318" y1="12" x2="318" y2="240"/>
+<text class="s" x="85" y="214" text-anchor="middle">eager execution</text>
+<text class="s" x="240" y="214" text-anchor="middle">graph compilation</text>
+<text class="s" x="395" y="214" text-anchor="middle">fn transform</text>
+<text class="s m" x="85" y="234" text-anchor="middle">see every step</text>
+<text class="s m" x="240" y="234" text-anchor="middle">plan first, then run</text>
+<text class="s m" x="395" y="234" text-anchor="middle">fn in, fn out</text>
+</svg>
+<figcaption>Same math, three contracts: run each op now, compile a whole graph first, or transform a function into a new one.</figcaption>
+</figure>
+
 ## Our Running Example: A Tiny Classifier
 
 Keep things concrete. Build same thing in every framework: small neural network for handwritten digits (MNIST — 28×28 grayscale images, 10 classes). Two hidden layers, ReLU activations, softmax output. Simple setup. Architecture stays same everywhere — code you write and machinery underneath change.
@@ -75,6 +93,30 @@ result = compute(x)
 
 First call to `@tf.function`-decorated function makes TF trace it — special tracer objects flow through function and record every op. Future calls with same input shapes and dtypes skip Python and run compiled graph. Different shapes? TF retraces and compiles again.
 
+<figure class="dg">
+<svg viewBox="0 0 480 300" role="img" aria-label="Calling a tf.function: if this input shape and dtype was seen before, TensorFlow runs the cached graph and skips Python. If not, it traces the function, so Python and print run once, then builds and caches a graph and runs it.">
+<defs><marker id="b0804b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b0804c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker><marker id="b0804d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker></defs>
+<rect class="bxa" x="150" y="10" width="180" height="32" rx="6"/><text class="s" x="240.0" y="30.0" text-anchor="middle">compute(x) called</text>
+<path class="ln" d="M240,42 V64" marker-end="url(#b0804b)"/>
+<path class="bx" d="M240,66 L350,100 L240,134 L130,100 Z"/>
+<text class="s" x="240" y="97" text-anchor="middle">same shape + dtype</text>
+<text class="s" x="240" y="114" text-anchor="middle">seen before?</text>
+<text class="s wa" x="112" y="92" text-anchor="end">no</text>
+<text class="s ok" x="368" y="92">yes</text>
+<path class="lw" d="M130,100 H110 V158" marker-end="url(#b0804d)"/>
+<path class="lo" d="M350,100 H370 V158" marker-end="url(#b0804c)"/>
+<rect class="bxw" x="20" y="160" width="180" height="32" rx="6"/><text class="s" x="110.0" y="180.0" text-anchor="middle">trace: Python runs</text>
+<path class="ln" d="M110,192 V210" marker-end="url(#b0804b)"/>
+<rect class="bx" x="20" y="212" width="180" height="32" rx="6"/><text class="s" x="110.0" y="232.0" text-anchor="middle">build + cache graph</text>
+<rect class="bxo" x="280" y="160" width="180" height="32" rx="6"/><text class="s" x="370.0" y="180.0" text-anchor="middle">run cached graph</text>
+<path class="ln" d="M200,228 H370 V194" marker-end="url(#b0804b)"/>
+<text class="s wa" x="20" y="270">print() fires here only</text>
+<text class="s ok" x="280" y="270">Python skipped:</text>
+<text class="s ok" x="280" y="288">fast path</text>
+</svg>
+<figcaption>Only a new shape or dtype makes TensorFlow trace again; side effects like print() happen during that trace, not on every call.</figcaption>
+</figure>
+
 Tricky part: TF uses **AutoGraph** to turn Python control flow (if-statements, for-loops) into graph ops. Python `if` becomes `tf.cond`. Python `for` loop becomes `tf.while_loop`. Usually works. Sometimes breaks, error messages brutal. Common trap: Python conditional works in eager mode but does wrong thing inside `@tf.function`.
 
 **The tracing trap:** Side effects inside `@tf.function` happen during tracing, not execution. `print()` inside tf.function fires once (during tracing), then never again. Use `tf.print()`. Huge TensorFlow gotcha.
@@ -104,6 +146,30 @@ predictions = model.predict(x_test)
 ```
 
 `compile` configures optimizer and loss. `fit` runs whole training loop — batching, forward pass, loss computation, backprop, parameter update, metric tracking, validation. `predict` runs inference. Three calls. Whole training pipeline.
+
+<figure class="dg">
+<svg viewBox="0 0 480 290" role="img" aria-label="The Keras MNIST model as bars sized by width: a 28 by 28 image flattens to 784 values, then Dense 128 with 100,480 weights, Dense 64 with 8,256, and Dense 10 with 650. Total 109,386.">
+<defs><marker id="b0804e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="s" x="20" y="56">input</text>
+<text class="s" x="20" y="100">Flatten</text>
+<text class="s" x="20" y="144">Dense, relu</text>
+<text class="s" x="20" y="188">Dense, relu</text>
+<text class="s" x="20" y="232">Dense, softmax</text>
+<rect class="bx" x="134" y="38" width="80" height="26" rx="3"/><text class="s" x="174" y="56" text-anchor="middle">28 × 28</text>
+<rect class="bx" x="134" y="82" width="340" height="26"/><text class="s" x="304" y="100" text-anchor="middle">784 values, no weights</text>
+<rect class="bxa" x="134" y="126" width="55.5" height="26"/><text class="s" x="198" y="144">128 units, 100,480 params</text>
+<rect class="bxa" x="134" y="170" width="27.8" height="26"/><text class="s" x="170" y="188">64 units, 8,256 params</text>
+<rect class="bxo" x="134" y="214" width="4.3" height="26"/><text class="s" x="146" y="232">10 classes, 650 params</text>
+<path class="ln" d="M137,64 V80" marker-end="url(#b0804e)"/>
+<path class="ln" d="M137,108 V124" marker-end="url(#b0804e)"/>
+<path class="ln" d="M137,152 V168" marker-end="url(#b0804e)"/>
+<path class="ln" d="M137,196 V212" marker-end="url(#b0804e)"/>
+<line class="gr" x1="20" y1="254" x2="474" y2="254"/>
+<text class="s" x="20" y="276">total: 109,386 params</text>
+<text class="s m" x="474" y="276" text-anchor="end">bar width = layer size</text>
+</svg>
+<figcaption>Each Dense layer holds in × out weights plus out biases; most of the model sits in the first Dense layer.</figcaption>
+</figure>
 
 Coming from PyTorch, where you wrote 30-line training loop, this feels like cheating. In some sense, yes — trade control for development speed. For standard architectures and standard training, Keras is hard to beat for iteration speed. Need custom training step, non-standard loss, or loop that branches on intermediate results? Then you fight Keras abstractions instead of using them.
 
@@ -182,6 +248,27 @@ grads = grad_fn(params, x_batch, y_batch)  # x_batch, y_batch are your data arra
 
 Subtle point: `grads` is dictionary with exact same structure as `params`. JAX can differentiate through nested data structures — dicts, lists, tuples, mixes of all. These nested structures are **pytrees**, and JAX uses them for model parameters. No special `Parameter` class, no `nn.Module` with `.parameters()`. Parameters are data. Gradients are data with same shape.
 
+<figure class="dg">
+<svg viewBox="0 0 480 250" role="img" aria-label="jax.grad takes the function mse_loss and returns a new function grad_fn. Calling grad_fn on params, x and y returns grads, a pytree with the same keys and shapes as params.">
+<defs><marker id="b0804f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b0804g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
+<rect class="bx" x="20" y="20" width="120" height="34" rx="6"/><text class="mono" x="80.0" y="41.0" text-anchor="middle">mse_loss</text>
+<path class="la" d="M140,37 H178" marker-end="url(#b0804g)"/>
+<rect class="bxa" x="180" y="20" width="120" height="34" rx="6"/><text class="mono" x="240.0" y="41.0" text-anchor="middle">jax.grad</text>
+<path class="la" d="M300,37 H338" marker-end="url(#b0804g)"/>
+<rect class="bxo" x="340" y="20" width="120" height="34" rx="6"/><text class="mono" x="400.0" y="41.0" text-anchor="middle">grad_fn</text>
+<text class="s m" x="80" y="72" text-anchor="middle">a function</text>
+<text class="s m" x="240" y="72" text-anchor="middle">transform</text>
+<text class="s m" x="400" y="72" text-anchor="middle">a new function</text>
+<line class="gr" x1="20" y1="86" x2="460" y2="86"/>
+<rect class="bx" x="70" y="120" width="80" height="28" rx="6"/><text class="s" x="110.0" y="138.0" text-anchor="middle">params</text><path class="ln" d="M96,148 L70,178 M124,148 L150,178"/><rect class="bx" x="22" y="180" width="84" height="28" rx="6"/><text class="s" x="64.0" y="198.0" text-anchor="middle">w: (3,)</text><rect class="bx" x="114" y="180" width="84" height="28" rx="6"/><text class="s" x="156.0" y="198.0" text-anchor="middle">b: float</text>
+<rect class="bxo" x="330" y="120" width="80" height="28" rx="6"/><text class="s" x="370.0" y="138.0" text-anchor="middle">grads</text><path class="ln" d="M356,148 L330,178 M384,148 L410,178"/><rect class="bx" x="282" y="180" width="84" height="28" rx="6"/><text class="s" x="324.0" y="198.0" text-anchor="middle">w: (3,)</text><rect class="bx" x="374" y="180" width="84" height="28" rx="6"/><text class="s" x="416.0" y="198.0" text-anchor="middle">b: float</text>
+<text class="s mono" x="240" y="112" text-anchor="middle">grad_fn(params, x, y)</text>
+<path class="ln" d="M152,134 H326" marker-end="url(#b0804f)"/>
+<text class="s" x="240" y="238" text-anchor="middle">same tree shape: gradients are data too</text>
+</svg>
+<figcaption>Put a function in, get a gradient function out; its result has exactly the same pytree structure as params.</figcaption>
+</figure>
+
 `jax.jit` takes function and compiles it with XLA (Accelerated Linear Algebra), same compiler behind TensorFlow graph mode. First call to jit-compiled function makes JAX trace it — special tracer objects flow through function, record every op — then compile resulting computation graph. Future calls with same input shapes run compiled version directly, no Python in path.
 
 ```python
@@ -212,6 +299,38 @@ predict_batch = jax.vmap(predict_single, in_axes=(None, 0))
 predictions = predict_batch(params, x_batch)  # works on entire batch
 ```
 
+<figure class="dg">
+<svg viewBox="0 0 480 250" role="img" aria-label="Left: predict_single takes one vector x of shape 3 and returns one number. Right: vmap with in_axes None, 0 maps the same function over each row of x_batch with shape B by 3 and returns shape B. params are shared, not mapped.">
+<defs><marker id="b0804h" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b0804i" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="20" y="24">predict_single</text>
+<rect class="bxa" x="40" y="50" width="24" height="20"/><rect class="bxa" x="64" y="50" width="24" height="20"/><rect class="bxa" x="88" y="50" width="24" height="20"/>
+<text class="s mono" x="122" y="65">x (3,)</text>
+<text class="s mono" x="76" y="100" text-anchor="middle">· w + b</text>
+<path class="ln" d="M76,108 V128" marker-end="url(#b0804h)"/>
+<rect class="bxo" x="64" y="130" width="24" height="20"/>
+<text class="s mono" x="98" y="145">()</text>
+<line class="gr" x1="200" y1="10" x2="200" y2="240"/>
+<text class="h" x="220" y="24">vmap: in_axes=(None, 0)</text>
+<rect class="bxa" x="230" y="50" width="24" height="20"/><rect class="bxa" x="254" y="50" width="24" height="20"/><rect class="bxa" x="278" y="50" width="24" height="20"/>
+<rect class="bx" x="230" y="70" width="24" height="20"/><rect class="bx" x="254" y="70" width="24" height="20"/><rect class="bx" x="278" y="70" width="24" height="20"/>
+<rect class="bx" x="230" y="90" width="24" height="20"/><rect class="bx" x="254" y="90" width="24" height="20"/><rect class="bx" x="278" y="90" width="24" height="20"/>
+<rect class="bx" x="230" y="110" width="24" height="20"/><rect class="bx" x="254" y="110" width="24" height="20"/><rect class="bx" x="278" y="110" width="24" height="20"/>
+<path class="la" d="M306,60 H392" marker-end="url(#b0804i)"/>
+<path class="ln dash" d="M306,80 H392 M306,100 H392 M306,120 H392"/>
+<text class="s" x="349" y="52" text-anchor="middle">same fn</text>
+<rect class="bxo" x="396" y="50" width="24" height="20"/>
+<rect class="bx" x="396" y="70" width="24" height="20"/><rect class="bx" x="396" y="90" width="24" height="20"/><rect class="bx" x="396" y="110" width="24" height="20"/>
+<text class="s mono" x="266" y="150" text-anchor="middle">x_batch</text>
+<text class="s mono" x="266" y="168" text-anchor="middle">(B, 3)</text>
+<text class="s mono" x="408" y="168" text-anchor="middle">(B,)</text>
+<text class="s m" x="220" y="200">0: map over rows of x</text>
+<text class="s m" x="220" y="220">None: params shared</text>
+<text class="s m" x="20" y="200">one example,</text>
+<text class="s m" x="20" y="220">no batch dim</text>
+</svg>
+<figcaption>Write the function for one example; vmap runs it on every row of the batch and stacks the outputs.</figcaption>
+</figure>
+
 `jax.pmap` is like `vmap` across devices. Write function for one GPU, `pmap` spreads it across all GPUs or TPUs. Each device handles slice of data. This is how Google trains models on TPU pods with hundreds of accelerators — write single-device logic, let `pmap` handle distribution.
 
 Real power is composability. These transforms stack. `jax.jit(jax.vmap(jax.grad(loss_fn)))` gives compiled, batched gradient function in one line. You can differentiate vectorized function, compile result, distribute it across devices. Each transform stays independent and composes cleanly because everything is pure function with no hidden state to corrupt.
@@ -235,6 +354,32 @@ more_noise = jax.random.normal(subkey, shape=(5,))
 ```
 
 Reuse key without splitting, get same random numbers. By design — reproducibility is built in — but easy footgun.
+
+<figure class="dg">
+<svg viewBox="0 0 480 268" role="img" aria-label="PRNGKey 42 is split into a new key and a subkey; the subkey feeds random.normal for noise of shape 3. The new key is split again into a key and a subkey for more_noise of shape 5.">
+<defs><marker id="b0804j" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b0804k" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
+<rect class="bxa" x="20" y="20" width="120" height="28" rx="6"/><text class="s" x="80.0" y="38.0" text-anchor="middle">PRNGKey(42)</text>
+<path class="ln" d="M80,48 V108" marker-end="url(#b0804j)"/>
+<path class="ln" d="M140,40 L178,68" marker-end="url(#b0804j)"/>
+<text class="s m" x="88" y="84">split</text>
+<rect class="bx" x="180" y="62" width="90" height="28" rx="6"/><text class="s" x="225.0" y="80.0" text-anchor="middle">subkey</text>
+<path class="lo" d="M270,76 H338" marker-end="url(#b0804k)"/>
+<text class="s m" x="304" y="68" text-anchor="middle">normal</text>
+<rect class="bxo" x="340" y="62" width="130" height="28" rx="6"/><text class="s" x="405.0" y="80.0" text-anchor="middle">noise (3,)</text>
+<rect class="bx" x="20" y="110" width="120" height="28" rx="6"/><text class="s" x="80.0" y="128.0" text-anchor="middle">key</text>
+<path class="ln" d="M80,138 V198" marker-end="url(#b0804j)"/>
+<path class="ln" d="M140,130 L178,158" marker-end="url(#b0804j)"/>
+<text class="s m" x="88" y="174">split</text>
+<rect class="bx" x="180" y="152" width="90" height="28" rx="6"/><text class="s" x="225.0" y="170.0" text-anchor="middle">subkey</text>
+<path class="lo" d="M270,166 H338" marker-end="url(#b0804k)"/>
+<text class="s m" x="304" y="158" text-anchor="middle">normal</text>
+<rect class="bxo" x="340" y="152" width="130" height="28" rx="6"/><text class="s" x="405.0" y="170.0" text-anchor="middle">more_noise (5,)</text>
+<rect class="bx" x="20" y="200" width="120" height="28" rx="6"/><text class="s" x="80.0" y="218.0" text-anchor="middle">key</text>
+<text class="s m" x="150" y="219">kept for later splits</text>
+<text class="s wa" x="20" y="256">reuse a key without split: same numbers again</text>
+</svg>
+<figcaption>Each split gives a fresh subkey to spend and a new key to keep; randomness is passed in explicitly, never hidden in global state.</figcaption>
+</figure>
 
 **Python control flow inside JIT.** Because `jax.jit` traces function, Python `if` statements and `for` loops that depend on array values do not work as expected. They are evaluated once during tracing and baked into compiled graph. Need data-dependent branching? Use `jax.lax.cond`. Need data-dependent loops? Use `jax.lax.scan` or `jax.lax.while_loop`. Same tracing problem TensorFlow has with `@tf.function`. Similar confusing errors.
 
@@ -308,6 +453,20 @@ output = compiled_model(input_batch)
 ```
 
 Key difference from JAX JIT: when Dynamo hits Python code it cannot trace (dynamic condition, unsupported operation), it falls back to eager mode for that section and keeps going. JAX would throw error. So `torch.compile` is more forgiving — optimize what it can, run rest normally. Trade-off: may not reach JAX-level optimization on fully traceable code.
+
+<figure class="dg">
+<svg viewBox="0 0 480 228" role="img" aria-label="Same code with an untraceable part in the middle. torch.compile compiles the parts before and after and runs the middle part in eager mode. jax.jit stops with an error at the untraceable part.">
+<text class="h" x="120" y="24" text-anchor="middle">torch.compile</text>
+<text class="h" x="360" y="24" text-anchor="middle">jax.jit</text>
+<line class="gr" x1="240" y1="10" x2="240" y2="220"/>
+<rect class="bxa" x="25" y="40" width="190" height="34" rx="6"/><text class="s" x="120.0" y="61.0" text-anchor="middle">compiled</text><rect class="bxw" x="25" y="84" width="190" height="34" rx="6"/><text class="s" x="120.0" y="105.0" text-anchor="middle">eager fallback</text><rect class="bxa" x="25" y="128" width="190" height="34" rx="6"/><text class="s" x="120.0" y="149.0" text-anchor="middle">compiled</text>
+<rect class="bxa" x="265" y="40" width="190" height="34" rx="6"/><text class="s" x="360.0" y="61.0" text-anchor="middle">traced</text><rect class="bxw" x="265" y="84" width="190" height="34" rx="6"/><text class="s" x="360.0" y="105.0" text-anchor="middle">error: cannot trace</text><rect class="bx dash" x="265" y="128" width="190" height="34" rx="6"/><text class="s" x="360.0" y="149.0" text-anchor="middle">never reached</text>
+<text class="s ok" x="120" y="196" text-anchor="middle">forgiving, keeps going</text>
+<text class="s wa" x="360" y="196" text-anchor="middle">strict: fix the code</text>
+<text class="s m" x="360" y="214" text-anchor="middle">(e.g. jax.lax.cond)</text>
+</svg>
+<figcaption>At the same untraceable spot, torch.compile falls back to eager for that piece, while jax.jit refuses to compile.</figcaption>
+</figure>
 
 Convergence is real. PyTorch now has compilation (like TF and JAX). TensorFlow has eager execution (like PyTorch). JAX has high-level neural network libraries (like PyTorch and Keras). Frameworks learn from each other. Gaps are smaller. But core philosophies — imperative vs. graph-compiled vs. functional — still shape how you think and write code in each one.
 

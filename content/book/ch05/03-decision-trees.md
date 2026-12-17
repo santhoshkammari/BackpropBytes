@@ -51,6 +51,67 @@ Is color > 5?
 
 That is decision tree. Three questions. Fruit sorted perfectly. Each internal node asks one feature question. Each branch is yes-or-no answer. Each leaf is prediction. Napkin logic. Anyone can follow.
 
+<figure class="dg">
+<svg viewBox="0 0 480 400" role="img" aria-label="The fruit tree: root asks color greater than 5; yes gives apple, fruits 1 and 3; no asks texture equals 1; yes gives orange, fruits 2 and 5; no gives lemon, fruits 4 and 6. Below, the same tree cuts the color-texture plane into three boxes.">
+<defs><marker id="b0503an" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
+<rect class="bxa" x="170" y="16" width="140" height="38" rx="5"/>
+<text x="240" y="39.9" text-anchor="middle">color &gt; 5?</text>
+<rect class="bxo" x="46" y="100" width="128" height="46" rx="5"/>
+<text x="110" y="119.9" text-anchor="middle">Apple</text>
+<text class="s m" x="110" y="136.2" text-anchor="middle">fruits 1, 3</text>
+<rect class="bxa" x="270" y="100" width="140" height="38" rx="5"/>
+<text x="340" y="123.9" text-anchor="middle">texture = 1?</text>
+<rect class="bxo" x="208" y="182" width="120" height="46" rx="5"/>
+<text x="268" y="201.9" text-anchor="middle">Orange</text>
+<text class="s m" x="268" y="218.2" text-anchor="middle">fruits 2, 5</text>
+<rect class="bxo" x="350" y="182" width="120" height="46" rx="5"/>
+<text x="410" y="201.9" text-anchor="middle">Lemon</text>
+<text class="s m" x="410" y="218.2" text-anchor="middle">fruits 4, 6</text>
+<path class="ln" d="M205,54 L130,98" marker-end="url(#b0503an)"/>
+<text class="s m" x="152" y="70" text-anchor="end">yes</text>
+<path class="ln" d="M275,54 L330,98" marker-end="url(#b0503an)"/>
+<text class="s m" x="312" y="70">no</text>
+<path class="ln" d="M310,138 L278,180" marker-end="url(#b0503an)"/>
+<text class="s m" x="284" y="158" text-anchor="end">yes</text>
+<path class="ln" d="M370,138 L402,180" marker-end="url(#b0503an)"/>
+<text class="s m" x="394" y="158">no</text>
+<text class="s m" x="20" y="262">texture</text>
+<rect class="bxo" x="70" y="266" width="190" height="36" rx="0"/>
+<text class="s" x="76" y="289">orange</text>
+<rect class="bx" x="70" y="316" width="190" height="36" rx="0"/>
+<text class="s" x="254" y="339" text-anchor="end">lemon</text>
+<rect class="bxa" x="260" y="266" width="190" height="86" rx="0"/>
+<text class="s" x="444" y="289" text-anchor="end">apple</text>
+<line class="la" x1="260" y1="258" x2="260" y2="360"/>
+<text class="s ac" x="260" y="376" text-anchor="middle">color = 5</text>
+<text class="s m" x="56" y="288" text-anchor="end">1</text>
+<text class="s m" x="56" y="338" text-anchor="end">0</text>
+<circle class="fb" cx="374" cy="334" r="9"/>
+<circle class="ln" cx="374" cy="334" r="9"/>
+<text class="s" x="374" y="338" text-anchor="middle">1</text>
+<circle class="fb" cx="184" cy="284" r="9"/>
+<circle class="ln" cx="184" cy="284" r="9"/>
+<text class="s" x="184" y="288" text-anchor="middle">2</text>
+<circle class="fb" cx="336" cy="334" r="9"/>
+<circle class="ln" cx="336" cy="334" r="9"/>
+<text class="s" x="336" y="338" text-anchor="middle">3</text>
+<circle class="fb" cx="146" cy="334" r="9"/>
+<circle class="ln" cx="146" cy="334" r="9"/>
+<text class="s" x="146" y="338" text-anchor="middle">4</text>
+<circle class="fb" cx="222" cy="284" r="9"/>
+<circle class="ln" cx="222" cy="284" r="9"/>
+<text class="s" x="222" y="288" text-anchor="middle">5</text>
+<circle class="fb" cx="108" cy="334" r="9"/>
+<circle class="ln" cx="108" cy="334" r="9"/>
+<text class="s" x="108" y="338" text-anchor="middle">6</text>
+<path class="ln" d="M70,360 H458" marker-end="url(#b0503an)"/>
+<text class="s m" x="450" y="394" text-anchor="end">color (0 to 10)</text>
+<text class="s m" x="70" y="376" text-anchor="middle">0</text>
+<text class="s m" x="450" y="376" text-anchor="middle">10</text>
+</svg>
+<figcaption>Each question is one cut on one feature; three leaves carve the color-texture plane into three pure boxes.</figcaption>
+</figure>
+
 Key question: why ask color first, not diameter? Why threshold 5, not 4 or 6? Tree did not guess. Tried every possible question. Picked cleanest split. Need way to measure mess.
 
 ## Measuring Mess: Gini Impurity
@@ -97,6 +158,50 @@ Gini_split = (2/6) × 0.0 + (4/6) × 0.5
 
 Start at 0.667. Drop to 0.333. Gini reduction = 0.334. Tree tries every split on every feature, computes this drop, picks biggest one. Goal: cleanest child nodes. Fruit piles close to single class.
 
+<figure class="dg">
+<svg viewBox="0 0 480 280" role="img" aria-label="Root pile of 2 apples, 2 oranges, 2 lemons has Gini 0.667. Split color greater than 5 gives a left pile of 2 apples with Gini 0 and a right pile of 2 oranges and 2 lemons with Gini 0.5. Weighted Gini is 2/6 times 0 plus 4/6 times 0.5 equals 0.333, a drop of 0.334.">
+<defs><marker id="b0503bn" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
+<rect class="bx" x="140" y="14" width="200" height="72" rx="6"/>
+<circle class="ln" cx="180" cy="38" r="10"/>
+<text class="s" x="180" y="42" text-anchor="middle">A</text>
+<circle class="ln" cx="204" cy="38" r="10"/>
+<text class="s" x="204" y="42" text-anchor="middle">A</text>
+<circle class="ln" cx="228" cy="38" r="10"/>
+<text class="s" x="228" y="42" text-anchor="middle">O</text>
+<circle class="ln" cx="252" cy="38" r="10"/>
+<text class="s" x="252" y="42" text-anchor="middle">O</text>
+<circle class="ln" cx="276" cy="38" r="10"/>
+<text class="s" x="276" y="42" text-anchor="middle">L</text>
+<circle class="ln" cx="300" cy="38" r="10"/>
+<text class="s" x="300" y="42" text-anchor="middle">L</text>
+<text class="s" x="240" y="74" text-anchor="middle">Gini = 0.667</text>
+<path class="ln" d="M200,86 L130,124" marker-end="url(#b0503bn)"/>
+<path class="ln" d="M280,86 L350,124" marker-end="url(#b0503bn)"/>
+<text class="s ac" x="240" y="110" text-anchor="middle">color &gt; 5?</text>
+<rect class="bxo" x="50" y="126" width="140" height="72" rx="6"/>
+<circle class="ln" cx="108" cy="150" r="10"/>
+<text class="s" x="108" y="154" text-anchor="middle">A</text>
+<circle class="ln" cx="132" cy="150" r="10"/>
+<text class="s" x="132" y="154" text-anchor="middle">A</text>
+<text class="s ok" x="120" y="186" text-anchor="middle">Gini = 0.0</text>
+<rect class="bx" x="290" y="126" width="140" height="72" rx="6"/>
+<circle class="ln" cx="324" cy="150" r="10"/>
+<text class="s" x="324" y="154" text-anchor="middle">O</text>
+<circle class="ln" cx="348" cy="150" r="10"/>
+<text class="s" x="348" y="154" text-anchor="middle">O</text>
+<circle class="ln" cx="372" cy="150" r="10"/>
+<text class="s" x="372" y="154" text-anchor="middle">L</text>
+<circle class="ln" cx="396" cy="150" r="10"/>
+<text class="s" x="396" y="154" text-anchor="middle">L</text>
+<text class="s" x="360" y="186" text-anchor="middle">Gini = 0.5</text>
+<text class="s m" x="120" y="216" text-anchor="middle">weight 2/6</text>
+<text class="s m" x="360" y="216" text-anchor="middle">weight 4/6</text>
+<rect class="bxa" x="60" y="230" width="360" height="40" rx="5"/>
+<text class="s" x="240" y="254.2" text-anchor="middle">(2/6)·0 + (4/6)·0.5 = 0.333   drop 0.334</text>
+</svg>
+<figcaption>Score a split by the size-weighted Gini of its children: 0.667 at the root drops to 0.333.</figcaption>
+</figure>
+
 Gini 0 means pure node. Gini 0.5 for binary, or higher for multi-class, means maximum confusion. Tree hunts zeros.
 
 ## The Other Yardstick: Entropy and Information Gain
@@ -118,6 +223,27 @@ Entropy = -(1/3 × log₂(1/3)) × 3
 ```
 
 Pure node has entropy 0. Binary 50/50 split has entropy 1.0. Main difference from Gini: scale. Entropy can exceed 1.0 in multi-class problems. Shape stays similar. Both peak when classes are evenly distributed and hit zero when node is pure.
+
+<figure class="dg">
+<svg viewBox="0 0 480 260" role="img" aria-label="For two classes, against the share p of one class: entropy peaks at 1.0 and Gini peaks at 0.5, both at p equal 0.5, and both are 0 for a pure node.">
+<defs><marker id="b0503cn" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
+<path class="ln" d="M54,210 H444" marker-end="url(#b0503cn)"/>
+<path class="ln" d="M54,210 V20" marker-end="url(#b0503cn)"/>
+<text class="s m" x="50" y="14">impurity</text>
+<path class="la" d="M54,210 L57.2,198.1 L60.3,189 L63.5,181.1 L66.7,173.9 L69.8,167.2 L73,160.9 L76.2,155 L79.3,149.4 L82.5,144.1 L85.7,139.1 L88.8,134.2 L92,129.6 L95.2,125.2 L98.3,120.9 L101.5,116.8 L104.7,112.9 L107.8,109.1 L111,105.5 L114.2,101.9 L117.3,98.6 L120.5,95.3 L123.7,92.2 L126.8,89.2 L130,86.2 L133.2,83.4 L136.3,80.7 L139.5,78.1 L142.7,75.6 L145.8,73.2 L149,70.9 L152.2,68.7 L155.3,66.6 L158.5,64.5 L161.7,62.6 L164.8,60.7 L168,58.9 L171.2,57.2 L174.3,55.6 L177.5,54 L180.7,52.6 L183.8,51.2 L187,49.9 L190.2,48.6 L193.3,47.5 L196.5,46.4 L199.7,45.4 L202.8,44.4 L206,43.6 L209.2,42.8 L212.3,42 L215.5,41.4 L218.7,40.8 L221.8,40.3 L225,39.8 L228.2,39.4 L231.3,39.1 L234.5,38.9 L237.7,38.7 L240.8,38.6 L244,38.6 L247.2,38.6 L250.3,38.7 L253.5,38.9 L256.7,39.1 L259.8,39.4 L263,39.8 L266.2,40.3 L269.3,40.8 L272.5,41.4 L275.7,42 L278.8,42.8 L282,43.6 L285.2,44.4 L288.3,45.4 L291.5,46.4 L294.7,47.5 L297.8,48.6 L301,49.9 L304.2,51.2 L307.3,52.6 L310.5,54 L313.7,55.6 L316.8,57.2 L320,58.9 L323.2,60.7 L326.3,62.6 L329.5,64.5 L332.7,66.6 L335.8,68.7 L339,70.9 L342.2,73.2 L345.3,75.6 L348.5,78.1 L351.7,80.7 L354.8,83.4 L358,86.2 L361.2,89.2 L364.3,92.2 L367.5,95.3 L370.7,98.6 L373.8,101.9 L377,105.5 L380.2,109.1 L383.3,112.9 L386.5,116.8 L389.7,120.9 L392.8,125.2 L396,129.6 L399.2,134.2 L402.3,139.1 L405.5,144.1 L408.7,149.4 L411.8,155 L415,160.9 L418.2,167.2 L421.3,173.9 L424.5,181.1 L427.7,189 L430.8,198.1 L434,210"/>
+<path class="lo" d="M54,210 L58.8,205.8 L63.5,201.6 L68.2,197.6 L73,193.7 L77.8,189.9 L82.5,186.2 L87.2,182.6 L92,179.1 L96.8,175.8 L101.5,172.5 L106.2,169.3 L111,166.3 L115.8,163.3 L120.5,160.5 L125.2,157.8 L130,155.1 L134.8,152.6 L139.5,150.2 L144.2,147.9 L149,145.7 L153.8,143.6 L158.5,141.6 L163.2,139.8 L168,138 L172.8,136.3 L177.5,134.8 L182.2,133.3 L187,132 L191.8,130.8 L196.5,129.6 L201.2,128.6 L206,127.7 L210.8,126.9 L215.5,126.2 L220.2,125.6 L225,125.1 L229.8,124.8 L234.5,124.5 L239.2,124.3 L244,124.3 L248.7,124.3 L253.5,124.5 L258.2,124.8 L263,125.1 L267.8,125.6 L272.5,126.2 L277.2,126.9 L282,127.7 L286.8,128.6 L291.5,129.6 L296.2,130.8 L301,132 L305.8,133.3 L310.5,134.8 L315.2,136.3 L320,138 L324.8,139.8 L329.5,141.6 L334.2,143.6 L339,145.7 L343.8,147.9 L348.5,150.2 L353.2,152.6 L358,155.1 L362.8,157.8 L367.5,160.5 L372.2,163.3 L377,166.3 L381.8,169.3 L386.5,172.5 L391.2,175.8 L396,179.1 L400.8,182.6 L405.5,186.2 L410.2,189.9 L415,193.7 L419.8,197.6 L424.5,201.6 L429.2,205.8 L434,210"/>
+<text class="s ac" x="244" y="30.6" text-anchor="middle">entropy, max 1.0</text>
+<text class="s ok" x="244" y="116.3" text-anchor="middle">Gini, max 0.5</text>
+<text class="s m" x="54" y="228" text-anchor="middle">0</text>
+<text class="s m" x="244" y="228" text-anchor="middle">0.5</text>
+<text class="s m" x="434" y="228" text-anchor="middle">1</text>
+<text class="s m" x="48" y="42.6" text-anchor="end">1</text>
+<text class="s m" x="48" y="128.3" text-anchor="end">0.5</text>
+<text class="s m" x="48" y="214" text-anchor="end">0</text>
+<text class="s m" x="244" y="250" text-anchor="middle">p = share of one class in the node</text>
+</svg>
+<figcaption>Same shape, different scale: both are 0 on pure nodes and peak at a 50/50 mix.</figcaption>
+</figure>
 
 **Information gain** = parent entropy minus weighted average of child entropies. It measures uncertainty removed by split. Biggest reduction wins.
 
@@ -147,6 +273,36 @@ Feature: Texture
 ```
 
 For each candidate, CART computes Gini reduction. Split "color > 5.5" makes one pure apple child (Gini = 0) and one child with two oranges and two lemons (Gini = 0.5). Weighted reduction is 0.334, best among candidates. CART picks it.
+
+<figure class="dg">
+<svg viewBox="0 0 480 300" role="img" aria-label="Weighted child Gini for each candidate split. Color 1.5 and 7.5 give 0.533, color 3.5 gives 0.444, and color 2.5, color 5.5 and texture 0.5 all give 0.333, the lowest, against 0.667 at the root.">
+<text class="s m" x="20" y="24">Weighted Gini of children (lower is better)</text>
+<text class="s" x="122" y="57" text-anchor="end">color 1.5</text>
+<rect class="bx" x="130" y="40" width="228.429" height="24" rx="2"/>
+<text class="s" x="364.429" y="57">0.533</text>
+<text class="s" x="122" y="91" text-anchor="end">color 2.5</text>
+<rect class="bxo" x="130" y="74" width="142.714" height="24" rx="2"/>
+<text class="s ok" x="278.714" y="91">0.333</text>
+<text class="s" x="122" y="125" text-anchor="end">color 3.5</text>
+<rect class="bx" x="130" y="108" width="190.286" height="24" rx="2"/>
+<text class="s" x="326.286" y="125">0.444</text>
+<text class="s" x="122" y="159" text-anchor="end">color 5.5</text>
+<rect class="bxa" x="130" y="142" width="142.714" height="24" rx="2"/>
+<text class="s ok" x="278.714" y="159">0.333</text>
+<text class="s" x="122" y="193" text-anchor="end">color 7.5</text>
+<rect class="bx" x="130" y="176" width="228.429" height="24" rx="2"/>
+<text class="s" x="364.429" y="193">0.533</text>
+<text class="s" x="122" y="227" text-anchor="end">texture 0.5</text>
+<rect class="bxo" x="130" y="210" width="142.714" height="24" rx="2"/>
+<text class="s ok" x="278.714" y="227">0.333</text>
+<line class="lw dash" x1="415.857" y1="34" x2="415.857" y2="250"/>
+<text class="s wa" x="415.857" y="268" text-anchor="middle">root 0.667</text>
+<line class="ln" x1="130" y1="34" x2="130" y2="250"/>
+<text class="s m" x="130" y="268" text-anchor="middle">0</text>
+<text class="s m" x="20" y="292">Diameter thresholds are scored the same way.</text>
+</svg>
+<figcaption>Lower is better. Three candidates tie at 0.333; CART takes one of them (the text uses color &gt; 5.5).</figcaption>
+</figure>
 
 Process is **greedy**. At each node, CART picks locally best split. Future splits do not matter. Split that looks weak now might enable great split two levels later, but CART never sees that. Finding globally optimal tree is NP-hard (Hyafil and Rivest, 1976). So greedy wins.
 
@@ -237,6 +393,73 @@ Useful for quick sense of model drivers. But trap waiting.
 
 Fix: **permutation importance**. After training, shuffle one feature across samples, breaking its link to target. Measure accuracy drop. Big drop means feature truly mattered. Tiny drop means it did not, no matter how many split points it had.
 
+<figure class="dg">
+<svg viewBox="0 0 480 270" role="img" aria-label="Permutation importance: take the test set, shuffle one column so it no longer matches its rows, score the trained model again, and read the accuracy drop. A useful feature gives a big drop; an ID-like column gives almost none.">
+<defs><marker id="b0503fa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="s" x="86" y="24" text-anchor="middle">test set</text>
+<text class="s m" x="40" y="44" text-anchor="middle">f1</text>
+<rect class="bx" x="20" y="52" width="40" height="18" rx="2"/>
+<rect class="bx" x="20" y="74" width="40" height="18" rx="2"/>
+<rect class="bx" x="20" y="96" width="40" height="18" rx="2"/>
+<rect class="bx" x="20" y="118" width="40" height="18" rx="2"/>
+<rect class="bx" x="20" y="140" width="40" height="18" rx="2"/>
+<text class="s m" x="84" y="44" text-anchor="middle">f2</text>
+<rect class="bx" x="64" y="52" width="40" height="18" rx="2"/>
+<rect class="bx" x="64" y="74" width="40" height="18" rx="2"/>
+<rect class="bx" x="64" y="96" width="40" height="18" rx="2"/>
+<rect class="bx" x="64" y="118" width="40" height="18" rx="2"/>
+<rect class="bx" x="64" y="140" width="40" height="18" rx="2"/>
+<text class="s m" x="128" y="44" text-anchor="middle">id</text>
+<rect class="bx" x="108" y="52" width="40" height="18" rx="2"/>
+<rect class="bx" x="108" y="74" width="40" height="18" rx="2"/>
+<rect class="bx" x="108" y="96" width="40" height="18" rx="2"/>
+<rect class="bx" x="108" y="118" width="40" height="18" rx="2"/>
+<rect class="bx" x="108" y="140" width="40" height="18" rx="2"/>
+<text class="s" x="84" y="66" text-anchor="middle">r1</text>
+<text class="s" x="84" y="88" text-anchor="middle">r2</text>
+<text class="s" x="84" y="110" text-anchor="middle">r3</text>
+<text class="s" x="84" y="132" text-anchor="middle">r4</text>
+<text class="s" x="84" y="154" text-anchor="middle">r5</text>
+<text class="s" x="256" y="24" text-anchor="middle">shuffle f2</text>
+<text class="s m" x="210" y="44" text-anchor="middle">f1</text>
+<rect class="bx" x="190" y="52" width="40" height="18" rx="2"/>
+<rect class="bx" x="190" y="74" width="40" height="18" rx="2"/>
+<rect class="bx" x="190" y="96" width="40" height="18" rx="2"/>
+<rect class="bx" x="190" y="118" width="40" height="18" rx="2"/>
+<rect class="bx" x="190" y="140" width="40" height="18" rx="2"/>
+<text class="s m" x="254" y="44" text-anchor="middle">f2</text>
+<rect class="bxw" x="234" y="52" width="40" height="18" rx="2"/>
+<rect class="bxw" x="234" y="74" width="40" height="18" rx="2"/>
+<rect class="bxw" x="234" y="96" width="40" height="18" rx="2"/>
+<rect class="bxw" x="234" y="118" width="40" height="18" rx="2"/>
+<rect class="bxw" x="234" y="140" width="40" height="18" rx="2"/>
+<text class="s m" x="298" y="44" text-anchor="middle">id</text>
+<rect class="bx" x="278" y="52" width="40" height="18" rx="2"/>
+<rect class="bx" x="278" y="74" width="40" height="18" rx="2"/>
+<rect class="bx" x="278" y="96" width="40" height="18" rx="2"/>
+<rect class="bx" x="278" y="118" width="40" height="18" rx="2"/>
+<rect class="bx" x="278" y="140" width="40" height="18" rx="2"/>
+<text class="s" x="254" y="66" text-anchor="middle">r4</text>
+<text class="s" x="254" y="88" text-anchor="middle">r1</text>
+<text class="s" x="254" y="110" text-anchor="middle">r5</text>
+<text class="s" x="254" y="132" text-anchor="middle">r2</text>
+<text class="s" x="254" y="154" text-anchor="middle">r3</text>
+<path class="la" d="M160,96 H182" marker-end="url(#b0503fa)"/>
+<rect class="bxa" x="350" y="62" width="120" height="60" rx="5"/>
+<text class="s" x="410" y="88.2" text-anchor="middle">same model</text>
+<text class="s" x="410" y="104.2" text-anchor="middle">score again</text>
+<path class="la" d="M326,96 H346" marker-end="url(#b0503fa)"/>
+<text class="s m" x="20" y="190">drop in accuracy after shuffling:</text>
+<text class="s" x="140" y="218" text-anchor="end">f2: useful</text>
+<rect class="bxo" x="150" y="202" width="150" height="22" rx="2"/>
+<text class="s" x="140" y="248" text-anchor="end">id: many values</text>
+<rect class="bx" x="150" y="232" width="8" height="22" rx="2"/>
+<text class="s ok" x="310" y="218">big drop: matters</text>
+<text class="s m" x="166" y="248">tiny drop: did not matter</text>
+</svg>
+<figcaption>Shuffle one column, rescore, and read the drop: a big drop means the model truly used that feature.</figcaption>
+</figure>
+
 ```python
 from sklearn.inspection import permutation_importance
 from sklearn.model_selection import train_test_split
@@ -270,6 +493,52 @@ Small data change can produce tree that looks nothing like original. Not slightl
 
 Reason goes back to greedy algorithm. Root split casts long shadow. If two features are close at root—say Gini reduction 0.334 vs 0.331—a few samples can flip winner. Once root changes, child nodes hold different subsets. Next splits use different data. Cascade continues. By leaves, trees may share almost nothing.
 
+<figure class="dg">
+<svg viewBox="0 0 480 280" role="img" aria-label="Two trees from almost the same data. Tree 1 roots on color greater than 5.5 with a Gini drop of 0.334. After a few samples change, tree 2 roots on diameter greater than 6.0 with 0.331. Every split below differs.">
+<defs><marker id="b0503gn" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="s m" x="120" y="22" text-anchor="middle">data</text>
+<rect class="bxa" x="45" y="32" width="150" height="44" rx="5"/>
+<text class="s" x="120" y="50.2" text-anchor="middle">color &gt; 5.5</text>
+<text class="s m" x="120" y="66.2" text-anchor="middle">drop 0.334</text>
+<path class="ln" d="M120,76 L60,110" marker-end="url(#b0503gn)"/>
+<rect class="bx" x="20" y="112" width="80" height="34" rx="5"/>
+<text class="s" x="60" y="133.2" text-anchor="middle">ask q₁</text>
+<path class="ln" d="M60,146 L38,176" marker-end="url(#b0503gn)"/>
+<rect class="bx" x="22" y="178" width="32" height="22" rx="3"/>
+<path class="ln" d="M60,146 L82,176" marker-end="url(#b0503gn)"/>
+<rect class="bx" x="66" y="178" width="32" height="22" rx="3"/>
+<path class="ln" d="M120,76 L180,110" marker-end="url(#b0503gn)"/>
+<rect class="bx" x="140" y="112" width="80" height="34" rx="5"/>
+<text class="s" x="180" y="133.2" text-anchor="middle">ask q₂</text>
+<path class="ln" d="M180,146 L158,176" marker-end="url(#b0503gn)"/>
+<rect class="bx" x="142" y="178" width="32" height="22" rx="3"/>
+<path class="ln" d="M180,146 L202,176" marker-end="url(#b0503gn)"/>
+<rect class="bx" x="186" y="178" width="32" height="22" rx="3"/>
+<text class="s m" x="360" y="22" text-anchor="middle">data, 5 rows changed</text>
+<rect class="bxw" x="285" y="32" width="150" height="44" rx="5"/>
+<text class="s" x="360" y="50.2" text-anchor="middle">diameter &gt; 6.0</text>
+<text class="s m" x="360" y="66.2" text-anchor="middle">drop 0.331</text>
+<path class="ln" d="M360,76 L300,110" marker-end="url(#b0503gn)"/>
+<rect class="bx" x="260" y="112" width="80" height="34" rx="5"/>
+<text class="s" x="300" y="133.2" text-anchor="middle">ask q₃</text>
+<path class="ln" d="M300,146 L278,176" marker-end="url(#b0503gn)"/>
+<rect class="bx" x="262" y="178" width="32" height="22" rx="3"/>
+<path class="ln" d="M300,146 L322,176" marker-end="url(#b0503gn)"/>
+<rect class="bx" x="306" y="178" width="32" height="22" rx="3"/>
+<path class="ln" d="M360,76 L420,110" marker-end="url(#b0503gn)"/>
+<rect class="bx" x="380" y="112" width="80" height="34" rx="5"/>
+<text class="s" x="420" y="133.2" text-anchor="middle">ask q₄</text>
+<path class="ln" d="M420,146 L398,176" marker-end="url(#b0503gn)"/>
+<rect class="bx" x="382" y="178" width="32" height="22" rx="3"/>
+<path class="ln" d="M420,146 L442,176" marker-end="url(#b0503gn)"/>
+<rect class="bx" x="426" y="178" width="32" height="22" rx="3"/>
+<line class="gr" x1="240" y1="30" x2="240" y2="210"/>
+<text class="s" x="240" y="236" text-anchor="middle">Different root → different subsets → different tree.</text>
+<text class="s wa" x="240" y="258" text-anchor="middle">That disagreement is variance.</text>
+</svg>
+<figcaption>Two near-tied root splits: a few changed samples flip the winner, and every split below follows a different path.</figcaption>
+</figure>
+
 Twenty Questions again: change first question from "Is it a mammal?" to "Does it live in water?" Every follow-up changes. Whole game takes different path.
 
 Why this matters: model that changes sharply under small data perturbations is not reliable alone. Two trees trained on different random samples from same population may agree on broad trends but disagree hard on specific predictions. That disagreement *is* variance. Variance means unreliable predictions.
@@ -286,7 +555,61 @@ Decision trees have real limits. Know these better than strength lists.
 
 **Trees cannot extrapolate.** Fundamental limit. If training house prices range from $100k to $500k, regression tree will *never* predict $600k. Each leaf predicts mean of training samples in that leaf, and mean of values between 100k and 500k cannot exceed 500k. Linear model can extend beyond training range. So standalone tree fails on time series or any domain where future values exceed history. Same limit hits Random Forests too.
 
+<figure class="dg">
+<svg viewBox="0 0 480 280" role="img" aria-label="House price against size. Training prices run from 100k to 500k. The regression tree is a staircase that stays flat at its last leaf beyond the data and never reaches 600k. A linear model keeps rising past 500k.">
+<defs><marker id="b0503hn" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
+<path class="ln" d="M60,220 H450" marker-end="url(#b0503hn)"/>
+<path class="ln" d="M60,220 V20" marker-end="url(#b0503hn)"/>
+<text class="s m" x="56" y="14">price ($k)</text>
+<rect class="bxw" x="326.0" y="30" width="114" height="190" rx="0"/>
+<text class="s wa" x="383" y="160.3" text-anchor="middle">no training</text>
+<text class="s wa" x="383" y="176.3" text-anchor="middle">data here</text>
+<path class="ln dash" d="M60,192.9 L440,35.4"/>
+<path class="la" d="M60,182 139.8,182 L139.8,152.1 215.8,152.1 L215.8,122.3 284.2,122.3 L284.2,92.4 440,92.4"/>
+<circle class="fm" cx="79" cy="190.1" r="3.5"/>
+<circle class="fm" cx="105.6" cy="179.3" r="3.5"/>
+<circle class="fm" cx="128.4" cy="176.6" r="3.5"/>
+<circle class="fm" cx="155" cy="160.3" r="3.5"/>
+<circle class="fm" cx="174" cy="154.9" r="3.5"/>
+<circle class="fm" cx="204.4" cy="141.3" r="3.5"/>
+<circle class="fm" cx="227.2" cy="138.6" r="3.5"/>
+<circle class="fm" cx="250" cy="122.3" r="3.5"/>
+<circle class="fm" cx="272.8" cy="116.9" r="3.5"/>
+<circle class="fm" cx="295.6" cy="100.6" r="3.5"/>
+<circle class="fm" cx="318.4" cy="84.3" r="3.5"/>
+<text class="s m" x="54" y="196.9" text-anchor="end">100</text>
+<line class="gr" x1="60" y1="192.9" x2="440" y2="192.9"/>
+<text class="s m" x="54" y="88.3" text-anchor="end">500</text>
+<line class="gr" x1="60" y1="84.3" x2="440" y2="84.3"/>
+<text class="s m" x="54" y="61.1" text-anchor="end">600</text>
+<line class="gr" x1="60" y1="57.1" x2="440" y2="57.1"/>
+<text class="s m" x="303.2" y="82.1" text-anchor="end">linear</text>
+<text class="s ac" x="436.2" y="110.4" text-anchor="end">tree stays flat</text>
+<text class="s m" x="250" y="240" text-anchor="middle">house size</text>
+<text class="s" x="250" y="262" text-anchor="middle">Tree output never leaves 100k to 500k.</text>
+</svg>
+<figcaption>Each leaf predicts a mean of training prices, so the tree goes flat past the data; a line keeps going.</figcaption>
+</figure>
+
 **Trees draw staircase boundaries.** Each split is perpendicular to one feature axis—"Is color > 5?" gives vertical line in feature space. Tree cannot draw diagonal boundary directly. If true separation runs at 45 degrees through color-diameter space, tree approximates it with staircase: horizontal and vertical cuts zigzagging along real boundary. More depth gives finer staircase, but more overfitting. This is axis-aligned split limitation. Oblique decision trees split on linear combinations of features (like "0.3 × color + 0.7 × diameter > 4") and can draw diagonals with fewer nodes, but they are harder to train, harder to interpret, and rare in practice. Ensembles of axis-aligned trees usually work better.
+
+<figure class="dg">
+<svg viewBox="0 0 480 280" role="img" aria-label="A true boundary at 45 degrees in color-diameter space. A shallow tree follows it with 3 big steps; a deeper tree uses 8 smaller steps, closer but with more splits and more overfitting risk.">
+<text class="s" x="110" y="24" text-anchor="middle">shallow tree</text>
+<rect class="bx" x="20" y="40" width="180" height="180" rx="0"/>
+<line class="lw dash" x1="20" y1="220" x2="200" y2="40"/>
+<path class="la" d="M20.0,190.0 L80.0,190.0 L80.0,130.0 L140.0,130.0 L140.0,70.0 L200.0,70.0"/>
+<text class="s ac" x="110" y="238" text-anchor="middle">3 steps</text>
+<text class="s" x="350" y="24" text-anchor="middle">deeper tree</text>
+<rect class="bx" x="260" y="40" width="180" height="180" rx="0"/>
+<line class="lw dash" x1="260" y1="220" x2="440" y2="40"/>
+<path class="la" d="M260.0,208.8 L282.5,208.8 L282.5,186.2 L305.0,186.2 L305.0,163.8 L327.5,163.8 L327.5,141.2 L350.0,141.2 L350.0,118.8 L372.5,118.8 L372.5,96.2 L395.0,96.2 L395.0,73.8 L417.5,73.8 L417.5,51.2 L440.0,51.2"/>
+<text class="s ac" x="350" y="238" text-anchor="middle">8 steps</text>
+<text class="s wa" x="220" y="270" text-anchor="end">dashed: true boundary</text>
+<text class="s ac" x="240" y="270">solid: tree cuts</text>
+</svg>
+<figcaption>Axis-aligned cuts can only draw a staircase along a diagonal boundary; more depth makes finer steps.</figcaption>
+</figure>
 
 **Categorical features require encoding in scikit-learn.** `DecisionTreeClassifier` in sklearn cannot handle string categories natively. You must one-hot encode or ordinal encode first. One-hot encoding with 50 categories makes 50 binary columns, fragmenting split decisions and diluting importance. Ordinal encoding adds arbitrary order that tree treats as meaningful. LightGBM and CatBoost handle categorical features natively by finding optimal category groupings at each split. Real advantage.
 

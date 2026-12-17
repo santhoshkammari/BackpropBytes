@@ -19,3 +19,36 @@ flowchart LR
   S6 --- K6["Stationarity, ARIMA<br/>Lag features, walk-forward validation"]
   S7 --- K7["Survival, quantiles, calibration<br/>Multi-label, ordinal, online"]
 ```
+
+<figure class="dg">
+<svg viewBox="0 0 520 310" role="img" aria-label="Chapter 5 map: Linear models leads to SVMs, Time series and Nice to know. Decision trees leads to Ensembles, which leads to Time series. k-NN and Naive Bayes stands on its own.">
+<defs><marker id="b0500a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
+<rect class="bxa" x="24" y="30" width="144" height="46" rx="5"/>
+<text x="96" y="49.9" text-anchor="middle">1 Linear models</text>
+<text class="s m" x="96" y="66.2" text-anchor="middle">OLS, Lasso, logit</text>
+<rect class="bx" x="188" y="30" width="144" height="46" rx="5"/>
+<text x="260" y="49.9" text-anchor="middle">2 k-NN, Bayes</text>
+<text class="s m" x="260" y="66.2" text-anchor="middle">scaling, smoothing</text>
+<rect class="bxa" x="352" y="30" width="144" height="46" rx="5"/>
+<text x="424" y="49.9" text-anchor="middle">3 Trees</text>
+<text class="s m" x="424" y="66.2" text-anchor="middle">Gini, CART</text>
+<rect class="bx" x="24" y="140" width="144" height="46" rx="5"/>
+<text x="96" y="159.9" text-anchor="middle">5 SVMs</text>
+<text class="s m" x="96" y="176.2" text-anchor="middle">margin, kernels</text>
+<rect class="bx" x="188" y="140" width="144" height="46" rx="5"/>
+<text x="260" y="159.9" text-anchor="middle">6 Time series</text>
+<text class="s m" x="260" y="176.2" text-anchor="middle">lags, walk-forward</text>
+<rect class="bx" x="352" y="140" width="144" height="46" rx="5"/>
+<text x="424" y="159.9" text-anchor="middle">4 Ensembles</text>
+<text class="s m" x="424" y="176.2" text-anchor="middle">bagging, boosting</text>
+<rect class="bx" x="24" y="250" width="144" height="46" rx="5"/>
+<text x="96" y="269.9" text-anchor="middle">7 Nice to know</text>
+<text class="s m" x="96" y="286.2" text-anchor="middle">GLMs, survival</text>
+<path class="la" d="M96,76 V138" marker-end="url(#b0500a)"/>
+<path class="la" d="M24,53 H12 V273 H22" marker-end="url(#b0500a)"/>
+<path class="la" d="M150,76 L206,138" marker-end="url(#b0500a)"/>
+<path class="la" d="M424,76 V138" marker-end="url(#b0500a)"/>
+<path class="la" d="M352,163 H334" marker-end="url(#b0500a)"/>
+</svg>
+<figcaption>Numbers give the reading order; each arrow points from a section to a section that builds on it.</figcaption>
+</figure>

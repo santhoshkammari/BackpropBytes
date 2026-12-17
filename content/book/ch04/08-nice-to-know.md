@@ -31,7 +31,169 @@ Early trap: build classifier for apples, oranges, bananas from two features: wei
 
 Feel it this way. In 1D line from 0 to 1, need 10 evenly spaced points so no spot is farther than 0.05 from some point. In 2D, need 100 points. In 3D, 1,000. In 100 dimensions, need 10^100 points. More than atoms in observable universe. Dataset with 10,000 rows becomes ghost in that space. So thin that concept of "nearby" stops meaning much.
 
+<figure class="dg">
+<svg viewBox="0 0 480 262" role="img" aria-label="To keep every spot within 0.05 of a point you need 10 points on a line, 10 by 10 equals 100 in 2D, 1,000 in 3D and 10 to the 100 in 100 dimensions. A bar chart of the number of digits shows 100D dwarfs a 10,000 row dataset.">
+<text class="s" x="20" y="24">1D: 10 points</text>
+<path class="ln" d="M20,42 H170"/>
+<circle class="fa" cx="27.5" cy="42" r="3"/>
+<circle class="fa" cx="42.5" cy="42" r="3"/>
+<circle class="fa" cx="57.5" cy="42" r="3"/>
+<circle class="fa" cx="72.5" cy="42" r="3"/>
+<circle class="fa" cx="87.5" cy="42" r="3"/>
+<circle class="fa" cx="102.5" cy="42" r="3"/>
+<circle class="fa" cx="117.5" cy="42" r="3"/>
+<circle class="fa" cx="132.5" cy="42" r="3"/>
+<circle class="fa" cx="147.5" cy="42" r="3"/>
+<circle class="fa" cx="162.5" cy="42" r="3"/>
+<text class="s" x="20" y="80">2D: 10 × 10 = 100</text>
+<rect class="bx" x="20" y="90" width="150" height="150"/>
+<circle class="fa" cx="27.5" cy="97.5" r="2.5"/>
+<circle class="fa" cx="27.5" cy="112.5" r="2.5"/>
+<circle class="fa" cx="27.5" cy="127.5" r="2.5"/>
+<circle class="fa" cx="27.5" cy="142.5" r="2.5"/>
+<circle class="fa" cx="27.5" cy="157.5" r="2.5"/>
+<circle class="fa" cx="27.5" cy="172.5" r="2.5"/>
+<circle class="fa" cx="27.5" cy="187.5" r="2.5"/>
+<circle class="fa" cx="27.5" cy="202.5" r="2.5"/>
+<circle class="fa" cx="27.5" cy="217.5" r="2.5"/>
+<circle class="fa" cx="27.5" cy="232.5" r="2.5"/>
+<circle class="fa" cx="42.5" cy="97.5" r="2.5"/>
+<circle class="fa" cx="42.5" cy="112.5" r="2.5"/>
+<circle class="fa" cx="42.5" cy="127.5" r="2.5"/>
+<circle class="fa" cx="42.5" cy="142.5" r="2.5"/>
+<circle class="fa" cx="42.5" cy="157.5" r="2.5"/>
+<circle class="fa" cx="42.5" cy="172.5" r="2.5"/>
+<circle class="fa" cx="42.5" cy="187.5" r="2.5"/>
+<circle class="fa" cx="42.5" cy="202.5" r="2.5"/>
+<circle class="fa" cx="42.5" cy="217.5" r="2.5"/>
+<circle class="fa" cx="42.5" cy="232.5" r="2.5"/>
+<circle class="fa" cx="57.5" cy="97.5" r="2.5"/>
+<circle class="fa" cx="57.5" cy="112.5" r="2.5"/>
+<circle class="fa" cx="57.5" cy="127.5" r="2.5"/>
+<circle class="fa" cx="57.5" cy="142.5" r="2.5"/>
+<circle class="fa" cx="57.5" cy="157.5" r="2.5"/>
+<circle class="fa" cx="57.5" cy="172.5" r="2.5"/>
+<circle class="fa" cx="57.5" cy="187.5" r="2.5"/>
+<circle class="fa" cx="57.5" cy="202.5" r="2.5"/>
+<circle class="fa" cx="57.5" cy="217.5" r="2.5"/>
+<circle class="fa" cx="57.5" cy="232.5" r="2.5"/>
+<circle class="fa" cx="72.5" cy="97.5" r="2.5"/>
+<circle class="fa" cx="72.5" cy="112.5" r="2.5"/>
+<circle class="fa" cx="72.5" cy="127.5" r="2.5"/>
+<circle class="fa" cx="72.5" cy="142.5" r="2.5"/>
+<circle class="fa" cx="72.5" cy="157.5" r="2.5"/>
+<circle class="fa" cx="72.5" cy="172.5" r="2.5"/>
+<circle class="fa" cx="72.5" cy="187.5" r="2.5"/>
+<circle class="fa" cx="72.5" cy="202.5" r="2.5"/>
+<circle class="fa" cx="72.5" cy="217.5" r="2.5"/>
+<circle class="fa" cx="72.5" cy="232.5" r="2.5"/>
+<circle class="fa" cx="87.5" cy="97.5" r="2.5"/>
+<circle class="fa" cx="87.5" cy="112.5" r="2.5"/>
+<circle class="fa" cx="87.5" cy="127.5" r="2.5"/>
+<circle class="fa" cx="87.5" cy="142.5" r="2.5"/>
+<circle class="fa" cx="87.5" cy="157.5" r="2.5"/>
+<circle class="fa" cx="87.5" cy="172.5" r="2.5"/>
+<circle class="fa" cx="87.5" cy="187.5" r="2.5"/>
+<circle class="fa" cx="87.5" cy="202.5" r="2.5"/>
+<circle class="fa" cx="87.5" cy="217.5" r="2.5"/>
+<circle class="fa" cx="87.5" cy="232.5" r="2.5"/>
+<circle class="fa" cx="102.5" cy="97.5" r="2.5"/>
+<circle class="fa" cx="102.5" cy="112.5" r="2.5"/>
+<circle class="fa" cx="102.5" cy="127.5" r="2.5"/>
+<circle class="fa" cx="102.5" cy="142.5" r="2.5"/>
+<circle class="fa" cx="102.5" cy="157.5" r="2.5"/>
+<circle class="fa" cx="102.5" cy="172.5" r="2.5"/>
+<circle class="fa" cx="102.5" cy="187.5" r="2.5"/>
+<circle class="fa" cx="102.5" cy="202.5" r="2.5"/>
+<circle class="fa" cx="102.5" cy="217.5" r="2.5"/>
+<circle class="fa" cx="102.5" cy="232.5" r="2.5"/>
+<circle class="fa" cx="117.5" cy="97.5" r="2.5"/>
+<circle class="fa" cx="117.5" cy="112.5" r="2.5"/>
+<circle class="fa" cx="117.5" cy="127.5" r="2.5"/>
+<circle class="fa" cx="117.5" cy="142.5" r="2.5"/>
+<circle class="fa" cx="117.5" cy="157.5" r="2.5"/>
+<circle class="fa" cx="117.5" cy="172.5" r="2.5"/>
+<circle class="fa" cx="117.5" cy="187.5" r="2.5"/>
+<circle class="fa" cx="117.5" cy="202.5" r="2.5"/>
+<circle class="fa" cx="117.5" cy="217.5" r="2.5"/>
+<circle class="fa" cx="117.5" cy="232.5" r="2.5"/>
+<circle class="fa" cx="132.5" cy="97.5" r="2.5"/>
+<circle class="fa" cx="132.5" cy="112.5" r="2.5"/>
+<circle class="fa" cx="132.5" cy="127.5" r="2.5"/>
+<circle class="fa" cx="132.5" cy="142.5" r="2.5"/>
+<circle class="fa" cx="132.5" cy="157.5" r="2.5"/>
+<circle class="fa" cx="132.5" cy="172.5" r="2.5"/>
+<circle class="fa" cx="132.5" cy="187.5" r="2.5"/>
+<circle class="fa" cx="132.5" cy="202.5" r="2.5"/>
+<circle class="fa" cx="132.5" cy="217.5" r="2.5"/>
+<circle class="fa" cx="132.5" cy="232.5" r="2.5"/>
+<circle class="fa" cx="147.5" cy="97.5" r="2.5"/>
+<circle class="fa" cx="147.5" cy="112.5" r="2.5"/>
+<circle class="fa" cx="147.5" cy="127.5" r="2.5"/>
+<circle class="fa" cx="147.5" cy="142.5" r="2.5"/>
+<circle class="fa" cx="147.5" cy="157.5" r="2.5"/>
+<circle class="fa" cx="147.5" cy="172.5" r="2.5"/>
+<circle class="fa" cx="147.5" cy="187.5" r="2.5"/>
+<circle class="fa" cx="147.5" cy="202.5" r="2.5"/>
+<circle class="fa" cx="147.5" cy="217.5" r="2.5"/>
+<circle class="fa" cx="147.5" cy="232.5" r="2.5"/>
+<circle class="fa" cx="162.5" cy="97.5" r="2.5"/>
+<circle class="fa" cx="162.5" cy="112.5" r="2.5"/>
+<circle class="fa" cx="162.5" cy="127.5" r="2.5"/>
+<circle class="fa" cx="162.5" cy="142.5" r="2.5"/>
+<circle class="fa" cx="162.5" cy="157.5" r="2.5"/>
+<circle class="fa" cx="162.5" cy="172.5" r="2.5"/>
+<circle class="fa" cx="162.5" cy="187.5" r="2.5"/>
+<circle class="fa" cx="162.5" cy="202.5" r="2.5"/>
+<circle class="fa" cx="162.5" cy="217.5" r="2.5"/>
+<circle class="fa" cx="162.5" cy="232.5" r="2.5"/>
+<text class="s" x="200" y="24">3D: 10³ = 1,000</text>
+<text class="s wa" x="200" y="48">100D: 10¹⁰⁰ points,</text>
+<text class="s wa" x="200" y="66">more than atoms in the universe</text>
+<text class="s m" x="200" y="104">digits in the count (log₁₀)</text>
+<text class="s" x="264" y="128" text-anchor="end">1D</text>
+<rect class="bx" x="270" y="115" width="2" height="16"/>
+<text class="s" x="278" y="128">10</text>
+<text class="s" x="264" y="152" text-anchor="end">2D</text>
+<rect class="bx" x="270" y="139" width="4" height="16"/>
+<text class="s" x="280" y="152">100</text>
+<text class="s" x="264" y="176" text-anchor="end">3D</text>
+<rect class="bx" x="270" y="163" width="6" height="16"/>
+<text class="s" x="282" y="176">1,000</text>
+<text class="s" x="264" y="200" text-anchor="end">100D</text>
+<rect class="bxw" x="270" y="187" width="200" height="16"/>
+<text class="s" x="370" y="200" text-anchor="middle">10¹⁰⁰</text>
+<text class="s" x="264" y="224" text-anchor="end">your data</text>
+<rect class="bxo" x="270" y="211" width="8" height="16"/>
+<text class="s" x="284" y="224">10,000 rows</text>
+<text class="s m" x="200" y="252">×10 for every new axis.</text>
+</svg>
+<figcaption>Points needed to cover the space grow ten times with each new axis; 10,000 rows is nothing in 100 dimensions.</figcaption>
+</figure>
+
 Real killer: distance metrics break. In high dimensions, gap between nearest and farthest point from reference point shrinks toward zero. Mathematically, ratio (max\_distance − min\_distance) / min\_distance converges to zero as dimensions increase. Every point looks roughly equidistant from every other point. In k-nearest neighbors, "nearest" neighbor is barely closer than farthest. Algorithm mostly guesses.
+
+<figure class="dg">
+<svg viewBox="0 0 480 246" role="img" aria-label="Histogram sketches of distances from one point to all others. In 2 dimensions distances spread widely, so the nearest point is much closer than the farthest. In many dimensions the distances bunch into a narrow spike, so the nearest and farthest are almost the same.">
+<text class="h" x="20" y="24">Few dimensions</text>
+<path class="ln" d="M40,90 H460"/>
+<path class="la" d="M60,90 C120,30 210,30 300,90"/>
+<path class="ln" d="M68,84 V98 M296,84 V98"/>
+<text class="s m" x="68" y="112" text-anchor="middle">min</text>
+<text class="s m" x="296" y="112" text-anchor="middle">max</text>
+<text class="s ok" x="182" y="112" text-anchor="middle">big gap</text>
+<text class="h" x="20" y="140">Many dimensions</text>
+<path class="ln" d="M40,200 H460"/>
+<path class="lw" d="M318,200 C333,140 347,140 362,200"/>
+<path class="ln" d="M322,194 V208 M358,194 V208"/>
+<text class="s m" x="300" y="222" text-anchor="end">min</text>
+<text class="s m" x="380" y="222">max</text>
+<text class="s wa" x="200" y="180" text-anchor="middle">every point about</text>
+<text class="s wa" x="200" y="196" text-anchor="middle">equally far away</text>
+<text class="s m" x="40" y="242">distance from one point →</text>
+</svg>
+<figcaption>With few features, near and far points are clearly different; with many, all distances bunch together and "nearest" loses meaning.</figcaption>
+</figure>
 
 Feature selection is not nice-to-have. Survival. Reason PCA and UMAP exist. Reason tree-based methods like random forests and gradient boosting handle high-dimensional data more gracefully than distance-based methods: they do not rely on full-space geometry. They split one feature at time.
 
@@ -44,6 +206,47 @@ But if high dimensions are so bad, why does deep learning work on images with mi
 Back to fruit. Say each fruit has 100 features. In theory, those define 100-dimensional space. Real fruit does not vary independently along all 100 axes. Heavier fruits tend to be larger. Sweeter fruits tend to have thinner skin. Actual variation may live in 5 or 6 meaningful dimensions; rest is redundancy and noise. Data sits on thin, curved sheet inside that 100-dimensional void.
 
 Reason 64×64 color image has 12,288 pixel values, but space of "photos of actual faces" is vanishingly thin sliver of all possible 12,288-dimensional vectors. Most random pixel combinations look like static. Meaningful images — with eyes, noses, jawlines — are constrained by physics and biology to lie on low-dimensional manifold. Real degrees of freedom are pose, lighting, expression, identity. Few dozen dimensions maybe, not twelve thousand.
+
+<figure class="dg">
+<svg viewBox="0 0 480 252" role="img" aria-label="A box stands for all 12,288-dimensional images. Random pixel vectors are scattered all over and look like static. Real face images lie along a thin curved sheet inside the box, with only a few dozen real degrees of freedom.">
+<rect class="bx" x="20" y="30" width="280" height="200" rx="4"/>
+<text class="s m" x="28" y="48">all images</text>
+<path class="lo" d="M40,200 C100,40 200,250 280,60"/>
+<circle class="fo" cx="55.8" cy="164.3" r="4"/>
+<circle class="fo" cx="73.1" cy="150.3" r="4"/>
+<circle class="fo" cx="91.6" cy="134.3" r="4"/>
+<circle class="fo" cx="111.1" cy="137.8" r="4"/>
+<circle class="fo" cx="131.5" cy="134.0" r="4"/>
+<circle class="fo" cx="152.5" cy="144.2" r="4"/>
+<circle class="fo" cx="173.9" cy="141.9" r="4"/>
+<circle class="fo" cx="195.6" cy="148.2" r="4"/>
+<circle class="fo" cx="217.2" cy="136.5" r="4"/>
+<circle class="fo" cx="238.6" cy="128.2" r="4"/>
+<circle class="fo" cx="259.6" cy="96.6" r="4"/>
+<circle class="fm" cx="60" cy="80" r="3"/>
+<circle class="fm" cx="250" cy="200" r="3"/>
+<circle class="fm" cx="150" cy="60" r="3"/>
+<circle class="fm" cx="270" cy="130" r="3"/>
+<circle class="fm" cx="90" cy="215" r="3"/>
+<circle class="fm" cx="200" cy="110" r="3"/>
+<circle class="fm" cx="45" cy="140" r="3"/>
+<circle class="fm" cx="180" cy="200" r="3"/>
+<circle class="fm" cx="240" cy="45" r="3"/>
+<circle class="fm" cx="130" cy="150" r="3"/>
+<circle class="fm" cx="285" cy="210" r="3"/>
+<circle class="fm" cx="110" cy="105" r="3"/>
+<text class="s" x="314" y="56">box: every image,</text>
+<text class="s" x="314" y="74">64×64×3 = 12,288</text>
+<text class="s" x="314" y="92">numbers each</text>
+<text class="s m" x="314" y="124">gray dots: random</text>
+<text class="s m" x="314" y="142">pixels = static</text>
+<text class="s ok" x="314" y="174">curve: real faces,</text>
+<text class="s ok" x="314" y="192">few dozen dims:</text>
+<text class="s ok" x="314" y="210">pose, lighting,</text>
+<text class="s ok" x="314" y="228">expression, identity</text>
+</svg>
+<figcaption>Real images use a thin curved sheet of the huge pixel space; most of the space is static nobody ever photographs.</figcaption>
+</figure>
 
 This gives theoretical backbone for deep learning. Neural networks, especially deep ones, learn to unfold these crumpled manifolds. They stretch tangled low-dimensional surface flat, making data linearly separable in learned representation space. Autoencoders compress into low-dimensional bottleneck because manifold hypothesis says compression should lose little. GANs learn to sample manifold to generate realistic outputs.
 
@@ -75,6 +278,36 @@ How much data is enough? For finite candidate model set H, sample complexity bou
 
 For infinite model classes (like all linear classifiers), need complexity measure that does not rely on counting models. That is **VC dimension**. It measures maximum number of data points model class can **shatter** — classify correctly under every possible labeling. Linear classifier in 2D has VC dimension 3: any labeling of 3 points can be separated by line, but some 4-point configuration cannot.
 
+<figure class="dg">
+<svg viewBox="0 0 480 214" role="img" aria-label="A line in 2D can split 3 points under every labeling: four labelings are shown with a separating line each, and the other four just swap the classes. For 4 points in an XOR pattern no line can split the classes.">
+<text class="s ok" x="20" y="24">3 points: a line splits every labeling</text>
+<text class="s wa" x="422" y="24" text-anchor="middle">4 points</text>
+<rect class="bx" x="20" y="36" width="84" height="100" rx="4"/>
+<rect class="bx" x="110" y="36" width="84" height="100" rx="4"/>
+<rect class="bx" x="200" y="36" width="84" height="100" rx="4"/>
+<rect class="bx" x="290" y="36" width="84" height="100" rx="4"/>
+<rect class="bxw" x="380" y="36" width="84" height="100" rx="4"/>
+<path class="ln dash" d="M28,50 L32,130"/>
+<circle class="fa" cx="40" cy="106" r="7"/><circle class="fa" cx="88" cy="106" r="7"/><circle class="fa" cx="64" cy="64" r="7"/>
+<path class="ln dash" d="M120,80 L156,126"/>
+<circle class="fa" cx="130" cy="106" r="7"/><circle class="fb" cx="178" cy="106" r="7"/><circle class="fb" cx="154" cy="64" r="7"/>
+<circle class="ln" cx="178" cy="106" r="7"/><circle class="ln" cx="154" cy="64" r="7"/>
+<path class="ln dash" d="M278,80 L242,126"/>
+<circle class="fb" cx="220" cy="106" r="7"/><circle class="fa" cx="268" cy="106" r="7"/><circle class="fb" cx="244" cy="64" r="7"/>
+<circle class="ln" cx="220" cy="106" r="7"/><circle class="ln" cx="244" cy="64" r="7"/>
+<path class="ln dash" d="M296,84 H368"/>
+<circle class="fb" cx="310" cy="106" r="7"/><circle class="fb" cx="358" cy="106" r="7"/><circle class="fa" cx="334" cy="64" r="7"/>
+<circle class="ln" cx="310" cy="106" r="7"/><circle class="ln" cx="358" cy="106" r="7"/>
+<circle class="fa" cx="402" cy="66" r="7"/><circle class="fb" cx="446" cy="66" r="7"/><circle class="fb" cx="402" cy="112" r="7"/><circle class="fa" cx="446" cy="112" r="7"/>
+<circle class="ln" cx="446" cy="66" r="7"/><circle class="ln" cx="402" cy="112" r="7"/>
+<text class="s wa" x="422" y="154" text-anchor="middle">no line works</text>
+<text class="s m" x="20" y="154">filled = class +, hollow = class −</text>
+<text class="s" x="20" y="180">2³ = 8 labelings: 4 shown, the rest swap classes.</text>
+<text class="s ac" x="20" y="204">VC dimension of a line in 2D = 3</text>
+</svg>
+<figcaption>Three points can be split by a line however you label them; this 4-point pattern cannot, so the VC dimension is 3.</figcaption>
+</figure>
+
 Be upfront: PAC bounds are often very loose in practice. Theory may say you need ten billion samples; real model may generalize fine with ten thousand. Bounds are worst-case over all possible distributions. But *relationships* remain useful: more capacity needs more data, tighter guarantees need more data. Good intuition builder.
 
 Practical child of PAC theory is **Structural Risk Minimization**: minimize training error plus complexity penalty, not training error alone. That gives theoretical justification for regularization techniques like L1, L2, early stopping, dropout. All penalize model complexity. PAC theory explains why.
@@ -86,6 +319,26 @@ Now uncomfortable part. VC dimension, PAC learning, structural risk minimization
 Story incomplete.
 
 In 2019, researchers at OpenAI and other groups documented **double descent**. Shape goes like this: increase model complexity, test error first follows classic U-curve — drops, hits sweet spot, rises as model overfits. Keep going past **interpolation threshold** (point where model can perfectly memorize training data), and unexpected thing happens. Test error drops again. More parameters, *better* generalization.
+
+<figure class="dg">
+<svg viewBox="0 0 480 274" role="img" aria-label="Test error against model size. In the classical regime it follows a U-curve. It peaks at the interpolation threshold, where training error reaches zero, then falls again in the modern regime, below the first minimum.">
+<path class="ln" d="M50,40 V220 H460"/>
+<text class="s m" x="44" y="40" text-anchor="end" transform="rotate(-90 44 40)">error</text>
+<path class="gr dash" d="M260,40 V220"/>
+<text class="s m" x="150" y="34" text-anchor="middle">classical regime</text>
+<text class="s m" x="364" y="34" text-anchor="middle">modern regime</text>
+<path class="ln dash" d="M50,100 C130,170 200,208 260,216 H460"/>
+<path class="la" d="M50,110 C90,160 120,170 150,165 C200,150 235,70 260,60 C285,70 320,170 460,190"/>
+<text class="s wa" x="268" y="56">peak</text>
+<text class="s ok" x="150" y="150" text-anchor="middle">U-curve</text>
+<text class="s ok" x="456" y="146" text-anchor="end">falls again</text>
+<text class="s m" x="260" y="238" text-anchor="middle">interpolation threshold</text>
+<text class="s m" x="460" y="238" text-anchor="end">size →</text>
+<path class="la" d="M120,262 H150"/><text class="s" x="156" y="266">test error</text>
+<path class="ln dash" d="M270,262 H300"/><text class="s" x="306" y="266">train error</text>
+</svg>
+<figcaption>Past the point where the model can memorize the training set, test error can drop a second time.</figcaption>
+</figure>
 
 Double descent paper clashes with old story about complexity penalties and regularization. Evidence is hard to dismiss. It appears in linear models. In decision trees. In neural networks. Across datasets and architectures.
 
@@ -103,6 +356,32 @@ Most ML models give point prediction. "House price is $342,000." Or probability.
 
 Mechanics are simple. Take held-out calibration set. Compute model errors on that set; these are **nonconformity scores**. Pick error at 95th percentile. That becomes interval width. For new prediction, add and subtract that width. Math guarantees 95% coverage on future predictions.
 
+<figure class="dg">
+<svg viewBox="0 0 480 280" role="img" aria-label="Step 1: errors on 20 calibration houses, sorted; the 95th percentile error is 24 thousand dollars. Step 2: the new prediction 342k plus and minus 24k gives the interval 318k to 366k.">
+<text class="s" x="20" y="20">1. Calibration errors, sorted</text>
+<path class="ln" d="M36,140 H444"/>
+<rect class="bx" x="40" y="137" width="16" height="3"/><rect class="bx" x="60" y="134" width="16" height="6"/><rect class="bx" x="80" y="131" width="16" height="9"/><rect class="bx" x="100" y="128" width="16" height="12"/>
+<rect class="bx" x="120" y="125" width="16" height="15"/><rect class="bx" x="140" y="122" width="16" height="18"/><rect class="bx" x="160" y="119" width="16" height="21"/><rect class="bx" x="180" y="116" width="16" height="24"/>
+<rect class="bx" x="200" y="113" width="16" height="27"/><rect class="bx" x="220" y="110" width="16" height="30"/><rect class="bx" x="240" y="107" width="16" height="33"/><rect class="bx" x="260" y="104" width="16" height="36"/>
+<rect class="bx" x="280" y="101" width="16" height="39"/><rect class="bx" x="300" y="98" width="16" height="42"/><rect class="bx" x="320" y="92" width="16" height="48"/><rect class="bx" x="340" y="86" width="16" height="54"/>
+<rect class="bx" x="360" y="80" width="16" height="60"/><rect class="bx" x="380" y="74" width="16" height="66"/><rect class="bxa" x="400" y="68" width="16" height="72"/><rect class="bxw" x="420" y="50" width="16" height="90"/>
+<path class="la dash" d="M36,68 H396"/>
+<text class="s ac" x="40" y="62">95th percentile: q = $24k</text>
+<text class="s m" x="440" y="158" text-anchor="end">one bar per calibration house</text>
+<text class="s" x="20" y="186">2. New prediction ± q</text>
+<path class="ln" d="M40,230 H440"/>
+<rect class="bxa" x="120" y="222" width="213" height="16" rx="3"/>
+<circle class="fo" cx="227" cy="230" r="6"/>
+<text class="s" x="120" y="254" text-anchor="middle">$318k</text>
+<text class="s ok" x="227" y="254" text-anchor="middle">$342k</text>
+<text class="s" x="333" y="254" text-anchor="middle">$366k</text>
+<text class="s ac" x="173" y="214" text-anchor="middle">−24k</text>
+<text class="s ac" x="280" y="214" text-anchor="middle">+24k</text>
+<text class="s ok" x="240" y="270" text-anchor="middle">holds the true price at least 95% of the time</text>
+</svg>
+<figcaption>The width comes from the model's own past errors: the 95th-percentile error becomes the ± around each new prediction.</figcaption>
+</figure>
+
 What makes conformal prediction remarkable: what it does not require. It does not care whether model is linear regression or 175-billion parameter transformer. It does not assume Gaussian data or well-specified model. It is post-hoc wrapper. Train any model any way you want, then add conformal prediction for honest error bars.
 
 This is gaining traction in production systems — medical diagnosis, financial risk, autonomous vehicles — anywhere confident wrong answer is worse than honest "I'm not sure." Python library MAPIE makes it practical in few lines of code.
@@ -114,6 +393,22 @@ One caveat: guarantee is **marginal**, meaning "95% of all predictions," not "95
 Economics observation every ML engineer should remember: "When a measure becomes a target, it ceases to be a good measure." That is **Goodhart's Law**, named after Charles Goodhart. It describes one of machine learning's most insidious failure modes.
 
 Pattern looks like this. Choose metric — say, click-through rate — because it correlates with user engagement. Optimize model to maximize it. Model learns sensational headlines get more clicks. Click-through rate goes up. User satisfaction goes down. Metric improved. Product got worse.
+
+<figure class="dg">
+<svg viewBox="0 0 480 280" role="img" aria-label="As the model is optimized harder on click-through rate, the rate keeps rising. User satisfaction rises with it at first, then falls once the model starts gaming the metric.">
+<path class="ln" d="M50,40 V210 H460"/>
+<text class="s m" x="44" y="40" text-anchor="end" transform="rotate(-90 44 40)">value</text>
+<path class="gr dash" d="M220,40 V210"/>
+<path class="la" d="M60,190 C150,160 300,90 450,50"/>
+<path class="lo" d="M60,190 C130,150 180,135 220,135 C290,135 360,170 450,200"/>
+<text class="s m" x="135" y="228" text-anchor="middle">agree</text>
+<text class="s wa" x="340" y="228" text-anchor="middle">metric up, goal down</text>
+<text class="s m" x="255" y="248" text-anchor="middle">more optimization on the metric →</text>
+<path class="la" d="M60,268 H90"/><text class="s" x="96" y="272">CTR (target)</text>
+<path class="lo" d="M220,268 H250"/><text class="s" x="256" y="272">satisfaction (goal)</text>
+</svg>
+<figcaption>The metric and the real goal move together until the model learns to push the metric by itself; then they split.</figcaption>
+</figure>
 
 This happens constantly. Optimize accuracy on imbalanced dataset? Model learns to always predict majority class — 99% accurate, 0% useful. Optimize engagement time? Model learns to recommend rage-inducing content. Optimize cost reduction? Model learns to deny every insurance claim.
 

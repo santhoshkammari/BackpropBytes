@@ -54,6 +54,40 @@ for d in [2, 10, 100, 1000]:
 
 Run code. Watch std/mean shrink toward zero. In 1000 dimensions, farthest pair and nearest pair are almost same distance. This is **distance concentration**. Pattern clean: relative spread of distances scales roughly as 1/√d. More dimensions. Less discrimination.
 
+<figure class="dg">
+<svg viewBox="0 0 480 300" role="img" aria-label="Two bar charts. Corner to corner distance of the unit cube grows as square root of d: 1, 1.41, 1.73 and 10 for d equal 1, 2, 3 and 100. Spread over mean of all pairwise distances shrinks: 0.47, 0.19, 0.06 and 0.02 for d equal 2, 10, 100 and 1000.">
+<text class="h" x="20" y="24">Corner-to-corner distance = √d</text>
+<text class="s m" x="20" y="52">d=1</text>
+<rect class="bxa" x="84" y="41" width="34" height="14"/>
+<text class="s" x="124" y="52">1</text>
+<text class="s m" x="20" y="78">d=2</text>
+<rect class="bxa" x="84" y="67" width="48.1" height="14"/>
+<text class="s" x="138.1" y="78">1.41</text>
+<text class="s m" x="20" y="104">d=3</text>
+<rect class="bxa" x="84" y="93" width="58.9" height="14"/>
+<text class="s" x="148.9" y="104">1.73</text>
+<text class="s m" x="20" y="130">d=100</text>
+<rect class="bxa" x="84" y="119" width="340" height="14"/>
+<text class="s" x="430" y="130">10</text>
+<text class="h" x="20" y="176">Spread / mean of all distances</text>
+<text class="s m" x="20" y="194">500 random points (code above)</text>
+<text class="s m" x="20" y="218">d=2</text>
+<rect class="bxw" x="84" y="207" width="332.1" height="14"/>
+<text class="s" x="422.1" y="218">0.47</text>
+<text class="s m" x="20" y="242">d=10</text>
+<rect class="bxw" x="84" y="231" width="133.6" height="14"/>
+<text class="s" x="223.6" y="242">0.19</text>
+<text class="s m" x="20" y="266">d=100</text>
+<rect class="bxw" x="84" y="255" width="41.4" height="14"/>
+<text class="s" x="131.4" y="266">0.06</text>
+<text class="s m" x="20" y="290">d=1000</text>
+<rect class="bxw" x="84" y="279" width="13" height="14"/>
+<text class="s" x="103" y="290">0.02</text>
+<text class="s wa" x="460" y="290" text-anchor="end">≈ 1/√d</text>
+</svg>
+<figcaption>Distances grow with d, but their spread shrinks, so in 1000-D every point is about equally far from every other.</figcaption>
+</figure>
+
 Now think about k-nearest neighbors. Algorithm finds k closest points, then votes. If every point is roughly equidistant, "nearest" neighbors are barely closer than far strangers. Vote turns random. K-NN does not slowly degrade in high dimensions. It effectively stops working.
 
 Three things break as dimensions grow. **Speed** — distance calculations scale linearly with features, and tree-based indexes like KD-trees collapse toward brute-force search past about 20 dimensions. **Overfitting** — 200 samples with 500 features gives model huge room to memorize noise. Some spurious direction in 500-D space will separate classes by accident. **Visualization** — you cannot plot 500 axes. Barely fake 3.
@@ -67,6 +101,32 @@ Question bugged me long time: if we throw away dimensions, do we throw away info
 Answer is **manifold hypothesis**. Name sounds fancy. Idea simple. Real high-dimensional data usually does not fill whole space. It lies on or near lower-dimensional surface — **manifold** — inside high-dimensional space.
 
 Picture Swiss roll. Take flat 2D sheet and curl it in 3D space. Data points live in 3D, but *real* structure — relationships between points — is 2D. Two points far apart in 3D — one outside roll, one inside — may be close when you unroll sheet. 2D surface is manifold.
+
+<figure class="dg">
+<svg viewBox="0 0 480 290" role="img" aria-label="A Swiss roll seen from the side as a spiral. Points A and B sit on neighbor layers, close in 3D. Unrolled into a flat strip, A and B are far apart along the sheet.">
+<defs><marker id="b0602b1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker><marker id="b0602b2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
+<path class="la" d="M135,150 L135.5,149.4 L135.9,148.7 L136.2,148 L136.6,147.2 L136.8,146.4 L137,145.5 L137.2,144.6 L137.3,143.7 L137.3,142.7 L137.2,141.8 L137.1,140.8 L136.9,139.8 L136.6,138.7 L136.2,137.7 L135.8,136.7 L135.3,135.7 L134.6,134.7 L133.9,133.8 L133.2,132.8 L132.3,131.9 L131.4,131.1 L130.4,130.3 L129.3,129.5 L128.2,128.9 L126.9,128.2 L125.7,127.7 L124.3,127.2 L122.9,126.8 L121.5,126.5 L120,126.3 L118.5,126.2 L116.9,126.2 L115.4,126.2 L113.8,126.4 L112.2,126.7 L110.5,127.1 L108.9,127.6 L107.3,128.2 L105.8,129 L104.2,129.8 L102.7,130.8 L101.2,131.8 L99.8,133 L98.4,134.3 L97.1,135.7 L95.9,137.2 L94.7,138.8 L93.7,140.4 L92.7,142.2 L91.8,144 L91.1,146 L90.4,147.9 L89.9,150 L89.5,152.1 L89.2,154.3 L89,156.5 L89,158.7 L89.1,161 L89.4,163.2 L89.8,165.5 L90.4,167.8 L91.1,170 L91.9,172.3 L92.9,174.5 L94.1,176.7 L95.4,178.8 L96.8,180.8 L98.4,182.8 L100.1,184.7 L101.9,186.5 L103.9,188.2 L106,189.9 L108.2,191.3 L110.6,192.7 L113,194 L115.5,195.1 L118.1,196 L120.8,196.8 L123.6,197.4 L126.4,197.9 L129.3,198.2 L132.2,198.3 L135.2,198.3 L138.1,198.1 L141.1,197.7 L144.1,197.1 L147,196.3 L150,195.3 L152.9,194.1 L155.7,192.8 L158.5,191.3 L161.2,189.6 L163.8,187.7 L166.3,185.6 L168.8,183.4 L171.1,181 L173.2,178.5 L175.2,175.8 L177.1,173 L178.8,170 L180.4,166.9 L181.7,163.7 L182.9,160.4 L183.9,157 L184.7,153.5 L185.3,150 L185.6,146.4 L185.8,142.8 L185.7,139.1 L185.4,135.4 L184.9,131.7 L184.2,128 L183.2,124.4 L182,120.7 L180.6,117.2 L178.9,113.7 L177,110.3 L175,106.9 L172.7,103.7 L170.2,100.6 L167.5,97.7 L164.6,94.9 L161.5,92.2 L158.2,89.7 L154.8,87.5 L151.2,85.4 L147.5,83.5 L143.6,81.8 L139.7,80.4 L135.6,79.1 L131.4,78.2 L127.2,77.4 L122.8,77 L118.5,76.7 L114.1,76.8 L109.7,77.1 L105.2,77.7 L100.8,78.5 L96.5,79.7 L92.1,81 L87.9,82.7 L83.7,84.6 L79.6,86.8 L75.7,89.2 L71.8,91.9 L68.1,94.8 L64.6,98 L61.3,101.3 L58.1,104.9 L55.1,108.7 L52.4,112.7 L49.9,116.9 L47.6,121.3 L45.6,125.8 L43.8,130.4 L42.3,135.1 L41.1,140 L40.2,145 L39.6,150"/>
+<circle class="fa" cx="125" cy="77.2" r="6"/>
+<circle class="fa" cx="125" cy="127.4" r="6"/>
+<text class="s ac" x="135" y="71.2">A</text>
+<text class="s ac" x="135" y="131.4">B</text>
+<line class="lo dash" x1="125" y1="83.2" x2="125" y2="121.4"/>
+<text class="s ok" x="125" y="262" text-anchor="middle">3D: A and B close</text>
+<text class="h" x="20" y="24">Swiss roll (side view)</text>
+<rect class="bxa" x="270" y="124" width="190" height="32" rx="2"/>
+<circle class="fa" cx="408.2" cy="140" r="6"/>
+<circle class="fa" cx="281.9" cy="140" r="6"/>
+<text class="s ac" x="408.2" y="116" text-anchor="middle">A</text>
+<text class="s ac" x="281.9" y="116" text-anchor="middle">B</text>
+<line class="lw" x1="281.9" y1="166" x2="408.2" y2="166" marker-end="url(#b0602b1)" marker-start="url(#b0602b1)"/>
+<text class="s wa" x="345" y="186" text-anchor="middle">far along the sheet</text>
+<text class="s" x="365" y="82" text-anchor="middle">unrolled sheet (2D)</text>
+<line class="ln" x1="222" y1="150" x2="262" y2="150" marker-end="url(#b0602b2)"/>
+<text class="s m" x="365" y="262" text-anchor="middle">keep the sheet, drop</text>
+<text class="s m" x="365" y="278" text-anchor="middle">the empty space</text>
+</svg>
+<figcaption>In 3D, A and B look like neighbors; on the unrolled sheet they are far apart. The sheet is the 2D manifold.</figcaption>
+</figure>
 
 This happens all time in real data. Face images live in millions of pixel dimensions, but real variation — pose, lighting, expression, identity — has maybe few hundred degrees of freedom. User behavior dataset may have 300 features, but users often vary along handful of axes: price-sensitive vs. brand-loyal, frequent-browser vs. targeted-buyer, impulse vs. deliberate.
 
@@ -161,6 +221,32 @@ print(np.round(eigenvectors[:, 0], 4))
 
 Look at eigenvalues. First one (2322.6) crushes other two (7.2 and 0.5). So 99.67% of variance in this 3-feature dataset lives along one direction. Data cloud is not sphere. Data cloud is cigar. We started with 3 features. Data screams: one dimension.
 
+<figure class="dg">
+<svg viewBox="0 0 480 300" role="img" aria-label="The four centered products plotted by page time and purchases lie almost on one line. PC1 runs along that line; PC2 is short and perpendicular.">
+<defs><marker id="b0602d1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="b0602d2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker></defs>
+<line class="gr" x1="120" y1="150" x2="370" y2="150"/>
+<line class="gr" x1="240" y1="30" x2="240" y2="270"/>
+<text class="s m" x="370" y="168" text-anchor="end">page time</text>
+<text class="s m" x="246" y="42">purchases</text>
+<line class="la" x1="124.7" y1="198.2" x2="355.3" y2="101.8" marker-end="url(#b0602d1)" marker-start="url(#b0602d1)"/>
+<text class="s ac" x="365.3" y="105.8">PC1</text>
+<line class="lw" x1="248.5" y1="170.3" x2="231.5" y2="129.7" marker-end="url(#b0602d2)" marker-start="url(#b0602d2)"/>
+<text class="s wa" x="223.5" y="131.7" text-anchor="end">PC2</text>
+<circle class="fo" cx="345" cy="109" r="5.5"/>
+<text class="s" x="355" y="127" text-anchor="middle">A</text>
+<circle class="fo" cx="305" cy="119" r="5.5"/>
+<text class="s" x="295" y="111" text-anchor="middle">B</text>
+<circle class="fo" cx="145" cy="189" r="5.5"/>
+<text class="s" x="155" y="207" text-anchor="middle">C</text>
+<circle class="fo" cx="165" cy="183" r="5.5"/>
+<text class="s" x="155" y="175" text-anchor="middle">D</text>
+<text class="h" x="20" y="24">Centered data (wishlists hidden)</text>
+<text class="s ac" x="20" y="266">PC1 holds over 99% of the variance.</text>
+<text class="s m" x="20" y="284">PC2 and PC3 hold the rest.</text>
+</svg>
+<figcaption>The cloud is a cigar, not a ball: one direction, PC1, holds almost all the spread.</figcaption>
+</figure>
+
 First eigenvector [-0.95, -0.12, -0.27] gives cigar direction. It loads heavily on page\_time, with smaller contributions from wishlists and purchases. This is our "popularity score" direction.
 
 Formal decomposition: **C = VΛVᵀ**. V holds eigenvectors as columns. Λ holds eigenvalues on diagonal. Equation done. Columns of V are principal component directions. Eigenvalues in Λ say how important each direction is.
@@ -177,6 +263,71 @@ print("PC1 scores:", np.round(pc1, 1))
 ```
 
 That is PCA. Center data. Compute covariance matrix. Find eigenvectors. Project onto top k. Everything else is optimization, numerics, and practical advice.
+
+<figure class="dg">
+<svg viewBox="0 0 480 400" role="img" aria-label="PCA in four steps with shapes: X of 4 products by 3 features is centered, giving a 4 by 3 matrix whose values are shown; covariance C is 3 by 3; eigh gives V 3 by 3 and sorted eigenvalues; projecting on the first eigenvector gives 4 scores, negative for A and B, positive for C and D.">
+<defs><marker id="b0602c1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="b0602c2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
+<rect class="bx" x="20" y="16" width="220" height="54" rx="5"/>
+<text class="s" x="130" y="38.8" text-anchor="middle">X: 4 products</text>
+<text class="s mono m" x="130" y="54.8" text-anchor="middle">(4, 3)</text>
+<rect class="bxa" x="20" y="92" width="220" height="54" rx="5"/>
+<text class="s" x="130" y="114.8" text-anchor="middle">1 center: X − mean</text>
+<text class="s mono m" x="130" y="130.8" text-anchor="middle">(4, 3)</text>
+<rect class="bxa" x="20" y="168" width="220" height="54" rx="5"/>
+<text class="s" x="130" y="190.8" text-anchor="middle">2 C = XᵀX / (n − 1)</text>
+<text class="s mono m" x="130" y="206.8" text-anchor="middle">(3, 3)</text>
+<rect class="bxa" x="20" y="244" width="220" height="54" rx="5"/>
+<text class="s" x="130" y="266.8" text-anchor="middle">3 eigh(C), sort λ ↓</text>
+<text class="s mono m" x="130" y="282.8" text-anchor="middle">V (3, 3), λ (3,)</text>
+<rect class="bxo" x="20" y="320" width="220" height="54" rx="5"/>
+<text class="s" x="130" y="342.8" text-anchor="middle">4 scores = X · v₁</text>
+<text class="s mono m" x="130" y="358.8" text-anchor="middle">(4,)</text>
+<line class="la" x1="130" y1="70" x2="130" y2="90" marker-end="url(#b0602c1)"/>
+<line class="la" x1="130" y1="146" x2="130" y2="166" marker-end="url(#b0602c1)"/>
+<line class="la" x1="130" y1="222" x2="130" y2="242" marker-end="url(#b0602c1)"/>
+<line class="la" x1="130" y1="298" x2="130" y2="318" marker-end="url(#b0602c1)"/>
+<text class="s m" x="270" y="62">centered X</text>
+<text class="s m" x="328" y="84" text-anchor="middle">time</text>
+<text class="s m" x="384" y="84" text-anchor="middle">wish</text>
+<text class="s m" x="440" y="84" text-anchor="middle">buy</text>
+<text class="s" x="290" y="108" text-anchor="end">A</text>
+<rect class="bxa" x="300" y="92" width="56" height="22"/>
+<text class="s mono" x="328" y="108" text-anchor="middle">52.5</text>
+<rect class="bxa" x="356" y="92" width="56" height="22"/>
+<text class="s mono" x="384" y="108" text-anchor="middle">6.75</text>
+<rect class="bxa" x="412" y="92" width="56" height="22"/>
+<text class="s mono" x="440" y="108" text-anchor="middle">20.5</text>
+<text class="s" x="290" y="130" text-anchor="end">B</text>
+<rect class="bxa" x="300" y="114" width="56" height="22"/>
+<text class="s mono" x="328" y="130" text-anchor="middle">32.5</text>
+<rect class="bxa" x="356" y="114" width="56" height="22"/>
+<text class="s mono" x="384" y="130" text-anchor="middle">3.75</text>
+<rect class="bxa" x="412" y="114" width="56" height="22"/>
+<text class="s mono" x="440" y="130" text-anchor="middle">15.5</text>
+<text class="s" x="290" y="152" text-anchor="end">C</text>
+<rect class="bxw" x="300" y="136" width="56" height="22"/>
+<text class="s mono" x="328" y="152" text-anchor="middle">-47.5</text>
+<rect class="bxw" x="356" y="136" width="56" height="22"/>
+<text class="s mono" x="384" y="152" text-anchor="middle">-6.25</text>
+<rect class="bxw" x="412" y="136" width="56" height="22"/>
+<text class="s mono" x="440" y="152" text-anchor="middle">-19.5</text>
+<text class="s" x="290" y="174" text-anchor="end">D</text>
+<rect class="bxw" x="300" y="158" width="56" height="22"/>
+<text class="s mono" x="328" y="174" text-anchor="middle">-37.5</text>
+<rect class="bxw" x="356" y="158" width="56" height="22"/>
+<text class="s mono" x="384" y="174" text-anchor="middle">-4.25</text>
+<rect class="bxw" x="412" y="158" width="56" height="22"/>
+<text class="s mono" x="440" y="174" text-anchor="middle">-16.5</text>
+<text class="s ac" x="270" y="202">A, B: all above mean</text>
+<text class="s wa" x="270" y="220">C, D: all below mean</text>
+<text class="s m" x="270" y="238">features move together</text>
+<line class="ln" x1="244" y1="119" x2="264" y2="119" marker-end="url(#b0602c2)"/>
+<text class="s" x="270" y="342">A, B: score &lt; 0</text>
+<text class="s" x="270" y="360">C, D: score &gt; 0</text>
+<text class="s ok" x="270" y="378">one number per product</text>
+</svg>
+<figcaption>Center, covariance, eigenvectors, project: the 4×3 table turns into one score per product.</figcaption>
+</figure>
 
 ### SVD: What Actually Runs Under the Hood
 
@@ -205,6 +356,69 @@ print(np.round(Vt[0], 4))
 ```
 
 Right singular vectors — rows of Vᵀ — are principal component directions. Singular values σᵢ relate to eigenvalues by λᵢ = σᵢ² / (n − 1). Same answer. Better numerics. No covariance matrix build.
+
+<figure class="dg">
+<svg viewBox="0 0 480 300" role="img" aria-label="SVD shapes for the 4 by 3 centered data: X equals U of shape 4 by 3 times diagonal Sigma 3 by 3 times V transpose 3 by 3. Rows of V transpose are the PC directions, and eigenvalue i equals sigma i squared over n minus 1. Building X transpose X for 20,000 features would need 400 million entries.">
+<defs><marker id="b0602e1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
+<rect class="bxa" x="30" y="60" width="14" height="14"/>
+<rect class="bxa" x="44" y="60" width="14" height="14"/>
+<rect class="bxa" x="58" y="60" width="14" height="14"/>
+<rect class="bxa" x="30" y="74" width="14" height="14"/>
+<rect class="bxa" x="44" y="74" width="14" height="14"/>
+<rect class="bxa" x="58" y="74" width="14" height="14"/>
+<rect class="bxa" x="30" y="88" width="14" height="14"/>
+<rect class="bxa" x="44" y="88" width="14" height="14"/>
+<rect class="bxa" x="58" y="88" width="14" height="14"/>
+<rect class="bxa" x="30" y="102" width="14" height="14"/>
+<rect class="bxa" x="44" y="102" width="14" height="14"/>
+<rect class="bxa" x="58" y="102" width="14" height="14"/>
+<text class="l" x="92" y="94" text-anchor="middle">=</text>
+<rect class="bx" x="120" y="60" width="14" height="14"/>
+<rect class="bx" x="134" y="60" width="14" height="14"/>
+<rect class="bx" x="148" y="60" width="14" height="14"/>
+<rect class="bx" x="120" y="74" width="14" height="14"/>
+<rect class="bx" x="134" y="74" width="14" height="14"/>
+<rect class="bx" x="148" y="74" width="14" height="14"/>
+<rect class="bx" x="120" y="88" width="14" height="14"/>
+<rect class="bx" x="134" y="88" width="14" height="14"/>
+<rect class="bx" x="148" y="88" width="14" height="14"/>
+<rect class="bx" x="120" y="102" width="14" height="14"/>
+<rect class="bx" x="134" y="102" width="14" height="14"/>
+<rect class="bx" x="148" y="102" width="14" height="14"/>
+<text class="l" x="184" y="94" text-anchor="middle">·</text>
+<rect class="bxa" x="210" y="60" width="14" height="14"/>
+<rect class="bxa" x="224" y="74" width="14" height="14"/>
+<rect class="bxa" x="238" y="88" width="14" height="14"/>
+<rect class="ln dash" x="210" y="60" width="42" height="42"/>
+<text class="l" x="274" y="94" text-anchor="middle">·</text>
+<rect class="bxo" x="300" y="60" width="14" height="14"/>
+<rect class="bxo" x="314" y="60" width="14" height="14"/>
+<rect class="bxo" x="328" y="60" width="14" height="14"/>
+<rect class="bx" x="300" y="74" width="14" height="14"/>
+<rect class="bx" x="314" y="74" width="14" height="14"/>
+<rect class="bx" x="328" y="74" width="14" height="14"/>
+<rect class="bx" x="300" y="88" width="14" height="14"/>
+<rect class="bx" x="314" y="88" width="14" height="14"/>
+<rect class="bx" x="328" y="88" width="14" height="14"/>
+<text x="51" y="140" text-anchor="middle">X</text>
+<text class="s mono m" x="51" y="158" text-anchor="middle">(4, 3)</text>
+<text x="141" y="140" text-anchor="middle">U</text>
+<text class="s mono m" x="141" y="158" text-anchor="middle">(4, 3)</text>
+<text x="231" y="140" text-anchor="middle">Σ</text>
+<text class="s m" x="231" y="158" text-anchor="middle">σ₁ ≥ σ₂ ≥ σ₃</text>
+<text x="321" y="140" text-anchor="middle">Vᵀ</text>
+<text class="s mono m" x="321" y="158" text-anchor="middle">(3, 3)</text>
+<line class="lo" x1="348" y1="67" x2="378" y2="67" marker-end="url(#b0602e1)"/>
+<text class="s ok" x="386" y="72">row 0: PC1</text>
+<text class="h" x="20" y="24">full_matrices=False on 4 × 3 data</text>
+<text class="s ac" x="20" y="196">λᵢ = σᵢ² / (n − 1)</text>
+<line class="gr" x1="20" y1="214" x2="460" y2="214"/>
+<text class="s wa" x="20" y="240">Skipped: XᵀX for 20,000 features</text>
+<text class="s wa" x="20" y="258">= 20,000 × 20,000 = 400 million entries,</text>
+<text class="s wa" x="20" y="276">and it can amplify float error.</text>
+</svg>
+<figcaption>SVD works on X itself; the rows of Vᵀ are the PC directions and λᵢ = σᵢ² / (n − 1).</figcaption>
+</figure>
 
 **Randomized SVD** goes further. If you need top 50 components out of 20,000 features, do not compute all 20,000. Randomized algorithms use random projections to approximate top-k singular vectors much faster. Scikit-learn does this automatically when you set `svd_solver='randomized'` or `'auto'` and n\_components is small relative to features.
 
@@ -250,6 +464,57 @@ print(f"Reconstruction MSE: {mse:.4f}")
 ```
 
 Pragmatic rule: **keep enough components to reach 90–95% cumulative explained variance**. Then validate on real downstream task. If classification accuracy holds, compression worked. If not, raise threshold.
+
+<figure class="dg">
+<svg viewBox="0 0 480 290" role="img" aria-label="Sketch of a scree plot: bars of explained variance ratio fall fast and flatten after an elbow; the cumulative line rises and crosses the 95 percent line at the number of components to keep.">
+<line class="ln" x1="56" y1="240" x2="456" y2="240"/>
+<line class="ln" x1="56" y1="240" x2="56" y2="34"/>
+<text class="s m" x="62" y="38">variance</text>
+<text class="s m" x="50" y="244" text-anchor="end">0</text>
+<text class="s m" x="456" y="260" text-anchor="end">component (sorted)</text>
+<rect class="bxa" x="62" y="180" width="22" height="60"/>
+<rect class="bxa" x="86" y="206" width="22" height="34"/>
+<rect class="bxa" x="110" y="218" width="22" height="22"/>
+<rect class="bxa" x="134" y="224" width="22" height="16"/>
+<rect class="bx" x="158" y="228" width="22" height="12"/>
+<rect class="bx" x="182" y="230" width="22" height="10"/>
+<rect class="bx" x="206" y="232" width="22" height="8"/>
+<rect class="bx" x="230" y="233" width="22" height="7"/>
+<rect class="bx" x="254" y="234" width="22" height="6"/>
+<rect class="bx" x="278" y="235" width="22" height="5"/>
+<rect class="bx" x="302" y="236" width="22" height="4"/>
+<rect class="bx" x="326" y="236.4" width="22" height="3.6"/>
+<rect class="bx" x="350" y="236.8" width="22" height="3.2"/>
+<rect class="bx" x="374" y="237.2" width="22" height="2.8"/>
+<rect class="bx" x="398" y="237.6" width="22" height="2.4"/>
+<rect class="bx" x="422" y="238" width="22" height="2"/>
+<path class="lo" d="M73,180 L97,146 L121,124 L145,108 L169,96 L193,86 L217,78 L241,71 L265,65 L289,60 L313,56 L337,52.4 L361,49.2 L385,46.4 L409,44 L433,42"/>
+<circle class="fo" cx="73" cy="180" r="2.8"/>
+<circle class="fo" cx="97" cy="146" r="2.8"/>
+<circle class="fo" cx="121" cy="124" r="2.8"/>
+<circle class="fo" cx="145" cy="108" r="2.8"/>
+<circle class="fo" cx="169" cy="96" r="2.8"/>
+<circle class="fo" cx="193" cy="86" r="2.8"/>
+<circle class="fo" cx="217" cy="78" r="2.8"/>
+<circle class="fo" cx="241" cy="71" r="2.8"/>
+<circle class="fo" cx="265" cy="65" r="2.8"/>
+<circle class="fo" cx="289" cy="60" r="2.8"/>
+<circle class="fo" cx="313" cy="56" r="2.8"/>
+<circle class="fo" cx="337" cy="52.4" r="2.8"/>
+<circle class="fo" cx="361" cy="49.2" r="2.8"/>
+<circle class="fo" cx="385" cy="46.4" r="2.8"/>
+<circle class="fo" cx="409" cy="44" r="2.8"/>
+<circle class="fo" cx="433" cy="42" r="2.8"/>
+<line class="lw dash" x1="56" y1="50" x2="456" y2="50"/>
+<text class="s wa" x="50" y="54" text-anchor="end">95%</text>
+<line class="lw dash" x1="361" y1="50" x2="361" y2="240"/>
+<text class="s wa" x="367" y="180">keep k</text>
+<text class="s ok" x="246" y="150">cumulative</text>
+<text class="s ac" x="160" y="120">elbow</text>
+<line class="la" x1="156" y1="124" x2="146" y2="218"/>
+</svg>
+<figcaption>Bars fall then flatten at the elbow; keep the first k where the cumulative line crosses 90 to 95%.</figcaption>
+</figure>
 
 Confession: 90–95% rule is starting point, not gospel. Some datasets are fine at 80%. Others fail even at 99% because signal lives in low-variance components. Scree plot guides. Downstream metric decides.
 
@@ -350,6 +615,31 @@ This insight made t-SNE work where earlier methods like original SNE failed. Too
 In 100 dimensions, one point can have dozens of roughly equidistant neighbors. Hypersphere surface area is enormous — room for everyone. In 2D, maybe 6 equidistant neighbors fit around point before collisions start. Trying to preserve all high-D neighborhoods with Gaussian in 2D creates traffic jam — everything smushes into center. This is **crowding problem**.
 
 Student's t-distribution has **heavier tails** than Gaussian. Points moderately far apart in high-D get pushed much farther apart in 2D embedding. This creates breathing room — clusters separate, local neighborhoods survive, blob collapse stops. Heavy tails add extra lanes to highway.
+
+<figure class="dg">
+<svg viewBox="0 0 480 280" role="img" aria-label="Two kernels plotted against distance, both 1 at distance 0. The Gaussian drops to almost 0 by distance 3. The Student t with one degree of freedom, 1 over 1 plus d squared, is still 0.1 at distance 3, about nine times higher than the Gaussian.">
+<line class="ln" x1="56" y1="230" x2="452" y2="230"/>
+<line class="ln" x1="56" y1="230" x2="56" y2="40"/>
+<text class="s m" x="56" y="248" text-anchor="middle">0</text>
+<text class="s m" x="134" y="248" text-anchor="middle">1</text>
+<text class="s m" x="212" y="248" text-anchor="middle">2</text>
+<text class="s m" x="290" y="248" text-anchor="middle">3</text>
+<text class="s m" x="368" y="248" text-anchor="middle">4</text>
+<text class="s m" x="446" y="248" text-anchor="middle">5</text>
+<text class="s m" x="446" y="268" text-anchor="end">distance d</text>
+<text class="s m" x="50" y="54" text-anchor="end">1</text>
+<path class="ln dash" d="M56,50 L59.3,50.2 L62.6,50.6 L65.8,51.4 L69.1,52.5 L72.4,53.9 L75.7,55.6 L78.9,57.6 L82.2,59.9 L85.5,62.4 L88.8,65.2 L92.1,68.2 L95.3,71.5 L98.6,74.9 L101.9,78.6 L105.2,82.4 L108.4,86.4 L111.7,90.5 L115,94.8 L118.3,99.1 L121.5,103.5 L124.8,108 L128.1,112.6 L131.4,117.2 L134.7,121.7 L137.9,126.3 L141.2,130.9 L144.5,135.4 L147.8,139.9 L151,144.3 L154.3,148.7 L157.6,152.9 L160.9,157.1 L164.2,161.2 L167.4,165.1 L170.7,169 L174,172.7 L177.3,176.2 L180.5,179.7 L183.8,183 L187.1,186.2 L190.4,189.2 L193.6,192.1 L196.9,194.8 L200.2,197.4 L203.5,199.9 L206.8,202.2 L210,204.4 L213.3,206.4 L216.6,208.4 L219.9,210.2 L223.1,211.9 L226.4,213.5 L229.7,214.9 L233,216.3 L236.3,217.5 L239.5,218.7 L242.8,219.8 L246.1,220.8 L249.4,221.7 L252.6,222.5 L255.9,223.3 L259.2,224 L262.5,224.6 L265.7,225.2 L269,225.7 L272.3,226.2 L275.6,226.6 L278.9,227 L282.1,227.3 L285.4,227.6 L288.7,227.9 L292,228.1 L295.2,228.4 L298.5,228.6 L301.8,228.7 L305.1,228.9 L308.4,229 L311.6,229.2 L314.9,229.3 L318.2,229.4 L321.5,229.5 L324.7,229.5 L328,229.6 L331.3,229.6 L334.6,229.7 L337.8,229.7 L341.1,229.8 L344.4,229.8 L347.7,229.8 L351,229.9 L354.2,229.9 L357.5,229.9 L360.8,229.9 L364.1,229.9 L367.3,229.9 L370.6,229.9 L373.9,230 L377.2,230 L380.5,230 L383.7,230 L387,230 L390.3,230 L393.6,230 L396.8,230 L400.1,230 L403.4,230 L406.7,230 L409.9,230 L413.2,230 L416.5,230 L419.8,230 L423.1,230 L426.3,230 L429.6,230 L432.9,230 L436.2,230 L439.4,230 L442.7,230 L446,230"/>
+<path class="la" d="M56,50 L59.3,50.3 L62.6,51.3 L65.8,52.8 L69.1,54.9 L72.4,57.6 L75.7,60.8 L78.9,64.3 L82.2,68.3 L85.5,72.5 L88.8,77 L92.1,81.7 L95.3,86.5 L98.6,91.4 L101.9,96.3 L105.2,101.2 L108.4,106 L111.7,110.8 L115,115.5 L118.3,120.1 L121.5,124.5 L124.8,128.8 L128.1,132.9 L131.4,136.9 L134.7,140.8 L137.9,144.4 L141.2,147.9 L144.5,151.3 L147.8,154.5 L151,157.6 L154.3,160.5 L157.6,163.2 L160.9,165.9 L164.2,168.4 L167.4,170.8 L170.7,173.1 L174,175.3 L177.3,177.3 L180.5,179.3 L183.8,181.2 L187.1,182.9 L190.4,184.6 L193.6,186.2 L196.9,187.8 L200.2,189.3 L203.5,190.7 L206.8,192 L210,193.3 L213.3,194.5 L216.6,195.6 L219.9,196.7 L223.1,197.8 L226.4,198.8 L229.7,199.8 L233,200.7 L236.3,201.6 L239.5,202.5 L242.8,203.3 L246.1,204.1 L249.4,204.8 L252.6,205.5 L255.9,206.2 L259.2,206.9 L262.5,207.5 L265.7,208.1 L269,208.7 L272.3,209.3 L275.6,209.8 L278.9,210.4 L282.1,210.9 L285.4,211.3 L288.7,211.8 L292,212.3 L295.2,212.7 L298.5,213.1 L301.8,213.5 L305.1,213.9 L308.4,214.3 L311.6,214.7 L314.9,215 L318.2,215.4 L321.5,215.7 L324.7,216 L328,216.3 L331.3,216.6 L334.6,216.9 L337.8,217.2 L341.1,217.5 L344.4,217.7 L347.7,218 L351,218.2 L354.2,218.5 L357.5,218.7 L360.8,218.9 L364.1,219.2 L367.3,219.4 L370.6,219.6 L373.9,219.8 L377.2,220 L380.5,220.2 L383.7,220.4 L387,220.5 L390.3,220.7 L393.6,220.9 L396.8,221 L400.1,221.2 L403.4,221.4 L406.7,221.5 L409.9,221.7 L413.2,221.8 L416.5,222 L419.8,222.1 L423.1,222.2 L426.3,222.4 L429.6,222.5 L432.9,222.6 L436.2,222.7 L439.4,222.8 L442.7,223 L446,223.1"/>
+<line class="ln dash" x1="270" y1="56" x2="300" y2="56"/>
+<text class="s m" x="308" y="60">Gaussian e^(−d²/2)</text>
+<line class="la" x1="270" y1="80" x2="300" y2="80"/>
+<text class="s ac" x="308" y="84">t: 1 / (1 + d²)</text>
+<line class="lw" x1="290" y1="230" x2="290" y2="212"/>
+<text class="s wa" x="298" y="166">d = 3: 0.1 vs 0.011</text>
+<text class="s wa" x="298" y="184">heavy tail, ≈ 9×</text>
+</svg>
+<figcaption>The t kernel keeps weight far out, so moderately far points can sit much farther apart in 2D without a big penalty.</figcaption>
+</figure>
 
 ### Perplexity: The One Knob That Matters
 
@@ -474,6 +764,31 @@ Everything so far is unsupervised — PCA, t-SNE, UMAP ignore class labels. **Li
 Imagine two point clouds in 2D — class A and class B. You must project them onto one line in 1D so classes separate cleanly. Which line?
 
 PCA chooses direction of maximum overall variance. That direction may have total class overlap — big spread, but all within-class spread. LDA does better: find direction where class **means** are far apart — high **between-class scatter**, S\_B — and points inside each class stay tight — low **within-class scatter**, S\_W.
+
+<figure class="dg">
+<svg viewBox="0 0 480 330" role="img" aria-label="Two long thin class clouds lying side by side. PCA picks the long direction, where the two classes overlap when projected. LDA picks the short direction across them, where the projected classes are fully separated.">
+<defs><marker id="b0602h1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker><marker id="b0602h2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="20" y="24">Project two classes onto one line</text>
+<ellipse class="bxa" cx="190" cy="100" rx="120" ry="18"/>
+<ellipse class="bxo" cx="220" cy="148" rx="120" ry="18"/>
+<text class="s ac" x="46" y="104" text-anchor="middle">A</text>
+<text class="s ok" x="358" y="152" text-anchor="middle">B</text>
+<line class="lw" x1="60" y1="210" x2="350" y2="210" marker-end="url(#b0602h1)"/>
+<text class="s wa" x="20" y="214">PCA</text>
+<rect class="bxa" x="70" y="224" width="240" height="10" rx="2"/>
+<rect class="bxo" x="100" y="240" width="240" height="10" rx="2"/>
+<text class="s wa" x="205" y="272" text-anchor="middle">projections overlap</text>
+<line class="lo" x1="400" y1="60" x2="400" y2="190" marker-end="url(#b0602h2)"/>
+<text class="s ok" x="400" y="50" text-anchor="middle">LDA</text>
+<rect class="bxa" x="412" y="82" width="10" height="36" rx="2"/>
+<rect class="bxo" x="412" y="130" width="10" height="36" rx="2"/>
+<text class="s ac" x="430" y="104">A</text>
+<text class="s ok" x="430" y="152">B</text>
+<text class="s" x="20" y="302">LDA maximizes wᵀS_B w / wᵀS_W w:</text>
+<text class="s m" x="20" y="320">means far apart, each class tight.</text>
+</svg>
+<figcaption>PCA keeps the direction with most spread, where classes overlap; LDA keeps the direction that splits the class means.</figcaption>
+</figure>
 
 Formally, LDA finds vector w that maximizes wᵀS\_Bw / wᵀS\_Ww. This is generalized eigenvalue problem. It yields at most **C − 1** components, where C is number of classes. Binary classification? One component. Ten digit classes? At most nine. Hard ceiling. Also LDA's strength: extreme compression. Also limitation.
 

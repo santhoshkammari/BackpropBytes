@@ -49,6 +49,63 @@ Spam detective had labeled evidence — each email came with verdict. Remove lab
 
 Every ML problem lands in one of three families. Divider = kind of evidence you have.
 
+<figure class="dg">
+<svg viewBox="0 0 480 320" role="img" aria-label="A decision tree: labeled data leads to supervised learning, unlabeled data to unsupervised learning, rewards from an environment to reinforcement learning, each with its main tasks.">
+<defs><marker id="b0401a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
+<rect class="bxa" x="120" y="12" width="240" height="36" rx="5"/>
+<text x="240" y="33.9" text-anchor="middle">What evidence do you have?</text>
+<path class="ln" d="M240,48 V64 H90 V98" marker-end="url(#b0401a1)"/>
+<path class="ln" d="M240,64 V98" marker-end="url(#b0401a1)"/>
+<path class="ln" d="M240,64 H390 V98" marker-end="url(#b0401a1)"/>
+<text class="s m" x="96" y="86">labels</text>
+<text class="s m" x="246" y="86">no labels</text>
+<text class="s m" x="396" y="86">rewards</text>
+<rect class="bxa" x="20" y="100" width="140" height="44" rx="5"/>
+<text x="90" y="117.4" text-anchor="middle">Supervised</text>
+<text class="s m" x="90" y="134.9" text-anchor="middle">learning</text>
+<rect class="bx" x="170" y="100" width="140" height="44" rx="5"/>
+<text x="240" y="117.4" text-anchor="middle">Unsupervised</text>
+<text class="s m" x="240" y="134.9" text-anchor="middle">learning</text>
+<rect class="bx" x="320" y="100" width="140" height="44" rx="5"/>
+<text x="390" y="117.4" text-anchor="middle">Reinforcement</text>
+<text class="s m" x="390" y="134.9" text-anchor="middle">learning</text>
+<line class="ln" x1="30" y1="144" x2="30" y2="238"/>
+<line class="ln" x1="30" y1="190" x2="38" y2="190"/>
+<rect class="bx" x="38" y="170" width="122" height="40" rx="5"/>
+<text class="s" x="99" y="184.9" text-anchor="middle">classification</text>
+<text class="s m" x="99" y="201.9" text-anchor="middle">category: spam?</text>
+<line class="ln" x1="30" y1="238" x2="38" y2="238"/>
+<rect class="bx" x="38" y="218" width="122" height="40" rx="5"/>
+<text class="s" x="99" y="232.9" text-anchor="middle">regression</text>
+<text class="s m" x="99" y="249.9" text-anchor="middle">number: 0 to 1</text>
+<line class="ln" x1="180" y1="144" x2="180" y2="286"/>
+<line class="ln" x1="180" y1="190" x2="188" y2="190"/>
+<rect class="bx" x="188" y="170" width="122" height="40" rx="5"/>
+<text class="s" x="249" y="184.9" text-anchor="middle">clustering</text>
+<text class="s m" x="249" y="201.9" text-anchor="middle">find groups</text>
+<line class="ln" x1="180" y1="238" x2="188" y2="238"/>
+<rect class="bx" x="188" y="218" width="122" height="40" rx="5"/>
+<text class="s" x="249" y="232.9" text-anchor="middle">dim. reduction</text>
+<text class="s m" x="249" y="249.9" text-anchor="middle">500 → 10 cols</text>
+<line class="ln" x1="180" y1="286" x2="188" y2="286"/>
+<rect class="bx" x="188" y="266" width="122" height="40" rx="5"/>
+<text class="s" x="249" y="280.9" text-anchor="middle">anomaly detect</text>
+<text class="s m" x="249" y="297.9" text-anchor="middle">fraud, defects</text>
+<line class="ln" x1="330" y1="144" x2="330" y2="238"/>
+<line class="ln" x1="330" y1="190" x2="338" y2="190"/>
+<rect class="bx" x="338" y="170" width="122" height="40" rx="5"/>
+<text class="s" x="399" y="184.9" text-anchor="middle">agent acts</text>
+<text class="s m" x="399" y="201.9" text-anchor="middle">gets reward</text>
+<line class="ln" x1="330" y1="238" x2="338" y2="238"/>
+<rect class="bx" x="338" y="218" width="122" height="40" rx="5"/>
+<text class="s" x="399" y="232.9" text-anchor="middle">learns policy</text>
+<text class="s m" x="399" y="249.9" text-anchor="middle">max reward</text>
+<text class="s ac" x="30" y="286">≈80% of models</text>
+<text class="s ac" x="30" y="304">in production</text>
+</svg>
+<figcaption>The kind of evidence you have picks the family; the type of answer then picks the task.</figcaption>
+</figure>
+
 ### Supervised Learning
 
 **Supervised learning** powers spam filter. You have inputs (email text) and correct answers (spam or not spam). Algorithm learns mapping between them.
@@ -81,6 +138,25 @@ Agent takes actions in **environment**. Environment returns **reward** — numbe
 
 Smallest RL example. Spam startup gives support bot customer complaints. Bot can apologize, offer discount, or escalate to human. Customer rates satisfaction 1 to 5 after each action. That rating = reward. Over thousands of interactions, bot learns which action fits which situation — learned strategy is policy.
 
+<figure class="dg">
+<svg viewBox="0 0 480 236" role="img" aria-label="Reinforcement learning loop: the support bot agent picks an action, the customer environment returns a rating from 1 to 5 as reward, and the bot learns a policy.">
+<defs><marker id="b0401b1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="b0401b2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
+<rect class="bxa" x="30" y="84" width="140" height="60" rx="5"/>
+<text x="100" y="109.4" text-anchor="middle">Agent</text>
+<text class="s m" x="100" y="126.9" text-anchor="middle">support bot</text>
+<rect class="bx" x="310" y="84" width="140" height="60" rx="5"/>
+<text x="380" y="109.4" text-anchor="middle">Environment</text>
+<text class="s m" x="380" y="126.9" text-anchor="middle">customer</text>
+<text class="s ac" x="240" y="30" text-anchor="middle">action</text>
+<text class="s" x="240" y="50" text-anchor="middle">apologize · discount · escalate</text>
+<path class="la" d="M100,84 V62 H380 V82" marker-end="url(#b0401b1)"/>
+<path class="lo" d="M380,144 V170 H100 V146" marker-end="url(#b0401b2)"/>
+<text class="s ok" x="240" y="190" text-anchor="middle">reward: rating 1 to 5</text>
+<text class="s m" x="240" y="222" text-anchor="middle">goal: a policy with max total reward</text>
+</svg>
+<figcaption>The agent acts, the environment answers with a reward, and over many rounds the agent learns a policy.</figcaption>
+</figure>
+
 Core RL tension = **exploration versus exploitation**. Keep doing what seems to work (exploitation), or try something new that might work better (exploration)? Too much exploitation traps bot in mediocre strategy. Too much exploration prevents convergence.
 
 RL is powerful but niche. It shines in games (AlphaGo, Atari), robotics, and resource allocation — places with simulator or clear reward signal. If you are not building one of those, you probably do not need RL yet. Still worth knowing because it appears in surprising places, including LLM fine-tuning via RLHF (reinforcement learning from human feedback).
@@ -107,6 +183,80 @@ That is why GPT can exist without humans labeling trillions of tokens. Data labe
 
 Difference from semi-supervised: semi-supervised needs *some* human labels. Self-supervised needs none. Supervision comes from data structure itself.
 
+<figure class="dg">
+<svg viewBox="0 0 480 290" role="img" aria-label="Three rows: supervised data has a human label on every example; semi-supervised has 200 labeled and 50,000 unlabeled emails; self-supervised takes the label from the text itself, the next word.">
+<defs><marker id="b0401c1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="20" y="22">Supervised</text>
+<rect class="bxa" x="20" y="32" width="30" height="28" rx="5"/>
+<text class="s" x="35" y="49.4" text-anchor="middle">y</text>
+<rect class="bxa" x="56" y="32" width="30" height="28" rx="5"/>
+<text class="s" x="71" y="49.4" text-anchor="middle">y</text>
+<rect class="bxa" x="92" y="32" width="30" height="28" rx="5"/>
+<text class="s" x="107" y="49.4" text-anchor="middle">y</text>
+<rect class="bxa" x="128" y="32" width="30" height="28" rx="5"/>
+<text class="s" x="143" y="49.4" text-anchor="middle">y</text>
+<rect class="bxa" x="164" y="32" width="30" height="28" rx="5"/>
+<text class="s" x="179" y="49.4" text-anchor="middle">y</text>
+<rect class="bxa" x="200" y="32" width="30" height="28" rx="5"/>
+<text class="s" x="215" y="49.4" text-anchor="middle">y</text>
+<rect class="bxa" x="236" y="32" width="30" height="28" rx="5"/>
+<text class="s" x="251" y="49.4" text-anchor="middle">y</text>
+<rect class="bxa" x="272" y="32" width="30" height="28" rx="5"/>
+<text class="s" x="287" y="49.4" text-anchor="middle">y</text>
+<rect class="bxa" x="308" y="32" width="30" height="28" rx="5"/>
+<text class="s" x="323" y="49.4" text-anchor="middle">y</text>
+<rect class="bxa" x="344" y="32" width="30" height="28" rx="5"/>
+<text class="s" x="359" y="49.4" text-anchor="middle">y</text>
+<rect class="bxa" x="380" y="32" width="30" height="28" rx="5"/>
+<text class="s" x="395" y="49.4" text-anchor="middle">y</text>
+<rect class="bxa" x="416" y="32" width="30" height="28" rx="5"/>
+<text class="s" x="431" y="49.4" text-anchor="middle">y</text>
+<text class="s m" x="20" y="80">every example has a human label</text>
+<text class="h" x="20" y="112">Semi-supervised</text>
+<rect class="bxa" x="20" y="122" width="30" height="28" rx="5"/>
+<text class="s" x="35" y="139.4" text-anchor="middle">y</text>
+<rect class="bxa" x="56" y="122" width="30" height="28" rx="5"/>
+<text class="s" x="71" y="139.4" text-anchor="middle">y</text>
+<rect class="bx" x="92" y="122" width="30" height="28" rx="5"/>
+<text class="s m" x="107" y="139.4" text-anchor="middle">?</text>
+<rect class="bx" x="128" y="122" width="30" height="28" rx="5"/>
+<text class="s m" x="143" y="139.4" text-anchor="middle">?</text>
+<rect class="bx" x="164" y="122" width="30" height="28" rx="5"/>
+<text class="s m" x="179" y="139.4" text-anchor="middle">?</text>
+<rect class="bx" x="200" y="122" width="30" height="28" rx="5"/>
+<text class="s m" x="215" y="139.4" text-anchor="middle">?</text>
+<rect class="bx" x="236" y="122" width="30" height="28" rx="5"/>
+<text class="s m" x="251" y="139.4" text-anchor="middle">?</text>
+<rect class="bx" x="272" y="122" width="30" height="28" rx="5"/>
+<text class="s m" x="287" y="139.4" text-anchor="middle">?</text>
+<rect class="bx" x="308" y="122" width="30" height="28" rx="5"/>
+<text class="s m" x="323" y="139.4" text-anchor="middle">?</text>
+<rect class="bx" x="344" y="122" width="30" height="28" rx="5"/>
+<text class="s m" x="359" y="139.4" text-anchor="middle">?</text>
+<rect class="bx" x="380" y="122" width="30" height="28" rx="5"/>
+<text class="s m" x="395" y="139.4" text-anchor="middle">?</text>
+<rect class="bx" x="416" y="122" width="30" height="28" rx="5"/>
+<text class="s m" x="431" y="139.4" text-anchor="middle">?</text>
+<text class="s m" x="20" y="170">200 labeled + 50,000 unlabeled emails</text>
+<text class="h" x="20" y="202">Self-supervised</text>
+<rect class="bx" x="20" y="212" width="48" height="30" rx="5"/>
+<text x="44" y="230.9" text-anchor="middle">The</text>
+<rect class="bx" x="74" y="212" width="48" height="30" rx="5"/>
+<text x="98" y="230.9" text-anchor="middle">cat</text>
+<rect class="bx" x="128" y="212" width="48" height="30" rx="5"/>
+<text x="152" y="230.9" text-anchor="middle">sat</text>
+<rect class="bx" x="182" y="212" width="48" height="30" rx="5"/>
+<text x="206" y="230.9" text-anchor="middle">on</text>
+<rect class="bx" x="236" y="212" width="48" height="30" rx="5"/>
+<text x="260" y="230.9" text-anchor="middle">the</text>
+<path class="la" d="M290,227 H318" marker-end="url(#b0401c1)"/>
+<rect class="bxo" x="322" y="212" width="92" height="30" rx="5"/>
+<text class="s" x="368" y="230.4" text-anchor="middle">next word</text>
+<text class="s ok" x="20" y="266">the text gives the label: 0 human labels</text>
+</svg>
+<figcaption>Labels go from all human-made, to a few human-made, to none: in self-supervised learning the data makes its own label.</figcaption>
+</figure>
+
 ## Inductive Bias — Why Algorithms Disagree
 
 **Inductive bias** confuses many people. It confused me for years. Then it clicked. It may be most important idea in machine learning.
@@ -120,6 +270,49 @@ Every ML algorithm has inductive bias. Built into its DNA.
 **Linear regression** assumes input-output relationship is straight line (or flat plane in higher dimensions). That is its bias. If true relationship curves, linear regression fails no matter how much data you throw at it. If relationship is roughly linear, bias helps — model will not hallucinate curves in noisy data.
 
 **Decision trees** assume world can be split by axis-aligned cuts. "If income > 50K and age &lt; 30, approve." Each split runs parallel to one axis. If true boundary is diagonal across features, tree needs many splits to approximate it — like staircase drawing of diagonal line.
+
+<figure class="dg">
+<svg viewBox="0 0 480 290" role="img" aria-label="Two plots with the same points split by a diagonal boundary. A linear model fits it with one straight line. A decision tree needs a staircase of many axis-aligned cuts.">
+<text class="h" x="20" y="22">Linear model</text>
+<text class="h" x="260" y="22">Decision tree</text>
+<text class="s m" x="20" y="40">assumes a straight line</text>
+<text class="s m" x="260" y="40">assumes axis cuts</text>
+<rect class="bx" x="20" y="50" width="200" height="180" rx="0"/>
+<line class="gr dash" x1="20" y1="230" x2="220" y2="50"/>
+<circle class="fa" cx="50" cy="120" r="5"/>
+<circle class="fa" cx="80" cy="90" r="5"/>
+<circle class="fa" cx="45" cy="175" r="5"/>
+<circle class="fa" cx="120" cy="80" r="5"/>
+<circle class="fa" cx="150" cy="70" r="5"/>
+<circle class="fa" cx="40" cy="90" r="5"/>
+<rect class="fo" x="101" y="201" width="8" height="8"/>
+<rect class="fo" x="156" y="186" width="8" height="8"/>
+<rect class="fo" x="186" y="116" width="8" height="8"/>
+<rect class="fo" x="126" y="166" width="8" height="8"/>
+<rect class="fo" x="196" y="196" width="8" height="8"/>
+<rect class="fo" x="66" y="211" width="8" height="8"/>
+<rect class="bx" x="260" y="50" width="200" height="180" rx="0"/>
+<line class="gr dash" x1="260" y1="230" x2="460" y2="50"/>
+<circle class="fa" cx="290" cy="120" r="5"/>
+<circle class="fa" cx="320" cy="90" r="5"/>
+<circle class="fa" cx="285" cy="175" r="5"/>
+<circle class="fa" cx="360" cy="80" r="5"/>
+<circle class="fa" cx="390" cy="70" r="5"/>
+<circle class="fa" cx="280" cy="90" r="5"/>
+<rect class="fo" x="341" y="201" width="8" height="8"/>
+<rect class="fo" x="396" y="186" width="8" height="8"/>
+<rect class="fo" x="426" y="116" width="8" height="8"/>
+<rect class="fo" x="366" y="166" width="8" height="8"/>
+<rect class="fo" x="436" y="196" width="8" height="8"/>
+<rect class="fo" x="306" y="211" width="8" height="8"/>
+<path class="la" d="M20,230 L220,50"/>
+<path class="la" d="M260,230 V194 H300 V158 H340 V122 H380 V86 H420 V50 H460"/>
+<text class="s ok" x="120" y="252" text-anchor="middle">one line fits</text>
+<text class="s wa" x="360" y="252" text-anchor="middle">needs many cuts</text>
+<text class="s m" x="240" y="278" text-anchor="middle">dashed: true boundary · dots, squares: two classes</text>
+</svg>
+<figcaption>Same data, two biases: one straight line fits a diagonal boundary; a tree must build it as a staircase.</figcaption>
+</figure>
 
 **Neural networks** assume output is hierarchical composition of simple functions. Layer one detects edges. Layer two combines edges into shapes. Layer three combines shapes into objects. Bias toward compositionality makes neural networks strong on images and language, where hierarchical structure exists.
 
@@ -210,6 +403,28 @@ Before code, run three feasibility checks. Any "no" means stop and fix. First: d
 
 Set baseline before any ML. Dumbest credible churn strategy: predict "no churn" for everyone. At 5% churn rate, that gives 95% accuracy and catches zero churners. Slightly smarter rule: flag anyone whose usage dropped more than 50% last month. Maybe 40% recall, 30% precision. ML model must beat these to deserve existence.
 
+<figure class="dg">
+<svg viewBox="0 0 480 226" role="img" aria-label="Bar chart of two baselines. Predicting no churn for everyone gives 95% accuracy but 0% recall. Flagging a usage drop over 50% gives about 40% recall and 30% precision.">
+<text class="h" x="20" y="22">Baselines the model must beat</text>
+<text class="s m" x="20" y="48">Predict "no churn" for everyone</text>
+<text class="s" x="20" y="70">accuracy</text>
+<rect class="bx" x="110" y="58" width="285" height="18" rx="2"/>
+<text class="s" x="401" y="72">95%</text>
+<text class="s" x="20" y="94">recall</text>
+<text class="s wa" x="116" y="94">0%: catches no churner</text>
+<text class="s m" x="20" y="126">Flag usage drop &gt; 50%</text>
+<text class="s" x="20" y="148">recall</text>
+<rect class="bxa" x="110" y="136" width="120" height="18" rx="2"/>
+<text class="s" x="236" y="150">≈40%</text>
+<text class="s" x="20" y="172">precision</text>
+<rect class="bxa" x="110" y="160" width="90" height="18" rx="2"/>
+<text class="s" x="206" y="174">≈30%</text>
+<line class="ln" x1="110" y1="52" x2="110" y2="184"/>
+<text class="s m" x="20" y="210">at 5% churn, accuracy hides every miss</text>
+</svg>
+<figcaption>The do-nothing baseline looks 95% accurate yet catches no churner; the simple rule catches some.</figcaption>
+</figure>
+
 ### Data Collection & Preparation — The Ingredients
 
 Real ML data rarely lives in one clean table. You pull from billing, product analytics, CRM, and support databases, then join on shared key.
@@ -282,6 +497,35 @@ X_train, X_val, y_train, y_val = train_test_split(
 
 `stratify=y` keeps roughly same 7% churn rate in each split. Without it, random chance can dump most churners into one split and starve another. Evaluation becomes meaningless.
 
+<figure class="dg">
+<svg viewBox="0 0 480 246" role="img" aria-label="One table is split 80/20 into temp and test, then temp is split 75/25 into train and validation, giving 60%, 20% and 20%.">
+<defs><marker id="b0401f1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="20" y="22">Two splits give three sets</text>
+<rect class="bx" x="20" y="34" width="440" height="30" rx="5"/>
+<text class="s" x="240" y="52.4" text-anchor="middle">all rows: X, y</text>
+<path class="ln" d="M240,64 V94" marker-end="url(#b0401f1)"/>
+<text class="s mono" x="250" y="84">test_size=0.2</text>
+<rect class="bx" x="20" y="96" width="352" height="30" rx="5"/>
+<text class="s" x="196" y="114.4" text-anchor="middle">X_temp 80%</text>
+<rect class="bxw" x="372" y="96" width="88" height="30" rx="5"/>
+<text class="s" x="416" y="114.4" text-anchor="middle">X_test 20%</text>
+<path class="ln" d="M196,126 V156" marker-end="url(#b0401f1)"/>
+<text class="s mono" x="206" y="146">test_size=0.25 of the 80%</text>
+<path class="ln dash" d="M416,126 V156" marker-end="url(#b0401f1)"/>
+<rect class="bxa" x="20" y="158" width="264" height="30" rx="5"/>
+<text class="s" x="152" y="176.4" text-anchor="middle">train 60%</text>
+<rect class="bx" x="284" y="158" width="88" height="30" rx="5"/>
+<text class="s" x="328" y="176.4" text-anchor="middle">val 20%</text>
+<rect class="bxw" x="372" y="158" width="88" height="30" rx="5"/>
+<text class="s" x="416" y="176.4" text-anchor="middle">test 20%</text>
+<text class="s ac" x="152" y="206" text-anchor="middle">fit models</text>
+<text class="s" x="328" y="206" text-anchor="middle">tune</text>
+<text class="s wa" x="416" y="206" text-anchor="middle">open once</text>
+<text class="s m" x="20" y="234">stratify keeps ≈7% churners in each</text>
+</svg>
+<figcaption>Two calls to train_test_split turn one table into 60% train, 20% validation and 20% test.</figcaption>
+</figure>
+
 ### Model Training — The Cooking
 
 Start with simplest reasonable model. Add complexity only when simplicity clearly fails.
@@ -309,6 +553,23 @@ for name, model in models.items():
 Logistic regression needs scaled features because magnitude differences matter to it. Tree models do not care — they split on thresholds, so scale is irrelevant. This is inductive bias in practice: algorithm assumptions decide preprocessing needs.
 
 For iterative models like gradient boosting, watch loss curves. Plot training loss and validation loss over iterations. If training loss keeps falling while validation loss rises, model is memorizing training set instead of learning general patterns. That is overfitting — central enemy. Stop earlier or cut complexity.
+
+<figure class="dg">
+<svg viewBox="0 0 480 256" role="img" aria-label="Sketch of loss against iterations. Training loss keeps falling. Validation loss falls, reaches a low point, then rises: that rise is overfitting, so stop at the low point.">
+<line class="ln" x1="60" y1="30" x2="60" y2="212"/>
+<line class="ln" x1="60" y1="212" x2="456" y2="212"/>
+<text class="s m" x="20" y="24">loss</text>
+<text class="s m" x="456" y="236" text-anchor="end">iterations</text>
+<path class="la" d="M62,60 C120,150 200,182 450,198"/>
+<path class="lw" d="M62,50 C120,150 180,160 236,158 C300,156 380,124 450,92"/>
+<path class="lo dash" d="M240,36 V210"/>
+<text class="s ok" x="246" y="46">stop here</text>
+<text class="s wa" x="290" y="124">overfitting</text>
+<text class="s wa" x="452" y="84" text-anchor="end">validation</text>
+<text class="s ac" x="452" y="188" text-anchor="end">training</text>
+</svg>
+<figcaption>When training loss keeps falling but validation loss turns up, the model is memorizing: stop at the low point.</figcaption>
+</figure>
 
 ### Model Evaluation — The Taste Test
 
@@ -424,6 +685,32 @@ scaler = StandardScaler()
 X_train_scaled = scaler.fit_transform(X_train)
 X_test_scaled  = scaler.transform(X_test)
 ```
+
+<figure class="dg">
+<svg viewBox="0 0 480 296" role="img" aria-label="Top: the scaler is fit on all rows, so test rows leak their mean and spread into training. Bottom: split first, fit the scaler on train only, then use the same numbers to transform test.">
+<defs><marker id="b0401h1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h wa" x="20" y="22">Wrong: fit before split</text>
+<text class="s mono" x="240" y="44" text-anchor="middle">fit_transform(X) sees all rows</text>
+<path class="lw" d="M20,60 V52 H460 V60"/>
+<rect class="bx" x="20" y="64" width="352" height="30" rx="5"/>
+<text class="s" x="196" y="82.4" text-anchor="middle">train</text>
+<rect class="bxw" x="372" y="64" width="88" height="30" rx="5"/>
+<text class="s" x="416" y="82.4" text-anchor="middle">test</text>
+<text class="s wa" x="240" y="116" text-anchor="middle">test mean and std leak into training</text>
+<line class="gr" x1="20" y1="132" x2="460" y2="132"/>
+<text class="h ok" x="20" y="156">Right: split, then fit on train</text>
+<text class="s mono" x="196" y="178" text-anchor="middle">fit_transform(X_train)</text>
+<path class="la" d="M20,194 V186 H372 V194"/>
+<rect class="bxa" x="20" y="198" width="352" height="30" rx="5"/>
+<text class="s" x="196" y="216.4" text-anchor="middle">train</text>
+<rect class="bx" x="372" y="198" width="88" height="30" rx="5"/>
+<text class="s" x="416" y="216.4" text-anchor="middle">test</text>
+<path class="la" d="M300,228 V244 H416 V230" marker-end="url(#b0401h1)"/>
+<text class="s" x="240" y="264" text-anchor="middle">same mean, std → transform(X_test)</text>
+<text class="s ok" x="240" y="286" text-anchor="middle">a Pipeline does this for you</text>
+</svg>
+<figcaption>Fit preprocessing on the training part only; the test part is only transformed.</figcaption>
+</figure>
 
 Same rule covers any preprocessing that learns statistics from data: mean imputation, target encoding for categoricals, PCA, variance-based feature selection, all of it. If fitting touches test data, you have leakage.
 

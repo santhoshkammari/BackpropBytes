@@ -42,6 +42,24 @@ Low-loss regions do not generalize equally. Keskar et al. (2017) showed **sharp 
 
 Batch size connects here. Small-batch SGD adds noise to gradient estimates. Noise acts like implicit regularizer: pushes optimizer away from sharp minima, because noisy updates overshoot and escape, and toward flat minima, because noise cannot kick model out. Large-batch training gives more precise gradients, so optimizer settles into narrow valley it finds. Reason naive large-batch scaling often hurts generalization: gradient-noise regularization disappears.
 
+<figure class="dg">
+<svg viewBox="0 0 480 262" role="img" aria-label="A loss curve with a narrow sharp valley and a wide flat valley. The test loss curve is the same curve shifted a little. At the sharp minimum the test loss is high; at the flat minimum it barely changes.">
+<path class="ln" d="M40,26 V210 H460"/>
+<text class="s m" x="46" y="22">loss</text>
+<text class="s m" x="460" y="228" text-anchor="end">weights →</text>
+<path class="ln dash" d="M50.0,70.0 L52.0,70.0 L54.0,70.0 L56.0,70.0 L58.0,70.0 L60.0,70.0 L62.0,70.0 L64.0,70.0 L66.0,70.0 L68.0,70.0 L70.0,70.0 L72.0,70.0 L74.0,70.0 L76.0,70.0 L78.0,70.0 L80.0,70.0 L82.0,70.0 L84.0,70.0 L86.0,70.0 L88.0,70.0 L90.0,70.0 L92.0,70.0 L94.0,70.0 L96.0,70.0 L98.0,70.0 L100.0,70.0 L102.0,70.0 L104.0,70.0 L106.0,70.0 L108.0,70.0 L110.0,70.0 L112.0,70.0 L114.0,70.0 L116.0,70.1 L118.0,70.2 L120.0,70.5 L122.0,71.1 L124.0,72.2 L126.0,74.2 L128.0,77.5 L130.0,82.6 L132.0,90.3 L134.0,100.8 L136.0,114.1 L138.0,129.9 L140.0,146.9 L142.0,163.5 L144.0,177.4 L146.0,186.7 L148.0,190.0 L150.0,186.7 L152.0,177.4 L154.0,163.5 L156.0,146.9 L158.0,129.9 L160.0,114.1 L162.0,100.8 L164.0,90.3 L166.0,82.6 L168.0,77.5 L170.0,74.2 L172.0,72.2 L174.0,71.1 L176.0,70.5 L178.0,70.2 L180.0,70.1 L182.0,70.0 L184.0,70.0 L186.0,70.0 L188.0,70.0 L190.0,70.0 L192.0,70.0 L194.0,70.0 L196.0,70.0 L198.0,70.0 L200.0,70.0 L202.0,70.0 L204.0,70.0 L206.0,70.0 L208.0,70.0 L210.0,70.0 L212.0,70.0 L214.0,70.0 L216.0,70.0 L218.0,70.0 L220.0,70.0 L222.0,70.0 L224.0,70.0 L226.0,70.0 L228.0,70.0 L230.0,70.0 L232.0,70.0 L234.0,70.0 L236.0,70.0 L238.0,70.0 L240.0,70.0 L242.0,70.0 L244.0,70.0 L246.0,70.0 L248.0,70.0 L250.0,70.0 L252.0,70.0 L254.0,70.0 L256.0,70.0 L258.0,70.0 L260.0,70.0 L262.0,70.0 L264.0,70.0 L266.0,70.0 L268.0,70.1 L270.0,70.2 L272.0,70.3 L274.0,70.5 L276.0,70.9 L278.0,71.4 L280.0,72.1 L282.0,73.1 L284.0,74.5 L286.0,76.4 L288.0,78.7 L290.0,81.6 L292.0,85.1 L294.0,89.2 L296.0,93.9 L298.0,99.1 L300.0,104.8 L302.0,111.0 L304.0,117.4 L306.0,124.0 L308.0,130.6 L310.0,137.2 L312.0,143.6 L314.0,149.7 L316.0,155.4 L318.0,160.7 L320.0,165.5 L322.0,169.9 L324.0,173.7 L326.0,177.0 L328.0,179.8 L330.0,182.2 L332.0,184.2 L334.0,185.7 L336.0,187.0 L338.0,187.9 L340.0,188.6 L342.0,189.1 L344.0,189.5 L346.0,189.7 L348.0,189.9 L350.0,189.9 L352.0,190.0 L354.0,190.0 L356.0,190.0 L358.0,190.0 L360.0,190.0 L362.0,190.0 L364.0,190.0 L366.0,189.9 L368.0,189.9 L370.0,189.7 L372.0,189.5 L374.0,189.1 L376.0,188.6 L378.0,187.9 L380.0,187.0 L382.0,185.7 L384.0,184.2 L386.0,182.2 L388.0,179.8 L390.0,177.0 L392.0,173.7 L394.0,169.9 L396.0,165.5 L398.0,160.7 L400.0,155.4 L402.0,149.7 L404.0,143.6 L406.0,137.2 L408.0,130.6 L410.0,124.0 L412.0,117.4 L414.0,111.0 L416.0,104.8 L418.0,99.1 L420.0,93.9 L422.0,89.2 L424.0,85.1 L426.0,81.6 L428.0,78.7 L430.0,76.4 L432.0,74.5 L434.0,73.1 L436.0,72.1 L438.0,71.4 L440.0,70.9 L442.0,70.5 L444.0,70.3 L446.0,70.2 L448.0,70.1 L450.0,70.0"/>
+<path class="la" d="M50.0,70.0 L52.0,70.0 L54.0,70.0 L56.0,70.0 L58.0,70.0 L60.0,70.0 L62.0,70.0 L64.0,70.0 L66.0,70.0 L68.0,70.0 L70.0,70.0 L72.0,70.0 L74.0,70.0 L76.0,70.0 L78.0,70.0 L80.0,70.0 L82.0,70.0 L84.0,70.0 L86.0,70.0 L88.0,70.0 L90.0,70.0 L92.0,70.0 L94.0,70.0 L96.0,70.0 L98.0,70.1 L100.0,70.2 L102.0,70.5 L104.0,71.1 L106.0,72.2 L108.0,74.2 L110.0,77.5 L112.0,82.6 L114.0,90.3 L116.0,100.8 L118.0,114.1 L120.0,129.9 L122.0,146.9 L124.0,163.5 L126.0,177.4 L128.0,186.7 L130.0,190.0 L132.0,186.7 L134.0,177.4 L136.0,163.5 L138.0,146.9 L140.0,129.9 L142.0,114.1 L144.0,100.8 L146.0,90.3 L148.0,82.6 L150.0,77.5 L152.0,74.2 L154.0,72.2 L156.0,71.1 L158.0,70.5 L160.0,70.2 L162.0,70.1 L164.0,70.0 L166.0,70.0 L168.0,70.0 L170.0,70.0 L172.0,70.0 L174.0,70.0 L176.0,70.0 L178.0,70.0 L180.0,70.0 L182.0,70.0 L184.0,70.0 L186.0,70.0 L188.0,70.0 L190.0,70.0 L192.0,70.0 L194.0,70.0 L196.0,70.0 L198.0,70.0 L200.0,70.0 L202.0,70.0 L204.0,70.0 L206.0,70.0 L208.0,70.0 L210.0,70.0 L212.0,70.0 L214.0,70.0 L216.0,70.0 L218.0,70.0 L220.0,70.0 L222.0,70.0 L224.0,70.0 L226.0,70.0 L228.0,70.0 L230.0,70.0 L232.0,70.0 L234.0,70.0 L236.0,70.0 L238.0,70.0 L240.0,70.0 L242.0,70.0 L244.0,70.0 L246.0,70.0 L248.0,70.0 L250.0,70.1 L252.0,70.2 L254.0,70.3 L256.0,70.5 L258.0,70.9 L260.0,71.4 L262.0,72.1 L264.0,73.1 L266.0,74.5 L268.0,76.4 L270.0,78.7 L272.0,81.6 L274.0,85.1 L276.0,89.2 L278.0,93.9 L280.0,99.1 L282.0,104.8 L284.0,111.0 L286.0,117.4 L288.0,124.0 L290.0,130.6 L292.0,137.2 L294.0,143.6 L296.0,149.7 L298.0,155.4 L300.0,160.7 L302.0,165.5 L304.0,169.9 L306.0,173.7 L308.0,177.0 L310.0,179.8 L312.0,182.2 L314.0,184.2 L316.0,185.7 L318.0,187.0 L320.0,187.9 L322.0,188.6 L324.0,189.1 L326.0,189.5 L328.0,189.7 L330.0,189.9 L332.0,189.9 L334.0,190.0 L336.0,190.0 L338.0,190.0 L340.0,190.0 L342.0,190.0 L344.0,190.0 L346.0,190.0 L348.0,189.9 L350.0,189.9 L352.0,189.7 L354.0,189.5 L356.0,189.1 L358.0,188.6 L360.0,187.9 L362.0,187.0 L364.0,185.7 L366.0,184.2 L368.0,182.2 L370.0,179.8 L372.0,177.0 L374.0,173.7 L376.0,169.9 L378.0,165.5 L380.0,160.7 L382.0,155.4 L384.0,149.7 L386.0,143.6 L388.0,137.2 L390.0,130.6 L392.0,124.0 L394.0,117.4 L396.0,111.0 L398.0,104.8 L400.0,99.1 L402.0,93.9 L404.0,89.2 L406.0,85.1 L408.0,81.6 L410.0,78.7 L412.0,76.4 L414.0,74.5 L416.0,73.1 L418.0,72.1 L420.0,71.4 L422.0,70.9 L424.0,70.5 L426.0,70.3 L428.0,70.2 L430.0,70.1 L432.0,70.0 L434.0,70.0 L436.0,70.0 L438.0,70.0 L440.0,70.0 L442.0,70.0 L444.0,70.0 L446.0,70.0 L448.0,70.0 L450.0,70.0"/>
+<circle class="fa" cx="130" cy="190" r="4"/><circle class="fa" cx="340" cy="190" r="4"/>
+<path class="lw" d="M130,186 V88"/>
+<circle class="fw" cx="130" cy="84" r="4"/>
+<text class="s wa" x="130" y="50" text-anchor="middle">sharp: test loss jumps</text>
+<text class="s ok" x="340" y="50" text-anchor="middle">flat: barely moves</text>
+<path class="la" d="M40,246 H70"/><text class="s" x="76" y="250">train loss</text>
+<path class="ln dash" d="M200,246 H230"/><text class="s" x="236" y="250">test loss (shifted data)</text>
+</svg>
+<figcaption>The same small shift in the data moves the sharp minimum far up the wall but leaves the flat minimum low.</figcaption>
+</figure>
+
 ### Skip Connections Reshape the Landscape
 
 Li et al. (2018) visualized loss landscapes and got striking result. Plain deep network like VGG has chaotic surface — sharp peaks, narrow valleys, big flat regions with useless gradients. Add skip connections, as in ResNet, and landscape gets much smoother. Almost convex-looking. Broad smooth valleys lead to good minima.
@@ -170,6 +188,23 @@ Failure mode tells much:
 
 **Loss oscillates wildly without converging.** Learning rate is too high for this architecture and data. Try 10x lower. If oscillation stays, likely data-label mismatch — wrong labels or shuffled labels.
 
+<figure class="dg">
+<svg viewBox="0 0 480 352" role="img" aria-label="Five small loss curves for the single-batch test: healthy falls to near zero; stuck stays at 0.693; plateau stops above zero; NaN shoots up and breaks; oscillating jumps up and down.">
+<text class="h ok" x="20" y="26">Healthy</text><path class="ln" d="M28,38 V94 H232"/><line class="gr dash" x1="28" y1="46" x2="232" y2="46"/><path class="lo" d="M30.0,46.0 L33.2,49.7 L36.5,53.1 L39.8,56.2 L43.0,59.0 L46.2,61.7 L49.5,64.1 L52.8,66.3 L56.0,68.4 L59.2,70.3 L62.5,72.0 L65.8,73.6 L69.0,75.1 L72.2,76.4 L75.5,77.7 L78.8,78.8 L82.0,79.9 L85.2,80.8 L88.5,81.7 L91.8,82.6 L95.0,83.3 L98.2,84.0 L101.5,84.6 L104.8,85.2 L108.0,85.8 L111.2,86.3 L114.5,86.7 L117.8,87.2 L121.0,87.5 L124.2,87.9 L127.5,88.2 L130.8,88.5 L134.0,88.8 L137.2,89.1 L140.5,89.3 L143.8,89.5 L147.0,89.7 L150.2,89.9 L153.5,90.1 L156.8,90.2 L160.0,90.4 L163.2,90.5 L166.5,90.6 L169.8,90.7 L173.0,90.8 L176.2,90.9 L179.5,91.0 L182.8,91.1 L186.0,91.2 L189.2,91.2 L192.5,91.3 L195.8,91.3 L199.0,91.4 L202.2,91.4 L205.5,91.5 L208.8,91.5 L212.0,91.6 L215.2,91.6 L218.5,91.6 L221.8,91.7 L225.0,91.7"/><text class="s ok" x="20" y="112">loss &lt; 0.01 after 500 steps</text>
+<text class="s m" x="232" y="32" text-anchor="end">0.693</text>
+<text class="h wa" x="250" y="26">Stuck at 0.693</text><path class="ln" d="M258,38 V94 H462"/><line class="gr dash" x1="258" y1="46" x2="462" y2="46"/><path class="lw" d="M260.0,46.0 L263.2,46.9 L266.5,47.5 L269.8,47.4 L273.0,46.7 L276.2,45.7 L279.5,44.9 L282.8,44.5 L286.0,44.8 L289.2,45.6 L292.5,46.6 L295.8,47.3 L299.0,47.5 L302.2,47.0 L305.5,46.1 L308.8,45.2 L312.0,44.6 L315.2,44.6 L318.5,45.2 L321.8,46.2 L325.0,47.0 L328.2,47.5 L331.5,47.3 L334.8,46.5 L338.0,45.6 L341.2,44.8 L344.5,44.5 L347.8,44.9 L351.0,45.7 L354.2,46.7 L357.5,47.4 L360.8,47.5 L364.0,46.9 L367.2,46.0 L370.5,45.1 L373.8,44.5 L377.0,44.6 L380.2,45.3 L383.5,46.3 L386.8,47.1 L390.0,47.5 L393.2,47.2 L396.5,46.4 L399.8,45.4 L403.0,44.7 L406.2,44.5 L409.5,45.0 L412.8,45.9 L416.0,46.8 L419.2,47.4 L422.5,47.4 L425.8,46.8 L429.0,45.8 L432.2,44.9 L435.5,44.5 L438.8,44.7 L442.0,45.5 L445.2,46.4 L448.5,47.2 L451.8,47.5 L455.0,47.1"/><text class="s wa" x="250" y="112">no gradient flow, wrong loss</text>
+<text class="h wa" x="20" y="141">Plateau above 0</text><path class="ln" d="M28,153 V209 H232"/><line class="gr dash" x1="28" y1="161" x2="232" y2="161"/><path class="lw" d="M30.0,161.0 L33.2,163.1 L36.5,165.0 L39.8,166.7 L43.0,168.3 L46.2,169.7 L49.5,170.9 L52.8,172.1 L56.0,173.1 L59.2,174.1 L62.5,174.9 L65.8,175.7 L69.0,176.4 L72.2,177.0 L75.5,177.6 L78.8,178.1 L82.0,178.6 L85.2,179.0 L88.5,179.4 L91.8,179.7 L95.0,180.0 L98.2,180.3 L101.5,180.6 L104.8,180.8 L108.0,181.0 L111.2,181.2 L114.5,181.4 L117.8,181.5 L121.0,181.7 L124.2,181.8 L127.5,181.9 L130.8,182.0 L134.0,182.1 L137.2,182.2 L140.5,182.3 L143.8,182.3 L147.0,182.4 L150.2,182.5 L153.5,182.5 L156.8,182.6 L160.0,182.6 L163.2,182.6 L166.5,182.7 L169.8,182.7 L173.0,182.7 L176.2,182.8 L179.5,182.8 L182.8,182.8 L186.0,182.8 L189.2,182.8 L192.5,182.9 L195.8,182.9 L199.0,182.9 L202.2,182.9 L205.5,182.9 L208.8,182.9 L212.0,182.9 L215.2,182.9 L218.5,182.9 L221.8,182.9 L225.0,182.9"/><text class="s wa" x="20" y="227">data or label bug</text>
+<text class="h wa" x="250" y="141">Goes to NaN</text><path class="ln" d="M258,153 V209 H462"/><line class="gr dash" x1="258" y1="161" x2="462" y2="161"/><path class="lw" d="M260.0,161.0 L263.2,161.4 L266.5,161.8 L269.8,162.2 L273.0,162.7 L276.2,163.1 L279.5,163.5 L282.8,163.9 L286.0,164.3 L289.2,164.8 L292.5,165.2 L295.8,165.6 L299.0,166.0 L302.2,166.4 L305.5,166.8 L308.8,167.2 L312.0,167.7 L315.2,168.1 L318.5,168.5 L321.8,168.9 L325.0,169.3 L328.2,169.8 L331.5,170.2 L334.8,170.6 L338.0,171.0 L341.2,168.7 L344.5,166.3 L347.8,164.0 L351.0,161.7 L354.2,159.3 L357.5,157.0 L360.8,154.7 L364.0,152.3 L367.2,150.0 L370.5,147.7 L373.8,145.3"/><text class="s wa" x="250" y="227">log(0), divide by 0, high LR</text>
+<text class="s wa" x="381.75" y="155">NaN</text>
+<text class="h wa" x="20" y="256">Oscillates</text><path class="ln" d="M28,268 V324 H232"/><line class="gr dash" x1="28" y1="276" x2="232" y2="276"/><path class="lw" d="M30.0,278.0 L46.2,302.0 L62.5,278.0 L78.8,302.0 L95.0,278.0 L111.2,302.0 L127.5,278.0 L143.8,302.0 L160.0,278.0 L176.2,302.0 L192.5,278.0 L208.8,302.0 L225.0,278.0"/><text class="s wa" x="20" y="342">LR too high, or bad labels</text>
+<text class="h" x="250" y="256">Rule</text>
+<text class="s" x="250" y="282">Only 'healthy' passes.</text>
+<text class="s" x="250" y="302">Any other shape is a bug:</text>
+<text class="s" x="250" y="322">fix it before tuning.</text>
+</svg>
+<figcaption>Read the shape of the one-batch loss curve: only the first shape passes, each other shape points to a kind of bug.</figcaption>
+</figure>
+
 #### 🔥 Hard-Won Lesson
 
 I once wasted two days tuning hyperparameters for non-converging model. Grid search on learning rates, architectures, batch sizes. Nothing worked. Then single-batch overfit test showed loss stuck at 2.303 — exactly -log(1/10) for 10-class classification. Model guessed randomly. Real bug: DataLoader had `shuffle=True` but labels tensor was not shuffled with inputs. Two days lost. Overfit test would have caught it in 30 seconds.
@@ -293,6 +328,22 @@ def lr_finder(model, train_loader, criterion, start_lr=1e-7, end_lr=1.0, num_ste
 
 For our sentiment classifier with Adam, learning rate finder usually shows loss falling around 1e-5, bottoming near 1e-3 to 3e-3, then blowing up above 1e-2. So pick around 1e-3 to 3e-4. Not final word — optimal LR still depends on batch size, model size, and warmup — but this gets you near right range fast instead of wasting runs on LR=0.1 or LR=1e-6.
 
+<figure class="dg">
+<svg viewBox="0 0 480 266" role="img" aria-label="LR finder curve: loss is flat at tiny learning rates, falls from about 1e-5, is lowest near 1e-3 to 3e-3, and blows up above 1e-2. The picked range 3e-4 to 1e-3 is highlighted.">
+<rect class="bxo" x="241" y="30" width="29" height="180" rx="0"/>
+<path class="ln" d="M50,26 V210 H440"/><path class="ln" d="M50,210 v5"/><path class="ln" d="M105,210 v5"/><path class="ln" d="M160,210 v5"/><path class="ln" d="M215,210 v5"/><path class="ln" d="M270,210 v5"/><path class="ln" d="M325,210 v5"/><path class="ln" d="M380,210 v5"/><path class="ln" d="M435,210 v5"/><text class="s m" x="50" y="230" text-anchor="middle">1e-7</text><text class="s m" x="160" y="230" text-anchor="middle">1e-5</text><text class="s m" x="270" y="230" text-anchor="middle">1e-3</text><text class="s m" x="380" y="230" text-anchor="middle">1e-1</text>
+<text class="s m" x="56" y="22">loss</text>
+<text class="s ok" x="255" y="22" text-anchor="middle">pick 3e-4 to 1e-3</text>
+<path class="la" d="M50.0,70.0 L100.0,71.0 L150.0,72.0 L170.0,78.0 L200.0,100.0 L230.0,135.0 L255.0,160.0 L270.0,168.0 L283.0,171.0 L296.0,169.0 L310.0,160.0 L325.0,135.0 L338.0,95.0 L348.0,50.0"/>
+<circle class="fa" cx="283" cy="171" r="4"/>
+<text class="s m" x="292" y="194">lowest</text>
+<text class="s m" x="60" y="58">too small: no change</text>
+<text class="s wa" x="356" y="84">blows up</text><text class="s wa" x="356" y="102">above 1e-2</text>
+<text class="s m" x="245" y="256" text-anchor="middle">learning rate (log scale) →</text>
+</svg>
+<figcaption>Sweep the learning rate up, find the lowest loss, and pick a value about ten times below it.</figcaption>
+</figure>
+
 ### Step 4: Gradient Health Checks
 
 If model trains but something feels wrong — stagnant loss, painfully slow convergence, or missing feature learning — inspect gradients directly.
@@ -347,6 +398,26 @@ class FixedModel(nn.Module):
     def forward(self, x):
         return self.fc(x)  # Raw logits — let the loss function handle normalization
 ```
+
+<figure class="dg">
+<svg viewBox="0 0 480 346" role="img" aria-label="Same logits 2 and 0. Fixed model: CrossEntropyLoss gives probability 0.88 and loss 0.13. Buggy model: Softmax first gives 0.88 and 0.12, then the loss applies softmax again, giving probability 0.68 and loss 0.38.">
+<defs><marker id="b0805a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h ok" x="120" y="24" text-anchor="middle">Fixed</text><text class="s m" x="120" y="42" text-anchor="middle">model returns logits</text>
+<text class="h wa" x="360" y="24" text-anchor="middle">Bug</text><text class="s m" x="360" y="42" text-anchor="middle">model ends in Softmax</text>
+<rect class="bx" x="20" y="52" width="200" height="40" rx="6"/><text class="mono" x="120" y="77" text-anchor="middle">logits [2, 0]</text>
+<rect class="bxa" x="20" y="146" width="200" height="46" rx="6"/><text x="120" y="165" text-anchor="middle">CrossEntropyLoss</text><text class="s m" x="120" y="183" text-anchor="middle">log_softmax + nll</text>
+<rect class="bxo" x="20" y="248" width="200" height="40" rx="6"/><text x="120" y="273" text-anchor="middle">p = 0.88, loss 0.13</text>
+<path class="ln" d="M120,92 V144" marker-end="url(#b0805a)"/><path class="ln" d="M120,192 V246" marker-end="url(#b0805a)"/>
+<rect class="bx" x="260" y="52" width="200" height="40" rx="6"/><text class="mono" x="360" y="77" text-anchor="middle">logits [2, 0]</text>
+<rect class="bxw" x="260" y="112" width="200" height="46" rx="6"/><text x="360" y="131" text-anchor="middle">nn.Softmax</text><text class="s" x="360" y="149" text-anchor="middle">→ [0.88, 0.12]</text>
+<rect class="bxa" x="260" y="180" width="200" height="46" rx="6"/><text x="360" y="199" text-anchor="middle">CrossEntropyLoss</text><text class="s wa" x="360" y="217" text-anchor="middle">softmax again</text>
+<rect class="bxw" x="260" y="248" width="200" height="40" rx="6"/><text x="360" y="273" text-anchor="middle">p = 0.68, loss 0.38</text>
+<path class="ln" d="M360,92 V110" marker-end="url(#b0805a)"/><path class="ln" d="M360,158 V178" marker-end="url(#b0805a)"/><path class="ln" d="M360,226 V246" marker-end="url(#b0805a)"/>
+<text class="s wa" x="240" y="316" text-anchor="middle">Bug cap: even logits [100, 0] give p ≤ 0.73, loss ≥ 0.31</text>
+<text class="s m" x="240" y="336" text-anchor="middle">(p = probability of the true class, the first one)</text>
+</svg>
+<figcaption>A second softmax squashes the scores, so the true class can never get a high probability and the loss can never get low.</figcaption>
+</figure>
 
 Sneaky bug. No crash. No NaN. Model still learns, sort of. Maybe stops around 70% accuracy on task that should reach 90%. Easy mistake: blame model size or hyperparameters and waste days. Real problem is wrong loss setup.
 
@@ -481,6 +552,36 @@ for epoch in range(num_epochs):
 
 `scaler.update()` adjusts scale factor dynamically. Successful step with no inf/NaN may increase scale to use more of float16 range. Skipped step decreases scale. Self-tuning behavior means you rarely need to touch initial scale. Default 2^16 = 65536 works for most runs.
 
+<figure class="dg">
+<svg viewBox="0 0 480 336" role="img" aria-label="Top: the FP16 number line. Values below 6.1e-5 are too small and values above 65504 become inf. A gradient of 1e-8 rounds to 0, but times 65536 it becomes 6.6e-4 and is kept. Bottom: GradScaler loop: loss times scale, backward, unscale, then if inf or NaN skip the step and lower the scale, else step.">
+<defs><marker id="b0805b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b0805c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="b0805d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker><marker id="b0805e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="20" y="18">FP16 range (log scale)</text>
+<rect class="bxw" x="40" y="62" width="129.20390554529072" height="24" rx="0"/>
+<rect class="bxo" x="169.20390554529072" y="62" width="243.83532562123438" height="24" rx="0"/>
+<rect class="bxw" x="413.0392311665251" y="62" width="31.9607688334749" height="24" rx="0"/>
+<text class="s" x="125" y="79" text-anchor="middle">too small</text><text class="s" x="291" y="79" text-anchor="middle">normal range</text><text class="s" x="429" y="79" text-anchor="middle">inf</text>
+<circle class="fw" cx="67" cy="74" r="4"/><circle class="fo" cx="197" cy="74" r="4"/>
+<path class="la" d="M67,66 C95,36 167,36 195,62" marker-end="url(#b0805c)"/>
+<text class="s ac" x="131" y="38" text-anchor="middle">× 2^16 = 65536</text>
+<text class="s ok" x="210" y="50">6.6e-4: kept</text>
+<text class="s wa" x="67" y="104" text-anchor="middle">1e-8 → 0</text><text class="s m" x="169" y="104" text-anchor="middle">6.1e-5</text><text class="s m" x="413" y="104" text-anchor="middle">65504</text>
+<line class="gr" x1="20" y1="120" x2="460" y2="120"/>
+<rect class="bx" x="20" y="134" width="60" height="44" rx="6"/><text x="50" y="161" text-anchor="middle">loss</text>
+<rect class="bxa" x="100" y="134" width="90" height="44" rx="6"/><text x="145" y="161" text-anchor="middle">× scale</text>
+<rect class="bx" x="210" y="134" width="90" height="44" rx="6"/><text x="255" y="161" text-anchor="middle">backward</text>
+<rect class="bxa" x="320" y="134" width="140" height="44" rx="6"/><text x="390" y="152" text-anchor="middle">unscale_()</text><text class="s" x="390" y="170" text-anchor="middle">÷ scale</text>
+<path class="ln" d="M80,156 H98" marker-end="url(#b0805b)"/><path class="ln" d="M190,156 H208" marker-end="url(#b0805b)"/><path class="ln" d="M300,156 H318" marker-end="url(#b0805b)"/>
+<path class="ln" d="M390,178 V194" marker-end="url(#b0805b)"/>
+<polygon class="bx" points="390,196 450,218 390,240 330,218"/><text class="s" x="390" y="222" text-anchor="middle">inf or NaN?</text>
+<path class="lw" d="M330,218 H302" marker-end="url(#b0805d)"/><text class="s wa" x="316" y="210" text-anchor="middle">yes</text>
+<rect class="bxw" x="140" y="198" width="160" height="40" rx="6"/><text class="s" x="220" y="222" text-anchor="middle">skip step, scale ↓</text>
+<path class="lo" d="M390,240 V260" marker-end="url(#b0805e)"/><text class="s ok" x="398" y="254">no</text>
+<rect class="bxo" x="270" y="262" width="200" height="40" rx="6"/><text class="s" x="370" y="286" text-anchor="middle">optimizer step, scale ↑</text>
+<text class="s m" x="20" y="324">scaler.update() moves the scale after every step</text>
+</svg>
+<figcaption>Scaling the loss lifts tiny gradients into the range FP16 can hold; any step that still overflows is skipped and the scale goes down.</figcaption>
+</figure>
+
 ### Using detect\_anomaly() to Find the Source
 
 When NaN appears and source is unknown, `detect_anomaly` becomes debugger. Use it surgically. Wrap a few suspicious batches, not whole training loop.
@@ -540,6 +641,34 @@ This phenomenon is deeply counterintuitive and breaks classical bias-variance st
 Interpolation threshold is point where model has enough parameters for zero training loss. There, model gets forced into one specific and often brittle solution — effectively *only* weight configuration that fits perfectly. Add more parameters and many zero-training-loss solutions appear. SGD, with implicit regularization from noise, tends to find smooth and generalizable ones. Polynomial analogy helps: with exactly as many coefficients as data points, fit is forced and wild. With many more coefficients, infinitely many perfect fits exist, and regularization can pick smooth one.
 
 Double descent also appears across epochs. For fixed-size model, test error may rise during training, then fall again if you keep training long enough. Unsettling if you learned "stop early to avoid overfitting," but repeatedly observed across architectures and datasets.
+
+<figure class="dg">
+<svg viewBox="0 0 480 340" role="img" aria-label="Four sketches of loss against time. Healthy: train and validation fall with a small gap. Overfitting: train keeps falling, validation turns up. Underfitting: both stay high and flat. Double descent: test error goes down, peaks at the size where train error reaches zero, then goes down again for bigger models.">
+<text class="h ok" x="20" y="26">Healthy</text><path class="ln" d="M30,36 V132 H232"/><text class="s m" x="232" y="150" text-anchor="end">epochs →</text>
+<path class="la" d="M34.0,42.0 L37.8,47.8 L41.7,53.2 L45.5,58.2 L49.4,62.8 L53.2,67.1 L57.0,71.0 L60.9,74.6 L64.7,77.9 L68.6,81.0 L72.4,83.9 L76.2,86.5 L80.1,88.9 L83.9,91.1 L87.8,93.2 L91.6,95.1 L95.4,96.9 L99.3,98.5 L103.1,100.0 L107.0,101.4 L110.8,102.7 L114.6,103.8 L118.5,104.9 L122.3,105.9 L126.2,106.9 L130.0,107.7 L133.8,108.5 L137.7,109.2 L141.5,109.9 L145.4,110.5 L149.2,111.1 L153.0,111.6 L156.9,112.1 L160.7,112.6 L164.6,113.0 L168.4,113.4 L172.2,113.7 L176.1,114.1 L179.9,114.4 L183.8,114.6 L187.6,114.9 L191.4,115.1 L195.3,115.4 L199.1,115.6 L203.0,115.8 L206.8,115.9 L210.6,116.1 L214.5,116.2 L218.3,116.4 L222.2,116.5 L226.0,116.6"/>
+<path class="ln dash" d="M34.0,42.0 L37.8,46.9 L41.7,51.5 L45.5,55.7 L49.4,59.5 L53.2,63.1 L57.0,66.4 L60.9,69.4 L64.7,72.3 L68.6,74.8 L72.4,77.2 L76.2,79.5 L80.1,81.5 L83.9,83.4 L87.8,85.1 L91.6,86.7 L95.4,88.2 L99.3,89.6 L103.1,90.8 L107.0,92.0 L110.8,93.1 L114.6,94.1 L118.5,95.0 L122.3,95.8 L126.2,96.6 L130.0,97.3 L133.8,98.0 L137.7,98.6 L141.5,99.2 L145.4,99.7 L149.2,100.2 L153.0,100.6 L156.9,101.1 L160.7,101.4 L164.6,101.8 L168.4,102.1 L172.2,102.4 L176.1,102.7 L179.9,102.9 L183.8,103.2 L187.6,103.4 L191.4,103.6 L195.3,103.8 L199.1,103.9 L203.0,104.1 L206.8,104.3 L210.6,104.4 L214.5,104.5 L218.3,104.6 L222.2,104.7 L226.0,104.8"/>
+<text class="s m" x="150" y="62" text-anchor="middle">small, steady gap</text>
+<text class="h wa" x="250" y="26">Overfitting</text><path class="ln" d="M260,36 V132 H462"/><text class="s m" x="462" y="150" text-anchor="end">epochs →</text>
+<path class="la" d="M264.0,42.0 L267.8,48.2 L271.7,53.8 L275.5,59.1 L279.4,63.9 L283.2,68.4 L287.0,72.5 L290.9,76.3 L294.7,79.8 L298.6,83.1 L302.4,86.1 L306.2,88.8 L310.1,91.4 L313.9,93.7 L317.8,95.9 L321.6,97.9 L325.4,99.8 L329.3,101.5 L333.1,103.0 L337.0,104.5 L340.8,105.8 L344.6,107.1 L348.5,108.2 L352.3,109.3 L356.2,110.3 L360.0,111.2 L363.8,112.0 L367.7,112.8 L371.5,113.5 L375.4,114.1 L379.2,114.7 L383.0,115.3 L386.9,115.8 L390.7,116.3 L394.6,116.7 L398.4,117.1 L402.2,117.5 L406.1,117.9 L409.9,118.2 L413.8,118.5 L417.6,118.7 L421.4,119.0 L425.3,119.2 L429.1,119.4 L433.0,119.6 L436.8,119.8 L440.6,120.0 L444.5,120.1 L448.3,120.3 L452.2,120.4 L456.0,120.5"/>
+<path class="ln dash" d="M264.0,42.0 L267.8,46.5 L271.7,50.6 L275.5,54.4 L279.4,57.9 L283.2,61.1 L287.0,64.1 L290.9,66.9 L294.7,69.4 L298.6,71.8 L302.4,73.9 L306.2,75.9 L310.1,77.8 L313.9,79.5 L317.8,81.1 L321.6,82.5 L325.4,83.9 L329.3,85.1 L333.1,86.3 L337.0,87.3 L340.8,88.3 L344.6,88.9 L348.5,89.2 L352.3,89.4 L356.2,89.5 L360.0,89.4 L363.8,89.2 L367.7,88.8 L371.5,88.4 L375.4,88.0 L379.2,87.4 L383.0,86.7 L386.9,86.0 L390.7,85.2 L394.6,84.4 L398.4,83.5 L402.2,82.5 L406.1,81.5 L409.9,80.5 L413.8,79.4 L417.6,78.2 L421.4,77.0 L425.3,75.8 L429.1,74.5 L433.0,73.2 L436.8,71.9 L440.6,70.5 L444.5,69.1 L448.3,67.7 L452.2,66.2 L456.0,64.7"/>
+<circle class="fw" cx="356" cy="89" r="4"/>
+<text class="s wa" x="386" y="66" text-anchor="middle">val turns up</text>
+<text class="h wa" x="20" y="186">Underfitting</text><path class="ln" d="M30,196 V292 H232"/><text class="s m" x="232" y="310" text-anchor="end">epochs →</text>
+<path class="la" d="M34.0,210.0 L37.8,210.9 L41.7,211.8 L45.5,212.6 L49.4,213.4 L53.2,214.1 L57.0,214.8 L60.9,215.5 L64.7,216.1 L68.6,216.7 L72.4,217.2 L76.2,217.7 L80.1,218.2 L83.9,218.7 L87.8,219.1 L91.6,219.5 L95.4,219.9 L99.3,220.2 L103.1,220.6 L107.0,220.9 L110.8,221.2 L114.6,221.5 L118.5,221.7 L122.3,222.0 L126.2,222.2 L130.0,222.4 L133.8,222.6 L137.7,222.8 L141.5,223.0 L145.4,223.2 L149.2,223.4 L153.0,223.5 L156.9,223.7 L160.7,223.8 L164.6,223.9 L168.4,224.0 L172.2,224.2 L176.1,224.3 L179.9,224.4 L183.8,224.5 L187.6,224.5 L191.4,224.6 L195.3,224.7 L199.1,224.8 L203.0,224.9 L206.8,224.9 L210.6,225.0 L214.5,225.0 L218.3,225.1 L222.2,225.2 L226.0,225.2"/>
+<path class="ln dash" d="M34.0,206.0 L37.8,206.8 L41.7,207.6 L45.5,208.3 L49.4,209.0 L53.2,209.6 L57.0,210.2 L60.9,210.8 L64.7,211.3 L68.6,211.8 L72.4,212.3 L76.2,212.8 L80.1,213.2 L83.9,213.6 L87.8,214.0 L91.6,214.3 L95.4,214.6 L99.3,215.0 L103.1,215.2 L107.0,215.5 L110.8,215.8 L114.6,216.0 L118.5,216.3 L122.3,216.5 L126.2,216.7 L130.0,216.9 L133.8,217.1 L137.7,217.2 L141.5,217.4 L145.4,217.5 L149.2,217.7 L153.0,217.8 L156.9,217.9 L160.7,218.1 L164.6,218.2 L168.4,218.3 L172.2,218.4 L176.1,218.5 L179.9,218.6 L183.8,218.7 L187.6,218.7 L191.4,218.8 L195.3,218.9 L199.1,218.9 L203.0,219.0 L206.8,219.1 L210.6,219.1 L214.5,219.2 L218.3,219.2 L222.2,219.3 L226.0,219.3"/>
+<text class="s wa" x="131" y="266" text-anchor="middle">both high and flat</text>
+<text class="h ac" x="250" y="186">Double descent</text>
+<path class="ln" d="M260,196 V292 H462"/>
+<line class="gr dash" x1="360" y1="196" x2="360" y2="292"/>
+<text class="s m" x="360" y="310" text-anchor="middle">threshold</text>
+<text class="s m" x="462" y="310" text-anchor="end">size →</text>
+<path class="ln dash" d="M264,214 C290,260 320,256 360,208 C390,230 420,266 456,270"/>
+<path class="la" d="M264,220 C300,260 330,282 360,287 H456"/>
+<path class="la" d="M60,326 H90"/><text class="s" x="96" y="330">train</text>
+<path class="ln dash" d="M180,326 H210"/><text class="s" x="216" y="330">validation / test</text>
+</svg>
+<figcaption>Each problem leaves its own shape: watch where validation turns up, whether both curves stay high, and the second drop past the threshold.</figcaption>
+</figure>
 
 ### Grokking: The Surprise Generalization
 
@@ -948,6 +1077,29 @@ If `||g|| <= max_norm`: do nothing
 
 This is global operation — all parameters together, not each parameter alone. Important reason: relative gradient magnitudes across layers stay preserved. If layer A has norm 5 and layer B has norm 3, total norm is 5.83, and you clip to 1.0, both get scaled by 1.0/5.83 ≈ 0.17. Layer A becomes 0.86, layer B 0.51 — same ratio as before. Per-parameter clipping would distort those ratios.
 
+<figure class="dg">
+<svg viewBox="0 0 480 282" role="img" aria-label="A gradient vector g equal to 5 and 3, length 5.83, drawn from the origin. A dashed circle of radius 1 marks max_norm. The clipped vector 0.86 and 0.51 points the same way but ends on the circle.">
+<defs><marker id="b0805f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="b0805g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
+<path class="ln" d="M80,250 V40"/><path class="ln" d="M70,240 H300"/>
+<text class="s m" x="88" y="46">layer B grad</text>
+<text class="s m" x="300" y="272" text-anchor="end">layer A grad →</text>
+<line class="gr dash" x1="280" y1="120" x2="280" y2="240"/><line class="gr dash" x1="80" y1="120" x2="280" y2="120"/>
+<text class="s m" x="280" y="256" text-anchor="middle">5</text><text class="s m" x="120" y="256" text-anchor="middle">1</text><text class="s m" x="72" y="124" text-anchor="end">3</text>
+<path class="ln dash" d="M120,240 A40,40 0 0,0 80,200"/>
+<text class="s m" x="74" y="198" text-anchor="end">radius 1</text>
+<path class="la" d="M80,240 L278.3,121" marker-end="url(#b0805f)"/>
+<path class="lo" d="M80,240 L112.6,220.4" marker-end="url(#b0805g)"/>
+<text class="s ac" x="286" y="118">g = (5, 3)</text><text class="s ac" x="286" y="136">‖g‖ = 5.83</text>
+<text class="s ok" x="128" y="232">clipped (0.86, 0.51)</text>
+<text class="s" x="326" y="176">max_norm = 1.0</text>
+<text class="s" x="326" y="196">scale = 1/5.83</text>
+<text class="s" x="326" y="214">      ≈ 0.17</text>
+<text class="s ok" x="326" y="238">A: 5 → 0.86</text>
+<text class="s ok" x="326" y="256">B: 3 → 0.51</text>
+</svg>
+<figcaption>Clipping shrinks the whole gradient to length 1 along the same direction, so layer A and layer B keep their 5 to 3 ratio.</figcaption>
+</figure>
+
 ```python
 # The standard gradient clipping pattern
 optimizer.zero_grad()
@@ -1023,6 +1175,33 @@ Consider layer `y = Wx` where `x` has *n* inputs and `W` is weight matrix. Each 
 If `Var(w)` is too large, `Var(y)` greatly exceeds `Var(x)`. Each layer amplifies signal. After 10 layers, activations scale by `(n × Var(w))^10`. If `n × Var(w) = 2`, that is 2^10 = 1024× amplification. Activations explode. If `Var(w)` is too small, each layer attenuates signal, and after 10 layers activations and gradients become tiny.
 
 Goal: choose `Var(w)` so `n × Var(w) ≈ 1`, meaning `Var(w) = 1/n`. Then activation variance stays roughly constant across layers. Core idea. Exact details depend on activation function.
+
+<figure class="dg">
+<svg viewBox="0 0 480 290" role="img" aria-label="Activation variance over 10 layers on a log scale. With n times Var(w) equal to 2 it grows to 1024 times. Equal to 1 it stays flat. Equal to 0.5, as with Xavier plus ReLU, it falls to about 0.001 times.">
+<path class="ln" d="M60,30 V240 H404"/>
+<line class="gr dash" x1="60" y1="40" x2="400" y2="40"/>
+<line class="gr dash" x1="60" y1="140" x2="400" y2="140"/>
+<line class="gr dash" x1="60" y1="240" x2="400" y2="240"/>
+<text class="s m" x="54" y="44" text-anchor="end">1024×</text>
+<text class="s m" x="54" y="144" text-anchor="end">1×</text>
+<text class="s m" x="54" y="244" text-anchor="end">0.001×</text>
+<path class="lw" d="M60,140 L400,40"/>
+<path class="lo" d="M60,140 L400,140"/>
+<path class="lw" d="M60,140 L400,240"/>
+<text class="s wa" x="406" y="44">explodes</text>
+<text class="s ok" x="406" y="144">stable</text>
+<text class="s wa" x="406" y="244">vanishes</text>
+<text class="s wa" x="236" y="112">n·Var(w) = 2</text>
+<text class="s ok" x="230" y="134">n·Var(w) = 1: the goal</text>
+<text class="s wa" x="150" y="162">n·Var(w) = 0.5 (Xavier + ReLU)</text>
+<text class="s m" x="60" y="258" text-anchor="middle">0</text>
+<text class="s m" x="230" y="258" text-anchor="middle">5</text>
+<text class="s m" x="400" y="258" text-anchor="middle">10</text>
+<text class="s m" x="400" y="280" text-anchor="end">layer →</text>
+<text class="s m" x="66" y="24">activation variance (log scale)</text>
+</svg>
+<figcaption>Each layer multiplies the signal size by n·Var(w), so after 10 layers a factor of 2 or 0.5 becomes 1024× or 0.001×.</figcaption>
+</figure>
 
 ### Xavier / Glorot Initialization (2010)
 

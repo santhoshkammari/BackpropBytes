@@ -51,6 +51,34 @@ For two-parameter toy, you can plot surface directly. Looks like terrain — hil
 
 Key insight: **flat minima generalize better than sharp ones.** Flat minimum is wide valley — nudge weights slightly, like when evaluating on new data, and loss barely changes. Sharp minimum is narrow spike — perturb weights and loss shoots up. Much of optimizer and schedule design steers model toward wide, flat valleys. Momentum, mini-batch noise, and learning rate schedules help make this happen.
 
+<figure class="dg">
+<svg viewBox="0 0 480 256" role="img" aria-label="Two loss curves. A wide flat valley: moving the weight a little barely changes the loss. A narrow sharp valley: the same small move makes the loss shoot up.">
+<defs><marker id="b0801a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="30" y="24">Flat minimum</text>
+<text class="h" x="270" y="24">Sharp minimum</text>
+<path class="ln" d="M30,42 V200 H230"/>
+<path class="ln" d="M270,42 V200 H470"/>
+<text class="s m" x="36" y="52">loss</text>
+<text class="s m" x="276" y="52">loss</text>
+<text class="s m" x="226" y="216" text-anchor="end">weight</text>
+<text class="s m" x="466" y="216" text-anchor="end">weight</text>
+<path class="la" d="M40,80 Q125,245 210,80"/>
+<path class="la" d="M345,60 Q375,264 405,60"/>
+<path class="gr dash" d="M125,162 V200 M149,156 V200"/>
+<path class="gr dash" d="M375,162 V200 M399,97 V200"/>
+<circle class="fa" cx="125" cy="162.5" r="4"/>
+<circle class="fo" cx="149" cy="156" r="4"/>
+<circle class="fa" cx="375" cy="162" r="4"/>
+<circle class="fw" cx="399" cy="97" r="4"/>
+<path class="lw" d="M412,160 V101" marker-end="url(#b0801a)"/>
+<text class="s" x="137" y="214" text-anchor="middle">Δw</text>
+<text class="s" x="387" y="214" text-anchor="middle">Δw</text>
+<text class="s ok" x="30" y="240">same Δw: loss barely moves</text>
+<text class="s wa" x="270" y="240">same Δw: loss shoots up</text>
+</svg>
+<figcaption>Nudge the weights by the same small amount: a flat valley keeps the loss low, a sharp valley does not.</figcaption>
+</figure>
+
 Landscape is **non-convex**. No clean march toward one global minimum. Many local minima. Many saddle points. Vast plateaus where gradient is nearly zero. Good news: in high dimensions, most local minima are roughly as good as global one. Bad news: saddle points and plateaus can trap naïve optimizer for thousands of steps. Motivation set. Start hiking.
 
 ## Vanilla SGD: The Simplest Step
@@ -83,6 +111,30 @@ theta = theta - lr * v             # step using velocity, not raw gradient
 ```
 
 `momentum` coefficient is usually `0.9`, so 90% of previous velocity survives. Effect on cat/dog/bird classifier is dramatic: where gradient keeps flipping sign, like ravine walls, velocity averages toward zero and damps oscillation. Where gradient points same way, like valley floor, velocity builds and speeds progress. On toy surface, momentum turns zigzag path into near-straight line toward minimum.
+
+<figure class="dg">
+<svg viewBox="0 0 480 232" role="img" aria-label="Contour lines of a long narrow valley. Vanilla SGD zigzags across the steep walls and moves slowly along the floor. SGD with momentum takes a smooth, almost straight path to the minimum.">
+<defs><marker id="b0801b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker><marker id="b0801c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="20" y="24">Vanilla SGD</text>
+<text class="h" x="260" y="24">SGD + momentum</text>
+<ellipse class="gr" cx="130" cy="120" rx="100" ry="40"/><ellipse class="gr" cx="130" cy="120" rx="70" ry="28"/><ellipse class="gr" cx="130" cy="120" rx="42" ry="17"/><ellipse class="gr" cx="130" cy="120" rx="16" ry="6"/>
+<ellipse class="gr" cx="370" cy="120" rx="100" ry="40"/><ellipse class="gr" cx="370" cy="120" rx="70" ry="28"/><ellipse class="gr" cx="370" cy="120" rx="42" ry="17"/><ellipse class="gr" cx="370" cy="120" rx="16" ry="6"/>
+<line class="gr" x1="240" y1="40" x2="240" y2="222"/>
+<path class="lw" d="M40,104 L52,148 L66,96 L80,146 L94,100 L108,138 L120,108 L128,122" marker-end="url(#b0801b)"/>
+<path class="la" d="M280,104 C300,126 330,121 364,120" marker-end="url(#b0801c)"/>
+<circle class="fo" cx="130" cy="120" r="4"/>
+<circle class="fo" cx="370" cy="120" r="4"/>
+<circle class="fm" cx="40" cy="104" r="3"/>
+<circle class="fm" cx="280" cy="104" r="3"/>
+<text class="s m" x="44" y="72">start</text>
+<text class="s m" x="284" y="72">start</text>
+<text class="s wa" x="130" y="190" text-anchor="middle">bounces across steep walls</text>
+<text class="s wa" x="130" y="210" text-anchor="middle">crawls along the floor</text>
+<text class="s ac" x="370" y="190" text-anchor="middle">zigzags cancel out</text>
+<text class="s ac" x="370" y="210" text-anchor="middle">momentum = 0.9 keeps 90%</text>
+</svg>
+<figcaption>Same narrow valley: plain SGD zigzags, while velocity averages out the side-to-side pushes and speeds up along the floor.</figcaption>
+</figure>
 
 ### Nesterov Accelerated Gradient
 
@@ -136,6 +188,25 @@ theta = theta - (lr / (sqrt(G) + epsilon)) * gradient
 
 With `decay = 0.99`, gradients from 100 steps ago barely matter in `G`. Effective learning rate can rise again if recent gradients get smaller. Dying-LR problem solved. RMSprop became default adaptive optimizer for a while and still appears in reinforcement learning codebases and RNN training. Next optimizer combined both ideas seen so far — momentum and per-parameter adaptivity — into one algorithm.
 
+<figure class="dg">
+<svg viewBox="0 0 480 280" role="img" aria-label="Effective learning rate over training steps. Adagrad's rate keeps falling toward zero. RMSprop's rate falls, then rises again when recent gradients get small.">
+<text class="s m" x="56" y="34">effective LR</text>
+<path class="ln" d="M50,40 V210 H462"/>
+<text class="s m" x="462" y="228" text-anchor="end">step</text>
+<line class="gr dash" x1="290" y1="44" x2="290" y2="210"/>
+<text class="s m" x="296" y="58">recent grads small</text>
+<path class="lw dash" d="M56,60 C120,140 250,185 455,196"/>
+<path class="la" d="M56,60 C100,130 170,150 290,150 C330,150 350,95 455,88"/>
+<text class="s ac" x="455" y="80" text-anchor="end">rises again</text>
+<text class="s wa" x="455" y="186" text-anchor="end">→ 0</text>
+<path class="lw dash" d="M50,248 H80"/>
+<text class="s" x="88" y="252">Adagrad: G = sum of all g², only grows</text>
+<path class="la" d="M50,268 H80"/>
+<text class="s" x="88" y="272">RMSprop: G = moving average, old g² fades</text>
+</svg>
+<figcaption>Adagrad divides by a sum that never shrinks, so its step dies; RMSprop forgets old gradients, so its step can recover.</figcaption>
+</figure>
+
 ## Adam: Momentum Meets Adaptivity
 
 Adam (Adaptive Moment Estimation, Kingma & Ba 2014) is probably most used optimizer in deep learning history. Important part is *why* it works, not memorizing four math lines. Build it from pieces we already have.
@@ -153,6 +224,34 @@ v_hat = v / (1 - beta2 ** t)
 
 theta = theta - lr * m_hat / (sqrt(v_hat) + epsilon)
 ```
+
+<figure class="dg">
+<svg viewBox="0 0 480 318" role="img" aria-label="Adam data flow: the gradient feeds two moving averages, m for direction and v for size. Both get bias correction. The step divides m_hat by the square root of v_hat.">
+<defs><marker id="b0801d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
+<rect class="bxa" x="170" y="12" width="140" height="36" rx="6"/><text x="240" y="35" text-anchor="middle">gradient g</text>
+<path class="la" d="M210,48 L130,86" marker-end="url(#b0801d)"/>
+<path class="la" d="M270,48 L350,86" marker-end="url(#b0801d)"/>
+<rect class="bx" x="20" y="88" width="210" height="52" rx="6"/>
+<text class="s mono" x="125" y="109" text-anchor="middle">m = β₁·m + (1−β₁)·g</text>
+<text class="s m" x="125" y="129" text-anchor="middle">direction, β₁ = 0.9</text>
+<rect class="bx" x="250" y="88" width="210" height="52" rx="6"/>
+<text class="s mono" x="355" y="109" text-anchor="middle">v = β₂·v + (1−β₂)·g²</text>
+<text class="s m" x="355" y="129" text-anchor="middle">size, β₂ = 0.999</text>
+<path class="ln" d="M125,140 V162" marker-end="url(#b0801d)"/>
+<path class="ln" d="M355,140 V162" marker-end="url(#b0801d)"/>
+<rect class="bx" x="40" y="164" width="170" height="34" rx="6"/>
+<text class="s mono" x="125" y="186" text-anchor="middle">m_hat = m/(1−β₁^t)</text>
+<rect class="bx" x="270" y="164" width="170" height="34" rx="6"/>
+<text class="s mono" x="355" y="186" text-anchor="middle">v_hat = v/(1−β₂^t)</text>
+<path class="la" d="M125,198 L205,232" marker-end="url(#b0801d)"/>
+<path class="la" d="M355,198 L275,232" marker-end="url(#b0801d)"/>
+<rect class="bxo" x="90" y="234" width="300" height="36" rx="6"/>
+<text class="s mono" x="240" y="257" text-anchor="middle">θ ← θ − lr·m_hat/(√v_hat + ε)</text>
+<text class="s wa" x="125" y="298" text-anchor="middle">large v: smaller step</text>
+<text class="s ok" x="355" y="298" text-anchor="middle">small v: bigger step</text>
+</svg>
+<figcaption>One gradient feeds two running averages: m says which way, v says how big; dividing by √v gives each weight its own step size.</figcaption>
+</figure>
 
 Division by `√v` creates per-parameter magic. Parameters receiving large, frequent gradients build large `v`, which *shrinks* effective step size. Optimizer moves cautiously on already well-constrained weights. Parameters with rare or small gradients keep small `v`, so effective step size gets *larger*. Optimizer explores harder where signal is weak. That automatic per-parameter LR scaling is why Adam often converges faster than SGD with less tuning.
 
@@ -206,6 +305,21 @@ v = beta2 * v + (1 - beta2) * gradient ** 2
 theta = theta - lr * m_hat / (sqrt(v_hat) + eps)   # adaptive step
 theta = theta - lr * weight_decay * theta           # decay applied separately
 ```
+
+<figure class="dg">
+<svg viewBox="0 0 480 318" role="img" aria-label="Left, Adam plus L2: the decay term joins the gradient, goes through the moments and is divided by the square root of v. Right, AdamW: the clean gradient goes through Adam, and the decay shrinks the weights in a separate step.">
+<defs><marker id="b0801e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="120" y="24" text-anchor="middle">Adam + L2</text>
+<text class="h" x="360" y="24" text-anchor="middle">AdamW</text>
+<line class="gr" x1="240" y1="10" x2="240" y2="308"/>
+<rect class="bxw" x="30" y="44" width="180" height="34" rx="6"/><text class="s" x="120" y="66" text-anchor="middle">g + λ·θ</text><path class="ln" d="M120,78 V94" marker-end="url(#b0801e)"/><rect class="bx" x="30" y="96" width="180" height="34" rx="6"/><text class="s" x="120" y="118" text-anchor="middle">moments m, v</text><path class="ln" d="M120,130 V146" marker-end="url(#b0801e)"/><rect class="bxw" x="30" y="148" width="180" height="34" rx="6"/><text class="s" x="120" y="170" text-anchor="middle">÷ (√v + ε)</text><path class="ln" d="M120,182 V198" marker-end="url(#b0801e)"/><rect class="bx" x="30" y="200" width="180" height="34" rx="6"/><text class="s" x="120" y="222" text-anchor="middle">update θ</text>
+<rect class="bxa" x="270" y="44" width="180" height="34" rx="6"/><text class="s" x="360" y="66" text-anchor="middle">g only</text><path class="ln" d="M360,78 V94" marker-end="url(#b0801e)"/><rect class="bx" x="270" y="96" width="180" height="34" rx="6"/><text class="s" x="360" y="118" text-anchor="middle">moments m, v</text><path class="ln" d="M360,130 V146" marker-end="url(#b0801e)"/><rect class="bx" x="270" y="148" width="180" height="34" rx="6"/><text class="s" x="360" y="170" text-anchor="middle">÷ (√v + ε)</text><path class="ln" d="M360,182 V198" marker-end="url(#b0801e)"/><rect class="bx" x="270" y="200" width="180" height="34" rx="6"/><text class="s" x="360" y="222" text-anchor="middle">update θ</text><path class="ln" d="M360,234 V250" marker-end="url(#b0801e)"/><rect class="bxo" x="270" y="252" width="180" height="34" rx="6"/><text class="s" x="360" y="274" text-anchor="middle">θ −= lr·λ·θ</text>
+<text class="s wa" x="120" y="270" text-anchor="middle">decay is divided by √v:</text>
+<text class="s wa" x="120" y="288" text-anchor="middle">large-v weights escape it</text>
+<text class="s ok" x="360" y="308" text-anchor="middle">same shrink for all weights</text>
+</svg>
+<figcaption>The only change is where the decay goes: inside the gradient (scaled by √v) or applied straight to the weights.</figcaption>
+</figure>
 
 Code difference looks tiny — one moved line. Training effect is not tiny. With AdamW, regularization does what you intend: it pushes *all* weights toward zero uniformly, regardless of gradient history. Model generalizes better because regularization stays consistent.
 
@@ -269,6 +383,25 @@ At `t=0`, cosine is 1, so `lr_t = lr_max`. At `t=T`, cosine is −1, so `lr_t = 
 
 Why does this beat older step decay, dropping LR by 10× at fixed epoch milestones? Step decay creates discontinuities — model cruises at one LR, then rug gets pulled. Training dynamics change abruptly, and first few epochs after drop often get wasted while optimizer re-adjusts. Cosine annealing avoids these shocks. Curve stays smooth, model spends more time at intermediate learning rates where updates still matter, and gentle tail gives many steps to settle into flat region of landscape.
 
+<figure class="dg">
+<svg viewBox="0 0 480 270" role="img" aria-label="Learning rate over training. A short linear warmup ramps up to the peak. Cosine decay then falls smoothly to the floor. Step decay, drawn dashed, holds flat and then drops by ten times at fixed points.">
+<text class="s m" x="56" y="34">learning rate</text>
+<path class="ln" d="M50,40 V222 H462"/>
+<text class="s m" x="462" y="240" text-anchor="end">step</text>
+<text class="s m" x="44" y="64" text-anchor="end">max</text>
+<text class="s m" x="44" y="222" text-anchor="end">min</text>
+<path class="lw dash" d="M90,60 H210 V204 H330 V218 H450"/>
+<path class="la" d="M50,220 L90,60"/>
+<path class="la" d="M90,60.0 L105,60.7 L120,62.7 L135,66.0 L150,70.6 L165,76.3 L180,83.1 L195,90.9 L210,99.5 L225,108.8 L240,118.6 L255,128.7 L270,139.0 L285,149.3 L300,159.4 L315,169.2 L330,178.5 L345,187.1 L360,194.9 L375,201.7 L390,207.4 L405,212.0 L420,215.3 L435,217.3 L450,218.0"/>
+<line class="gr dash" x1="90" y1="56" x2="90" y2="222"/>
+<text class="s ac" x="96" y="250">warmup: 5–10% of steps</text>
+<text class="s ac" x="290" y="118">cosine: smooth</text>
+<text class="s wa" x="218" y="150">step decay:</text>
+<text class="s wa" x="218" y="168">sudden ÷10</text>
+</svg>
+<figcaption>Warmup ramps up, then cosine glides down; step decay holds flat and then drops the rug in sudden 10× falls.</figcaption>
+</figure>
+
 ```python
 # Cosine annealing in PyTorch
 scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(
@@ -318,6 +451,25 @@ for batch in train_loader:
 ```
 
 **Gotcha that bites everyone once:** `OneCycleLR` counts steps per *batch*. If you call `scheduler.step()` per epoch instead, schedule stretches across whole run, LR peak arrives at wrong time, and performance quietly drops. Bug does not crash. Bug gives mediocre results. You blame model.
+
+<figure class="dg">
+<svg viewBox="0 0 480 356" role="img" aria-label="One-cycle schedule over batch steps. The learning rate ramps up to max_lr 0.01 at 30 percent of steps, then anneals with a cosine to a value far below the start. Momentum moves the other way: lowest when the learning rate is highest.">
+<text class="s m" x="56" y="34">learning rate</text>
+<path class="ln" d="M50,40 V222 H462"/>
+<path class="la" d="M50,200.0 L60,197.6 L70,190.6 L80,179.5 L90,165.0 L100,148.1 L110,130.0 L120,111.9 L130,95.0 L140,80.5 L150,69.4 L160,62.4 L170,60.0 L182,60.7 L193,62.7 L205,65.9 L217,70.5 L228,76.1 L240,82.8 L252,90.5 L263,99.0 L275,108.2 L287,117.8 L298,127.8 L310,138.0 L322,148.2 L333,158.2 L345,167.8 L357,177.0 L368,185.5 L380,193.2 L392,199.9 L403,205.5 L415,210.1 L427,213.3 L438,215.3 L450,216.0"/>
+<line class="gr dash" x1="170" y1="44" x2="170" y2="316"/>
+<text class="s ac" x="178" y="52">max_lr = 0.01</text>
+<text class="s" x="58" y="100">ramp up</text>
+<text class="s" x="330" y="112">cosine anneal</text>
+<text class="s m" x="56" y="250">momentum</text>
+<path class="ln" d="M50,256 V316 H462"/>
+<path class="lo" d="M50,266.0 L60,266.7 L70,268.7 L80,271.9 L90,276.0 L100,280.8 L110,286.0 L120,291.2 L130,296.0 L140,300.1 L150,303.3 L160,305.3 L170,306.0 L182,305.8 L193,305.3 L205,304.5 L217,303.3 L228,301.9 L240,300.1 L252,298.2 L263,296.0 L275,293.7 L287,291.2 L298,288.6 L310,286.0 L322,283.4 L333,280.8 L345,278.3 L357,276.0 L368,273.8 L380,271.9 L392,270.1 L403,268.7 L415,267.5 L427,266.7 L438,266.2 L450,266.0"/>
+<text class="s ok" x="200" y="262">high LR, low momentum</text>
+<text class="s m" x="170" y="334" text-anchor="middle">pct_start = 0.3</text>
+<text class="s wa" x="462" y="350" text-anchor="end">x-axis = batches, not epochs</text>
+</svg>
+<figcaption>LR climbs to its peak at 30% of the batch steps and then anneals; momentum mirrors it.</figcaption>
+</figure>
 
 Smith found that one-cycle policy can reach same final accuracy in far fewer epochs, a phenomenon he called **super-convergence**. It pairs especially well with SGD+momentum. High-LR phase does something similar to large-batch training — it smooths loss landscape from optimizer’s view and biases trajectory toward flat minima.
 
@@ -429,6 +581,30 @@ def lr_finder(model, train_loader, optimizer, criterion,
 ```
 
 Run this. Plot with `plt.plot(lrs, losses); plt.xscale('log')`. Look for steepest downhill segment. That is your learning rate neighborhood.
+
+<figure class="dg">
+<svg viewBox="0 0 480 262" role="img" aria-label="LR finder plot: loss against learning rate on a log scale from 1e-7 to 10. Loss is flat at first, then drops steeply, reaches a minimum, then shoots up. Pick the steepest drop, not the minimum.">
+<defs><marker id="b0801f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker><marker id="b0801g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="s m" x="56" y="34">loss</text>
+<path class="ln" d="M50,40 V210 H460"/>
+<text class="s mono" x="50" y="228" text-anchor="middle">1e-7</text>
+<text class="s mono" x="150" y="228" text-anchor="middle">1e-5</text>
+<text class="s mono" x="250" y="228" text-anchor="middle">1e-3</text>
+<text class="s mono" x="350" y="228" text-anchor="middle">1e-1</text>
+<text class="s mono" x="450" y="228" text-anchor="middle">10</text>
+<text class="s m" x="460" y="250" text-anchor="end">learning rate (log scale)</text>
+<path class="la" d="M50,72 C130,72 170,74 200,86 C235,100 255,160 285,178 C305,190 325,190 345,176 C365,160 380,110 392,52"/>
+<circle class="fo" cx="248" cy="140" r="5"/>
+<circle class="fw" cx="320" cy="186" r="5"/>
+<path class="lo" d="M196,150 L240,142" marker-end="url(#b0801f)"/>
+<text class="s ok" x="190" y="164" text-anchor="end">steepest drop:</text>
+<text class="s ok" x="190" y="182" text-anchor="end">pick here</text>
+<text class="s wa" x="320" y="204" text-anchor="middle">minimum: already too high</text>
+<text class="s wa" x="400" y="60">stop: loss</text>
+<text class="s wa" x="400" y="78">&gt; 4 × min</text>
+</svg>
+<figcaption>Raise the LR every batch and watch the loss: the steepest downhill part marks a good LR, the bottom is already too far.</figcaption>
+</figure>
 
 ## Recall
 1. What are the three problems of vanilla SGD?

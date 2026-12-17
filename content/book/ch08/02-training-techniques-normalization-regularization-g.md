@@ -105,11 +105,73 @@ def layer_norm(x, gamma, beta, eps=1e-5):
 
 Code difference looks small — `dim=0` vs `dim=-1`. Consequences huge. No batch dependency means batch size 1 works, training and inference behave identically, no running statistics, no train/eval footgun, variable-length sequences fit naturally.
 
+<figure class="dg">
+<svg viewBox="0 0 480 296" role="img" aria-label="The same 8 by 4 activation grid. BatchNorm takes stats down each feature column across the 8 samples, giving shape 4. LayerNorm takes stats along each sample row across the 4 features, giving shape 8 by 1.">
+<defs><marker id="b0802a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="20" y="22">BatchNorm: dim=0</text>
+<text class="h" x="260" y="22">LayerNorm: dim=-1</text>
+<text class="s m" x="116" y="44" text-anchor="middle">F = 4 features</text>
+<text class="s m" x="356" y="44" text-anchor="middle">F = 4 features</text>
+<rect class="bx" x="60" y="52" width="28" height="18"/><rect class="bx" x="88" y="52" width="28" height="18"/><rect class="bx" x="116" y="52" width="28" height="18"/><rect class="bx" x="144" y="52" width="28" height="18"/><rect class="bx" x="60" y="70" width="28" height="18"/><rect class="bx" x="88" y="70" width="28" height="18"/><rect class="bx" x="116" y="70" width="28" height="18"/><rect class="bx" x="144" y="70" width="28" height="18"/><rect class="bx" x="60" y="88" width="28" height="18"/><rect class="bx" x="88" y="88" width="28" height="18"/><rect class="bx" x="116" y="88" width="28" height="18"/><rect class="bx" x="144" y="88" width="28" height="18"/><rect class="bx" x="60" y="106" width="28" height="18"/><rect class="bx" x="88" y="106" width="28" height="18"/><rect class="bx" x="116" y="106" width="28" height="18"/><rect class="bx" x="144" y="106" width="28" height="18"/><rect class="bx" x="60" y="124" width="28" height="18"/><rect class="bx" x="88" y="124" width="28" height="18"/><rect class="bx" x="116" y="124" width="28" height="18"/><rect class="bx" x="144" y="124" width="28" height="18"/><rect class="bx" x="60" y="142" width="28" height="18"/><rect class="bx" x="88" y="142" width="28" height="18"/><rect class="bx" x="116" y="142" width="28" height="18"/><rect class="bx" x="144" y="142" width="28" height="18"/><rect class="bx" x="60" y="160" width="28" height="18"/><rect class="bx" x="88" y="160" width="28" height="18"/><rect class="bx" x="116" y="160" width="28" height="18"/><rect class="bx" x="144" y="160" width="28" height="18"/><rect class="bx" x="60" y="178" width="28" height="18"/><rect class="bx" x="88" y="178" width="28" height="18"/><rect class="bx" x="116" y="178" width="28" height="18"/><rect class="bx" x="144" y="178" width="28" height="18"/>
+<rect class="bxa" x="88" y="52" width="28" height="144"/>
+<text class="s m" x="54" y="128" text-anchor="end">B=8</text>
+<path class="lo" d="M102,196 V212" marker-end="url(#b0802a)"/>
+<rect class="bxo" x="60" y="216" width="28" height="20"/><rect class="bxo" x="88" y="216" width="28" height="20"/><rect class="bxo" x="116" y="216" width="28" height="20"/><rect class="bxo" x="144" y="216" width="28" height="20"/>
+<text class="s" x="102" y="231" text-anchor="middle">μ,σ</text>
+<text class="s" x="116" y="256" text-anchor="middle">stats per feature: (4,)</text>
+<rect class="bx" x="296" y="52" width="28" height="18"/><rect class="bx" x="324" y="52" width="28" height="18"/><rect class="bx" x="352" y="52" width="28" height="18"/><rect class="bx" x="380" y="52" width="28" height="18"/><rect class="bx" x="296" y="70" width="28" height="18"/><rect class="bx" x="324" y="70" width="28" height="18"/><rect class="bx" x="352" y="70" width="28" height="18"/><rect class="bx" x="380" y="70" width="28" height="18"/><rect class="bx" x="296" y="88" width="28" height="18"/><rect class="bx" x="324" y="88" width="28" height="18"/><rect class="bx" x="352" y="88" width="28" height="18"/><rect class="bx" x="380" y="88" width="28" height="18"/><rect class="bx" x="296" y="106" width="28" height="18"/><rect class="bx" x="324" y="106" width="28" height="18"/><rect class="bx" x="352" y="106" width="28" height="18"/><rect class="bx" x="380" y="106" width="28" height="18"/><rect class="bx" x="296" y="124" width="28" height="18"/><rect class="bx" x="324" y="124" width="28" height="18"/><rect class="bx" x="352" y="124" width="28" height="18"/><rect class="bx" x="380" y="124" width="28" height="18"/><rect class="bx" x="296" y="142" width="28" height="18"/><rect class="bx" x="324" y="142" width="28" height="18"/><rect class="bx" x="352" y="142" width="28" height="18"/><rect class="bx" x="380" y="142" width="28" height="18"/><rect class="bx" x="296" y="160" width="28" height="18"/><rect class="bx" x="324" y="160" width="28" height="18"/><rect class="bx" x="352" y="160" width="28" height="18"/><rect class="bx" x="380" y="160" width="28" height="18"/><rect class="bx" x="296" y="178" width="28" height="18"/><rect class="bx" x="324" y="178" width="28" height="18"/><rect class="bx" x="352" y="178" width="28" height="18"/><rect class="bx" x="380" y="178" width="28" height="18"/>
+<rect class="bxa" x="296" y="88" width="112" height="18"/>
+<text class="s m" x="290" y="128" text-anchor="end">B=8</text>
+<path class="lo" d="M408,97 H424" marker-end="url(#b0802a)"/>
+<rect class="bxo" x="428" y="52" width="32" height="18"/><rect class="bxo" x="428" y="70" width="32" height="18"/><rect class="bxo" x="428" y="88" width="32" height="18"/><rect class="bxo" x="428" y="106" width="32" height="18"/><rect class="bxo" x="428" y="124" width="32" height="18"/><rect class="bxo" x="428" y="142" width="32" height="18"/><rect class="bxo" x="428" y="160" width="32" height="18"/><rect class="bxo" x="428" y="178" width="32" height="18"/>
+<text class="s" x="444" y="101" text-anchor="middle">μ,σ</text>
+<text class="s" x="380" y="256" text-anchor="middle">stats per sample: (8, 1)</text>
+<line class="gr" x1="240" y1="34" x2="240" y2="290"/>
+<text class="s wa" x="116" y="282" text-anchor="middle">depends on the batch</text>
+<text class="s ok" x="380" y="282" text-anchor="middle">batch size 1 works</text>
+</svg>
+<figcaption>Same (8, 4) tensor: BatchNorm averages down a column (across samples), LayerNorm averages along a row (across features).</figcaption>
+</figure>
+
 LayerNorm is **normalization for Transformers**. GPT, LLaMA, BERT, T5, Mistral — all use it or RMSNorm. Reason: practical. Transformers handle variable-length sequences and often infer with batch size 1. Attention cares about feature relationships *within* one sequence, not comparisons across different sequences in batch.
 
 Original Transformer paper (Vaswani et al., 2017) put LayerNorm *after* residual addition: `LayerNorm(x + Sublayer(x))`. This is **Post-LN**. Later work tried putting it *before* sublayer: `x + Sublayer(LayerNorm(x))`. This is **Pre-LN**.
 
 Difference sounds cosmetic. Not cosmetic. With Post-LN, backward gradient passes through normalization on residual path. Distortion accumulates with depth. With Pre-LN, residual connection stays clean; gradient can flow end to end without normalization warp. Xiong et al. (2020) showed it formally: Pre-LN keeps gradient magnitude bounded with depth. Post-LN gradients can shrink or explode.
+
+<figure class="dg">
+<svg viewBox="0 0 480 334" role="img" aria-label="Post-LN: the sublayer output is added to the residual and then passes LayerNorm, so the residual path goes through the norm. Pre-LN: LayerNorm comes before the sublayer and the residual path skips straight to the add.">
+<defs><marker id="b0802b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b0802c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="120" y="24" text-anchor="middle">Post-LN</text>
+<text class="h" x="360" y="24" text-anchor="middle">Pre-LN</text>
+<line class="gr" x1="240" y1="10" x2="240" y2="326"/>
+<text x="120" y="54" text-anchor="middle">x</text>
+<path class="ln" d="M120,60 V78" marker-end="url(#b0802b)"/>
+<rect class="bx" x="60" y="80" width="120" height="32" rx="6"/><text class="s" x="120" y="101" text-anchor="middle">Sublayer</text>
+<path class="ln" d="M120,112 V136" marker-end="url(#b0802b)"/>
+<circle class="bx" cx="120" cy="150" r="12"/><text x="120" y="155" text-anchor="middle">+</text>
+<path class="lw" d="M120,66 H36 V150 H106" marker-end="url(#b0802b)"/>
+<path class="ln" d="M120,162 V178" marker-end="url(#b0802b)"/>
+<rect class="bxw" x="60" y="180" width="120" height="32" rx="6"/><text class="s" x="120" y="201" text-anchor="middle">LayerNorm</text>
+<path class="ln" d="M120,212 V234" marker-end="url(#b0802b)"/>
+<text x="120" y="252" text-anchor="middle">out</text>
+<text x="360" y="54" text-anchor="middle">x</text>
+<path class="ln" d="M360,60 V78" marker-end="url(#b0802b)"/>
+<rect class="bxa" x="300" y="80" width="120" height="32" rx="6"/><text class="s" x="360" y="101" text-anchor="middle">LayerNorm</text>
+<path class="ln" d="M360,112 V128" marker-end="url(#b0802b)"/>
+<rect class="bx" x="300" y="130" width="120" height="32" rx="6"/><text class="s" x="360" y="151" text-anchor="middle">Sublayer</text>
+<path class="ln" d="M360,162 V182" marker-end="url(#b0802b)"/>
+<circle class="bx" cx="360" cy="196" r="12"/><text x="360" y="201" text-anchor="middle">+</text>
+<path class="lo" d="M360,66 H276 V196 H346" marker-end="url(#b0802c)"/>
+<path class="ln" d="M360,208 V234" marker-end="url(#b0802b)"/>
+<text x="360" y="252" text-anchor="middle">out</text>
+<text class="s mono" x="120" y="284" text-anchor="middle">LN(x + Sublayer(x))</text>
+<text class="s mono" x="360" y="284" text-anchor="middle">x + Sublayer(LN(x))</text>
+<text class="s wa" x="120" y="310" text-anchor="middle">skip path goes through LN</text>
+<text class="s ok" x="360" y="310" text-anchor="middle">skip path stays clean</text>
+</svg>
+<figcaption>Follow the highlighted skip path: in Post-LN it must pass a LayerNorm in every block, in Pre-LN it runs straight to the add.</figcaption>
+</figure>
 
 ```python
 class PreLNBlock(nn.Module):
@@ -158,6 +220,17 @@ gn = nn.GroupNorm(num_groups=32, num_channels=256)
 # num_groups == num_channels → Instance Normalization
 # num_groups == 1           → Layer Normalization
 ```
+
+<figure class="dg">
+<svg viewBox="0 0 480 300" role="img" aria-label="Four grids of samples N by channels C. The highlighted cells share one mean and variance. BatchNorm: one channel across all samples. LayerNorm: all channels of one sample. InstanceNorm: one channel of one sample. GroupNorm: a group of channels of one sample.">
+<text class="h" x="20" y="24">BatchNorm</text><rect class="bx" x="40" y="36" width="20" height="16"/><rect class="bx" x="60" y="36" width="20" height="16"/><rect class="bx" x="80" y="36" width="20" height="16"/><rect class="bx" x="100" y="36" width="20" height="16"/><rect class="bx" x="120" y="36" width="20" height="16"/><rect class="bx" x="140" y="36" width="20" height="16"/><rect class="bx" x="160" y="36" width="20" height="16"/><rect class="bx" x="180" y="36" width="20" height="16"/><rect class="bx" x="40" y="52" width="20" height="16"/><rect class="bx" x="60" y="52" width="20" height="16"/><rect class="bx" x="80" y="52" width="20" height="16"/><rect class="bx" x="100" y="52" width="20" height="16"/><rect class="bx" x="120" y="52" width="20" height="16"/><rect class="bx" x="140" y="52" width="20" height="16"/><rect class="bx" x="160" y="52" width="20" height="16"/><rect class="bx" x="180" y="52" width="20" height="16"/><rect class="bx" x="40" y="68" width="20" height="16"/><rect class="bx" x="60" y="68" width="20" height="16"/><rect class="bx" x="80" y="68" width="20" height="16"/><rect class="bx" x="100" y="68" width="20" height="16"/><rect class="bx" x="120" y="68" width="20" height="16"/><rect class="bx" x="140" y="68" width="20" height="16"/><rect class="bx" x="160" y="68" width="20" height="16"/><rect class="bx" x="180" y="68" width="20" height="16"/><rect class="bx" x="40" y="84" width="20" height="16"/><rect class="bx" x="60" y="84" width="20" height="16"/><rect class="bx" x="80" y="84" width="20" height="16"/><rect class="bx" x="100" y="84" width="20" height="16"/><rect class="bx" x="120" y="84" width="20" height="16"/><rect class="bx" x="140" y="84" width="20" height="16"/><rect class="bx" x="160" y="84" width="20" height="16"/><rect class="bx" x="180" y="84" width="20" height="16"/><rect class="bxa" x="80" y="36" width="20" height="16"/><rect class="bxa" x="80" y="52" width="20" height="16"/><rect class="bxa" x="80" y="68" width="20" height="16"/><rect class="bxa" x="80" y="84" width="20" height="16"/><text class="s m" x="34" y="72" text-anchor="end">N</text><text class="s" x="20" y="120">1 channel, all samples</text>
+<text class="h" x="260" y="24">LayerNorm</text><rect class="bx" x="280" y="36" width="20" height="16"/><rect class="bx" x="300" y="36" width="20" height="16"/><rect class="bx" x="320" y="36" width="20" height="16"/><rect class="bx" x="340" y="36" width="20" height="16"/><rect class="bx" x="360" y="36" width="20" height="16"/><rect class="bx" x="380" y="36" width="20" height="16"/><rect class="bx" x="400" y="36" width="20" height="16"/><rect class="bx" x="420" y="36" width="20" height="16"/><rect class="bx" x="280" y="52" width="20" height="16"/><rect class="bx" x="300" y="52" width="20" height="16"/><rect class="bx" x="320" y="52" width="20" height="16"/><rect class="bx" x="340" y="52" width="20" height="16"/><rect class="bx" x="360" y="52" width="20" height="16"/><rect class="bx" x="380" y="52" width="20" height="16"/><rect class="bx" x="400" y="52" width="20" height="16"/><rect class="bx" x="420" y="52" width="20" height="16"/><rect class="bx" x="280" y="68" width="20" height="16"/><rect class="bx" x="300" y="68" width="20" height="16"/><rect class="bx" x="320" y="68" width="20" height="16"/><rect class="bx" x="340" y="68" width="20" height="16"/><rect class="bx" x="360" y="68" width="20" height="16"/><rect class="bx" x="380" y="68" width="20" height="16"/><rect class="bx" x="400" y="68" width="20" height="16"/><rect class="bx" x="420" y="68" width="20" height="16"/><rect class="bx" x="280" y="84" width="20" height="16"/><rect class="bx" x="300" y="84" width="20" height="16"/><rect class="bx" x="320" y="84" width="20" height="16"/><rect class="bx" x="340" y="84" width="20" height="16"/><rect class="bx" x="360" y="84" width="20" height="16"/><rect class="bx" x="380" y="84" width="20" height="16"/><rect class="bx" x="400" y="84" width="20" height="16"/><rect class="bx" x="420" y="84" width="20" height="16"/><rect class="bxa" x="280" y="52" width="20" height="16"/><rect class="bxa" x="300" y="52" width="20" height="16"/><rect class="bxa" x="320" y="52" width="20" height="16"/><rect class="bxa" x="340" y="52" width="20" height="16"/><rect class="bxa" x="360" y="52" width="20" height="16"/><rect class="bxa" x="380" y="52" width="20" height="16"/><rect class="bxa" x="400" y="52" width="20" height="16"/><rect class="bxa" x="420" y="52" width="20" height="16"/><text class="s m" x="274" y="72" text-anchor="end">N</text><text class="s" x="260" y="120">all channels, 1 sample</text>
+<text class="h" x="20" y="156">InstanceNorm</text><rect class="bx" x="40" y="168" width="20" height="16"/><rect class="bx" x="60" y="168" width="20" height="16"/><rect class="bx" x="80" y="168" width="20" height="16"/><rect class="bx" x="100" y="168" width="20" height="16"/><rect class="bx" x="120" y="168" width="20" height="16"/><rect class="bx" x="140" y="168" width="20" height="16"/><rect class="bx" x="160" y="168" width="20" height="16"/><rect class="bx" x="180" y="168" width="20" height="16"/><rect class="bx" x="40" y="184" width="20" height="16"/><rect class="bx" x="60" y="184" width="20" height="16"/><rect class="bx" x="80" y="184" width="20" height="16"/><rect class="bx" x="100" y="184" width="20" height="16"/><rect class="bx" x="120" y="184" width="20" height="16"/><rect class="bx" x="140" y="184" width="20" height="16"/><rect class="bx" x="160" y="184" width="20" height="16"/><rect class="bx" x="180" y="184" width="20" height="16"/><rect class="bx" x="40" y="200" width="20" height="16"/><rect class="bx" x="60" y="200" width="20" height="16"/><rect class="bx" x="80" y="200" width="20" height="16"/><rect class="bx" x="100" y="200" width="20" height="16"/><rect class="bx" x="120" y="200" width="20" height="16"/><rect class="bx" x="140" y="200" width="20" height="16"/><rect class="bx" x="160" y="200" width="20" height="16"/><rect class="bx" x="180" y="200" width="20" height="16"/><rect class="bx" x="40" y="216" width="20" height="16"/><rect class="bx" x="60" y="216" width="20" height="16"/><rect class="bx" x="80" y="216" width="20" height="16"/><rect class="bx" x="100" y="216" width="20" height="16"/><rect class="bx" x="120" y="216" width="20" height="16"/><rect class="bx" x="140" y="216" width="20" height="16"/><rect class="bx" x="160" y="216" width="20" height="16"/><rect class="bx" x="180" y="216" width="20" height="16"/><rect class="bxa" x="80" y="184" width="20" height="16"/><text class="s m" x="34" y="204" text-anchor="end">N</text><text class="s" x="20" y="252">1 channel, 1 sample</text>
+<text class="h" x="260" y="156">GroupNorm</text><rect class="bx" x="280" y="168" width="20" height="16"/><rect class="bx" x="300" y="168" width="20" height="16"/><rect class="bx" x="320" y="168" width="20" height="16"/><rect class="bx" x="340" y="168" width="20" height="16"/><rect class="bx" x="360" y="168" width="20" height="16"/><rect class="bx" x="380" y="168" width="20" height="16"/><rect class="bx" x="400" y="168" width="20" height="16"/><rect class="bx" x="420" y="168" width="20" height="16"/><rect class="bx" x="280" y="184" width="20" height="16"/><rect class="bx" x="300" y="184" width="20" height="16"/><rect class="bx" x="320" y="184" width="20" height="16"/><rect class="bx" x="340" y="184" width="20" height="16"/><rect class="bx" x="360" y="184" width="20" height="16"/><rect class="bx" x="380" y="184" width="20" height="16"/><rect class="bx" x="400" y="184" width="20" height="16"/><rect class="bx" x="420" y="184" width="20" height="16"/><rect class="bx" x="280" y="200" width="20" height="16"/><rect class="bx" x="300" y="200" width="20" height="16"/><rect class="bx" x="320" y="200" width="20" height="16"/><rect class="bx" x="340" y="200" width="20" height="16"/><rect class="bx" x="360" y="200" width="20" height="16"/><rect class="bx" x="380" y="200" width="20" height="16"/><rect class="bx" x="400" y="200" width="20" height="16"/><rect class="bx" x="420" y="200" width="20" height="16"/><rect class="bx" x="280" y="216" width="20" height="16"/><rect class="bx" x="300" y="216" width="20" height="16"/><rect class="bx" x="320" y="216" width="20" height="16"/><rect class="bx" x="340" y="216" width="20" height="16"/><rect class="bx" x="360" y="216" width="20" height="16"/><rect class="bx" x="380" y="216" width="20" height="16"/><rect class="bx" x="400" y="216" width="20" height="16"/><rect class="bx" x="420" y="216" width="20" height="16"/><rect class="bxa" x="280" y="184" width="20" height="16"/><rect class="bxa" x="300" y="184" width="20" height="16"/><rect class="bxa" x="320" y="184" width="20" height="16"/><rect class="bxa" x="340" y="184" width="20" height="16"/><text class="s m" x="274" y="204" text-anchor="end">N</text><text class="s" x="260" y="252">a channel group, 1 sample</text>
+<text class="s m" x="240" y="290" text-anchor="middle">rows: samples N, columns: channels C, each cell holds all H×W</text>
+</svg>
+<figcaption>Highlighted cells share one mean and variance; only BatchNorm reaches across samples.</figcaption>
+</figure>
 
 GroupNorm has no batch dependency. Performance stays near BatchNorm on vision tasks without large batches. Detectron2 defaults to GroupNorm for this reason. Object detection often runs batch size 2 per GPU because large images and feature pyramids eat memory. BatchNorm fails there. GroupNorm works.
 
@@ -215,6 +288,18 @@ Code looks straightforward. Interesting part: why it works. Three useful views. 
 
 Implementation detail trips people up: **inverted dropout**. Modern frameworks scale surviving activations by 1/(1-p) during training, not inference. Expected values stay consistent. Older code may scale at inference instead; math is same. Inverted dropout keeps inference path clean.
 
+<figure class="dg">
+<svg viewBox="0 0 480 236" role="img" aria-label="Inverted dropout with p 0.5. Activations 2, 4, 1, 3. Mask 1, 0, 1, 0. Training output scaled by 2: 4, 0, 2, 0. At inference all activations pass unchanged.">
+<text class="s" x="20" y="34">activations</text><rect class="bx" x="170" y="14" width="56" height="30" rx="4"/><text class="mono" x="198" y="34" text-anchor="middle">2.0</text><rect class="bx" x="240" y="14" width="56" height="30" rx="4"/><text class="mono" x="268" y="34" text-anchor="middle">4.0</text><rect class="bx" x="310" y="14" width="56" height="30" rx="4"/><text class="mono" x="338" y="34" text-anchor="middle">1.0</text><rect class="bx" x="380" y="14" width="56" height="30" rx="4"/><text class="mono" x="408" y="34" text-anchor="middle">3.0</text>
+<text class="s" x="20" y="80">mask, p = 0.5</text><rect class="bx" x="170" y="60" width="56" height="30" rx="4"/><text class="mono" x="198" y="80" text-anchor="middle">1</text><rect class="bxw" x="240" y="60" width="56" height="30" rx="4"/><text class="mono" x="268" y="80" text-anchor="middle">0</text><rect class="bx" x="310" y="60" width="56" height="30" rx="4"/><text class="mono" x="338" y="80" text-anchor="middle">1</text><rect class="bxw" x="380" y="60" width="56" height="30" rx="4"/><text class="mono" x="408" y="80" text-anchor="middle">0</text>
+<text class="s" x="20" y="126">train: ×1/(1−p)</text><rect class="bxa" x="170" y="106" width="56" height="30" rx="4"/><text class="mono" x="198" y="126" text-anchor="middle">4.0</text><rect class="bxw" x="240" y="106" width="56" height="30" rx="4"/><text class="mono" x="268" y="126" text-anchor="middle">0</text><rect class="bxa" x="310" y="106" width="56" height="30" rx="4"/><text class="mono" x="338" y="126" text-anchor="middle">2.0</text><rect class="bxw" x="380" y="106" width="56" height="30" rx="4"/><text class="mono" x="408" y="126" text-anchor="middle">0</text>
+<line class="gr" x1="20" y1="152" x2="460" y2="152"/>
+<text class="s" x="20" y="182">eval: as is</text><rect class="bxo" x="170" y="162" width="56" height="30" rx="4"/><text class="mono" x="198" y="182" text-anchor="middle">2.0</text><rect class="bxo" x="240" y="162" width="56" height="30" rx="4"/><text class="mono" x="268" y="182" text-anchor="middle">4.0</text><rect class="bxo" x="310" y="162" width="56" height="30" rx="4"/><text class="mono" x="338" y="182" text-anchor="middle">1.0</text><rect class="bxo" x="380" y="162" width="56" height="30" rx="4"/><text class="mono" x="408" y="182" text-anchor="middle">3.0</text>
+<text class="s m" x="20" y="222">train: kept values ×2, so the expected value stays the same</text>
+</svg>
+<figcaption>With p = 0.5 half the units drop and the survivors double during training; at inference nothing is dropped or scaled.</figcaption>
+</figure>
+
 Typical rates: **0.1** for Transformer attention and FFN layers, **0.2–0.5** for fully-connected layers in older architectures. Disable dropout during inference. Forget `model.eval()`, predictions change every run. Fine for MC Dropout. Disaster otherwise.
 
 #### Dropout Is Fading from Large Models
@@ -260,6 +345,21 @@ Weight decay is most universal regularizer. Nearly every modern training recipe 
 Standard classification targets are hard: `[0, 0, 1, 0]` for class 3 of 4. Model is told to put 100% probability on correct class and 0% on rest. That drives logits toward infinity and makes model *infinitely confident*. Problem: overconfident model becomes badly **calibrated**. If model says 95% confident, it should be right about 95% of time, but overconfident models often miss that.
 
 **Label smoothing** softens targets. With ε = 0.1 and 4 classes, hard target `[0, 0, 1, 0]` becomes `[0.025, 0.025, 0.925, 0.025]`. Model no longer needs infinite logits. Goal becomes 92.5% on correct class, with remaining probability mass spread across others.
+
+<figure class="dg">
+<svg viewBox="0 0 480 236" role="img" aria-label="Bar charts of the target for class 3 of 4. Hard target: 0, 0, 1, 0. Smoothed with epsilon 0.1: 0.025, 0.025, 0.925, 0.025.">
+<text class="h" x="20" y="24">Hard target</text>
+<text class="h" x="260" y="24">Smoothed, ε = 0.1</text>
+<path class="ln" d="M28,170 H220"/>
+<path class="ln" d="M268,170 H460"/>
+<rect class="bx" x="40" y="168.5" width="30" height="1.5"/><text class="s" x="55" y="162.5" text-anchor="middle">0</text><text class="s m" x="55" y="188" text-anchor="middle">c1</text><rect class="bx" x="86" y="168.5" width="30" height="1.5"/><text class="s" x="101" y="162.5" text-anchor="middle">0</text><text class="s m" x="101" y="188" text-anchor="middle">c2</text><rect class="bxw" x="132" y="50" width="30" height="120"/><text class="s" x="147" y="44" text-anchor="middle">1</text><text class="s m" x="147" y="188" text-anchor="middle">c3</text><rect class="bx" x="178" y="168.5" width="30" height="1.5"/><text class="s" x="193" y="162.5" text-anchor="middle">0</text><text class="s m" x="193" y="188" text-anchor="middle">c4</text>
+<rect class="bx" x="280" y="167.0" width="30" height="3.0"/><text class="s" x="295" y="161.0" text-anchor="middle">.025</text><text class="s m" x="295" y="188" text-anchor="middle">c1</text><rect class="bx" x="326" y="167.0" width="30" height="3.0"/><text class="s" x="341" y="161.0" text-anchor="middle">.025</text><text class="s m" x="341" y="188" text-anchor="middle">c2</text><rect class="bxo" x="372" y="59.0" width="30" height="111.0"/><text class="s" x="387" y="53.0" text-anchor="middle">.925</text><text class="s m" x="387" y="188" text-anchor="middle">c3</text><rect class="bx" x="418" y="167.0" width="30" height="3.0"/><text class="s" x="433" y="161.0" text-anchor="middle">.025</text><text class="s m" x="433" y="188" text-anchor="middle">c4</text>
+<line class="gr" x1="240" y1="10" x2="240" y2="226"/>
+<text class="s wa" x="20" y="216">needs infinite logits</text>
+<text class="s ok" x="260" y="216">aim for 92.5%, then stop</text>
+</svg>
+<figcaption>Smoothing moves 0.1 of the target mass off the true class and spreads it evenly: 0.025 to each of the 4 classes.</figcaption>
+</figure>
 
 ```python
 criterion = nn.CrossEntropyLoss(label_smoothing=0.1)
@@ -323,6 +423,33 @@ Gradient clipping caps gradient size before weight update. Two approaches exist.
 
 **Clip by global norm** computes total gradient norm across all parameters. If norm exceeds threshold, all gradients scale down proportionally — same direction, smaller magnitude. Relative relationships across layers stay intact. This is preferred approach.
 
+<figure class="dg">
+<svg viewBox="0 0 480 268" role="img" aria-label="Gradient g equals 1 east, 4 north. Clip by value at 2 gives 1, 2: the direction tilts east. Clip by norm at 2 scales it to 0.49, 1.94: same direction, shorter.">
+<defs><marker id="b0802d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b0802e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker><marker id="b0802f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="20" y="24">Clip by value, v = 2</text>
+<text class="h" x="260" y="24">Clip by norm, max = 2</text>
+<line class="gr" x1="240" y1="10" x2="240" y2="258"/>
+<path class="ln" d="M70,200 H220 M70,200 V40"/>
+<path class="ln" d="M310,200 H460 M310,200 V40"/>
+<path class="gr dash" d="M40,140 H220"/>
+<text class="s m" x="220" y="134" text-anchor="end">north = 2</text>
+<path class="ln dash" d="M70,200 L99,84" marker-end="url(#b0802d)"/>
+<path class="lw" d="M70,200 L99,142" marker-end="url(#b0802e)"/>
+<text class="s" x="108" y="88">g = (1, 4)</text>
+<text class="s wa" x="108" y="160">(1, 2)</text>
+<path class="gr dash" d="M370,200 A60,60 0 0 0 310,140"/>
+<text class="s m" x="374" y="196">radius 2</text>
+<path class="ln dash" d="M310,200 L339,84" marker-end="url(#b0802d)"/>
+<path class="lo" d="M310,200 L324,144" marker-end="url(#b0802f)"/>
+<text class="s" x="348" y="88">g = (1, 4)</text>
+<text class="s ok" x="334" y="126">(0.49, 1.94)</text>
+<text class="s wa" x="20" y="232">direction tilts east</text>
+<text class="s ok" x="260" y="232">same direction, ×2/4.12</text>
+<text class="s m" x="20" y="252">dashed: original g</text>
+</svg>
+<figcaption>Clipping one component bends the arrow; scaling by the norm only shortens it.</figcaption>
+</figure>
+
 ```python
 optimizer.zero_grad()
 loss.backward()
@@ -354,6 +481,24 @@ for i, (x, y) in enumerate(train_loader):
         optimizer.step()
         optimizer.zero_grad()
 ```
+
+<figure class="dg">
+<svg viewBox="0 0 480 216" role="img" aria-label="Eight micro-batches of 32. After each backward pass the .grad buffer grows. After the eighth, one clip and optimizer step, then zero_grad. Effective batch 256.">
+<defs><marker id="b0802g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="s m" x="20" y="28">8 micro-batches, each loss / 8, then backward()</text>
+<rect class="bx" x="20" y="40" width="38" height="30" rx="4"/><text class="s" x="39" y="60" text-anchor="middle">32</text><rect class="bxa" x="27" y="152" width="24" height="8"/><rect class="bx" x="64" y="40" width="38" height="30" rx="4"/><text class="s" x="83" y="60" text-anchor="middle">32</text><rect class="bxa" x="71" y="144" width="24" height="16"/><rect class="bx" x="108" y="40" width="38" height="30" rx="4"/><text class="s" x="127" y="60" text-anchor="middle">32</text><rect class="bxa" x="115" y="136" width="24" height="24"/><rect class="bx" x="152" y="40" width="38" height="30" rx="4"/><text class="s" x="171" y="60" text-anchor="middle">32</text><rect class="bxa" x="159" y="128" width="24" height="32"/><rect class="bx" x="196" y="40" width="38" height="30" rx="4"/><text class="s" x="215" y="60" text-anchor="middle">32</text><rect class="bxa" x="203" y="120" width="24" height="40"/><rect class="bx" x="240" y="40" width="38" height="30" rx="4"/><text class="s" x="259" y="60" text-anchor="middle">32</text><rect class="bxa" x="247" y="112" width="24" height="48"/><rect class="bx" x="284" y="40" width="38" height="30" rx="4"/><text class="s" x="303" y="60" text-anchor="middle">32</text><rect class="bxa" x="291" y="104" width="24" height="56"/><rect class="bx" x="328" y="40" width="38" height="30" rx="4"/><text class="s" x="347" y="60" text-anchor="middle">32</text><rect class="bxa" x="335" y="96" width="24" height="64"/>
+<path class="ln" d="M20,160 H368"/>
+<text class="s ac" x="20" y="96">.grad adds up</text>
+<path class="la" d="M368,55 H388" marker-end="url(#b0802g)"/>
+<rect class="bxo" x="390" y="34" width="80" height="44" rx="6"/>
+<text class="s" x="430" y="52" text-anchor="middle">clip +</text>
+<text class="s" x="430" y="68" text-anchor="middle">step()</text>
+<text class="s m" x="430" y="96" text-anchor="middle">zero_grad()</text>
+<text class="s" x="20" y="188">effective batch = 8 × 32 = 256</text>
+<text class="s wa" x="20" y="208">skip the / 8 and the step is 8× too big</text>
+</svg>
+<figcaption>Gradients from 8 small batches pile up in .grad; one optimizer step then uses their average.</figcaption>
+</figure>
 
 `loss / accum_steps` is easy to forget and essential. Without it, accumulated gradient becomes N times larger than true large-batch gradient, so effective learning rate also becomes N times larger. Runs diverge for this exact reason.
 

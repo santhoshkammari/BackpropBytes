@@ -38,6 +38,55 @@ Toy world. Six customers. Two dimensions. Everything visible on napkin sketch. W
 
 Distance is fragile. If espressos use cups (0–10) and pastries use dollars (0–50), dollar axis dominates, algorithm "thinks" pastry differences matter five times more than coffee differences. So we almost always **standardize** features before clustering — subtract mean, divide by standard deviation. Every feature gets equal voice. Forget this, get garbage clusters. Most common clustering bug in production.
 
+<figure class="dg">
+<svg viewBox="0 0 480 452" role="img" aria-label="Scatter of six coffee customers by espressos and pastries. A at 1,1 and B at 2,1 are distance 1 apart; F at 8,7 is far away. Below, an espresso axis of 0 to 10 cups next to a pastry axis of 0 to 50 dollars, which is five times longer until both are standardized.">
+<text class="h" x="20" y="22">Six customers</text>
+<line class="ln" x1="50" y1="246" x2="329" y2="246"/>
+<line class="ln" x1="50" y1="246" x2="50" y2="32.1"/>
+<text class="s m" x="50" y="262" text-anchor="middle">0</text>
+<text class="s m" x="110" y="262" text-anchor="middle">2</text>
+<text class="s m" x="42" y="204" text-anchor="end">2</text>
+<text class="s m" x="170" y="262" text-anchor="middle">4</text>
+<text class="s m" x="42" y="158" text-anchor="end">4</text>
+<text class="s m" x="230" y="262" text-anchor="middle">6</text>
+<text class="s m" x="42" y="112" text-anchor="end">6</text>
+<text class="s m" x="290" y="262" text-anchor="middle">8</text>
+<text class="s m" x="42" y="66" text-anchor="end">8</text>
+<text class="s m" x="185" y="280" text-anchor="middle">espressos per week</text>
+<text class="s m" x="58" y="40">pastries</text>
+<circle class="fa" cx="80" cy="223" r="5"/>
+<circle class="fa" cx="110" cy="223" r="5"/>
+<circle class="fa" cx="110" cy="200" r="5"/>
+<circle class="fo" cx="260" cy="85" r="5"/>
+<circle class="fo" cx="290" cy="85" r="5"/>
+<circle class="fo" cx="290" cy="62" r="5"/>
+<text class="s" x="71" y="228" text-anchor="end">A</text>
+<text class="s" x="118" y="238">B</text>
+<text class="s" x="304" y="90">F</text>
+<line class="la" x1="80" y1="211" x2="110" y2="211"/>
+<text class="s ac" x="95" y="206" text-anchor="middle">1</text>
+<line class="lw dash" x1="115" y1="220" x2="284" y2="89"/>
+<text class="s wa" x="230" y="167.8">far</text>
+<text class="s" x="345" y="60">d(A,B)</text>
+<text class="s" x="345" y="80">= √(1² + 0²)</text>
+<text class="s ac" x="345" y="100">= 1</text>
+<text class="s" x="345" y="136">d(B,F)</text>
+<text class="s" x="345" y="156">= √(6² + 6²)</text>
+<text class="s wa" x="345" y="176">≈ 8.5</text>
+<line class="gr" x1="20" y1="292" x2="460" y2="292"/>
+<text class="h" x="20" y="316">Before scaling: one unit = one cup or one $</text>
+<text class="s m" x="20" y="344">cups</text>
+<rect class="bxa" x="70" y="334" width="80" height="14"/>
+<text class="s" x="158" y="345">0–10</text>
+<text class="s m" x="20" y="370">dollars</text>
+<rect class="bxw" x="70" y="360" width="400" height="14"/>
+<text class="s wa" x="470" y="392" text-anchor="end">0–50: 5× longer</text>
+<text class="s" x="20" y="424">Standardize: z = (x − mean) / std</text>
+<text class="s ok" x="20" y="442">Then every feature gets an equal voice.</text>
+</svg>
+<figcaption>A and B are neighbors at distance 1 and F is far; without scaling, the dollar axis is five times longer and wins every distance.</figcaption>
+</figure>
+
 ## K-Means from Scratch
 
 Back to coffee shop. Six customers on napkin. We suspect two groups — "quick espresso" crowd and "settle in with pastries" crowd. Goal: let algorithm find them.
@@ -83,6 +132,41 @@ Objective K-Means minimizes has name: **within-cluster sum of squares**, sometim
 
 Why does algorithm converge? Assign step can only decrease inertia, or leave it unchanged, because each point moves to nearest centroid. Update step can only decrease inertia because arithmetic mean is unique point that minimizes squared distances to a set of points. Objective is bounded below by zero. It decreases monotonically. Only finitely many assignments exist, at most k^n where n is number of points. Decreasing sequence over finite set must terminate. Whole proof.
 
+<figure class="dg">
+<svg viewBox="0 0 480 270" role="img" aria-label="Lloyd loop: assign each point to the nearest centroid, then move each centroid to the mean, and repeat. A sketch of inertia over iterations only goes down and flattens above zero.">
+<defs><marker id="b0601b1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
+<rect class="bxa" x="20" y="30" width="210" height="54" rx="5"/>
+<text x="125" y="53.5" text-anchor="middle">Assign</text>
+<text class="s" x="125" y="69.8" text-anchor="middle">point → nearest centroid</text>
+<rect class="bxa" x="20" y="150" width="210" height="54" rx="5"/>
+<text x="125" y="173.5" text-anchor="middle">Update</text>
+<text class="s" x="125" y="189.8" text-anchor="middle">centroid → mean of points</text>
+<line class="la" x1="80" y1="84" x2="80" y2="148" marker-end="url(#b0601b1)"/>
+<line class="la" x1="170" y1="150" x2="170" y2="86" marker-end="url(#b0601b1)"/>
+<text class="s m" x="86" y="122">then</text>
+<text class="s m" x="164" y="122" text-anchor="end">repeat</text>
+<text class="s" x="20" y="232">Stop when centroids</text>
+<text class="s" x="20" y="250">stop moving.</text>
+<line class="ln" x1="290" y1="206" x2="466" y2="206"/>
+<line class="ln" x1="290" y1="206" x2="290" y2="34"/>
+<text class="s m" x="284" y="28">inertia</text>
+<text class="s m" x="466" y="224" text-anchor="end">iteration</text>
+<text class="s m" x="284" y="210" text-anchor="end">0</text>
+<path class="la" d="M304,54 L334,120 L364,150 L394,160 L424,162 L454,162"/>
+<circle class="fa" cx="304" cy="54" r="3.5"/>
+<circle class="fa" cx="334" cy="120" r="3.5"/>
+<circle class="fa" cx="364" cy="150" r="3.5"/>
+<circle class="fa" cx="394" cy="160" r="3.5"/>
+<circle class="fa" cx="424" cy="162" r="3.5"/>
+<circle class="fa" cx="454" cy="162" r="3.5"/>
+<text class="s ac" x="360" y="70">only goes down</text>
+<text class="s m" x="360" y="88">(or stays)</text>
+<text class="s ok" x="470" y="186" text-anchor="end">flat: converged</text>
+<text class="s wa" x="290" y="250">Local minimum, not global.</text>
+</svg>
+<figcaption>Both steps can only lower inertia, and it cannot go below zero, so the loop must stop, at a local minimum.</figcaption>
+</figure>
+
 Catch: convergence means local minimum. Not global. Algorithm finds *a* good grouping, not necessarily *the* best grouping. Initial centroid placement matters a lot.
 
 ## Why Starting Position Matters — K-Means++
@@ -92,6 +176,40 @@ Imagine coffee shop grew. Thirty customers now, in three natural clumps. If all 
 Brute-force fix: run K-Means 10 times with different random seeds, keep run with lowest inertia. Sklearn does this by default with `n_init=10`. Works. Wasteful.
 
 **K-Means++**, introduced by Arthur and Vassilvitskii in 2007, is smarter. Pick first centroid uniformly at random from data. For second centroid, compute each point's squared distance to first centroid, then pick next centroid with probability proportional to that squared distance. Far points get picked much more often. Repeat for each later centroid. This is **D² weighting**.
+
+<figure class="dg">
+<svg viewBox="0 0 480 280" role="img" aria-label="K-Means++ worked example: after the first centroid, three points at distances 1, 2 and 4 get weights 1, 4 and 16, so probabilities 0.05, 0.19 and 0.76.">
+<text class="h" x="20" y="24">Pick centroid 2 with D² weighting</text>
+<line class="gr" x1="40" y1="70" x2="440" y2="70"/>
+<circle class="bxa" cx="60" cy="70" r="9"/>
+<text class="s ac" x="60" y="52" text-anchor="middle">c₁</text>
+<circle class="fm" cx="140" cy="70" r="6"/>
+<text class="s" x="140" y="54" text-anchor="middle">p₁</text>
+<circle class="fm" cx="220" cy="70" r="6"/>
+<text class="s" x="220" y="54" text-anchor="middle">p₂</text>
+<circle class="fm" cx="380" cy="70" r="6"/>
+<text class="s" x="380" y="54" text-anchor="middle">p₃</text>
+<text class="s m" x="20" y="108">d</text>
+<text class="s m" x="20" y="132">d²</text>
+<text class="s m" x="20" y="156">P</text>
+<text class="s" x="140" y="108" text-anchor="middle">1</text>
+<text class="s" x="140" y="132" text-anchor="middle">1</text>
+<text class="s" x="140" y="156" text-anchor="middle">0.05</text>
+<rect class="bx" x="122" y="245.5" width="36" height="4.5"/>
+<text class="s" x="220" y="108" text-anchor="middle">2</text>
+<text class="s" x="220" y="132" text-anchor="middle">4</text>
+<text class="s" x="220" y="156" text-anchor="middle">0.19</text>
+<rect class="bx" x="202" y="231.9" width="36" height="18.1"/>
+<text class="s" x="380" y="108" text-anchor="middle">4</text>
+<text class="s" x="380" y="132" text-anchor="middle">16</text>
+<text class="s ac" x="380" y="156" text-anchor="middle">0.76</text>
+<rect class="bxa" x="362" y="177.6" width="36" height="72.4"/>
+<line class="ln" x1="40" y1="250" x2="440" y2="250"/>
+<text class="s m" x="60" y="92" text-anchor="middle">chosen</text>
+<text class="s m" x="270" y="270" text-anchor="middle">P = d² / (1 + 4 + 16) = d² / 21</text>
+</svg>
+<figcaption>Squaring the distance makes the far point the likely next centroid: 16 of 21 shares.</figcaption>
+</figure>
 
 Intuition is physical. Imagine dropping pins on map. First lands somewhere. Next pin should land far from first. D² weighting gives distant points much higher chance. Third pin should land far from both existing pins. By time you place k pins, they spread across data like well-placed weather stations — each covering different region.
 
@@ -130,6 +248,78 @@ K-Means carves feature space into **Voronoi cells** — regions where every poin
 
 First, it assumes clusters are roughly **spherical**. Picture two interlocking crescent moons — classic test shape. K-Means draws straight line through middle, splitting each crescent in half. It cannot follow curves because boundaries are flat planes. Second, it assumes clusters are roughly **equal-sized**. Put cluster with 10,000 points next to one with 50, and massive cluster's centroid barely notices small one and gradually absorbs it. Third, it requires you to **know k**. Guess wrong, and you split real clusters or merge distinct ones.
 
+<figure class="dg">
+<svg viewBox="0 0 480 260" role="img" aria-label="Two crescent moons. Left: K-Means cuts with one straight line, so each moon is split in two. Right: DBSCAN links dense points along each arc and finds both moons.">
+<text class="h" x="115" y="22" text-anchor="middle">K-Means (k = 2)</text>
+<circle class="fa" cx="150.2" cy="143" r="4.5"/>
+<circle class="fa" cx="148.4" cy="120.3" r="4.5"/>
+<circle class="fa" cx="143.1" cy="98.9" r="4.5"/>
+<circle class="fa" cx="134.6" cy="80" r="4.5"/>
+<circle class="fo" cx="123.4" cy="64.8" r="4.5"/>
+<circle class="fo" cx="110.2" cy="54.2" r="4.5"/>
+<circle class="fo" cx="95.7" cy="48.7" r="4.5"/>
+<circle class="fo" cx="80.7" cy="48.7" r="4.5"/>
+<circle class="fo" cx="66.2" cy="54.2" r="4.5"/>
+<circle class="fo" cx="53" cy="64.8" r="4.5"/>
+<circle class="fo" cx="41.8" cy="80" r="4.5"/>
+<circle class="fo" cx="33.3" cy="98.9" r="4.5"/>
+<circle class="fo" cx="28" cy="120.3" r="4.5"/>
+<circle class="fo" cx="26.2" cy="143" r="4.5"/>
+<circle class="fo" cx="88.2" cy="95.5" r="4.5"/>
+<circle class="fo" cx="90" cy="118.2" r="4.5"/>
+<circle class="fo" cx="95.3" cy="139.6" r="4.5"/>
+<circle class="fo" cx="103.8" cy="158.5" r="4.5"/>
+<circle class="fa" cx="115" cy="173.7" r="4.5"/>
+<circle class="fa" cx="128.2" cy="184.3" r="4.5"/>
+<circle class="fa" cx="142.7" cy="189.8" r="4.5"/>
+<circle class="fa" cx="157.7" cy="189.8" r="4.5"/>
+<circle class="fa" cx="172.2" cy="184.3" r="4.5"/>
+<circle class="fa" cx="185.4" cy="173.7" r="4.5"/>
+<circle class="fa" cx="196.6" cy="158.5" r="4.5"/>
+<circle class="fa" cx="205.1" cy="139.6" r="4.5"/>
+<circle class="fa" cx="210.4" cy="118.2" r="4.5"/>
+<circle class="fa" cx="212.2" cy="95.5" r="4.5"/>
+<text class="h" x="360" y="22" text-anchor="middle">DBSCAN</text>
+<circle class="fa" cx="395.2" cy="143" r="4.5"/>
+<circle class="fa" cx="393.4" cy="120.3" r="4.5"/>
+<circle class="fa" cx="388.1" cy="98.9" r="4.5"/>
+<circle class="fa" cx="379.6" cy="80" r="4.5"/>
+<circle class="fa" cx="368.4" cy="64.8" r="4.5"/>
+<circle class="fa" cx="355.2" cy="54.2" r="4.5"/>
+<circle class="fa" cx="340.7" cy="48.7" r="4.5"/>
+<circle class="fa" cx="325.7" cy="48.7" r="4.5"/>
+<circle class="fa" cx="311.2" cy="54.2" r="4.5"/>
+<circle class="fa" cx="298" cy="64.8" r="4.5"/>
+<circle class="fa" cx="286.8" cy="80" r="4.5"/>
+<circle class="fa" cx="278.3" cy="98.9" r="4.5"/>
+<circle class="fa" cx="273" cy="120.3" r="4.5"/>
+<circle class="fa" cx="271.2" cy="143" r="4.5"/>
+<circle class="fo" cx="333.2" cy="95.5" r="4.5"/>
+<circle class="fo" cx="335" cy="118.2" r="4.5"/>
+<circle class="fo" cx="340.3" cy="139.6" r="4.5"/>
+<circle class="fo" cx="348.8" cy="158.5" r="4.5"/>
+<circle class="fo" cx="360" cy="173.7" r="4.5"/>
+<circle class="fo" cx="373.2" cy="184.3" r="4.5"/>
+<circle class="fo" cx="387.7" cy="189.8" r="4.5"/>
+<circle class="fo" cx="402.7" cy="189.8" r="4.5"/>
+<circle class="fo" cx="417.2" cy="184.3" r="4.5"/>
+<circle class="fo" cx="430.4" cy="173.7" r="4.5"/>
+<circle class="fo" cx="441.6" cy="158.5" r="4.5"/>
+<circle class="fo" cx="450.1" cy="139.6" r="4.5"/>
+<circle class="fo" cx="455.4" cy="118.2" r="4.5"/>
+<circle class="fo" cx="457.2" cy="95.5" r="4.5"/>
+<path class="la dash" d="M395.2,143 L393.4,120.3 L388.1,98.9 L379.6,80 L368.4,64.8 L355.2,54.2 L340.7,48.7 L325.7,48.7 L311.2,54.2 L298,64.8 L286.8,80 L278.3,98.9 L273,120.3 L271.2,143"/>
+<path class="lo dash" d="M333.2,95.5 L335,118.2 L340.3,139.6 L348.8,158.5 L360,173.7 L373.2,184.3 L387.7,189.8 L402.7,189.8 L417.2,184.3 L430.4,173.7 L441.6,158.5 L450.1,139.6 L455.4,118.2 L457.2,95.5"/>
+<line class="lw dash" x1="141.8" y1="30.8" x2="93.2" y2="221"/>
+<text class="s wa" x="115" y="236" text-anchor="middle">straight cut splits</text>
+<text class="s wa" x="115" y="252" text-anchor="middle">each moon</text>
+<text class="s ok" x="360" y="236" text-anchor="middle">chains of dense points</text>
+<text class="s ok" x="360" y="252" text-anchor="middle">follow each arc</text>
+<line class="gr" x1="238" y1="30" x2="238" y2="250"/>
+</svg>
+<figcaption>K-Means can only draw straight borders, so it cuts each crescent; DBSCAN follows the dense arcs.</figcaption>
+</figure>
+
 There is also outlier problem. Single extreme point drags centroid toward it like weight on fishing line, distorting entire cluster. K-Means has no concept of "this point doesn't belong anywhere." I spent a year applying K-Means to everything, getting puzzling results on non-blobby data, and blaming feature engineering. Algorithm did exactly what it was designed to do. I used wrong tool.
 
 **Mini-Batch K-Means.** Standard K-Means reads every point every iteration. With million rows, that hurts. `MiniBatchKMeans` samples random batch per step — 10x faster, usually within 1–2% of full solution quality. If dataset has more than 100,000 rows, use it.
@@ -141,6 +331,35 @@ K-Means defines cluster as "stuff near a center." But what if no sensible center
 **DBSCAN** says cluster is dense region separated from other dense regions by sparse space. It does not care about centers. It cares about crowds. You give it two numbers: **eps** (ε), neighborhood radius, and **min\_samples**, minimum number of neighbors within that radius for point to count as being in dense region.
 
 Every point gets one of three roles. A **core point** has at least min\_samples neighbors within eps — thick of crowd. A **border point** falls within eps of core point but lacks enough neighbors to be core itself — edge of crowd, close enough to belong but not dense enough to anchor anything. A **noise point** is neither — alone in sparse territory, too far from any crowd. DBSCAN gives noise points label −1, meaning "I don't know where this belongs, and I'm not going to pretend."
+
+<figure class="dg">
+<svg viewBox="0 0 480 300" role="img" aria-label="DBSCAN roles with min_samples 5: a core point has at least 5 points in its eps circle, a border point is inside a core circle but has fewer itself, and a lone noise point gets label minus 1.">
+<text class="h" x="20" y="24">DBSCAN roles (min_samples = 5)</text>
+<circle class="bxa" cx="130" cy="150" r="46"/>
+<circle class="fa" cx="130" cy="150" r="5"/>
+<circle class="fa" cx="108" cy="132" r="5"/>
+<circle class="fa" cx="150" cy="128" r="5"/>
+<circle class="fa" cx="112" cy="172" r="5"/>
+<circle class="fa" cx="152" cy="170" r="5"/>
+<circle class="fa" cx="138" cy="112" r="5"/>
+<circle class="fa" cx="95" cy="155" r="5"/>
+<text class="s ac" x="138" y="154">P</text>
+<circle class="ln dash" cx="168" cy="172" r="46"/>
+<circle class="fo" cx="168" cy="172" r="5"/>
+<text class="s ok" x="178" y="176">B</text>
+<circle class="lw dash" cx="330" cy="90" r="46"/>
+<circle class="fw" cx="330" cy="90" r="5"/>
+<text class="s wa" x="340" y="94">N</text>
+<line class="ln" x1="130" y1="150" x2="130" y2="196"/>
+<text class="s m" x="130" y="212" text-anchor="middle">eps</text>
+<text class="s ac" x="260" y="196">core P: 8 points in circle</text>
+<text class="s ok" x="260" y="222">border B: 3 in circle, but</text>
+<text class="s ok" x="260" y="238">inside the core circle</text>
+<text class="s wa" x="260" y="264">noise N: alone, label −1</text>
+<text class="s m" x="20" y="290">Core points that reach each other chain into one cluster.</text>
+</svg>
+<figcaption>Core points anchor the crowd, border points hang on its edge, and noise gets label −1.</figcaption>
+</figure>
 
 Algorithm starts at arbitrary unvisited core point and expands. It looks at all neighbors within eps. Any neighbor that is itself core point gets its own neighborhood expanded too. This recursive expansion continues until no more core points are reachable — that whole connected web of dense points becomes one cluster. Then DBSCAN picks next unvisited core point and starts new cluster. Border points attach to whatever cluster their nearest core point belongs to.
 
@@ -214,6 +433,32 @@ Every algorithm so far gives one answer: here are your clusters, take it or leav
 
 Dendrogram is whole point. Its y-axis shows distance at which each merge happened. Short bars at bottom mean nearby points collapsed together early — fine structure. Tall bars near top mean algorithm had to reach far to connect two groups — real cluster boundaries. Draw horizontal line at any height, and number of vertical lines it crosses is your cluster count at that resolution. Slide line up, get fewer bigger clusters. Slide line down, get more smaller ones. It stores clustering at every resolution in one picture.
 
+<figure class="dg">
+<svg viewBox="0 0 480 300" role="img" aria-label="Dendrogram of six customers A to F. A and B merge low, D and E merge low, then C and F join, and the two groups merge only at a tall height. A high cut line crosses 2 vertical lines; a low cut crosses 4.">
+<line class="ln" x1="40" y1="250" x2="40" y2="30"/>
+<text class="s m" x="30" y="22">merge distance</text>
+<text x="70" y="270" text-anchor="middle">A</text>
+<text x="132" y="270" text-anchor="middle">B</text>
+<text x="194" y="270" text-anchor="middle">C</text>
+<text x="256" y="270" text-anchor="middle">D</text>
+<text x="318" y="270" text-anchor="middle">E</text>
+<text x="380" y="270" text-anchor="middle">F</text>
+<path class="la" d="M70,250 V226 H132 V250"/>
+<path class="la" d="M101.0,226 V178 H194 V250"/>
+<path class="la" d="M256,250 V226 H318 V250"/>
+<path class="la" d="M287.0,226 V178 H380 V250"/>
+<path class="la" d="M147.5,178 V58 H333.5 V178"/>
+<line class="lw dash" x1="50" y1="118" x2="392" y2="118"/>
+<text class="s wa" x="398" y="114">high cut</text>
+<text class="s wa" x="398" y="130">2 clusters</text>
+<line class="lo dash" x1="50" y1="211.6" x2="392" y2="211.6"/>
+<text class="s ok" x="398" y="207.6">low cut</text>
+<text class="s ok" x="398" y="223.6">4 clusters</text>
+<text class="s m" x="270" y="50" text-anchor="middle">tall bar = real border</text>
+</svg>
+<figcaption>Short bars at the bottom are fine structure; the tall bar is the real border. Where you cut sets the cluster count.</figcaption>
+</figure>
+
 ### Linkage — The Make-or-Break Decision
 
 "Distance between two clusters" is not obvious when clusters have multiple points. Which points do you measure between? Answer is **linkage** method, and it changes everything about clusters you get.
@@ -256,6 +501,76 @@ Imagine 500 points arranged in two concentric circles. In original x-y space, no
 That is what spectral clustering builds. It constructs **similarity graph** where each point is node and edge weights reflect how similar two points are — typically using Gaussian kernel: W\_ij = exp(−‖x\_i − x\_j‖² / 2σ²). Close points get heavy edges. Distant points get near-zero edges.
 
 From this graph, it computes **graph Laplacian**, L = D − W, where D is diagonal matrix of node degrees, meaning how connected each node is. Key insight: smallest eigenvectors of this Laplacian encode smoothest ways to partition graph. If graph has k well-separated clusters, k smallest eigenvectors take roughly constant values within each cluster and different values between clusters. Stack these eigenvectors as columns, and each row becomes new representation of data point. In this new space, even wildly non-convex clusters become tidy, separable blobs that K-Means can handle. This is closely related to **normalized cut** problem — finding partition that minimizes edges cut between groups while keeping groups balanced in size.
+
+<figure class="dg">
+<svg viewBox="0 0 480 420" role="img" aria-label="Spectral clustering pipeline for 500 points: data of shape 500 by 2 becomes a 500 by 500 similarity matrix W, then the Laplacian L equals D minus W, then the 2 smallest eigenvectors give a 500 by 2 table, and K-Means on its rows gives 500 labels. Two rings become two tight blobs.">
+<defs><marker id="b0601g1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="b0601g2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
+<rect class="bx" x="20" y="20" width="250" height="56" rx="5"/>
+<text class="s" x="145" y="43.8" text-anchor="middle">points X</text>
+<text class="s mono m" x="145" y="59.8" text-anchor="middle">(500, 2)</text>
+<rect class="bxa" x="20" y="100" width="250" height="56" rx="5"/>
+<text class="s" x="145" y="123.8" text-anchor="middle">W = exp(−‖xᵢ−xⱼ‖²/2σ²)</text>
+<text class="s mono m" x="145" y="139.8" text-anchor="middle">(500, 500)</text>
+<rect class="bxa" x="20" y="180" width="250" height="56" rx="5"/>
+<text class="s" x="145" y="203.8" text-anchor="middle">L = D − W</text>
+<text class="s mono m" x="145" y="219.8" text-anchor="middle">(500, 500)</text>
+<rect class="bxa" x="20" y="260" width="250" height="56" rx="5"/>
+<text class="s" x="145" y="283.8" text-anchor="middle">2 smallest eigenvectors</text>
+<text class="s mono m" x="145" y="299.8" text-anchor="middle">(500, 2)</text>
+<rect class="bxo" x="20" y="340" width="250" height="56" rx="5"/>
+<text class="s" x="145" y="363.8" text-anchor="middle">K-Means on rows</text>
+<text class="s mono m" x="145" y="379.8" text-anchor="middle">(500,) labels</text>
+<line class="la" x1="145" y1="76" x2="145" y2="98" marker-end="url(#b0601g1)"/>
+<line class="la" x1="145" y1="156" x2="145" y2="178" marker-end="url(#b0601g1)"/>
+<line class="la" x1="145" y1="236" x2="145" y2="258" marker-end="url(#b0601g1)"/>
+<line class="la" x1="145" y1="316" x2="145" y2="338" marker-end="url(#b0601g1)"/>
+<circle class="fa" cx="402" cy="60" r="3.5"/>
+<circle class="fa" cx="396.9" cy="74.1" r="3.5"/>
+<circle class="fa" cx="383.8" cy="81.7" r="3.5"/>
+<circle class="fa" cx="369" cy="79.1" r="3.5"/>
+<circle class="fa" cx="359.3" cy="67.5" r="3.5"/>
+<circle class="fa" cx="359.3" cy="52.5" r="3.5"/>
+<circle class="fa" cx="369" cy="40.9" r="3.5"/>
+<circle class="fa" cx="383.8" cy="38.3" r="3.5"/>
+<circle class="fa" cx="396.9" cy="45.9" r="3.5"/>
+<circle class="fo" cx="424" cy="60" r="3.5"/>
+<circle class="fo" cx="420.7" cy="76.8" r="3.5"/>
+<circle class="fo" cx="411.1" cy="91.1" r="3.5"/>
+<circle class="fo" cx="396.8" cy="100.7" r="3.5"/>
+<circle class="fo" cx="380" cy="104" r="3.5"/>
+<circle class="fo" cx="363.2" cy="100.7" r="3.5"/>
+<circle class="fo" cx="348.9" cy="91.1" r="3.5"/>
+<circle class="fo" cx="339.3" cy="76.8" r="3.5"/>
+<circle class="fo" cx="336" cy="60" r="3.5"/>
+<circle class="fo" cx="339.3" cy="43.2" r="3.5"/>
+<circle class="fo" cx="348.9" cy="28.9" r="3.5"/>
+<circle class="fo" cx="363.2" cy="19.3" r="3.5"/>
+<circle class="fo" cx="380" cy="16" r="3.5"/>
+<circle class="fo" cx="396.8" cy="19.3" r="3.5"/>
+<circle class="fo" cx="411.1" cy="28.9" r="3.5"/>
+<circle class="fo" cx="420.7" cy="43.2" r="3.5"/>
+<text class="s m" x="380" y="126" text-anchor="middle">two rings: no</text>
+<text class="s m" x="380" y="142" text-anchor="middle">straight line splits</text>
+<line class="ln" x1="274" y1="48" x2="328" y2="51.9" marker-end="url(#b0601g2)"/>
+<circle class="fa" cx="340" cy="360" r="3.5"/>
+<circle class="fa" cx="348" cy="364" r="3.5"/>
+<circle class="fa" cx="334" cy="366" r="3.5"/>
+<circle class="fa" cx="344" cy="353" r="3.5"/>
+<circle class="fa" cx="333" cy="356" r="3.5"/>
+<circle class="fa" cx="349" cy="357" r="3.5"/>
+<circle class="fo" cx="420" cy="330" r="3.5"/>
+<circle class="fo" cx="428" cy="334" r="3.5"/>
+<circle class="fo" cx="414" cy="336" r="3.5"/>
+<circle class="fo" cx="424" cy="323" r="3.5"/>
+<circle class="fo" cx="413" cy="326" r="3.5"/>
+<circle class="fo" cx="429" cy="327" r="3.5"/>
+<text class="s ok" x="380" y="392" text-anchor="middle">rows: two blobs</text>
+<line class="ln" x1="274" y1="290" x2="328.4" y2="328.8" marker-end="url(#b0601g2)"/>
+<text class="s m" x="380" y="220" text-anchor="middle">D = degree of</text>
+<text class="s m" x="380" y="236" text-anchor="middle">each node</text>
+</svg>
+<figcaption>Rings that no straight line can split become two easy blobs once each point is a row of the smallest Laplacian eigenvectors.</figcaption>
+</figure>
 
 ```python
 from sklearn.cluster import SpectralClustering, KMeans
@@ -328,6 +643,46 @@ Clustering has no accuracy score. No y\_test column to compare against. You are 
 ### Internal Metrics — No Ground Truth
 
 **Silhouette score** is most widely used. For each point, it compares how tightly point sits within its own cluster, mean intra-cluster distance a, to how far it is from nearest neighboring cluster, mean nearest-cluster distance b. Formula is (b − a) / max(a, b). Score near +1 means point is well placed. Near 0 means boundary. Negative means probably wrong cluster. Average across all points for overall score. Above 0.7 is strong structure, above 0.5 is reasonable, below 0.25 suggests you might be clustering noise.
+
+<figure class="dg">
+<svg viewBox="0 0 480 300" role="img" aria-label="Silhouette for one point i: a is the mean distance to its own cluster, b to the nearest other cluster. With a equal to 1 and b equal to 4, s equals 3 over 4, 0.75. A scale from minus 1 to plus 1 marks 0.25, 0.5 and 0.7.">
+<text class="h" x="20" y="24">Silhouette of one point i</text>
+<circle class="fa" cx="70" cy="80" r="5"/>
+<circle class="fa" cx="100" cy="64" r="5"/>
+<circle class="fa" cx="92" cy="110" r="5"/>
+<circle class="fa" cx="60" cy="112" r="5"/>
+<circle class="fa" cx="120" cy="96" r="5"/>
+<circle class="fm" cx="330" cy="76" r="5"/>
+<circle class="fm" cx="360" cy="98" r="5"/>
+<circle class="fm" cx="346" cy="124" r="5"/>
+<circle class="fm" cx="380" cy="70" r="5"/>
+<circle class="fm" cx="318" cy="112" r="5"/>
+<circle class="bxa" cx="140" cy="120" r="6"/>
+<text class="s ac" x="136" y="142" text-anchor="middle">i</text>
+<line class="la" x1="140" y1="120" x2="96" y2="98"/>
+<text class="s ac" x="104" y="140" text-anchor="middle">a = 1</text>
+<line class="ln dash" x1="146" y1="120" x2="312" y2="108"/>
+<text class="s" x="230" y="104" text-anchor="middle">b = 4</text>
+<text class="s" x="20" y="176">s = (b − a) / max(a, b) = (4 − 1) / 4 = 0.75</text>
+<line class="ln" x1="40" y1="236" x2="440" y2="236"/>
+<rect class="bx" x="290" y="228" width="50" height="16"/>
+<rect class="bxo" x="340" y="228" width="40" height="16"/>
+<rect class="bxa" x="380" y="228" width="60" height="16"/>
+<rect class="bxw" x="40" y="228" width="250" height="16"/>
+<text class="s m" x="40" y="260" text-anchor="middle">−1</text>
+<text class="s m" x="240" y="260" text-anchor="middle">0</text>
+<text class="s m" x="290" y="260" text-anchor="middle">.25</text>
+<text class="s m" x="340" y="260" text-anchor="middle">.5</text>
+<text class="s m" x="380" y="260" text-anchor="middle">.7</text>
+<text class="s m" x="440" y="260" text-anchor="middle">1</text>
+<text class="s wa" x="160" y="220" text-anchor="middle">maybe noise</text>
+<text class="s ok" x="360" y="204" text-anchor="middle">reasonable</text>
+<text class="s ac" x="410" y="220" text-anchor="middle">strong</text>
+<circle class="fa" cx="390" cy="236" r="5"/>
+<text class="s m" x="20" y="288">Negative: point is probably in the wrong cluster.</text>
+</svg>
+<figcaption>A point is well placed when b is much larger than a; average s over all points and read it on the scale.</figcaption>
+</figure>
 
 **Davies-Bouldin Index** measures average worst-case overlap between each cluster and its most similar neighbor. Lower is better. Fast to compute, but biased toward convex shapes. **Calinski-Harabasz** is ratio of between-cluster variance to within-cluster variance — clustering F-statistic. Higher is better.
 

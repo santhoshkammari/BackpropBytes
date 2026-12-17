@@ -42,6 +42,72 @@ df = pd.DataFrame(data)
 
 Six rows. Already disaster. One apartment has no square footage. "Midtown" appears three different ways. Parking column mixes strings and integers. One apartment listed at $15/month — typo or deal of century.
 
+<figure class="dg">
+<svg viewBox="0 0 480 280" role="img" aria-label="The apartment table with problem cells highlighted: one missing sqft, Midtown written three ways, parking mixing yes, Yes, 1 and YES, and a rent of 15 dollars.">
+<text class="h" x="20" y="22">What arrives: 6 rows, 4 problems</text>
+<rect class="bx" x="20" y="40" width="70" height="28" rx="0"/>
+<text class="s m" x="55" y="59" text-anchor="middle">sqft</text>
+<rect class="bx" x="20" y="68" width="70" height="28" rx="0"/>
+<text class="mono s" x="55" y="87" text-anchor="middle">850</text>
+<rect class="bx" x="20" y="96" width="70" height="28" rx="0"/>
+<text class="mono s" x="55" y="115" text-anchor="middle">1200</text>
+<rect class="bxw" x="20" y="124" width="70" height="28" rx="0"/>
+<text class="mono s wa" x="55" y="143" text-anchor="middle">NaN</text>
+<rect class="bx" x="20" y="152" width="70" height="28" rx="0"/>
+<text class="mono s" x="55" y="171" text-anchor="middle">640</text>
+<rect class="bx" x="20" y="180" width="70" height="28" rx="0"/>
+<text class="mono s" x="55" y="199" text-anchor="middle">3400</text>
+<rect class="bx" x="20" y="208" width="70" height="28" rx="0"/>
+<text class="mono s" x="55" y="227" text-anchor="middle">900</text>
+<rect class="bx" x="90" y="40" width="120" height="28" rx="0"/>
+<text class="s m" x="150" y="59" text-anchor="middle">neighborhood</text>
+<rect class="bx" x="90" y="68" width="120" height="28" rx="0"/>
+<text class="mono s" x="150" y="87" text-anchor="middle">Midtown</text>
+<rect class="bxw" x="90" y="96" width="120" height="28" rx="0"/>
+<text class="mono s wa" x="150" y="115" text-anchor="middle">midtown</text>
+<rect class="bx" x="90" y="124" width="120" height="28" rx="0"/>
+<text class="mono s" x="150" y="143" text-anchor="middle">Eastside</text>
+<rect class="bx" x="90" y="152" width="120" height="28" rx="0"/>
+<text class="mono s" x="150" y="171" text-anchor="middle">Westpark</text>
+<rect class="bx" x="90" y="180" width="120" height="28" rx="0"/>
+<text class="mono s" x="150" y="199" text-anchor="middle">Eastside</text>
+<rect class="bxw" x="90" y="208" width="120" height="28" rx="0"/>
+<text class="mono s wa" x="150" y="227" text-anchor="middle">MIDTOWN</text>
+<rect class="bx" x="210" y="40" width="110" height="28" rx="0"/>
+<text class="s m" x="265" y="59" text-anchor="middle">has_parking</text>
+<rect class="bx" x="210" y="68" width="110" height="28" rx="0"/>
+<text class="mono s" x="265" y="87" text-anchor="middle">yes</text>
+<rect class="bxw" x="210" y="96" width="110" height="28" rx="0"/>
+<text class="mono s wa" x="265" y="115" text-anchor="middle">Yes</text>
+<rect class="bx" x="210" y="124" width="110" height="28" rx="0"/>
+<text class="mono s" x="265" y="143" text-anchor="middle">no</text>
+<rect class="bxw" x="210" y="152" width="110" height="28" rx="0"/>
+<text class="mono s wa" x="265" y="171" text-anchor="middle">1</text>
+<rect class="bx" x="210" y="180" width="110" height="28" rx="0"/>
+<text class="mono s" x="265" y="199" text-anchor="middle">no</text>
+<rect class="bxw" x="210" y="208" width="110" height="28" rx="0"/>
+<text class="mono s wa" x="265" y="227" text-anchor="middle">YES</text>
+<rect class="bx" x="320" y="40" width="70" height="28" rx="0"/>
+<text class="s m" x="355" y="59" text-anchor="middle">rent</text>
+<rect class="bx" x="320" y="68" width="70" height="28" rx="0"/>
+<text class="mono s" x="355" y="87" text-anchor="middle">1800</text>
+<rect class="bx" x="320" y="96" width="70" height="28" rx="0"/>
+<text class="mono s" x="355" y="115" text-anchor="middle">2400</text>
+<rect class="bx" x="320" y="124" width="70" height="28" rx="0"/>
+<text class="mono s" x="355" y="143" text-anchor="middle">1600</text>
+<rect class="bx" x="320" y="152" width="70" height="28" rx="0"/>
+<text class="mono s" x="355" y="171" text-anchor="middle">1100</text>
+<rect class="bxw" x="320" y="180" width="70" height="28" rx="0"/>
+<text class="mono s wa" x="355" y="199" text-anchor="middle">15</text>
+<rect class="bx" x="320" y="208" width="70" height="28" rx="0"/>
+<text class="mono s" x="355" y="227" text-anchor="middle">1950</text>
+<text class="s wa" x="400" y="143">no size</text>
+<text class="s wa" x="400" y="199">$15 rent?</text>
+<text class="s wa" x="20" y="260">one place, 3 spellings · yes/Yes/1/YES</text>
+</svg>
+<figcaption>The highlighted cells are the mess: a gap, mixed spellings, mixed types and an impossible rent.</figcaption>
+</figure>
+
 Natural state of real-world data. Messy data isn't sign someone messed up — it's default. Clean data is exception. Question is never "is this data messy?" — it's "how messy, and in what ways?"
 
 Like cooking. You wouldn't toss unwashed, uncut vegetables into pan hoping for best. Prep work — washing, peeling, dicing — isn't exciting, but skip it and dish falls apart. Data cleaning = prep work. Feature engineering = choosing spices and combinations. We'll use this apartment dataset throughout.
@@ -74,6 +140,26 @@ Median imputation replaces missing value with middle value of non-missing entrie
 
 When columns are correlated — neighborhood and parking tell you something about square footage — more sophisticated approach: **MICE** (Multiple Imputation by Chained Equations). MICE treats each column with missing values as prediction target, uses all other columns as predictors. Cycles through every incomplete column, re-imputing each using latest filled values from others, repeats for several iterations until imputations stabilize. Like group of friends collectively filling in each other's blanks, each pass getting more accurate.
 
+<figure class="dg">
+<svg viewBox="0 0 480 282" role="img" aria-label="MICE starts with a simple fill, then predicts each incomplete column from the others in turn, and repeats the cycle up to 10 times until values settle.">
+<defs><marker id="b0302a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b0302b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
+<rect class="bx" x="120" y="14" width="240" height="34" rx="5"/><text class="s" x="240" y="35.2" text-anchor="middle">start: simple fill of gaps</text>
+<line class="ln" x1="240" y1="48" x2="240" y2="64" marker-end="url(#b0302a)"/>
+<rect class="bxa" x="120" y="66" width="240" height="40" rx="5"/><text class="s" x="240" y="82.2" text-anchor="middle">col 1: predict gaps</text><text class="s" x="240" y="98.2" text-anchor="middle">from all other cols</text>
+<line class="la" x1="240" y1="106" x2="240" y2="122" marker-end="url(#b0302b)"/>
+<rect class="bxa" x="120" y="124" width="240" height="40" rx="5"/><text class="s" x="240" y="140.2" text-anchor="middle">col 2: predict gaps</text><text class="s" x="240" y="156.2" text-anchor="middle">using new col 1</text>
+<line class="la" x1="240" y1="164" x2="240" y2="180" marker-end="url(#b0302b)"/>
+<rect class="bxa" x="120" y="182" width="240" height="34" rx="5"/><text class="s" x="240" y="203.2" text-anchor="middle">… every incomplete col</text>
+<path class="la dash" d="M360,199 H410 V86 H364" marker-end="url(#b0302b)"/>
+<text class="s ac" x="416" y="138">repeat</text>
+<text class="s ac" x="416" y="156">max_iter</text>
+<text class="s ac" x="416" y="174">=10</text>
+<line class="ln" x1="240" y1="216" x2="240" y2="232" marker-end="url(#b0302a)"/>
+<rect class="bxo" x="120" y="234" width="240" height="34" rx="5"/><text class="s" x="240" y="255.2" text-anchor="middle">values stop changing: done</text>
+</svg>
+<figcaption>MICE fills one column at a time from the others, then loops until the fills settle.</figcaption>
+</figure>
+
 ```python
 from sklearn.experimental import enable_iterative_imputer
 from sklearn.impute import IterativeImputer
@@ -103,6 +189,40 @@ outliers = df[(df["rent"] < lower_fence) | (df["rent"] > upper_fence)]
 
 $15 apartment flagged immediately. But IQR has limitations. Struggles with multimodal data — if apartments cluster into "studios" and "penthouses," IQR treats entire range as one group, can flag legitimate values in smaller cluster. Also over-flags in heavily skewed distributions, exactly where outliers are most interesting.
 
+<figure class="dg">
+<svg viewBox="0 0 480 240" role="img" aria-label="A number line of the six rents. The box spans Q1 1225 to Q3 1912.5. Fences sit at 194 and 2944. The 15 dollar rent falls below the low fence and is flagged.">
+<text class="h" x="20" y="22">IQR rule on the 6 rents</text>
+<line class="ln" x1="30" y1="150" x2="450" y2="150"/>
+<line class="ln" x1="54.7059" y1="150" x2="54.7059" y2="156"/>
+<text class="s m" x="54.7059" y="172" text-anchor="middle">$0</text>
+<line class="ln" x1="178.235" y1="150" x2="178.235" y2="156"/>
+<text class="s m" x="178.235" y="172" text-anchor="middle">$1,000</text>
+<line class="ln" x1="301.765" y1="150" x2="301.765" y2="156"/>
+<text class="s m" x="301.765" y="172" text-anchor="middle">$2,000</text>
+<line class="ln" x1="425.294" y1="150" x2="425.294" y2="156"/>
+<text class="s m" x="425.294" y="172" text-anchor="middle">$3,000</text>
+<rect class="bxa" x="206.029" y="70" width="84.9265" height="40" rx="2"/>
+<line class="ln" x1="78.6397" y1="90" x2="206.029" y2="90"/>
+<line class="ln" x1="290.956" y1="90" x2="418.346" y2="90"/>
+<line class="lw dash" x1="78.6397" y1="50" x2="78.6397" y2="150"/>
+<line class="lw dash" x1="418.346" y1="50" x2="418.346" y2="150"/>
+<text class="s ac" x="206.029" y="62" text-anchor="middle">Q1 1225</text>
+<text class="s ac" x="304.956" y="62" text-anchor="middle">Q3 1912.5</text>
+<text class="s wa" x="86.6397" y="44" text-anchor="middle">fence 194</text>
+<text class="s wa" x="398.346" y="44" text-anchor="middle">fence 2944</text>
+<circle class="fw" cx="56.6" cy="132" r="4.5"/>
+<circle class="fa" cx="190.6" cy="132" r="3.5"/>
+<circle class="fa" cx="252.4" cy="132" r="3.5"/>
+<circle class="fa" cx="277.1" cy="132" r="3.5"/>
+<circle class="fa" cx="295.6" cy="132" r="3.5"/>
+<circle class="fa" cx="351.2" cy="132" r="3.5"/>
+<text class="s wa" x="30" y="206">$15 &lt; 194: flagged</text>
+<text class="s m" x="300" y="206">IQR = 687.5</text>
+<text class="s m" x="30" y="226">fences: Q1 − 1.5·IQR and Q3 + 1.5·IQR</text>
+</svg>
+<figcaption>With IQR 687.5 the low fence is about $194, so the $15 rent lands outside and gets flagged.</figcaption>
+</figure>
+
 Harder question: what to do once found. If $15 is data entry error — someone typed 15 instead of 1,500 — remove or correct. If 3,400 sqft apartment is genuinely penthouse, removal destroys real signal. Instead, **Winsorize**: cap values at percentile boundary (say 1st and 99th), extreme values pulled inward without deletion.
 
 ```python
@@ -119,6 +239,27 @@ Kitchen analogy: removing outlier = throwing away ingredient you're unsure about
 Add "distance to downtown" feature. Square footage ranges 640–3,400. Distance ranges 0.5–12 miles. Feed raw to k-NN, distance calculation dominated by whichever feature has larger numbers — model ignores miles because sqft numbers are hundreds of times bigger.
 
 Not algorithm flaw. Algorithm doing exactly what told: compute distances. Flaw is letting scale of measurement — arbitrary human choice — influence result.
+
+<figure class="dg">
+<svg viewBox="0 0 480 226" role="img" aria-label="Raw sqft spans 2,760 units while miles spans 11.5, so sqft is about 240 times wider and dominates distance. After StandardScaler both have mean 0 and standard deviation 1.">
+<text class="h" x="20" y="22">Feature spans, as k-NN sees them</text>
+<text class="s m" x="20" y="52">raw</text>
+<text class="s" x="20" y="76">sqft 640–3,400</text>
+<rect class="bxw" x="160" y="62" width="300" height="20" rx="2"/>
+<text class="s" x="20" y="104">miles 0.5–12</text>
+<rect class="bxw" x="160" y="92" width="2" height="20" rx="0"/>
+<text class="s wa" x="170" y="107">← tiny: about 240× smaller</text>
+<line class="gr" x1="20" y1="128" x2="460" y2="128"/>
+<text class="s m" x="20" y="152">after StandardScaler</text>
+<text class="s" x="20" y="176">sqft</text>
+<rect class="bxo" x="160" y="162" width="150" height="20" rx="2"/>
+<text class="s" x="20" y="204">miles</text>
+<rect class="bxo" x="160" y="192" width="150" height="20" rx="2"/>
+<text class="s ok" x="320" y="190">mean 0, std 1</text>
+<text class="s ok" x="320" y="208">equal say</text>
+</svg>
+<figcaption>Raw units let sqft drown out miles; after scaling both features count equally in a distance.</figcaption>
+</figure>
 
 **StandardScaler** subtracts mean, divides by standard deviation — centers every feature at zero with unit variance. Default for most situations, works well when features roughly Gaussian. **MinMaxScaler** squishes values to [0, 1] range — neural networks often prefer this. **RobustScaler** uses median and IQR instead of mean and std — resistant to outliers.
 
@@ -144,6 +285,45 @@ Tree-based models don't care about feature scale. They make binary splits ("is s
 Real-world numeric data loves long right tails. Rent prices, income, website traffic, word frequencies — pile up on left, stretch far right. Few luxury apartments with $8,000 rents pull mean away from where most data lives. Linear models, assuming roughly symmetric relationships, struggle with this.
 
 **Log transform** compresses right tail, stretches left. Heavily skewed distribution often looks close to Gaussian after. Intuition: difference between $1,000 and $2,000 rent matters more than difference between $7,000 and $8,000. Log captures this — cares about *ratios* rather than absolute differences.
+
+<figure class="dg">
+<svg viewBox="0 0 480 230" role="img" aria-label="On a raw axis the steps from 1,000 to 2,000 and from 7,000 to 8,000 dollars have equal width. On a log1p axis the first gap is 0.69 and the second only 0.13.">
+<text class="h" x="20" y="22">Same $1,000 step, raw vs log</text>
+<text class="s m" x="20" y="50">raw rent</text>
+<line class="ln" x1="30" y1="70" x2="450" y2="70"/>
+<line class="ln" x1="30" y1="70" x2="30" y2="76"/>
+<text class="s m" x="30" y="92" text-anchor="middle">0k</text>
+<line class="ln" x1="135" y1="70" x2="135" y2="76"/>
+<text class="s m" x="135" y="92" text-anchor="middle">2k</text>
+<line class="ln" x1="240" y1="70" x2="240" y2="76"/>
+<text class="s m" x="240" y="92" text-anchor="middle">4k</text>
+<line class="ln" x1="345" y1="70" x2="345" y2="76"/>
+<text class="s m" x="345" y="92" text-anchor="middle">6k</text>
+<line class="ln" x1="450" y1="70" x2="450" y2="76"/>
+<text class="s m" x="450" y="92" text-anchor="middle">8k</text>
+<rect class="bxa" x="82.5" y="60" width="52.5" height="10" rx="0"/>
+<rect class="bxw" x="397.5" y="60" width="52.5" height="10" rx="0"/>
+<text class="s ac" x="82.5" y="54">1k→2k</text>
+<text class="s wa" x="387.5" y="54">7k→8k</text>
+<text class="s m" x="240" y="116" text-anchor="middle">equal width: 1,000 each</text>
+<text class="s m" x="20" y="146">log1p(rent)</text>
+<line class="ln" x1="30" y1="170" x2="450" y2="170"/>
+<line class="ln" x1="99.0208" y1="170" x2="99.0208" y2="176"/>
+<text class="s m" x="99.0208" y="192" text-anchor="middle">1k</text>
+<line class="ln" x1="215.979" y1="170" x2="215.979" y2="176"/>
+<text class="s m" x="215.979" y="192" text-anchor="middle">2k</text>
+<line class="ln" x1="332.979" y1="170" x2="332.979" y2="176"/>
+<text class="s m" x="332.979" y="192" text-anchor="middle">4k</text>
+<line class="ln" x1="450" y1="170" x2="450" y2="176"/>
+<text class="s m" x="450" y="192" text-anchor="middle">8k</text>
+<rect class="bxa" x="99.0208" y="160" width="116.958" height="10" rx="0"/>
+<rect class="bxw" x="427.455" y="160" width="22.5446" height="10" rx="0"/>
+<text class="s ac" x="157.5" y="154" text-anchor="middle">gap 0.69</text>
+<text class="s wa" x="417.455" y="154" text-anchor="middle">gap 0.13</text>
+<text class="s m" x="240" y="218" text-anchor="middle">log cares about ratios: 2× vs 1.14×</text>
+</svg>
+<figcaption>Log squeezes the right tail: a doubling counts far more than the same dollar step at the top.</figcaption>
+</figure>
 
 ```python
 # log1p handles zeros safely: log1p(x) = log(1 + x)
@@ -191,6 +371,51 @@ Problem with one-hot: explodes with high-cardinality features. 50,000 unique zip
 **Ordinal Encoding** assigns integers: Midtown = 0, Eastside = 1, Westpark = 2. Works when categories have genuine order — education levels (high school, bachelor's, master's, PhD), shirt sizes (S, M, L, XL). For neighborhoods, implies Westpark is "more" than Midtown — nonsense. Translation would be a lie.
 
 **Target Encoding** replaces each category with mean target value for that category. Midtown apartments average $2,050/month → "Midtown" becomes 2050. Handles high cardinality elegantly, packs signal into single column. Trap: computing means using same training data = leaking target into features. Model memorizes category-to-target mappings instead of learning generalizable patterns.
+
+<figure class="dg">
+<svg viewBox="0 0 480 234" role="img" aria-label="The neighborhood column encoded three ways: one-hot gives one 0 or 1 column per place, ordinal gives 0, 1, 2 with a fake order, and target encoding gives the mean rent per place, 2050 for Midtown.">
+<text class="h" x="20" y="22">One column, three encodings</text>
+<text class="s m" x="70" y="42" text-anchor="middle">value</text>
+<rect class="bx" x="20" y="50" width="100" height="28" rx="5"/><text class="s" x="70" y="68.2" text-anchor="middle">midtown</text>
+<rect class="bx" x="20" y="84" width="100" height="28" rx="5"/><text class="s" x="70" y="102.2" text-anchor="middle">eastside</text>
+<rect class="bx" x="20" y="118" width="100" height="28" rx="5"/><text class="s" x="70" y="136.2" text-anchor="middle">westpark</text>
+<text class="s ac" x="200" y="42" text-anchor="middle">one-hot</text>
+<rect class="bxa" x="150" y="50" width="34" height="28" rx="0"/>
+<text class="mono s" x="167" y="69" text-anchor="middle">1</text>
+<rect class="bx" x="184" y="50" width="34" height="28" rx="0"/>
+<text class="mono s" x="201" y="69" text-anchor="middle">0</text>
+<rect class="bx" x="218" y="50" width="34" height="28" rx="0"/>
+<text class="mono s" x="235" y="69" text-anchor="middle">0</text>
+<rect class="bx" x="150" y="84" width="34" height="28" rx="0"/>
+<text class="mono s" x="167" y="103" text-anchor="middle">0</text>
+<rect class="bxa" x="184" y="84" width="34" height="28" rx="0"/>
+<text class="mono s" x="201" y="103" text-anchor="middle">1</text>
+<rect class="bx" x="218" y="84" width="34" height="28" rx="0"/>
+<text class="mono s" x="235" y="103" text-anchor="middle">0</text>
+<rect class="bx" x="150" y="118" width="34" height="28" rx="0"/>
+<text class="mono s" x="167" y="137" text-anchor="middle">0</text>
+<rect class="bx" x="184" y="118" width="34" height="28" rx="0"/>
+<text class="mono s" x="201" y="137" text-anchor="middle">0</text>
+<rect class="bxa" x="218" y="118" width="34" height="28" rx="0"/>
+<text class="mono s" x="235" y="137" text-anchor="middle">1</text>
+<text class="s wa" x="310" y="42" text-anchor="middle">ordinal</text>
+<rect class="bxw" x="290" y="50" width="40" height="28" rx="5"/><text class="mono s" x="310" y="68.2" text-anchor="middle">0</text>
+<rect class="bxw" x="290" y="84" width="40" height="28" rx="5"/><text class="mono s" x="310" y="102.2" text-anchor="middle">1</text>
+<rect class="bxw" x="290" y="118" width="40" height="28" rx="5"/><text class="mono s" x="310" y="136.2" text-anchor="middle">2</text>
+<text class="s ok" x="410" y="42" text-anchor="middle">target</text>
+<rect class="bxo" x="370" y="50" width="80" height="28" rx="5"/><text class="mono s" x="410" y="68.2" text-anchor="middle">2050</text>
+<rect class="bxo" x="370" y="84" width="80" height="28" rx="5"/><text class="mono s" x="410" y="102.2" text-anchor="middle">807.5</text>
+<rect class="bxo" x="370" y="118" width="80" height="28" rx="5"/><text class="mono s" x="410" y="136.2" text-anchor="middle">1100</text>
+<text class="s ac" x="150" y="172">no fake order</text>
+<text class="s m" x="150" y="190">1 col per place</text>
+<text class="s wa" x="310" y="172" text-anchor="middle">fake</text>
+<text class="s wa" x="310" y="190" text-anchor="middle">order</text>
+<text class="s ok" x="410" y="172" text-anchor="middle">mean rent</text>
+<text class="s wa" x="410" y="190" text-anchor="middle">leak risk</text>
+<text class="s m" x="20" y="222">Eastside 807.5 = mean of 1600 and the bad $15</text>
+</svg>
+<figcaption>One-hot keeps places equal, ordinal invents an order, target encoding packs mean rent into one column.</figcaption>
+</figure>
 
 ```python
 import category_encoders as ce
@@ -248,6 +473,72 @@ df["month_cos"] = np.cos(2 * np.pi * df["list_month"] / 12)
 
 Need both sine and cosine — with only one, different months map to same value (sin is 0 for both month 6 and month 12). Together, create unique position on circle for every month. Same trick works for hour-of-day, day-of-week, anything that wraps around.
 
+<figure class="dg">
+<svg viewBox="0 0 480 310" role="img" aria-label="On a raw number line month 1 and month 12 are 11 apart. Placed on a circle with sine and cosine, December and January sit side by side.">
+<text class="h" x="20" y="18">Raw month vs circle</text>
+<line class="ln" x1="30" y1="70" x2="426" y2="70"/>
+<circle class="fa" cx="30" cy="70" r="4"/>
+<text class="s m" x="30" y="92" text-anchor="middle">1</text>
+<circle class="fm" cx="66" cy="70" r="3"/>
+<text class="s m" x="66" y="92" text-anchor="middle">2</text>
+<circle class="fm" cx="102" cy="70" r="3"/>
+<text class="s m" x="102" y="92" text-anchor="middle">3</text>
+<circle class="fm" cx="138" cy="70" r="3"/>
+<text class="s m" x="138" y="92" text-anchor="middle">4</text>
+<circle class="fm" cx="174" cy="70" r="3"/>
+<text class="s m" x="174" y="92" text-anchor="middle">5</text>
+<circle class="fm" cx="210" cy="70" r="3"/>
+<text class="s m" x="210" y="92" text-anchor="middle">6</text>
+<circle class="fm" cx="246" cy="70" r="3"/>
+<text class="s m" x="246" y="92" text-anchor="middle">7</text>
+<circle class="fm" cx="282" cy="70" r="3"/>
+<text class="s m" x="282" y="92" text-anchor="middle">8</text>
+<circle class="fm" cx="318" cy="70" r="3"/>
+<text class="s m" x="318" y="92" text-anchor="middle">9</text>
+<circle class="fm" cx="354" cy="70" r="3"/>
+<text class="s m" x="354" y="92" text-anchor="middle">10</text>
+<circle class="fm" cx="390" cy="70" r="3"/>
+<text class="s m" x="390" y="92" text-anchor="middle">11</text>
+<circle class="fa" cx="426" cy="70" r="4"/>
+<text class="s m" x="426" y="92" text-anchor="middle">12</text>
+<path class="lw dash" d="M30,58 Q228.0,42 426,58"/>
+<text class="s wa" x="228" y="42" text-anchor="middle">Jan to Dec: 11 apart</text>
+<circle class="ln" cx="150" cy="210" r="72"/>
+<circle class="fa" cx="186" cy="147.6" r="4"/>
+<text class="s ac" x="194" y="137.8" text-anchor="middle">1</text>
+<circle class="fm" cx="212.4" cy="174" r="3"/>
+<text class="s m" x="226.2" y="170" text-anchor="middle">2</text>
+<circle class="fm" cx="222" cy="210" r="3"/>
+<text class="s m" x="238" y="214" text-anchor="middle">3</text>
+<circle class="fm" cx="212.4" cy="246" r="3"/>
+<text class="s m" x="226.2" y="258" text-anchor="middle">4</text>
+<circle class="fm" cx="186" cy="272.4" r="3"/>
+<text class="s m" x="194" y="290.2" text-anchor="middle">5</text>
+<circle class="fm" cx="150" cy="282" r="3"/>
+<text class="s m" x="150" y="302" text-anchor="middle">6</text>
+<circle class="fm" cx="114" cy="272.4" r="3"/>
+<text class="s m" x="106" y="290.2" text-anchor="middle">7</text>
+<circle class="fm" cx="87.6" cy="246" r="3"/>
+<text class="s m" x="73.8" y="258" text-anchor="middle">8</text>
+<circle class="fm" cx="78" cy="210" r="3"/>
+<text class="s m" x="62" y="214" text-anchor="middle">9</text>
+<circle class="fm" cx="87.6" cy="174" r="3"/>
+<text class="s m" x="73.8" y="170" text-anchor="middle">10</text>
+<circle class="fm" cx="114" cy="147.6" r="3"/>
+<text class="s m" x="106" y="137.8" text-anchor="middle">11</text>
+<circle class="fa" cx="150" cy="138" r="4"/>
+<text class="s ac" x="150" y="126" text-anchor="middle">12</text>
+<line class="lo" x1="186" y1="147.646" x2="150" y2="138"/>
+<text class="mono s" x="260" y="176">x = sin(2π·m/12)</text>
+<text class="mono s" x="260" y="196">y = cos(2π·m/12)</text>
+<text class="s ok" x="260" y="226">Dec and Jan:</text>
+<text class="s ok" x="260" y="244">neighbours again</text>
+<text class="s m" x="260" y="274">sin alone: 6 and 12</text>
+<text class="s m" x="260" y="292">both give 0</text>
+</svg>
+<figcaption>Sine plus cosine put the months on a circle, so December and January become neighbours.</figcaption>
+</figure>
+
 ### Aggregation Features
 
 Most powerful features in tabular ML come from group-level statistics. Average rent in this neighborhood? How many listings? These inject context individual rows can't provide alone.
@@ -285,6 +576,30 @@ Once spent three days debugging model with 99% test accuracy that failed catastr
 Leakage comes in three flavors, all insidious because metrics look *great* right up until deployment.
 
 **Train-test contamination** — most common. Happens when you preprocess (scale, encode, impute) using full dataset before splitting. Compute mean for imputation using all data = test set info leaks into training. Fix is mechanical: split first, then preprocess. Fit every transformer on training data only.
+
+<figure class="dg">
+<svg viewBox="0 0 476 240" role="img" aria-label="Wrong order: fit the scaler or imputer on all rows, then split, so test statistics leak in. Right order: split first, fit on train only, then transform train and test with the same parameters.">
+<defs><marker id="b0302c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker><marker id="b0302d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="20" y="22">Wrong</text>
+<text class="h" x="256" y="22">Right</text>
+<rect class="bxw" x="20" y="36" width="200" height="32" rx="5"/><text class="s" x="120" y="56.2" text-anchor="middle">full data</text>
+<line class="lw" x1="120" y1="68" x2="120" y2="82" marker-end="url(#b0302c)"/>
+<rect class="bxw" x="20" y="84" width="200" height="40" rx="5"/><text class="s" x="120" y="100.2" text-anchor="middle">fit scaler / imputer</text><text class="s" x="120" y="116.2" text-anchor="middle">on ALL rows</text>
+<line class="lw" x1="120" y1="124" x2="120" y2="138" marker-end="url(#b0302c)"/>
+<rect class="bx" x="20" y="140" width="200" height="32" rx="5"/><text class="s" x="120" y="160.2" text-anchor="middle">then split</text>
+<line class="lw" x1="120" y1="172" x2="120" y2="186" marker-end="url(#b0302c)"/>
+<rect class="bxw" x="20" y="188" width="200" height="40" rx="5"/><text class="s wa" x="120" y="204.2" text-anchor="middle">test stats already</text><text class="s wa" x="120" y="220.2" text-anchor="middle">inside the model</text>
+<rect class="bxo" x="256" y="36" width="200" height="32" rx="5"/><text class="s" x="356" y="56.2" text-anchor="middle">full data</text>
+<line class="lo" x1="356" y1="68" x2="356" y2="82" marker-end="url(#b0302d)"/>
+<rect class="bx" x="256" y="84" width="200" height="40" rx="5"/><text class="s" x="356" y="100.2" text-anchor="middle">split first:</text><text class="s" x="356" y="116.2" text-anchor="middle">train | test</text>
+<line class="lo" x1="356" y1="124" x2="356" y2="138" marker-end="url(#b0302d)"/>
+<rect class="bxo" x="256" y="140" width="200" height="32" rx="5"/><text class="s" x="356" y="160.2" text-anchor="middle">fit on train only</text>
+<line class="lo" x1="356" y1="172" x2="356" y2="186" marker-end="url(#b0302d)"/>
+<rect class="bxo" x="256" y="188" width="200" height="40" rx="5"/><text class="s ok" x="356" y="204.2" text-anchor="middle">transform train</text><text class="s ok" x="356" y="220.2" text-anchor="middle">and test the same</text>
+<line class="gr" x1="238" y1="30" x2="238" y2="232"/>
+</svg>
+<figcaption>Split before you fit anything; the test set must never shape a transformer.</figcaption>
+</figure>
 
 ```python
 from sklearn.pipeline import Pipeline

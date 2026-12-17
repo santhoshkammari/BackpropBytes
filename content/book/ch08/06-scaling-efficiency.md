@@ -42,6 +42,37 @@ Make it tangible. Arithmetic for 1B parameter model using mixed precision (float
 | Activations (varies with batch size) | ~2–8 GB |
 | **Total** | **~18–24 GB** |
 
+<figure class="dg">
+<svg viewBox="0 0 480 404" role="img" aria-label="Stacked bar of GPU memory for a 1B model in mixed precision: params 2 GB, grads 2 GB, Adam states 8 GB, master weights 4 GB, then activations from 2 to 8 GB, reaching the 24 GB line of an RTX 3090 or 4090.">
+<text class="h" x="20" y="20">1B model, mixed precision</text>
+<line class="gr dash" x1="70" y1="44" x2="470" y2="44"/>
+<text class="s m" x="162" y="36">24 GB card (RTX 3090/4090)</text>
+<rect class="bx" x="70" y="352" width="80" height="28" rx="0"/>
+<text class="s" x="162" y="370.0">params 2 GB (FP16)</text>
+<rect class="bx" x="70" y="324" width="80" height="28" rx="0"/>
+<text class="s" x="162" y="342.0">grads 2 GB (FP16)</text>
+<rect class="bxw" x="70" y="212" width="80" height="112" rx="0"/>
+<text class="s" x="162" y="272.0">Adam states 8 GB (FP32)</text>
+<rect class="bx" x="70" y="156" width="80" height="56" rx="0"/>
+<text class="s" x="162" y="188.0">master weights 4 GB (FP32)</text>
+<rect class="bxa" x="70" y="128" width="80" height="28" rx="0"/>
+<text class="s" x="162" y="146.0">activations 2 GB+</text>
+<rect class="ln dash" x="70" y="44" width="80" height="84"/>
+<text class="s m" x="162" y="82">activations can grow with</text>
+<text class="s m" x="162" y="100">batch: total 18–24 GB</text>
+<path class="ln" d="M392,378 h6 V158 h-6"/>
+<text class="s wa" x="406" y="262">16 GB</text>
+<text class="s wa" x="406" y="280">before</text>
+<text class="s wa" x="406" y="298">any data</text>
+<text class="s m" x="62" y="384" text-anchor="end">0</text>
+<text class="s m" x="62" y="272" text-anchor="end">8</text>
+<text class="s m" x="62" y="160" text-anchor="end">16</text>
+<text class="s m" x="62" y="48" text-anchor="end">24</text>
+<text class="s m" x="62" y="398" text-anchor="end">GB</text>
+</svg>
+<figcaption>Parameters are the smallest slice: Adam states and the FP32 master copy take most of the 16 GB before any data arrives.</figcaption>
+</figure>
+
 That 1B model barely fits on 24 GB consumer GPU (RTX 3090/4090) with small batch size. Now think about 7B model: 7× everything, roughly 130–140 GB for parameters, gradients, and optimizer state alone — before activations. Need at least two A100-80GB GPUs, and throughput still not addressed.
 
 This drives everything in this section. Every technique here — distributed training, mixed precision, gradient checkpointing, sharding — exists because VRAM runs out. Need split work or shrink memory footprint.
@@ -131,6 +162,72 @@ This trades compute for memory more aggressively. In normal forward pass, every 
 
 With **gradient checkpointing** (also called activation checkpointing or activation recomputation), save activations only at chosen "checkpoint" layers. When backward pass reaches layer whose activations were not saved, it recomputes them on-the-fly from nearest checkpoint. This cuts activation memory from O(N) to about O(√N) for N layers, at cost of about 30% extra compute time — parts of forward pass run twice.
 
+<figure class="dg">
+<svg viewBox="0 0 480 336" role="img" aria-label="Three rows of 16 layers. Normal training keeps all 16 activations. Checkpointing keeps only layers 1, 5, 9 and 13. During backward through layers 9 to 12, those activations are recomputed from checkpoint 9, so at most 8 are kept at once.">
+<defs><marker id="b0806a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b0806b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="24" y="22">Normal: save every layer</text>
+<rect class="bxa" x="24" y="32" width="26" height="28" rx="3"/><text class="s" x="37" y="51" text-anchor="middle">1</text>
+<rect class="bxa" x="52" y="32" width="26" height="28" rx="3"/><text class="s" x="65" y="51" text-anchor="middle">2</text>
+<rect class="bxa" x="80" y="32" width="26" height="28" rx="3"/><text class="s" x="93" y="51" text-anchor="middle">3</text>
+<rect class="bxa" x="108" y="32" width="26" height="28" rx="3"/><text class="s" x="121" y="51" text-anchor="middle">4</text>
+<rect class="bxa" x="136" y="32" width="26" height="28" rx="3"/><text class="s" x="149" y="51" text-anchor="middle">5</text>
+<rect class="bxa" x="164" y="32" width="26" height="28" rx="3"/><text class="s" x="177" y="51" text-anchor="middle">6</text>
+<rect class="bxa" x="192" y="32" width="26" height="28" rx="3"/><text class="s" x="205" y="51" text-anchor="middle">7</text>
+<rect class="bxa" x="220" y="32" width="26" height="28" rx="3"/><text class="s" x="233" y="51" text-anchor="middle">8</text>
+<rect class="bxa" x="248" y="32" width="26" height="28" rx="3"/><text class="s" x="261" y="51" text-anchor="middle">9</text>
+<rect class="bxa" x="276" y="32" width="26" height="28" rx="3"/><text class="s" x="289" y="51" text-anchor="middle">10</text>
+<rect class="bxa" x="304" y="32" width="26" height="28" rx="3"/><text class="s" x="317" y="51" text-anchor="middle">11</text>
+<rect class="bxa" x="332" y="32" width="26" height="28" rx="3"/><text class="s" x="345" y="51" text-anchor="middle">12</text>
+<rect class="bxa" x="360" y="32" width="26" height="28" rx="3"/><text class="s" x="373" y="51" text-anchor="middle">13</text>
+<rect class="bxa" x="388" y="32" width="26" height="28" rx="3"/><text class="s" x="401" y="51" text-anchor="middle">14</text>
+<rect class="bxa" x="416" y="32" width="26" height="28" rx="3"/><text class="s" x="429" y="51" text-anchor="middle">15</text>
+<rect class="bxa" x="444" y="32" width="26" height="28" rx="3"/><text class="s" x="457" y="51" text-anchor="middle">16</text>
+<text class="s wa" x="24" y="80">memory O(N): 16 activations kept</text>
+<text class="h" x="24" y="112">Checkpointing: keep every 4th</text>
+<rect class="bxa" x="24" y="122" width="26" height="28" rx="3"/><text class="s" x="37" y="141" text-anchor="middle">1</text>
+<rect class="bx dash" x="52" y="122" width="26" height="28" rx="3"/><text class="s m" x="65" y="141" text-anchor="middle">2</text>
+<rect class="bx dash" x="80" y="122" width="26" height="28" rx="3"/><text class="s m" x="93" y="141" text-anchor="middle">3</text>
+<rect class="bx dash" x="108" y="122" width="26" height="28" rx="3"/><text class="s m" x="121" y="141" text-anchor="middle">4</text>
+<rect class="bxa" x="136" y="122" width="26" height="28" rx="3"/><text class="s" x="149" y="141" text-anchor="middle">5</text>
+<rect class="bx dash" x="164" y="122" width="26" height="28" rx="3"/><text class="s m" x="177" y="141" text-anchor="middle">6</text>
+<rect class="bx dash" x="192" y="122" width="26" height="28" rx="3"/><text class="s m" x="205" y="141" text-anchor="middle">7</text>
+<rect class="bx dash" x="220" y="122" width="26" height="28" rx="3"/><text class="s m" x="233" y="141" text-anchor="middle">8</text>
+<rect class="bxa" x="248" y="122" width="26" height="28" rx="3"/><text class="s" x="261" y="141" text-anchor="middle">9</text>
+<rect class="bx dash" x="276" y="122" width="26" height="28" rx="3"/><text class="s m" x="289" y="141" text-anchor="middle">10</text>
+<rect class="bx dash" x="304" y="122" width="26" height="28" rx="3"/><text class="s m" x="317" y="141" text-anchor="middle">11</text>
+<rect class="bx dash" x="332" y="122" width="26" height="28" rx="3"/><text class="s m" x="345" y="141" text-anchor="middle">12</text>
+<rect class="bxa" x="360" y="122" width="26" height="28" rx="3"/><text class="s" x="373" y="141" text-anchor="middle">13</text>
+<rect class="bx dash" x="388" y="122" width="26" height="28" rx="3"/><text class="s m" x="401" y="141" text-anchor="middle">14</text>
+<rect class="bx dash" x="416" y="122" width="26" height="28" rx="3"/><text class="s m" x="429" y="141" text-anchor="middle">15</text>
+<rect class="bx dash" x="444" y="122" width="26" height="28" rx="3"/><text class="s m" x="457" y="141" text-anchor="middle">16</text>
+<text class="s m" x="24" y="170">4 checkpoints kept, the rest dropped</text>
+<text class="h" x="24" y="202">Backward reaches layers 9–12</text>
+<rect class="bxa" x="24" y="236" width="26" height="28" rx="3"/><text class="s" x="37" y="255" text-anchor="middle">1</text>
+<rect class="bx dash" x="52" y="236" width="26" height="28" rx="3"/><text class="s m" x="65" y="255" text-anchor="middle">2</text>
+<rect class="bx dash" x="80" y="236" width="26" height="28" rx="3"/><text class="s m" x="93" y="255" text-anchor="middle">3</text>
+<rect class="bx dash" x="108" y="236" width="26" height="28" rx="3"/><text class="s m" x="121" y="255" text-anchor="middle">4</text>
+<rect class="bxa" x="136" y="236" width="26" height="28" rx="3"/><text class="s" x="149" y="255" text-anchor="middle">5</text>
+<rect class="bx dash" x="164" y="236" width="26" height="28" rx="3"/><text class="s m" x="177" y="255" text-anchor="middle">6</text>
+<rect class="bx dash" x="192" y="236" width="26" height="28" rx="3"/><text class="s m" x="205" y="255" text-anchor="middle">7</text>
+<rect class="bx dash" x="220" y="236" width="26" height="28" rx="3"/><text class="s m" x="233" y="255" text-anchor="middle">8</text>
+<rect class="bxw" x="248" y="236" width="26" height="28" rx="3"/><text class="s" x="261" y="255" text-anchor="middle">9</text>
+<rect class="bxw" x="276" y="236" width="26" height="28" rx="3"/><text class="s" x="289" y="255" text-anchor="middle">10</text>
+<rect class="bxw" x="304" y="236" width="26" height="28" rx="3"/><text class="s" x="317" y="255" text-anchor="middle">11</text>
+<rect class="bxw" x="332" y="236" width="26" height="28" rx="3"/><text class="s" x="345" y="255" text-anchor="middle">12</text>
+<rect class="bxo" x="360" y="236" width="26" height="28" rx="3"/><text class="s" x="373" y="255" text-anchor="middle">13</text>
+<rect class="bxo" x="388" y="236" width="26" height="28" rx="3"/><text class="s" x="401" y="255" text-anchor="middle">14</text>
+<rect class="bxo" x="416" y="236" width="26" height="28" rx="3"/><text class="s" x="429" y="255" text-anchor="middle">15</text>
+<rect class="bxo" x="444" y="236" width="26" height="28" rx="3"/><text class="s" x="457" y="255" text-anchor="middle">16</text>
+<path class="la" d="M252,226 H356" marker-end="url(#b0806b)"/>
+<text class="s ac" x="364" y="230">recompute</text>
+<path class="ln" d="M354,274 H254" marker-end="url(#b0806a)"/>
+<text class="s m" x="244" y="278" text-anchor="end">backward</text>
+<text class="s ok" x="24" y="306">at most 4 checkpoints + 4 recomputed = 8, not 16</text>
+<text class="s wa" x="24" y="326">cost: parts of forward run twice (~30%)</text>
+</svg>
+<figcaption>Keep only a few checkpoints; when backward reaches a segment, rerun its forward pass from the nearest checkpoint.</figcaption>
+</figure>
+
 ```python
 from torch.utils.checkpoint import checkpoint
 
@@ -159,6 +256,48 @@ PyTorch offers two implementations of this idea. One you should never touch.
 Core operation is **all-reduce**. Every GPU computes gradients for local batch. Every GPU must end with average of all gradients. Naive plan — send everything to one GPU, average there, send back — creates bottleneck. Ring all-reduce avoids that.
 
 Imagine GPUs in ring. Each GPU splits gradient tensor into N chunks (N = GPU count). In first phase (reduce-scatter), each GPU sends one chunk to neighbor and receives one from other side, adding as chunks move around ring. After N-1 steps, each GPU holds fully reduced version of one chunk. In second phase (all-gather), complete chunks circulate until every GPU has full result. Key point: each GPU sends and receives simultaneously at every step, saturating network bandwidth. Total data each GPU sends is 2 × (N-1)/N times gradient size — approaching 2× gradient size no matter how many GPUs you add. That is bandwidth-optimal.
+
+<figure class="dg">
+<svg viewBox="0 0 480 388" role="img" aria-label="Four GPUs in a ring, each sending to the next. Each GPU splits its gradients into 4 chunks. After reduce-scatter each GPU holds one fully summed chunk. All-gather then shares them. Each GPU sends 1.5 times the gradient size.">
+<defs><marker id="b0806c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
+<rect class="bx" x="60" y="40" width="120" height="60" rx="6"/>
+<text class="s" x="120" y="60" text-anchor="middle">GPU 0</text>
+<rect class="fm" x="76" y="70" width="20" height="18" rx="2"/>
+<rect class="fa" x="100" y="70" width="20" height="18" rx="2"/>
+<rect class="fm" x="124" y="70" width="20" height="18" rx="2"/>
+<rect class="fm" x="148" y="70" width="20" height="18" rx="2"/>
+<rect class="bx" x="300" y="40" width="120" height="60" rx="6"/>
+<text class="s" x="360" y="60" text-anchor="middle">GPU 1</text>
+<rect class="fm" x="316" y="70" width="20" height="18" rx="2"/>
+<rect class="fm" x="340" y="70" width="20" height="18" rx="2"/>
+<rect class="fa" x="364" y="70" width="20" height="18" rx="2"/>
+<rect class="fm" x="388" y="70" width="20" height="18" rx="2"/>
+<rect class="bx" x="300" y="190" width="120" height="60" rx="6"/>
+<text class="s" x="360" y="210" text-anchor="middle">GPU 2</text>
+<rect class="fm" x="316" y="220" width="20" height="18" rx="2"/>
+<rect class="fm" x="340" y="220" width="20" height="18" rx="2"/>
+<rect class="fm" x="364" y="220" width="20" height="18" rx="2"/>
+<rect class="fa" x="388" y="220" width="20" height="18" rx="2"/>
+<rect class="bx" x="60" y="190" width="120" height="60" rx="6"/>
+<text class="s" x="120" y="210" text-anchor="middle">GPU 3</text>
+<rect class="fa" x="76" y="220" width="20" height="18" rx="2"/>
+<rect class="fm" x="100" y="220" width="20" height="18" rx="2"/>
+<rect class="fm" x="124" y="220" width="20" height="18" rx="2"/>
+<rect class="fm" x="148" y="220" width="20" height="18" rx="2"/>
+<path class="la" d="M182,70 H298" marker-end="url(#b0806c)"/>
+<path class="la" d="M360,102 V188" marker-end="url(#b0806c)"/>
+<path class="la" d="M298,220 H182" marker-end="url(#b0806c)"/>
+<path class="la" d="M120,188 V102" marker-end="url(#b0806c)"/>
+<text class="s m" x="240" y="140" text-anchor="middle">each step: send 1 chunk,</text>
+<text class="s m" x="240" y="158" text-anchor="middle">receive 1 chunk</text>
+<text class="s" x="20" y="290">1. reduce-scatter, N−1 = 3 steps: each GPU</text>
+<text class="s" x="38" y="308">ends with one fully summed chunk (bright)</text>
+<text class="s" x="20" y="332">2. all-gather, 3 more steps: every GPU</text>
+<text class="s" x="38" y="350">gets all the summed chunks</text>
+<text class="s ok" x="20" y="376">sent per GPU: 2·(N−1)/N = 1.5× the gradients</text>
+</svg>
+<figcaption>In a ring every GPU sends and receives at the same time, so the data each GPU sends stays under 2× the gradient size however many GPUs join.</figcaption>
+</figure>
 
 But DDP does not wait for whole backward pass before communication starts. It uses **gradient bucketing**: as gradients are computed layer by layer during backward pass, they are grouped into buckets (25 MB each by default). Once bucket fills, its all-reduce starts in background on separate CUDA stream, overlapping communication with computation of earlier layers' gradients. By backward-pass end, most gradient synchronization is already finished.
 
@@ -220,6 +359,49 @@ Core insight: most memory sitting on each GPU during DDP training is redundant. 
 
 PyTorch's **FSDP** (Fully Sharded Data Parallel) is basically ZeRO Stage 3 built into PyTorch. Same idea. Different implementation. Practical difference: FSDP integrates tightly with PyTorch's API and ecosystem, while DeepSpeed offers more advanced features (NVMe offloading, custom optimizers, more knobs) and tends to edge ahead at massive scale (64+ GPUs).
 
+<figure class="dg">
+<svg viewBox="0 0 480 328" role="img" aria-label="Memory per GPU with 4 GPUs. DDP keeps full params, grads and optimizer state. ZeRO-1 keeps a quarter of the optimizer state. ZeRO-2 also keeps a quarter of the grads. ZeRO-3 keeps a quarter of everything.">
+<text class="s m" x="100" y="22">P params, G grads, O optimizer state</text>
+<text class="h" x="20" y="61">DDP</text>
+<rect class="ln dash" x="100" y="38" width="240" height="34"/>
+<rect class="bxa" x="100" y="38" width="40" height="34" rx="0"/>
+<text x="120.0" y="60" text-anchor="middle">P</text>
+<rect class="bx" x="140" y="38" width="40" height="34" rx="0"/>
+<text x="160.0" y="60" text-anchor="middle">G</text>
+<rect class="bxw" x="180" y="38" width="160" height="34" rx="0"/>
+<text x="260.0" y="60" text-anchor="middle">O</text>
+<text class="mono" x="352" y="60">P + G + O</text>
+<text class="h" x="20" y="121">ZeRO-1</text>
+<rect class="ln dash" x="100" y="98" width="240" height="34"/>
+<rect class="bxa" x="100" y="98" width="40" height="34" rx="0"/>
+<text x="120.0" y="120" text-anchor="middle">P</text>
+<rect class="bx" x="140" y="98" width="40" height="34" rx="0"/>
+<text x="160.0" y="120" text-anchor="middle">G</text>
+<rect class="bxw" x="180" y="98" width="40" height="34" rx="0"/>
+<text x="200.0" y="120" text-anchor="middle">O/N</text>
+<text class="mono" x="352" y="120">P + G + O/N</text>
+<text class="h" x="20" y="181">ZeRO-2</text>
+<rect class="ln dash" x="100" y="158" width="240" height="34"/>
+<rect class="bxa" x="100" y="158" width="40" height="34" rx="0"/>
+<text x="120.0" y="180" text-anchor="middle">P</text>
+<rect class="bx" x="140" y="158" width="10" height="34" rx="0"/>
+<rect class="bxw" x="150" y="158" width="40" height="34" rx="0"/>
+<text x="170.0" y="180" text-anchor="middle">O/N</text>
+<text class="mono" x="352" y="180">P + G/N + O/N</text>
+<text class="h" x="20" y="241">ZeRO-3</text>
+<rect class="ln dash" x="100" y="218" width="240" height="34"/>
+<rect class="bxa" x="100" y="218" width="10" height="34" rx="0"/>
+<rect class="bx" x="110" y="218" width="10" height="34" rx="0"/>
+<rect class="bxw" x="120" y="218" width="40" height="34" rx="0"/>
+<text x="140.0" y="240" text-anchor="middle">O/N</text>
+<text class="mono" x="352" y="240">(P+G+O) / N</text>
+<text class="s m" x="100" y="290">FSDP is PyTorch's ZeRO-3</text>
+<text class="s ok" x="20" y="316">↓ less memory per GPU</text>
+<text class="s wa" x="260" y="316">↓ more communication</text>
+</svg>
+<figcaption>Each ZeRO stage splits one more part across the N GPUs (here N = 4): the dashed outline shows what DDP would keep.</figcaption>
+</figure>
+
 ```python
 from torch.distributed.fsdp import FullyShardedDataParallel as FSDP
 from torch.distributed.fsdp import MixedPrecision
@@ -254,6 +436,111 @@ Requirement: fast interconnect between GPUs. Tensor parallelism communicates at 
 
 In practice, problem appears: **pipeline bubbles**. At start and end of batch, some GPUs sit idle because pipeline is not full yet. With 4 stages and 4 micro-batches, first GPU finishes its forward passes before last GPU has started, and same pattern reverses during backward pass. Micro-batching helps — more micro-batches means fuller pipeline — but bubble never fully disappears. Typical pipeline efficiency is 80–90%, so 10–20% of GPU time gets wasted waiting.
 
+<figure class="dg">
+<svg viewBox="0 0 480 274" role="img" aria-label="A grid of 4 GPUs over 14 time slots. Forward passes F1 to F4 move down the stages one slot at a time, then backward passes come back up. Empty slots at the start and end of each row are the idle bubble.">
+<text class="s ac" x="168" y="22" text-anchor="middle">forward</text>
+<text class="s ok" x="364" y="22" text-anchor="middle">backward</text>
+<text class="s" x="12" y="56">GPU 0</text>
+<rect class="bxa" x="70" y="36" width="26" height="30" rx="3"/>
+<text class="s" x="83" y="56" text-anchor="middle">F1</text>
+<rect class="bxa" x="98" y="36" width="26" height="30" rx="3"/>
+<text class="s" x="111" y="56" text-anchor="middle">F2</text>
+<rect class="bxa" x="126" y="36" width="26" height="30" rx="3"/>
+<text class="s" x="139" y="56" text-anchor="middle">F3</text>
+<rect class="bxa" x="154" y="36" width="26" height="30" rx="3"/>
+<text class="s" x="167" y="56" text-anchor="middle">F4</text>
+<rect class="bxw" x="182" y="36" width="26" height="30" rx="3"/>
+<rect class="bxw" x="210" y="36" width="26" height="30" rx="3"/>
+<rect class="bxw" x="238" y="36" width="26" height="30" rx="3"/>
+<rect class="bxw" x="266" y="36" width="26" height="30" rx="3"/>
+<rect class="bxw" x="294" y="36" width="26" height="30" rx="3"/>
+<rect class="bxw" x="322" y="36" width="26" height="30" rx="3"/>
+<rect class="bxo" x="350" y="36" width="26" height="30" rx="3"/>
+<text class="s" x="363" y="56" text-anchor="middle">B4</text>
+<rect class="bxo" x="378" y="36" width="26" height="30" rx="3"/>
+<text class="s" x="391" y="56" text-anchor="middle">B3</text>
+<rect class="bxo" x="406" y="36" width="26" height="30" rx="3"/>
+<text class="s" x="419" y="56" text-anchor="middle">B2</text>
+<rect class="bxo" x="434" y="36" width="26" height="30" rx="3"/>
+<text class="s" x="447" y="56" text-anchor="middle">B1</text>
+<text class="s" x="12" y="90">GPU 1</text>
+<rect class="bxw" x="70" y="70" width="26" height="30" rx="3"/>
+<rect class="bxa" x="98" y="70" width="26" height="30" rx="3"/>
+<text class="s" x="111" y="90" text-anchor="middle">F1</text>
+<rect class="bxa" x="126" y="70" width="26" height="30" rx="3"/>
+<text class="s" x="139" y="90" text-anchor="middle">F2</text>
+<rect class="bxa" x="154" y="70" width="26" height="30" rx="3"/>
+<text class="s" x="167" y="90" text-anchor="middle">F3</text>
+<rect class="bxa" x="182" y="70" width="26" height="30" rx="3"/>
+<text class="s" x="195" y="90" text-anchor="middle">F4</text>
+<rect class="bxw" x="210" y="70" width="26" height="30" rx="3"/>
+<rect class="bxw" x="238" y="70" width="26" height="30" rx="3"/>
+<rect class="bxw" x="266" y="70" width="26" height="30" rx="3"/>
+<rect class="bxw" x="294" y="70" width="26" height="30" rx="3"/>
+<rect class="bxo" x="322" y="70" width="26" height="30" rx="3"/>
+<text class="s" x="335" y="90" text-anchor="middle">B4</text>
+<rect class="bxo" x="350" y="70" width="26" height="30" rx="3"/>
+<text class="s" x="363" y="90" text-anchor="middle">B3</text>
+<rect class="bxo" x="378" y="70" width="26" height="30" rx="3"/>
+<text class="s" x="391" y="90" text-anchor="middle">B2</text>
+<rect class="bxo" x="406" y="70" width="26" height="30" rx="3"/>
+<text class="s" x="419" y="90" text-anchor="middle">B1</text>
+<rect class="bxw" x="434" y="70" width="26" height="30" rx="3"/>
+<text class="s" x="12" y="124">GPU 2</text>
+<rect class="bxw" x="70" y="104" width="26" height="30" rx="3"/>
+<rect class="bxw" x="98" y="104" width="26" height="30" rx="3"/>
+<rect class="bxa" x="126" y="104" width="26" height="30" rx="3"/>
+<text class="s" x="139" y="124" text-anchor="middle">F1</text>
+<rect class="bxa" x="154" y="104" width="26" height="30" rx="3"/>
+<text class="s" x="167" y="124" text-anchor="middle">F2</text>
+<rect class="bxa" x="182" y="104" width="26" height="30" rx="3"/>
+<text class="s" x="195" y="124" text-anchor="middle">F3</text>
+<rect class="bxa" x="210" y="104" width="26" height="30" rx="3"/>
+<text class="s" x="223" y="124" text-anchor="middle">F4</text>
+<rect class="bxw" x="238" y="104" width="26" height="30" rx="3"/>
+<rect class="bxw" x="266" y="104" width="26" height="30" rx="3"/>
+<rect class="bxo" x="294" y="104" width="26" height="30" rx="3"/>
+<text class="s" x="307" y="124" text-anchor="middle">B4</text>
+<rect class="bxo" x="322" y="104" width="26" height="30" rx="3"/>
+<text class="s" x="335" y="124" text-anchor="middle">B3</text>
+<rect class="bxo" x="350" y="104" width="26" height="30" rx="3"/>
+<text class="s" x="363" y="124" text-anchor="middle">B2</text>
+<rect class="bxo" x="378" y="104" width="26" height="30" rx="3"/>
+<text class="s" x="391" y="124" text-anchor="middle">B1</text>
+<rect class="bxw" x="406" y="104" width="26" height="30" rx="3"/>
+<rect class="bxw" x="434" y="104" width="26" height="30" rx="3"/>
+<text class="s" x="12" y="158">GPU 3</text>
+<rect class="bxw" x="70" y="138" width="26" height="30" rx="3"/>
+<rect class="bxw" x="98" y="138" width="26" height="30" rx="3"/>
+<rect class="bxw" x="126" y="138" width="26" height="30" rx="3"/>
+<rect class="bxa" x="154" y="138" width="26" height="30" rx="3"/>
+<text class="s" x="167" y="158" text-anchor="middle">F1</text>
+<rect class="bxa" x="182" y="138" width="26" height="30" rx="3"/>
+<text class="s" x="195" y="158" text-anchor="middle">F2</text>
+<rect class="bxa" x="210" y="138" width="26" height="30" rx="3"/>
+<text class="s" x="223" y="158" text-anchor="middle">F3</text>
+<rect class="bxa" x="238" y="138" width="26" height="30" rx="3"/>
+<text class="s" x="251" y="158" text-anchor="middle">F4</text>
+<rect class="bxo" x="266" y="138" width="26" height="30" rx="3"/>
+<text class="s" x="279" y="158" text-anchor="middle">B4</text>
+<rect class="bxo" x="294" y="138" width="26" height="30" rx="3"/>
+<text class="s" x="307" y="158" text-anchor="middle">B3</text>
+<rect class="bxo" x="322" y="138" width="26" height="30" rx="3"/>
+<text class="s" x="335" y="158" text-anchor="middle">B2</text>
+<rect class="bxo" x="350" y="138" width="26" height="30" rx="3"/>
+<text class="s" x="363" y="158" text-anchor="middle">B1</text>
+<rect class="bxw" x="378" y="138" width="26" height="30" rx="3"/>
+<rect class="bxw" x="406" y="138" width="26" height="30" rx="3"/>
+<rect class="bxw" x="434" y="138" width="26" height="30" rx="3"/>
+<text class="s m" x="462" y="194" text-anchor="end">time →</text>
+<rect class="bxw" x="12" y="206" width="20" height="16" rx="3"/>
+<text class="s wa" x="40" y="219">idle = bubble</text>
+<text class="s" x="12" y="244">4 stages, 4 micro-batches: each GPU idles 6 of 14 slots</text>
+<text class="s m" x="12" y="264">more micro-batches shrink the bubble</text>
+</svg>
+<figcaption>Each GPU waits while the pipeline fills and drains; those empty slots are the bubble.</figcaption>
+</figure>
+
 Plain truth: pipeline parallelism feels least elegant of the three approaches. Bubble overhead is real, scheduling gets complicated (GPT-style interleaved schedules, 1F1B scheduling), and debugging pipeline-parallel code is painful. But for very deep models that need splits across many nodes, sometimes it is only option.
 
 ### 3D Parallelism: Combining Everything
@@ -279,6 +566,34 @@ Standard self-attention computes N × N matrix (N = sequence length) of attentio
 
 Result: memory drops from O(N²) to O(N) in sequence length, and wall-clock time falls by 2–4× because GPU spends less time waiting on memory transfers and more time doing math. And this part surprises people: it is *exact*. Flash Attention gives mathematically identical result to standard attention. No approximation. No accuracy loss. Pure scheduling optimization that respects GPU memory hierarchy.
 
+<figure class="dg">
+<svg viewBox="0 0 480 322" role="img" aria-label="Left: standard attention writes the full N by N score matrix to slow HBM and reads it back. Right: Flash Attention loads small tiles of Q, K and V into fast SRAM, computes there, and writes only the output O back to HBM.">
+<defs><marker id="b0806d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="b0806e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h wa" x="120" y="24" text-anchor="middle">Standard</text><text class="h ok" x="360" y="24" text-anchor="middle">Flash Attention</text>
+<rect class="bx" x="20" y="36" width="200" height="214" rx="6"/><text class="s m" x="28" y="54">HBM (80 GB, slow)</text>
+<rect class="bx" x="30" y="66" width="16" height="96" rx="2"/><rect class="bx" x="52" y="66" width="16" height="96" rx="2"/><rect class="bx" x="74" y="66" width="16" height="96" rx="2"/>
+<text class="s" x="38" y="180" text-anchor="middle">Q</text><text class="s" x="60" y="180" text-anchor="middle">K</text><text class="s" x="82" y="180" text-anchor="middle">V</text>
+<rect class="bxw" x="104" y="66" width="100" height="96" rx="0"/>
+<path class="gr" d="M129,66 V162 M154,66 V162 M179,66 V162 M104,90 H204 M104,114 H204 M104,138 H204"/>
+<text class="s wa" x="154" y="180" text-anchor="middle">scores N × N</text>
+<text class="s wa" x="120" y="208" text-anchor="middle">4096² ≈ 16.8M per head</text>
+<text class="s wa" x="120" y="232" text-anchor="middle">3 trips through HBM</text>
+<text class="wa" x="120" y="276" text-anchor="middle">memory O(N²)</text>
+<rect class="bx" x="260" y="36" width="200" height="104" rx="6"/><text class="s m" x="268" y="54">HBM</text>
+<rect class="bx" x="272" y="62" width="16" height="60" rx="2"/><rect class="bx" x="298" y="62" width="16" height="60" rx="2"/><rect class="bx" x="324" y="62" width="16" height="60" rx="2"/><rect class="bxo" x="420" y="62" width="16" height="60" rx="2"/>
+<rect class="fa" x="272" y="62" width="16" height="15"/><rect class="fa" x="298" y="77" width="16" height="15"/><rect class="fa" x="324" y="77" width="16" height="15"/>
+<text class="s" x="280" y="134" text-anchor="middle">Q</text><text class="s" x="306" y="134" text-anchor="middle">K</text><text class="s" x="332" y="134" text-anchor="middle">V</text><text class="s" x="428" y="134" text-anchor="middle">O</text>
+<path class="la" d="M306,142 V172" marker-end="url(#b0806d)"/><text class="s ac" x="314" y="162">load tiles</text>
+<rect class="bxa" x="270" y="176" width="180" height="60" rx="6"/><text class="s" x="360" y="196" text-anchor="middle">SRAM ~100 KB per SM</text>
+<rect class="fa" x="345" y="206" width="22" height="22"/><text class="s" x="375" y="222">tile</text>
+<path class="lo" d="M428,174 V124" marker-end="url(#b0806e)"/><text class="s ok" x="436" y="156">O</text>
+<text class="s ok" x="360" y="258" text-anchor="middle">N × N never stored</text>
+<text class="ok" x="360" y="276" text-anchor="middle">memory O(N)</text>
+<text class="s m" x="240" y="310" text-anchor="middle">same exact result, 2–4× faster</text>
+</svg>
+<figcaption>Flash Attention works on small tiles inside fast SRAM, so the big N × N score matrix is never written to slow HBM.</figcaption>
+</figure>
+
 In practice, you do not implement Flash Attention yourself. PyTorch 2.0+ includes it automatically through `torch.nn.functional.scaled_dot_product_attention`, and Hugging Face transformers enable it with one flag. Standard now. No reason not to use it.
 
 ## Scaling Laws: How to Spend Your Compute Budget
@@ -299,6 +614,37 @@ D\* ≈ 20 × N
 
 That is, train on about 20 tokens per parameter. Compute budget relates to both as C ≈ 6 × N × D (where C is in FLOPs). A 7B parameter model should ideally see about 140 billion tokens. A 70B model should see about 1.4 trillion tokens.
 
+<figure class="dg">
+<svg viewBox="0 0 480 318" role="img" aria-label="Log-log plot of training tokens against model size. The Chinchilla line D = 20 N passes through 7B with 140B tokens and 70B with 1.4T tokens. LLaMA-1 7B sits above the line at 1T tokens.">
+<path class="ln" d="M70,40 V270 H400"/>
+<text class="s m" x="70" y="288" text-anchor="middle">1B</text>
+<text class="s m" x="230" y="288" text-anchor="middle">10B</text>
+<text class="s m" x="390" y="288" text-anchor="middle">100B</text>
+<text class="s m" x="62" y="274" text-anchor="end">10B</text>
+<line class="gr" x1="70" y1="270" x2="400" y2="270"/>
+<text class="s m" x="62" y="204" text-anchor="end">100B</text>
+<line class="gr" x1="70" y1="200" x2="400" y2="200"/>
+<text class="s m" x="62" y="134" text-anchor="end">1T</text>
+<line class="gr" x1="70" y1="130" x2="400" y2="130"/>
+<text class="s m" x="62" y="64" text-anchor="end">10T</text>
+<line class="gr" x1="70" y1="60" x2="400" y2="60"/>
+<path class="lo" d="M70,248.9 L390,108.9"/>
+<text class="s ok" x="310" y="172">D = 20·N (Chinchilla)</text>
+<line class="gr dash" x1="205" y1="134" x2="205" y2="186"/>
+<circle class="fo" cx="205" cy="190" r="5"/><circle class="fo" cx="365" cy="120" r="5"/><circle class="fa" cx="205" cy="130" r="5"/>
+<text class="s" x="213" y="206">7B → 140B tokens</text>
+<text class="s" x="357" y="112" text-anchor="end">70B → 1.4T</text>
+<text class="s ac" x="213" y="126">LLaMA-1 7B: 1T</text>
+<text class="s wa" x="280" y="250">below line: undertrained</text>
+<rect class="bx" x="84" y="34" width="150" height="50" rx="6"/>
+<text x="94" y="54">C ≈ 6·N·D</text>
+<text x="94" y="74">N = √(C/120)</text>
+<text class="s m" x="74" y="22">tokens D</text>
+<text class="s m" x="400" y="308" text-anchor="end">model size N (params) →</text>
+</svg>
+<figcaption>Compute-optimal models sit on the line of 20 tokens per parameter; a model far below it is undertrained.</figcaption>
+</figure>
+
 This single insight reshaped field. It explains why LLaMA-1 (7B) trained on 1 trillion tokens — far more than earlier models of similar size. It shifted conversation from "how big can model get" to "do we have enough data."
 
 Best part of scaling laws: aside from high-level empirical result, no one fully knows *why* they hold so cleanly. We know loss decreases as power law with compute. We can fit exponents. But theoretical reason neural networks show such predictable scaling is still active research. It works. We can plan around it. We still do not fully know why.
@@ -316,6 +662,74 @@ Model architecture and distributed training setup get most attention. Quieter qu
 **Grid search** tries every combination from predefined grid. Exhaustive and exponential: 3 learning rates × 3 batch sizes × 3 dropout rates = 27 experiments. Add two more hyperparameters and you reach 243. Problem: grid search gives equal budget to every dimension, even ones that barely matter.
 
 **Random search** samples from distributions at random. Sounds careless. Works surprisingly well. **Bergstra & Bengio (2012)** showed why: most hyperparameters do not matter equally. Learning rate might explain 80% of performance variation, while dropout explains 5%. A 5×5 grid gives only 5 unique learning rates across 25 experiments. Random search gives 25 unique learning rates — sampling important dimension 5× more densely. With 60 random trials, you have 95% chance of finding configuration within top 5% of search space for dimensions that matter.
+
+<figure class="dg">
+<svg viewBox="0 0 480 322" role="img" aria-label="Two squares of 25 runs each, learning rate across and dropout up. The grid tries only 5 learning rates and misses the score peak. Random search tries 25 different learning rates, so some land near the peak.">
+<text class="h" x="30" y="18">Grid: 25 runs</text>
+<path class="lo" d="M30.0,58.0 L32.8,58.0 L35.7,58.0 L38.5,58.0 L41.3,58.0 L44.2,58.0 L47.0,58.0 L49.8,58.0 L52.7,58.0 L55.5,58.0 L58.3,58.0 L61.2,58.0 L64.0,58.0 L66.8,58.0 L69.7,58.0 L72.5,58.0 L75.3,58.0 L78.2,58.0 L81.0,58.0 L83.8,58.0 L86.7,58.0 L89.5,58.0 L92.3,58.0 L95.2,58.0 L98.0,58.0 L100.8,58.0 L103.7,57.9 L106.5,57.7 L109.3,57.3 L112.2,56.6 L115.0,55.3 L117.8,53.1 L120.7,50.0 L123.5,45.9 L126.3,41.3 L129.2,36.9 L132.0,33.6 L134.8,32.0 L137.7,32.7 L140.5,35.4 L143.3,39.5 L146.2,44.1 L149.0,48.4 L151.8,52.0 L154.7,54.5 L157.5,56.1 L160.3,57.1 L163.2,57.6 L166.0,57.8 L168.8,57.9 L171.7,58.0 L174.5,58.0 L177.3,58.0 L180.2,58.0 L183.0,58.0 L185.8,58.0 L188.7,58.0 L191.5,58.0 L194.3,58.0 L197.2,58.0 L200.0,58.0"/>
+<rect class="bx" x="30" y="62" width="170" height="170" rx="0"/>
+<circle class="fa" cx="47.0" cy="215.0" r="3.5"/>
+<circle class="fa" cx="47.0" cy="181.0" r="3.5"/>
+<circle class="fa" cx="47.0" cy="147.0" r="3.5"/>
+<circle class="fa" cx="47.0" cy="113.0" r="3.5"/>
+<circle class="fa" cx="47.0" cy="79.0" r="3.5"/>
+<circle class="fa" cx="81.0" cy="215.0" r="3.5"/>
+<circle class="fa" cx="81.0" cy="181.0" r="3.5"/>
+<circle class="fa" cx="81.0" cy="147.0" r="3.5"/>
+<circle class="fa" cx="81.0" cy="113.0" r="3.5"/>
+<circle class="fa" cx="81.0" cy="79.0" r="3.5"/>
+<circle class="fa" cx="115.0" cy="215.0" r="3.5"/>
+<circle class="fa" cx="115.0" cy="181.0" r="3.5"/>
+<circle class="fa" cx="115.0" cy="147.0" r="3.5"/>
+<circle class="fa" cx="115.0" cy="113.0" r="3.5"/>
+<circle class="fa" cx="115.0" cy="79.0" r="3.5"/>
+<circle class="fa" cx="149.0" cy="215.0" r="3.5"/>
+<circle class="fa" cx="149.0" cy="181.0" r="3.5"/>
+<circle class="fa" cx="149.0" cy="147.0" r="3.5"/>
+<circle class="fa" cx="149.0" cy="113.0" r="3.5"/>
+<circle class="fa" cx="149.0" cy="79.0" r="3.5"/>
+<circle class="fa" cx="183.0" cy="215.0" r="3.5"/>
+<circle class="fa" cx="183.0" cy="181.0" r="3.5"/>
+<circle class="fa" cx="183.0" cy="147.0" r="3.5"/>
+<circle class="fa" cx="183.0" cy="113.0" r="3.5"/>
+<circle class="fa" cx="183.0" cy="79.0" r="3.5"/>
+<path class="la" d="M47.0,236 v10 M81.0,236 v10 M115.0,236 v10 M149.0,236 v10 M183.0,236 v10"/>
+<text class="s wa" x="115" y="266" text-anchor="middle">5 distinct LRs</text>
+<text class="h" x="270" y="18">Random: 25 runs</text>
+<path class="lo" d="M270.0,58.0 L272.8,58.0 L275.7,58.0 L278.5,58.0 L281.3,58.0 L284.2,58.0 L287.0,58.0 L289.8,58.0 L292.7,58.0 L295.5,58.0 L298.3,58.0 L301.2,58.0 L304.0,58.0 L306.8,58.0 L309.7,58.0 L312.5,58.0 L315.3,58.0 L318.2,58.0 L321.0,58.0 L323.8,58.0 L326.7,58.0 L329.5,58.0 L332.3,58.0 L335.2,58.0 L338.0,58.0 L340.8,58.0 L343.7,57.9 L346.5,57.7 L349.3,57.3 L352.2,56.6 L355.0,55.3 L357.8,53.1 L360.7,50.0 L363.5,45.9 L366.3,41.3 L369.2,36.9 L372.0,33.6 L374.8,32.0 L377.7,32.7 L380.5,35.4 L383.3,39.5 L386.2,44.1 L389.0,48.4 L391.8,52.0 L394.7,54.5 L397.5,56.1 L400.3,57.1 L403.2,57.6 L406.0,57.8 L408.8,57.9 L411.7,58.0 L414.5,58.0 L417.3,58.0 L420.2,58.0 L423.0,58.0 L425.8,58.0 L428.7,58.0 L431.5,58.0 L434.3,58.0 L437.2,58.0 L440.0,58.0"/>
+<rect class="bx" x="270" y="62" width="170" height="170" rx="0"/>
+<circle class="fa" cx="347.7" cy="137.9" r="3.5"/>
+<circle class="fa" cx="419.9" cy="152.3" r="3.5"/>
+<circle class="fa" cx="356.2" cy="133.6" r="3.5"/>
+<circle class="fa" cx="306.8" cy="145.2" r="3.5"/>
+<circle class="fa" cx="374.9" cy="102.2" r="3.5"/>
+<circle class="fa" cx="292.9" cy="177.1" r="3.5"/>
+<circle class="fa" cx="292.4" cy="99.6" r="3.5"/>
+<circle class="fa" cx="384.6" cy="217.1" r="3.5"/>
+<circle class="fa" cx="428.8" cy="75.9" r="3.5"/>
+<circle class="fa" cx="378.6" cy="129.3" r="3.5"/>
+<circle class="fa" cx="302.6" cy="221.2" r="3.5"/>
+<circle class="fa" cx="359.3" cy="214.4" r="3.5"/>
+<circle class="fa" cx="307.6" cy="186.5" r="3.5"/>
+<circle class="fa" cx="283.1" cy="152.5" r="3.5"/>
+<circle class="fa" cx="345.9" cy="94.6" r="3.5"/>
+<circle class="fa" cx="357.9" cy="125.5" r="3.5"/>
+<circle class="fa" cx="355.0" cy="122.1" r="3.5"/>
+<circle class="fa" cx="348.5" cy="180.9" r="3.5"/>
+<circle class="fa" cx="431.1" cy="71.2" r="3.5"/>
+<circle class="fa" cx="407.1" cy="115.2" r="3.5"/>
+<circle class="fa" cx="326.7" cy="188.4" r="3.5"/>
+<circle class="fa" cx="322.7" cy="212.8" r="3.5"/>
+<circle class="fa" cx="395.7" cy="162.2" r="3.5"/>
+<circle class="fa" cx="408.0" cy="164.4" r="3.5"/>
+<circle class="fa" cx="425.1" cy="93.9" r="3.5"/>
+<path class="la" d="M283.1,236 v10 M292.4,236 v10 M292.9,236 v10 M302.6,236 v10 M306.7,236 v10 M307.6,236 v10 M322.7,236 v10 M326.8,236 v10 M345.8,236 v10 M347.7,236 v10 M348.5,236 v10 M355.0,236 v10 M356.2,236 v10 M357.9,236 v10 M359.4,236 v10 M374.9,236 v10 M378.6,236 v10 M384.6,236 v10 M395.8,236 v10 M407.0,236 v10 M408.0,236 v10 M419.9,236 v10 M425.0,236 v10 M428.8,236 v10 M431.2,236 v10"/>
+<text class="s ok" x="355" y="266" text-anchor="middle">25 distinct LRs</text>
+<text class="s m" x="240" y="292" text-anchor="middle">x: learning rate (matters most), top curve = score</text>
+<text class="s m" x="240" y="312" text-anchor="middle">y: dropout (matters little)</text>
+</svg>
+<figcaption>With the same 25 runs, random search tests 25 learning rates instead of 5, so it is far more likely to land near the best one.</figcaption>
+</figure>
 
 **Bayesian optimization** goes further. It builds surrogate model — probabilistic model of how validation loss changes with hyperparameters — and uses acquisition function to decide where to sample next, balancing exploitation (near best results so far) and exploration (high-uncertainty regions). **Optuna** is go-to tool, using Tree-structured Parzen Estimators (TPE) by default. Combined with trial pruning (kill bad runs early), Bayesian optimization can find better hyperparameters in 2–5× fewer trials than random search.
 
