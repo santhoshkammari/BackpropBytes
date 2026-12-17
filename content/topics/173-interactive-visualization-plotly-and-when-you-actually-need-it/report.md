@@ -1,0 +1,63 @@
+# 173 — Interactive Visualization — Plotly and When You Actually Need It
+
+**Part:** Python & Scientific Computing
+**Status:** done
+**Started:** 2026-10-29
+**Method:** Hunt goldmines → deep-read like code → point notes → grow report
+
+## What we are looking at
+
+The library that turns every static chart from this chapter into something a reader can zoom into, hover over, and filter with their own hands: **plotly**. The operating fact is in Plotly's own words — "Plotly's Python graphing library makes interactive, publication-quality graphs" — and the cost of that fact is in the comparison article's — "Interactive charts are great, but they are heavier than static images... A simple static box plot in a PDF report does not need a full interactive chart bundle." The internal structure of the library has two layers. **Plotly Express** ("designed to automate much of this process... you can generate complex plots with minimal effort by directly passing data to a single function") handles the standard chart family: scatter, line, bar, pie, histogram, box, heatmap, 3D, contour, maps. **Graph objects** ("Plotly requires users to construct plots by specifying each component individually, offering maximum flexibility but requiring more code") hands you the same figure as explicit parts. Both sit on one object — "a Figure object consisting of two main components: data and layout, the data component defines the type of chart and the values you want to visualise, while the layout controls the appearance of the chart (titles, axes, etc.)" — and both vectors of the library end with interactivity everywhere: hover labels, zooming, panning, legend toggles, sliders, dropdowns, and click events are "built into the workflow." At that point the plotly stack adds Dash — "Dash is a Python framework designed explicitly for creating interactive, web-based applications... Plotly handles the Data Visualisation part, rendering interactive charts and graphs directly into the web interface" — because the charts are already web-ready, exporting to HTML is one call away. The answer to the item title's promise, "when you actually need it," comes from the comparison: Plotly's stated strengths are "hover tooltips, zooming, sharing, or dashboard use," and its weaknesses are "lightweight static images by default," "the same low-level print control as Matplotlib," and "small self-contained HTML files" (the JS library is embedded, so the files are large). A comparison of the three layering tools is explicit: "Matplotlib... is highly customisable but lacks built-in interactivity. Seaborn... simplifies the process of creating attractive statistical plots but still doesn't offer the same level of user interaction as Plotly." The house-price branch will therefore use plotly only where the question is not answerable statically — a scatter of 2,930 houses where hovering reveals the exact price and a zoomable view of the Outliers — and keep matplotlib/seaborn for the quiet, final static figures. The rule that ties this leaf to the stack: learn seaborn and matplotlib first, then add plotly when you need interactivity.
+
+## Deep reads
+
+### Source 1: Plotly official docs — Open Source Python Graphing and Data Visualization Library
+**URL:** https://plotly.com/python/
+- "Plotly's Python graphing library makes interactive, publication-quality graphs. Examples of how to make line plots, scatter plots, area charts, bar charts, error bars, box plots, histograms, heatmaps, subplots, multiple-axes, polar charts, and bubble charts."
+- "Plotly.py is free and open source, and you can view the source, report issues, or contribute on GitHub (https://github.com/plotly/plotly.py)."
+- Chart families by interactive type: scatter plots, line charts, bar charts, pie charts, bubble charts, error bars, box plots, histograms, distplots, 2D histograms, contour plots, heatmaps, imshow, ternary plots, log plots, candlestick charts, waterfall charts, funnel charts, OHLC charts, maps (Mapbox), and 3D charts.
+- Fundamentals section: "The Figure Data Structure (figure-structure), Creating and Updating Figures, Displaying Figures (renderers), Plotly Express."
+- Interactivity controls: custom buttons, dropdown menus, sliders, range slider and selector, animations (intro to animations), Jupyter widget interaction (FigureWidget, click events).
+- The application path: "Analytical Apps with Dash" is listed as a fundamentals tutorial.
+- The library ships as a Python package with a figure-oriented structure and supports exporting to PNG, SVG, and HTML.
+
+### Source 2: Merge-json-files — 8 Best Python Libraries for Data Visualization in 2026
+**URL:** https://www.merge-json-files.com/blog/best-python-library-for-data-visualization
+- "The best library is the one that helps you explain the answer, not the one with the longest feature list."
+- "Plotly is the best choice when the chart needs hover tooltips, zooming, sharing, or dashboard use."
+- Plotly strengths: "Hover labels, zooming, panning, legend toggles, sliders, dropdowns, and browser-based sharing are built into the workflow. Interactive HTML export. Good-looking defaults. Strong support for maps, 3D charts, financial charts, and dashboards. Natural path into Dash apps. Works well in notebooks."
+- Plotly limitations: "Heavier output than static plots," "the same low-level print control as Matplotlib," "small self-contained HTML files, because Plotly.js is included by default."
+- The decisive "when not" line: "A simple static box plot in a PDF report does not need a full interactive chart bundle."
+- Common mistakes: "Choosing Plotly for every chart: Interactive charts are great, but they are heavier than static images. If the final output is a PDF report or academic paper, Matplotlib or Seaborn may be cleaner."
+- The comparison table in Matplotlib/Seaborn/Plotly: interactive chart → Plotly; dashboard → Plotly; publication figure → Matplotlib; quick statistical chart → Seaborn.
+- Example code: `px.scatter(df, x="gdpPercap", y="lifeExp", size="pop", color="continent", hover_name="country", log_x=True)`.
+- Conclusion for a new learner: "Learn Seaborn and Matplotlib first. Add Plotly when you need interactivity. Everything else is situational."
+
+### Source 3: Pickl.AI — Getting Started with Plotly in Python: Features and Customisation
+**URL:** https://www.pickl.ai/blog/plotly-in-python-features-and-customisation/
+- "Plotly in Python is a powerful open-source library for creating interactive and visually appealing Data Visualisations."
+- Comparison: "Matplotlib... is highly customisable but lacks built-in interactivity. Seaborn, built on top of Matplotlib, simplifies the process of creating attractive statistical plots but still doesn't offer the same level of user interaction as Plotly."
+- "Its ability to create plots that can be exported to interactive HTML files or shared directly in web applications."
+- Features: "Zooming, panning, and tooltips, Plotly enhances user engagement by providing interactive elements that allow viewers to explore the data in more depth."
+- Figure structure: "At the core, it uses a Figure object consisting of two main components: data and layout. The data component defines the type of chart and the values you want to visualise, while the layout controls the appearance of the chart (titles, axes, etc.)."
+- Plotly Express vs. core: "Plotly requires users to construct plots by specifying each component individually, offering maximum flexibility but requiring more code. In contrast, Plotly Express is designed to automate much of this process. With Plotly Express, you can generate complex plots with minimal effort by directly passing data to a single function."
+- Customization: `update_layout()` for titles and axis labels, `color_discrete_sequence` for color schemes, predefined themes (`plotly_dark`, `ggplot2`), annotations and hover information.
+- Dash integration: "Dash is a Python framework designed explicitly for creating interactive, web-based applications... When you build a web application using Dash, Plotly handles the Data Visualisation part, rendering interactive charts and graphs directly into the web interface."
+- Code example: "In this example, a line chart is created using the Scatter function. The x and y values represent the coordinates for the plot, and the update_layout() function adds titles."
+
+## The single fact
+
+**Plotly is an interactive plotting layer that takes the same chart families and makes every one of them hoverable, zoomable, and shareable as an HTML file — but that convenience has a price (heavier output than static images, no low-level print control), so the house-price branch adds it only where the reader must explore the data to see it, and keeps matplotlib/seaborn for every chart that a PDF is meant to carry.**
+
+## What is still missing
+
+- The exact argument list of plotly express vs. graph objects (`plotly.graph_objects`) — covered partially in the Pickl guide via the "data + layout" components; a full list of `go` functions is in the API reference.
+- A study of what interactive dashboard best practices are (the Dash documentation is much larger than this item can hold).
+- The JS side: plotly.js is an embedded dependency in the HTML output, explaining the file size concern.
+- The failure stories of plotly in static-report settings — the comparison article covers them in "Common Mistakes."
+
+## Next targets
+
+- Item 174: "Production Patterns — Viz That Doesn't Break at 3am" (saving, sizing, reproducibility, lazy error paths)
+- Item 175: "Visualization as Communication (and Deception)" (Tufte, misdirection, the ethics of the story)
+- Item 176+: the next branch — pandas and DataFrames, or the machine-learning chapter, whichever follows at this index
