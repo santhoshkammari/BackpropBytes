@@ -21,6 +21,27 @@ Why you solve linear systems `Ax = b` by decomposition and iteration, not by `x 
 - Backward stability: LU only guarantees `O(κ)` stability; the inverse path loses precision.
 - [checked]
 
+<figure class="dg">
+<svg viewBox="0 0 480 290" role="img" aria-label="Two ways to solve Ax = b. solve: LU factorization, about 2n cubed over 3 flops, then two triangular solves, about 2n squared flops. inv: form the inverse, about 2n cubed flops, then multiply by b, about 2n squared flops. The inverse path does about 3 times the cubic work.">
+<defs><marker id="d080a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="d080b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h mono" x="20" y="24">solve(A, b)</text>
+<rect class="bxa" x="20" y="36" width="170" height="48" rx="5"/><text x="105" y="56" text-anchor="middle">LU: PA = LU</text><text class="s m" x="105" y="74" text-anchor="middle">≈ 2n³/3 flops</text>
+<rect class="bxa" x="215" y="36" width="170" height="48" rx="5"/><text x="300" y="56" text-anchor="middle">triangular solves</text><text class="s m" x="300" y="74" text-anchor="middle">≈ 2n² flops</text>
+<rect class="bxo" x="410" y="42" width="60" height="36" rx="5"/><text x="440" y="65" text-anchor="middle">x</text>
+<path class="la" d="M190,60 H213" marker-end="url(#d080a)"/><path class="la" d="M385,60 H408" marker-end="url(#d080a)"/>
+<text class="h mono" x="20" y="124">inv(A) @ b</text>
+<rect class="bxw" x="20" y="136" width="170" height="48" rx="5"/><text x="105" y="156" text-anchor="middle">form inv(A)</text><text class="s m" x="105" y="174" text-anchor="middle">≈ 2n³ flops</text>
+<rect class="bxw" x="215" y="136" width="170" height="48" rx="5"/><text x="300" y="156" text-anchor="middle">A⁻¹ @ b</text><text class="s m" x="300" y="174" text-anchor="middle">≈ 2n² flops</text>
+<rect class="bxw" x="410" y="142" width="60" height="36" rx="5"/><text x="440" y="165" text-anchor="middle">x</text>
+<path class="lw" d="M190,160 H213" marker-end="url(#d080b)"/><path class="lw" d="M385,160 H408" marker-end="url(#d080b)"/>
+<text class="s wa" x="470" y="198" text-anchor="end">more roundoff</text>
+<text class="s m" x="20" y="222">n³ work (the big term)</text>
+<text x="20" y="248">solve</text><rect class="bxo" x="90" y="236" width="60" height="16"/><text class="s mono" x="158" y="248">2n³/3</text>
+<text x="20" y="276">inv</text><rect class="bxw" x="90" y="264" width="180" height="16"/><text class="s mono wa" x="278" y="276">2n³ ≈ 3×</text>
+</svg>
+<figcaption>Both paths are O(n³), but forming the inverse costs about 3 times the LU work and adds roundoff before you even multiply by b.</figcaption>
+</figure>
+
 ### Source 2: Higham (sec 14.1) — Use/Abuse of the Inverse
 **URL:** https://epubs.siam.org/... (Higham, accuracy of solutions)
 
@@ -155,6 +176,89 @@ Here's why.
 4. **Sparse.** `inv(A)` dense even if A is sparse — destroys sparsity.
 5. **Factor out.** Use LU, Cholesky. For large, use iterative.
 
+<figure class="dg">
+<svg viewBox="0 0 480 244" role="img" aria-label="A 6 by 6 tridiagonal matrix with 2 on the diagonal and minus 1 beside it has 16 nonzero entries out of 36. Its inverse has all 36 entries nonzero.">
+<defs><marker id="d080c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="s" x="108" y="36" text-anchor="middle">A: 16 of 36 nonzero</text>
+<text class="s wa" x="372" y="36" text-anchor="middle">inv(A): 36 of 36</text>
+<rect class="bxa" x="30" y="50" width="26" height="26"/><text class="s" x="43" y="68" text-anchor="middle">2</text>
+<rect class="bxa" x="56" y="50" width="26" height="26"/><text class="s" x="69" y="68" text-anchor="middle">−1</text>
+<rect class="gr" x="82" y="50" width="26" height="26"/>
+<rect class="gr" x="108" y="50" width="26" height="26"/>
+<rect class="gr" x="134" y="50" width="26" height="26"/>
+<rect class="gr" x="160" y="50" width="26" height="26"/>
+<rect class="bxa" x="30" y="76" width="26" height="26"/><text class="s" x="43" y="94" text-anchor="middle">−1</text>
+<rect class="bxa" x="56" y="76" width="26" height="26"/><text class="s" x="69" y="94" text-anchor="middle">2</text>
+<rect class="bxa" x="82" y="76" width="26" height="26"/><text class="s" x="95" y="94" text-anchor="middle">−1</text>
+<rect class="gr" x="108" y="76" width="26" height="26"/>
+<rect class="gr" x="134" y="76" width="26" height="26"/>
+<rect class="gr" x="160" y="76" width="26" height="26"/>
+<rect class="gr" x="30" y="102" width="26" height="26"/>
+<rect class="bxa" x="56" y="102" width="26" height="26"/><text class="s" x="69" y="120" text-anchor="middle">−1</text>
+<rect class="bxa" x="82" y="102" width="26" height="26"/><text class="s" x="95" y="120" text-anchor="middle">2</text>
+<rect class="bxa" x="108" y="102" width="26" height="26"/><text class="s" x="121" y="120" text-anchor="middle">−1</text>
+<rect class="gr" x="134" y="102" width="26" height="26"/>
+<rect class="gr" x="160" y="102" width="26" height="26"/>
+<rect class="gr" x="30" y="128" width="26" height="26"/>
+<rect class="gr" x="56" y="128" width="26" height="26"/>
+<rect class="bxa" x="82" y="128" width="26" height="26"/><text class="s" x="95" y="146" text-anchor="middle">−1</text>
+<rect class="bxa" x="108" y="128" width="26" height="26"/><text class="s" x="121" y="146" text-anchor="middle">2</text>
+<rect class="bxa" x="134" y="128" width="26" height="26"/><text class="s" x="147" y="146" text-anchor="middle">−1</text>
+<rect class="gr" x="160" y="128" width="26" height="26"/>
+<rect class="gr" x="30" y="154" width="26" height="26"/>
+<rect class="gr" x="56" y="154" width="26" height="26"/>
+<rect class="gr" x="82" y="154" width="26" height="26"/>
+<rect class="bxa" x="108" y="154" width="26" height="26"/><text class="s" x="121" y="172" text-anchor="middle">−1</text>
+<rect class="bxa" x="134" y="154" width="26" height="26"/><text class="s" x="147" y="172" text-anchor="middle">2</text>
+<rect class="bxa" x="160" y="154" width="26" height="26"/><text class="s" x="173" y="172" text-anchor="middle">−1</text>
+<rect class="gr" x="30" y="180" width="26" height="26"/>
+<rect class="gr" x="56" y="180" width="26" height="26"/>
+<rect class="gr" x="82" y="180" width="26" height="26"/>
+<rect class="gr" x="108" y="180" width="26" height="26"/>
+<rect class="bxa" x="134" y="180" width="26" height="26"/><text class="s" x="147" y="198" text-anchor="middle">−1</text>
+<rect class="bxa" x="160" y="180" width="26" height="26"/><text class="s" x="173" y="198" text-anchor="middle">2</text>
+<rect class="bxw" x="294" y="50" width="26" height="26"/>
+<rect class="bxw" x="320" y="50" width="26" height="26"/>
+<rect class="bxw" x="346" y="50" width="26" height="26"/>
+<rect class="bxw" x="372" y="50" width="26" height="26"/>
+<rect class="bxw" x="398" y="50" width="26" height="26"/>
+<rect class="bxw" x="424" y="50" width="26" height="26"/>
+<rect class="bxw" x="294" y="76" width="26" height="26"/>
+<rect class="bxw" x="320" y="76" width="26" height="26"/>
+<rect class="bxw" x="346" y="76" width="26" height="26"/>
+<rect class="bxw" x="372" y="76" width="26" height="26"/>
+<rect class="bxw" x="398" y="76" width="26" height="26"/>
+<rect class="bxw" x="424" y="76" width="26" height="26"/>
+<rect class="bxw" x="294" y="102" width="26" height="26"/>
+<rect class="bxw" x="320" y="102" width="26" height="26"/>
+<rect class="bxw" x="346" y="102" width="26" height="26"/>
+<rect class="bxw" x="372" y="102" width="26" height="26"/>
+<rect class="bxw" x="398" y="102" width="26" height="26"/>
+<rect class="bxw" x="424" y="102" width="26" height="26"/>
+<rect class="bxw" x="294" y="128" width="26" height="26"/>
+<rect class="bxw" x="320" y="128" width="26" height="26"/>
+<rect class="bxw" x="346" y="128" width="26" height="26"/>
+<rect class="bxw" x="372" y="128" width="26" height="26"/>
+<rect class="bxw" x="398" y="128" width="26" height="26"/>
+<rect class="bxw" x="424" y="128" width="26" height="26"/>
+<rect class="bxw" x="294" y="154" width="26" height="26"/>
+<rect class="bxw" x="320" y="154" width="26" height="26"/>
+<rect class="bxw" x="346" y="154" width="26" height="26"/>
+<rect class="bxw" x="372" y="154" width="26" height="26"/>
+<rect class="bxw" x="398" y="154" width="26" height="26"/>
+<rect class="bxw" x="424" y="154" width="26" height="26"/>
+<rect class="bxw" x="294" y="180" width="26" height="26"/>
+<rect class="bxw" x="320" y="180" width="26" height="26"/>
+<rect class="bxw" x="346" y="180" width="26" height="26"/>
+<rect class="bxw" x="372" y="180" width="26" height="26"/>
+<rect class="bxw" x="398" y="180" width="26" height="26"/>
+<rect class="bxw" x="424" y="180" width="26" height="26"/><path class="ln" d="M196,128 H284" marker-end="url(#d080c)"/>
+<text class="s mono" x="240" y="120" text-anchor="middle">inv</text>
+<text class="s m" x="240" y="230" text-anchor="middle">A stores 3n−2 values; inv(A) needs all n²</text>
+</svg>
+<figcaption>Inverting a sparse tridiagonal matrix gives a fully dense matrix, so the sparsity and its memory savings are lost.</figcaption>
+</figure>
+
 ## The Solver Table
 
 | System | Primary | Secondary |
@@ -164,6 +268,24 @@ Here's why.
 | IPD | GMRES | |
 | General | GMRES | BiCGSTAB, IDR(s) |
 | Small | LU (with pivoting) | |
+
+<figure class="dg">
+<svg viewBox="0 0 480 300" role="img" aria-label="Solver choice tree. A small dense system uses LU with pivoting. A large sparse system uses CG if A is symmetric positive definite, MINRES if symmetric indefinite, GMRES or BiCGSTAB if general.">
+<defs><marker id="d080d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
+<rect class="bxa" x="130" y="20" width="220" height="36" rx="5"/><text x="240" y="43" text-anchor="middle">Ax = b: what is A?</text>
+<rect class="bx" x="20" y="90" width="140" height="36" rx="5"/><text x="90" y="113" text-anchor="middle">small, dense</text>
+<rect class="bx" x="280" y="90" width="180" height="36" rx="5"/><text x="370" y="113" text-anchor="middle">large, sparse</text>
+<path class="ln" d="M210,56 L105,88" marker-end="url(#d080d)"/><path class="ln" d="M270,56 L355,88" marker-end="url(#d080d)"/>
+<rect class="bxo" x="20" y="190" width="140" height="60" rx="5"/><text x="90" y="215" text-anchor="middle">LU</text><text class="s m" x="90" y="235" text-anchor="middle">with pivoting</text>
+<path class="ln" d="M90,126 V188" marker-end="url(#d080d)"/>
+<rect class="bxo" x="172" y="190" width="96" height="60" rx="5"/><text class="s m" x="220" y="210" text-anchor="middle">SPD</text><text x="220" y="232" text-anchor="middle">CG</text>
+<rect class="bxo" x="276" y="190" width="96" height="60" rx="5"/><text class="s m" x="324" y="210" text-anchor="middle">sym. indef.</text><text x="324" y="232" text-anchor="middle">MINRES</text>
+<rect class="bxo" x="380" y="190" width="96" height="60" rx="5"/><text class="s m" x="428" y="210" text-anchor="middle">general</text><text x="428" y="230" text-anchor="middle">GMRES</text><text class="s m" x="428" y="245" text-anchor="middle">or BiCGSTAB</text>
+<path class="ln" d="M330,126 L232,188" marker-end="url(#d080d)"/><path class="ln" d="M370,126 L328,188" marker-end="url(#d080d)"/><path class="ln" d="M410,126 L424,188" marker-end="url(#d080d)"/>
+<text class="s m" x="318" y="284" text-anchor="middle">iterative: precondition to cut κ</text>
+</svg>
+<figcaption>Pick the solver by size and by the kind of matrix; never by forming the inverse.</figcaption>
+</figure>
 
 ## The Preconditioner
 

@@ -156,6 +156,60 @@ Top GPU:
    - each SM executes one or more blocks.
 ```
 
+<figure class="dg">
+<svg viewBox="0 0 480 392" role="img" aria-label="A grid of blocks; block 0 holds warps of 32 threads each. Below, each SM runs blocks, has its own shared memory, and all SMs share global memory.">
+<text class="h" x="20" y="24">Software: grid → block → warp → thread</text>
+<rect class="bx" x="20" y="36" width="440" height="150" rx="5"/>
+<text class="s m" x="30" y="56">grid (one kernel launch)</text>
+<rect class="bxa" x="30" y="64" width="250" height="114" rx="5"/>
+<text class="s ac" x="40" y="80">block 0</text>
+<rect class="bx" x="40" y="88" width="230" height="24" rx="3"/>
+<text class="s" x="46" y="104">warp 0</text>
+<path class="la" d="M100.0,94 v12 M105.2,94 v12 M110.4,94 v12 M115.6,94 v12 M120.8,94 v12 M126.0,94 v12 M131.2,94 v12 M136.4,94 v12 M141.6,94 v12 M146.8,94 v12 M152.0,94 v12 M157.2,94 v12 M162.4,94 v12 M167.6,94 v12 M172.8,94 v12 M178.0,94 v12 M183.2,94 v12 M188.4,94 v12 M193.6,94 v12 M198.8,94 v12 M204.0,94 v12 M209.2,94 v12 M214.4,94 v12 M219.6,94 v12 M224.8,94 v12 M230.0,94 v12 M235.2,94 v12 M240.4,94 v12 M245.6,94 v12 M250.8,94 v12 M256.0,94 v12 M261.2,94 v12"/>
+<rect class="bx" x="40" y="118" width="230" height="24" rx="3"/>
+<text class="s" x="46" y="134">warp 1</text>
+<text class="s m" x="100" y="134">32 threads</text>
+<rect class="bx" x="40" y="148" width="230" height="24" rx="3"/>
+<text class="s" x="46" y="164">warp 2</text>
+<text class="s m" x="100" y="164">32 threads</text>
+<rect class="bx" x="292" y="64" width="158" height="32" rx="4"/>
+<text class="s" x="371" y="83.6" text-anchor="middle">block 1</text>
+<rect class="bx" x="292" y="105" width="158" height="32" rx="4"/>
+<text class="s" x="371" y="124.6" text-anchor="middle">block 2</text>
+<rect class="bx" x="292" y="146" width="158" height="32" rx="4"/>
+<text class="s" x="371" y="165.6" text-anchor="middle">block 3</text>
+<text class="s ac" x="240" y="206" text-anchor="middle">1 warp = 32 threads, one instruction (SIMT)</text>
+<text class="h" x="20" y="236">Hardware: the GPU is many SMs</text>
+<rect class="bx" x="20" y="248" width="96" height="80" rx="5"/>
+<text x="68" y="266" text-anchor="middle">SM 0</text>
+<rect class="bxa" x="28" y="274" width="80" height="22" rx="3"/>
+<text class="s" x="68" y="288.6" text-anchor="middle">block 0</text>
+<text class="s m" x="68" y="318" text-anchor="middle">shared mem</text>
+<path class="ln" d="M68,328 V346"/>
+<rect class="bx" x="132" y="248" width="96" height="80" rx="5"/>
+<text x="180" y="266" text-anchor="middle">SM 1</text>
+<rect class="bxa" x="140" y="274" width="80" height="22" rx="3"/>
+<text class="s" x="180" y="288.6" text-anchor="middle">block 1</text>
+<text class="s m" x="180" y="318" text-anchor="middle">shared mem</text>
+<path class="ln" d="M180,328 V346"/>
+<rect class="bx" x="244" y="248" width="96" height="80" rx="5"/>
+<text x="292" y="266" text-anchor="middle">SM 2</text>
+<rect class="bxa" x="252" y="274" width="80" height="22" rx="3"/>
+<text class="s" x="292" y="288.6" text-anchor="middle">block 2</text>
+<text class="s m" x="292" y="318" text-anchor="middle">shared mem</text>
+<path class="ln" d="M292,328 V346"/>
+<rect class="bx" x="356" y="248" width="96" height="80" rx="5"/>
+<text x="404" y="266" text-anchor="middle">SM …</text>
+<rect class="bxa" x="364" y="274" width="80" height="22" rx="3"/>
+<text class="s" x="404" y="288.6" text-anchor="middle">block …</text>
+<text class="s m" x="404" y="318" text-anchor="middle">shared mem</text>
+<path class="ln" d="M404,328 V346"/>
+<rect class="bxw" x="20" y="346" width="432" height="30" rx="4"/>
+<text class="s" x="236" y="364.6" text-anchor="middle">global memory (HBM): all SMs share it</text>
+</svg>
+<figcaption>Software side: a grid splits into blocks, blocks into warps of 32 threads. Hardware side: each SM runs whole blocks and has its own shared memory; all SMs share the slow global memory.</figcaption>
+</figure>
+
 ## The Core Truth
 
 - GPU = many small-thin cores, threads do the same job on different data.
@@ -171,12 +225,59 @@ Top GPU:
 - 70B model via 140 GB.
 - 4B training ≈ 85 GB: weights + grads + optimizer states + activations.
 
+<figure class="dg">
+<svg viewBox="0 0 480 300" role="img" aria-label="Bars: a register read waits about 1 cycle, shared memory 10 to 20, HBM 400 to 800 cycles. VRAM: 70B weights in BF16 need 140 GB; 4B training needs about 85 GB, of which weights are 8 GB.">
+<text class="h" x="20" y="24">Wait per read, in cycles (to scale)</text>
+<text x="20" y="60">register</text>
+<rect class="bxo" x="110" y="44" width="3" height="22"/>
+<text class="s ok" x="121" y="60">≈1</text>
+<text x="20" y="94">shared</text>
+<rect class="bxo" x="110" y="78" width="7.5" height="22"/>
+<text class="s ok" x="125.5" y="94">10–20</text>
+<text x="20" y="128">HBM</text>
+<rect class="bxw" x="110" y="112" width="150" height="22"/>
+<rect class="bxw dash" x="260" y="112" width="150" height="22"/>
+<text class="s" x="185" y="128" text-anchor="middle">400–800</text>
+<text class="h" x="20" y="172">VRAM: 2 bytes per parameter (BF16)</text>
+<text x="20" y="204">70B model</text>
+<rect class="bxa" x="110" y="188" width="300" height="24"/>
+<text class="s" x="260" y="203.6" text-anchor="middle">70B × 2 B = 140 GB</text>
+<text x="20" y="246">4B train</text>
+<rect class="bxa" x="110" y="230" width="17.1429" height="24"/>
+<rect class="bxw" x="127.143" y="230" width="165" height="24"/>
+<text class="s" x="209.643" y="245.6" text-anchor="middle">grads+optim+act</text>
+<text class="s wa" x="300.143" y="246">≈ 85 GB</text>
+<path class="ln" d="M118.6,256 V270"/>
+<text class="s ac" x="110" y="284">weights: 4B × 2 B = 8 GB</text>
+</svg>
+<figcaption>Top: a read from HBM waits hundreds of times longer than a register read. Bottom: in training, gradients, optimizer states and activations dwarf the 8 GB of weights.</figcaption>
+</figure>
+
 ## The Performance
 
 - H100: 990 TFLOPS (BF16 on Tensor Cores).
 - H100: 66 TFLOPS (FP32 on CUDA cores).
 - The mathbound: matmul.
 - Memory bound: ReLU, pooling, elementwise.
+
+<figure class="dg">
+<svg viewBox="0 0 480 280" role="img" aria-label="A roofline sketch: speed rises with ops per byte until the ridge at BW_math over BW_mem, then stays flat at peak math speed. ReLU and pooling sit on the rising memory-bound side; matmul sits on the flat math-bound roof.">
+<path class="ln" d="M60,30 V230 H450"/>
+<text class="s m" x="40" y="130" text-anchor="middle" transform="rotate(-90 40 130)">speed (FLOP/s)</text>
+<text class="s m" x="450" y="268" text-anchor="end">#ops / #bytes →</text>
+<path class="la" d="M60,230 L230,70 H440"/>
+<path class="ln dash" d="M230,70 V230"/>
+<text class="s" x="230" y="248" text-anchor="middle">BW_math / BW_mem</text>
+<text class="s ac" x="335" y="60" text-anchor="middle">peak math speed</text>
+<circle class="fw" cx="110" cy="183" r="5"/>
+<text class="s wa" x="122" y="203">ReLU, pooling</text>
+<circle class="fo" cx="380" cy="70" r="5"/>
+<text class="s ok" x="380" y="92" text-anchor="middle">matmul</text>
+<text class="s wa" x="145" y="222" text-anchor="middle">memory-bound</text>
+<text class="s ok" x="335" y="222" text-anchor="middle">math-bound</text>
+</svg>
+<figcaption>Left of the ridge the GPU waits on memory (ReLU, pooling); right of it the math units are the limit (matmul).</figcaption>
+</figure>
 
 ## The Layout
 

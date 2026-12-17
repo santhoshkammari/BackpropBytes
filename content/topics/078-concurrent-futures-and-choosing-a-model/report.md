@@ -9,6 +9,32 @@
 
 `concurrent.futures` unifies the choice as a one-line change between two executors: `ThreadPoolExecutor` for I/O-bound work and `ProcessPoolExecutor` for CPU-bound work — both with the same `submit`/`map` API. The decision is governed by the GIL: `if your threaded code is not faster than single-threaded, check whether the work is CPU-bound; if it is, you are experiencing GIL contention, not parallelism`. The GIL is released during I/O and by native extensions (NumPy, Cython), so I/O-bound work lets threads overlap, and CPU-bound pure Python work needs a separate interpreter. The selection framework: I/O-bound (network, DB, file) → asyncio or threading; CPU-bound pure Python → multiprocessing; CPU-bound with a GIL-releasing library → threads; mixed I/O and CPU → asyncio orchestration with `run_in_executor(ProcessPoolExecutor)` so both run concurrently. The hidden costs differ by model — process memory ~50–100MB per worker, pickling per task, and start-up 50–500ms on spawn (~1ms on fork). Choice is made by profiling first: "if the hot path is CPU-bound, I reach for processes; if I need both, I split the pipeline and use each where it fits."
 
+<figure class="dg">
+<svg viewBox="0 0 480 330" role="img" aria-label="Decision tree. Profile first. Waits on I/O: threads or asyncio. CPU-bound pure Python: processes. CPU work in NumPy or Cython that releases the GIL: threads. Mixed: asyncio with the CPU part in a process pool through run_in_executor.">
+<defs><marker id="d102a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
+<rect class="bxa" x="20" y="14" width="440" height="36" rx="6"/><text x="240" y="37" text-anchor="middle">Profile first: what is the hot path?</text>
+<path class="ln" d="M40,50 V272"/>
+<path class="ln" d="M40,92 H58" marker-end="url(#d102a)"/>
+<rect class="bx" x="60" y="70" width="200" height="44" rx="5"/><text x="72" y="89">Waits on I/O</text><text class="s m" x="72" y="106">network, DB, file</text>
+<path class="ln" d="M260,92 H298" marker-end="url(#d102a)"/>
+<rect class="bxo" x="300" y="70" width="170" height="44" rx="5"/><text class="s" x="312" y="89">threads or asyncio</text><text class="s m" x="312" y="106">ThreadPoolExecutor</text>
+<path class="ln" d="M40,152 H58" marker-end="url(#d102a)"/>
+<rect class="bx" x="60" y="130" width="200" height="44" rx="5"/><text x="72" y="149">CPU, pure Python</text><text class="s m" x="72" y="166">loops, parsing</text>
+<path class="ln" d="M260,152 H298" marker-end="url(#d102a)"/>
+<rect class="bxo" x="300" y="130" width="170" height="44" rx="5"/><text class="s" x="312" y="149">processes</text><text class="s m" x="312" y="166">ProcessPoolExecutor</text>
+<path class="ln" d="M40,212 H58" marker-end="url(#d102a)"/>
+<rect class="bx" x="60" y="190" width="200" height="44" rx="5"/><text x="72" y="209">CPU in NumPy/Cython</text><text class="s m" x="72" y="226">GIL released in C</text>
+<path class="ln" d="M260,212 H298" marker-end="url(#d102a)"/>
+<rect class="bxo" x="300" y="190" width="170" height="44" rx="5"/><text class="s" x="312" y="209">threads</text><text class="s m" x="312" y="226">ThreadPoolExecutor</text>
+<path class="ln" d="M40,272 H58" marker-end="url(#d102a)"/>
+<rect class="bx" x="60" y="250" width="200" height="44" rx="5"/><text x="72" y="269">Mixed I/O + CPU</text><text class="s m" x="72" y="286">fetch, then parse</text>
+<path class="ln" d="M260,272 H298" marker-end="url(#d102a)"/>
+<rect class="bxo" x="300" y="250" width="170" height="44" rx="5"/><text class="s" x="312" y="269">asyncio orchestrates</text><text class="s m" x="312" y="286">CPU: run_in_executor</text>
+<text class="s m" x="20" y="318">Same submit/map API: switching is one line.</text>
+</svg>
+<figcaption>Find what the hot path does first; that one fact picks the executor.</figcaption>
+</figure>
+
 ---
 
 ## Deep reads
@@ -37,6 +63,30 @@
 - "The GIL is also released by native extensions that explicitly drop it during computation. NumPy releases the GIL during most array operations."
 - "The practical decision framework is straightforward. I/O-bound work — API calls, database queries, file reads — gets asyncio or threading. CPU-bound work that is pure Python gets multiprocessing. CPU-bound work that is NumPy or Cython can use threading with the GIL released. Mixed workloads use asyncio for orchestration with run_in_executor(ProcessPoolExecutor) for the CPU-heavy segments."
 - "The most expensive mistake I see is threading for CPU-bound pure Python work. Adding threads to a CPU-bound Python workload adds GIL contention overhead without any parallelism benefit. Two threads competing for the GIL on CPU-bound work run slower than one thread with no contention. This is not a subtle degradation — it is measurable and sometimes dramatic."
+
+<figure class="dg">
+<svg viewBox="0 0 480 318" role="img" aria-label="Timelines. Two CPU-bound threads take turns holding the GIL, so the work takes as long as one thread doing it all. Two I/O-bound threads overlap their waits because the GIL is free during I/O. Two processes run their CPU work at the same time and finish in half the time.">
+<defs><marker id="d102b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="20" y="20">2 threads, CPU work</text>
+<text class="s" x="40" y="45" text-anchor="middle">T1</text><text class="s" x="40" y="71" text-anchor="middle">T2</text>
+<rect class="bxa" x="70" y="30" width="90" height="20"/><path class="ln dash" d="M160,40 H250"/><rect class="bxa" x="250" y="30" width="90" height="20"/>
+<path class="ln dash" d="M70,66 H160"/><rect class="bxa" x="160" y="56" width="90" height="20"/><path class="ln dash" d="M250,66 H340"/><rect class="bxa" x="340" y="56" width="90" height="20"/>
+<text class="s wa" x="70" y="96">one GIL: only one thread runs at a time</text>
+<text class="h" x="20" y="120">2 threads, I/O work</text>
+<text class="s" x="40" y="145" text-anchor="middle">T1</text><text class="s" x="40" y="171" text-anchor="middle">T2</text>
+<rect class="bxa" x="70" y="130" width="45" height="20"/><rect class="bx dash" x="115" y="130" width="180" height="20"/><text class="s m" x="205" y="145" text-anchor="middle">I/O wait</text><rect class="bxa" x="295" y="130" width="45" height="20"/>
+<path class="ln dash" d="M70,166 H115"/><rect class="bxa" x="115" y="156" width="45" height="20"/><rect class="bx dash" x="160" y="156" width="180" height="20"/><text class="s m" x="250" y="171" text-anchor="middle">I/O wait</text><rect class="bxa" x="340" y="156" width="45" height="20"/>
+<text class="s ok" x="70" y="196">GIL is free during I/O: waits overlap</text>
+<text class="h" x="20" y="220">2 processes, CPU work</text>
+<text class="s" x="40" y="245" text-anchor="middle">P1</text><text class="s" x="40" y="271" text-anchor="middle">P2</text>
+<rect class="bxo" x="70" y="230" width="180" height="20"/>
+<rect class="bxo" x="70" y="256" width="180" height="20"/>
+<text class="s ok" x="70" y="294">own interpreter each: true parallel</text>
+<path class="ln" d="M70,306 H440" marker-end="url(#d102b)"/><text class="s m" x="446" y="310">time</text>
+</svg>
+<figcaption>Solid bars run Python, dashed lines wait for the GIL, dashed boxes wait on I/O; each CPU row does the same work.</figcaption>
+</figure>
+
 - "Rule: if your threaded code is not faster than single-threaded, check whether the work is CPU-bound; if it is, you are experiencing GIL contention, not parallelism."
 - "Rule: benchmark with one worker first, then scale; more workers without measurement is wasted infrastructure spend."
 - "Rule: match the concurrency model to the workload type — profile to confirm which type you have before choosing a model."
@@ -47,6 +97,22 @@
 
 - "Processes sidestep the GIL entirely. Each of the 4 processes runs its own CPython interpreter on its own CPU core with zero contention. On a 4-core machine you get near-linear speedup: 4 tasks in roughly the time of 1."
 - Decision table (memory shared vs isolated; startup cost ~0.1ms thread vs 50–500ms spawn / ~1ms fork; CPU-bound Python: no speedup vs near-linear speedup).
+
+<figure class="dg">
+<svg viewBox="0 0 480 232" role="img" aria-label="Start-up cost on a log scale: a thread about 0.1 ms, a forked process about 1 ms, a spawned process 50 to 500 ms.">
+<text class="h" x="20" y="20">Start-up cost (log scale)</text>
+<line class="gr" x1="120" y1="30" x2="120" y2="156"/><line class="gr" x1="188" y1="30" x2="188" y2="156"/><line class="gr" x1="256" y1="30" x2="256" y2="156"/><line class="gr" x1="324" y1="30" x2="324" y2="156"/><line class="gr" x1="392" y1="30" x2="392" y2="156"/><line class="gr" x1="460" y1="30" x2="460" y2="156"/>
+<text x="20" y="53">thread</text><rect class="bxo" x="120" y="36" width="68" height="24"/><text class="s" x="194" y="53">~0.1 ms</text>
+<text x="20" y="93">fork</text><rect class="bx" x="120" y="76" width="136" height="24"/><text class="s" x="262" y="93">~1 ms</text>
+<text x="20" y="133">spawn</text><rect class="bxw" x="120" y="116" width="251.5" height="24"/><rect class="bxw dash" x="371.5" y="116" width="68" height="24"/><text class="s" x="130" y="133">50–500 ms</text>
+<path class="ln" d="M120,156 H460"/>
+<text class="s m" x="120" y="172" text-anchor="middle">0.01</text><text class="s m" x="188" y="172" text-anchor="middle">0.1</text><text class="s m" x="256" y="172" text-anchor="middle">1</text><text class="s m" x="324" y="172" text-anchor="middle">10</text><text class="s m" x="392" y="172" text-anchor="middle">100</text><text class="s m" x="460" y="172" text-anchor="middle">1000</text>
+<text class="s m" x="290" y="190" text-anchor="middle">milliseconds, log scale</text>
+<text class="s wa" x="20" y="218">A task of a few ms: start-up dominates.</text>
+</svg>
+<figcaption>Each step right is 10 times slower; a spawned process costs hundreds to thousands of thread starts.</figcaption>
+</figure>
+
 - "Rule of thumb: If your bottleneck is waiting (network, disk, database) - use threads or asyncio. If your bottleneck is computing (Python loops, data transformation, parsing) - use processes."
 - "concurrent.futures.ProcessPoolExecutor is the recommended API for new code. It provides a cleaner interface, better exception propagation, and integrates with asyncio."
 - "Process Startup Cost is significant (50–500ms on spawn, ~1ms on fork) - don't use multiprocessing for tasks that complete in milliseconds; the overhead dominates."

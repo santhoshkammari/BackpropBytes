@@ -115,9 +115,38 @@ Production Python: project structure, tooling, profiling. The gotchas that bite 
 4. **Fancy indexing:** copies (expensive for large arrays).
 5. **Project layout:** `pyproject.toml`, `src/` layout, `uv lock`.
 
+<figure class="dg">
+<svg viewBox="0 0 480 252" role="img" aria-label="a holds 0 to 5. v = a[1:4] is a view over the same three cells of a. c = a[[1,2,3]] copies them into new memory. Writing v[0] changes a[1]; writing c[0] leaves a alone.">
+<defs><marker id="d064a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="mono" x="104" y="50" text-anchor="end">a</text>
+<rect class="bx" x="120" y="30" width="50" height="30" rx="0"/><text class="mono" x="145" y="50" text-anchor="middle">0</text><rect class="bx" x="170" y="30" width="50" height="30" rx="0"/><text class="mono" x="195" y="50" text-anchor="middle">1</text><rect class="bx" x="220" y="30" width="50" height="30" rx="0"/><text class="mono" x="245" y="50" text-anchor="middle">2</text><rect class="bx" x="270" y="30" width="50" height="30" rx="0"/><text class="mono" x="295" y="50" text-anchor="middle">3</text><rect class="bx" x="320" y="30" width="50" height="30" rx="0"/><text class="mono" x="345" y="50" text-anchor="middle">4</text><rect class="bx" x="370" y="30" width="50" height="30" rx="0"/><text class="mono" x="395" y="50" text-anchor="middle">5</text>
+<rect class="la dash" x="166" y="25" width="158" height="40" rx="4"/>
+<text class="s ac" x="245" y="84" text-anchor="middle">v = a[1:4]: view, same memory</text>
+<path class="ln" d="M245,92 V126" marker-end="url(#d064a)"/><text class="s" x="255" y="114">a[[1,2,3]] copies</text>
+<rect class="bxo" x="170" y="130" width="50" height="30" rx="0"/><text class="mono" x="195" y="150" text-anchor="middle">1</text><rect class="bxo" x="220" y="130" width="50" height="30" rx="0"/><text class="mono" x="245" y="150" text-anchor="middle">2</text><rect class="bxo" x="270" y="130" width="50" height="30" rx="0"/><text class="mono" x="295" y="150" text-anchor="middle">3</text>
+<text class="s ok" x="245" y="180" text-anchor="middle">c: new memory</text>
+<text class="mono s wa" x="245" y="216" text-anchor="middle">v[0] = 99 changes a[1]</text>
+<text class="mono s ok" x="245" y="240" text-anchor="middle">c[0] = 99 leaves a alone</text>
+</svg>
+<figcaption>A slice is a view that shares memory with the original; fancy indexing makes a separate copy.</figcaption>
+</figure>
+
 ## The Pattern
 
 Tutorial code: quick scripts. Production code: project layout, testing layers, profiling stack, CI hardening.
+
+<figure class="dg">
+<svg viewBox="0 0 480 230" role="img" aria-label="Tutorial code is one script.py file. Production code is a project folder with pyproject.toml, uv.lock, a src folder with the package, and a tests folder.">
+<text class="h" x="20" y="24">Tutorial</text>
+<rect class="bxw" x="20" y="40" width="160" height="170" rx="6"/><text class="mono" x="100" y="70" text-anchor="middle">script.py</text>
+<text class="s" x="100" y="104" text-anchor="middle">load + logic</text><text class="s" x="100" y="124" text-anchor="middle">+ output</text><text class="s" x="100" y="144" text-anchor="middle">in one file</text>
+<text class="s wa" x="100" y="184" text-anchor="middle">no tests</text>
+<text class="h" x="200" y="24">Production</text>
+<rect class="bxo" x="200" y="40" width="270" height="170" rx="6"/>
+<text class="mono s" x="214" y="70">project/</text><text class="mono s" x="214" y="94">├─ pyproject.toml</text><text class="s m" x="350" y="94">metadata</text><text class="mono s" x="214" y="118">├─ uv.lock</text><text class="s m" x="350" y="118">pinned versions</text><text class="mono s" x="214" y="142">├─ src/</text><text class="mono s" x="214" y="166">│  └─ mypkg/</text><text class="s m" x="350" y="166">your code</text><text class="mono s" x="214" y="190">└─ tests/</text><text class="s m" x="350" y="190">testing layers</text>
+</svg>
+<figcaption>A quick script keeps everything in one file; a production project splits metadata, locked versions, code and tests.</figcaption>
+</figure>
 
 ## Interview Gotchas
 
@@ -130,6 +159,20 @@ Tutorial code: quick scripts. Production code: project layout, testing layers, p
 - Test `einsum('ii->i')` view semantics.
 - Test `a[:100]` keeps parent alive (memory leak).
 - Test advanced indexing on large arrays (copy cost).
+
+<figure class="dg">
+<svg viewBox="0 0 480 200" role="img" aria-label="Top: small = a[:100] then del a; the small view keeps the whole parent buffer alive. Bottom: small = a[:100].copy() then del a; the parent buffer is freed and small owns only its 100 items.">
+<text class="mono s" x="20" y="24">small = a[:100]; del a</text>
+<rect class="bxw" x="20" y="36" width="440" height="28" rx="2"/><rect class="bxa" x="20" y="36" width="24" height="28" rx="0"/>
+<text class="s wa" x="250" y="55" text-anchor="middle">parent buffer still held</text>
+<text class="s" x="20" y="84">small.base → whole buffer: nothing is freed</text>
+<text class="mono s" x="20" y="124">small = a[:100].copy(); del a</text>
+<rect class="ln dash" x="20" y="136" width="440" height="28" rx="2"/><rect class="bxo" x="20" y="136" width="24" height="28" rx="0"/>
+<text class="s m" x="250" y="155" text-anchor="middle">parent freed</text>
+<text class="s ok" x="20" y="184">small owns its own 100 items</text>
+</svg>
+<figcaption>A tiny slice keeps the whole parent array in memory; copying the slice lets the parent be freed.</figcaption>
+</figure>
 
 ---
 
