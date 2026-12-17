@@ -382,7 +382,7 @@ GRAPH_PAGE_JS = r"""
 function bbGraphErr(m){var l=document.querySelector('.glegend');if(l&&!l.querySelector('.gerr')){var p=document.createElement('p');p.className='gerr';p.style.color='var(--ink)';p.textContent='The graph could not load: '+m;l.appendChild(p)}}
 window.addEventListener('error',function(e){bbGraphErr(e.message||'script error')});
 if(typeof ForceGraph==='undefined')bbGraphErr('graph library missing');
-(function(){
+function bbGraphStart(){
 var root=document.documentElement.getAttribute('data-root')||'';
 function dark(){return document.documentElement.getAttribute('data-theme')!=='light'}
 var PD=['#f87f4a','#fabd2f','#b8bb26','#8ec07c','#83a598','#d3869b','#fe8019','#fb4934','#ebdbb2','#689d6a','#d79921','#458588','#b16286'];
@@ -404,7 +404,8 @@ G.d3Force('charge').strength(-26);G.d3Force('link').distance(function(l){var k=l
 function fit(){G.width(el.clientWidth).height(el.clientHeight)}fit();addEventListener('resize',fit);
 document.addEventListener('bb-theme',function(){G.nodeColor(G.nodeColor()).linkColor(G.linkColor())});
 setTimeout(function(){G.zoomToFit(600,40)},1800);
-})();
+}
+if(typeof GRAPH!=='undefined')bbGraphStart();else document.addEventListener('DOMContentLoaded',bbGraphStart);
 """
 
 
