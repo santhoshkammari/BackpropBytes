@@ -13,6 +13,38 @@
 
 The whole item is one observation: **a window and the next window share `k - 1` of their `k` elements**, so to update the window's aggregate (sum, min, max, count) you only need to **remove the element leaving** and **add the element entering**. "Instead of re-computing everything from scratch for each window, you **reuse** information from the previous step to keep your solution efficient." (eXpl0it_32: https://expl0it32.medium.com/mastering-the-sliding-window-technique-fixed-size-explained-with-python-6c8d25f43e85.) For a sum: `current_sum += nums[entering] - nums[leaving]`. "Instead of summing k elements for each window (which would be O(n·k)), we do constant work per window, giving us O(n) time complexity." (Hello Interview: https://www.hellointerview.com/learn/code/sliding-window/maximum-sum-of-subarrays-of-size-k.)
 
+<figure class="dg">
+<svg viewBox="0 0 420 214" role="img" aria-label="Array 1, 4, 2, 10, 23, 3, 1, 0, 20 with k equal 4. The old window 1, 4, 2, 10 sums to 17. Sliding one step drops 1 and adds 23, so the new window 4, 2, 10, 23 sums to 39.">
+<rect class="bx" x="230" y="70" width="40" height="36"/>
+<rect class="bx" x="270" y="70" width="40" height="36"/>
+<rect class="bx" x="310" y="70" width="40" height="36"/>
+<rect class="bx" x="350" y="70" width="40" height="36"/>
+<rect class="bxw" x="30" y="70" width="40" height="36"/>
+<rect class="bxa" x="70" y="70" width="40" height="36"/>
+<rect class="bxa" x="110" y="70" width="40" height="36"/>
+<rect class="bxa" x="150" y="70" width="40" height="36"/>
+<rect class="bxo" x="190" y="70" width="40" height="36"/>
+<text class="mono" x="50.0" y="93.0" text-anchor="middle">1</text>
+<text class="mono" x="90.0" y="93.0" text-anchor="middle">4</text>
+<text class="mono" x="130.0" y="93.0" text-anchor="middle">2</text>
+<text class="mono" x="170.0" y="93.0" text-anchor="middle">10</text>
+<text class="mono" x="210.0" y="93.0" text-anchor="middle">23</text>
+<text class="mono" x="250.0" y="93.0" text-anchor="middle">3</text>
+<text class="mono" x="290.0" y="93.0" text-anchor="middle">1</text>
+<text class="mono" x="330.0" y="93.0" text-anchor="middle">0</text>
+<text class="mono" x="370.0" y="93.0" text-anchor="middle">20</text>
+<path class="la" d="M32,64 V54 H188 V64"/>
+<text class="s ac" x="110" y="46" text-anchor="middle">old window: 17</text>
+<path class="lo" d="M72,112 V122 H228 V112"/>
+<text class="s ok" x="150" y="140" text-anchor="middle">new window: 39</text>
+<text class="s wa" x="50" y="126" text-anchor="middle">out</text>
+<text class="s ok" x="210" y="62" text-anchor="middle">in</text>
+<text x="210" y="180" text-anchor="middle">new sum = 17 − 1 + 23 = 39</text>
+<text class="s m" x="210" y="202" text-anchor="middle">3 of 4 cells are shared: no need to add them again</text>
+</svg>
+<figcaption>Two neighbour windows share k−1 cells, so the new sum is the old sum minus the cell that leaves plus the cell that enters.</figcaption>
+</figure>
+
 ## When to use it
 
 "Use sliding window when: * You're asked to find something about **subarrays of fixed size** (like max/min/sum). * You're working with contiguous data. * You need better than O(n²) brute-force time." (eXpl0it_32.) And, from the family's key characteristics: the data is "ordered and iterable, like an array or string"; you "find or calculate something among all the contiguous subarrays or subsections of a specific size"; and the problem "can be solved by expanding or shrinking a 'window' of elements." (AlgoCademy.)
@@ -87,9 +119,178 @@ Constraints (Hello Interview): `1 <= nums.length <= 100,000`, `-10,000 <= nums[i
 
 AlgoCademy: `arr = [1, 4, 2, 10, 23, 3, 1, 0, 20]`, `k = 4` → output **39**. Trace: seed window `[1,4,2,10]` = 17. Slide: `+23 - 1 = 39` (window `[4,2,10,23]`) → max 39. `+3 - 4 = 38` (`[2,10,23,3]`) → max stays 39. `+1 - 2 = 37` (`[10,23,3,1]`). `+0 - 10 = 27` (`[23,3,1,0]`). `+20 - 23 = 24` (`[3,1,0,20]`). Max = **39**. (The trace follows from the two sources' array + the algorithm.) devgenius uses a second example, `arr = [1, 4, 2, 10, 2, 3, 1, 0, 20]`, `k = 4` (Java) — same shape.
 
+<figure class="dg">
+<svg viewBox="0 0 420 240" role="img" aria-label="Six windows of size 4 slide over the array. Their sums are 17, 39, 38, 37, 27 and 24. The best is 39 for the window 4, 2, 10, 23.">
+<text class="s m" x="330" y="18" text-anchor="middle">sum</text>
+<text class="s m" x="385" y="18" text-anchor="middle">change</text>
+<rect class="bx" x="140" y="28" width="30" height="24"/>
+<rect class="bx" x="170" y="28" width="30" height="24"/>
+<rect class="bx" x="200" y="28" width="30" height="24"/>
+<rect class="bx" x="230" y="28" width="30" height="24"/>
+<rect class="bx" x="260" y="28" width="30" height="24"/>
+<rect class="bxa" x="20" y="28" width="30" height="24"/>
+<rect class="bxa" x="50" y="28" width="30" height="24"/>
+<rect class="bxa" x="80" y="28" width="30" height="24"/>
+<rect class="bxa" x="110" y="28" width="30" height="24"/>
+<text class="mono s" x="35.0" y="44.0" text-anchor="middle">1</text>
+<text class="mono s" x="65.0" y="44.0" text-anchor="middle">4</text>
+<text class="mono s" x="95.0" y="44.0" text-anchor="middle">2</text>
+<text class="mono s" x="125.0" y="44.0" text-anchor="middle">10</text>
+<text class="mono s" x="155.0" y="44.0" text-anchor="middle">23</text>
+<text class="mono s" x="185.0" y="44.0" text-anchor="middle">3</text>
+<text class="mono s" x="215.0" y="44.0" text-anchor="middle">1</text>
+<text class="mono s" x="245.0" y="44.0" text-anchor="middle">0</text>
+<text class="mono s" x="275.0" y="44.0" text-anchor="middle">20</text>
+<text x="330" y="45" text-anchor="middle">17</text>
+<text class="s m" x="385" y="44" text-anchor="middle">seed</text>
+<rect class="bx" x="20" y="58" width="30" height="24"/>
+<rect class="bx" x="170" y="58" width="30" height="24"/>
+<rect class="bx" x="200" y="58" width="30" height="24"/>
+<rect class="bx" x="230" y="58" width="30" height="24"/>
+<rect class="bx" x="260" y="58" width="30" height="24"/>
+<rect class="bxo" x="50" y="58" width="30" height="24"/>
+<rect class="bxo" x="80" y="58" width="30" height="24"/>
+<rect class="bxo" x="110" y="58" width="30" height="24"/>
+<rect class="bxo" x="140" y="58" width="30" height="24"/>
+<text class="mono s" x="35.0" y="74.0" text-anchor="middle">1</text>
+<text class="mono s" x="65.0" y="74.0" text-anchor="middle">4</text>
+<text class="mono s" x="95.0" y="74.0" text-anchor="middle">2</text>
+<text class="mono s" x="125.0" y="74.0" text-anchor="middle">10</text>
+<text class="mono s" x="155.0" y="74.0" text-anchor="middle">23</text>
+<text class="mono s" x="185.0" y="74.0" text-anchor="middle">3</text>
+<text class="mono s" x="215.0" y="74.0" text-anchor="middle">1</text>
+<text class="mono s" x="245.0" y="74.0" text-anchor="middle">0</text>
+<text class="mono s" x="275.0" y="74.0" text-anchor="middle">20</text>
+<text class="ok" x="330" y="75" text-anchor="middle">39</text>
+<text class="s m" x="385" y="74" text-anchor="middle">+23−1</text>
+<rect class="bx" x="20" y="88" width="30" height="24"/>
+<rect class="bx" x="50" y="88" width="30" height="24"/>
+<rect class="bx" x="200" y="88" width="30" height="24"/>
+<rect class="bx" x="230" y="88" width="30" height="24"/>
+<rect class="bx" x="260" y="88" width="30" height="24"/>
+<rect class="bxa" x="80" y="88" width="30" height="24"/>
+<rect class="bxa" x="110" y="88" width="30" height="24"/>
+<rect class="bxa" x="140" y="88" width="30" height="24"/>
+<rect class="bxa" x="170" y="88" width="30" height="24"/>
+<text class="mono s" x="35.0" y="104.0" text-anchor="middle">1</text>
+<text class="mono s" x="65.0" y="104.0" text-anchor="middle">4</text>
+<text class="mono s" x="95.0" y="104.0" text-anchor="middle">2</text>
+<text class="mono s" x="125.0" y="104.0" text-anchor="middle">10</text>
+<text class="mono s" x="155.0" y="104.0" text-anchor="middle">23</text>
+<text class="mono s" x="185.0" y="104.0" text-anchor="middle">3</text>
+<text class="mono s" x="215.0" y="104.0" text-anchor="middle">1</text>
+<text class="mono s" x="245.0" y="104.0" text-anchor="middle">0</text>
+<text class="mono s" x="275.0" y="104.0" text-anchor="middle">20</text>
+<text x="330" y="105" text-anchor="middle">38</text>
+<text class="s m" x="385" y="104" text-anchor="middle">+3−4</text>
+<rect class="bx" x="20" y="118" width="30" height="24"/>
+<rect class="bx" x="50" y="118" width="30" height="24"/>
+<rect class="bx" x="80" y="118" width="30" height="24"/>
+<rect class="bx" x="230" y="118" width="30" height="24"/>
+<rect class="bx" x="260" y="118" width="30" height="24"/>
+<rect class="bxa" x="110" y="118" width="30" height="24"/>
+<rect class="bxa" x="140" y="118" width="30" height="24"/>
+<rect class="bxa" x="170" y="118" width="30" height="24"/>
+<rect class="bxa" x="200" y="118" width="30" height="24"/>
+<text class="mono s" x="35.0" y="134.0" text-anchor="middle">1</text>
+<text class="mono s" x="65.0" y="134.0" text-anchor="middle">4</text>
+<text class="mono s" x="95.0" y="134.0" text-anchor="middle">2</text>
+<text class="mono s" x="125.0" y="134.0" text-anchor="middle">10</text>
+<text class="mono s" x="155.0" y="134.0" text-anchor="middle">23</text>
+<text class="mono s" x="185.0" y="134.0" text-anchor="middle">3</text>
+<text class="mono s" x="215.0" y="134.0" text-anchor="middle">1</text>
+<text class="mono s" x="245.0" y="134.0" text-anchor="middle">0</text>
+<text class="mono s" x="275.0" y="134.0" text-anchor="middle">20</text>
+<text x="330" y="135" text-anchor="middle">37</text>
+<text class="s m" x="385" y="134" text-anchor="middle">+1−2</text>
+<rect class="bx" x="20" y="148" width="30" height="24"/>
+<rect class="bx" x="50" y="148" width="30" height="24"/>
+<rect class="bx" x="80" y="148" width="30" height="24"/>
+<rect class="bx" x="110" y="148" width="30" height="24"/>
+<rect class="bx" x="260" y="148" width="30" height="24"/>
+<rect class="bxa" x="140" y="148" width="30" height="24"/>
+<rect class="bxa" x="170" y="148" width="30" height="24"/>
+<rect class="bxa" x="200" y="148" width="30" height="24"/>
+<rect class="bxa" x="230" y="148" width="30" height="24"/>
+<text class="mono s" x="35.0" y="164.0" text-anchor="middle">1</text>
+<text class="mono s" x="65.0" y="164.0" text-anchor="middle">4</text>
+<text class="mono s" x="95.0" y="164.0" text-anchor="middle">2</text>
+<text class="mono s" x="125.0" y="164.0" text-anchor="middle">10</text>
+<text class="mono s" x="155.0" y="164.0" text-anchor="middle">23</text>
+<text class="mono s" x="185.0" y="164.0" text-anchor="middle">3</text>
+<text class="mono s" x="215.0" y="164.0" text-anchor="middle">1</text>
+<text class="mono s" x="245.0" y="164.0" text-anchor="middle">0</text>
+<text class="mono s" x="275.0" y="164.0" text-anchor="middle">20</text>
+<text x="330" y="165" text-anchor="middle">27</text>
+<text class="s m" x="385" y="164" text-anchor="middle">+0−10</text>
+<rect class="bx" x="20" y="178" width="30" height="24"/>
+<rect class="bx" x="50" y="178" width="30" height="24"/>
+<rect class="bx" x="80" y="178" width="30" height="24"/>
+<rect class="bx" x="110" y="178" width="30" height="24"/>
+<rect class="bx" x="140" y="178" width="30" height="24"/>
+<rect class="bxa" x="170" y="178" width="30" height="24"/>
+<rect class="bxa" x="200" y="178" width="30" height="24"/>
+<rect class="bxa" x="230" y="178" width="30" height="24"/>
+<rect class="bxa" x="260" y="178" width="30" height="24"/>
+<text class="mono s" x="35.0" y="194.0" text-anchor="middle">1</text>
+<text class="mono s" x="65.0" y="194.0" text-anchor="middle">4</text>
+<text class="mono s" x="95.0" y="194.0" text-anchor="middle">2</text>
+<text class="mono s" x="125.0" y="194.0" text-anchor="middle">10</text>
+<text class="mono s" x="155.0" y="194.0" text-anchor="middle">23</text>
+<text class="mono s" x="185.0" y="194.0" text-anchor="middle">3</text>
+<text class="mono s" x="215.0" y="194.0" text-anchor="middle">1</text>
+<text class="mono s" x="245.0" y="194.0" text-anchor="middle">0</text>
+<text class="mono s" x="275.0" y="194.0" text-anchor="middle">20</text>
+<text x="330" y="195" text-anchor="middle">24</text>
+<text class="s m" x="385" y="194" text-anchor="middle">+20−23</text>
+<text class="s ok" x="210" y="228" text-anchor="middle">best = 39 (window 4, 2, 10, 23)</text>
+</svg>
+<figcaption>Each row is one window position; each new sum is the old sum plus the entering value minus the leaving value.</figcaption>
+</figure>
+
 ## Fixed vs. variable (where this item sits)
 
 "1. **Fixed-Size Window**: the size of the window remains constant ... subarrays or substrings of a fixed length. 2. **Variable-Size Window**: the size of the window can grow or shrink based on certain conditions." (AlgoCademy.) Fixed-size is the *simpler, first* case — the size is given (`k`), so you slide uniformly with a simple loop (no `while condition` contraction). Variable-size (the next item) keeps the size dynamic, which is where the template's `while condition` contraction lives.
+
+<figure class="dg">
+<svg viewBox="0 0 420 246" role="img" aria-label="Top: a fixed window of 4 cells where the left and right pointers both move one step each time, so the size stays 4. Bottom: a variable window where the right pointer moves every step and the left pointer moves only when the rule breaks, so the size changes.">
+<defs><marker id="d226b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="20" y="24">Fixed size: k = 4</text>
+<rect class="bx" x="20" y="38" width="32" height="32"/>
+<rect class="bx" x="180" y="38" width="32" height="32"/>
+<rect class="bx" x="212" y="38" width="32" height="32"/>
+<rect class="bx" x="244" y="38" width="32" height="32"/>
+<rect class="bxa" x="52" y="38" width="32" height="32"/>
+<rect class="bxa" x="84" y="38" width="32" height="32"/>
+<rect class="bxa" x="116" y="38" width="32" height="32"/>
+<rect class="bxa" x="148" y="38" width="32" height="32"/>
+<path class="la" d="M68,96 V74" marker-end="url(#d226b)"/>
+<path class="la" d="M164,96 V74" marker-end="url(#d226b)"/>
+<text class="ac" x="68" y="112" text-anchor="middle">L</text>
+<text class="ac" x="164" y="112" text-anchor="middle">R</text>
+<text class="s" x="292" y="50">L +1 each step</text>
+<text class="s" x="292" y="68">R +1 each step</text>
+<text class="s ok" x="292" y="88">size stays 4</text>
+<text class="h" x="20" y="146">Variable size: next item</text>
+<rect class="bx" x="20" y="160" width="32" height="32"/>
+<rect class="bx" x="52" y="160" width="32" height="32"/>
+<rect class="bx" x="84" y="160" width="32" height="32"/>
+<rect class="bx" x="180" y="160" width="32" height="32"/>
+<rect class="bx" x="212" y="160" width="32" height="32"/>
+<rect class="bx" x="244" y="160" width="32" height="32"/>
+<rect class="bxa" x="116" y="160" width="32" height="32"/>
+<rect class="bxa" x="148" y="160" width="32" height="32"/>
+<path class="la" d="M132,218 V196" marker-end="url(#d226b)"/>
+<path class="la" d="M164,218 V196" marker-end="url(#d226b)"/>
+<text class="ac" x="132" y="234" text-anchor="middle">L</text>
+<text class="ac" x="164" y="234" text-anchor="middle">R</text>
+<text class="s" x="292" y="170">R +1 each step</text>
+<text class="s" x="292" y="188">L moves only if</text>
+<text class="s" x="292" y="204">the rule breaks</text>
+<text class="s ac" x="292" y="224">size changes</text>
+</svg>
+<figcaption>Fixed size moves both ends together; variable size moves the left end only when a condition says so.</figcaption>
+</figure>
 
 ## Pitfalls (AlgoCademy, five)
 

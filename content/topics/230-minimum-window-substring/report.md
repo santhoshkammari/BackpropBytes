@@ -27,6 +27,29 @@ The key insight (AlgoMap: https://algomap.io/question-bank/minimum-window-substr
 
 Because each pointer only ever moves forward and each character is entered and exited at most once, "Each character in `s` is visited at most twice" (AlgoMonster: https://algo.monster/liteproblems/76); StudyAlgorithms says "Each character is visited at most twice (once by each pointer)" (https://studyalgorithms.com/strings/minimum-window-substring/).
 
+<figure class="dg">
+<svg viewBox="0 0 420 300" role="img" aria-label="Loop: expand by adding s at r. If the window does not cover all of t, move r and expand again. If it does, record it if shorter, drop s at l, move l, and check again.">
+<defs><marker id="d229a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
+<rect class="bxa" x="50" y="20" width="200" height="36" rx="6"/>
+<text x="150" y="43" text-anchor="middle">expand: add s[r]</text>
+<polygon class="bx" points="150,80 240,110 150,140 60,110"/>
+<text class="s" x="150" y="114" text-anchor="middle">covers all t?</text>
+<path class="ln" d="M150,56 V78" marker-end="url(#d229a)"/>
+<path class="ln" d="M240,110 H330 V38 H252" marker-end="url(#d229a)"/>
+<text class="s m" x="338" y="80">no: r + 1</text>
+<path class="ln" d="M150,140 V168" marker-end="url(#d229a)"/>
+<text class="s ok" x="160" y="158">yes</text>
+<rect class="bxo" x="50" y="170" width="200" height="36" rx="6"/>
+<text x="150" y="193" text-anchor="middle">record if shorter</text>
+<path class="ln" d="M150,206 V228" marker-end="url(#d229a)"/>
+<rect class="bx" x="50" y="230" width="200" height="36" rx="6"/>
+<text x="150" y="253" text-anchor="middle">shrink: drop s[l]</text>
+<path class="ln" d="M50,248 H24 V110 H58" marker-end="url(#d229a)"/>
+<text class="s m" x="150" y="288" text-anchor="middle">then l + 1 and check again</text>
+</svg>
+<figcaption>Grow the window until it covers t, then shrink it from the left while it still covers t, recording the shortest one.</figcaption>
+</figure>
+
 ### Two counter idioms
 
 The sources agree on the algorithm but expose two equivalent ways to track *how many characters of `t` are currently satisfied*:
@@ -35,6 +58,37 @@ The sources agree on the algorithm but expose two equivalent ways to track *how 
 - **NeetCode / AlgoMap — `have` / `need` / exact-match:** `need = len(countT)` (number of *distinct* chars required); `have` = how many distinct chars currently meet their count *exactly*. `have += 1` only when `window[c] == countT[c]` (just reached the requirement), and `have -= 1` only when the count falls *below* `countT[c]`. Validity is `have == need` (NeetCode: https://neetcode.io/solutions/minimum-window-substring; AlgoMap: https://algomap.io/question-bank/minimum-window-substring). NeetCode warns that "Incrementing `have` every time a required character is added leads to overcounting" (https://neetcode.io/solutions/minimum-window-substring).
 
 Both give O(n); the second is the form most interviewers expect, the first is the one that makes the "crucial" condition explicit.
+
+<figure class="dg">
+<svg viewBox="0 0 420 212" role="img" aria-label="Target AAB needs two A and one B. Adding A, A, B: the exact-match have goes 0, 1, 2 and is valid only after B. A naive count that adds 1 on every needed char reaches 2 after A, A and wrongly calls the window valid.">
+<text class="h" x="20" y="24">t = AAB: need A×2 and B×1, need = 2</text>
+<text class="s m" x="50" y="56" text-anchor="middle">add</text>
+<text class="s m" x="150" y="56" text-anchor="middle">counts</text>
+<text class="s ok" x="280" y="56" text-anchor="middle">have</text>
+<text class="s wa" x="370" y="56" text-anchor="middle">naive</text>
+<path class="gr" d="M20,66 H410"/>
+<path class="gr" d="M20,94 H410"/>
+<path class="gr" d="M20,122 H410"/>
+<path class="gr" d="M20,150 H410"/>
+<rect class="bxw" x="334" y="98" width="72" height="22" rx="3"/>
+<rect class="bxo" x="240" y="126" width="80" height="22" rx="3"/>
+<text class="mono" x="50" y="84" text-anchor="middle">A</text>
+<text class="mono s" x="150" y="84" text-anchor="middle">A:1</text>
+<text class="s" x="280" y="84" text-anchor="middle">0</text>
+<text class="s" x="370" y="84" text-anchor="middle">1</text>
+<text class="mono" x="50" y="112" text-anchor="middle">A</text>
+<text class="mono s" x="150" y="112" text-anchor="middle">A:2</text>
+<text class="s" x="280" y="112" text-anchor="middle">1</text>
+<text class="s" x="370" y="112" text-anchor="middle">2 = need!</text>
+<text class="mono" x="50" y="140" text-anchor="middle">B</text>
+<text class="mono s" x="150" y="140" text-anchor="middle">A:2 B:1</text>
+<text class="s" x="280" y="140" text-anchor="middle">2 = need ✓</text>
+<text class="s" x="370" y="140" text-anchor="middle">3</text>
+<text class="s wa" x="210" y="176" text-anchor="middle">naive count says valid after A, A: no B yet</text>
+<text class="s ok" x="210" y="198" text-anchor="middle">have += 1 only when count == need</text>
+</svg>
+<figcaption>With duplicates in t, have must grow only when a count exactly reaches its need; counting every needed char says valid too early.</figcaption>
+</figure>
 
 ### Reference implementation (Python)
 
@@ -83,6 +137,106 @@ AlgoMonster gives the full table (https://algo.monster/liteproblems/76). `need =
 **Contract:** remove D (not needed), O (not needed), B (still valid because window[B]=2 > need[B]=1), E (not needed); removing C would drop `cnt` to 2 → stop at `l=6`. Window "CODEBA" (len 6), not shorter than `mi=6`.
 **Expand to r=12 ('C')** and contract: the smallest valid window is **"BANC" (indices 9-12, len 4)** → `mi=4, k=9`. Return `s[9:13] = "BANC"`.
 (AlgoMonster: https://algo.monster/liteproblems/76; AlgoMap's prose walkthrough lands on the same "BANC" (https://algomap.io/question-bank/minimum-window-substring); StudyAlgorithms traces a different string, `"AEBDECBCBA"` / `"ABCC"` (https://studyalgorithms.com/strings/minimum-window-substring/).)
+
+<figure class="dg">
+<svg viewBox="0 0 420 224" role="img" aria-label="ADOBECODEBANC with three windows. At r equal 5 the first valid window is ADOBEC at indexes 0 to 5, length 6. At r equal 10 it shrinks to CODEBA at 5 to 10, length 6. At r equal 12 it shrinks to BANC at 9 to 12, length 4, the answer.">
+<text class="s m" x="42" y="24" text-anchor="middle">0</text>
+<text class="s m" x="70" y="24" text-anchor="middle">1</text>
+<text class="s m" x="98" y="24" text-anchor="middle">2</text>
+<text class="s m" x="126" y="24" text-anchor="middle">3</text>
+<text class="s m" x="154" y="24" text-anchor="middle">4</text>
+<text class="s m" x="182" y="24" text-anchor="middle">5</text>
+<text class="s m" x="210" y="24" text-anchor="middle">6</text>
+<text class="s m" x="238" y="24" text-anchor="middle">7</text>
+<text class="s m" x="266" y="24" text-anchor="middle">8</text>
+<text class="s m" x="294" y="24" text-anchor="middle">9</text>
+<text class="s m" x="322" y="24" text-anchor="middle">10</text>
+<text class="s m" x="350" y="24" text-anchor="middle">11</text>
+<text class="s m" x="378" y="24" text-anchor="middle">12</text>
+<text class="s" x="28" y="58">r = 5: first valid ADOBEC, len 6</text>
+<rect class="bx" x="196" y="64" width="28" height="28"/>
+<rect class="bx" x="224" y="64" width="28" height="28"/>
+<rect class="bx" x="252" y="64" width="28" height="28"/>
+<rect class="bx" x="280" y="64" width="28" height="28"/>
+<rect class="bx" x="308" y="64" width="28" height="28"/>
+<rect class="bx" x="336" y="64" width="28" height="28"/>
+<rect class="bx" x="364" y="64" width="28" height="28"/>
+<rect class="bxa" x="28" y="64" width="28" height="28"/>
+<rect class="bxa" x="56" y="64" width="28" height="28"/>
+<rect class="bxa" x="84" y="64" width="28" height="28"/>
+<rect class="bxa" x="112" y="64" width="28" height="28"/>
+<rect class="bxa" x="140" y="64" width="28" height="28"/>
+<rect class="bxa" x="168" y="64" width="28" height="28"/>
+<text class="mono s" x="42.0" y="82.0" text-anchor="middle">A</text>
+<text class="mono s" x="70.0" y="82.0" text-anchor="middle">D</text>
+<text class="mono s" x="98.0" y="82.0" text-anchor="middle">O</text>
+<text class="mono s" x="126.0" y="82.0" text-anchor="middle">B</text>
+<text class="mono s" x="154.0" y="82.0" text-anchor="middle">E</text>
+<text class="mono s" x="182.0" y="82.0" text-anchor="middle">C</text>
+<text class="mono s" x="210.0" y="82.0" text-anchor="middle">O</text>
+<text class="mono s" x="238.0" y="82.0" text-anchor="middle">D</text>
+<text class="mono s" x="266.0" y="82.0" text-anchor="middle">E</text>
+<text class="mono s" x="294.0" y="82.0" text-anchor="middle">B</text>
+<text class="mono s" x="322.0" y="82.0" text-anchor="middle">A</text>
+<text class="mono s" x="350.0" y="82.0" text-anchor="middle">N</text>
+<text class="mono s" x="378.0" y="82.0" text-anchor="middle">C</text>
+<text class="s" x="28" y="118">r = 10: shrink to CODEBA, len 6</text>
+<rect class="bx" x="28" y="124" width="28" height="28"/>
+<rect class="bx" x="56" y="124" width="28" height="28"/>
+<rect class="bx" x="84" y="124" width="28" height="28"/>
+<rect class="bx" x="112" y="124" width="28" height="28"/>
+<rect class="bx" x="140" y="124" width="28" height="28"/>
+<rect class="bx" x="336" y="124" width="28" height="28"/>
+<rect class="bx" x="364" y="124" width="28" height="28"/>
+<rect class="bxa" x="168" y="124" width="28" height="28"/>
+<rect class="bxa" x="196" y="124" width="28" height="28"/>
+<rect class="bxa" x="224" y="124" width="28" height="28"/>
+<rect class="bxa" x="252" y="124" width="28" height="28"/>
+<rect class="bxa" x="280" y="124" width="28" height="28"/>
+<rect class="bxa" x="308" y="124" width="28" height="28"/>
+<text class="mono s" x="42.0" y="142.0" text-anchor="middle">A</text>
+<text class="mono s" x="70.0" y="142.0" text-anchor="middle">D</text>
+<text class="mono s" x="98.0" y="142.0" text-anchor="middle">O</text>
+<text class="mono s" x="126.0" y="142.0" text-anchor="middle">B</text>
+<text class="mono s" x="154.0" y="142.0" text-anchor="middle">E</text>
+<text class="mono s" x="182.0" y="142.0" text-anchor="middle">C</text>
+<text class="mono s" x="210.0" y="142.0" text-anchor="middle">O</text>
+<text class="mono s" x="238.0" y="142.0" text-anchor="middle">D</text>
+<text class="mono s" x="266.0" y="142.0" text-anchor="middle">E</text>
+<text class="mono s" x="294.0" y="142.0" text-anchor="middle">B</text>
+<text class="mono s" x="322.0" y="142.0" text-anchor="middle">A</text>
+<text class="mono s" x="350.0" y="142.0" text-anchor="middle">N</text>
+<text class="mono s" x="378.0" y="142.0" text-anchor="middle">C</text>
+<text class="s ok" x="28" y="178">r = 12: shrink to BANC, len 4 (best)</text>
+<rect class="bx" x="28" y="184" width="28" height="28"/>
+<rect class="bx" x="56" y="184" width="28" height="28"/>
+<rect class="bx" x="84" y="184" width="28" height="28"/>
+<rect class="bx" x="112" y="184" width="28" height="28"/>
+<rect class="bx" x="140" y="184" width="28" height="28"/>
+<rect class="bx" x="168" y="184" width="28" height="28"/>
+<rect class="bx" x="196" y="184" width="28" height="28"/>
+<rect class="bx" x="224" y="184" width="28" height="28"/>
+<rect class="bx" x="252" y="184" width="28" height="28"/>
+<rect class="bxo" x="280" y="184" width="28" height="28"/>
+<rect class="bxo" x="308" y="184" width="28" height="28"/>
+<rect class="bxo" x="336" y="184" width="28" height="28"/>
+<rect class="bxo" x="364" y="184" width="28" height="28"/>
+<text class="mono s" x="42.0" y="202.0" text-anchor="middle">A</text>
+<text class="mono s" x="70.0" y="202.0" text-anchor="middle">D</text>
+<text class="mono s" x="98.0" y="202.0" text-anchor="middle">O</text>
+<text class="mono s" x="126.0" y="202.0" text-anchor="middle">B</text>
+<text class="mono s" x="154.0" y="202.0" text-anchor="middle">E</text>
+<text class="mono s" x="182.0" y="202.0" text-anchor="middle">C</text>
+<text class="mono s" x="210.0" y="202.0" text-anchor="middle">O</text>
+<text class="mono s" x="238.0" y="202.0" text-anchor="middle">D</text>
+<text class="mono s" x="266.0" y="202.0" text-anchor="middle">E</text>
+<text class="mono s" x="294.0" y="202.0" text-anchor="middle">B</text>
+<text class="mono s" x="322.0" y="202.0" text-anchor="middle">A</text>
+<text class="mono s" x="350.0" y="202.0" text-anchor="middle">N</text>
+<text class="mono s" x="378.0" y="202.0" text-anchor="middle">C</text>
+</svg>
+<figcaption>Three key moments on ADOBECODEBANC: each valid window shrinks from the left, and the shortest is BANC.</figcaption>
+</figure>
 
 ## Why it works
 

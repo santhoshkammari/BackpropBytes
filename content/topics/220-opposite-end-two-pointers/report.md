@@ -19,11 +19,84 @@ while left < right:
 ```
 **Why it works:** "Sorted data provides **monotonicity**: increasing `left` → larger values, decreasing `right` → smaller values. This allows **guided search** without brute force." (Karthik.) This monotonicity is the whole engine: because the array is sorted, a wrong sum tells you *which direction to move and what you've eliminated for free.*
 
+<figure class="dg">
+<svg viewBox="0 0 460 250" role="img" aria-label="A sorted array with values rising left to right. left starts at index 0 and moves right so the sum grows; right starts at n minus 1 and moves left so the sum shrinks.">
+<defs><marker id="d219a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="s m" x="55" y="20">sorted: values rise →</text>
+<rect class="fm" x="65" y="94" width="30" height="16"/>
+<rect class="fm" x="115" y="82" width="30" height="28"/>
+<rect class="fm" x="165" y="70" width="30" height="40"/>
+<rect class="fm" x="265" y="46" width="30" height="64"/>
+<rect class="fm" x="315" y="34" width="30" height="76"/>
+<rect class="fm" x="365" y="22" width="30" height="88"/>
+<rect class="bxa" x="55" y="116" width="50" height="30"/><text class="s mono" x="80" y="136" text-anchor="middle">0</text>
+<rect class="bx" x="105" y="116" width="50" height="30"/><text class="s mono" x="130" y="136" text-anchor="middle">1</text>
+<rect class="bx" x="155" y="116" width="50" height="30"/><text class="s mono" x="180" y="136" text-anchor="middle">2</text>
+<rect class="bx" x="205" y="116" width="50" height="30"/><text class="s mono" x="230" y="136" text-anchor="middle">…</text>
+<rect class="bx" x="255" y="116" width="50" height="30"/><text class="s mono" x="280" y="136" text-anchor="middle">n−3</text>
+<rect class="bx" x="305" y="116" width="50" height="30"/><text class="s mono" x="330" y="136" text-anchor="middle">n−2</text>
+<rect class="bxa" x="355" y="116" width="50" height="30"/><text class="s mono" x="380" y="136" text-anchor="middle">n−1</text>
+<text class="ac" x="80" y="170" text-anchor="middle">left</text>
+<text class="ac" x="380" y="170" text-anchor="middle">right</text>
+<path class="la" d="M80,184 H138" marker-end="url(#d219a)"/>
+<path class="la" d="M380,184 H322" marker-end="url(#d219a)"/>
+<text class="s" x="55" y="212">left += 1: sum grows</text>
+<text class="s" x="405" y="212" text-anchor="end">right −= 1: sum shrinks</text>
+<text class="s m" x="230" y="240" text-anchor="middle">loop while left &lt; right</text>
+</svg>
+<figcaption>Because the array is sorted, each pointer move changes the sum in a known direction.</figcaption>
+</figure>
+
 ## The core idea: eliminate unnecessary pairs
 
 The worked Two-Sum-sorted example (Hello Interview: https://www.hellointerview.com/learn/code/two-pointers/two-sum) states the correctness argument plainly: pointers start at opposite ends; the pair's sum is greater than the target; "Starting at opposite ends lets us efficiently adjust: **moving left right increases the sum, while moving right left decreases it.**" The sortedness is what makes the move *safe*: "all other pairs using 13 (the element at our right pointer) **also have sums greater than our target**, as they all use numbers greater than 1 (the element at our left pointer)." "So, we **move our right pointer back**, which **eliminates those unnecessary pairs** from our search, and arrive at the next pair to consider." The opposite case is symmetric: if the sum is less than target, all pairs through the left element are too small, so move left forward. "Each time we move a pointer, we **eliminate unnecessary pairs** from our search." "This continues until either our pointers meet (no pair) or we find a pair that sums to our target."
 
 That is the single fact of the pattern: **a pointer move is not a blind step; it discards an entire cone of pairs that the sortedness guarantees are all wrong.**
+
+<figure class="dg">
+<svg viewBox="0 0 460 276" role="img" aria-label="A grid of all pairs (left index, right index) for 6 items. Move 1, sum too big, removes the whole column for right index 5. Move 2, sum too small, removes the rest of row 0. The next pair to test is (1, 4).">
+<text class="s m" x="60" y="30">right index →</text>
+<text class="s m" x="10" y="54">left↓</text>
+<text class="s mono" x="75" y="54" text-anchor="middle">0</text>
+<text class="s mono" x="105" y="54" text-anchor="middle">1</text>
+<text class="s mono" x="135" y="54" text-anchor="middle">2</text>
+<text class="s mono" x="165" y="54" text-anchor="middle">3</text>
+<text class="s mono" x="195" y="54" text-anchor="middle">4</text>
+<text class="s mono" x="225" y="54" text-anchor="middle">5</text>
+<text class="s mono" x="50" y="80" text-anchor="end">0</text>
+<text class="s mono" x="50" y="110" text-anchor="end">1</text>
+<text class="s mono" x="50" y="140" text-anchor="end">2</text>
+<text class="s mono" x="50" y="170" text-anchor="end">3</text>
+<text class="s mono" x="50" y="200" text-anchor="end">4</text>
+<text class="s mono" x="50" y="230" text-anchor="end">5</text>
+<path class="gr" d="M60,60 H240 V240 M60,60 V240 H240"/>
+<rect class="bxw" x="90" y="60" width="30" height="30"/><text class="s wa" x="105" y="80" text-anchor="middle">2</text>
+<rect class="bxw" x="120" y="60" width="30" height="30"/><text class="s wa" x="135" y="80" text-anchor="middle">2</text>
+<rect class="bxw" x="150" y="60" width="30" height="30"/><text class="s wa" x="165" y="80" text-anchor="middle">2</text>
+<rect class="bxw" x="180" y="60" width="30" height="30"/><text class="s wa" x="195" y="80" text-anchor="middle">2</text>
+<rect class="bxw" x="210" y="60" width="30" height="30"/><text class="s wa" x="225" y="80" text-anchor="middle">1</text>
+<rect class="bxw" x="210" y="90" width="30" height="30"/><text class="s wa" x="225" y="110" text-anchor="middle">1</text>
+<rect class="bxw" x="210" y="120" width="30" height="30"/><text class="s wa" x="225" y="140" text-anchor="middle">1</text>
+<rect class="bxw" x="210" y="150" width="30" height="30"/><text class="s wa" x="225" y="170" text-anchor="middle">1</text>
+<rect class="bxw" x="210" y="180" width="30" height="30"/><text class="s wa" x="225" y="200" text-anchor="middle">1</text>
+<rect class="bx" x="120" y="90" width="30" height="30"/>
+<rect class="bx" x="150" y="90" width="30" height="30"/>
+<rect class="bxa" x="180" y="90" width="30" height="30"/><text class="s ac" x="195" y="110" text-anchor="middle">?</text>
+<rect class="bx" x="150" y="120" width="30" height="30"/>
+<rect class="bx" x="180" y="120" width="30" height="30"/>
+<rect class="bx" x="180" y="150" width="30" height="30"/>
+<text class="s m" x="120" y="200" text-anchor="middle">same or</text>
+<text class="s m" x="120" y="216" text-anchor="middle">swapped:</text>
+<text class="s m" x="120" y="232" text-anchor="middle">not pairs</text>
+<text class="s wa" x="260" y="80">1 sum too big: right−−</text>
+<text class="s m" x="260" y="98">  column 5 gone: 5 pairs</text>
+<text class="s wa" x="260" y="130">2 sum too small: left++</text>
+<text class="s m" x="260" y="148">  row 0 gone: 4 pairs</text>
+<text class="s ac" x="260" y="180">? next pair (1, 4)</text>
+<text class="s" x="230" y="266" text-anchor="middle">Each move removes a whole row or column of pairs.</text>
+</svg>
+<figcaption>One pointer move throws away a full row or column of pairs, so at most n − 1 moves rule out all n(n − 1) / 2 pairs.</figcaption>
+</figure>
 
 ## The two Sum-sorted template (the canonical problem, LeetCode 167)
 
@@ -57,9 +130,103 @@ def twoSum(nums, target):
 
 **3Sum nested form:** sort first, then for each fixed `i`, run opposite-ends on `i+1 .. n-1` with target `-nums[i]`, skipping duplicates. Example `{-1,0,1,2,-1,-4}` → `[[-1,-1,2],[-1,0,1]]`. This is the "sort then two-pointer" recipe Hello Interview points to for 3Sum/3Sum Closest.
 
+<figure class="dg">
+<svg viewBox="0 0 460 336" role="img" aria-label="3Sum on the sorted array -4, -1, -1, 0, 1, 2. i=0 finds no pair. i=1 finds -1, -1, 2 and then -1, 0, 1. i=2 is a duplicate and is skipped. i=3 sums to 3, too big, and stops.">
+<text class="s m" x="20" y="22">sorted: [−4, −1, −1, 0, 1, 2]</text>
+<text class="s mono m" x="38" y="44" text-anchor="middle">0</text>
+<text class="s mono m" x="74" y="44" text-anchor="middle">1</text>
+<text class="s mono m" x="110" y="44" text-anchor="middle">2</text>
+<text class="s mono m" x="146" y="44" text-anchor="middle">3</text>
+<text class="s mono m" x="182" y="44" text-anchor="middle">4</text>
+<text class="s mono m" x="218" y="44" text-anchor="middle">5</text>
+<rect class="bxa" x="20" y="52" width="36" height="30"/><text class="s mono" x="38" y="72" text-anchor="middle">−4</text>
+<rect class="bx" x="56" y="52" width="36" height="30"/><text class="s mono" x="74" y="72" text-anchor="middle">−1</text>
+<rect class="bx" x="92" y="52" width="36" height="30"/><text class="s mono" x="110" y="72" text-anchor="middle">−1</text>
+<rect class="bx" x="128" y="52" width="36" height="30"/><text class="s mono" x="146" y="72" text-anchor="middle">0</text>
+<rect class="bx" x="164" y="52" width="36" height="30"/><text class="s mono" x="182" y="72" text-anchor="middle">1</text>
+<rect class="bx" x="200" y="52" width="36" height="30"/><text class="s mono" x="218" y="72" text-anchor="middle">2</text>
+<text class="s ac" x="38" y="96" text-anchor="middle">i</text><text class="s" x="74" y="96" text-anchor="middle">l</text><text class="s" x="218" y="96" text-anchor="middle">r</text>
+<text class="s" x="250" y="66">i=0: sums −3, −3, −2, −1</text>
+<text class="s m" x="250" y="84">all too small; l meets r</text>
+<rect class="bx" x="20" y="108" width="36" height="30"/><text class="s mono" x="38" y="128" text-anchor="middle">−4</text>
+<rect class="bxa" x="56" y="108" width="36" height="30"/><text class="s mono" x="74" y="128" text-anchor="middle">−1</text>
+<rect class="bxo" x="92" y="108" width="36" height="30"/><text class="s mono" x="110" y="128" text-anchor="middle">−1</text>
+<rect class="bx" x="128" y="108" width="36" height="30"/><text class="s mono" x="146" y="128" text-anchor="middle">0</text>
+<rect class="bx" x="164" y="108" width="36" height="30"/><text class="s mono" x="182" y="128" text-anchor="middle">1</text>
+<rect class="bxo" x="200" y="108" width="36" height="30"/><text class="s mono" x="218" y="128" text-anchor="middle">2</text>
+<text class="s ac" x="74" y="152" text-anchor="middle">i</text><text class="s" x="110" y="152" text-anchor="middle">l</text><text class="s" x="218" y="152" text-anchor="middle">r</text>
+<text class="s ok" x="250" y="128">−1 + −1 + 2 = 0 ✓</text>
+<rect class="bx" x="20" y="164" width="36" height="30"/><text class="s mono" x="38" y="184" text-anchor="middle">−4</text>
+<rect class="bxa" x="56" y="164" width="36" height="30"/><text class="s mono" x="74" y="184" text-anchor="middle">−1</text>
+<rect class="bx" x="92" y="164" width="36" height="30"/><text class="s mono" x="110" y="184" text-anchor="middle">−1</text>
+<rect class="bxo" x="128" y="164" width="36" height="30"/><text class="s mono" x="146" y="184" text-anchor="middle">0</text>
+<rect class="bxo" x="164" y="164" width="36" height="30"/><text class="s mono" x="182" y="184" text-anchor="middle">1</text>
+<rect class="bx" x="200" y="164" width="36" height="30"/><text class="s mono" x="218" y="184" text-anchor="middle">2</text>
+<text class="s ac" x="74" y="208" text-anchor="middle">i</text><text class="s" x="146" y="208" text-anchor="middle">l</text><text class="s" x="182" y="208" text-anchor="middle">r</text>
+<text class="s ok" x="250" y="176">−1 + 0 + 1 = 0 ✓</text>
+<text class="s m" x="250" y="194">(l++ and r−− after a hit)</text>
+<rect class="bx" x="20" y="220" width="36" height="30"/><text class="s mono" x="38" y="240" text-anchor="middle">−4</text>
+<rect class="bx" x="56" y="220" width="36" height="30"/><text class="s mono" x="74" y="240" text-anchor="middle">−1</text>
+<rect class="bxw dash" x="92" y="220" width="36" height="30"/><text class="s mono" x="110" y="240" text-anchor="middle">−1</text>
+<rect class="bx" x="128" y="220" width="36" height="30"/><text class="s mono" x="146" y="240" text-anchor="middle">0</text>
+<rect class="bx" x="164" y="220" width="36" height="30"/><text class="s mono" x="182" y="240" text-anchor="middle">1</text>
+<rect class="bx" x="200" y="220" width="36" height="30"/><text class="s mono" x="218" y="240" text-anchor="middle">2</text>
+<text class="s wa" x="110" y="264" text-anchor="middle">i</text>
+<text class="s wa" x="250" y="240">i=2: same value: skip</text>
+<rect class="bx" x="20" y="276" width="36" height="30"/><text class="s mono" x="38" y="296" text-anchor="middle">−4</text>
+<rect class="bx" x="56" y="276" width="36" height="30"/><text class="s mono" x="74" y="296" text-anchor="middle">−1</text>
+<rect class="bx" x="92" y="276" width="36" height="30"/><text class="s mono" x="110" y="296" text-anchor="middle">−1</text>
+<rect class="bxa" x="128" y="276" width="36" height="30"/><text class="s mono" x="146" y="296" text-anchor="middle">0</text>
+<rect class="bx" x="164" y="276" width="36" height="30"/><text class="s mono" x="182" y="296" text-anchor="middle">1</text>
+<rect class="bx" x="200" y="276" width="36" height="30"/><text class="s mono" x="218" y="296" text-anchor="middle">2</text>
+<text class="s ac" x="146" y="320" text-anchor="middle">i</text><text class="s" x="182" y="320" text-anchor="middle">l</text><text class="s" x="218" y="320" text-anchor="middle">r</text>
+<text class="s" x="250" y="290">0 + 1 + 2 = 3: too big</text>
+<text class="s m" x="250" y="308">r−− meets l: stop</text>
+</svg>
+<figcaption>Fix i, then run opposite-ends on the rest; the duplicate −1 at i=2 is skipped, giving [[−1,−1,2],[−1,0,1]].</figcaption>
+</figure>
+
 ## The contrast that defines "opposite ends": same-direction (dev.to)
 
 Remove Duplicates from Sorted Array (LeetCode 26) is flagged as the **same-direction** variant, for contrast: a slow pointer marks the next-unique slot, a fast pointer scans; copy `nums[fast]` to `nums[slow]` when `nums[fast] != nums[fast-1]`. Same O(n)/O(1), but the two pointers move in the *same* direction (not converging). Dev.to's point is that the opposite-ends pattern is specifically the *converging* one — `while left < right` moving inward — and confusing the two is a named pitfall ("Confusing Two Pointer patterns - Make sure you're using Opposite Ends when appropriate").
+
+<figure class="dg">
+<svg viewBox="0 0 460 210" role="img" aria-label="Opposite ends: left starts at the first cell and right at the last, and they move toward each other. Same direction: slow and fast both move right.">
+<defs><marker id="d219b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="d219c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="20" y="22">Opposite ends (converging)</text>
+<rect class="bxa" x="20" y="34" width="36" height="30"/>
+<rect class="bx" x="56" y="34" width="36" height="30"/>
+<rect class="bx" x="92" y="34" width="36" height="30"/>
+<rect class="bx" x="128" y="34" width="36" height="30"/>
+<rect class="bx" x="164" y="34" width="36" height="30"/>
+<rect class="bx" x="200" y="34" width="36" height="30"/>
+<rect class="bx" x="236" y="34" width="36" height="30"/>
+<rect class="bxa" x="272" y="34" width="36" height="30"/>
+<text class="s ac" x="38" y="82" text-anchor="middle">left</text>
+<text class="s ac" x="290" y="82" text-anchor="middle">right</text>
+<path class="la" d="M38,92 H90" marker-end="url(#d219b)"/>
+<path class="la" d="M290,92 H238" marker-end="url(#d219b)"/>
+<text class="s" x="322" y="46">while left &lt; right</text>
+<text class="s m" x="322" y="64">Two Sum, Container</text>
+<line class="gr" x1="20" y1="108" x2="440" y2="108"/>
+<text class="h" x="20" y="132">Same direction</text>
+<rect class="bx" x="20" y="144" width="36" height="30"/>
+<rect class="bx" x="56" y="144" width="36" height="30"/>
+<rect class="bx" x="92" y="144" width="36" height="30"/>
+<rect class="bx" x="128" y="144" width="36" height="30"/>
+<rect class="bx" x="164" y="144" width="36" height="30"/>
+<rect class="bx" x="200" y="144" width="36" height="30"/>
+<rect class="bx" x="236" y="144" width="36" height="30"/>
+<rect class="bx" x="272" y="144" width="36" height="30"/>
+<text class="s" x="74" y="192" text-anchor="middle">slow</text>
+<text class="s" x="182" y="192" text-anchor="middle">fast</text>
+<path class="ln" d="M74,200 H110" marker-end="url(#d219c)"/>
+<path class="ln" d="M182,200 H218" marker-end="url(#d219c)"/>
+<text class="s" x="322" y="156">both move right</text>
+<text class="s m" x="322" y="174">Remove Duplicates</text>
+</svg>
+<figcaption>Opposite-ends pointers close in from both sides; same-direction pointers both walk right.</figcaption>
+</figure>
 
 ## When to use it (two lenses)
 

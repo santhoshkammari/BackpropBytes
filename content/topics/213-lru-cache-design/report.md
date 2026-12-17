@@ -24,6 +24,42 @@ Target: **`get` and `put` each O(1) average**. Example (capacity 2): `put(1,10)`
 
 Together they satisfy both conflicting constraints at once — "The hash map combined with a doubly linked list is the only standard approach that achieves O(1) for both operations at the same time." (Final Round AI.)
 
+<figure class="dg">
+<svg viewBox="0 0 440 250" role="img" aria-label="A hash map holds keys 1 and 2, each pointing to its node in a doubly linked list. The list runs left dummy, node 1:10, node 2:20, right dummy. Each link has a next arrow and a prev arrow. Evict next to the left dummy, insert before the right dummy.">
+<defs><marker id="d212aa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="d212am" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="14" y="22">Two structures, one cache</text>
+<text class="s m" x="14" y="42">state after put(1,10), get(1), put(2,20)</text>
+<rect class="bx dash" x="112" y="58" width="228" height="44" rx="6"/>
+<text class="s m" x="14" y="84">hash map</text>
+<rect class="bxa" x="125" y="64" width="80" height="32" rx="4"/>
+<text class="mono" x="165" y="85" text-anchor="middle">key 1</text>
+<path class="la" d="M165.0,96 V138" marker-end="url(#d212aa)"/>
+<rect class="bxa" x="237" y="64" width="80" height="32" rx="4"/>
+<text class="mono" x="277" y="85" text-anchor="middle">key 2</text>
+<path class="la" d="M277.0,96 V138" marker-end="url(#d212aa)"/>
+<rect class="bx" x="14" y="140" width="78" height="48" rx="4"/>
+<text x="53" y="161" text-anchor="middle">left</text>
+<text class="s m" x="53" y="179" text-anchor="middle">dummy</text>
+<rect class="bxo" x="126" y="140" width="78" height="48" rx="4"/>
+<text class="mono" x="165" y="169" text-anchor="middle">1 : 10</text>
+<rect class="bxo" x="238" y="140" width="78" height="48" rx="4"/>
+<text class="mono" x="277" y="169" text-anchor="middle">2 : 20</text>
+<rect class="bx" x="350" y="140" width="78" height="48" rx="4"/>
+<text x="389" y="161" text-anchor="middle">right</text>
+<text class="s m" x="389" y="179" text-anchor="middle">dummy</text>
+<path class="ln" d="M92,155 H124" marker-end="url(#d212am)"/>
+<path class="ln" d="M126,173 H94" marker-end="url(#d212am)"/>
+<path class="ln" d="M204,155 H236" marker-end="url(#d212am)"/>
+<path class="ln" d="M238,173 H206" marker-end="url(#d212am)"/>
+<path class="ln" d="M316,155 H348" marker-end="url(#d212am)"/>
+<path class="ln" d="M350,173 H318" marker-end="url(#d212am)"/>
+<text class="s m" x="14" y="212">top arrows: next · bottom arrows: prev</text>
+<text class="s wa" x="14" y="236">LRU: evict left.next</text>
+<text class="s ac" x="426" y="236" text-anchor="end">MRU: insert before right</text>
+</svg>
+<figcaption>The map finds the node for a key in O(1); the list keeps the use order, oldest next to the left dummy.</figcaption>
+</figure>
+
 ## The optimal implementation: hash map + doubly linked list + dummy sentinels
 
 "The doubly linked list maintains access order, with the most recently used node at the head and the least recently used node at the tail. Two dummy sentinel nodes anchor the list: a dummy head and a dummy tail. They simplify insertion and deletion because no operation ever needs to check whether a neighboring pointer is null." (Final Round AI.)
@@ -67,11 +103,141 @@ class LRUCache:
             del self.cache[lru.key]
 ```
 
+<figure class="dg">
+<svg viewBox="0 0 440 346" role="img" aria-label="Trace with capacity 2. put(1,10): list 1. get(1) returns 10. put(2,20): list 1, 2. put(3,30): list 1, 2, 3, size 3 is over 2, so key 1 next to the left dummy is evicted, leaving 2, 3. get(2) returns 20 and moves 2 to the right end: 3, 2. get(1) returns -1.">
+<text class="h" x="14" y="22">Capacity 2: list after each call</text>
+<text class="s m" x="14" y="42">L = left dummy (LRU side), R = right dummy (MRU side)</text>
+<text class="mono" x="14" y="78">put(1,10)</text>
+<rect class="bx" x="112" y="60" width="28" height="26" rx="4"/>
+<text class="s m" x="126" y="77.5" text-anchor="middle">L</text>
+<path class="ln" d="M140,73.0 H152"/>
+<rect class="bxa" x="152" y="60" width="48" height="26" rx="4"/>
+<text class="mono" x="176" y="78" text-anchor="middle">1:10</text>
+<path class="ln" d="M200,73.0 H212"/>
+<rect class="bx" x="212" y="60" width="28" height="26" rx="4"/>
+<text class="s m" x="226" y="77.5" text-anchor="middle">R</text>
+<text class="mono" x="14" y="116">get(1)</text>
+<rect class="bx" x="112" y="98" width="28" height="26" rx="4"/>
+<text class="s m" x="126" y="115.5" text-anchor="middle">L</text>
+<path class="ln" d="M140,111.0 H152"/>
+<rect class="bxa" x="152" y="98" width="48" height="26" rx="4"/>
+<text class="mono" x="176" y="116" text-anchor="middle">1:10</text>
+<path class="ln" d="M200,111.0 H212"/>
+<rect class="bx" x="212" y="98" width="28" height="26" rx="4"/>
+<text class="s m" x="226" y="115.5" text-anchor="middle">R</text>
+<text class="s ok" x="426" y="115" text-anchor="end">→ 10</text>
+<text class="mono" x="14" y="154">put(2,20)</text>
+<rect class="bx" x="112" y="136" width="28" height="26" rx="4"/>
+<text class="s m" x="126" y="153.5" text-anchor="middle">L</text>
+<path class="ln" d="M140,149.0 H152"/>
+<rect class="bx" x="152" y="136" width="48" height="26" rx="4"/>
+<text class="mono" x="176" y="154" text-anchor="middle">1:10</text>
+<path class="ln" d="M200,149.0 H212"/>
+<rect class="bxa" x="212" y="136" width="48" height="26" rx="4"/>
+<text class="mono" x="236" y="154" text-anchor="middle">2:20</text>
+<path class="ln" d="M260,149.0 H272"/>
+<rect class="bx" x="272" y="136" width="28" height="26" rx="4"/>
+<text class="s m" x="286" y="153.5" text-anchor="middle">R</text>
+<text class="mono" x="14" y="192">put(3,30)</text>
+<rect class="bx" x="112" y="174" width="28" height="26" rx="4"/>
+<text class="s m" x="126" y="191.5" text-anchor="middle">L</text>
+<path class="ln" d="M140,187.0 H152"/>
+<rect class="bxw" x="152" y="174" width="48" height="26" rx="4"/>
+<text class="mono" x="176" y="192" text-anchor="middle">1:10</text>
+<path class="ln" d="M200,187.0 H212"/>
+<rect class="bx" x="212" y="174" width="48" height="26" rx="4"/>
+<text class="mono" x="236" y="192" text-anchor="middle">2:20</text>
+<path class="ln" d="M260,187.0 H272"/>
+<rect class="bxa" x="272" y="174" width="48" height="26" rx="4"/>
+<text class="mono" x="296" y="192" text-anchor="middle">3:30</text>
+<path class="ln" d="M320,187.0 H332"/>
+<rect class="bx" x="332" y="174" width="28" height="26" rx="4"/>
+<text class="s m" x="346" y="191.5" text-anchor="middle">R</text>
+<text class="s wa" x="426" y="191" text-anchor="end">size 3</text>
+<text class="s wa" x="14" y="230">evict</text>
+<rect class="bx" x="112" y="212" width="28" height="26" rx="4"/>
+<text class="s m" x="126" y="229.5" text-anchor="middle">L</text>
+<path class="ln" d="M140,225.0 H152"/>
+<rect class="bx" x="152" y="212" width="48" height="26" rx="4"/>
+<text class="mono" x="176" y="230" text-anchor="middle">2:20</text>
+<path class="ln" d="M200,225.0 H212"/>
+<rect class="bx" x="212" y="212" width="48" height="26" rx="4"/>
+<text class="mono" x="236" y="230" text-anchor="middle">3:30</text>
+<path class="ln" d="M260,225.0 H272"/>
+<rect class="bx" x="272" y="212" width="28" height="26" rx="4"/>
+<text class="s m" x="286" y="229.5" text-anchor="middle">R</text>
+<text class="s wa" x="426" y="229" text-anchor="end">del 1</text>
+<text class="mono" x="14" y="268">get(2)</text>
+<rect class="bx" x="112" y="250" width="28" height="26" rx="4"/>
+<text class="s m" x="126" y="267.5" text-anchor="middle">L</text>
+<path class="ln" d="M140,263.0 H152"/>
+<rect class="bx" x="152" y="250" width="48" height="26" rx="4"/>
+<text class="mono" x="176" y="268" text-anchor="middle">3:30</text>
+<path class="ln" d="M200,263.0 H212"/>
+<rect class="bxa" x="212" y="250" width="48" height="26" rx="4"/>
+<text class="mono" x="236" y="268" text-anchor="middle">2:20</text>
+<path class="ln" d="M260,263.0 H272"/>
+<rect class="bx" x="272" y="250" width="28" height="26" rx="4"/>
+<text class="s m" x="286" y="267.5" text-anchor="middle">R</text>
+<text class="s ok" x="426" y="267" text-anchor="end">→ 20</text>
+<text class="mono" x="14" y="306">get(1)</text>
+<rect class="bx" x="112" y="288" width="28" height="26" rx="4"/>
+<text class="s m" x="126" y="305.5" text-anchor="middle">L</text>
+<path class="ln" d="M140,301.0 H152"/>
+<rect class="bx" x="152" y="288" width="48" height="26" rx="4"/>
+<text class="mono" x="176" y="306" text-anchor="middle">3:30</text>
+<path class="ln" d="M200,301.0 H212"/>
+<rect class="bx" x="212" y="288" width="48" height="26" rx="4"/>
+<text class="mono" x="236" y="306" text-anchor="middle">2:20</text>
+<path class="ln" d="M260,301.0 H272"/>
+<rect class="bx" x="272" y="288" width="28" height="26" rx="4"/>
+<text class="s m" x="286" y="305.5" text-anchor="middle">R</text>
+<text class="s wa" x="426" y="305" text-anchor="end">→ -1</text>
+<text class="s wa" x="14" y="334">size 3 &gt; cap 2: remove left.next (key 1)</text>
+</svg>
+<figcaption>Each hit or insert moves its key to the right (most recent) end; when size passes 2, the node next to the left dummy goes.</figcaption>
+</figure>
+
 The four core operations (Final Round AI):
 1. **`get(key)`** — hash-map lookup; miss → `-1`; hit → `remove` + `insert` at MRU, return value.
 2. **`put(key, value)`** — if exists, `remove` its node; create new node, `insert` at MRU, store in hash map; if over capacity, remove `left.next` (LRU) from both list and hash map.
 3. **`remove(node)`** — "Update the prev and next pointers of the node's neighbors to bypass the node" (`node.prev.next = node.next; node.next.prev = node.prev`) — four pointer assignments.
 4. **`insert_at_head(node)`** — "The head.next.prev assignment must happen before the head.next assignment, or you lose the reference to the current first node." Order matters.
+
+<figure class="dg">
+<svg viewBox="0 0 440 330" role="img" aria-label="Top: remove(node) sets prev.next to nxt and nxt.prev to prev, two assignments, so the list skips the node. Bottom: insert(node) before the right dummy sets four pointers: 1 prev.next, 2 right.prev, 3 node.next, 4 node.prev.">
+<defs><marker id="d212ca" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="14" y="22">remove(node): 2 assignments</text>
+<rect class="bx" x="30" y="96" width="90" height="34" rx="4"/>
+<text class="mono" x="75" y="118" text-anchor="middle">prev</text>
+<rect class="bxw" x="175" y="96" width="90" height="34" rx="4"/>
+<text class="mono" x="220" y="118" text-anchor="middle">node</text>
+<rect class="bx" x="320" y="96" width="90" height="34" rx="4"/>
+<text class="mono" x="365" y="118" text-anchor="middle">nxt</text>
+<path class="ln dash" d="M120,113.0 H175 M265,113.0 H320"/>
+<path class="la" d="M75,94 C75,40 365,40 365,92" marker-end="url(#d212ca)"/>
+<path class="la" d="M365,132 C365,186 75,186 75,134" marker-end="url(#d212ca)"/>
+<text class="s mono ac" x="220" y="44" text-anchor="middle">prev.next = nxt</text>
+<text class="s mono ac" x="220" y="194" text-anchor="middle">nxt.prev = prev</text>
+<path class="gr" d="M14,208 H426"/>
+<text class="h" x="14" y="230">insert(node) before right: 4 assignments</text>
+<rect class="bx" x="30" y="268" width="90" height="34" rx="4"/>
+<text class="mono" x="75" y="290" text-anchor="middle">prev</text>
+<rect class="bxa" x="175" y="268" width="90" height="34" rx="4"/>
+<text class="mono" x="220" y="290" text-anchor="middle">node</text>
+<rect class="bx" x="320" y="268" width="90" height="34" rx="4"/>
+<text class="mono" x="365" y="290" text-anchor="middle">right</text>
+<path class="la" d="M120,278 H173" marker-end="url(#d212ca)"/>
+<path class="la" d="M265,278 H318" marker-end="url(#d212ca)"/>
+<path class="la" d="M320,292 H267" marker-end="url(#d212ca)"/>
+<path class="la" d="M175,292 H122" marker-end="url(#d212ca)"/>
+<text class="s mono ac" x="147" y="260" text-anchor="middle">1 prev.next</text>
+<text class="s mono ac" x="292" y="260" text-anchor="middle">3 node.next</text>
+<text class="s mono ac" x="292" y="320" text-anchor="middle">2 right.prev</text>
+<text class="s mono ac" x="147" y="320" text-anchor="middle">4 node.prev</text>
+</svg>
+<figcaption>Remove rewires 2 pointers around the node; insert sets 4. The code saves prev and nxt first, so no node is lost.</figcaption>
+</figure>
 
 **Complexity:** **O(1)** time for `get`/`put` (hash-map O(1) lookup; link ops O(1) constant pointer updates); **O(n)** space (hash map + list, each ≤ capacity). "Both get and put run in O(1) average time ... Space complexity is O(n) where n is the cache capacity." (Final Round AI.)
 

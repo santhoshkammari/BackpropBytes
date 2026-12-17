@@ -27,6 +27,37 @@ return False                    # no cycle
 ```
 "if the tail is connected to another node) the two pointers will meet together at some point. If not, the pointers will never meet." (dev.to.) The intuition: "When there's no cycle, the fast pointer simply reaches the end first. But when a cycle exists: 1. Both pointers enter the cycle 2. The fast pointer starts 'chasing' the slow pointer inside the cycle 3. Since the fast pointer moves faster, it will eventually catch up 4. When they meet, you've found your cycle!" (Piyush.)
 
+<figure class="dg">
+<svg viewBox="0 0 460 222" role="img" aria-label="Example list 1 to 6 where node 6 links back to node 3. Slow moves 1, fast moves 2. Positions by step: 0: 1,1; 1: 2,3; 2: 3,5; 3: 4,3; 4: 5,5, where they meet.">
+<defs><marker id="d223a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="s m" x="40" y="36" text-anchor="middle">head</text>
+<path class="ln" d="M58,74 L82,74" marker-end="url(#d223a)"/>
+<path class="ln" d="M118,74 L142,74" marker-end="url(#d223a)"/>
+<path class="ln" d="M178,74 L222,74" marker-end="url(#d223a)"/>
+<path class="ln" d="M240,92 L240,136" marker-end="url(#d223a)"/>
+<path class="ln" d="M222,154 L178,154" marker-end="url(#d223a)"/>
+<path class="ln" d="M160,136 L160,92" marker-end="url(#d223a)"/>
+<circle class="bx" cx="40" cy="74" r="16"/><text class="mono" x="40" y="79" text-anchor="middle">1</text>
+<circle class="bx" cx="100" cy="74" r="16"/><text class="mono" x="100" y="79" text-anchor="middle">2</text>
+<circle class="bx" cx="160" cy="74" r="16"/><text class="mono" x="160" y="79" text-anchor="middle">3</text>
+<circle class="bx" cx="240" cy="74" r="16"/><text class="mono" x="240" y="79" text-anchor="middle">4</text>
+<circle class="bxo" cx="240" cy="154" r="16"/><text class="mono" x="240" y="159" text-anchor="middle">5</text>
+<circle class="bx" cx="160" cy="154" r="16"/><text class="mono" x="160" y="159" text-anchor="middle">6</text>
+<text class="s m" x="200" y="120" text-anchor="middle">loop</text>
+<text class="s m" x="40" y="196">example: 6 links back to 3</text>
+<text class="s m" x="300" y="30">step</text><text class="s ac" x="350" y="30">slow</text><text class="s ok" x="400" y="30">fast</text>
+<text class="s mono" x="312" y="54" text-anchor="middle">0</text><text class="s mono" x="364" y="54" text-anchor="middle">1</text><text class="s mono" x="414" y="54" text-anchor="middle">1</text>
+<text class="s mono" x="312" y="78" text-anchor="middle">1</text><text class="s mono" x="364" y="78" text-anchor="middle">2</text><text class="s mono" x="414" y="78" text-anchor="middle">3</text>
+<text class="s mono" x="312" y="102" text-anchor="middle">2</text><text class="s mono" x="364" y="102" text-anchor="middle">3</text><text class="s mono" x="414" y="102" text-anchor="middle">5</text>
+<text class="s mono" x="312" y="126" text-anchor="middle">3</text><text class="s mono" x="364" y="126" text-anchor="middle">4</text><text class="s mono" x="414" y="126" text-anchor="middle">3</text>
+<rect class="bxo" x="290" y="133" width="156" height="24" rx="4"/>
+<text class="s mono" x="312" y="150" text-anchor="middle">4</text><text class="s mono" x="364" y="150" text-anchor="middle">5</text><text class="s mono" x="414" y="150" text-anchor="middle">5</text>
+<text class="s ok" x="300" y="196">meet at node 5</text>
+<text class="s" x="300" y="214">→ cycle found</text>
+</svg>
+<figcaption>Inside the loop fast gains one node per step on slow, so it must land on slow; here at step 4, node 5.</figcaption>
+</figure>
+
 ## The math proof (why the pointers meet)
 
 **Interview-friendly (C, k)** (Piyush): "Let's say the cycle has length `C`. When slow pointer enters the cycle, fast pointer is already `k` steps ahead. In each iteration, fast pointer gains one step on slow pointer. **They'll meet after `C - k` steps.** It's like two runners on a track — the faster one will always lap the slower one!"
@@ -37,9 +68,85 @@ return False                    # no cycle
 
 The two-phase trick: **reset fast to the head; walk both at speed 1; their meeting point is the cycle start.** The key insight (Piyush): "**Distance from head to cycle start = Distance from meeting point to cycle start.** This means if you reset one pointer to head and move both at the same speed, they'll meet at the cycle start!" The rigorous reason (codeintuition): after m iterations fast (now at head) reaches b; slow is at (x + m) % n from b; substituting x = n - k and k = m % n gives (n - (m % n) + m) % n = **0** (since m - (m % n) is a multiple of n) — so slow is exactly at b when fast arrives. Code (Piyush): phase-1 detect, then `slow = head` (fast stays at meeting point), `while slow != fast: slow = slow.next; fast = fast.next`; return slow.
 
+<figure class="dg">
+<svg viewBox="0 0 460 222" role="img" aria-label="Same example: head to cycle start b (node 3) is m = 2 steps. The meeting node d (node 5) is x = 2 steps past b. From d back round to b is n minus x = 2 steps, equal to m, so walking both pointers at speed 1 meets at b.">
+<defs><marker id="d223b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="d223c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="s m" x="40" y="36" text-anchor="middle">head</text>
+<path class="la" d="M58,74 L82,74" marker-end="url(#d223b)"/>
+<path class="la" d="M118,74 L142,74" marker-end="url(#d223b)"/>
+<path class="lo" d="M178,74 L222,74" marker-end="url(#d223c)"/>
+<path class="lo" d="M240,92 L240,136" marker-end="url(#d223c)"/>
+<path class="la dash" d="M222,154 L178,154" marker-end="url(#d223b)"/>
+<path class="la dash" d="M160,136 L160,92" marker-end="url(#d223b)"/>
+<circle class="bx" cx="40" cy="74" r="16"/><text class="mono" x="40" y="79" text-anchor="middle">1</text>
+<circle class="bx" cx="100" cy="74" r="16"/><text class="mono" x="100" y="79" text-anchor="middle">2</text>
+<circle class="bxa" cx="160" cy="74" r="16"/><text class="mono" x="160" y="79" text-anchor="middle">3</text>
+<circle class="bx" cx="240" cy="74" r="16"/><text class="mono" x="240" y="79" text-anchor="middle">4</text>
+<circle class="bxo" cx="240" cy="154" r="16"/><text class="mono" x="240" y="159" text-anchor="middle">5</text>
+<circle class="bx" cx="160" cy="154" r="16"/><text class="mono" x="160" y="159" text-anchor="middle">6</text>
+<text class="s ac" x="160" y="44" text-anchor="middle">b</text>
+<text class="s ok" x="270" y="158">d</text>
+<text class="s ac" x="100" y="108" text-anchor="middle">m = 2</text>
+<text class="s ok" x="200" y="62" text-anchor="middle">x = 2</text>
+<text class="s ac" x="120" y="196">n − x = 2</text>
+<text class="s m" x="296" y="40">cycle length n = 4</text>
+<text class="s" x="296" y="64">k = m % n = 2</text>
+<text class="s ok" x="296" y="88">x = n − k = 2 (b → d)</text>
+<text class="s ac" x="296" y="112">d → b: n − x = 2 = m</text>
+<text class="s m" x="296" y="136">reset fast to head;</text>
+<text class="s m" x="296" y="160">both move 1 step:</text>
+<text class="s ok" x="296" y="184">meet at b = node 3</text>
+</svg>
+<figcaption>The walk from head to b and the walk from d on to b are the same length, so the reset walk meets at the cycle start.</figcaption>
+</figure>
+
 ## The non-cycle use — middle of the list
 
 Fast/slow is **not only for cycles**. "Find the middle element" is solved identically: `slow = head; fast = head; while fast and fast.next: slow = slow.next; fast = fast.next.next; return slow` — odd length → exact middle (1→2→3→4→5 returns 3); even length → second middle. This is the same "slow is half the distance" property: when fast has traversed 2L steps to the end, slow has traversed L steps (the middle). (Piyush, two functions `find_middle_odd_length` / `find_middle_even_length`.)
+
+<figure class="dg">
+<svg viewBox="0 0 440 224" role="img" aria-label="Middle of 1 to 5. Step 0: slow and fast at 1. Step 1: slow at 2, fast at 3. Step 2: slow at 3, fast at 5; fast.next is null, so stop and return 3.">
+<defs><marker id="d223d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="s m" x="10" y="40">t=0</text>
+<rect class="bxa" x="56" y="20" width="36" height="30" rx="4"/><text class="mono" x="74" y="40" text-anchor="middle">1</text>
+<path class="ln" d="M92,35 H114" marker-end="url(#d223d)"/>
+<rect class="bx" x="116" y="20" width="36" height="30" rx="4"/><text class="mono" x="134" y="40" text-anchor="middle">2</text>
+<path class="ln" d="M152,35 H174" marker-end="url(#d223d)"/>
+<rect class="bx" x="176" y="20" width="36" height="30" rx="4"/><text class="mono" x="194" y="40" text-anchor="middle">3</text>
+<path class="ln" d="M212,35 H234" marker-end="url(#d223d)"/>
+<rect class="bx" x="236" y="20" width="36" height="30" rx="4"/><text class="mono" x="254" y="40" text-anchor="middle">4</text>
+<path class="ln" d="M272,35 H294" marker-end="url(#d223d)"/>
+<rect class="bx" x="296" y="20" width="36" height="30" rx="4"/><text class="mono" x="314" y="40" text-anchor="middle">5</text>
+<text class="s" x="74" y="66" text-anchor="middle">s, f</text>
+<text class="s m" x="10" y="102">t=1</text>
+<rect class="bx" x="56" y="82" width="36" height="30" rx="4"/><text class="mono" x="74" y="102" text-anchor="middle">1</text>
+<path class="ln" d="M92,97 H114" marker-end="url(#d223d)"/>
+<rect class="bxa" x="116" y="82" width="36" height="30" rx="4"/><text class="mono" x="134" y="102" text-anchor="middle">2</text>
+<path class="ln" d="M152,97 H174" marker-end="url(#d223d)"/>
+<rect class="bxa" x="176" y="82" width="36" height="30" rx="4"/><text class="mono" x="194" y="102" text-anchor="middle">3</text>
+<path class="ln" d="M212,97 H234" marker-end="url(#d223d)"/>
+<rect class="bx" x="236" y="82" width="36" height="30" rx="4"/><text class="mono" x="254" y="102" text-anchor="middle">4</text>
+<path class="ln" d="M272,97 H294" marker-end="url(#d223d)"/>
+<rect class="bx" x="296" y="82" width="36" height="30" rx="4"/><text class="mono" x="314" y="102" text-anchor="middle">5</text>
+<text class="s ac" x="134" y="128" text-anchor="middle">s</text>
+<text class="s ac" x="194" y="128" text-anchor="middle">f</text>
+<text class="s m" x="10" y="164">t=2</text>
+<rect class="bx" x="56" y="144" width="36" height="30" rx="4"/><text class="mono" x="74" y="164" text-anchor="middle">1</text>
+<path class="ln" d="M92,159 H114" marker-end="url(#d223d)"/>
+<rect class="bx" x="116" y="144" width="36" height="30" rx="4"/><text class="mono" x="134" y="164" text-anchor="middle">2</text>
+<path class="ln" d="M152,159 H174" marker-end="url(#d223d)"/>
+<rect class="bxo" x="176" y="144" width="36" height="30" rx="4"/><text class="mono" x="194" y="164" text-anchor="middle">3</text>
+<path class="ln" d="M212,159 H234" marker-end="url(#d223d)"/>
+<rect class="bx" x="236" y="144" width="36" height="30" rx="4"/><text class="mono" x="254" y="164" text-anchor="middle">4</text>
+<path class="ln" d="M272,159 H294" marker-end="url(#d223d)"/>
+<rect class="bxa" x="296" y="144" width="36" height="30" rx="4"/><text class="mono" x="314" y="164" text-anchor="middle">5</text>
+<text class="s ac" x="194" y="190" text-anchor="middle">s</text>
+<text class="s ac" x="314" y="190" text-anchor="middle">f</text>
+<text class="s ok" x="346" y="164">middle = 3</text>
+<text class="s m" x="10" y="214">t=2: fast.next is null, so the loop stops</text>
+</svg>
+<figcaption>When fast reaches the last node, slow has gone half as far: the middle.</figcaption>
+</figure>
 
 ## The full algorithm (codeintuition, 6 steps)
 

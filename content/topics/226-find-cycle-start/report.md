@@ -50,6 +50,28 @@ public class Solution {
 
 Let **x** = distance from head to the cycle start, **y** = from the cycle start to the meeting point, **z** = from the meeting point back to the cycle start, and **c = y + z** = cycle length. When phase 1's pointers meet, slow has traveled `x + y` and fast has traveled `x + y + k·c` for some integer `k` (the number of full loops fast made inside the cycle). Since fast moves twice as fast: `2(x + y) = x + y + k·c`, which simplifies to **`x = (k - 1)·c + z`**. So the distance from head to the start (x) equals the distance from the meeting point to the start (z) plus an integer number of full loops. (Same derivation, different notation: cp-algorithms `a = (y - 2x)L - b` — https://cp-algorithms.com/others/tortoise_and_hare.html — and AlgoMonster 142 x/y/z/k — https://algo.monster/liteproblems/142.)
 
+<figure class="dg">
+<svg viewBox="0 0 420 266" role="img" aria-label="A list with a tail of length x leading to the cycle start. Along the cycle, y goes from the start to the meeting point and z goes from the meeting point back to the start, so x equals k minus 1 loops plus z.">
+<defs><marker id="d225a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="d225b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
+<path class="la" d="M47,110 H211" marker-end="url(#d225b)"/>
+<text class="ac" x="129" y="100" text-anchor="middle">x</text>
+<path class="la" d="M220,110 A70,70 0 1 1 347.3,150.2" marker-end="url(#d225b)"/>
+<path class="ln dash" d="M339.5,159.5 A70,70 0 0 1 221.1,122.2" marker-end="url(#d225a)"/>
+<circle class="bx" cx="40" cy="110" r="7"/>
+<circle class="bxa" cx="220" cy="110" r="7"/>
+<circle class="bxo" cx="339.5" cy="159.5" r="7"/>
+<text class="s m" x="40" y="136" text-anchor="middle">head</text>
+<text class="s" x="208" y="96" text-anchor="end">start</text>
+<text class="s ok" x="352" y="180">meet</text>
+<text class="ac" x="290" y="30" text-anchor="middle">y</text>
+<text x="246" y="198" text-anchor="middle">z</text>
+<text x="290" y="115" text-anchor="middle">c = y + z</text>
+<text class="s m" x="210" y="232" text-anchor="middle">fast went twice as far: 2(x+y) = x+y+k·c</text>
+<text class="ok" x="210" y="254" text-anchor="middle">so x = (k−1)·c + z</text>
+</svg>
+<figcaption>The tail x, the part y up to the meeting point and the part z back to the start; the math shows x and z differ only by whole loops.</figcaption>
+</figure>
+
 Therefore, if you put one pointer at the **head** and one at the **meeting point** and walk both **one step at a time**, both travel the same distance `x` (mod c) and they meet **exactly at the cycle start** — the head pointer after `x` steps reaches the start, and the meeting-point pointer after `x = z + (k-1)·c` steps makes `(k-1)` full loops and lands on the start. That is the entire phase-2 proof: **reset slow to head, walk both at speed 1, the meeting node is the start.**
 
 ## A worked trace on the classic list
@@ -61,12 +83,77 @@ The classic LeetCode example: `3 → 2 → 0 → -4`, with `-4` pointing back to
 - slow = 0, fast = 2
 - slow = -4, fast = -4 → **match** → cycle exists, meeting node = `-4`
 
+<figure class="dg">
+<svg viewBox="0 0 420 254" role="img" aria-label="The list 3, 2, 0, -4 with -4 linking back to 2. Slow and fast start at 3; after step 1 slow is at 2 and fast at 0; after step 2 slow is at 0 and fast at 2; after step 3 both are at -4.">
+<defs><marker id="d225c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
+<rect class="bx" x="104" y="16" width="52" height="30" rx="5"/>
+<text class="mono" x="130" y="36" text-anchor="middle">3</text>
+<rect class="bxa" x="184" y="16" width="52" height="30" rx="5"/>
+<text class="mono" x="210" y="36" text-anchor="middle">2</text>
+<rect class="bx" x="264" y="16" width="52" height="30" rx="5"/>
+<text class="mono" x="290" y="36" text-anchor="middle">0</text>
+<rect class="bx" x="344" y="16" width="52" height="30" rx="5"/>
+<text class="mono" x="370" y="36" text-anchor="middle">-4</text>
+<path class="ln" d="M156,31 H182" marker-end="url(#d225c)"/>
+<path class="ln" d="M236,31 H262" marker-end="url(#d225c)"/>
+<path class="ln" d="M316,31 H342" marker-end="url(#d225c)"/>
+<path class="ln" d="M370,46 V62 H210 V48" marker-end="url(#d225c)"/>
+<text class="s m" x="290" y="78" text-anchor="middle">-4 links back to 2</text>
+<path class="gr" d="M10,93 H410"/>
+<path class="gr" d="M10,123 H410"/>
+<path class="gr" d="M10,153 H410"/>
+<path class="gr" d="M10,183 H410"/>
+<path class="gr" d="M10,213 H410"/>
+<text class="s m" x="14" y="113">step 0</text>
+<text class="mono" x="130" y="113" text-anchor="middle">S F</text>
+<text class="s m" x="14" y="143">step 1</text>
+<text class="mono" x="210" y="143" text-anchor="middle">S</text>
+<text class="mono" x="290" y="143" text-anchor="middle">F</text>
+<text class="s m" x="14" y="173">step 2</text>
+<text class="mono" x="290" y="173" text-anchor="middle">S</text>
+<text class="mono" x="210" y="173" text-anchor="middle">F</text>
+<text class="s m" x="14" y="203">step 3</text>
+<rect class="bxo" x="344" y="186" width="52" height="24" rx="4"/>
+<text class="mono ok" x="370" y="203" text-anchor="middle">S F</text>
+<text class="s m" x="120" y="242" text-anchor="middle">S = slow (1 step)</text>
+<text class="s m" x="300" y="242" text-anchor="middle">F = fast (2 steps)</text>
+</svg>
+<figcaption>Phase 1 on the classic list: fast laps slow inside the cycle and they meet at -4, which is not the cycle start.</figcaption>
+</figure>
+
 Distance check: x (head 3 → start 2) = 1; y (start 2 → meeting -4) = 2; z (meeting -4 → start 2) = 1; c = 3. Slow traveled x+y = 3; fast traveled 2·3 = 6 = x+y + 1·c (k = 1). x = (k-1)·c + z = 0·3 + 1 = 1. ✓
 
 The phase-2 reset: slow back to head (3), fast stays at meeting (-4), both walk one step:
 - slow = 3→**2**, fast = -4→**2** → **match** after 1 step.
 
 The meeting node is **`2`**, the cycle start. (x = 1: head pointer walks 1 step to `2`; meeting pointer walks 1 step from `-4` to `2`.)
+
+<figure class="dg">
+<svg viewBox="0 0 420 200" role="img" aria-label="Phase 2: slow restarts at head 3 and fast stays at -4. Each moves one step, slow from 3 to 2 and fast from -4 along the back link to 2, so both meet at node 2, the cycle start.">
+<defs><marker id="d225d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="d225e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
+<rect class="bx" x="44" y="65" width="52" height="30" rx="5"/>
+<text class="mono" x="70" y="85" text-anchor="middle">3</text>
+<rect class="bxo" x="144" y="65" width="52" height="30" rx="5"/>
+<text class="mono" x="170" y="85" text-anchor="middle">2</text>
+<rect class="bx" x="244" y="65" width="52" height="30" rx="5"/>
+<text class="mono" x="270" y="85" text-anchor="middle">0</text>
+<rect class="bx" x="344" y="65" width="52" height="30" rx="5"/>
+<text class="mono" x="370" y="85" text-anchor="middle">-4</text>
+<path class="ln" d="M96,80 H142" marker-end="url(#d225d)"/>
+<path class="ln" d="M196,80 H242" marker-end="url(#d225d)"/>
+<path class="ln" d="M296,80 H342" marker-end="url(#d225d)"/>
+<path class="la" d="M70,63 C70,28 170,28 170,63" marker-end="url(#d225e)"/>
+<text class="s ac" x="120" y="22" text-anchor="middle">slow: head → 2</text>
+<path class="la dash" d="M370,97 V120 H170 V97" marker-end="url(#d225e)"/>
+<text class="s ac" x="270" y="138" text-anchor="middle">fast: meet (-4) → 2</text>
+<text class="s m" x="370" y="56" text-anchor="middle">meet</text>
+<text class="s m" x="70" y="112" text-anchor="middle">head</text>
+<text class="s ok" x="186" y="114">start</text>
+<text class="ok" x="210" y="168" text-anchor="middle">1 step each: both land on 2</text>
+<text class="s m" x="210" y="190" text-anchor="middle">x = 1 and z = 1, so one step is enough</text>
+</svg>
+<figcaption>Phase 2: one pointer from the head, one from the meeting node, one step each, and they meet at the cycle start 2.</figcaption>
+</figure>
 
 ## The detection prerequisite (141) and its two approaches
 

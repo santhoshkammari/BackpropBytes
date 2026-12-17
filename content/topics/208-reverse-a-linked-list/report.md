@@ -29,6 +29,68 @@ def reverse_list(head):
 
 Step by step: (1) `prev = None`, `cur = head`; (2) while `cur` is not None, save `nxt = cur.next`; (3) flip `cur.next = prev`; (4) `prev = cur`, `cur = nxt`; (5) when `cur` is None, `prev` is the new head. "At each iteration, we assign the current node's `next` pointer to the node at `prev` (reversing the reference). We then iterate forward by pointing `prev` to the current node and `curr` to the original `next` node." (Interviewing.io.)
 
+<figure class="dg">
+<svg viewBox="0 0 460 320" role="img" aria-label="Trace of the three-pointer flip on 1, 2, 3. Start: prev is None, cur is 1. After step 1, 1 points to null, prev is 1, cur is 2. After step 2, 2 points to 1, prev is 2, cur is 3. After step 3, 3 points to 2, prev is 3, cur is None. Return 3.">
+<defs><marker id="d207a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="d207ak" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="s" x="20" y="34">start</text>
+<rect class="bxa" x="190" y="14" width="40" height="30" rx="4"/>
+<text class="mono" x="210" y="34" text-anchor="middle">1</text>
+<rect class="bx" x="280" y="14" width="40" height="30" rx="4"/>
+<text class="mono" x="300" y="34" text-anchor="middle">2</text>
+<rect class="bx" x="370" y="14" width="40" height="30" rx="4"/>
+<text class="mono" x="390" y="34" text-anchor="middle">3</text>
+<path class="ln" d="M230,29 H278" marker-end="url(#d207a)"/>
+<path class="ln" d="M320,29 H368" marker-end="url(#d207a)"/>
+<path class="ln" d="M410,29 H422"/>
+<text class="s m" x="424" y="33">null</text>
+<text class="s ok" x="150" y="60" text-anchor="end">prev = None</text>
+<text class="s ac" x="210" y="60" text-anchor="middle">cur</text>
+<text class="s" x="20" y="106">after step 1</text>
+<rect class="bxo" x="190" y="86" width="40" height="30" rx="4"/>
+<text class="mono" x="210" y="106" text-anchor="middle">1</text>
+<rect class="bxa" x="280" y="86" width="40" height="30" rx="4"/>
+<text class="mono" x="300" y="106" text-anchor="middle">2</text>
+<rect class="bx" x="370" y="86" width="40" height="30" rx="4"/>
+<text class="mono" x="390" y="106" text-anchor="middle">3</text>
+<path class="la" d="M190,101 H162" marker-end="url(#d207ak)"/>
+<text class="s m" x="158" y="105" text-anchor="end">null</text>
+<path class="ln" d="M320,101 H368" marker-end="url(#d207a)"/>
+<path class="ln" d="M410,101 H422"/>
+<text class="s m" x="424" y="105">null</text>
+<text class="s ok" x="210" y="132" text-anchor="middle">prev</text>
+<text class="s ac" x="300" y="132" text-anchor="middle">cur</text>
+<text class="s" x="20" y="178">after step 2</text>
+<rect class="bx" x="190" y="158" width="40" height="30" rx="4"/>
+<text class="mono" x="210" y="178" text-anchor="middle">1</text>
+<rect class="bxo" x="280" y="158" width="40" height="30" rx="4"/>
+<text class="mono" x="300" y="178" text-anchor="middle">2</text>
+<rect class="bxa" x="370" y="158" width="40" height="30" rx="4"/>
+<text class="mono" x="390" y="178" text-anchor="middle">3</text>
+<path class="la" d="M190,173 H162" marker-end="url(#d207ak)"/>
+<text class="s m" x="158" y="177" text-anchor="end">null</text>
+<path class="la" d="M280,173 H232" marker-end="url(#d207ak)"/>
+<path class="ln" d="M410,173 H422"/>
+<text class="s m" x="424" y="177">null</text>
+<text class="s ok" x="300" y="204" text-anchor="middle">prev</text>
+<text class="s ac" x="390" y="204" text-anchor="middle">cur</text>
+<text class="s" x="20" y="250">after step 3</text>
+<rect class="bx" x="190" y="230" width="40" height="30" rx="4"/>
+<text class="mono" x="210" y="250" text-anchor="middle">1</text>
+<rect class="bx" x="280" y="230" width="40" height="30" rx="4"/>
+<text class="mono" x="300" y="250" text-anchor="middle">2</text>
+<rect class="bxo" x="370" y="230" width="40" height="30" rx="4"/>
+<text class="mono" x="390" y="250" text-anchor="middle">3</text>
+<path class="la" d="M190,245 H162" marker-end="url(#d207ak)"/>
+<text class="s m" x="158" y="249" text-anchor="end">null</text>
+<path class="la" d="M280,245 H232" marker-end="url(#d207ak)"/>
+<path class="la" d="M370,245 H322" marker-end="url(#d207ak)"/>
+<text class="s ok" x="390" y="276" text-anchor="middle">prev</text>
+<text class="s ac" x="150" y="276" text-anchor="end">cur = None</text>
+<text class="s ok" x="20" y="308">Loop ends. Return prev = 3: the list is 3 → 2 → 1.</text>
+</svg>
+<figcaption>Each step flips one arrow to point back; prev always holds the head of the reversed part, so at the end it is the new head.</figcaption>
+</figure>
+
 **Why it works:** you build the reversed prefix behind you. `prev` always points at the head of the already-reversed part; by the time the loop ends, `prev` is the last original node — the old tail, now the head. "The old tail is the new head."
 
 **Complexity:** Time O(n) (one visit per node), Space **O(1)** (three pointers). "Each node is visited once and only three pointers are kept, whatever the list length." (BitBootcamp.)
@@ -51,6 +113,56 @@ def reverse_list(head):
 
 Worked on `1 -> 2 -> 3`: iter 1 → `dummy -> 1`; iter 2 → `dummy -> 2 -> 1`; iter 3 → `dummy -> 3 -> 2 -> 1`; return `dummy.next` = node 3. The dummy node "eliminates edge cases. We don't need special handling for an empty list or the first node — `dummy.next` always points to the current head of our reversed portion." Complexity O(n) time, O(1) space.
 
+<figure class="dg">
+<svg viewBox="0 0 460 308" role="img" aria-label="Head insertion on 1, 2, 3. Iteration 1: dummy points to 1. Iteration 2: 2 is put in front, dummy to 2 to 1. Iteration 3: dummy to 3 to 2 to 1. First set cur.next to dummy.next, then set dummy.next to cur.">
+<defs><marker id="d207b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="d207bk" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="s" x="20" y="36">iter 1</text>
+<rect class="bx" x="80" y="16" width="62" height="30" rx="4"/>
+<text class="s" x="111" y="36" text-anchor="middle">dummy</text>
+<rect class="bxa" x="178" y="16" width="40" height="30" rx="4"/>
+<text class="mono" x="198" y="36" text-anchor="middle">1</text>
+<path class="la" d="M142,31 H176" marker-end="url(#d207bk)"/>
+<path class="ln" d="M218,31 H230"/>
+<text class="s m" x="232" y="35">null</text>
+<text class="s m" x="178" y="64">rest: 2 → 3</text>
+<text class="s" x="20" y="114">iter 2</text>
+<rect class="bx" x="80" y="94" width="62" height="30" rx="4"/>
+<text class="s" x="111" y="114" text-anchor="middle">dummy</text>
+<rect class="bxa" x="178" y="94" width="40" height="30" rx="4"/>
+<text class="mono" x="198" y="114" text-anchor="middle">2</text>
+<rect class="bx" x="254" y="94" width="40" height="30" rx="4"/>
+<text class="mono" x="274" y="114" text-anchor="middle">1</text>
+<path class="la" d="M142,109 H176" marker-end="url(#d207bk)"/>
+<text class="s ac" x="160" y="90" text-anchor="middle">2nd</text>
+<path class="la" d="M218,109 H252" marker-end="url(#d207bk)"/>
+<text class="s ac" x="236" y="90" text-anchor="middle">1st</text>
+<path class="ln" d="M294,109 H306"/>
+<text class="s m" x="308" y="113">null</text>
+<text class="s m" x="178" y="142">rest: 3</text>
+<text class="s" x="20" y="192">iter 3</text>
+<rect class="bx" x="80" y="172" width="62" height="30" rx="4"/>
+<text class="s" x="111" y="192" text-anchor="middle">dummy</text>
+<rect class="bxa" x="178" y="172" width="40" height="30" rx="4"/>
+<text class="mono" x="198" y="192" text-anchor="middle">3</text>
+<rect class="bx" x="254" y="172" width="40" height="30" rx="4"/>
+<text class="mono" x="274" y="192" text-anchor="middle">2</text>
+<rect class="bx" x="330" y="172" width="40" height="30" rx="4"/>
+<text class="mono" x="350" y="192" text-anchor="middle">1</text>
+<path class="la" d="M142,187 H176" marker-end="url(#d207bk)"/>
+<text class="s ac" x="160" y="168" text-anchor="middle">2nd</text>
+<path class="la" d="M218,187 H252" marker-end="url(#d207bk)"/>
+<text class="s ac" x="236" y="168" text-anchor="middle">1st</text>
+<path class="ln" d="M294,187 H328" marker-end="url(#d207b)"/>
+<path class="ln" d="M370,187 H382"/>
+<text class="s m" x="384" y="191">null</text>
+<text class="s m" x="178" y="220">rest: none</text>
+<text class="s mono" x="20" y="250">1st: cur.next = dummy.next</text>
+<text class="s mono" x="20" y="270">2nd: dummy.next = cur</text>
+<text class="s ok" x="20" y="296">Return dummy.next = 3.</text>
+</svg>
+<figcaption>Each node is pushed to the front, right after dummy; the link from the new node is set first, then dummy is moved to it.</figcaption>
+</figure>
+
 **The order matters here** (a distinct bug from Method 1): if you set `dummy.next = cur` *before* `cur.next = dummy.next`, then when you later do `cur.next = dummy.next` you set it to *itself* — a **self-loop**. Correct order: set `cur.next = dummy.next` first, then `dummy.next = cur`. (AlgoMonster pitfall #2.)
 
 ## Method 3 — recursive (post-order), the call-stack does the flip
@@ -69,6 +181,54 @@ def reverse_list(head):
     return new_head
 ```
 
+<figure class="dg">
+<svg viewBox="0 0 460 400" role="img" aria-label="reverse(1) calls reverse(2), which calls reverse(3), the base case, which returns 3. On the unwind in reverse(2), 3.next is set to 2 and 2.next to None. In reverse(1), 2.next is set to 1 and 1.next to None. The list is now 3, 2, 1.">
+<defs><marker id="d207c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="d207ck" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="20" y="20">Calls go down the list</text>
+<rect class="bx" x="20" y="32" width="110" height="32" rx="4"/>
+<text class="mono" x="75" y="53" text-anchor="middle">reverse(1)</text>
+<path class="ln" d="M130,48 H158" marker-end="url(#d207c)"/>
+<rect class="bx" x="160" y="32" width="110" height="32" rx="4"/>
+<text class="mono" x="215" y="53" text-anchor="middle">reverse(2)</text>
+<path class="ln" d="M270,48 H298" marker-end="url(#d207c)"/>
+<rect class="bx" x="300" y="32" width="110" height="32" rx="4"/>
+<text class="mono" x="355" y="53" text-anchor="middle">reverse(3)</text>
+<text class="s ok" x="355" y="84" text-anchor="middle">base case: returns 3</text>
+<text class="h" x="20" y="118">Unwind in reverse(2), head = 2</text>
+<text class="s mono" x="20" y="140">head.next.next = head</text>
+<text class="s ac" x="220" y="140">→ 3.next = 2</text>
+<text class="s mono" x="20" y="158">head.next = None</text>
+<text class="s ac" x="220" y="158">→ 2.next = None</text>
+<rect class="bx" x="70" y="174" width="40" height="30" rx="4"/>
+<text class="mono" x="90" y="194" text-anchor="middle">1</text>
+<rect class="bx" x="170" y="174" width="40" height="30" rx="4"/>
+<text class="mono" x="190" y="194" text-anchor="middle">2</text>
+<rect class="bx" x="270" y="174" width="40" height="30" rx="4"/>
+<text class="mono" x="290" y="194" text-anchor="middle">3</text>
+<path class="ln" d="M110,189 H168" marker-end="url(#d207c)"/>
+<path class="la" d="M270,189 H212" marker-end="url(#d207ck)"/>
+<path class="la" d="M190.0,204 V216"/>
+<text class="s m" x="190" y="230" text-anchor="middle">null</text>
+<text class="h" x="20" y="270">Unwind in reverse(1), head = 1</text>
+<text class="s mono" x="20" y="292">head.next.next = head</text>
+<text class="s ac" x="220" y="292">→ 2.next = 1</text>
+<text class="s mono" x="20" y="310">head.next = None</text>
+<text class="s ac" x="220" y="310">→ 1.next = None</text>
+<rect class="bx" x="70" y="326" width="40" height="30" rx="4"/>
+<text class="mono" x="90" y="346" text-anchor="middle">1</text>
+<rect class="bx" x="170" y="326" width="40" height="30" rx="4"/>
+<text class="mono" x="190" y="346" text-anchor="middle">2</text>
+<rect class="bx" x="270" y="326" width="40" height="30" rx="4"/>
+<text class="mono" x="290" y="346" text-anchor="middle">3</text>
+<path class="ln" d="M270,341 H212" marker-end="url(#d207c)"/>
+<path class="la" d="M170,341 H112" marker-end="url(#d207ck)"/>
+<path class="la" d="M70,341 H52" marker-end="url(#d207ck)"/>
+<text class="s m" x="48" y="345" text-anchor="end">null</text>
+<text class="s ok" x="20" y="388">Every frame returns new_head = 3.</text>
+</svg>
+<figcaption>The recursion reaches the tail first; each frame then flips one arrow on the way back up and passes node 3 back as the new head.</figcaption>
+</figure>
+
 **Complexity:** Time O(n), but Space **O(n)** — "recursion requires linear space on the call stack to maintain a reference to each execution context." (Interviewing.io.) ⚠️ *Note the source's own inconsistency:* interviewing.io's FAQ says "The recursive approach requires constant space, and the iterative approach requires O(n) space" — that is **backwards**; the article's own body and BitBootcamp's FAQ correctly state recursive = O(n) space, iterative = O(1) space. The corrected numbers are used throughout this report.
 
 ## The three pitfalls (across all methods)
@@ -78,6 +238,41 @@ The mistakes cluster around the same root — **rewriting a pointer before you c
 1. **Lose the rest of the list** (cut it off): setting `cur.next = prev` (or `dummy.next = cur`) before saving the original `next`. "Because `current.next` was overwritten before its original value was saved, the first iteration sets `current` to `None` and the loop stops. For `1 -> 2 -> 3` the function returns just `1`, and nodes 2 and 3 are lost." (AlgoMonster pitfall #1 / BitBootcamp mistake #1.) Fix: save `nxt = cur.next` **first**.
 2. **Wrong update order → self-loop / broken structure**: in head-insertion, setting `dummy.next = cur` before `cur.next = dummy.next` "creates a self-loop because `dummy_node.next` is already pointing to `current`." (AlgoMonster pitfall #2.)
 3. **Return the wrong head / miss the tail null:** "Returning `head` at the end; after reversal the old head is the tail, and the new head is `prev`." (BitBootcamp mistake #2.) And in the recursive version, "forgetting `head.next = None`, which leaves a two-node cycle at the end of the list." (BitBootcamp mistake #3.)
+
+<figure class="dg">
+<svg viewBox="0 0 460 360" role="img" aria-label="Bug 1: the loop sets 1.next to None before saving the rest, so nodes 2 and 3 are lost and only 1 is returned. Bug 2: setting dummy.next to 2 first, then 2.next to dummy.next, makes 2 point to itself, and node 1 is lost.">
+<defs><marker id="d207d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="d207dw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="20" y="20">Bug 1: flip before saving the rest</text>
+<rect class="bx" x="110" y="40" width="40" height="30" rx="4"/>
+<text class="mono" x="130" y="60" text-anchor="middle">1</text>
+<path class="lw" d="M110,55 H82" marker-end="url(#d207dw)"/>
+<text class="s m" x="78" y="59" text-anchor="end">None</text>
+<rect class="bxw dash" x="210" y="40" width="40" height="30" rx="4"/>
+<text class="mono m" x="230" y="60" text-anchor="middle">2</text>
+<rect class="bxw dash" x="300" y="40" width="40" height="30" rx="4"/>
+<text class="mono m" x="320" y="60" text-anchor="middle">3</text>
+<path class="ln dash" d="M250,55 H298" marker-end="url(#d207d)"/>
+<path class="ln dash" d="M340,55 H352"/>
+<text class="s m" x="356" y="59">null</text>
+<text class="s wa" x="255" y="90" text-anchor="middle">lost: nothing points here</text>
+<text class="s" x="20" y="120">cur.next = prev runs first, so cur = cur.next</text>
+<text class="s wa" x="20" y="138">gives None. Loop stops. Returns just [1].</text>
+<text class="h" x="20" y="184">Bug 2: dummy.next = cur set first</text>
+<rect class="bx" x="20" y="220" width="62" height="30" rx="4"/>
+<text class="s" x="51" y="240" text-anchor="middle">dummy</text>
+<rect class="bxw" x="140" y="220" width="40" height="30" rx="4"/>
+<text class="mono" x="160" y="240" text-anchor="middle">2</text>
+<path class="ln" d="M82,235 H138" marker-end="url(#d207d)"/>
+<path class="lw" d="M170,250 C170,280 210,280 210,235 C210,220 196,214 182,226" marker-end="url(#d207dw)"/>
+<text class="s wa" x="222" y="232">2.next = dummy.next</text>
+<text class="s wa" x="222" y="250">= 2 itself: a self-loop</text>
+<rect class="bx dash" x="330" y="270" width="40" height="30" rx="4"/>
+<text class="mono m" x="350" y="290" text-anchor="middle">1</text>
+<text class="s m" x="350" y="318" text-anchor="middle">node 1 lost too</text>
+<text class="s ok" x="20" y="348">Fix: cur.next = dummy.next first, then dummy.next = cur.</text>
+</svg>
+<figcaption>Both bugs overwrite a link before reading where it led: the rest of the list is cut off, or a node ends up pointing to itself.</figcaption>
+</figure>
 
 ## Why reverse a list at all (the motivation)
 

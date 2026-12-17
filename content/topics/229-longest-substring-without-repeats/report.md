@@ -42,6 +42,53 @@ def lengthOfLongestSubstring(s):
 ```
 Form 3 (AlgoMonster) uses a `Counter` of frequencies and shrinks while `cnt[char] > 1` — the same window, expressed as counts. (AlgoMonster: https://algo.monster/liteproblems/3.)
 
+<figure class="dg">
+<svg viewBox="0 0 420 240" role="img" aria-label="Hash map jumps on pwwkew. At r equal 2 the map says w was at 1, so l jumps from 0 to 2. At r equal 5 the map says w was at 2, so l jumps from 2 to 3 and the window is kew.">
+<defs><marker id="d228a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="20" y="22">r = 2, char w</text>
+<rect class="bx" x="20" y="32" width="32" height="30"/>
+<rect class="bx" x="52" y="32" width="32" height="30"/>
+<rect class="bx" x="116" y="32" width="32" height="30"/>
+<rect class="bx" x="148" y="32" width="32" height="30"/>
+<rect class="bx" x="180" y="32" width="32" height="30"/>
+<rect class="bxo" x="84" y="32" width="32" height="30"/>
+<text class="mono" x="36.0" y="52.0" text-anchor="middle">p</text>
+<text class="mono" x="68.0" y="52.0" text-anchor="middle">w</text>
+<text class="mono" x="100.0" y="52.0" text-anchor="middle">w</text>
+<text class="mono" x="132.0" y="52.0" text-anchor="middle">k</text>
+<text class="mono" x="164.0" y="52.0" text-anchor="middle">e</text>
+<text class="mono" x="196.0" y="52.0" text-anchor="middle">w</text>
+<path class="la" d="M36,64 C36,84 100,84 100,66" marker-end="url(#d228a)"/>
+<text class="s ac" x="20" y="104">l = max(1+1, 0) = 2</text>
+<rect class="bx" x="250" y="32" width="150" height="62" rx="5"/>
+<text class="s m" x="262" y="52">map:</text>
+<text class="s" x="310" y="52">p → 0</text>
+<text class="s" x="310" y="72">w → 1</text>
+<text class="h" x="20" y="136">r = 5, char w</text>
+<rect class="bx" x="20" y="146" width="32" height="30"/>
+<rect class="bx" x="52" y="146" width="32" height="30"/>
+<rect class="bx" x="84" y="146" width="32" height="30"/>
+<rect class="bxo" x="116" y="146" width="32" height="30"/>
+<rect class="bxo" x="148" y="146" width="32" height="30"/>
+<rect class="bxo" x="180" y="146" width="32" height="30"/>
+<text class="mono" x="36.0" y="166.0" text-anchor="middle">p</text>
+<text class="mono" x="68.0" y="166.0" text-anchor="middle">w</text>
+<text class="mono" x="100.0" y="166.0" text-anchor="middle">w</text>
+<text class="mono" x="132.0" y="166.0" text-anchor="middle">k</text>
+<text class="mono" x="164.0" y="166.0" text-anchor="middle">e</text>
+<text class="mono" x="196.0" y="166.0" text-anchor="middle">w</text>
+<path class="la" d="M100,178 C100,196 132,196 132,180" marker-end="url(#d228a)"/>
+<text class="s ac" x="20" y="216">l = max(2+1, 2) = 3</text>
+<rect class="bx" x="250" y="146" width="150" height="84" rx="5"/>
+<text class="s m" x="262" y="164">map:</text>
+<text class="s" x="310" y="164">p → 0</text>
+<text class="s" x="310" y="182">w → 2</text>
+<text class="s" x="310" y="200">k → 3</text>
+<text class="s" x="310" y="218">e → 4</text>
+</svg>
+<figcaption>The map keeps the last index of each character, so l jumps in one move to one past the old copy.</figcaption>
+</figure>
+
 ## A worked trace: "pwwkew" → 3
 
 The AlgoMonster counter walkthrough (cnt = character counts, l = left, ans = max) makes the variable-size behavior concrete: (AlgoMonster)
@@ -56,6 +103,109 @@ The AlgoMonster counter walkthrough (cnt = character counts, l = left, ans = max
 | 5 | w | "kew" | **dup w** → shrink: drop w (l=3) | 3 |
 
 The window is always valid; `ans` tracks the largest `r - l + 1`. Each character is visited at most twice (once when `r` includes it, once when `l` removes it) → O(n). (AlgoMonster.)
+
+<figure class="dg">
+<svg viewBox="0 0 420 240" role="img" aria-label="Trace on pwwkew. At r equal 2 the second w drops p and w, leaving w. At r equal 5 the last w drops the w at index 2, leaving kew. The answer grows 1, 2, 2, 2, 3, 3.">
+<text class="s m" x="30" y="22" text-anchor="middle">r</text>
+<text class="s m" x="296" y="22">window</text>
+<text class="s m" x="380" y="22" text-anchor="middle">ans</text>
+<text class="s m" x="30" y="49" text-anchor="middle">0</text>
+<rect class="bx" x="102" y="32" width="32" height="24"/>
+<rect class="bx" x="134" y="32" width="32" height="24"/>
+<rect class="bx" x="166" y="32" width="32" height="24"/>
+<rect class="bx" x="198" y="32" width="32" height="24"/>
+<rect class="bx" x="230" y="32" width="32" height="24"/>
+<rect class="bxa" x="70" y="32" width="32" height="24"/>
+<text class="mono s" x="86.0" y="48.0" text-anchor="middle">p</text>
+<text class="mono s" x="118.0" y="48.0" text-anchor="middle">w</text>
+<text class="mono s" x="150.0" y="48.0" text-anchor="middle">w</text>
+<text class="mono s" x="182.0" y="48.0" text-anchor="middle">k</text>
+<text class="mono s" x="214.0" y="48.0" text-anchor="middle">e</text>
+<text class="mono s" x="246.0" y="48.0" text-anchor="middle">w</text>
+<text class="mono" x="296" y="49">p</text>
+<text x="380" y="49" text-anchor="middle">1</text>
+<text class="s m" x="30" y="79" text-anchor="middle">1</text>
+<rect class="bx" x="134" y="62" width="32" height="24"/>
+<rect class="bx" x="166" y="62" width="32" height="24"/>
+<rect class="bx" x="198" y="62" width="32" height="24"/>
+<rect class="bx" x="230" y="62" width="32" height="24"/>
+<rect class="bxa" x="70" y="62" width="32" height="24"/>
+<rect class="bxa" x="102" y="62" width="32" height="24"/>
+<text class="mono s" x="86.0" y="78.0" text-anchor="middle">p</text>
+<text class="mono s" x="118.0" y="78.0" text-anchor="middle">w</text>
+<text class="mono s" x="150.0" y="78.0" text-anchor="middle">w</text>
+<text class="mono s" x="182.0" y="78.0" text-anchor="middle">k</text>
+<text class="mono s" x="214.0" y="78.0" text-anchor="middle">e</text>
+<text class="mono s" x="246.0" y="78.0" text-anchor="middle">w</text>
+<text class="mono" x="296" y="79">pw</text>
+<text x="380" y="79" text-anchor="middle">2</text>
+<text class="s m" x="30" y="109" text-anchor="middle">2</text>
+<rect class="bx" x="166" y="92" width="32" height="24"/>
+<rect class="bx" x="198" y="92" width="32" height="24"/>
+<rect class="bx" x="230" y="92" width="32" height="24"/>
+<rect class="bxw dash" x="70" y="92" width="32" height="24"/>
+<rect class="bxw dash" x="102" y="92" width="32" height="24"/>
+<rect class="bxa" x="134" y="92" width="32" height="24"/>
+<text class="mono s" x="86.0" y="108.0" text-anchor="middle">p</text>
+<text class="mono s" x="118.0" y="108.0" text-anchor="middle">w</text>
+<text class="mono s" x="150.0" y="108.0" text-anchor="middle">w</text>
+<text class="mono s" x="182.0" y="108.0" text-anchor="middle">k</text>
+<text class="mono s" x="214.0" y="108.0" text-anchor="middle">e</text>
+<text class="mono s" x="246.0" y="108.0" text-anchor="middle">w</text>
+<text class="mono" x="296" y="109">w</text>
+<text x="380" y="109" text-anchor="middle">2</text>
+<text class="s m" x="30" y="139" text-anchor="middle">3</text>
+<rect class="bx" x="70" y="122" width="32" height="24"/>
+<rect class="bx" x="102" y="122" width="32" height="24"/>
+<rect class="bx" x="198" y="122" width="32" height="24"/>
+<rect class="bx" x="230" y="122" width="32" height="24"/>
+<rect class="bxa" x="134" y="122" width="32" height="24"/>
+<rect class="bxa" x="166" y="122" width="32" height="24"/>
+<text class="mono s" x="86.0" y="138.0" text-anchor="middle">p</text>
+<text class="mono s" x="118.0" y="138.0" text-anchor="middle">w</text>
+<text class="mono s" x="150.0" y="138.0" text-anchor="middle">w</text>
+<text class="mono s" x="182.0" y="138.0" text-anchor="middle">k</text>
+<text class="mono s" x="214.0" y="138.0" text-anchor="middle">e</text>
+<text class="mono s" x="246.0" y="138.0" text-anchor="middle">w</text>
+<text class="mono" x="296" y="139">wk</text>
+<text x="380" y="139" text-anchor="middle">2</text>
+<text class="s m" x="30" y="169" text-anchor="middle">4</text>
+<rect class="bx" x="70" y="152" width="32" height="24"/>
+<rect class="bx" x="102" y="152" width="32" height="24"/>
+<rect class="bx" x="230" y="152" width="32" height="24"/>
+<rect class="bxa" x="134" y="152" width="32" height="24"/>
+<rect class="bxa" x="166" y="152" width="32" height="24"/>
+<rect class="bxa" x="198" y="152" width="32" height="24"/>
+<text class="mono s" x="86.0" y="168.0" text-anchor="middle">p</text>
+<text class="mono s" x="118.0" y="168.0" text-anchor="middle">w</text>
+<text class="mono s" x="150.0" y="168.0" text-anchor="middle">w</text>
+<text class="mono s" x="182.0" y="168.0" text-anchor="middle">k</text>
+<text class="mono s" x="214.0" y="168.0" text-anchor="middle">e</text>
+<text class="mono s" x="246.0" y="168.0" text-anchor="middle">w</text>
+<text class="mono" x="296" y="169">wke</text>
+<text class="ok" x="380" y="169" text-anchor="middle">3</text>
+<text class="s m" x="30" y="199" text-anchor="middle">5</text>
+<rect class="bx" x="70" y="182" width="32" height="24"/>
+<rect class="bx" x="102" y="182" width="32" height="24"/>
+<rect class="bxw dash" x="134" y="182" width="32" height="24"/>
+<rect class="bxa" x="166" y="182" width="32" height="24"/>
+<rect class="bxa" x="198" y="182" width="32" height="24"/>
+<rect class="bxa" x="230" y="182" width="32" height="24"/>
+<text class="mono s" x="86.0" y="198.0" text-anchor="middle">p</text>
+<text class="mono s" x="118.0" y="198.0" text-anchor="middle">w</text>
+<text class="mono s" x="150.0" y="198.0" text-anchor="middle">w</text>
+<text class="mono s" x="182.0" y="198.0" text-anchor="middle">k</text>
+<text class="mono s" x="214.0" y="198.0" text-anchor="middle">e</text>
+<text class="mono s" x="246.0" y="198.0" text-anchor="middle">w</text>
+<text class="mono" x="296" y="199">kew</text>
+<text x="380" y="199" text-anchor="middle">3</text>
+<rect class="bxw dash" x="70" y="218" width="12" height="12"/>
+<text class="s" x="88" y="229">dropped</text>
+<rect class="bxa" x="180" y="218" width="12" height="12"/>
+<text class="s" x="198" y="229">window</text>
+</svg>
+<figcaption>Each row is one step of r; cells marked dropped leave the window when a duplicate w arrives, and the answer ends at 3.</figcaption>
+</figure>
 
 ## Why sliding window (the pattern derivation)
 

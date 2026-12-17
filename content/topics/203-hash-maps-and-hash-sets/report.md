@@ -13,11 +13,97 @@
 
 The mechanism in one paragraph: "an array of length n is partially filled with k elements, where k <= n. A key is hashed using a hash function h to compute an index location in the hash table, where 0 <= h(k) < n. At this index, both the key and its associated value are stored. Storing the key alongside the value ensures that lookups can verify the key at the index to retrieve the correct value, even in the presence of collisions." So: **hash the key → get an array index → store/retrieve key+value at that slot → re-check the key** (because different keys can hash to the same slot).
 
+<figure class="dg">
+<svg viewBox="0 0 460 300" role="img" aria-label="Example: key &quot;cat&quot; hashes to 21; 21 mod 8 = 5; slot 5 of an 8-slot table stores the pair cat and 7. A lookup goes to slot 5 and checks that the stored key is &quot;cat&quot; before returning 7.">
+<defs><marker id="d202am" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
+<rect class="bxa" x="20" y="40" width="150" height="34" rx="5"/>
+<text class="mono" x="95" y="62" text-anchor="middle">key "cat"</text>
+<path class="la" d="M95,74 V98" marker-end="url(#d202am)"/>
+<rect class="bx" x="20" y="100" width="150" height="34" rx="5"/>
+<text class="mono" x="95" y="122" text-anchor="middle">h(key) = 21</text>
+<path class="la" d="M95,134 V158" marker-end="url(#d202am)"/>
+<rect class="bx" x="20" y="160" width="150" height="34" rx="5"/>
+<text class="mono" x="95" y="182" text-anchor="middle">21 mod 8 = 5</text>
+<path class="la" d="M170,177 H226 V195 H296" marker-end="url(#d202am)"/>
+<text class="s m" x="370" y="22" text-anchor="middle">table, n = 8</text>
+<text class="s m" x="290" y="50" text-anchor="end">0</text>
+<rect class="bx" x="300" y="30" width="140" height="30" rx="0"/>
+<text class="s m" x="290" y="80" text-anchor="end">1</text>
+<rect class="bx" x="300" y="60" width="140" height="30" rx="0"/>
+<text class="s m" x="290" y="110" text-anchor="end">2</text>
+<rect class="bx" x="300" y="90" width="140" height="30" rx="0"/>
+<text class="mono" x="370" y="110" text-anchor="middle">dog → 2</text>
+<text class="s m" x="290" y="140" text-anchor="end">3</text>
+<rect class="bx" x="300" y="120" width="140" height="30" rx="0"/>
+<text class="s m" x="290" y="170" text-anchor="end">4</text>
+<rect class="bx" x="300" y="150" width="140" height="30" rx="0"/>
+<text class="s m" x="290" y="200" text-anchor="end">5</text>
+<rect class="bxa" x="300" y="180" width="140" height="30" rx="0"/>
+<text class="mono" x="370" y="200" text-anchor="middle">cat → 7</text>
+<text class="s m" x="290" y="230" text-anchor="end">6</text>
+<rect class="bx" x="300" y="210" width="140" height="30" rx="0"/>
+<text class="s m" x="290" y="260" text-anchor="end">7</text>
+<rect class="bx" x="300" y="240" width="140" height="30" rx="0"/>
+<text class="mono" x="370" y="260" text-anchor="middle">owl → 4</text>
+<text class="s" x="20" y="232">get("cat"): go to slot 5,</text>
+<text class="s" x="20" y="252">check stored key == "cat",</text>
+<text class="s ok" x="20" y="272">then return 7</text>
+<text class="s m" x="300" y="290">k = 3 of n = 8 used</text>
+</svg>
+<figcaption>The key picks a slot by hash mod n; the slot keeps the key too, so a lookup can confirm it found the right one.</figcaption>
+</figure>
+
 ### The load factor and resizing
 
 Performance hinges on the **load factor** α = k/n (elements / slots). "The efficiency of a hash table depends on the load factor α... with lower load factors generally yielding faster operations." The table **resizes (rehashes)** when α crosses a threshold — double the slots, recompute every key's index. Two regimes:
 - **Open addressing** (each slot holds one item, load factor can't exceed 1): "acceptable figures of max load factor α_max should range around 0.6 to 0.75"; performance "deteriorates" as α→1 and "the probing results in an infinite loop if the load factor reaches 1."
 - **Separate chaining** (each slot holds a list): degrades *gradually*; "the value of α_max that gives best performance is typically between 1 and 3."
+
+<figure class="dg">
+<svg viewBox="0 0 440 330" role="img" aria-label="Table with n = 4 holds A (h 5), B (h 6), C (h 11) at slots 1, 2, 3: load factor 0.75. After doubling to n = 8, the indexes are h mod 8: A at 5, B at 6, C at 3; load factor 3/8.">
+<defs><marker id="d202bm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="95" y="24" text-anchor="middle">n = 4</text>
+<text class="s wa" x="95" y="44" text-anchor="middle">α = 3/4 = 0.75</text>
+<text class="h" x="355" y="24" text-anchor="middle">n = 8</text>
+<text class="s ok" x="355" y="44" text-anchor="middle">α = 3/8 ≈ 0.38</text>
+<text class="s m" x="32" y="78" text-anchor="end">0</text>
+<rect class="bx" x="40" y="60" width="110" height="26" rx="0"/>
+<text class="s m" x="32" y="104" text-anchor="end">1</text>
+<rect class="bxw" x="40" y="86" width="110" height="26" rx="0"/>
+<text class="s" x="95" y="104" text-anchor="middle">A (h 5)</text>
+<text class="s m" x="32" y="130" text-anchor="end">2</text>
+<rect class="bxw" x="40" y="112" width="110" height="26" rx="0"/>
+<text class="s" x="95" y="130" text-anchor="middle">B (h 6)</text>
+<text class="s m" x="32" y="156" text-anchor="end">3</text>
+<rect class="bxw" x="40" y="138" width="110" height="26" rx="0"/>
+<text class="s" x="95" y="156" text-anchor="middle">C (h 11)</text>
+<text class="s m" x="418" y="78">0</text>
+<rect class="bx" x="300" y="60" width="110" height="26" rx="0"/>
+<text class="s m" x="418" y="104">1</text>
+<rect class="bx" x="300" y="86" width="110" height="26" rx="0"/>
+<text class="s m" x="418" y="130">2</text>
+<rect class="bx" x="300" y="112" width="110" height="26" rx="0"/>
+<text class="s m" x="418" y="156">3</text>
+<rect class="bxo" x="300" y="138" width="110" height="26" rx="0"/>
+<text class="s" x="355" y="156" text-anchor="middle">C</text>
+<text class="s m" x="418" y="182">4</text>
+<rect class="bx" x="300" y="164" width="110" height="26" rx="0"/>
+<text class="s m" x="418" y="208">5</text>
+<rect class="bxo" x="300" y="190" width="110" height="26" rx="0"/>
+<text class="s" x="355" y="208" text-anchor="middle">A</text>
+<text class="s m" x="418" y="234">6</text>
+<rect class="bxo" x="300" y="216" width="110" height="26" rx="0"/>
+<text class="s" x="355" y="234" text-anchor="middle">B</text>
+<text class="s m" x="418" y="260">7</text>
+<rect class="bx" x="300" y="242" width="110" height="26" rx="0"/>
+<path class="ln" d="M150,99 C220,99 230,203 296,203" marker-end="url(#d202bm)"/>
+<path class="ln" d="M150,125 C220,125 230,229 296,229" marker-end="url(#d202bm)"/>
+<path class="ln" d="M150,151 C220,151 230,151 296,151" marker-end="url(#d202bm)"/>
+<text class="s" x="20" y="292">resize: double n, then put every key at h mod 8</text>
+<text class="s m" x="20" y="314">5 mod 4 = 1, but 5 mod 8 = 5: A moves</text>
+</svg>
+<figcaption>Doubling the table halves the load factor, but every key must be placed again, because h mod n can change.</figcaption>
+</figure>
 
 ### Collision resolution: the two strategies
 
@@ -31,6 +117,66 @@ Two keys can hash to the same slot — **a collision**. "A small number of colli
    ```
    Cache-conscious variants use a dynamic array per bucket instead of a linked list (better locality; "array-based separate chaining to be 97% more performant under heavy load").
 2. **Open addressing:** "every entry record is stored in the bucket array itself... the hash resolution is performed through probing." You scan slots along a *probe sequence* until you find a free one. The three classic sequences: **linear probing** (step = 1), **quadratic probing**, **double hashing** (a second hash function sets the step). Advanced variants: **cuckoo** (guarantees O(1) *worst-case* lookup), **hopscotch**, **Robin Hood**.
+
+<figure class="dg">
+<svg viewBox="0 0 480 330" role="img" aria-label="A and B both hash to slot 3, C to slot 4. Chaining keeps a list at slot 3 holding A then B, and C at slot 4. Linear probing puts A at 3, moves B to 4, then C finds 4 taken and moves to 5, so the keys bunch up in a run.">
+<defs><marker id="d202cm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="d202cn" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="s m" x="20" y="20">slot = h(key) mod 8:  A→3, B→3, C→4</text>
+<text class="h" x="20" y="46">chaining</text>
+<text class="h" x="260" y="46">linear probing</text>
+<text class="s m" x="38" y="78" text-anchor="end">0</text>
+<rect class="bx" x="46" y="60" width="50" height="26" rx="0"/>
+<text class="s m" x="282" y="78" text-anchor="end">0</text>
+<rect class="bx" x="290" y="60" width="110" height="26" rx="0"/>
+<text class="s m" x="38" y="104" text-anchor="end">1</text>
+<rect class="bx" x="46" y="86" width="50" height="26" rx="0"/>
+<text class="s m" x="282" y="104" text-anchor="end">1</text>
+<rect class="bx" x="290" y="86" width="110" height="26" rx="0"/>
+<text class="s m" x="38" y="130" text-anchor="end">2</text>
+<rect class="bx" x="46" y="112" width="50" height="26" rx="0"/>
+<text class="s m" x="282" y="130" text-anchor="end">2</text>
+<rect class="bx" x="290" y="112" width="110" height="26" rx="0"/>
+<text class="s m" x="38" y="156" text-anchor="end">3</text>
+<rect class="bx" x="46" y="138" width="50" height="26" rx="0"/>
+<text class="s m" x="282" y="156" text-anchor="end">3</text>
+<rect class="bxa" x="290" y="138" width="110" height="26" rx="0"/>
+<text class="s" x="345" y="156" text-anchor="middle">A</text>
+<text class="s m" x="38" y="182" text-anchor="end">4</text>
+<rect class="bx" x="46" y="164" width="50" height="26" rx="0"/>
+<text class="s m" x="282" y="182" text-anchor="end">4</text>
+<rect class="bxw" x="290" y="164" width="110" height="26" rx="0"/>
+<text class="s" x="345" y="182" text-anchor="middle">B, wanted 3</text>
+<text class="s m" x="38" y="208" text-anchor="end">5</text>
+<rect class="bx" x="46" y="190" width="50" height="26" rx="0"/>
+<text class="s m" x="282" y="208" text-anchor="end">5</text>
+<rect class="bxw" x="290" y="190" width="110" height="26" rx="0"/>
+<text class="s" x="345" y="208" text-anchor="middle">C, wanted 4</text>
+<text class="s m" x="38" y="234" text-anchor="end">6</text>
+<rect class="bx" x="46" y="216" width="50" height="26" rx="0"/>
+<text class="s m" x="282" y="234" text-anchor="end">6</text>
+<rect class="bx" x="290" y="216" width="110" height="26" rx="0"/>
+<text class="s m" x="38" y="260" text-anchor="end">7</text>
+<rect class="bx" x="46" y="242" width="50" height="26" rx="0"/>
+<text class="s m" x="282" y="260" text-anchor="end">7</text>
+<rect class="bx" x="290" y="242" width="110" height="26" rx="0"/>
+<circle class="fa" cx="71" cy="151" r="4"/><circle class="fa" cx="71" cy="177" r="4"/>
+<path class="la" d="M75,151 H118" marker-end="url(#d202cm)"/>
+<rect class="bxa" x="120" y="139" width="36" height="24" rx="4"/>
+<text class="mono" x="138" y="156" text-anchor="middle">A</text>
+<path class="la" d="M156,151 H172" marker-end="url(#d202cm)"/>
+<rect class="bxa" x="174" y="139" width="36" height="24" rx="4"/>
+<text class="mono" x="192" y="156" text-anchor="middle">B</text>
+<path class="la" d="M75,177 H118" marker-end="url(#d202cm)"/>
+<rect class="bxa" x="120" y="165" width="36" height="24" rx="4"/>
+<text class="mono" x="138" y="182" text-anchor="middle">C</text>
+<path class="lw" d="M400,151 C424,151 424,177 404,177" marker-end="url(#d202cn)"/>
+<path class="lw" d="M400,177 C424,177 424,203 404,203" marker-end="url(#d202cn)"/>
+<text class="s" x="20" y="294">find B: walk the list at 3</text>
+<text class="s" x="260" y="294">find C: try 4, then 5</text>
+<text class="s wa" x="260" y="316">keys pile up in a run</text>
+</svg>
+<figcaption>Chaining hangs colliding keys on a list at their own slot; linear probing pushes them into the next free slots.</figcaption>
+</figure>
 
 ### What makes a good hash function
 
@@ -126,6 +272,64 @@ def subarray_sum_k(nums, k):
     return result
 ```
 "Trick: Use HashMap to store prefix sums!" — the `prefix_sum - k in sum_count` check counts how many earlier prefixes make a subarray sum to k.
+
+<figure class="dg">
+<svg viewBox="0 0 480 302" role="img" aria-label="nums = 1, 2, 3 and k = 3. Prefix sums at the boundaries are 0, 1, 3, 6. At prefix 3, 3 - 3 = 0 is in the map, so [1, 2] counts. At prefix 6, 6 - 3 = 3 is in the map, so [3] counts. Result 2.">
+<text class="h" x="20" y="22">nums = [1, 2, 3], k = 3</text>
+<rect class="bx" x="130" y="36" width="70" height="34" rx="0"/>
+<text class="mono" x="165" y="58" text-anchor="middle">1</text>
+<rect class="bx" x="200" y="36" width="70" height="34" rx="0"/>
+<text class="mono" x="235" y="58" text-anchor="middle">2</text>
+<rect class="bx" x="270" y="36" width="70" height="34" rx="0"/>
+<text class="mono" x="305" y="58" text-anchor="middle">3</text>
+<text class="s m" x="20" y="100">prefix</text>
+<line class="ln" x1="130" y1="70" x2="130" y2="82"/>
+<text class="mono ac" x="130" y="100" text-anchor="middle">0</text>
+<line class="ln" x1="200" y1="70" x2="200" y2="82"/>
+<text class="mono ac" x="200" y="100" text-anchor="middle">1</text>
+<line class="ln" x1="270" y1="70" x2="270" y2="82"/>
+<text class="mono ac" x="270" y="100" text-anchor="middle">3</text>
+<line class="ln" x1="340" y1="70" x2="340" y2="82"/>
+<text class="mono ac" x="340" y="100" text-anchor="middle">6</text>
+<path class="lo" d="M130,110 v6 H266 v-6"/>
+<text class="s ok" x="198" y="134" text-anchor="middle">3 − 0 = 3</text>
+<path class="lo" d="M274,110 v6 H340 v-6"/>
+<text class="s ok" x="307" y="134" text-anchor="middle">6 − 3 = 3</text>
+<text class="s m" x="40" y="166" text-anchor="middle">num</text>
+<text class="s m" x="100" y="166" text-anchor="middle">prefix</text>
+<text class="s m" x="160" y="166" text-anchor="middle">p − k</text>
+<text class="s m" x="225" y="166" text-anchor="middle">in map</text>
+<text class="s m" x="285" y="166" text-anchor="middle">result</text>
+<text class="s m" x="320" y="166">map after</text>
+<text class="s mono" x="40" y="190" text-anchor="middle">–</text>
+<text class="s mono" x="100" y="190" text-anchor="middle">0</text>
+<text class="s mono" x="160" y="190" text-anchor="middle">–</text>
+<text class="s mono" x="225" y="190" text-anchor="middle">–</text>
+<text class="s mono" x="285" y="190" text-anchor="middle">0</text>
+<text class="s mono" x="320" y="190">{0:1}</text>
+<text class="s mono" x="40" y="214" text-anchor="middle">1</text>
+<text class="s mono" x="100" y="214" text-anchor="middle">1</text>
+<text class="s mono" x="160" y="214" text-anchor="middle">−2</text>
+<text class="s mono" x="225" y="214" text-anchor="middle">no</text>
+<text class="s mono" x="285" y="214" text-anchor="middle">0</text>
+<text class="s mono" x="320" y="214">{0:1, 1:1}</text>
+<text class="s mono" x="40" y="238" text-anchor="middle">2</text>
+<text class="s mono" x="100" y="238" text-anchor="middle">3</text>
+<text class="s mono" x="160" y="238" text-anchor="middle">0</text>
+<text class="s mono ok" x="225" y="238" text-anchor="middle">yes</text>
+<text class="s mono" x="285" y="238" text-anchor="middle">1</text>
+<text class="s mono" x="320" y="238">{0:1, 1:1, 3:1}</text>
+<text class="s mono" x="40" y="262" text-anchor="middle">3</text>
+<text class="s mono" x="100" y="262" text-anchor="middle">6</text>
+<text class="s mono" x="160" y="262" text-anchor="middle">3</text>
+<text class="s mono ok" x="225" y="262" text-anchor="middle">yes</text>
+<text class="s mono ok" x="285" y="262" text-anchor="middle">2</text>
+<text class="s mono" x="320" y="262">{0:1, 1:1, 3:1, 6:1}</text>
+<line class="gr" x1="20" y1="174" x2="470" y2="174"/>
+<text class="s m" x="20" y="294">start with {0:1} so a run from index 0 counts</text>
+</svg>
+<figcaption>A subarray sums to k when two prefix sums differ by k, so the map of earlier prefix sums answers each step in O(1).</figcaption>
+</figure>
 
 **5. Contains Duplicate** (set membership — O(n) vs O(n²) brute force).
 ```python

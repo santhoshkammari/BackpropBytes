@@ -17,6 +17,53 @@ The precise ADT core is **two** operations. Wikipedia: "In many implementations,
 
 The **five operations** every implementation exposes (W3Schools): **Push** (add on top), **Pop** (remove + return top), **Peek** (return top without removing), **isEmpty** (is it empty?), **Size** (how many elements?). In Python: `stack.append(x)` = push, `stack.pop()` = pop, `stack[-1]` = peek; `len(stack) == 0` = isEmpty. All five run in **O(1)** (amortized O(1) on a dynamic array): "Push (add to top), pop (remove from top), and peek are all O(1)." (Interview Cake.) The array-based variant of this is amortized O(1): "adding items to or removing items from the end of a dynamic array requires **amortized O(1)** time." (Wikipedia.)
 
+<figure class="dg">
+<svg viewBox="0 0 440 250" role="img" aria-label="Five operations on one stack: push A, push B, push C, pop returns C, peek returns B. Every operation touches only the top.">
+<text class="h" x="14" y="22">LIFO: only the top moves</text>
+<rect class="bxa" x="30" y="146" width="50" height="28" rx="4"/>
+<text class="mono" x="55" y="165" text-anchor="middle">A</text>
+<path class="ln" d="M23,178 H87"/>
+<text class="s mono" x="55" y="198" text-anchor="middle">push A</text>
+<text class="s m" x="55" y="218" text-anchor="middle">len 1</text>
+<rect class="bx" x="112" y="146" width="50" height="28" rx="4"/>
+<text class="mono" x="137" y="165" text-anchor="middle">A</text>
+<rect class="bxa" x="112" y="116" width="50" height="28" rx="4"/>
+<text class="mono" x="137" y="135" text-anchor="middle">B</text>
+<path class="ln" d="M105,178 H169"/>
+<text class="s mono" x="137" y="198" text-anchor="middle">push B</text>
+<text class="s m" x="137" y="218" text-anchor="middle">len 2</text>
+<rect class="bx" x="194" y="146" width="50" height="28" rx="4"/>
+<text class="mono" x="219" y="165" text-anchor="middle">A</text>
+<rect class="bx" x="194" y="116" width="50" height="28" rx="4"/>
+<text class="mono" x="219" y="135" text-anchor="middle">B</text>
+<rect class="bxa" x="194" y="86" width="50" height="28" rx="4"/>
+<text class="mono" x="219" y="105" text-anchor="middle">C</text>
+<path class="ln" d="M187,178 H251"/>
+<text class="s mono" x="219" y="198" text-anchor="middle">push C</text>
+<text class="s m" x="219" y="218" text-anchor="middle">len 3</text>
+<rect class="bx" x="276" y="146" width="50" height="28" rx="4"/>
+<text class="mono" x="301" y="165" text-anchor="middle">A</text>
+<rect class="bxa" x="276" y="116" width="50" height="28" rx="4"/>
+<text class="mono" x="301" y="135" text-anchor="middle">B</text>
+<rect class="bxw dash" x="276" y="86" width="50" height="28" rx="4"/>
+<text class="mono m" x="301" y="105" text-anchor="middle">C</text>
+<path class="ln" d="M269,178 H333"/>
+<text class="s mono" x="301" y="198" text-anchor="middle">pop</text>
+<text class="s m" x="301" y="218" text-anchor="middle">len 2</text>
+<text class="s wa" x="301" y="62" text-anchor="middle">→ C</text>
+<rect class="bx" x="358" y="146" width="50" height="28" rx="4"/>
+<text class="mono" x="383" y="165" text-anchor="middle">A</text>
+<rect class="bxa" x="358" y="116" width="50" height="28" rx="4"/>
+<text class="mono" x="383" y="135" text-anchor="middle">B</text>
+<path class="ln" d="M351,178 H415"/>
+<text class="s mono" x="383" y="198" text-anchor="middle">peek</text>
+<text class="s m" x="383" y="218" text-anchor="middle">len 2</text>
+<text class="s ok" x="383" y="62" text-anchor="middle">→ B</text>
+<text class="s m" x="14" y="242">highlighted = top = stack[-1]</text>
+</svg>
+<figcaption>Push, pop and peek all work on the top cell only, so each one is O(1).</figcaption>
+</figure>
+
 ## The two backings: array vs linked list
 
 "The data structure as a stack is not identified by the implementation but by the **interface**: the user is only allowed to pop or push items onto an array or linked list, and a few other auxiliary operations are possible." (Wikipedia.) So a stack is *an interface* (LIFO at the top) that can be backed by two very different storage choices.
@@ -45,6 +92,54 @@ pop(stk):      if stk.top = 0: underflow
 ```
 A dynamic array removes the fixed-size con: "it is possible to implement a stack that grows or shrinks as needed" (Wikipedia) — this is exactly what Python's list is.
 
+<figure class="dg">
+<svg viewBox="0 0 440 342" role="img" aria-label="Array stack with maxsize 5. Normal: items a, b, c in slots 0 to 2, top is 3, so the next push goes to slot 3. Full: top equals maxsize 5, push gives overflow. Empty: top is 0, pop gives underflow.">
+<defs><marker id="d213ba" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="14" y="22">Bounded array: maxsize = 5 (example)</text>
+<text class="s" x="14" y="88">normal</text>
+<rect class="bx" x="110" y="68" width="52" height="30" rx="4"/>
+<text class="mono" x="136" y="88" text-anchor="middle">a</text>
+<text class="s m" x="136" y="114" text-anchor="middle">0</text>
+<rect class="bx" x="162" y="68" width="52" height="30" rx="4"/>
+<text class="mono" x="188" y="88" text-anchor="middle">b</text>
+<text class="s m" x="188" y="114" text-anchor="middle">1</text>
+<rect class="bx" x="214" y="68" width="52" height="30" rx="4"/>
+<text class="mono" x="240" y="88" text-anchor="middle">c</text>
+<text class="s m" x="240" y="114" text-anchor="middle">2</text>
+<rect class="bx dash" x="266" y="68" width="52" height="30" rx="4"/>
+<text class="s m" x="292" y="114" text-anchor="middle">3</text>
+<rect class="bx dash" x="318" y="68" width="52" height="30" rx="4"/>
+<text class="s m" x="344" y="114" text-anchor="middle">4</text>
+<path class="la" d="M266,46 V65" marker-end="url(#d213ba)"/>
+<text class="s mono ac" x="266" y="42" text-anchor="middle">top=3</text>
+<text class="s" x="426" y="134" text-anchor="end">push: items[3] ← x; top = 4</text>
+<text class="s" x="14" y="208">full</text>
+<rect class="bx" x="110" y="188" width="52" height="30" rx="4"/>
+<text class="mono" x="136" y="208" text-anchor="middle">a</text>
+<rect class="bx" x="162" y="188" width="52" height="30" rx="4"/>
+<text class="mono" x="188" y="208" text-anchor="middle">b</text>
+<rect class="bx" x="214" y="188" width="52" height="30" rx="4"/>
+<text class="mono" x="240" y="208" text-anchor="middle">c</text>
+<rect class="bx" x="266" y="188" width="52" height="30" rx="4"/>
+<text class="mono" x="292" y="208" text-anchor="middle">d</text>
+<rect class="bx" x="318" y="188" width="52" height="30" rx="4"/>
+<text class="mono" x="344" y="208" text-anchor="middle">e</text>
+<path class="la" d="M370,166 V185" marker-end="url(#d213ba)"/>
+<text class="s mono ac" x="370" y="162" text-anchor="end">top=5</text>
+<text class="s wa" x="426" y="238" text-anchor="end">top = maxsize → push = overflow</text>
+<text class="s" x="14" y="302">empty</text>
+<rect class="bx dash" x="110" y="282" width="52" height="30" rx="4"/>
+<rect class="bx dash" x="162" y="282" width="52" height="30" rx="4"/>
+<rect class="bx dash" x="214" y="282" width="52" height="30" rx="4"/>
+<rect class="bx dash" x="266" y="282" width="52" height="30" rx="4"/>
+<rect class="bx dash" x="318" y="282" width="52" height="30" rx="4"/>
+<path class="la" d="M110,260 V279" marker-end="url(#d213ba)"/>
+<text class="s mono ac" x="110" y="256" text-anchor="middle">top=0</text>
+<text class="s wa" x="426" y="332" text-anchor="end">top = 0 → pop = underflow</text>
+</svg>
+<figcaption>top counts the items and also points at the next free slot; top = maxsize means overflow, top = 0 means underflow.</figcaption>
+</figure>
+
 **Linked-list backing** — the from-scratch form. Push = make a new node, point it at the old head, set the head to it — "the node is stored wherever there is free space in memory, ... when adding or removing a node, the other nodes don't have to shift." Pop = take the head and advance to `head.next`. W3Schools' full class:
 ```python
 class Node:
@@ -71,6 +166,52 @@ class Stack:
         return self.head.value
 ```
 W3Schools' trade-off table: linked-list pros = **dynamic size** ("the stack can grow and shrink dynamically, unlike an array"); cons = **extra memory** ("each stack element must hold the address of the next element") + **readability** ("the code can be harder to read and write because it is longer and more complex"). Wikipedia's pseudocode for the linked-list model is a `frame` (`data`, `next`) plus a `stack` (`head`, `size`) with push at the head ("**overflow is impossible in this implementation (unless memory runs out)**") and pop at the head. Interview Cake's one-line op mapping: linked list = push is "insert at head," pop is "remove from head"; dynamic array = push is "append," pop is "remove the last element."
+
+<figure class="dg">
+<svg viewBox="0 0 440 262" role="img" aria-label="Linked-list stack. Before: head points to B, B points to A, A points to None. Push C: new node C points to the old head B, then head points to C. Pop: head moves back to head.next, which is B, and C is returned.">
+<defs><marker id="d213ca" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="d213cm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="14" y="22">Linked-list stack: work at the head</text>
+<text class="s m" x="14" y="64">before</text>
+<rect class="bxa" x="110" y="44" width="54" height="30" rx="4"/>
+<text class="s" x="137" y="63.5" text-anchor="middle">head</text>
+<path class="ln" d="M164,59 H182" marker-end="url(#d213cm)"/>
+<rect class="bx" x="184" y="44" width="44" height="30" rx="4"/>
+<text class="mono" x="206" y="64" text-anchor="middle">B</text>
+<path class="ln" d="M228,59 H250" marker-end="url(#d213cm)"/>
+<rect class="bx" x="252" y="44" width="44" height="30" rx="4"/>
+<text class="mono" x="274" y="64" text-anchor="middle">A</text>
+<path class="ln" d="M296,59 H318" marker-end="url(#d213cm)"/>
+<text class="s mono m" x="322" y="64">None</text>
+<text class="s m" x="14" y="130">push(C)</text>
+<rect class="bxa" x="110" y="110" width="54" height="30" rx="4"/>
+<text class="s" x="137" y="129.5" text-anchor="middle">head</text>
+<path class="la" d="M164,125 H182" marker-end="url(#d213ca)"/>
+<rect class="bxa" x="184" y="110" width="44" height="30" rx="4"/>
+<text class="mono" x="206" y="130" text-anchor="middle">C</text>
+<path class="la" d="M228,125 H250" marker-end="url(#d213ca)"/>
+<rect class="bx" x="252" y="110" width="44" height="30" rx="4"/>
+<text class="mono" x="274" y="130" text-anchor="middle">B</text>
+<path class="ln" d="M296,125 H318" marker-end="url(#d213cm)"/>
+<rect class="bx" x="320" y="110" width="44" height="30" rx="4"/>
+<text class="mono" x="342" y="130" text-anchor="middle">A</text>
+<path class="ln" d="M364,125 H386" marker-end="url(#d213cm)"/>
+<text class="s mono m" x="390" y="130">None</text>
+<text class="s mono ac" x="110" y="166">1. C.next = old head · 2. head = C</text>
+<text class="s m" x="14" y="216">pop()</text>
+<rect class="bxa" x="110" y="196" width="54" height="30" rx="4"/>
+<text class="s" x="137" y="215.5" text-anchor="middle">head</text>
+<path class="ln" d="M164,211 H182" marker-end="url(#d213cm)"/>
+<rect class="bx" x="184" y="196" width="44" height="30" rx="4"/>
+<text class="mono" x="206" y="216" text-anchor="middle">B</text>
+<path class="ln" d="M228,211 H250" marker-end="url(#d213cm)"/>
+<rect class="bx" x="252" y="196" width="44" height="30" rx="4"/>
+<text class="mono" x="274" y="216" text-anchor="middle">A</text>
+<path class="ln" d="M296,211 H318" marker-end="url(#d213cm)"/>
+<text class="s mono m" x="322" y="216">None</text>
+<text class="s mono wa" x="110" y="252">head = head.next; return C</text>
+</svg>
+<figcaption>Push and pop both work at the head: one new link and one head move, with no shifting of other nodes.</figcaption>
+</figure>
 
 **Failure modes.** Two named states: **underflow** ("if the stack is empty, executing either the 'peek' or 'pop' operation causes an **underflow** condition" — Wikipedia) and **overflow** ("if the stack is full and there isn't enough room to hold another element, the stack is in a state of **stack overflow**" — Wikipedia). Both are why every implementation above returns a string like `"Stack is empty"` on a pop/peek of an empty stack.
 

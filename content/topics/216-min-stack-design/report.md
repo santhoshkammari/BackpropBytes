@@ -30,6 +30,49 @@ The running minimum at any level depends on (1) the new element being pushed and
 - *Form A — two separate stacks* (AlgoMonster / NeetCode / Medium): `stk` (all values) + `mins` (min-so-far at each level).
 - *Form B — one stack of pairs* (codeanddebug): `stack` of `[value, current_min]` pairs.
 
+<figure class="dg">
+<svg viewBox="0 0 440 268" role="img" aria-label="After push 5, 3, 7, 2. Form A: vals stack 5, 3, 7, 2 beside mins stack 5, 3, 3, 2. Form B: one stack of pairs (5,5), (3,3), (7,3), (2,2). getMin reads the top min, 2. Pop 2 and the top min is 3 again.">
+<defs><marker id="d215aa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="14" y="22">push 5, 3, 7, 2: two forms, same data</text>
+<text class="s m" x="14" y="52">Form A: two stacks</text>
+<text class="s m" x="250" y="52">Form B: pairs</text>
+<rect class="bx" x="40" y="166" width="50" height="28" rx="4"/>
+<text class="mono" x="65" y="185" text-anchor="middle">5</text>
+<rect class="bx" x="110" y="166" width="50" height="28" rx="4"/>
+<text class="mono" x="135" y="185" text-anchor="middle">5</text>
+<rect class="bx" x="270" y="166" width="90" height="28" rx="4"/>
+<text class="mono" x="315" y="185" text-anchor="middle">(5,5)</text>
+<rect class="bx" x="40" y="136" width="50" height="28" rx="4"/>
+<text class="mono" x="65" y="155" text-anchor="middle">3</text>
+<rect class="bx" x="110" y="136" width="50" height="28" rx="4"/>
+<text class="mono" x="135" y="155" text-anchor="middle">3</text>
+<rect class="bx" x="270" y="136" width="90" height="28" rx="4"/>
+<text class="mono" x="315" y="155" text-anchor="middle">(3,3)</text>
+<rect class="bx" x="40" y="106" width="50" height="28" rx="4"/>
+<text class="mono" x="65" y="125" text-anchor="middle">7</text>
+<rect class="bx" x="110" y="106" width="50" height="28" rx="4"/>
+<text class="mono" x="135" y="125" text-anchor="middle">3</text>
+<rect class="bx" x="270" y="106" width="90" height="28" rx="4"/>
+<text class="mono" x="315" y="125" text-anchor="middle">(7,3)</text>
+<rect class="bx" x="40" y="76" width="50" height="28" rx="4"/>
+<text class="mono" x="65" y="95" text-anchor="middle">2</text>
+<rect class="bxa" x="110" y="76" width="50" height="28" rx="4"/>
+<text class="mono" x="135" y="95" text-anchor="middle">2</text>
+<rect class="bxa" x="270" y="76" width="90" height="28" rx="4"/>
+<text class="mono" x="315" y="95" text-anchor="middle">(2,2)</text>
+<path class="ln" d="M34,198 H166 M264,198 H366"/>
+<text class="s mono" x="65" y="216" text-anchor="middle">vals</text>
+<text class="s mono" x="135" y="216" text-anchor="middle">mins</text>
+<text class="s mono" x="315" y="216" text-anchor="middle">(val, min)</text>
+<path class="la" d="M200,80 H164" marker-end="url(#d215aa)"/>
+<text class="s ac" x="204" y="84">getMin</text>
+<path class="la" d="M374,80 H362" marker-end="url(#d215aa)"/>
+<text class="s ac" x="378" y="84">= 2</text>
+<text class="s ok" x="14" y="246">pop 2 → top min is 3 again (no rescan)</text>
+</svg>
+<figcaption>Each level stores the minimum of itself and everything below it, so getMin just reads the top.</figcaption>
+</figure>
+
 **AlgoMonster two-stack (with `inf` sentinel):**
 ```python
 def __init__(self):
@@ -93,6 +136,85 @@ class MinStack:
 - push(1): `stk1=[4,7,1]`, `stk2=[inf,4,4,1]`, min=1
 - top()→1; getMin()→1
 
+<figure class="dg">
+<svg viewBox="0 0 440 300" role="img" aria-label="AlgoMonster trace. Start: stk1 empty, stk2 holds inf. push 4: stk2 inf, 4. push 7: stk2 inf, 4, 4. push 2: stk2 inf, 4, 4, 2, min 2. pop: both stacks drop their top, min back to 4. push 1: stk2 inf, 4, 4, 1, min 1.">
+<text class="h" x="14" y="22">Two stacks in step (inf sentinel)</text>
+<text class="s m" x="90" y="50">stk1 (values)</text>
+<text class="s m" x="222" y="50">stk2 (running min)</text>
+<text class="s m" x="426" y="50" text-anchor="end">getMin</text>
+<text class="s mono" x="14" y="79">init</text>
+<rect class="bx dash" x="222" y="62" width="36" height="24" rx="4"/>
+<text class="s mono" x="240" y="78.5" text-anchor="middle">inf</text>
+<text class="s mono" x="426" y="79" text-anchor="end">-</text>
+<text class="s mono" x="14" y="115">push(4)</text>
+<rect class="bxa" x="90" y="98" width="36" height="24" rx="4"/>
+<text class="s mono" x="108" y="114.5" text-anchor="middle">4</text>
+<rect class="bx dash" x="222" y="98" width="36" height="24" rx="4"/>
+<text class="s mono" x="240" y="114.5" text-anchor="middle">inf</text>
+<rect class="bxa" x="260" y="98" width="36" height="24" rx="4"/>
+<text class="s mono" x="278" y="114.5" text-anchor="middle">4</text>
+<text class="s mono" x="426" y="115" text-anchor="end">4</text>
+<text class="s mono" x="14" y="151">push(7)</text>
+<rect class="bx" x="90" y="134" width="36" height="24" rx="4"/>
+<text class="s mono" x="108" y="150.5" text-anchor="middle">4</text>
+<rect class="bxa" x="128" y="134" width="36" height="24" rx="4"/>
+<text class="s mono" x="146" y="150.5" text-anchor="middle">7</text>
+<rect class="bx dash" x="222" y="134" width="36" height="24" rx="4"/>
+<text class="s mono" x="240" y="150.5" text-anchor="middle">inf</text>
+<rect class="bx" x="260" y="134" width="36" height="24" rx="4"/>
+<text class="s mono" x="278" y="150.5" text-anchor="middle">4</text>
+<rect class="bxa" x="298" y="134" width="36" height="24" rx="4"/>
+<text class="s mono" x="316" y="150.5" text-anchor="middle">4</text>
+<text class="s mono" x="426" y="151" text-anchor="end">4</text>
+<text class="s mono" x="14" y="187">push(2)</text>
+<rect class="bx" x="90" y="170" width="36" height="24" rx="4"/>
+<text class="s mono" x="108" y="186.5" text-anchor="middle">4</text>
+<rect class="bx" x="128" y="170" width="36" height="24" rx="4"/>
+<text class="s mono" x="146" y="186.5" text-anchor="middle">7</text>
+<rect class="bxa" x="166" y="170" width="36" height="24" rx="4"/>
+<text class="s mono" x="184" y="186.5" text-anchor="middle">2</text>
+<rect class="bx dash" x="222" y="170" width="36" height="24" rx="4"/>
+<text class="s mono" x="240" y="186.5" text-anchor="middle">inf</text>
+<rect class="bx" x="260" y="170" width="36" height="24" rx="4"/>
+<text class="s mono" x="278" y="186.5" text-anchor="middle">4</text>
+<rect class="bx" x="298" y="170" width="36" height="24" rx="4"/>
+<text class="s mono" x="316" y="186.5" text-anchor="middle">4</text>
+<rect class="bxa" x="336" y="170" width="36" height="24" rx="4"/>
+<text class="s mono" x="354" y="186.5" text-anchor="middle">2</text>
+<text class="s mono" x="426" y="187" text-anchor="end">2</text>
+<text class="s mono" x="14" y="223">pop()</text>
+<rect class="bx" x="90" y="206" width="36" height="24" rx="4"/>
+<text class="s mono" x="108" y="222.5" text-anchor="middle">4</text>
+<rect class="bx" x="128" y="206" width="36" height="24" rx="4"/>
+<text class="s mono" x="146" y="222.5" text-anchor="middle">7</text>
+<rect class="bx dash" x="222" y="206" width="36" height="24" rx="4"/>
+<text class="s mono" x="240" y="222.5" text-anchor="middle">inf</text>
+<rect class="bx" x="260" y="206" width="36" height="24" rx="4"/>
+<text class="s mono" x="278" y="222.5" text-anchor="middle">4</text>
+<rect class="bx" x="298" y="206" width="36" height="24" rx="4"/>
+<text class="s mono" x="316" y="222.5" text-anchor="middle">4</text>
+<text class="s mono ok" x="426" y="223" text-anchor="end">4</text>
+<text class="s mono" x="14" y="259">push(1)</text>
+<rect class="bx" x="90" y="242" width="36" height="24" rx="4"/>
+<text class="s mono" x="108" y="258.5" text-anchor="middle">4</text>
+<rect class="bx" x="128" y="242" width="36" height="24" rx="4"/>
+<text class="s mono" x="146" y="258.5" text-anchor="middle">7</text>
+<rect class="bxa" x="166" y="242" width="36" height="24" rx="4"/>
+<text class="s mono" x="184" y="258.5" text-anchor="middle">1</text>
+<rect class="bx dash" x="222" y="242" width="36" height="24" rx="4"/>
+<text class="s mono" x="240" y="258.5" text-anchor="middle">inf</text>
+<rect class="bx" x="260" y="242" width="36" height="24" rx="4"/>
+<text class="s mono" x="278" y="258.5" text-anchor="middle">4</text>
+<rect class="bx" x="298" y="242" width="36" height="24" rx="4"/>
+<text class="s mono" x="316" y="258.5" text-anchor="middle">4</text>
+<rect class="bxa" x="336" y="242" width="36" height="24" rx="4"/>
+<text class="s mono" x="354" y="258.5" text-anchor="middle">1</text>
+<text class="s mono" x="426" y="259" text-anchor="end">1</text>
+<text class="s ok" x="14" y="292">pop drops both tops; min goes back to 4</text>
+</svg>
+<figcaption>Both stacks grow and shrink together; the inf sentinel makes the first push work, and after a pop the min reverts by itself.</figcaption>
+</figure>
+
 **codeanddebug** (push 3,5,2,1,4) — the pair evolution:
 - `[(3,3)] → [(3,3),(5,3)] → [(3,3),(5,3),(2,2)] → [(3,3),(5,3),(2,2),(1,1)] → [(3,3),(5,3),(2,2),(1,1),(4,1)]`
 - getMin→1; pop (drops `(4,1)`); getMin→1 (still, from `(1,1)`); pop (drops `(1,1)`); getMin→**2** (from `(2,2)`) — the stored minimums *roll back* as you pop. "This shows how the stored minimum changes dynamically with push and pop."
@@ -122,6 +244,82 @@ class MinStack:
         return self.min
 ```
 "Record the *difference* between the pushed value and the current minimum. Whenever a new minimum is pushed, we store a **negative encoded value**, which signals that the minimum has changed. Later, when popping such a value, we can decode it to restore the previous minimum." (NeetCode.) This trades the second stack's O(n) for a single `min` int, at the cost of the encoding logic (and the overflow caveat, below).
+
+<figure class="dg">
+<svg viewBox="0 0 440 322" role="img" aria-label="Encoded-difference trace for push 3, 5, 2, 1, 4. Stored values: 0, 2, -1, -1, 3 and min goes 3, 3, 2, 1, 1. Pop 3: it is not negative, min stays 1. Pop -1: it is negative, so min becomes 1 minus -1, which is 2.">
+<text class="h" x="14" y="22">Encoded stack: store val - min</text>
+<text class="s m" x="70" y="48">stack (stored)</text>
+<text class="s m" x="270" y="48">min</text>
+<text class="s m" x="310" y="48">why</text>
+<text class="s mono" x="14" y="75">push 3</text>
+<rect class="bx" x="70" y="58" width="36" height="24" rx="4"/>
+<text class="s mono" x="88" y="74.5" text-anchor="middle">0</text>
+<text class="s mono" x="270" y="75">3</text>
+<text class="s" x="310" y="75">first: 0</text>
+<text class="s mono" x="14" y="109">push 5</text>
+<rect class="bx" x="70" y="92" width="36" height="24" rx="4"/>
+<text class="s mono" x="88" y="108.5" text-anchor="middle">0</text>
+<rect class="bx" x="108" y="92" width="36" height="24" rx="4"/>
+<text class="s mono" x="126" y="108.5" text-anchor="middle">2</text>
+<text class="s mono" x="270" y="109">3</text>
+<text class="s" x="310" y="109">5−3 = 2</text>
+<text class="s mono" x="14" y="143">push 2</text>
+<rect class="bx" x="70" y="126" width="36" height="24" rx="4"/>
+<text class="s mono" x="88" y="142.5" text-anchor="middle">0</text>
+<rect class="bx" x="108" y="126" width="36" height="24" rx="4"/>
+<text class="s mono" x="126" y="142.5" text-anchor="middle">2</text>
+<rect class="bxa" x="146" y="126" width="36" height="24" rx="4"/>
+<text class="s mono" x="164" y="142.5" text-anchor="middle">−1</text>
+<text class="s mono" x="270" y="143">2</text>
+<text class="s wa" x="310" y="143">2−3 = −1 &lt;0</text>
+<text class="s mono" x="14" y="177">push 1</text>
+<rect class="bx" x="70" y="160" width="36" height="24" rx="4"/>
+<text class="s mono" x="88" y="176.5" text-anchor="middle">0</text>
+<rect class="bx" x="108" y="160" width="36" height="24" rx="4"/>
+<text class="s mono" x="126" y="176.5" text-anchor="middle">2</text>
+<rect class="bxa" x="146" y="160" width="36" height="24" rx="4"/>
+<text class="s mono" x="164" y="176.5" text-anchor="middle">−1</text>
+<rect class="bxa" x="184" y="160" width="36" height="24" rx="4"/>
+<text class="s mono" x="202" y="176.5" text-anchor="middle">−1</text>
+<text class="s mono" x="270" y="177">1</text>
+<text class="s wa" x="310" y="177">1−2 = −1 &lt;0</text>
+<text class="s mono" x="14" y="211">push 4</text>
+<rect class="bx" x="70" y="194" width="36" height="24" rx="4"/>
+<text class="s mono" x="88" y="210.5" text-anchor="middle">0</text>
+<rect class="bx" x="108" y="194" width="36" height="24" rx="4"/>
+<text class="s mono" x="126" y="210.5" text-anchor="middle">2</text>
+<rect class="bxa" x="146" y="194" width="36" height="24" rx="4"/>
+<text class="s mono" x="164" y="210.5" text-anchor="middle">−1</text>
+<rect class="bxa" x="184" y="194" width="36" height="24" rx="4"/>
+<text class="s mono" x="202" y="210.5" text-anchor="middle">−1</text>
+<rect class="bx" x="222" y="194" width="36" height="24" rx="4"/>
+<text class="s mono" x="240" y="210.5" text-anchor="middle">3</text>
+<text class="s mono" x="270" y="211">1</text>
+<text class="s" x="310" y="211">4−1 = 3</text>
+<text class="s mono" x="14" y="245">pop</text>
+<rect class="bx" x="70" y="228" width="36" height="24" rx="4"/>
+<text class="s mono" x="88" y="244.5" text-anchor="middle">0</text>
+<rect class="bx" x="108" y="228" width="36" height="24" rx="4"/>
+<text class="s mono" x="126" y="244.5" text-anchor="middle">2</text>
+<rect class="bxa" x="146" y="228" width="36" height="24" rx="4"/>
+<text class="s mono" x="164" y="244.5" text-anchor="middle">−1</text>
+<rect class="bxa" x="184" y="228" width="36" height="24" rx="4"/>
+<text class="s mono" x="202" y="244.5" text-anchor="middle">−1</text>
+<text class="s mono" x="270" y="245">1</text>
+<text class="s" x="310" y="245">p=3: keep min</text>
+<text class="s mono" x="14" y="279">pop</text>
+<rect class="bx" x="70" y="262" width="36" height="24" rx="4"/>
+<text class="s mono" x="88" y="278.5" text-anchor="middle">0</text>
+<rect class="bx" x="108" y="262" width="36" height="24" rx="4"/>
+<text class="s mono" x="126" y="278.5" text-anchor="middle">2</text>
+<rect class="bxa" x="146" y="262" width="36" height="24" rx="4"/>
+<text class="s mono" x="164" y="278.5" text-anchor="middle">−1</text>
+<text class="s mono ok" x="270" y="279">2</text>
+<text class="s wa" x="310" y="279">p=−1: 1−(−1)</text>
+<text class="s m" x="14" y="312">highlighted = negative = &quot;a new min was set here&quot;</text>
+</svg>
+<figcaption>A negative stored value marks a new minimum; popping it rebuilds the old minimum as min - p.</figcaption>
+</figure>
 
 ## Complexity
 

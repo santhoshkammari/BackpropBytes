@@ -46,6 +46,24 @@ def lengthOfLongestSubstringKDistinct(s, k):
 - **Shrink:** `while len(char_map) > k`, remove `s[left]`, decrement its count, **delete the entry when it hits 0** (NeetCode: https://neetcode.io/solutions/longest-substring-with-at-most-k-distinct-characters; AlgoMap: https://algomap.io/question-bank/longest-substring-with-at-most-k-distinct-characters).
 - After the window is valid again, `max_len = max(max_len, right - left + 1)` (AlgoMap: https://algomap.io/question-bank/longest-substring-with-at-most-k-distinct-characters).
 
+<figure class="dg">
+<svg viewBox="0 0 420 184" role="img" aria-label="On eceba with k equal 2 at r equal 3, after dropping e and c. If the zero-count key is deleted, the map holds e and b, two keys, valid. If c with count 0 stays, the map has three keys and looks invalid.">
+<text class="h" x="20" y="22">eceba, k = 2, r = 3: drop e, then c</text>
+<rect class="bxo" x="20" y="36" width="180" height="110" rx="6"/>
+<text class="s ok" x="110" y="58" text-anchor="middle">delete at 0</text>
+<text class="mono" x="110" y="84" text-anchor="middle">e : 1</text>
+<text class="mono" x="110" y="108" text-anchor="middle">b : 1</text>
+<rect class="bxw" x="220" y="36" width="180" height="110" rx="6"/>
+<text class="s wa" x="310" y="58" text-anchor="middle">keep the 0</text>
+<text class="mono" x="310" y="82" text-anchor="middle">e : 1</text>
+<text class="mono wa" x="310" y="104" text-anchor="middle">c : 0</text>
+<text class="mono" x="310" y="126" text-anchor="middle">b : 1</text>
+<text class="s ok" x="110" y="170" text-anchor="middle">2 keys: valid</text>
+<text class="s wa" x="310" y="170" text-anchor="middle">3 keys: looks invalid</text>
+</svg>
+<figcaption>len(map) counts keys, so a key left at count 0 still counts as a distinct character.</figcaption>
+</figure>
+
 This form keeps the window at **at most `k` distinct characters** at all times, so the map holds at most `k+1` keys → space **O(k+1)** (NeetCode: https://neetcode.io/solutions/longest-substring-with-at-most-k-distinct-characters; AlgoMap: https://algomap.io/question-bank/longest-substring-with-at-most-k-distinct-characters, O(K)).
 
 ### Formulation B — the single-shrink / slide-by-one variant
@@ -70,9 +88,195 @@ def lengthOfLongestSubstringKDistinct(s, k):
 
 **The two formulations are not interchangeable.** AlgoMonster is explicit: "The explicit `max_length` is required whenever the window shrinks with a `while` loop, and it becomes unnecessary only with the slide-by-one `if`" (https://algo.monster/liteproblems/340). Mixing a `while` loop with `return len(s) - left` is a named pitfall (AlgoMonster Pitfall 3; NeetCode: https://neetcode.io/solutions/longest-substring-with-at-most-k-distinct-characters).
 
+<figure class="dg">
+<svg viewBox="0 0 430 242" role="img" aria-label="Both forms on eceba with k equal 2. Form A shrinks with while, so windows are e, ec, ece, eb, ba with sizes 1, 2, 3, 2, 2 and the answer is the max seen, 3. Form B shrinks one step with if, so windows are e, ec, ece, ceb, eba with sizes 1, 2, 3, 3, 3; the last two hold 3 distinct characters, and the answer is 5 minus 2 equals 3.">
+<text class="s ac" x="135" y="24" text-anchor="middle">A: while shrink</text>
+<text class="s ac" x="335" y="24" text-anchor="middle">B: if shrink</text>
+<text class="s m" x="20" y="55">r=0</text>
+<rect class="bx" x="90" y="38" width="30" height="24"/>
+<rect class="bx" x="120" y="38" width="30" height="24"/>
+<rect class="bx" x="150" y="38" width="30" height="24"/>
+<rect class="bx" x="180" y="38" width="30" height="24"/>
+<rect class="bxa" x="60" y="38" width="30" height="24"/>
+<text class="mono s" x="75.0" y="54.0" text-anchor="middle">e</text>
+<text class="mono s" x="105.0" y="54.0" text-anchor="middle">c</text>
+<text class="mono s" x="135.0" y="54.0" text-anchor="middle">e</text>
+<text class="mono s" x="165.0" y="54.0" text-anchor="middle">b</text>
+<text class="mono s" x="195.0" y="54.0" text-anchor="middle">a</text>
+<rect class="bx" x="290" y="38" width="30" height="24"/>
+<rect class="bx" x="320" y="38" width="30" height="24"/>
+<rect class="bx" x="350" y="38" width="30" height="24"/>
+<rect class="bx" x="380" y="38" width="30" height="24"/>
+<rect class="bxa" x="260" y="38" width="30" height="24"/>
+<text class="mono s" x="275.0" y="54.0" text-anchor="middle">e</text>
+<text class="mono s" x="305.0" y="54.0" text-anchor="middle">c</text>
+<text class="mono s" x="335.0" y="54.0" text-anchor="middle">e</text>
+<text class="mono s" x="365.0" y="54.0" text-anchor="middle">b</text>
+<text class="mono s" x="395.0" y="54.0" text-anchor="middle">a</text>
+<text class="s m" x="20" y="85">r=1</text>
+<rect class="bx" x="120" y="68" width="30" height="24"/>
+<rect class="bx" x="150" y="68" width="30" height="24"/>
+<rect class="bx" x="180" y="68" width="30" height="24"/>
+<rect class="bxa" x="60" y="68" width="30" height="24"/>
+<rect class="bxa" x="90" y="68" width="30" height="24"/>
+<text class="mono s" x="75.0" y="84.0" text-anchor="middle">e</text>
+<text class="mono s" x="105.0" y="84.0" text-anchor="middle">c</text>
+<text class="mono s" x="135.0" y="84.0" text-anchor="middle">e</text>
+<text class="mono s" x="165.0" y="84.0" text-anchor="middle">b</text>
+<text class="mono s" x="195.0" y="84.0" text-anchor="middle">a</text>
+<rect class="bx" x="320" y="68" width="30" height="24"/>
+<rect class="bx" x="350" y="68" width="30" height="24"/>
+<rect class="bx" x="380" y="68" width="30" height="24"/>
+<rect class="bxa" x="260" y="68" width="30" height="24"/>
+<rect class="bxa" x="290" y="68" width="30" height="24"/>
+<text class="mono s" x="275.0" y="84.0" text-anchor="middle">e</text>
+<text class="mono s" x="305.0" y="84.0" text-anchor="middle">c</text>
+<text class="mono s" x="335.0" y="84.0" text-anchor="middle">e</text>
+<text class="mono s" x="365.0" y="84.0" text-anchor="middle">b</text>
+<text class="mono s" x="395.0" y="84.0" text-anchor="middle">a</text>
+<text class="s m" x="20" y="115">r=2</text>
+<rect class="bx" x="150" y="98" width="30" height="24"/>
+<rect class="bx" x="180" y="98" width="30" height="24"/>
+<rect class="bxa" x="60" y="98" width="30" height="24"/>
+<rect class="bxa" x="90" y="98" width="30" height="24"/>
+<rect class="bxa" x="120" y="98" width="30" height="24"/>
+<text class="mono s" x="75.0" y="114.0" text-anchor="middle">e</text>
+<text class="mono s" x="105.0" y="114.0" text-anchor="middle">c</text>
+<text class="mono s" x="135.0" y="114.0" text-anchor="middle">e</text>
+<text class="mono s" x="165.0" y="114.0" text-anchor="middle">b</text>
+<text class="mono s" x="195.0" y="114.0" text-anchor="middle">a</text>
+<rect class="bx" x="350" y="98" width="30" height="24"/>
+<rect class="bx" x="380" y="98" width="30" height="24"/>
+<rect class="bxa" x="260" y="98" width="30" height="24"/>
+<rect class="bxa" x="290" y="98" width="30" height="24"/>
+<rect class="bxa" x="320" y="98" width="30" height="24"/>
+<text class="mono s" x="275.0" y="114.0" text-anchor="middle">e</text>
+<text class="mono s" x="305.0" y="114.0" text-anchor="middle">c</text>
+<text class="mono s" x="335.0" y="114.0" text-anchor="middle">e</text>
+<text class="mono s" x="365.0" y="114.0" text-anchor="middle">b</text>
+<text class="mono s" x="395.0" y="114.0" text-anchor="middle">a</text>
+<text class="s m" x="20" y="145">r=3</text>
+<rect class="bx" x="60" y="128" width="30" height="24"/>
+<rect class="bx" x="90" y="128" width="30" height="24"/>
+<rect class="bx" x="180" y="128" width="30" height="24"/>
+<rect class="bxa" x="120" y="128" width="30" height="24"/>
+<rect class="bxa" x="150" y="128" width="30" height="24"/>
+<text class="mono s" x="75.0" y="144.0" text-anchor="middle">e</text>
+<text class="mono s" x="105.0" y="144.0" text-anchor="middle">c</text>
+<text class="mono s" x="135.0" y="144.0" text-anchor="middle">e</text>
+<text class="mono s" x="165.0" y="144.0" text-anchor="middle">b</text>
+<text class="mono s" x="195.0" y="144.0" text-anchor="middle">a</text>
+<rect class="bx" x="260" y="128" width="30" height="24"/>
+<rect class="bx" x="380" y="128" width="30" height="24"/>
+<rect class="bxw dash" x="290" y="128" width="30" height="24"/>
+<rect class="bxw dash" x="320" y="128" width="30" height="24"/>
+<rect class="bxw dash" x="350" y="128" width="30" height="24"/>
+<text class="mono s" x="275.0" y="144.0" text-anchor="middle">e</text>
+<text class="mono s" x="305.0" y="144.0" text-anchor="middle">c</text>
+<text class="mono s" x="335.0" y="144.0" text-anchor="middle">e</text>
+<text class="mono s" x="365.0" y="144.0" text-anchor="middle">b</text>
+<text class="mono s" x="395.0" y="144.0" text-anchor="middle">a</text>
+<text class="s m" x="20" y="175">r=4</text>
+<rect class="bx" x="60" y="158" width="30" height="24"/>
+<rect class="bx" x="90" y="158" width="30" height="24"/>
+<rect class="bx" x="120" y="158" width="30" height="24"/>
+<rect class="bxa" x="150" y="158" width="30" height="24"/>
+<rect class="bxa" x="180" y="158" width="30" height="24"/>
+<text class="mono s" x="75.0" y="174.0" text-anchor="middle">e</text>
+<text class="mono s" x="105.0" y="174.0" text-anchor="middle">c</text>
+<text class="mono s" x="135.0" y="174.0" text-anchor="middle">e</text>
+<text class="mono s" x="165.0" y="174.0" text-anchor="middle">b</text>
+<text class="mono s" x="195.0" y="174.0" text-anchor="middle">a</text>
+<rect class="bx" x="260" y="158" width="30" height="24"/>
+<rect class="bx" x="290" y="158" width="30" height="24"/>
+<rect class="bxw dash" x="320" y="158" width="30" height="24"/>
+<rect class="bxw dash" x="350" y="158" width="30" height="24"/>
+<rect class="bxw dash" x="380" y="158" width="30" height="24"/>
+<text class="mono s" x="275.0" y="174.0" text-anchor="middle">e</text>
+<text class="mono s" x="305.0" y="174.0" text-anchor="middle">c</text>
+<text class="mono s" x="335.0" y="174.0" text-anchor="middle">e</text>
+<text class="mono s" x="365.0" y="174.0" text-anchor="middle">b</text>
+<text class="mono s" x="395.0" y="174.0" text-anchor="middle">a</text>
+<text class="s ok" x="135" y="208" text-anchor="middle">best = max seen = 3</text>
+<text class="s ok" x="335" y="208" text-anchor="middle">5 − l = 5 − 2 = 3</text>
+<text class="s m" x="135" y="230" text-anchor="middle">size 1,2,3,2,2</text>
+<text class="s m" x="335" y="230" text-anchor="middle">size 1,2,3,3,3</text>
+</svg>
+<figcaption>Form A keeps every window valid and tracks the max; form B never lets the window shrink, so its last windows can be invalid but its size is the answer.</figcaption>
+</figure>
+
 ## Complexity
 
 Time **O(n)** — both forms scan each character at most twice (once entering, once exiting the window) and every map operation is O(1) (AlgoMonster: https://algo.monster/liteproblems/340; NeetCode: https://neetcode.io/solutions/longest-substring-with-at-most-k-distinct-characters; AlgoMap: https://algomap.io/question-bank/longest-substring-with-at-most-k-distinct-characters). Space: formulation A is **O(k+1)** (window ≤ k distinct, NeetCode/AlgoMap: https://neetcode.io/solutions/longest-substring-with-at-most-k-distinct-characters / https://algomap.io/question-bank/longest-substring-with-at-most-k-distinct-characters); formulation B is **O(min(n, σ))** where `σ` is the alphabet size, because the single-shrink window "can stay invalid for several steps and hold more than `k + 1` distinct characters" — for `s = "aaabc"` and `k = 1`, "the final window 'abc' holds 3 distinct characters, which is k + 2" (AlgoMonster: https://algo.monster/liteproblems/340). For a fixed alphabet (26 letters) both are O(1) in practice.
+
+<figure class="dg">
+<svg viewBox="0 0 420 240" role="img" aria-label="Form B on aaabc with k equal 1. Windows are a, aa, aaa, aab, abc. The last two hold 2 and 3 distinct characters, so the final window abc holds k plus 2 distinct characters.">
+<text class="h" x="20" y="22">Form B on aaabc, k = 1</text>
+<text class="s m" x="300" y="44" text-anchor="middle">distinct</text>
+<text class="s m" x="20" y="71">r=0</text>
+<rect class="bx" x="102" y="54" width="32" height="24"/>
+<rect class="bx" x="134" y="54" width="32" height="24"/>
+<rect class="bx" x="166" y="54" width="32" height="24"/>
+<rect class="bx" x="198" y="54" width="32" height="24"/>
+<rect class="bxa" x="70" y="54" width="32" height="24"/>
+<text class="mono s" x="86.0" y="70.0" text-anchor="middle">a</text>
+<text class="mono s" x="118.0" y="70.0" text-anchor="middle">a</text>
+<text class="mono s" x="150.0" y="70.0" text-anchor="middle">a</text>
+<text class="mono s" x="182.0" y="70.0" text-anchor="middle">b</text>
+<text class="mono s" x="214.0" y="70.0" text-anchor="middle">c</text>
+<text x="300" y="71" text-anchor="middle">1</text>
+<text class="s m" x="20" y="101">r=1</text>
+<rect class="bx" x="134" y="84" width="32" height="24"/>
+<rect class="bx" x="166" y="84" width="32" height="24"/>
+<rect class="bx" x="198" y="84" width="32" height="24"/>
+<rect class="bxa" x="70" y="84" width="32" height="24"/>
+<rect class="bxa" x="102" y="84" width="32" height="24"/>
+<text class="mono s" x="86.0" y="100.0" text-anchor="middle">a</text>
+<text class="mono s" x="118.0" y="100.0" text-anchor="middle">a</text>
+<text class="mono s" x="150.0" y="100.0" text-anchor="middle">a</text>
+<text class="mono s" x="182.0" y="100.0" text-anchor="middle">b</text>
+<text class="mono s" x="214.0" y="100.0" text-anchor="middle">c</text>
+<text x="300" y="101" text-anchor="middle">1</text>
+<text class="s m" x="20" y="131">r=2</text>
+<rect class="bx" x="166" y="114" width="32" height="24"/>
+<rect class="bx" x="198" y="114" width="32" height="24"/>
+<rect class="bxa" x="70" y="114" width="32" height="24"/>
+<rect class="bxa" x="102" y="114" width="32" height="24"/>
+<rect class="bxa" x="134" y="114" width="32" height="24"/>
+<text class="mono s" x="86.0" y="130.0" text-anchor="middle">a</text>
+<text class="mono s" x="118.0" y="130.0" text-anchor="middle">a</text>
+<text class="mono s" x="150.0" y="130.0" text-anchor="middle">a</text>
+<text class="mono s" x="182.0" y="130.0" text-anchor="middle">b</text>
+<text class="mono s" x="214.0" y="130.0" text-anchor="middle">c</text>
+<text x="300" y="131" text-anchor="middle">1</text>
+<text class="s m" x="20" y="161">r=3</text>
+<rect class="bx" x="70" y="144" width="32" height="24"/>
+<rect class="bx" x="198" y="144" width="32" height="24"/>
+<rect class="bxw dash" x="102" y="144" width="32" height="24"/>
+<rect class="bxw dash" x="134" y="144" width="32" height="24"/>
+<rect class="bxw dash" x="166" y="144" width="32" height="24"/>
+<text class="mono s" x="86.0" y="160.0" text-anchor="middle">a</text>
+<text class="mono s" x="118.0" y="160.0" text-anchor="middle">a</text>
+<text class="mono s" x="150.0" y="160.0" text-anchor="middle">a</text>
+<text class="mono s" x="182.0" y="160.0" text-anchor="middle">b</text>
+<text class="mono s" x="214.0" y="160.0" text-anchor="middle">c</text>
+<text class="wa" x="300" y="161" text-anchor="middle">2</text>
+<text class="s m" x="20" y="191">r=4</text>
+<rect class="bx" x="70" y="174" width="32" height="24"/>
+<rect class="bx" x="102" y="174" width="32" height="24"/>
+<rect class="bxw dash" x="134" y="174" width="32" height="24"/>
+<rect class="bxw dash" x="166" y="174" width="32" height="24"/>
+<rect class="bxw dash" x="198" y="174" width="32" height="24"/>
+<text class="mono s" x="86.0" y="190.0" text-anchor="middle">a</text>
+<text class="mono s" x="118.0" y="190.0" text-anchor="middle">a</text>
+<text class="mono s" x="150.0" y="190.0" text-anchor="middle">a</text>
+<text class="mono s" x="182.0" y="190.0" text-anchor="middle">b</text>
+<text class="mono s" x="214.0" y="190.0" text-anchor="middle">c</text>
+<text class="wa" x="300" y="191" text-anchor="middle">3</text>
+<text class="s wa" x="210" y="226" text-anchor="middle">final window abc: 3 = k + 2 distinct</text>
+</svg>
+<figcaption>With the single-step if, the window can stay invalid and hold more than k+1 distinct characters, so its map is not bounded by k.</figcaption>
+</figure>
 
 ## Worked trace: `s="eceba"`, `k=2` → 3
 

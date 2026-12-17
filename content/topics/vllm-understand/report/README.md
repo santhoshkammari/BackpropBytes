@@ -186,6 +186,35 @@ request. So the frontend splits each batch into per-request queues. The
 `OutputProcessor.process_outputs` is the only function allowed to loop over the
 whole batch. (Contracts: serving-engine §4, sampling §5.)
 
+<figure class="dg">
+<svg viewBox="0 0 480 334" role="img" aria-label="The engine core sends one batch per step with outputs for requests A, B and C. OutputProcessor.process_outputs is the only loop over the batch; it splits the batch into one queue per request, and each queue streams to its own client.">
+<defs><marker id="d232a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="d232b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="s m" x="20" y="22">EngineCoreOutputs: one batch per step</text>
+<rect class="bx" x="20" y="32" width="440" height="48" rx="6"/>
+<rect class="bxa" x="30" y="40" width="130" height="32" rx="4"/><text class="s" x="95" y="61" text-anchor="middle">req A: +1 token</text>
+<rect class="bxa" x="175" y="40" width="130" height="32" rx="4"/><text class="s" x="240" y="61" text-anchor="middle">req B: +1 token</text>
+<rect class="bxa" x="320" y="40" width="130" height="32" rx="4"/><text class="s" x="385" y="61" text-anchor="middle">req C: finished</text>
+<path class="la" d="M240,80 V110" marker-end="url(#d232b)"/>
+<rect class="bxa" x="80" y="112" width="320" height="50" rx="6"/>
+<text class="mono" x="240" y="133" text-anchor="middle">OutputProcessor.process_outputs</text>
+<text class="s ac" x="240" y="152" text-anchor="middle">the only loop over the whole batch</text>
+<path class="ln" d="M160,162 L101,200" marker-end="url(#d232a)"/>
+<path class="ln" d="M240,162 V200" marker-end="url(#d232a)"/>
+<path class="ln" d="M320,162 L379,200" marker-end="url(#d232a)"/>
+<rect class="bx" x="30" y="202" width="130" height="34" rx="4"/><text x="95" y="224" text-anchor="middle">queue A</text>
+<rect class="bx" x="175" y="202" width="130" height="34" rx="4"/><text x="240" y="224" text-anchor="middle">queue B</text>
+<rect class="bx" x="320" y="202" width="130" height="34" rx="4"/><text x="385" y="224" text-anchor="middle">queue C</text>
+<path class="lo" d="M95,236 V264" marker-end="url(#d232a)"/>
+<path class="lo" d="M240,236 V264" marker-end="url(#d232a)"/>
+<path class="lo" d="M385,236 V264" marker-end="url(#d232a)"/>
+<rect class="bxo" x="30" y="266" width="130" height="34" rx="4"/><text x="95" y="288" text-anchor="middle">client A</text>
+<rect class="bxo" x="175" y="266" width="130" height="34" rx="4"/><text x="240" y="288" text-anchor="middle">client B</text>
+<rect class="bxo" x="320" y="266" width="130" height="34" rx="4"/><text x="385" y="288" text-anchor="middle">client C</text>
+<text class="s m" x="240" y="322" text-anchor="middle">AsyncLLM.generate per request, then SSE / JSON</text>
+</svg>
+<figcaption>The engine core speaks in whole batches; the frontend splits each batch into one stream per request.</figcaption>
+</figure>
+
 ## 7. The engine step loop
 
 The heart of the engine is `EngineCore.step()` in
@@ -210,6 +239,39 @@ One call per step. Each call makes one decision (which requests, how many
 tokens) and launches one model run. The model run is async. The result comes
 back on the next loop. The engine never talks to clients. It talks only to the
 scheduler (in) and the worker (out). (Contracts: scheduling §5.)
+
+<figure class="dg">
+<svg viewBox="0 0 480 372" role="img" aria-label="One EngineCore.step call, time going down. The CPU schedules, launches execute_model without blocking, builds the grammar bitmask while the GPU runs the forward pass, waits on the result, calls sample_tokens, then processes aborts and updates the scheduler from the output.">
+<defs><marker id="d232c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="d232d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="105" y="22" text-anchor="middle">engine core (CPU)</text>
+<text class="h" x="390" y="22" text-anchor="middle">worker (GPU)</text>
+<rect class="bx" x="20" y="40" width="170" height="34" rx="5"/><text class="mono" x="105" y="62" text-anchor="middle">schedule()</text>
+<path class="la" d="M190,62 H318" marker-end="url(#d232d)"/>
+<text class="s ac" x="255" y="54" text-anchor="middle">execute_model</text>
+<text class="s m" x="255" y="80" text-anchor="middle">non_block=True</text>
+<rect class="bxa" x="320" y="48" width="140" height="122" rx="5"/>
+<text x="390" y="104" text-anchor="middle">forward</text><text x="390" y="122" text-anchor="middle">pass</text>
+<path class="ln" d="M105,74 V90" marker-end="url(#d232c)"/>
+<rect class="bx" x="20" y="92" width="170" height="34" rx="5"/><text x="105" y="114" text-anchor="middle">grammar bitmask</text>
+<text class="s ok" x="255" y="113" text-anchor="middle">overlap</text>
+<path class="lo" d="M196,109 H226 M284,109 H314"/>
+<path class="ln" d="M105,126 V142" marker-end="url(#d232c)"/>
+<rect class="bx dash" x="20" y="144" width="170" height="34" rx="5"/><text class="mono" x="105" y="166" text-anchor="middle">future.result()</text>
+<path class="ln dash" d="M318,160 H192" marker-end="url(#d232c)"/>
+<text class="s m" x="255" y="152" text-anchor="middle">returns None</text>
+<path class="la" d="M105,178 V218 H318" marker-end="url(#d232d)"/>
+<text class="s ac" x="255" y="210" text-anchor="middle">sample_tokens</text>
+<rect class="bxa" x="320" y="196" width="140" height="44" rx="5"/><text x="390" y="223" text-anchor="middle">sample</text>
+<path class="lo" d="M390,240 V323 H192" marker-end="url(#d232c)"/>
+<text class="s ok" x="255" y="315" text-anchor="middle">sampled tokens</text>
+<path class="ln" d="M105,218 V252" marker-end="url(#d232c)"/>
+<rect class="bx" x="20" y="254" width="170" height="34" rx="5"/><text x="105" y="276" text-anchor="middle">process aborts</text>
+<path class="ln" d="M105,288 V304" marker-end="url(#d232c)"/>
+<rect class="bxo" x="20" y="306" width="170" height="34" rx="5"/><text class="mono" x="105" y="328" text-anchor="middle">update_from_output</text>
+<text class="s m" x="240" y="362" text-anchor="middle">one call = one batch decision + one model run</text>
+</svg>
+<figcaption>Time goes down. The CPU builds the grammar bitmask while the GPU runs the forward pass, so the two overlap.</figcaption>
+</figure>
 
 ## 8. Scheduler and scheduling policy
 
@@ -239,6 +301,55 @@ num_new_tokens = num_tokens_with_spec + num_output_placeholders - num_computed_t
 
 The formula is at `vllm/v1/core/sched/scheduler.py:703`. It subtracts what the
 request already computed. The remainder is what it needs this step.
+
+<figure class="dg">
+<svg viewBox="0 0 480 320" role="img" aria-label="Two token rows with the num_computed_tokens cursor. In prefill the cursor sits inside the prompt after a prefix-cache hit; the rest of the prompt is num_new_tokens, and chunked prefill runs only part of it this step. In decode the cursor sits before the newest output token; num_new_tokens is that token plus the draft tokens.">
+<text class="h" x="20" y="22">prefill: computed &lt; prompt length</text>
+<text class="s ok" x="76" y="44" text-anchor="middle">prefix hit</text>
+<text class="s ac" x="202" y="44" text-anchor="middle">this step</text>
+<text class="s m" x="314" y="44" text-anchor="middle">next step</text>
+<rect class="bxo" x="20" y="50" width="28" height="28"/><text class="s mono" x="34" y="69" text-anchor="middle">p</text>
+<rect class="bxo" x="48" y="50" width="28" height="28"/><text class="s mono" x="62" y="69" text-anchor="middle">p</text>
+<rect class="bxo" x="76" y="50" width="28" height="28"/><text class="s mono" x="90" y="69" text-anchor="middle">p</text>
+<rect class="bxo" x="104" y="50" width="28" height="28"/><text class="s mono" x="118" y="69" text-anchor="middle">p</text>
+<rect class="bxa" x="132" y="50" width="28" height="28"/><text class="s mono" x="146" y="69" text-anchor="middle">p</text>
+<rect class="bxa" x="160" y="50" width="28" height="28"/><text class="s mono" x="174" y="69" text-anchor="middle">p</text>
+<rect class="bxa" x="188" y="50" width="28" height="28"/><text class="s mono" x="202" y="69" text-anchor="middle">p</text>
+<rect class="bxa" x="216" y="50" width="28" height="28"/><text class="s mono" x="230" y="69" text-anchor="middle">p</text>
+<rect class="bxa" x="244" y="50" width="28" height="28"/><text class="s mono" x="258" y="69" text-anchor="middle">p</text>
+<rect class="bx dash" x="272" y="50" width="28" height="28"/><text class="s mono" x="286" y="69" text-anchor="middle">p</text>
+<rect class="bx dash" x="300" y="50" width="28" height="28"/><text class="s mono" x="314" y="69" text-anchor="middle">p</text>
+<rect class="bx dash" x="328" y="50" width="28" height="28"/><text class="s mono" x="342" y="69" text-anchor="middle">p</text>
+<path class="la" d="M132,46 V84"/>
+<text class="s ac" x="132" y="100" text-anchor="middle">num_computed_tokens</text>
+<path class="ln" d="M132,108 v6 H356 v-6"/>
+<text class="s" x="244" y="130" text-anchor="middle">num_new_tokens (rest of prompt)</text>
+<text class="s m" x="244" y="148" text-anchor="middle">budget cap cuts it into chunks</text>
+<line class="gr" x1="20" y1="160" x2="460" y2="160"/>
+<text class="h" x="20" y="184">decode: computed ≥ prompt length</text>
+<text class="s m" x="104" y="206" text-anchor="middle">prompt</text>
+<text class="s m" x="230" y="206" text-anchor="middle">output</text>
+<text class="s m" x="300" y="206" text-anchor="middle">draft</text>
+<rect class="bxo" x="20" y="212" width="28" height="28"/><text class="s mono" x="34" y="231" text-anchor="middle">p</text>
+<rect class="bxo" x="48" y="212" width="28" height="28"/><text class="s mono" x="62" y="231" text-anchor="middle">p</text>
+<rect class="bxo" x="76" y="212" width="28" height="28"/><text class="s mono" x="90" y="231" text-anchor="middle">p</text>
+<rect class="bxo" x="104" y="212" width="28" height="28"/><text class="s mono" x="118" y="231" text-anchor="middle">p</text>
+<rect class="bxo" x="132" y="212" width="28" height="28"/><text class="s mono" x="146" y="231" text-anchor="middle">p</text>
+<rect class="bxo" x="160" y="212" width="28" height="28"/><text class="s mono" x="174" y="231" text-anchor="middle">p</text>
+<rect class="bxo" x="188" y="212" width="28" height="28"/><text class="s mono" x="202" y="231" text-anchor="middle">o</text>
+<rect class="bxo" x="216" y="212" width="28" height="28"/><text class="s mono" x="230" y="231" text-anchor="middle">o</text>
+<rect class="bxa" x="244" y="212" width="28" height="28"/><text class="s mono" x="258" y="231" text-anchor="middle">o</text>
+<rect class="bxa dash" x="272" y="212" width="28" height="28"/><text class="s mono" x="286" y="231" text-anchor="middle">d</text>
+<rect class="bxa dash" x="300" y="212" width="28" height="28"/><text class="s mono" x="314" y="231" text-anchor="middle">d</text>
+<path class="la" d="M244,208 V246"/>
+<text class="s ac" x="238" y="262" text-anchor="end">num_computed_tokens</text>
+<path class="ln" d="M244,246 v6 H328 v-6"/>
+<text class="s" x="250" y="270">new = 1 + drafts</text>
+<text class="s mono" x="20" y="292">num_new_tokens = num_tokens_with_spec</text>
+<text class="s mono" x="44" y="308">+ num_output_placeholders − num_computed_tokens</text>
+</svg>
+<figcaption>One cursor, num_computed_tokens, decides both the work for this step and whether the request is in prefill or decode.</figcaption>
+</figure>
 
 **Which requests first.** The scheduler scans `continue`, not `break`. So one big
 request cannot starve the queue. It relaxes pure first-in-first-out to keep the
@@ -284,6 +395,38 @@ token IDs plus multimodal and LoRA keys. So identical prefixes hash to the same
 value. The scheduler then finds the shared blocks and shares them. This is the
 whole mechanism for prefix caching. The hasher is `hash_block_tokens`
 (`kv_cache_utils.py:656`).
+
+<figure class="dg">
+<svg viewBox="0 0 480 330" role="img" aria-label="Requests A and B share a prefix. Each block hash chains over the parent hash and the block's token ids, so both get hashes h0 and h1 for the first two blocks and point to the same physical blocks b0 and b1, which have ref count 2. Block b3 has ref count 0 but keeps its hash; it is evicted only when it is handed out again.">
+<defs><marker id="d232e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="d232f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="20" y="22">block hash chain</text>
+<text x="20" y="62">req A</text>
+<rect class="bxo" x="80" y="40" width="100" height="34" rx="4"/><text class="mono" x="130" y="62" text-anchor="middle">h0</text>
+<rect class="bxo" x="210" y="40" width="100" height="34" rx="4"/><text class="mono" x="260" y="62" text-anchor="middle">h1</text>
+<rect class="bx" x="340" y="40" width="100" height="34" rx="4"/><text class="mono" x="390" y="62" text-anchor="middle">h2</text>
+<path class="lo" d="M180,57 H208" marker-end="url(#d232f)"/><path class="ln" d="M310,57 H338" marker-end="url(#d232e)"/>
+<text x="20" y="108">req B</text>
+<rect class="bxo" x="80" y="86" width="100" height="34" rx="4"/><text class="mono" x="130" y="108" text-anchor="middle">h0</text>
+<rect class="bxo" x="210" y="86" width="100" height="34" rx="4"/><text class="mono" x="260" y="108" text-anchor="middle">h1</text>
+<rect class="bx" x="340" y="86" width="100" height="34" rx="4"/><text class="mono" x="390" y="108" text-anchor="middle">h3</text>
+<path class="lo" d="M180,103 H208" marker-end="url(#d232f)"/><path class="ln" d="M310,103 H338" marker-end="url(#d232e)"/>
+<text class="s m" x="20" y="142">hᵢ = hash(parent hash, token ids, MM / LoRA keys)</text>
+<text class="s mono" x="20" y="168">A block table: b0 b1 b2</text>
+<text class="s mono" x="20" y="186">B block table: b0 b1 b4</text>
+<text class="s ok" x="250" y="177">same prefix, same blocks</text>
+<text class="h" x="20" y="216">BlockPool</text>
+<rect class="bxo" x="30" y="224" width="70" height="46"/><text class="mono" x="65" y="243" text-anchor="middle">b0</text><text class="s" x="65" y="262" text-anchor="middle">ref 2</text>
+<rect class="bxo" x="100" y="224" width="70" height="46"/><text class="mono" x="135" y="243" text-anchor="middle">b1</text><text class="s" x="135" y="262" text-anchor="middle">ref 2</text>
+<rect class="bx" x="170" y="224" width="70" height="46"/><text class="mono" x="205" y="243" text-anchor="middle">b2</text><text class="s" x="205" y="262" text-anchor="middle">ref 1</text>
+<rect class="bxw" x="240" y="224" width="70" height="46"/><text class="mono" x="275" y="243" text-anchor="middle">b3</text><text class="s" x="275" y="262" text-anchor="middle">ref 0</text>
+<rect class="bx" x="310" y="224" width="70" height="46"/><text class="mono" x="345" y="243" text-anchor="middle">b4</text><text class="s" x="345" y="262" text-anchor="middle">ref 1</text>
+<rect class="bx dash" x="380" y="224" width="70" height="46"/><text class="mono" x="415" y="243" text-anchor="middle">b5</text><text class="s" x="415" y="262" text-anchor="middle">ref 0</text>
+<text class="s wa" x="275" y="288" text-anchor="middle">free, hash kept</text>
+<text class="s m" x="415" y="288" text-anchor="middle">free, empty</text>
+<text class="s wa" x="240" y="316" text-anchor="middle">evicted lazily: only when b3 is handed out again</text>
+</svg>
+<figcaption>Equal prefixes give equal hashes, so two requests point at the same blocks; a freed block keeps its hash until it is reused.</figcaption>
+</figure>
 
 **Groups.** A model can have several KV cache groups. Each group can have a
 different block size. So the manager is group-aware. A coordinator fans the
@@ -469,6 +612,39 @@ NONE       -> self.model(...)     (pure eager)
 
 The mode resolves once, in `initialize_kv_cache`. (Contracts: model-execution §1.)
 
+<figure class="dg">
+<svg viewBox="0 0 480 304" role="img" aria-label="Three dispatch modes over the same stack of other ops and attention. FULL runs the whole forward as one graph on a padded batch. PIECEWISE runs the ops between attention calls as graph pieces and runs attention eagerly. NONE runs everything eagerly.">
+<text class="h" x="90" y="22" text-anchor="middle">FULL</text>
+<text class="h" x="240" y="22" text-anchor="middle">PIECEWISE</text>
+<text class="h" x="390" y="22" text-anchor="middle">NONE</text>
+<text class="s m mono" x="90" y="40" text-anchor="middle">run_fullgraph</text>
+<text class="s m mono" x="240" y="40" text-anchor="middle">run_pw_graph</text>
+<text class="s m mono" x="390" y="40" text-anchor="middle">self.model()</text>
+<rect class="la dash" x="27" y="54" width="126" height="204" rx="6"/>
+<rect class="bxa" x="35" y="60" width="110" height="32" rx="4"/><text x="90" y="81" text-anchor="middle">other ops</text>
+<rect class="bxa" x="35" y="100" width="110" height="32" rx="4"/><text x="90" y="121" text-anchor="middle">attention</text>
+<rect class="bxa" x="35" y="140" width="110" height="32" rx="4"/><text x="90" y="161" text-anchor="middle">other ops</text>
+<rect class="bxa" x="35" y="180" width="110" height="32" rx="4"/><text x="90" y="201" text-anchor="middle">attention</text>
+<rect class="bxa" x="35" y="220" width="110" height="32" rx="4"/><text x="90" y="241" text-anchor="middle">other ops</text>
+<rect class="bxa" x="185" y="60" width="110" height="32" rx="4"/><text x="240" y="81" text-anchor="middle">other ops</text>
+<rect class="bx" x="185" y="100" width="110" height="32" rx="4"/><text x="240" y="121" text-anchor="middle">attention</text>
+<rect class="bxa" x="185" y="140" width="110" height="32" rx="4"/><text x="240" y="161" text-anchor="middle">other ops</text>
+<rect class="bx" x="185" y="180" width="110" height="32" rx="4"/><text x="240" y="201" text-anchor="middle">attention</text>
+<rect class="bxa" x="185" y="220" width="110" height="32" rx="4"/><text x="240" y="241" text-anchor="middle">other ops</text>
+<rect class="bx" x="335" y="60" width="110" height="32" rx="4"/><text x="390" y="81" text-anchor="middle">other ops</text>
+<rect class="bx" x="335" y="100" width="110" height="32" rx="4"/><text x="390" y="121" text-anchor="middle">attention</text>
+<rect class="bx" x="335" y="140" width="110" height="32" rx="4"/><text x="390" y="161" text-anchor="middle">other ops</text>
+<rect class="bx" x="335" y="180" width="110" height="32" rx="4"/><text x="390" y="201" text-anchor="middle">attention</text>
+<rect class="bx" x="335" y="220" width="110" height="32" rx="4"/><text x="390" y="241" text-anchor="middle">other ops</text>
+<text class="s ac" x="90" y="278" text-anchor="middle">one graph</text>
+<text class="s m" x="90" y="296" text-anchor="middle">padded batch</text>
+<text class="s ac" x="240" y="278" text-anchor="middle">graph pieces</text>
+<text class="s m" x="240" y="296" text-anchor="middle">attention eager</text>
+<text class="s m" x="390" y="278" text-anchor="middle">all eager</text>
+</svg>
+<figcaption>Highlighted boxes replay a captured CUDA graph; plain boxes run eagerly, op by op.</figcaption>
+</figure>
+
 ## 15. The V1-vs-MRV2 switch
 
 The switch is one flag: `VllmConfig.use_v2_model_runner`
@@ -485,6 +661,31 @@ Selection:
 - HiSparse or watermarking -> **forced V2**.
 - Else env `VLLM_USE_V2_MODEL_RUNNER` wins if set.
 - Else: no Triton -> V1; unsupported features -> V1; otherwise V2 (default).
+
+<figure class="dg">
+<svg viewBox="0 0 480 346" role="img" aria-label="Decision tree for the runner switch. HiSparse or watermarking forces V2. Else the VLLM_USE_V2_MODEL_RUNNER env decides if set. Else missing Triton gives V1, an unsupported feature gives V1, and otherwise V2 is the default.">
+<defs><marker id="d232g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="d232h" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
+<rect class="bx" x="20" y="20" width="280" height="38" rx="6"/><text class="mono" x="160" y="44" text-anchor="middle">HiSparse or watermarking?</text>
+<rect class="bx" x="20" y="84" width="280" height="38" rx="6"/><text class="mono" x="160" y="108" text-anchor="middle">VLLM_USE_V2_MODEL_RUNNER set?</text>
+<rect class="bx" x="20" y="148" width="280" height="38" rx="6"/><text class="mono" x="160" y="172" text-anchor="middle">Triton missing?</text>
+<rect class="bx" x="20" y="212" width="280" height="38" rx="6"/><text class="mono" x="160" y="236" text-anchor="middle">unsupported feature?</text>
+<path class="ln" d="M160,58 V82" marker-end="url(#d232g)"/><text class="s m" x="168" y="75">no</text>
+<path class="ln" d="M160,122 V146" marker-end="url(#d232g)"/><text class="s m" x="168" y="139">no</text>
+<path class="ln" d="M160,186 V210" marker-end="url(#d232g)"/><text class="s m" x="168" y="203">no</text>
+<path class="lo" d="M160,250 V274" marker-end="url(#d232h)"/><text class="s m" x="168" y="267">no</text>
+<path class="ln" d="M300,39 H338" marker-end="url(#d232g)"/><text class="s m" x="319" y="33" text-anchor="middle">yes</text>
+<path class="ln" d="M300,103 H338" marker-end="url(#d232g)"/><text class="s m" x="319" y="97" text-anchor="middle">yes</text>
+<path class="ln" d="M300,167 H338" marker-end="url(#d232g)"/><text class="s m" x="319" y="161" text-anchor="middle">yes</text>
+<path class="ln" d="M300,231 H338" marker-end="url(#d232g)"/><text class="s m" x="319" y="225" text-anchor="middle">yes</text>
+<rect class="bxa" x="340" y="20" width="120" height="38" rx="6"/><text x="400" y="44" text-anchor="middle">V2 (forced)</text>
+<rect class="bx" x="340" y="84" width="120" height="38" rx="6"/><text x="400" y="108" text-anchor="middle">env decides</text>
+<rect class="bxw" x="340" y="148" width="120" height="38" rx="6"/><text x="400" y="172" text-anchor="middle">V1 runner</text>
+<rect class="bxw" x="340" y="212" width="120" height="38" rx="6"/><text x="400" y="236" text-anchor="middle">V1 runner</text>
+<rect class="bxo" x="90" y="276" width="140" height="38" rx="6"/><text x="160" y="300" text-anchor="middle">V2 (default)</text>
+<text class="s m mono" x="20" y="338">V2: gpu/model_runner.py</text><text class="s m mono" x="260" y="338">V1: gpu_model_runner.py</text>
+</svg>
+<figcaption>The worker asks these questions in order; the first yes picks the runner class.</figcaption>
+</figure>
 
 The payload differs:
 

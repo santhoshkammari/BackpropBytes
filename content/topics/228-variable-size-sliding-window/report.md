@@ -41,6 +41,46 @@ def lengthOfLongestSubstring(s):
 ```
 The pitfall: "Always ensure `left` only moves **forward**: `left = max(left, last_index + 1)`" — without the `max`, an old `last_index` (outside the current window) could pull `left` *backward*. (CodeandDebug: https://codeanddebug.in/blog/longest-substring-without-repeating-characters/)
 
+<figure class="dg">
+<svg viewBox="0 0 420 246" role="img" aria-label="String abba at r equal 3. The old a is at index 0, so last index plus 1 is 1, but left is already 2. With max, left stays 2 and the window ba is valid. Without max, left goes back to 1 and the window bba repeats b.">
+<text class="h" x="20" y="22">At r = 3 (char a), left = 2</text>
+<rect class="bx" x="40" y="36" width="40" height="32"/>
+<rect class="bx" x="80" y="36" width="40" height="32"/>
+<rect class="bx" x="120" y="36" width="40" height="32"/>
+<rect class="bxa" x="160" y="36" width="40" height="32"/>
+<text class="mono" x="60.0" y="57.0" text-anchor="middle">a</text>
+<text class="mono" x="100.0" y="57.0" text-anchor="middle">b</text>
+<text class="mono" x="140.0" y="57.0" text-anchor="middle">b</text>
+<text class="mono" x="180.0" y="57.0" text-anchor="middle">a</text>
+<text class="s m" x="60" y="86" text-anchor="middle">last a</text>
+<text class="s ac" x="140" y="86" text-anchor="middle">left</text>
+<text class="s ac" x="180" y="86" text-anchor="middle">r</text>
+<text class="s" x="230" y="50">old a at 0, so 0 + 1 = 1</text>
+<text class="s" x="230" y="68">but left is already 2</text>
+<text class="ok" x="20" y="118">left = max(1, 2) = 2</text>
+<rect class="bx" x="40" y="128" width="40" height="32"/>
+<rect class="bx" x="80" y="128" width="40" height="32"/>
+<rect class="bxo" x="120" y="128" width="40" height="32"/>
+<rect class="bxo" x="160" y="128" width="40" height="32"/>
+<text class="mono" x="60.0" y="149.0" text-anchor="middle">a</text>
+<text class="mono" x="100.0" y="149.0" text-anchor="middle">b</text>
+<text class="mono" x="140.0" y="149.0" text-anchor="middle">b</text>
+<text class="mono" x="180.0" y="149.0" text-anchor="middle">a</text>
+<text class="s ok" x="230" y="148">ba: size 2, valid</text>
+<text class="wa" x="20" y="192">left = 1 (no max)</text>
+<rect class="bx" x="40" y="202" width="40" height="32"/>
+<rect class="bxw" x="80" y="202" width="40" height="32"/>
+<rect class="bxw" x="120" y="202" width="40" height="32"/>
+<rect class="bxw" x="160" y="202" width="40" height="32"/>
+<text class="mono" x="60.0" y="223.0" text-anchor="middle">a</text>
+<text class="mono" x="100.0" y="223.0" text-anchor="middle">b</text>
+<text class="mono" x="140.0" y="223.0" text-anchor="middle">b</text>
+<text class="mono" x="180.0" y="223.0" text-anchor="middle">a</text>
+<text class="s wa" x="230" y="222">bba: b twice, wrong</text>
+</svg>
+<figcaption>On abba the old a lies left of the window; without max the left pointer moves back and the window holds b twice.</figcaption>
+</figure>
+
 ### Optimal, form 2 — sliding window + set, while-shrink (O(n))
 
 The more beginner-accessible form (C# Corner): a set of the current window's characters; expand right, and while the new char is already in the set, drop the left char from the set and increment `left`. This is the while-shrink cousin of the hashmap jump. Same in **C++, Java, Python**:
@@ -56,6 +96,64 @@ def lengthOfLongestSubstring(s):
 ```
 Both forms are O(n) time / O(n) (or O(min(n,Σ))) space; the hashmap form jumps `left` directly to the correct place, the while-shrink form peels off one element at a time (still O(n) overall because `left` only ever moves forward). (C# Corner: https://www.c-sharpcorner.com/article/sliding-window-technique-in-dsa-longest-substring-without-repeating-characters)
 
+<figure class="dg">
+<svg viewBox="0 0 420 226" role="img" aria-label="String abcabcbb at r equal 6. The window abc spans indexes 3 to 5 and the new b repeats the b at index 4. The hash map moves left from 3 to 5 in one jump; the set removes a, then b, in two steps. Both end with window cb at indexes 5 and 6.">
+<defs><marker id="d227c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="d227d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="20" y="22">r = 6: new b, old b at index 4</text>
+<rect class="bx" x="20" y="34" width="32" height="32"/>
+<rect class="bx" x="52" y="34" width="32" height="32"/>
+<rect class="bx" x="84" y="34" width="32" height="32"/>
+<rect class="bx" x="244" y="34" width="32" height="32"/>
+<rect class="bxa" x="116" y="34" width="32" height="32"/>
+<rect class="bxa" x="148" y="34" width="32" height="32"/>
+<rect class="bxa" x="180" y="34" width="32" height="32"/>
+<rect class="bxw" x="212" y="34" width="32" height="32"/>
+<text class="mono" x="36.0" y="55.0" text-anchor="middle">a</text>
+<text class="mono" x="68.0" y="55.0" text-anchor="middle">b</text>
+<text class="mono" x="100.0" y="55.0" text-anchor="middle">c</text>
+<text class="mono" x="132.0" y="55.0" text-anchor="middle">a</text>
+<text class="mono" x="164.0" y="55.0" text-anchor="middle">b</text>
+<text class="mono" x="196.0" y="55.0" text-anchor="middle">c</text>
+<text class="mono" x="228.0" y="55.0" text-anchor="middle">b</text>
+<text class="mono" x="260.0" y="55.0" text-anchor="middle">b</text>
+<text class="s m" x="36" y="82" text-anchor="middle">0</text>
+<text class="s m" x="68" y="82" text-anchor="middle">1</text>
+<text class="s m" x="100" y="82" text-anchor="middle">2</text>
+<text class="s m" x="132" y="82" text-anchor="middle">3</text>
+<text class="s m" x="164" y="82" text-anchor="middle">4</text>
+<text class="s m" x="196" y="82" text-anchor="middle">5</text>
+<text class="s m" x="228" y="82" text-anchor="middle">6</text>
+<text class="s m" x="260" y="82" text-anchor="middle">7</text>
+<circle class="fa" cx="132" cy="94" r="3"/>
+<circle class="fm" cx="132" cy="132" r="3"/>
+<path class="la" d="M132,96 C132,118 196,118 196,98" marker-end="url(#d227c)"/>
+<text class="s ac" x="290" y="112">map: 1 jump</text>
+<path class="ln" d="M132,134 C132,152 164,152 164,136" marker-end="url(#d227d)"/>
+<path class="ln" d="M164,134 C164,152 196,152 196,136" marker-end="url(#d227d)"/>
+<text class="s wa" x="148" y="168" text-anchor="middle">−a</text>
+<text class="s wa" x="180" y="168" text-anchor="middle">−b</text>
+<text class="s" x="290" y="150">set: 2 steps</text>
+<rect class="bx" x="20" y="180" width="32" height="32"/>
+<rect class="bx" x="52" y="180" width="32" height="32"/>
+<rect class="bx" x="84" y="180" width="32" height="32"/>
+<rect class="bx" x="116" y="180" width="32" height="32"/>
+<rect class="bx" x="148" y="180" width="32" height="32"/>
+<rect class="bx" x="244" y="180" width="32" height="32"/>
+<rect class="bxo" x="180" y="180" width="32" height="32"/>
+<rect class="bxo" x="212" y="180" width="32" height="32"/>
+<text class="mono" x="36.0" y="201.0" text-anchor="middle">a</text>
+<text class="mono" x="68.0" y="201.0" text-anchor="middle">b</text>
+<text class="mono" x="100.0" y="201.0" text-anchor="middle">c</text>
+<text class="mono" x="132.0" y="201.0" text-anchor="middle">a</text>
+<text class="mono" x="164.0" y="201.0" text-anchor="middle">b</text>
+<text class="mono" x="196.0" y="201.0" text-anchor="middle">c</text>
+<text class="mono" x="228.0" y="201.0" text-anchor="middle">b</text>
+<text class="mono" x="260.0" y="201.0" text-anchor="middle">b</text>
+<text class="s ok" x="290" y="201">both: left = 5</text>
+</svg>
+<figcaption>At the duplicate b, the map form jumps left straight to 5, while the set form drops one character at a time; both reach the same window.</figcaption>
+</figure>
+
 ## A worked trace (the dry run)
 
 On "abcabcbb" the window expands to "abc" (length 3), then on the repeated 'a' it shrinks and re-expands: (C# Corner's dry-run table)
@@ -70,6 +168,175 @@ On "abcabcbb" the window expands to "abc" (length 3), then on the repeated 'a' i
 | 3 | 5 | abc | 3 |
 
 Final = **3**. (C# Corner.) This trace *is* the variable-size behavior made visible: the window grows to 3, then as duplicates appear `left` advances so the window stays a valid "no-repeat" window of size 3.
+
+<figure class="dg">
+<svg viewBox="0 0 420 246" role="img" aria-label="Window over abcabcbb for each right index 0 to 7. Left index is 0, 0, 0, 1, 2, 3, 5, 7. Lengths are 1, 2, 3, 3, 3, 3, 2, 1 and the max is 3, first reached at r equal 2.">
+<text class="s m" x="30" y="22" text-anchor="middle">r</text>
+<text class="s m" x="340" y="22" text-anchor="middle">len</text>
+<text class="s m" x="385" y="22" text-anchor="middle">max</text>
+<text class="s m" x="85" y="22" text-anchor="middle">0</text>
+<text class="s m" x="115" y="22" text-anchor="middle">1</text>
+<text class="s m" x="145" y="22" text-anchor="middle">2</text>
+<text class="s m" x="175" y="22" text-anchor="middle">3</text>
+<text class="s m" x="205" y="22" text-anchor="middle">4</text>
+<text class="s m" x="235" y="22" text-anchor="middle">5</text>
+<text class="s m" x="265" y="22" text-anchor="middle">6</text>
+<text class="s m" x="295" y="22" text-anchor="middle">7</text>
+<text class="s m" x="30" y="47" text-anchor="middle">0</text>
+<rect class="bx" x="100" y="32" width="30" height="22"/>
+<rect class="bx" x="130" y="32" width="30" height="22"/>
+<rect class="bx" x="160" y="32" width="30" height="22"/>
+<rect class="bx" x="190" y="32" width="30" height="22"/>
+<rect class="bx" x="220" y="32" width="30" height="22"/>
+<rect class="bx" x="250" y="32" width="30" height="22"/>
+<rect class="bx" x="280" y="32" width="30" height="22"/>
+<rect class="bxa" x="70" y="32" width="30" height="22"/>
+<text class="mono s" x="85.0" y="47.0" text-anchor="middle">a</text>
+<text class="mono s" x="115.0" y="47.0" text-anchor="middle">b</text>
+<text class="mono s" x="145.0" y="47.0" text-anchor="middle">c</text>
+<text class="mono s" x="175.0" y="47.0" text-anchor="middle">a</text>
+<text class="mono s" x="205.0" y="47.0" text-anchor="middle">b</text>
+<text class="mono s" x="235.0" y="47.0" text-anchor="middle">c</text>
+<text class="mono s" x="265.0" y="47.0" text-anchor="middle">b</text>
+<text class="mono s" x="295.0" y="47.0" text-anchor="middle">b</text>
+<text x="340" y="48" text-anchor="middle">1</text>
+<text x="385" y="48" text-anchor="middle">1</text>
+<text class="s m" x="30" y="73" text-anchor="middle">1</text>
+<rect class="bx" x="130" y="58" width="30" height="22"/>
+<rect class="bx" x="160" y="58" width="30" height="22"/>
+<rect class="bx" x="190" y="58" width="30" height="22"/>
+<rect class="bx" x="220" y="58" width="30" height="22"/>
+<rect class="bx" x="250" y="58" width="30" height="22"/>
+<rect class="bx" x="280" y="58" width="30" height="22"/>
+<rect class="bxa" x="70" y="58" width="30" height="22"/>
+<rect class="bxa" x="100" y="58" width="30" height="22"/>
+<text class="mono s" x="85.0" y="73.0" text-anchor="middle">a</text>
+<text class="mono s" x="115.0" y="73.0" text-anchor="middle">b</text>
+<text class="mono s" x="145.0" y="73.0" text-anchor="middle">c</text>
+<text class="mono s" x="175.0" y="73.0" text-anchor="middle">a</text>
+<text class="mono s" x="205.0" y="73.0" text-anchor="middle">b</text>
+<text class="mono s" x="235.0" y="73.0" text-anchor="middle">c</text>
+<text class="mono s" x="265.0" y="73.0" text-anchor="middle">b</text>
+<text class="mono s" x="295.0" y="73.0" text-anchor="middle">b</text>
+<text x="340" y="74" text-anchor="middle">2</text>
+<text x="385" y="74" text-anchor="middle">2</text>
+<text class="s m" x="30" y="99" text-anchor="middle">2</text>
+<rect class="bx" x="160" y="84" width="30" height="22"/>
+<rect class="bx" x="190" y="84" width="30" height="22"/>
+<rect class="bx" x="220" y="84" width="30" height="22"/>
+<rect class="bx" x="250" y="84" width="30" height="22"/>
+<rect class="bx" x="280" y="84" width="30" height="22"/>
+<rect class="bxa" x="70" y="84" width="30" height="22"/>
+<rect class="bxa" x="100" y="84" width="30" height="22"/>
+<rect class="bxa" x="130" y="84" width="30" height="22"/>
+<text class="mono s" x="85.0" y="99.0" text-anchor="middle">a</text>
+<text class="mono s" x="115.0" y="99.0" text-anchor="middle">b</text>
+<text class="mono s" x="145.0" y="99.0" text-anchor="middle">c</text>
+<text class="mono s" x="175.0" y="99.0" text-anchor="middle">a</text>
+<text class="mono s" x="205.0" y="99.0" text-anchor="middle">b</text>
+<text class="mono s" x="235.0" y="99.0" text-anchor="middle">c</text>
+<text class="mono s" x="265.0" y="99.0" text-anchor="middle">b</text>
+<text class="mono s" x="295.0" y="99.0" text-anchor="middle">b</text>
+<text x="340" y="100" text-anchor="middle">3</text>
+<text class="ok" x="385" y="100" text-anchor="middle">3</text>
+<text class="s m" x="30" y="125" text-anchor="middle">3</text>
+<rect class="bx" x="70" y="110" width="30" height="22"/>
+<rect class="bx" x="190" y="110" width="30" height="22"/>
+<rect class="bx" x="220" y="110" width="30" height="22"/>
+<rect class="bx" x="250" y="110" width="30" height="22"/>
+<rect class="bx" x="280" y="110" width="30" height="22"/>
+<rect class="bxa" x="100" y="110" width="30" height="22"/>
+<rect class="bxa" x="130" y="110" width="30" height="22"/>
+<rect class="bxa" x="160" y="110" width="30" height="22"/>
+<text class="mono s" x="85.0" y="125.0" text-anchor="middle">a</text>
+<text class="mono s" x="115.0" y="125.0" text-anchor="middle">b</text>
+<text class="mono s" x="145.0" y="125.0" text-anchor="middle">c</text>
+<text class="mono s" x="175.0" y="125.0" text-anchor="middle">a</text>
+<text class="mono s" x="205.0" y="125.0" text-anchor="middle">b</text>
+<text class="mono s" x="235.0" y="125.0" text-anchor="middle">c</text>
+<text class="mono s" x="265.0" y="125.0" text-anchor="middle">b</text>
+<text class="mono s" x="295.0" y="125.0" text-anchor="middle">b</text>
+<text x="340" y="126" text-anchor="middle">3</text>
+<text x="385" y="126" text-anchor="middle">3</text>
+<text class="s m" x="30" y="151" text-anchor="middle">4</text>
+<rect class="bx" x="70" y="136" width="30" height="22"/>
+<rect class="bx" x="100" y="136" width="30" height="22"/>
+<rect class="bx" x="220" y="136" width="30" height="22"/>
+<rect class="bx" x="250" y="136" width="30" height="22"/>
+<rect class="bx" x="280" y="136" width="30" height="22"/>
+<rect class="bxa" x="130" y="136" width="30" height="22"/>
+<rect class="bxa" x="160" y="136" width="30" height="22"/>
+<rect class="bxa" x="190" y="136" width="30" height="22"/>
+<text class="mono s" x="85.0" y="151.0" text-anchor="middle">a</text>
+<text class="mono s" x="115.0" y="151.0" text-anchor="middle">b</text>
+<text class="mono s" x="145.0" y="151.0" text-anchor="middle">c</text>
+<text class="mono s" x="175.0" y="151.0" text-anchor="middle">a</text>
+<text class="mono s" x="205.0" y="151.0" text-anchor="middle">b</text>
+<text class="mono s" x="235.0" y="151.0" text-anchor="middle">c</text>
+<text class="mono s" x="265.0" y="151.0" text-anchor="middle">b</text>
+<text class="mono s" x="295.0" y="151.0" text-anchor="middle">b</text>
+<text x="340" y="152" text-anchor="middle">3</text>
+<text x="385" y="152" text-anchor="middle">3</text>
+<text class="s m" x="30" y="177" text-anchor="middle">5</text>
+<rect class="bx" x="70" y="162" width="30" height="22"/>
+<rect class="bx" x="100" y="162" width="30" height="22"/>
+<rect class="bx" x="130" y="162" width="30" height="22"/>
+<rect class="bx" x="250" y="162" width="30" height="22"/>
+<rect class="bx" x="280" y="162" width="30" height="22"/>
+<rect class="bxa" x="160" y="162" width="30" height="22"/>
+<rect class="bxa" x="190" y="162" width="30" height="22"/>
+<rect class="bxa" x="220" y="162" width="30" height="22"/>
+<text class="mono s" x="85.0" y="177.0" text-anchor="middle">a</text>
+<text class="mono s" x="115.0" y="177.0" text-anchor="middle">b</text>
+<text class="mono s" x="145.0" y="177.0" text-anchor="middle">c</text>
+<text class="mono s" x="175.0" y="177.0" text-anchor="middle">a</text>
+<text class="mono s" x="205.0" y="177.0" text-anchor="middle">b</text>
+<text class="mono s" x="235.0" y="177.0" text-anchor="middle">c</text>
+<text class="mono s" x="265.0" y="177.0" text-anchor="middle">b</text>
+<text class="mono s" x="295.0" y="177.0" text-anchor="middle">b</text>
+<text x="340" y="178" text-anchor="middle">3</text>
+<text x="385" y="178" text-anchor="middle">3</text>
+<text class="s m" x="30" y="203" text-anchor="middle">6</text>
+<rect class="bx" x="70" y="188" width="30" height="22"/>
+<rect class="bx" x="100" y="188" width="30" height="22"/>
+<rect class="bx" x="130" y="188" width="30" height="22"/>
+<rect class="bx" x="160" y="188" width="30" height="22"/>
+<rect class="bx" x="190" y="188" width="30" height="22"/>
+<rect class="bx" x="280" y="188" width="30" height="22"/>
+<rect class="bxa" x="220" y="188" width="30" height="22"/>
+<rect class="bxa" x="250" y="188" width="30" height="22"/>
+<text class="mono s" x="85.0" y="203.0" text-anchor="middle">a</text>
+<text class="mono s" x="115.0" y="203.0" text-anchor="middle">b</text>
+<text class="mono s" x="145.0" y="203.0" text-anchor="middle">c</text>
+<text class="mono s" x="175.0" y="203.0" text-anchor="middle">a</text>
+<text class="mono s" x="205.0" y="203.0" text-anchor="middle">b</text>
+<text class="mono s" x="235.0" y="203.0" text-anchor="middle">c</text>
+<text class="mono s" x="265.0" y="203.0" text-anchor="middle">b</text>
+<text class="mono s" x="295.0" y="203.0" text-anchor="middle">b</text>
+<text class="ac" x="340" y="204" text-anchor="middle">2</text>
+<text x="385" y="204" text-anchor="middle">3</text>
+<text class="s m" x="30" y="229" text-anchor="middle">7</text>
+<rect class="bx" x="70" y="214" width="30" height="22"/>
+<rect class="bx" x="100" y="214" width="30" height="22"/>
+<rect class="bx" x="130" y="214" width="30" height="22"/>
+<rect class="bx" x="160" y="214" width="30" height="22"/>
+<rect class="bx" x="190" y="214" width="30" height="22"/>
+<rect class="bx" x="220" y="214" width="30" height="22"/>
+<rect class="bx" x="250" y="214" width="30" height="22"/>
+<rect class="bxa" x="280" y="214" width="30" height="22"/>
+<text class="mono s" x="85.0" y="229.0" text-anchor="middle">a</text>
+<text class="mono s" x="115.0" y="229.0" text-anchor="middle">b</text>
+<text class="mono s" x="145.0" y="229.0" text-anchor="middle">c</text>
+<text class="mono s" x="175.0" y="229.0" text-anchor="middle">a</text>
+<text class="mono s" x="205.0" y="229.0" text-anchor="middle">b</text>
+<text class="mono s" x="235.0" y="229.0" text-anchor="middle">c</text>
+<text class="mono s" x="265.0" y="229.0" text-anchor="middle">b</text>
+<text class="mono s" x="295.0" y="229.0" text-anchor="middle">b</text>
+<text class="ac" x="340" y="230" text-anchor="middle">1</text>
+<text x="385" y="230" text-anchor="middle">3</text>
+</svg>
+<figcaption>The highlighted cells are the window at each step: it grows to 3, slides at size 3, then shrinks at the last two b characters; the max stays 3.</figcaption>
+</figure>
 
 ## Edge cases and variations
 

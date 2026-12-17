@@ -31,6 +31,44 @@ def mergeTwoLists(self, list1, list2):
 - *Worked* (`list1 = 1->3->5`, `list2 = 2->4`): pick 1 (recurse `[3,5]` vs `[2,4]`) → pick 2 (recurse `[3,5]` vs `[4]`) → pick 3 (recurse `[5]` vs `[4]`) → pick 4 (recurse `[5]` vs `[]`) → base case returns `[5]`. Unwind: 4→5, 3→(4,5), 2→(3,4,5), 1→(2,3,4,5) = `1->2->3->4->5`. (AlgoMonster.)
 - *Complexity:* Time **O(m+n)** (each node visited once, m+n recursive calls); Space **O(m+n)** for the **recursion stack** in the worst case. (AlgoMonster.)
 
+<figure class="dg">
+<svg viewBox="0 0 440 314" role="img" aria-label="Recursive merge of 1, 3, 5 and 2, 4. The calls pick 1, 2, 3, 4, then reach the base case with 5 and an empty list, which returns 5. On the way back each frame links its node in front: 4 then 5, 3 to 5, 2 to 5, and finally 1, 2, 3, 4, 5.">
+<defs><marker id="d211bk" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="d211bo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="s ac" x="20" y="20">calls go down</text>
+<text class="s ok" x="420" y="20" text-anchor="end">returns go up</text>
+<rect class="bxa" x="20" y="34" width="178" height="30" rx="4"/>
+<text class="s mono" x="109" y="54" text-anchor="middle">merge([1,3,5], [2,4])</text>
+<text class="s m" x="210" y="54">pick 1</text>
+<text class="s ok" x="420" y="54" text-anchor="end">1→2→3→4→5</text>
+<path class="la" d="M50,64 V84" marker-end="url(#d211bk)"/>
+<rect class="bxa" x="34" y="86" width="178" height="30" rx="4"/>
+<text class="s mono" x="123" y="106" text-anchor="middle">merge([3,5], [2,4])</text>
+<text class="s m" x="224" y="106">pick 2</text>
+<text class="s ok" x="420" y="106" text-anchor="end">2→3→4→5</text>
+<path class="la" d="M64,116 V136" marker-end="url(#d211bk)"/>
+<rect class="bxa" x="48" y="138" width="178" height="30" rx="4"/>
+<text class="s mono" x="137" y="158" text-anchor="middle">merge([3,5], [4])</text>
+<text class="s m" x="238" y="158">pick 3</text>
+<text class="s ok" x="420" y="158" text-anchor="end">3→4→5</text>
+<path class="la" d="M78,168 V188" marker-end="url(#d211bk)"/>
+<rect class="bxa" x="62" y="190" width="178" height="30" rx="4"/>
+<text class="s mono" x="151" y="210" text-anchor="middle">merge([5], [4])</text>
+<text class="s m" x="252" y="210">pick 4</text>
+<text class="s ok" x="420" y="210" text-anchor="end">4→5</text>
+<path class="la" d="M92,220 V240" marker-end="url(#d211bk)"/>
+<rect class="bxo" x="76" y="242" width="178" height="30" rx="4"/>
+<text class="s mono" x="165" y="262" text-anchor="middle">merge([5], [])</text>
+<text class="s m" x="266" y="262">base</text>
+<text class="s ok" x="420" y="262" text-anchor="end">5</text>
+<path class="lo" d="M426,92 V58" marker-end="url(#d211bo)"/>
+<path class="lo" d="M426,144 V110" marker-end="url(#d211bo)"/>
+<path class="lo" d="M426,196 V162" marker-end="url(#d211bo)"/>
+<path class="lo" d="M426,248 V214" marker-end="url(#d211bo)"/>
+<text class="s wa" x="20" y="302">Stack depth = m + n calls: O(m+n) space.</text>
+</svg>
+<figcaption>Each call picks one node and recurses on the rest; the merged list is built as the calls return, one frame per node.</figcaption>
+</figure>
+
 ## Method 2: iterative dummy + tail (the safe default)
 
 The same splicing, without the stack:
@@ -61,6 +99,67 @@ return dummy.next
 ```
 Complexity: Time **O(n+m)**; Space **O(1)** (the dummy is a constant). (Medium: https://sawdeepa.medium.com/leetcode-21-merge-two-sorted-l-509e3b3c5cae; AlgoMonster.)
 
+<figure class="dg">
+<svg viewBox="0 0 470 312" role="img" aria-label="Merging list1 1, 2, 4 with list2 1, 3, 4. The result is dummy, then 1 from list1, 1 from list2, 2 from list1, 3 from list2, 4 from list1, and the leftover 4 from list2 attached at the end.">
+<defs><marker id="d211a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="d211ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="s ac" x="20" y="36">list1</text>
+<rect class="bxa" x="90" y="16" width="40" height="30" rx="4"/>
+<text class="mono" x="110" y="36" text-anchor="middle">1</text>
+<path class="ln" d="M130,31 H158" marker-end="url(#d211a)"/>
+<rect class="bxa" x="160" y="16" width="40" height="30" rx="4"/>
+<text class="mono" x="180" y="36" text-anchor="middle">2</text>
+<path class="ln" d="M200,31 H228" marker-end="url(#d211a)"/>
+<rect class="bxa" x="230" y="16" width="40" height="30" rx="4"/>
+<text class="mono" x="250" y="36" text-anchor="middle">4</text>
+<text class="s" x="20" y="84">list2</text>
+<rect class="bx" x="90" y="64" width="40" height="30" rx="4"/>
+<text class="mono" x="110" y="84" text-anchor="middle">1</text>
+<path class="ln" d="M130,79 H158" marker-end="url(#d211a)"/>
+<rect class="bx" x="160" y="64" width="40" height="30" rx="4"/>
+<text class="mono" x="180" y="84" text-anchor="middle">3</text>
+<path class="ln" d="M200,79 H228" marker-end="url(#d211a)"/>
+<rect class="bx" x="230" y="64" width="40" height="30" rx="4"/>
+<text class="mono" x="250" y="84" text-anchor="middle">4</text>
+<text class="h" x="20" y="140">Take the smaller head each time (&lt;= on a tie)</text>
+<rect class="bx" x="20" y="176" width="56" height="30" rx="4"/>
+<text class="s" x="48" y="196" text-anchor="middle">dummy</text>
+<path class="ln" d="M76,191 H92" marker-end="url(#d211a)"/>
+<rect class="bxa" x="94" y="176" width="40" height="30" rx="4"/>
+<text class="mono" x="114" y="196" text-anchor="middle">1</text>
+<text class="s ac" x="114" y="224" text-anchor="middle">L1</text>
+<path class="ln" d="M134,191 H150" marker-end="url(#d211a)"/>
+<text class="s m" x="114" y="168" text-anchor="middle">1</text>
+<rect class="bx" x="152" y="176" width="40" height="30" rx="4"/>
+<text class="mono" x="172" y="196" text-anchor="middle">1</text>
+<text class="s m" x="172" y="224" text-anchor="middle">L2</text>
+<path class="ln" d="M192,191 H208" marker-end="url(#d211a)"/>
+<text class="s m" x="172" y="168" text-anchor="middle">2</text>
+<rect class="bxa" x="210" y="176" width="40" height="30" rx="4"/>
+<text class="mono" x="230" y="196" text-anchor="middle">2</text>
+<text class="s ac" x="230" y="224" text-anchor="middle">L1</text>
+<path class="ln" d="M250,191 H266" marker-end="url(#d211a)"/>
+<text class="s m" x="230" y="168" text-anchor="middle">3</text>
+<rect class="bx" x="268" y="176" width="40" height="30" rx="4"/>
+<text class="mono" x="288" y="196" text-anchor="middle">3</text>
+<text class="s m" x="288" y="224" text-anchor="middle">L2</text>
+<path class="ln" d="M308,191 H324" marker-end="url(#d211a)"/>
+<text class="s m" x="288" y="168" text-anchor="middle">4</text>
+<rect class="bxa" x="326" y="176" width="40" height="30" rx="4"/>
+<text class="mono" x="346" y="196" text-anchor="middle">4</text>
+<text class="s ac" x="346" y="224" text-anchor="middle">L1</text>
+<path class="lo" d="M366,191 H382" marker-end="url(#d211ao)"/>
+<text class="s m" x="346" y="168" text-anchor="middle">5</text>
+<rect class="bx" x="384" y="176" width="40" height="30" rx="4"/>
+<text class="mono" x="404" y="196" text-anchor="middle">4</text>
+<text class="s m" x="404" y="224" text-anchor="middle">L2</text>
+<text class="s m" x="404" y="168" text-anchor="middle">rest</text>
+<text class="s" x="20" y="256">Steps 1 to 5 compare two heads. Then list1 is empty,</text>
+<text class="s" x="20" y="274">so tail.next = list2 attaches the last 4 (highlighted link).</text>
+<text class="s ok" x="20" y="300">Tie 1 vs 1: the list1 node goes first (stable).</text>
+</svg>
+<figcaption>Each step splices the smaller head after tail; on a tie the list1 node goes first, and the leftover list is attached in one link.</figcaption>
+</figure>
+
 ## Pitfalls
 
 1. **Stack overflow on very long lists** (recursive): "the recursion depth equals the total number of nodes ... Python has a default recursion limit (usually around 1000)." Fix: iterative dummy. (AlgoMonster.)
@@ -88,6 +187,36 @@ def mergeKLists(self, lists):
 - *Why the `(val, i, node)` tuple:* the index `i` breaks ties so the heap never compares two `ListNode` objects against each other when values are equal.
 - *Complexity:* Time **O(N log k)** (each of N nodes is pushed and popped once, O(log k) each); Space **O(k)** (the heap holds at most k nodes). (AlgoMap.)
 - *Alternative:* **divide and conquer** — recursively pair-merge the k lists using the two-list merge; also **O(N log k)** and "often more memory-efficient in languages with heavier heap implementations." (AlgoMap.)
+
+<figure class="dg">
+<svg viewBox="0 0 420 292" role="img" aria-label="Four sorted lists are merged in pairs: L1 with L2 and L3 with L4, then the two results are merged. That is log2 of 4, or 2, rounds, and each round handles all N nodes.">
+<defs><marker id="d211c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="20" y="20">k = 4 sorted lists, N nodes in total</text>
+<rect class="bx" x="20" y="36" width="80" height="30" rx="4"/>
+<text class="mono" x="60" y="56" text-anchor="middle">L1</text>
+<rect class="bx" x="120" y="36" width="80" height="30" rx="4"/>
+<text class="mono" x="160" y="56" text-anchor="middle">L2</text>
+<rect class="bx" x="220" y="36" width="80" height="30" rx="4"/>
+<text class="mono" x="260" y="56" text-anchor="middle">L3</text>
+<rect class="bx" x="320" y="36" width="80" height="30" rx="4"/>
+<text class="mono" x="360" y="56" text-anchor="middle">L4</text>
+<rect class="bxa" x="70" y="116" width="80" height="30" rx="4"/>
+<text class="mono" x="110" y="136" text-anchor="middle">L1+L2</text>
+<path class="ln" d="M60.0,66 L110.0,114" marker-end="url(#d211c)"/>
+<path class="ln" d="M160.0,66 L110.0,114" marker-end="url(#d211c)"/>
+<rect class="bxa" x="270" y="116" width="80" height="30" rx="4"/>
+<text class="mono" x="310" y="136" text-anchor="middle">L3+L4</text>
+<path class="ln" d="M260.0,66 L310.0,114" marker-end="url(#d211c)"/>
+<path class="ln" d="M360.0,66 L310.0,114" marker-end="url(#d211c)"/>
+<rect class="bxo" x="170" y="196" width="80" height="30" rx="4"/>
+<text class="mono" x="210" y="216" text-anchor="middle">all 4</text>
+<path class="ln" d="M110.0,146 L210,194" marker-end="url(#d211c)"/>
+<path class="ln" d="M310.0,146 L210,194" marker-end="url(#d211c)"/>
+<text class="s" x="20" y="260">2 rounds = log₂ 4. Each round moves all N nodes once.</text>
+<text class="s ok" x="20" y="280">Total: O(N log k), like the heap.</text>
+</svg>
+<figcaption>Divide and conquer merges the lists in pairs, so there are only log k rounds of two-list merges.</figcaption>
+</figure>
 
 ## The single fact
 

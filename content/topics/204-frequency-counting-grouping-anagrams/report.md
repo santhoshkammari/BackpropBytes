@@ -41,6 +41,63 @@ def isAnagram(s, t):
 ```
 This is the multiset equality test: two strings are anagrams iff their *multisets of characters* are equal.
 
+<figure class="dg">
+<svg viewBox="0 0 440 276" role="img" aria-label="Valid anagram for anagram and nagaram. Counts after s: a 3, n 1, g 1, r 1, m 1. Walking t decrements; zero entries are deleted. After nag: a 2, r 1, m 1. After nagar: a 1, m 1. After nagaram the map is empty, so they are anagrams.">
+<text class="mono ac" x="195" y="30" text-anchor="middle">a</text>
+<text class="mono ac" x="245" y="30" text-anchor="middle">n</text>
+<text class="mono ac" x="295" y="30" text-anchor="middle">g</text>
+<text class="mono ac" x="345" y="30" text-anchor="middle">r</text>
+<text class="mono ac" x="395" y="30" text-anchor="middle">m</text>
+<text class="s" x="20" y="61">after s = anagram</text>
+<rect class="bxa" x="170" y="40" width="50" height="32" rx="0"/>
+<text class="mono" x="195" y="61" text-anchor="middle">3</text>
+<rect class="bxa" x="220" y="40" width="50" height="32" rx="0"/>
+<text class="mono" x="245" y="61" text-anchor="middle">1</text>
+<rect class="bxa" x="270" y="40" width="50" height="32" rx="0"/>
+<text class="mono" x="295" y="61" text-anchor="middle">1</text>
+<rect class="bxa" x="320" y="40" width="50" height="32" rx="0"/>
+<text class="mono" x="345" y="61" text-anchor="middle">1</text>
+<rect class="bxa" x="370" y="40" width="50" height="32" rx="0"/>
+<text class="mono" x="395" y="61" text-anchor="middle">1</text>
+<text class="s" x="20" y="109">t: nag</text>
+<rect class="bx" x="170" y="88" width="50" height="32" rx="0"/>
+<text class="mono" x="195" y="109" text-anchor="middle">2</text>
+<rect class="gr" x="220" y="88" width="50" height="32" rx="0"/>
+<text class="s m" x="245" y="109" text-anchor="middle">–</text>
+<rect class="gr" x="270" y="88" width="50" height="32" rx="0"/>
+<text class="s m" x="295" y="109" text-anchor="middle">–</text>
+<rect class="bx" x="320" y="88" width="50" height="32" rx="0"/>
+<text class="mono" x="345" y="109" text-anchor="middle">1</text>
+<rect class="bx" x="370" y="88" width="50" height="32" rx="0"/>
+<text class="mono" x="395" y="109" text-anchor="middle">1</text>
+<text class="s" x="20" y="157">t: nagar</text>
+<rect class="bx" x="170" y="136" width="50" height="32" rx="0"/>
+<text class="mono" x="195" y="157" text-anchor="middle">1</text>
+<rect class="gr" x="220" y="136" width="50" height="32" rx="0"/>
+<text class="s m" x="245" y="157" text-anchor="middle">–</text>
+<rect class="gr" x="270" y="136" width="50" height="32" rx="0"/>
+<text class="s m" x="295" y="157" text-anchor="middle">–</text>
+<rect class="gr" x="320" y="136" width="50" height="32" rx="0"/>
+<text class="s m" x="345" y="157" text-anchor="middle">–</text>
+<rect class="bx" x="370" y="136" width="50" height="32" rx="0"/>
+<text class="mono" x="395" y="157" text-anchor="middle">1</text>
+<text class="s ok" x="20" y="205">t: nagaram</text>
+<rect class="gr" x="170" y="184" width="50" height="32" rx="0"/>
+<text class="s m" x="195" y="205" text-anchor="middle">–</text>
+<rect class="gr" x="220" y="184" width="50" height="32" rx="0"/>
+<text class="s m" x="245" y="205" text-anchor="middle">–</text>
+<rect class="gr" x="270" y="184" width="50" height="32" rx="0"/>
+<text class="s m" x="295" y="205" text-anchor="middle">–</text>
+<rect class="gr" x="320" y="184" width="50" height="32" rx="0"/>
+<text class="s m" x="345" y="205" text-anchor="middle">–</text>
+<rect class="gr" x="370" y="184" width="50" height="32" rx="0"/>
+<text class="s m" x="395" y="205" text-anchor="middle">–</text>
+<text class="s m" x="20" y="252">– = count hit 0 and was deleted</text>
+<text class="s ok" x="20" y="270">len(count) == 0 → anagrams</text>
+</svg>
+<figcaption>Letters of s add to the counts and letters of t take them away; an empty map at the end means the two multisets match.</figcaption>
+</figure>
+
 **First Unique Character** (two-pass: count, then scan for the first count-1).
 ```python
 def firstUniqChar(s):
@@ -71,6 +128,53 @@ def topKFrequent(nums, k):
     return result
 ```
 The **bucket-sort-by-frequency** is itself a frequency-counting application: the *frequency* is now the thing being "counted/positioned," and we bucket by it.
+
+<figure class="dg">
+<svg viewBox="0 0 480 250" role="img" aria-label="freq = a 5, b 3, c 1, d 3 from 12 numbers. Bucket array has 13 slots, index = count: bucket 1 holds c, bucket 3 holds b and d, bucket 5 holds a. Walking from 12 down with k = 2 takes a, then b.">
+<defs><marker id="d203bm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="mono" x="20" y="24">freq = {a: 5, b: 3, c: 1, d: 3}</text>
+<text class="s m" x="20" y="50">bucket index = count</text>
+<rect class="bx" x="20" y="58" width="34" height="26" rx="0"/>
+<text class="s m" x="37" y="76" text-anchor="middle">0</text>
+<rect class="bx" x="54" y="58" width="34" height="26" rx="0"/>
+<text class="s m" x="71" y="76" text-anchor="middle">1</text>
+<rect class="bx" x="57" y="90" width="28" height="26" rx="4"/>
+<text class="mono" x="71" y="108" text-anchor="middle">c</text>
+<rect class="bx" x="88" y="58" width="34" height="26" rx="0"/>
+<text class="s m" x="105" y="76" text-anchor="middle">2</text>
+<rect class="bx" x="122" y="58" width="34" height="26" rx="0"/>
+<text class="s m" x="139" y="76" text-anchor="middle">3</text>
+<rect class="bxo" x="125" y="90" width="28" height="26" rx="4"/>
+<text class="mono ok" x="139" y="108" text-anchor="middle">b</text>
+<rect class="bx" x="125" y="120" width="28" height="26" rx="4"/>
+<text class="mono" x="139" y="138" text-anchor="middle">d</text>
+<rect class="bx" x="156" y="58" width="34" height="26" rx="0"/>
+<text class="s m" x="173" y="76" text-anchor="middle">4</text>
+<rect class="bx" x="190" y="58" width="34" height="26" rx="0"/>
+<text class="s m" x="207" y="76" text-anchor="middle">5</text>
+<rect class="bxo" x="193" y="90" width="28" height="26" rx="4"/>
+<text class="mono ok" x="207" y="108" text-anchor="middle">a</text>
+<rect class="bx" x="224" y="58" width="34" height="26" rx="0"/>
+<text class="s m" x="241" y="76" text-anchor="middle">6</text>
+<rect class="bx" x="258" y="58" width="34" height="26" rx="0"/>
+<text class="s m" x="275" y="76" text-anchor="middle">7</text>
+<rect class="bx" x="292" y="58" width="34" height="26" rx="0"/>
+<text class="s m" x="309" y="76" text-anchor="middle">8</text>
+<rect class="bx" x="326" y="58" width="34" height="26" rx="0"/>
+<text class="s m" x="343" y="76" text-anchor="middle">9</text>
+<rect class="bx" x="360" y="58" width="34" height="26" rx="0"/>
+<text class="s m" x="377" y="76" text-anchor="middle">10</text>
+<rect class="bx" x="394" y="58" width="34" height="26" rx="0"/>
+<text class="s m" x="411" y="76" text-anchor="middle">11</text>
+<rect class="bx" x="428" y="58" width="34" height="26" rx="0"/>
+<text class="s m" x="445" y="76" text-anchor="middle">12</text>
+<path class="la" d="M462,164 H40" marker-end="url(#d203bm)"/>
+<text class="s ac" x="250" y="182" text-anchor="middle">walk from 12 down</text>
+<text class="ok" x="20" y="212">k = 2: take a (5), then b (3) → [a, b]</text>
+<text class="s m" x="20" y="238">12 numbers, so len(nums) + 1 = 13 buckets; no sort</text>
+</svg>
+<figcaption>The count is used as an array index, so walking the buckets from the top gives the most frequent items first.</figcaption>
+</figure>
 
 ### Why a hash map and not a raw array? — the bounded-keyspace insight
 "Hash maps transform problems that might require O(n²) nested comparisons into O(n) single-pass solutions." But: "For problems with a **bounded key space** (like 26 lowercase letters), a **fixed-size array can be more efficient**." This is exactly the **Counting-sort** insight: when the key range k is small, you can index *directly* by the key (`count = [0]*(k+1); count[j] = count[j]+1`), skipping hashing entirely. Counting sort "uses **key values as indexes into an array** and the Ω(n log n) lower bound for comparison sorting will not apply," running in O(n + k). So the decision is:
@@ -116,6 +220,109 @@ def groupAnagramsCount(strs):
 - `sorted(s)` costs O(|s| log |s|) but is simple and general (any character alphabet).
 - The char-count tuple costs O(|s|) and is the *direct* multiset encoding (the multinumber) — it's the O(|s|)-version and the one that pairs with the bounded-keyspace array idea. For lowercase letters it's a fixed 26-length count — a *bounded-keyspace* signature.
 
+<figure class="dg">
+<svg viewBox="0 0 480 346" role="img" aria-label="Words eat, tea, tan, ate, nat, bat. Sorted keys: aet for eat, tea, ate; ant for tan, nat; abt for bat. The count tuple of eat, tea and ate has 26 slots with 1 at a (index 0), e (index 4) and t (index 19).">
+<defs><marker id="d203cm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="d203cn" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="s m" x="60" y="26" text-anchor="middle">word</text>
+<text class="s m" x="235" y="26" text-anchor="middle">sorted key</text>
+<text class="s m" x="390" y="26" text-anchor="middle">group</text>
+<rect class="bx" x="20" y="40" width="80" height="24" rx="4"/>
+<text class="mono" x="60" y="57" text-anchor="middle">eat</text>
+<path class="ln" d="M100,52 L196,82" marker-end="url(#d203cm)"/>
+<rect class="bx" x="20" y="70" width="80" height="24" rx="4"/>
+<text class="mono" x="60" y="87" text-anchor="middle">tea</text>
+<path class="ln" d="M100,82 L196,82" marker-end="url(#d203cm)"/>
+<rect class="bx" x="20" y="100" width="80" height="24" rx="4"/>
+<text class="mono" x="60" y="117" text-anchor="middle">tan</text>
+<path class="ln" d="M100,112 L196,142" marker-end="url(#d203cm)"/>
+<rect class="bx" x="20" y="130" width="80" height="24" rx="4"/>
+<text class="mono" x="60" y="147" text-anchor="middle">ate</text>
+<path class="ln" d="M100,142 L196,82" marker-end="url(#d203cm)"/>
+<rect class="bx" x="20" y="160" width="80" height="24" rx="4"/>
+<text class="mono" x="60" y="177" text-anchor="middle">nat</text>
+<path class="ln" d="M100,172 L196,142" marker-end="url(#d203cm)"/>
+<rect class="bx" x="20" y="190" width="80" height="24" rx="4"/>
+<text class="mono" x="60" y="207" text-anchor="middle">bat</text>
+<path class="ln" d="M100,202 L196,202" marker-end="url(#d203cm)"/>
+<rect class="bxa" x="200" y="67" width="70" height="30" rx="5"/>
+<text class="mono ac" x="235" y="87" text-anchor="middle">aet</text>
+<path class="la" d="M270,82 H316" marker-end="url(#d203cn)"/>
+<rect class="bxo" x="320" y="67" width="140" height="30" rx="5"/>
+<text class="mono" x="390" y="87" text-anchor="middle">[eat, tea, ate]</text>
+<rect class="bxa" x="200" y="127" width="70" height="30" rx="5"/>
+<text class="mono ac" x="235" y="147" text-anchor="middle">ant</text>
+<path class="la" d="M270,142 H316" marker-end="url(#d203cn)"/>
+<rect class="bxo" x="320" y="127" width="140" height="30" rx="5"/>
+<text class="mono" x="390" y="147" text-anchor="middle">[tan, nat]</text>
+<rect class="bxa" x="200" y="187" width="70" height="30" rx="5"/>
+<text class="mono ac" x="235" y="207" text-anchor="middle">abt</text>
+<path class="la" d="M270,202 H316" marker-end="url(#d203cn)"/>
+<rect class="bxo" x="320" y="187" width="140" height="30" rx="5"/>
+<text class="mono" x="390" y="207" text-anchor="middle">[bat]</text>
+<text class="s m" x="20" y="252">signature 2: count tuple of eat / tea / ate (26 slots)</text>
+<rect class="bxa" x="32" y="262" width="16" height="24" rx="0"/>
+<text class="s" x="40" y="279" text-anchor="middle">1</text>
+<text class="s ac" x="40" y="302" text-anchor="middle">a</text>
+<text class="s m" x="40" y="320" text-anchor="middle">0</text>
+<rect class="bx" x="48" y="262" width="16" height="24" rx="0"/>
+<text class="s m" x="56" y="279" text-anchor="middle">0</text>
+<rect class="bx" x="64" y="262" width="16" height="24" rx="0"/>
+<text class="s m" x="72" y="279" text-anchor="middle">0</text>
+<rect class="bx" x="80" y="262" width="16" height="24" rx="0"/>
+<text class="s m" x="88" y="279" text-anchor="middle">0</text>
+<rect class="bxa" x="96" y="262" width="16" height="24" rx="0"/>
+<text class="s" x="104" y="279" text-anchor="middle">1</text>
+<text class="s ac" x="104" y="302" text-anchor="middle">e</text>
+<text class="s m" x="104" y="320" text-anchor="middle">4</text>
+<rect class="bx" x="112" y="262" width="16" height="24" rx="0"/>
+<text class="s m" x="120" y="279" text-anchor="middle">0</text>
+<rect class="bx" x="128" y="262" width="16" height="24" rx="0"/>
+<text class="s m" x="136" y="279" text-anchor="middle">0</text>
+<rect class="bx" x="144" y="262" width="16" height="24" rx="0"/>
+<text class="s m" x="152" y="279" text-anchor="middle">0</text>
+<rect class="bx" x="160" y="262" width="16" height="24" rx="0"/>
+<text class="s m" x="168" y="279" text-anchor="middle">0</text>
+<rect class="bx" x="176" y="262" width="16" height="24" rx="0"/>
+<text class="s m" x="184" y="279" text-anchor="middle">0</text>
+<rect class="bx" x="192" y="262" width="16" height="24" rx="0"/>
+<text class="s m" x="200" y="279" text-anchor="middle">0</text>
+<rect class="bx" x="208" y="262" width="16" height="24" rx="0"/>
+<text class="s m" x="216" y="279" text-anchor="middle">0</text>
+<rect class="bx" x="224" y="262" width="16" height="24" rx="0"/>
+<text class="s m" x="232" y="279" text-anchor="middle">0</text>
+<rect class="bx" x="240" y="262" width="16" height="24" rx="0"/>
+<text class="s m" x="248" y="279" text-anchor="middle">0</text>
+<rect class="bx" x="256" y="262" width="16" height="24" rx="0"/>
+<text class="s m" x="264" y="279" text-anchor="middle">0</text>
+<rect class="bx" x="272" y="262" width="16" height="24" rx="0"/>
+<text class="s m" x="280" y="279" text-anchor="middle">0</text>
+<rect class="bx" x="288" y="262" width="16" height="24" rx="0"/>
+<text class="s m" x="296" y="279" text-anchor="middle">0</text>
+<rect class="bx" x="304" y="262" width="16" height="24" rx="0"/>
+<text class="s m" x="312" y="279" text-anchor="middle">0</text>
+<rect class="bx" x="320" y="262" width="16" height="24" rx="0"/>
+<text class="s m" x="328" y="279" text-anchor="middle">0</text>
+<rect class="bxa" x="336" y="262" width="16" height="24" rx="0"/>
+<text class="s" x="344" y="279" text-anchor="middle">1</text>
+<text class="s ac" x="344" y="302" text-anchor="middle">t</text>
+<text class="s m" x="344" y="320" text-anchor="middle">19</text>
+<rect class="bx" x="352" y="262" width="16" height="24" rx="0"/>
+<text class="s m" x="360" y="279" text-anchor="middle">0</text>
+<rect class="bx" x="368" y="262" width="16" height="24" rx="0"/>
+<text class="s m" x="376" y="279" text-anchor="middle">0</text>
+<rect class="bx" x="384" y="262" width="16" height="24" rx="0"/>
+<text class="s m" x="392" y="279" text-anchor="middle">0</text>
+<rect class="bx" x="400" y="262" width="16" height="24" rx="0"/>
+<text class="s m" x="408" y="279" text-anchor="middle">0</text>
+<rect class="bx" x="416" y="262" width="16" height="24" rx="0"/>
+<text class="s m" x="424" y="279" text-anchor="middle">0</text>
+<rect class="bx" x="432" y="262" width="16" height="24" rx="0"/>
+<text class="s m" x="440" y="279" text-anchor="middle">0</text>
+<text class="s ok" x="20" y="340">same tuple, same key, same group</text>
+</svg>
+<figcaption>Both signatures give every anagram the same key: the sorted letters, or the count of each of the 26 letters.</figcaption>
+</figure>
+
 The **anagram connection** (the item's parenthetical): an anagram class = a multiset of characters, and the two signatures (sorted string, char-count tuple) are two *ways to name the same multiset*. "The multiset of prime factors" is the same kind of object — `{2,2,2,3,5}` is the frequency map {2:3, 3:1, 5:1}; an anagram class is a frequency map of letters.
 
 **Isomorphic Strings.** "Map characters **bidirectionally** between two strings. Check consistency with **two** hash maps." The two maps (`s_to_t` and `t_to_s`) enforce that the mapping is consistent *in both directions* (a bijection on the used letters):
@@ -135,6 +342,42 @@ def isIsomorphic(s, t):
     return True
 ```
 The *bidirectional* check is what makes it a grouping/consistency problem: one-way mapping allows "aabb → abcd" to pass (a→a, a→b contradiction hidden); the second map catches it.
+
+<figure class="dg">
+<svg viewBox="0 0 460 260" role="img" aria-label="egg and add: e maps to a and g maps to d both ways, so True. ab and aa: s_to_t alone accepts a to a and b to a, but t_to_s already has a mapped to a, not b, so False.">
+<defs><marker id="d203dm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker><marker id="d203dn" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="d203dp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="20" y="24">egg → add: True</text>
+<text class="h" x="250" y="24">ab → aa: False</text>
+<text class="s m" x="68" y="52" text-anchor="middle">s</text>
+<text class="s m" x="178" y="52" text-anchor="middle">t</text>
+<rect class="bx" x="50" y="60" width="36" height="30" rx="5"/>
+<text class="mono" x="68" y="80" text-anchor="middle">e</text>
+<rect class="bx" x="50" y="110" width="36" height="30" rx="5"/>
+<text class="mono" x="68" y="130" text-anchor="middle">g</text>
+<rect class="bxo" x="160" y="60" width="36" height="30" rx="5"/>
+<text class="mono" x="178" y="80" text-anchor="middle">a</text>
+<rect class="bxo" x="160" y="110" width="36" height="30" rx="5"/>
+<text class="mono" x="178" y="130" text-anchor="middle">d</text>
+<path class="lo" d="M88,75 H156" marker-end="url(#d203dm)"/>
+<path class="lo" d="M88,125 H156" marker-end="url(#d203dm)"/>
+<text class="s m" x="298" y="52" text-anchor="middle">s</text>
+<text class="s m" x="408" y="52" text-anchor="middle">t</text>
+<rect class="bx" x="280" y="60" width="36" height="30" rx="5"/>
+<text class="mono" x="298" y="80" text-anchor="middle">a</text>
+<rect class="bx" x="280" y="110" width="36" height="30" rx="5"/>
+<text class="mono" x="298" y="130" text-anchor="middle">b</text>
+<rect class="bxw" x="390" y="60" width="36" height="30" rx="5"/>
+<text class="mono" x="408" y="80" text-anchor="middle">a</text>
+<path class="ln" d="M318,75 H386" marker-end="url(#d203dn)"/>
+<path class="lw" d="M318,122 L387,85" marker-end="url(#d203dp)"/>
+<text class="s mono" x="20" y="176">s_to_t {e: a, g: d}</text>
+<text class="s mono" x="20" y="196">t_to_s {a: e, d: g}</text>
+<text class="s mono" x="250" y="176">s_to_t {a: a, b: a}  ok</text>
+<text class="s mono wa" x="250" y="196">t_to_s[a] is a, not b</text>
+<text class="s m" x="20" y="240">one map alone lets two letters share one target</text>
+</svg>
+<figcaption>The second map catches two different letters of s landing on the same letter of t.</figcaption>
+</figure>
 
 ## Common pitfalls (the things that bite)
 
