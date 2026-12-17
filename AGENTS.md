@@ -4,14 +4,26 @@
 A GitHub Pages site. Source is markdown in `content/`. `tools/build.py` turns it into HTML.
 Every push to `main` rebuilds and redeploys the site (`.github/workflows/pages.yml`).
 
+## Layout
+- `content/todos.md`: every topic (ID, part, section, task, status). Status here drives the site.
+- `content/pages/NN.md`: short topic page for topic ID NN, in `TEMPLATE.md` shape. Only done topics have one.
+- `content/map.json`: topic ID -> deep-dive folders in `content/topics/` (the "Go deeper" links).
+- `content/topics/<folder>/report.md`: long deep-dive notes. Source material; do not reshape them.
+
+## Finishing a new topic
+1. Write the deep-dive notes in `content/topics/<NNN-name>/report.md`.
+2. Add the folder to that topic's list in `content/map.json`.
+3. Write `content/pages/NN.md` from those notes, in `TEMPLATE.md` shape.
+4. Mark the topic `✅ Done` in `content/todos.md`.
+
 ## The page template
-`TEMPLATE.md` is the shape of every topic page. It will change over time.
+`TEMPLATE.md` is the shape of every short topic page. It will change over time.
 
 When `TEMPLATE.md` changes:
-1. Rewrite each `content/topics/*/report.md` (and `report/README.md`) to match the new template.
-2. Keep the content: move facts, examples, code and sources into the new sections. Do not drop facts.
+1. Rewrite each `content/pages/NN.md` to match the new template.
+2. Keep the content: move facts, examples and code into the new sections. Do not drop facts. Use the deep-dive notes in `content/map.json` for anything new the template asks for.
 3. If a section has no content yet, leave a short `TODO` line under it. Do not make up facts.
-4. Keep the `# title` line and the `**Part:**` line. The build uses them.
+4. Keep the `# title` line exactly as the task name in `content/todos.md`.
 5. Run `python tools/build.py content _site` and check it builds with no errors.
 6. Commit with a message that names the template version, then push to `main`.
 
