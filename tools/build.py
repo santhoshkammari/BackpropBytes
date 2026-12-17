@@ -14,6 +14,9 @@ Inputs (all under content/):
 """
 import html, json, os, re, sys
 import markdown
+import time
+# Version tag added to our CSS/JS links so browsers fetch new files after each deploy.
+V = (os.environ.get('GITHUB_SHA') or str(int(time.time())))[:10]
 
 SRC, OUT = sys.argv[1], sys.argv[2]
 esc = html.escape
@@ -424,14 +427,14 @@ def page(title, body, depth, crumbs=None, toc=True, wide=False, home=False):
 <script>(function(){{var t='dark';try{{if(localStorage.getItem('bb-theme')==='light')t='light'}}catch(e){{}}document.documentElement.setAttribute('data-theme',t)}})();</script>
 <link rel="preload" href="{up}assets/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="{up}assets/fonts/instrument-serif-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="{up}style.css"><link rel="stylesheet" href="{up}assets/diagrams.css"></head>
+<link rel="stylesheet" href="{up}style.css?v={V}"><link rel="stylesheet" href="{up}assets/diagrams.css?v={V}"></head>
 <body><a class="skip" href="#main">skip to content</a><header class="top"><div class="in"><button class="menu" id="menu" aria-label="Menu">menu</button>
 <a class="brand" href="{up}index.html">backprop<span>bytes</span></a>
 <span class="tlinks"><a href="{up}index.html#parts">Parts</a><a href="{up}graph.html">Graph</a><a href="{up}library.html">Deep dives</a></span>
 <div class="sbox"><input id="q" placeholder="search 500+ topics  ( / )" aria-label="Search" autocomplete="off"><div class="sres" id="sres"></div></div>
 <button class="theme" id="theme" aria-label="Switch to light theme"><i></i></button></div></header>
 <div class="layout{' notoc' if wide or not toc else ''}"><aside id="side"></aside>{main}{'' if wide or not toc else '<aside id="toc"></aside>'}</div>
-<script src="{up}data.js"></script><script src="{up}site.js"></script></body></html>"""
+<script src="{up}data.js?v={V}"></script><script src="{up}site.js?v={V}"></script></body></html>"""
 
 
 def pn(prev, nxt, depth):
@@ -549,7 +552,7 @@ write("index.html", page("Home", "".join(home), 0, toc=False, home=True))
 # ---------------- graph ----------------
 gbody = ("<div class='gwrap'><div class='glegend'><b>Knowledge graph</b><br>Every part, section and topic. Bright dots are done, grey are upcoming. "
          "Scroll to zoom, drag to move, click a dot to open it.</div><div id='graph'></div></div>"
-         "<script src='assets/force-graph.min.js'></script><script src='graph.js'></script>")
+         "<script src='assets/force-graph.min.js'></script><script src='graph.js?v="+V+"'></script>")
 write("graph.html", page("Knowledge graph", gbody, 0, wide=True))
 
 # ---------------- library ----------------
