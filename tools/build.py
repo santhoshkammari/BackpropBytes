@@ -429,7 +429,7 @@ write("index.html", page("Home", "".join(home), 0, toc=False))
 # ---------------- graph ----------------
 gbody = ("<div class='gwrap'><div class='glegend'><b>Knowledge graph</b><br>Every part, section and topic. Bright dots are done, grey are upcoming. "
          "Scroll to zoom, drag to move, click a dot to open it.</div><div id='graph'></div></div>"
-         "<script src='https://unpkg.com/force-graph@1.43.5/dist/force-graph.min.js'></script><script src='graph.js'></script>")
+         "<script src='assets/force-graph.min.js'></script><script src='graph.js'></script>")
 write("graph.html", page("Knowledge graph", gbody, 0, wide=True))
 
 # ---------------- library ----------------
@@ -452,5 +452,9 @@ write("graph.js", GRAPH_PAGE_JS)
 write("data.js", "var NAV=%s;var NAVX=%s;var IDX=%s;var GRAPH=%s;" % tuple(
     json.dumps(x, ensure_ascii=False, separators=(",", ":")) for x in (nav, nav_extra, idx, dict(nodes=gn, links=gl))))
 write(".nojekyll", "")
+import shutil
+adir = os.path.join(os.path.dirname(os.path.abspath(SRC)), "assets")
+if os.path.isdir(adir):
+    shutil.copytree(adir, os.path.join(OUT, "assets"), dirs_exist_ok=True)
 print(json.dumps({"parts": len(parts), "topics": tot, "done": dn, "topic_pages": len(done_pages),
                   "deep_dives": len(dives), "syllabus_parts": len(syllabus), "syllabus_subtopics": subs}))
