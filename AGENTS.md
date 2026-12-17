@@ -35,6 +35,11 @@ its topics (`kind: "topic"`), long reads (`kind: "read"`) and guides (`kind: "gu
   `"guides": {"<name>": "<part number> | <start of section title>"}`. The section text must match the start of exactly one section in that part.
 - `content/tree.json`: generated, see above.
 - Mermaid is bundled in `assets/mermaid.min.js` (MIT); a page loads it only when it has a ```mermaid block.
+- Markdown quirks the build fixes for you (`lift_fences`, `list_breaks` in `tools/build.py`): a ``` fence indented under a list item
+  is moved to the left edge, and a blank line is added before a list that sits right under a line of text. Still, write
+  fences at the left edge and leave a blank line before lists.
+- `404.html` is built for GitHub Pages and uses `<base>` so its links work at any missing address. Do not add `#` links to it.
+- Before pushing, run `python tools/build.py content /tmp/out` and `python tools/check_diagrams.py content`; both must pass.
 
 ## Finishing a new topic
 1. Write the deep-dive notes in `content/topics/<NNN-name>/report.md`.

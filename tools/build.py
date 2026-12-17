@@ -28,8 +28,59 @@ def slug(s):
     return re.sub(r"[^a-zA-Z0-9]+", "-", s).strip("-").lower() or "x"
 
 
+def lift_fences(text):
+    # Python-Markdown only sees ``` fences at the left edge, so a fence indented under a list item
+    # came out as plain text. Move each indented fence block (and its lines) to the left edge.
+    out, ind, top, after = [], None, False, False
+    for ln in text.split("\n"):
+        m = re.match(r"^( +)(```|~~~)", ln)
+        if after:  # the rest of that list item follows the code as a plain paragraph
+            if ln.strip() and ln[:1] == " " and not m:
+                out.append(ln.strip())
+                continue
+            after = False
+            if ln.strip():
+                out.append("")
+        if ind is None and not top and m:
+            ind = len(m.group(1))
+            out += ["", ln[ind:]]
+            continue
+        if ind is not None:
+            out.append(ln[ind:] if ln[:ind].strip() == "" else ln.lstrip())
+            if re.match(r"^ *(```|~~~)\s*$", ln):
+                ind, after = None, True
+                out.append("")
+            continue
+        if re.match(r"^(```|~~~)", ln):
+            top = not top
+        out.append(ln)
+    return "\n".join(out)
+
+
+LIST_ITEM = re.compile(r"^ {0,3}([-*+]|\d+[.)]) +\S")
+
+
+def list_breaks(text):
+    # Python-Markdown needs a blank line before a list. Many notes put "Inputs:" and the list
+    # right under it, which came out as one run-on paragraph. Add that blank line.
+    out, fence, inlist = [], False, False
+    for ln in text.split("\n"):
+        if re.match(r"^ *(```|~~~)", ln):
+            fence = not fence
+        elif not fence:
+            if not ln.strip():
+                inlist = False
+            elif LIST_ITEM.match(ln):
+                prev = out[-1] if out else ""
+                if not inlist and prev.strip() and prev[:1] not in " \t|<#>" and not LIST_ITEM.match(prev):
+                    out.append("")
+                inlist = True
+        out.append(ln)
+    return "\n".join(out)
+
+
 def md_html(text):
-    text = text.replace("<details>", '<details markdown="1">')
+    text = list_breaks(lift_fences(text)).replace("<details>", '<details markdown="1">')
     h = markdown.markdown(text, extensions=["fenced_code", "tables", "sane_lists", "md_in_html", "toc"],
                           extension_configs={"toc": {"permalink": False}})
     # ```mermaid fences -> <pre class="mermaid"> (drawn in the browser by assets/mermaid.min.js)
@@ -225,7 +276,7 @@ ul.rows li>a:hover{background:var(--band);color:var(--ink)}ul.rows li.up>span{co
 .btn:hover,.chips a.pri:hover{background:var(--fg);border-color:var(--fg);color:var(--bg)}
 .note{border:1px solid var(--faint);border-left:3px solid var(--rule);border-radius:6px;padding:12px 16px;background:var(--band);font-size:13px}
 /* article */
-article{font-size:15px;line-height:1.7}
+article{font-size:15px;line-height:1.7;overflow-wrap:break-word}
 article pre{background:var(--band);border:1px solid var(--faint);border-radius:6px;padding:14px 16px;overflow-x:auto;font-size:13px;line-height:1.5}
 article code{font-family:var(--mono);font-size:.92em}article :not(pre)>code{background:var(--faint);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
 article table{border-collapse:collapse;display:block;overflow-x:auto;font-size:13px}article th,article td{border:1px solid var(--faint);padding:7px 11px;text-align:left}
@@ -240,7 +291,7 @@ article summary::-webkit-details-marker{display:none}
 article summary::after,details.ans summary::after{content:"+";color:var(--rule);font-size:16px}
 article details[open]>summary::after,details.ans[open]>summary::after{content:"−"}
 article details[open]>summary{border-bottom:1px solid var(--faint);margin-bottom:10px}
-.pn{display:flex;gap:16px;margin-top:48px}.pn a{flex:1;border:1px solid var(--faint);border-radius:6px;padding:12px 16px;color:var(--fg);background:var(--band);text-decoration:none;font-size:14px}
+.pn{display:flex;gap:16px;margin-top:48px}.pn a{flex:1;min-width:0;overflow-wrap:anywhere;border:1px solid var(--faint);border-radius:6px;padding:12px 16px;color:var(--fg);background:var(--band);text-decoration:none;font-size:14px}
 .pn a small{display:block;color:var(--mut);font-size:11px;text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px}.pn a.nx{text-align:right}.pn a:hover{border-color:var(--mark);color:var(--ink)}
 .mermaid,pre.mermaid{background:none!important;border:0!important;padding:8px 0!important;margin:1.4em 0;overflow-x:auto;text-align:center}
 .mermaid svg,pre.mermaid svg{max-width:none!important;height:auto}
@@ -646,6 +697,15 @@ for p in parts:
     lib.append("</ul>")
 write("library.html", page("Deep dives", "".join(lib), 0, [("Home", "index.html"), ("Deep dives", None)]))
 write("reports.html", "<!doctype html><meta http-equiv='refresh' content='0;url=library.html'>")
+
+# 404 page: GitHub Pages serves it at any missing address, so every link is pinned to the site root with <base>.
+base = re.sub(r"^https?://[^/]+", "", json.load(open(os.path.join(SRC, "tree.json")))["site"]) or "/"
+nf = page("Page not found", "<h1>Page not found</h1><p class='muted'>This address is not on the site. It may have moved when the "
+          "curriculum was reorganised.</p><p>Try the search box at the top, or go to the <a href='index.html'>home page</a>, the "
+          "<a href='index.html#parts'>twelve parts</a> or the <a href='library.html'>deep dives</a>.</p>",
+          0, [("Home", "index.html"), ("Not found", None)], toc=False)
+nf = nf.replace('<a class="skip" href="#main">skip to content</a>', "")  # "#main" would point at the home page under <base>
+write("404.html", nf.replace('<meta charset="utf-8">', f'<meta charset="utf-8"><base href="{base}"><meta name="robots" content="noindex">', 1))
 
 write("style.css", CSS)
 write("site.js", JS)
