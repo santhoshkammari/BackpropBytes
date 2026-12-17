@@ -17,6 +17,64 @@ What DuckDB *is*: an in-process analytical SQL database system — SQLite-like (
 - "By default, DuckDB does not run as a separate process but is completely embedded within a host process. For the analytical use cases that DuckDB targets, this has the additional advantage of high-speed data transfer to and from the database. In some cases, DuckDB can process foreign data without copying. For example, the DuckDB Python package can run queries directly on Pandas data without ever importing or copying any data."
 - "DuckDB is designed to support analytical query workloads, also known as online analytical processing (OLAP). These workloads are characterized by complex, relatively long-running queries that process significant portions of the stored dataset, for example aggregations over entire tables or joins between several large tables."
 - "DuckDB uses a columnar-vectorized query execution engine, where queries are still interpreted, but a large batch of values (a 'vector') are processed in one operation. This greatly reduces overhead present in traditional systems such as PostgreSQL, MySQL or SQLite which process each row sequentially."
+
+<figure class="dg">
+<svg viewBox="0 0 440 244" role="img" aria-label="Left: a row engine runs the interpreted operation once per row, six times for six rows. Right: a vectorized engine runs one operation over a batch of six values.">
+<defs><marker id="d164a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="d164b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="110" y="22" text-anchor="middle">Row at a time</text>
+<text class="h" x="330" y="22" text-anchor="middle">Vector at a time</text>
+<path class="gr" d="M220,10 V244"/>
+<rect class="bx" x="30" y="38" width="44" height="22" rx="0"/>
+<text class="s m" x="52" y="54" text-anchor="middle">r1</text>
+<path class="ln" d="M74,49 H116" marker-end="url(#d164a)"/>
+<rect class="bxw" x="118" y="38" width="70" height="22" rx="3"/>
+<text class="s" x="153" y="54" text-anchor="middle">op</text>
+<rect class="bx" x="30" y="66" width="44" height="22" rx="0"/>
+<text class="s m" x="52" y="82" text-anchor="middle">r2</text>
+<path class="ln" d="M74,77 H116" marker-end="url(#d164a)"/>
+<rect class="bxw" x="118" y="66" width="70" height="22" rx="3"/>
+<text class="s" x="153" y="82" text-anchor="middle">op</text>
+<rect class="bx" x="30" y="94" width="44" height="22" rx="0"/>
+<text class="s m" x="52" y="110" text-anchor="middle">r3</text>
+<path class="ln" d="M74,105 H116" marker-end="url(#d164a)"/>
+<rect class="bxw" x="118" y="94" width="70" height="22" rx="3"/>
+<text class="s" x="153" y="110" text-anchor="middle">op</text>
+<rect class="bx" x="30" y="122" width="44" height="22" rx="0"/>
+<text class="s m" x="52" y="138" text-anchor="middle">r4</text>
+<path class="ln" d="M74,133 H116" marker-end="url(#d164a)"/>
+<rect class="bxw" x="118" y="122" width="70" height="22" rx="3"/>
+<text class="s" x="153" y="138" text-anchor="middle">op</text>
+<rect class="bx" x="30" y="150" width="44" height="22" rx="0"/>
+<text class="s m" x="52" y="166" text-anchor="middle">r5</text>
+<path class="ln" d="M74,161 H116" marker-end="url(#d164a)"/>
+<rect class="bxw" x="118" y="150" width="70" height="22" rx="3"/>
+<text class="s" x="153" y="166" text-anchor="middle">op</text>
+<rect class="bx" x="30" y="178" width="44" height="22" rx="0"/>
+<text class="s m" x="52" y="194" text-anchor="middle">r6</text>
+<path class="ln" d="M74,189 H116" marker-end="url(#d164a)"/>
+<rect class="bxw" x="118" y="178" width="70" height="22" rx="3"/>
+<text class="s" x="153" y="194" text-anchor="middle">op</text>
+<rect class="bxa" x="250" y="38" width="44" height="28" rx="0"/>
+<text class="s" x="272" y="57" text-anchor="middle">v1</text>
+<rect class="bxa" x="250" y="66" width="44" height="28" rx="0"/>
+<text class="s" x="272" y="85" text-anchor="middle">v2</text>
+<rect class="bxa" x="250" y="94" width="44" height="28" rx="0"/>
+<text class="s" x="272" y="113" text-anchor="middle">v3</text>
+<rect class="bxa" x="250" y="122" width="44" height="28" rx="0"/>
+<text class="s" x="272" y="141" text-anchor="middle">v4</text>
+<rect class="bxa" x="250" y="150" width="44" height="28" rx="0"/>
+<text class="s" x="272" y="169" text-anchor="middle">v5</text>
+<rect class="bxa" x="250" y="178" width="44" height="28" rx="0"/>
+<text class="s" x="272" y="197" text-anchor="middle">v6</text>
+<path class="la" d="M294,122 H336" marker-end="url(#d164b)"/>
+<rect class="bxo" x="338" y="104" width="84" height="36" rx="5"/>
+<text x="380.0" y="126.9" text-anchor="middle">one op</text>
+<text class="s wa" x="110" y="232" text-anchor="middle">overhead per row</text>
+<text class="s ok" x="330" y="232" text-anchor="middle">overhead per vector</text>
+</svg>
+<figcaption>Queries are still interpreted, but the cost is paid once per batch of values, not once per row.</figcaption>
+</figure>
+
 - Feature-Rich: "extensive support for complex queries in SQL with a large function library, window functions, etc." and "transactional guarantees (ACID properties) through our custom, bulk-optimized Multi-Version Concurrency Control (MVCC)."
 - Extensible: "many of DuckDB's key features, such as support for the Parquet file format, JSON, time zones, and support for the HTTP(S) and S3 protocols are implemented as extensions."
 
@@ -24,10 +82,71 @@ What DuckDB *is*: an in-process analytical SQL database system — SQLite-like (
 **URL:** https://www.sqlservercentral.com/blogs/stop-using-pandas-for-aggregations-try-duckdb-instead
 - "If you've ever loaded a 2 GB CSV into pandas just to run a few aggregations — and watched your machine struggle — there's a better tool for the job."
 - In-process: "Traditional databases run as a separate server process. Your application connects over a network socket, serializes the query, waits for the server to deserialize and execute it... DuckDB runs inside your process — no server, no network round-trip."
+
+<figure class="dg">
+<svg viewBox="0 0 440 252" role="img" aria-label="Top: an app sends a serialized query over a socket to a separate database server and gets results back. Bottom: DuckDB runs inside the Python process and reads a pandas DataFrame's data directly with no copy.">
+<defs><marker id="d164c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="d164d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="20" y="22">Server database: two processes</text>
+<rect class="bx" x="20" y="40" width="120" height="40" rx="5"/>
+<text x="80.0" y="64.9" text-anchor="middle">your app</text>
+<rect class="bx" x="300" y="40" width="120" height="40" rx="5"/>
+<text x="360.0" y="64.9" text-anchor="middle">DB server</text>
+<path class="ln" d="M140,52 H298" marker-end="url(#d164c)"/>
+<text class="s m" x="220" y="46" text-anchor="middle">query, serialized</text>
+<path class="ln" d="M300,68 H142" marker-end="url(#d164c)"/>
+<text class="s m" x="220" y="86" text-anchor="middle">result back</text>
+<text class="s wa" x="220" y="106" text-anchor="middle">over a network socket</text>
+<path class="gr" d="M10,122 H430"/>
+<text class="h" x="20" y="146">DuckDB: inside your process</text>
+<rect class="bx dash" x="20" y="158" width="400" height="82" rx="6"/>
+<text class="s m" x="32" y="176">Python process</text>
+<rect class="bxa" x="40" y="186" width="130" height="38" rx="5"/>
+<text x="105.0" y="209.9" text-anchor="middle">DuckDB</text>
+<rect class="bxo" x="280" y="186" width="124" height="38" rx="5"/>
+<text x="342.0" y="209.9" text-anchor="middle">pandas df</text>
+<path class="la" d="M280,205 H172" marker-end="url(#d164d)"/>
+<text class="s ac" x="225" y="198" text-anchor="middle">read, no copy</text>
+</svg>
+<figcaption>A server database pays for a socket round trip; DuckDB lives in your process and reads your DataFrame in place.</figcaption>
+</figure>
+
 - Zero-copy on pandas: "DuckDB can run queries directly on an existing pandas DataFrame without ever copying the data."
 - Direct file queries: "One of DuckDB's most practical features is its ability to query files directly from the FROM clause. You can point it at a local Parquet file, a remote CSV over HTTPS, or even an S3 bucket — without defining a schema or creating a table first."
 - Columnar execution: "Instead of processing one row at a time (like PostgreSQL or MySQL do internally for OLTP), DuckDB processes large batches of column values together in a single CPU operation... you can comfortably run GROUP BY queries over tens of millions of rows on a standard laptop in seconds."
 - Workflows: ETL pre-processing, format conversion (`COPY ... TO`), ad-hoc analytics, privacy-first analysis.
+
+<figure class="dg">
+<svg viewBox="0 0 440 212" role="img" aria-label="Local Parquet, CSV over HTTPS and an S3 bucket flow into DuckDB SQL; results go to pandas with to_df, to Polars with pl, or to a new file with COPY TO.">
+<defs><marker id="d164e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="d164f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="20" y="22">Query files right in FROM</text>
+<rect class="bx" x="20" y="40" width="140" height="34" rx="5"/>
+<text x="90.0" y="61.9" text-anchor="middle">local Parquet</text>
+<path class="ln" d="M160,57 L198,86" marker-end="url(#d164e)"/>
+<rect class="bx" x="20" y="90" width="140" height="34" rx="5"/>
+<text x="90.0" y="111.9" text-anchor="middle">CSV over HTTPS</text>
+<path class="ln" d="M160,107 L198,100" marker-end="url(#d164e)"/>
+<rect class="bx" x="20" y="140" width="140" height="34" rx="5"/>
+<text x="90.0" y="161.9" text-anchor="middle">S3 bucket</text>
+<path class="ln" d="M160,157 L198,114" marker-end="url(#d164e)"/>
+<rect class="bxa" x="200" y="72" width="90" height="56" rx="5"/>
+<text x="245.0" y="95.9" text-anchor="middle">DuckDB</text>
+<text x="245.0" y="113.9" text-anchor="middle">SQL</text>
+<rect class="bxo" x="326" y="34" width="104" height="40" rx="5"/>
+<text class="s" x="378.0" y="50.2" text-anchor="middle">pandas</text>
+<text class="s" x="378.0" y="66.2" text-anchor="middle">.to_df()</text>
+<path class="la" d="M290,86 L324,54" marker-end="url(#d164f)"/>
+<rect class="bxo" x="326" y="84" width="104" height="40" rx="5"/>
+<text class="s" x="378.0" y="100.2" text-anchor="middle">Polars</text>
+<text class="s" x="378.0" y="116.2" text-anchor="middle">.pl()</text>
+<path class="la" d="M290,100 L324,104" marker-end="url(#d164f)"/>
+<rect class="bxo" x="326" y="134" width="104" height="40" rx="5"/>
+<text class="s" x="378.0" y="150.2" text-anchor="middle">new file</text>
+<text class="s" x="378.0" y="166.2" text-anchor="middle">COPY TO</text>
+<path class="la" d="M290,114 L324,154" marker-end="url(#d164f)"/>
+<text class="s m" x="20" y="200">no schema, no table first</text>
+</svg>
+<figcaption>DuckDB reads files and URLs straight from the FROM clause and hands results to pandas, Polars or a file.</figcaption>
+</figure>
 
 ### Source 3: Uvik Software — Polars vs pandas vs DuckDB 2026 Benchmark
 **URL:** https://uvik.net/blog/polars-vs-pandas/

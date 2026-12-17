@@ -17,8 +17,88 @@ Copy-on-Write (CoW) was first introduced in pandas 1.5.0, most optimizations lan
 - "CoW will lead to more predictable behavior since it is not possible to update more than one object with one statement, e.g. indexing operations or methods won't have side-effects."
 - Previous behavior: "some operations return views while other return copies. Depending on the result of the operation, mutating one object might accidentally mutate another" — `df["foo"]; subset.iloc[0] = 100; df` shows foo=100.
 - New behavior: "Copy-on-Write solves accidentally modifying more than one object, it explicitly disallows this. df is unchanged."
+
+<figure class="dg">
+<svg viewBox="0 0 480 316" role="img" aria-label="Without Copy-on-Write, df foo and subset share one buffer, so setting subset at 0 to 100 also shows 100 in df. With Copy-on-Write, subset is copied on its first write; subset holds 100, 2, 3 and df still holds 1, 2, 3.">
+<defs><marker id="d157a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="d157a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="s mono" x="20" y="22">subset = df[&#x27;foo&#x27;]; subset.iloc[0] = 100</text>
+<text class="h" x="20" y="52">Without CoW</text>
+<rect class="bx" x="20" y="66" width="110" height="30" rx="4"/>
+<text class="mono" x="75" y="86" text-anchor="middle">df[&#x27;foo&#x27;]</text>
+<rect class="bx" x="20" y="106" width="110" height="30" rx="4"/>
+<text class="mono" x="75" y="126" text-anchor="middle">subset</text>
+<text class="s m" x="230" y="74">one shared buffer</text>
+<rect class="bxw" x="230" y="82" width="50" height="34" rx="0"/>
+<text class="mono" x="255" y="104" text-anchor="middle">100</text>
+<rect class="bx" x="280" y="82" width="50" height="34" rx="0"/>
+<text class="mono" x="305" y="104" text-anchor="middle">2</text>
+<rect class="bx" x="330" y="82" width="50" height="34" rx="0"/>
+<text class="mono" x="355" y="104" text-anchor="middle">3</text>
+<path class="ln" d="M130,81 L226,93" marker-end="url(#d157a1)"/>
+<path class="ln" d="M130,121 L226,108" marker-end="url(#d157a1)"/>
+<text class="s wa" x="230" y="138">df sees 100 too</text>
+<line class="gr" x1="20" y1="156" x2="460" y2="156"/>
+<text class="h" x="20" y="182">With CoW (only mode in 3.0)</text>
+<rect class="bx" x="20" y="196" width="110" height="30" rx="4"/>
+<text class="mono" x="75" y="216" text-anchor="middle">df[&#x27;foo&#x27;]</text>
+<rect class="bx" x="20" y="250" width="110" height="30" rx="4"/>
+<text class="mono" x="75" y="270" text-anchor="middle">subset</text>
+<rect class="bxo" x="230" y="194" width="50" height="34" rx="0"/>
+<text class="mono" x="255" y="216" text-anchor="middle">1</text>
+<rect class="bx" x="280" y="194" width="50" height="34" rx="0"/>
+<text class="mono" x="305" y="216" text-anchor="middle">2</text>
+<rect class="bx" x="330" y="194" width="50" height="34" rx="0"/>
+<text class="mono" x="355" y="216" text-anchor="middle">3</text>
+<rect class="bxw" x="230" y="250" width="50" height="34" rx="0"/>
+<text class="mono" x="255" y="272" text-anchor="middle">100</text>
+<rect class="bx" x="280" y="250" width="50" height="34" rx="0"/>
+<text class="mono" x="305" y="272" text-anchor="middle">2</text>
+<rect class="bx" x="330" y="250" width="50" height="34" rx="0"/>
+<text class="mono" x="355" y="272" text-anchor="middle">3</text>
+<path class="ln" d="M130,211 H226" marker-end="url(#d157a1)"/>
+<path class="la" d="M130,265 H226" marker-end="url(#d157a2)"/>
+<path class="ln dash" d="M255,228 V246" marker-end="url(#d157a1)"/>
+<text class="s m" x="310" y="242">copied on first write</text>
+<text class="s ok" x="230" y="304">df unchanged: foo[0] is 1</text>
+</svg>
+<figcaption>Without CoW one write changes both names; with CoW the write first gives subset its own copy.</figcaption>
+</figure>
+
 - "Copy-on-Write is the default and only mode in pandas 3.0. This means that users need to migrate their code to be compliant with CoW rules."
 - "In pandas 2.x, a warning mode was available via pd.options.mode.copy_on_write = 'warn'. This option is deprecated in pandas 3.0 and has no effect."
+
+<figure class="dg">
+<svg viewBox="0 0 460 200" role="img" aria-label="Timeline. Copy-on-Write was added as opt-in in 1.5, got most optimizations in 2.0 and all in 2.1, and is the only mode in 3.0. The new string dtype was opt-in in 2.3 via infer_string and is the default in 3.0.">
+<text class="h" x="20" y="22">From opt-in to only mode</text>
+<text class="s m" x="20" y="52">Copy-on-Write</text>
+<text class="s m" x="20" y="178">string dtype</text>
+<path class="la" d="M30,120 H446"/>
+<circle class="fa" cx="50" cy="120" r="5"/>
+<text class="mono" x="50" y="144" text-anchor="middle">1.5</text>
+<circle class="fa" cx="140" cy="120" r="5"/>
+<text class="mono" x="140" y="144" text-anchor="middle">2.0</text>
+<circle class="fa" cx="230" cy="120" r="5"/>
+<text class="mono" x="230" y="144" text-anchor="middle">2.1</text>
+<circle class="fa" cx="320" cy="120" r="5"/>
+<text class="mono" x="320" y="144" text-anchor="middle">2.3</text>
+<circle class="fa" cx="410" cy="120" r="5"/>
+<text class="mono" x="410" y="144" text-anchor="middle">3.0</text>
+<text class="s" x="50" y="84" text-anchor="middle">CoW added</text>
+<text class="s m" x="50" y="100" text-anchor="middle">opt-in</text>
+<text class="s" x="140" y="84" text-anchor="middle">most</text>
+<text class="s m" x="140" y="100" text-anchor="middle">speedups</text>
+<text class="s" x="230" y="84" text-anchor="middle">all</text>
+<text class="s m" x="230" y="100" text-anchor="middle">speedups</text>
+<text class="s ok" x="410" y="84" text-anchor="middle">only mode</text>
+<text class="s m" x="410" y="100" text-anchor="middle">no switch</text>
+<text class="s" x="320" y="170" text-anchor="middle">infer_string</text>
+<text class="s m" x="320" y="186" text-anchor="middle">opt-in</text>
+<text class="s ok" x="410" y="170" text-anchor="middle">str dtype</text>
+<text class="s m" x="410" y="186" text-anchor="middle">default</text>
+</svg>
+<figcaption>Both changes were opt-in first; 3.0 made CoW the only mode and the str dtype the default.</figcaption>
+</figure>
+
 - Chained assignment will never work: `df['foo'][df['bar'] > 5] = 100` — use `df.loc[df['bar'] > 5, 'foo'] = 100`.
 - Read-only NumPy arrays: `ser.to_numpy()` returns read-only; `arr[0,0] = 100` → ValueError. Making it writeable circumvents CoW.
 - Only one pandas object is updated at once: "This is not possible anymore with CoW, since the CoW rules explicitly forbid this." `df['foo'].replace(1, 5, inplace=True)` on the original frame — a different alternative: `df["foo"] = df["foo"].replace(1, 5)`.
@@ -28,6 +108,44 @@ Copy-on-Write (CoW) was first introduced in pandas 1.5.0, most optimizations lan
 - "Creating multiple references keeps unnecessary references alive and thus will hurt performance with Copy-on-Write."
 - "A new lazy copy mechanism that defers the copy until the object in question is modified and only if this object shares data with another object. This mechanism was added to methods that don't require a copy of the underlying data. Popular examples are DataFrame.drop() for axis=1 and DataFrame.rename()."
 - "These methods return views when Copy-on-Write is enabled, which provides a significant performance improvement compared to the regular execution."
+
+<figure class="dg">
+<svg viewBox="0 0 460 302" role="img" aria-label="Top: df2 equals df.reset_index keeps df alive, both share the data, so a write to df2 must copy first. Bottom: rebinding df to df.reset_index drops the old df, only one owner is left, so a write needs no copy.">
+<defs><marker id="d157c1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="d157c2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="20" y="22">Lazy copy: who still holds the data?</text>
+<text class="s mono" x="20" y="48">df2 = df.reset_index(drop=True)</text>
+<rect class="bx" x="20" y="58" width="70" height="28" rx="4"/>
+<text class="mono" x="55" y="77" text-anchor="middle">df</text>
+<rect class="bx" x="20" y="94" width="70" height="28" rx="4"/>
+<text class="mono" x="55" y="113" text-anchor="middle">df2</text>
+<rect class="bxa" x="150" y="72" width="110" height="36" rx="4"/>
+<text class="s" x="205" y="95" text-anchor="middle">shared data</text>
+<path class="ln" d="M90,72 L146,84" marker-end="url(#d157c1)"/>
+<path class="ln" d="M90,108 L146,97" marker-end="url(#d157c1)"/>
+<path class="ln" d="M260,90 H296" marker-end="url(#d157c1)"/>
+<rect class="bxw" x="300" y="68" width="140" height="44" rx="4"/>
+<text x="370" y="87" text-anchor="middle">write to df2</text>
+<text class="s wa" x="370" y="104" text-anchor="middle">must copy first</text>
+<line class="gr" x1="20" y1="140" x2="440" y2="140"/>
+<text class="s mono" x="20" y="166">df = df.reset_index(drop=True)</text>
+<rect class="bx dash" x="20" y="176" width="70" height="28" rx="4"/>
+<text class="s m" x="55" y="195" text-anchor="middle">old df</text>
+<rect class="bx" x="20" y="212" width="70" height="28" rx="4"/>
+<text class="mono" x="55" y="231" text-anchor="middle">df</text>
+<rect class="bxa" x="150" y="190" width="110" height="36" rx="4"/>
+<text class="s" x="205" y="213" text-anchor="middle">data</text>
+<path class="ln dash" d="M90,190 L146,202"/>
+<path class="ln" d="M90,226 L146,215" marker-end="url(#d157c1)"/>
+<path class="lo" d="M260,208 H296" marker-end="url(#d157c2)"/>
+<rect class="bxo" x="300" y="186" width="140" height="44" rx="4"/>
+<text x="370" y="205" text-anchor="middle">write to df</text>
+<text class="s ok" x="370" y="222" text-anchor="middle">no copy needed</text>
+<text class="s m" x="20" y="268">old name gone: only one owner left</text>
+<text class="s wa" x="20" y="290">extra names keep data shared and force copies</text>
+</svg>
+<figcaption>A lazy copy shares data until a write; it only has to copy if another live object still shares that data.</figcaption>
+</figure>
+
 - New string dtype: 3.0 uses pyarrow under the hood; 2.3 opt-in via `pd.options.future.infer_string = True`; missing sentinel is always NaN; `ser.dtype == "object"` is false; setitem non-string raises; `Series.values` returns ArrowStringArray; `astype(str)` preserves missing.
 
 ### Source 2: https://pandas.pydata.org/docs/whatsnew/v2.0.0.html

@@ -18,15 +18,133 @@ What Polars (2020–) *is*: an open-source DataFrame library written in Rust, ba
 - "Polars has more support for parallel operations than pandas... the core of the library is single-threaded" — "an additional library such as `Dask` must be used to parallelize operations."
 - "Polars has support for different engines: native in-memory and streaming (out-of-core), plus CuDF."
 - "Polars can lazily evaluate queries and apply query optimization... pandas only supports eager evaluation." The `scan_csv` example: "Polars optimizes this query by identifying that only the id1 and v1 columns are relevant and so will only read these columns."
+
+<figure class="dg">
+<svg viewBox="0 0 440 216" role="img" aria-label="Eager reading loads all six columns. Lazy scan_csv builds a plan first, sees only id1 and v1 are used, and reads only those two columns.">
+<defs><marker id="d163a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="20" y="22">Eager: read all, then pick</text>
+<rect class="bxw" x="20" y="34" width="42" height="50" rx="3"/>
+<text class="s" x="41" y="64" text-anchor="middle">id1</text>
+<rect class="bxw" x="66" y="34" width="42" height="50" rx="3"/>
+<text class="s" x="87" y="64" text-anchor="middle">id2</text>
+<rect class="bxw" x="112" y="34" width="42" height="50" rx="3"/>
+<text class="s" x="133" y="64" text-anchor="middle">id3</text>
+<rect class="bxw" x="158" y="34" width="42" height="50" rx="3"/>
+<text class="s" x="179" y="64" text-anchor="middle">v1</text>
+<rect class="bxw" x="204" y="34" width="42" height="50" rx="3"/>
+<text class="s" x="225" y="64" text-anchor="middle">v2</text>
+<rect class="bxw" x="250" y="34" width="42" height="50" rx="3"/>
+<text class="s" x="271" y="64" text-anchor="middle">v3</text>
+<path class="ln" d="M300,59 H336" marker-end="url(#d163a)"/>
+<rect class="bxw" x="338" y="36" width="92" height="46" rx="5"/>
+<text class="s" x="384.0" y="55.2" text-anchor="middle">6 columns</text>
+<text class="s" x="384.0" y="71.2" text-anchor="middle">read</text>
+<text class="h" x="20" y="118">Lazy (scan_csv): plan first</text>
+<rect class="bxa" x="20" y="130" width="42" height="50" rx="3"/>
+<text class="s" x="41" y="160" text-anchor="middle">id1</text>
+<rect class="bx dash" x="66" y="130" width="42" height="50" rx="3"/>
+<text class="s m" x="87" y="160" text-anchor="middle">id2</text>
+<rect class="bx dash" x="112" y="130" width="42" height="50" rx="3"/>
+<text class="s m" x="133" y="160" text-anchor="middle">id3</text>
+<rect class="bxa" x="158" y="130" width="42" height="50" rx="3"/>
+<text class="s" x="179" y="160" text-anchor="middle">v1</text>
+<rect class="bx dash" x="204" y="130" width="42" height="50" rx="3"/>
+<text class="s m" x="225" y="160" text-anchor="middle">v2</text>
+<rect class="bx dash" x="250" y="130" width="42" height="50" rx="3"/>
+<text class="s m" x="271" y="160" text-anchor="middle">v3</text>
+<path class="ln" d="M300,155 H336" marker-end="url(#d163a)"/>
+<rect class="bxo" x="338" y="132" width="92" height="46" rx="5"/>
+<text class="s" x="384.0" y="151.2" text-anchor="middle">2 columns</text>
+<text class="s" x="384.0" y="167.2" text-anchor="middle">read</text>
+<text class="s m" x="20" y="204">the plan pushes the column pick into the scan</text>
+</svg>
+<figcaption>A lazy query knows the whole plan before it reads, so it skips columns the query never uses.</figcaption>
+</figure>
+
 - "Polars is strict about data types... pandas converts types loosely."
 - Key API differences: `.select`, `.filter`, `.with_columns` (parallel), `pl.when().then().otherwise()`, window functions replace `groupby().transform()`.
 - Missing data: pandas uses `NaN`/`None` depending on dtype; "In Polars missing data corresponds to a `null` value for all data types."
+
+<figure class="dg">
+<svg viewBox="0 0 460 216" role="img" aria-label="pandas: an int64 column with a gap becomes float64 with NaN, an object column keeps None. Polars: every type shows null, marked by a validity bit of 0.">
+<text class="h" x="115" y="22" text-anchor="middle">pandas</text>
+<text class="h" x="345" y="22" text-anchor="middle">Polars</text>
+<path class="gr" d="M230,10 V214"/>
+<text class="s m" x="28" y="44">int64 column, one gap</text>
+<rect class="bx" x="28" y="52" width="56" height="28" rx="0"/>
+<text class="s" x="56" y="71" text-anchor="middle">1.0</text>
+<rect class="bxw" x="86" y="52" width="56" height="28" rx="0"/>
+<text class="s" x="114" y="71" text-anchor="middle">NaN</text>
+<rect class="bx" x="144" y="52" width="56" height="28" rx="0"/>
+<text class="s" x="172" y="71" text-anchor="middle">3.0</text>
+<text class="s wa" x="28" y="98">becomes float64</text>
+<text class="s m" x="28" y="126">object column, one gap</text>
+<rect class="bx" x="28" y="134" width="56" height="28" rx="0"/>
+<text class="s" x="56" y="153" text-anchor="middle">'a'</text>
+<rect class="bxw" x="86" y="134" width="56" height="28" rx="0"/>
+<text class="s" x="114" y="153" text-anchor="middle">None</text>
+<rect class="bx" x="144" y="134" width="56" height="28" rx="0"/>
+<text class="s" x="172" y="153" text-anchor="middle">'c'</text>
+<text class="s wa" x="28" y="180">keeps None</text>
+<text class="s m" x="258" y="44">Int64 column</text>
+<rect class="bx" x="258" y="52" width="56" height="28" rx="0"/>
+<text class="s" x="286" y="71" text-anchor="middle">1</text>
+<rect class="bxa" x="316" y="52" width="56" height="28" rx="0"/>
+<text class="s" x="344" y="71" text-anchor="middle">null</text>
+<rect class="bx" x="374" y="52" width="56" height="28" rx="0"/>
+<text class="s" x="402" y="71" text-anchor="middle">3</text>
+<text class="s mono m" x="286" y="98" text-anchor="middle">1</text>
+<text class="s mono ac" x="344" y="98" text-anchor="middle">0</text>
+<text class="s mono m" x="402" y="98" text-anchor="middle">1</text>
+<text class="s m" x="258" y="126">String column</text>
+<rect class="bx" x="258" y="134" width="56" height="28" rx="0"/>
+<text class="s" x="286" y="153" text-anchor="middle">a</text>
+<rect class="bxa" x="316" y="134" width="56" height="28" rx="0"/>
+<text class="s" x="344" y="153" text-anchor="middle">null</text>
+<rect class="bx" x="374" y="134" width="56" height="28" rx="0"/>
+<text class="s" x="402" y="153" text-anchor="middle">c</text>
+<text class="s mono m" x="286" y="180" text-anchor="middle">1</text>
+<text class="s mono ac" x="344" y="180" text-anchor="middle">0</text>
+<text class="s mono m" x="402" y="180" text-anchor="middle">1</text>
+<text class="s m" x="345" y="206" text-anchor="middle">bit 1 = value, 0 = null</text>
+<text class="s m" x="115" y="206" text-anchor="middle">NaN or None, by dtype</text>
+</svg>
+<figcaption>pandas marks a gap differently per dtype; Polars uses one null with a validity bit for every type.</figcaption>
+</figure>
+
 - "If your Polars code looks like it could be pandas code, it might run, but it likely runs slower than it should."
 
 ### Source 2: Polars — Release of Polars 2.0
 **URL:** https://pola.rs/posts/release-polars-2/
 - "Calling `collect` on a LazyFrame will now default to the streaming engine, leading to massive memory and performance improvements on most queries." Reason for the major version bump: "the streaming engine doesn't guarantee row-order by default for certain operations (`join`, `group_by`, `unpivot`, etc.)."
 - Out-of-core (spill to disk) is now "enabled by default. It starts spilling at ~80% of RAM (this may need tuning). Operations that support out-of-core at this moment (sort, window functions, many expressions) can now start spilling to disk to finish a query. The default disk budget is 64GB."
+
+<figure class="dg">
+<svg viewBox="0 0 440 270" role="img" aria-label="Polars 2.0 starts spilling to disk at about 80 percent of RAM, with a default disk budget of 64 GB. Sort, window functions and many expressions can spill; join and group-by cannot yet.">
+<defs><marker id="d163b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="20" y="22">Polars 2.0: spill to disk is on</text>
+<rect class="bx" x="20" y="52" width="320" height="28" rx="3"/>
+<rect class="bxa" x="20" y="52" width="256" height="28" rx="3"/>
+<text class="s" x="40" y="71">RAM in use</text>
+<path class="lw dash" d="M276,44 V88"/>
+<text class="s wa" x="276" y="40" text-anchor="middle">~80%: spill starts</text>
+<text class="s m" x="346" y="71">100%</text>
+<path class="lw" d="M300,80 V116" marker-end="url(#d163b)"/>
+<rect class="bxw" x="250" y="118" width="180" height="34" rx="5"/>
+<text x="340.0" y="139.9" text-anchor="middle">disk, 64 GB budget</text>
+<rect class="bxo" x="20" y="174" width="190" height="84" rx="5"/>
+<text class="s ok" x="32" y="194">can spill now</text>
+<text class="s" x="32" y="214">sort</text>
+<text class="s" x="32" y="232">window functions</text>
+<text class="s" x="32" y="250">many expressions</text>
+<rect class="bxw" x="230" y="174" width="200" height="84" rx="5"/>
+<text class="s wa" x="242" y="194">not yet (roadmap)</text>
+<text class="s" x="242" y="214">join</text>
+<text class="s" x="242" y="232">group-by</text>
+</svg>
+<figcaption>When RAM is about 80% full, Polars 2.0 moves work to disk, but only for some operations.</figcaption>
+</figure>
+
 - "Out-of-core join and group-by on roadmap" — not yet available.
 - SQL as first-class citizen: "join reordering, much better common-subplan-elimination and dynamic predicates/bloom filters."
 - Benchmarks (16/192 vCPU, 32/384 GB): "Polars and both DuckDB versions completed all queries. DataFusion timed out... Polars clearly fastest on all but one."
