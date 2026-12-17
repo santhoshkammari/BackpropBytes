@@ -38,7 +38,11 @@ def md_html(text):
 
 MERMAID = ('<script src="{up}assets/mermaid.min.js"></script><script>(function(){{if(!window.mermaid)return;'
            "var c=window.BBMERMAID?window.BBMERMAID():{{securityLevel:'strict'}};c.startOnLoad=false;mermaid.initialize(c);"
-           "mermaid.run({{querySelector:'pre.mermaid'}})}})();</script>")
+           "mermaid.run({{querySelector:'pre.mermaid'}}).then(bbFitMermaid);addEventListener('resize',bbFitMermaid)}})();"
+           # fit wide diagrams to the column, but never shrink below 75% so labels stay readable (wider ones scroll)
+           "function bbFitMermaid(){{document.querySelectorAll('pre.mermaid svg').forEach(function(g){{var vb=g.viewBox&&g.viewBox.baseVal;"
+           "if(!vb||!vb.width)return;var c=g.parentNode.clientWidth||vb.width,k=Math.max(Math.min(1,c/vb.width),.75);"
+           "g.removeAttribute('height');g.style.width=Math.round(vb.width*k)+'px';g.style.height='auto';g.style.maxWidth='none'}})}}</script>")
 
 
 def write(rel, content):
