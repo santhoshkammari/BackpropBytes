@@ -379,6 +379,9 @@ if(cx0&&window.GRAPH){var cx=cx0,W,H,dpr=window.devicePixelRatio||1,P=[],L=[];
 """
 
 GRAPH_PAGE_JS = r"""
+function bbGraphErr(m){var l=document.querySelector('.glegend');if(l&&!l.querySelector('.gerr')){var p=document.createElement('p');p.className='gerr';p.style.color='var(--ink)';p.textContent='The graph could not load: '+m;l.appendChild(p)}}
+window.addEventListener('error',function(e){bbGraphErr(e.message||'script error')});
+if(typeof ForceGraph==='undefined')bbGraphErr('graph library missing');
 (function(){
 var root=document.documentElement.getAttribute('data-root')||'';
 function dark(){return document.documentElement.getAttribute('data-theme')!=='light'}
