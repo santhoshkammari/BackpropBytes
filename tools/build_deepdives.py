@@ -27,8 +27,9 @@ def find_shell():
     """Return (head, tail) around <main>...</main> from a depth-1 page with an on-this-page box."""
     for p in sorted(glob.glob(os.path.join(OUT, "*", "*.html"))):
         t = open(p, encoding="utf-8").read()
-        if 'data-root="../"' in t and '<aside id="toc">' in t and "<main>" in t:
-            a, b = t.index("<main>"), t.index("</main>") + len("</main>")
+        m = re.search(r"<main[^>]*>", t)
+        if 'data-root="../"' in t and '<aside id="toc">' in t and m:
+            a, b = m.start(), t.index("</main>") + len("</main>")
             return t[:a], t[b:]
     sys.exit("build_deepdives: run tools/build.py first (no depth-1 page with a toc found)")
 
@@ -37,8 +38,7 @@ HEAD, TAIL = find_shell()
 MERMAID = """<style>pre.mermaid{background:none;border:0;text-align:center;overflow-x:auto}
 .dd-note{color:var(--mut);font-size:.85rem}</style>
 <script src="../assets/mermaid.min.js"></script>
-<script>mermaid.initialize({startOnLoad:true,securityLevel:'strict',
-theme:matchMedia('(prefers-color-scheme: dark)').matches?'dark':'default'});</script>"""
+<script>(function(){var c=window.BBMERMAID?window.BBMERMAID():{securityLevel:'strict'};c.startOnLoad=true;mermaid.initialize(c)})();</script>"""
 
 
 def mermaid_blocks(h):
@@ -59,7 +59,7 @@ def link_refs(h, href):
 def shell(title, body):
     head = re.sub(r"<title>.*?</title>", f"<title>{esc(title)} · BackpropBytes</title>", HEAD, count=1)
     tail = TAIL.replace("</body>", MERMAID + "</body>", 1)
-    return head + "<main>" + body + "<footer>BackpropBytes · AI from zero to hero, one topic at a time.</footer></main>" + tail
+    return head + '<main id="main">' + body + "<footer>backpropbytes · ai from zero to hero, one topic at a time.</footer></main>" + tail
 
 
 def write(rel, content):

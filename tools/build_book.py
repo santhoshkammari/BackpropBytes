@@ -59,11 +59,10 @@ footer = foot.group(0) if foot else ""
 MERMAID = """<script src="../assets/mermaid.min.js"></script><script>(function(){
 var b=document.querySelectorAll('pre > code.language-mermaid');if(!b.length||!window.mermaid)return;
 b.forEach(function(c){var d=document.createElement('div');d.className='mermaid';d.textContent=c.textContent;c.parentNode.replaceWith(d)});
-var dark=matchMedia('(prefers-color-scheme: dark)').matches;
-mermaid.initialize({startOnLoad:false,theme:dark?'dark':'neutral',securityLevel:'strict',flowchart:{useMaxWidth:true}});
+mermaid.initialize(window.BBMERMAID?window.BBMERMAID():{startOnLoad:false,securityLevel:'strict'});
 mermaid.run({querySelector:'.mermaid'});})();</script>
 <style>.mermaid{margin:1.2em 0;text-align:center;overflow-x:auto}.mermaid svg{max-width:100%;height:auto}
-.bookgrid{list-style:none;padding:0}.bookgrid li{margin:.35em 0}.bookgrid small{opacity:.7}</style>"""
+.bookgrid{list-style:none;padding:0;counter-reset:bg}.bookgrid li{margin:.45em 0;counter-increment:bg}.bookgrid li::before{content:counter(bg,decimal-leading-zero);color:var(--ink);font-size:12px;margin-right:12px}.bookgrid small{opacity:.7}</style>"""
 
 
 def page(title, crumbs, body):
@@ -71,7 +70,7 @@ def page(title, crumbs, body):
     cr = '<div class="crumb">' + " › ".join(
         '<a href="../%s">%s</a>' % (u, esc(n)) if u else esc(n) for n, u in crumbs) + "</div>"
     t = tail.replace("</body>", MERMAID + "</body>")
-    return "%s<main>%s%s%s</main>%s" % (h, cr, body, footer, t)
+    return '%s<main id="main">%s%s%s</main>%s' % (h, cr, body, footer, t)
 
 
 def pn(prev, nxt):

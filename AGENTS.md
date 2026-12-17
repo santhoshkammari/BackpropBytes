@@ -41,3 +41,9 @@ When `TEMPLATE.md` changes:
 - Full architecture guides of code repos live in `content/deepdives/<name>/NN-*.md` (first one: vLLM).
 - Follow `DEEPDIVE.md` for a new one: one writer agent per subsystem, sections stitched whole (never summarized).
 - `tools/build_deepdives.py` builds them after `tools/build.py`; add each guide to `content/nav-extra.json`.
+
+## Look and feel
+- One theme for every page: editorial serif headings (Instrument Serif), mono body text (IBM Plex Mono), warm dark palette by default with a light toggle, coral rules and labels, orange only for the main button.
+- All of it lives in the `CSS` string in `tools/build.py`. The book and deep-dive builders reuse that page shell, so they pick it up by themselves. Do not add page-specific colors; use the CSS variables (`--fg`, `--mut`, `--band`, `--faint`, `--mark`, `--rule`, `--ink`, `--accent`, `--ok`).
+- Fonts are bundled in `assets/fonts` with their SIL OFL licenses. Do not hotlink fonts.
+- Mermaid diagrams take their colors from `window.BBMERMAID()` in `site.js`.
