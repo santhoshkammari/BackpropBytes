@@ -73,8 +73,11 @@ When `TEMPLATE.md` changes:
   Build every page through `page()` in `tools/build.py`. Do not hand-write HTML pages or a second page shell.
 - Full width means: the content column fills all the space between the sidebar and the "On this page" column
   (which disappears when a page has fewer than two headings). Text lines stop at `--measure` (118ch) so they stay readable;
-  code, tables, SVG figures and Mermaid diagrams use the whole width. Do not add `max-width` caps on `main` or `article`.
-- Mermaid diagrams draw at their natural size (`useMaxWidth:false`) so labels stay readable; wide ones scroll sideways.
+  code and tables use the whole width. Do not add `max-width` caps on `main` or `article`.
+- Diagrams are never stretched to fill the column. Hand-drawn SVGs get their size from their viewBox width
+  (`size_svgs()` in `tools/build.py` sets 1.1 x viewBox width, centred, so their text is about body size); they shrink to fit
+  but not below 75%, then scroll sideways. Do not put `width` or `style` on an `<svg>` yourself.
+- Mermaid diagrams draw at their natural size (`useMaxWidth:false`), shrink to fit down to 75%, and wide ones scroll sideways.
   Check new pages at desktop width (about 1440 px) and phone width (about 400 px) before you push.
 - One theme for every page: editorial serif headings (Instrument Serif), mono body text (IBM Plex Mono), warm dark palette by default with a light toggle, coral rules and labels, orange only for the main button.
 - All of it lives in the `CSS` string in `tools/build.py`. Topic pages, long reads, guides and deep dives all use the same `page()` shell. Do not add page-specific colors; use the CSS variables (`--fg`, `--mut`, `--band`, `--faint`, `--mark`, `--rule`, `--ink`, `--accent`, `--ok`).

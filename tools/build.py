@@ -401,8 +401,23 @@ if(typeof GRAPH!=='undefined')bbGraphStart();else document.addEventListener('DOM
 """
 
 
+def size_svgs(h):
+    # Hand-drawn SVG diagrams have only a viewBox, so the browser would stretch them to the
+    # full column width (text gets huge). Give each one its natural size (x1.1, so its 14px
+    # text is about body size), never larger; it shrinks to fit the column but not below
+    # 75%, and narrower screens scroll sideways.
+    def fix(m):
+        tag = m.group(0)
+        if re.search(r'\s(width|style)=', tag):
+            return tag
+        w = float(m.group(1))
+        return tag[:-1] + ' style="width:%dpx;min-width:%dpx">' % (round(w * 1.1), round(w * .75))
+    return re.sub(r'<svg\s[^>]*?viewBox="0 0 ([0-9.]+) [0-9.]+"[^>]*>', fix, h)
+
+
 def page(title, body, depth, crumbs=None, toc=True, wide=False, home=False):
     up = "../" * depth
+    body = size_svgs(body)
     cls = ' class="home"' if home else ""
     cr = ""
     if crumbs:
