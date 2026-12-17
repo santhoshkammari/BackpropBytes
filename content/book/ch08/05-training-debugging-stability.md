@@ -1218,7 +1218,7 @@ init.xavier_normal_(linear.weight)    # Normal distribution variant
 
 # The uniform variant samples from:
 # U(-sqrt(6 / (fan_in + fan_out)), sqrt(6 / (fan_in + fan_out)))
-# For fan_in=256, fan_out=128: U(-0.0625, 0.0625)
+# For fan_in=256, fan_out=128: U(-0.125, 0.125)
 
 # The normal variant samples from:
 # N(0, 2 / (fan_in + fan_out))

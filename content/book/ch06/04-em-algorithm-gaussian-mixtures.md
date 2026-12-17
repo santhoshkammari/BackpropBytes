@@ -113,7 +113,7 @@ Persona 2: μ₂ = (4, 7),  σ₂² = 2  (spherical),                 π₂ = 0.
 
 Persona 1: initial guess for "pop-leaning listeners." Persona 2: "rock-leaning listeners." Equal weights — no reason to prefer one.
 
-E-step: compute how likely each user's data is under each persona's Gaussian, then normalize. User A at (8, 2) is close to Persona 1's mean (6, 3) and far from Persona 2's (4, 7) — responsibility ~0.95 toward Persona 1, ~0.05 toward Persona 2. User C at (2, 8.5): opposite. User E at (5, 5.5): roughly 0.45/0.55 split.
+E-step: compute how likely each user's data is under each persona's Gaussian, then normalize. User A at (8, 2) is close to Persona 1's mean (6, 3) and far from Persona 2's (4, 7) — responsibility ~1.00 toward Persona 1, ~0.00 toward Persona 2. User C at (2, 8.5): opposite. User E at (5, 5.5): roughly 0.27/0.73 split.
 
 <figure class="dg">
 <svg viewBox="0 0 480 300" role="img" aria-label="Responsibilities after the first E-step, computed exactly from the initial guess: A 1.00 to persona 1, B 1.00, C 0.00, D 0.00, E 0.27, F 0.95; the rest goes to persona 2.">
@@ -147,7 +147,7 @@ E-step: compute how likely each user's data is under each persona's Gaussian, th
 <figcaption>Exact first E-step: clear users get almost all credit; E sits between and splits 0.27 / 0.73.</figcaption>
 </figure>
 
-M-step: responsibilities as weights, recompute persona means. Persona 1 pulled toward users A, B, F — new mean ~(7.2, 2.8). Persona 2 pulled toward C, D, E — new mean ~(3.1, 7.2). Covariances and mixing weights update too.
+M-step: responsibilities as weights, recompute persona means. Persona 1 pulled toward users A, B, F — new mean ~(7.0, 3.2). Persona 2 pulled toward C, D, E — new mean ~(3.2, 7.1). Covariances and mixing weights update too.
 
 <figure class="dg">
 <svg viewBox="0 0 480 300" role="img" aria-label="Six users plotted by pop and rock hours. Initial means at 6,3 and 4,7 with circles of one standard deviation. After one exact M-step the means move to about 7.0,3.2 and 3.2,7.1, toward the pop users and the rock users.">

@@ -506,7 +506,7 @@ But real problems exist. First is **“lost in the middle” phenomenon**. Resea
 <figcaption>A fact buried in the middle of a long context is recalled much worse than one near the start or end.</figcaption>
 </figure>
 
-Second problem is **cost**. Token pricing is linear. Processing 1 million tokens of context for every query is 100x more expensive than processing 5 retrieved chunks of 200 tokens each. At scale, difference is enormous.
+Second problem is **cost**. Token pricing is linear. Processing 1 million tokens of context for every query is 1000x more expensive than processing 5 retrieved chunks of 200 tokens each. At scale, difference is enormous.
 
 Third problem is **latency**. Processing million tokens takes time. First token of response might not appear for 10–30 seconds. RAG with 5 chunks responds in milliseconds.
 

@@ -152,7 +152,7 @@ Next step: turn linguistic idea into training procedure. Tomas Mikolov and team 
 
 **Skip-gram** asks odd question. Given one word, can model predict nearby words? Task looks strange. Task forces model to learn rich representations.
 
-Setup: take sentence like "I love this great movie" and slide window across it. If window size is 2, look two words each direction. When window centers on "great," context words are "love," "this," "great," and "movie." Task: given "great," predict each neighbor.
+Setup: take sentence like "I love this great movie" and slide window across it. If window size is 2, look two words each direction. When window centers on "great," context words are "love," "this," and "movie." Task: given "great," predict each neighbor.
 
 Inside model sit two weight matrices. First is **embedding matrix**: maps each one-hot vector to dense embedding. This matrix matters; keep it after training. Second is **context matrix**: maps embedding space back to vocabulary space for predictions. Usually discard this one.
 

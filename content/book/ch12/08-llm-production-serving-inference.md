@@ -149,7 +149,7 @@ Half megabyte per token. Sounds small. Then 4,096-token conversation shows up:
 <figcaption>The cache grows with every token and every user; a few long conversations outweigh the model itself.</figcaption>
 </figure>
 
-KV cache = 2 GB for one user conversation on 7B model. Now scale to 70B like Llama-2 70B: 80 layers, 64 attention heads. KV cache per token jumps to about 2.6 MB, and 4K context eats 10+ GB. On one A100 with 80 GB, weights alone take 140 GB in fp16, so weights need at least 2 GPUs. KV cache for batch of 8 concurrent users at 4K each burns another 80+ GB.
+KV cache = 2 GB for one user conversation on 7B model. Now scale to 70B like Llama-2 70B: 80 layers, 64 attention heads. Without its grouped-query attention (8 KV heads), KV cache per token jumps to about 2.6 MB, and 4K context eats 10+ GB. On one A100 with 80 GB, weights alone take 140 GB in fp16, so weights need at least 2 GPUs. KV cache for batch of 8 concurrent users at 4K each burns another 80+ GB.
 
 First time I ran numbers, I did not believe them. Recomputed three times. Long-context KV cache can use *more memory than model weights*. This is central resource problem in LLM serving. Reason many innovations target KV cache management.
 

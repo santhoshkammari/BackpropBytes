@@ -291,7 +291,7 @@ training_ages = np.random.normal(30, 5, 1000)
 production_ages = np.random.normal(62, 8, 500)
 
 ks_statistic, p_value = stats.ks_2samp(training_ages, production_ages)
-# ks_statistic ≈ 0.97, p_value ≈ 0.0 (extremely significant)
+# ks_statistic ≈ 0.99, p_value ≈ 0.0 (extremely significant)
 ```
 
 `stats.ks_2samp` returns two things: `ks_statistic` (maximum CDF gap, 0–1) and `p_value` (“if samples came from same distribution, how likely is gap this large?”). Tiny p-value: drift is real.

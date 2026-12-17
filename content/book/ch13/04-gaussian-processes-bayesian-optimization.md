@@ -271,7 +271,7 @@ My intuition here is still forming. In practice, Laplace approximation works fin
 
 ## The O(n³) Problem and Sparse GPs
 
-Here elegance of GPs hits reality. Prediction formula has (K + σ²I)⁻¹ in it — inverse of n×n matrix, where n is number of training points. Matrix inversion is O(n³) in time and O(n²) in memory. For three weather stations, trivial. For 1,000 stations, few seconds. For 10,000 stations, minutes. For 100,000, impractical on most hardware.
+Here elegance of GPs hits reality. Prediction formula has (K + σ²I)⁻¹ in it — inverse of n×n matrix, where n is number of training points. Matrix inversion is O(n³) in time and O(n²) in memory. For three weather stations, trivial. For 1,000 stations, under a second. For 10,000 stations, minutes. For 100,000, impractical on most hardware.
 
 Concrete scale: if CPU can do about 10 billion floating-point operations per second, inverting 10,000×10,000 matrix takes around 100 seconds. 100,000×100,000 matrix? About 100,000 seconds — more than a day. Cubic scaling is brutal.
 

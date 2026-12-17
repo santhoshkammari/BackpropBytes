@@ -47,7 +47,7 @@ optimizer  = 7B × 8 bytes  =  56 GB   (FP32 master + 2 × FP32 moments)
                               ─────────
 total                       ≈  84 GB
 
-# For a 70B model:  840 GB.  That’s ten A100-80GB GPUs,
+# For a 70B model:  840 GB.  That’s eleven A100-80GB GPUs,
 # and we haven’t even counted activations yet.
 ```
 
@@ -63,7 +63,7 @@ total                       ≈  84 GB
 <text class="s" x="49" y="124" text-anchor="middle">weights</text><text class="s m" x="49" y="140" text-anchor="middle">14</text>
 <text class="s" x="119" y="124" text-anchor="middle">grads</text><text class="s m" x="119" y="140" text-anchor="middle">14</text>
 <text class="s" x="294" y="124" text-anchor="middle">Adam optimizer state</text><text class="s m" x="294" y="140" text-anchor="middle">56 (FP32 master + 2 moments)</text>
-<text class="s wa" x="14" y="176">70B: 840 GB = ten A100s,</text>
+<text class="s wa" x="14" y="176">70B: 840 GB = eleven A100s,</text>
 <text class="s wa" x="14" y="194">before any activations</text>
 </svg>
 <figcaption>The optimizer state, not the weights, is most of the bill; even one A100 cannot hold the 84 GB.</figcaption>
@@ -184,7 +184,7 @@ This = **per-tensor quantization**, worst option. One scale factor for millions 
 
 **Per-channel quantization** better: each row gets own scale factor. Own ruler per row, so outlier in row 37 doesn’t affect row 4,000. Helps a lot.
 
-**Per-group quantization** goes further: chop each row into groups of 128 consecutive values, each group gets own scale factor. 128 values sharing ruler = fine-grained enough for local weight distribution variations. Cost: one FP16 scale per 128 INT4 values — ~0.8 bits overhead per parameter. Theoretical 4.0 bits becomes ~4.8 effective bits.
+**Per-group quantization** goes further: chop each row into groups of 128 consecutive values, each group gets own scale factor. 128 values sharing ruler = fine-grained enough for local weight distribution variations. Cost: one FP16 scale per 128 INT4 values — ~0.125 bits overhead per parameter. Theoretical 4.0 bits becomes ~4.125 effective bits.
 
 Group-128 = industry standard for 4-bit LLM quantization. No clean theoretical explanation for why 128 is magic number, but empirically hits sweet spot between quality and overhead. Every major method — GPTQ, AWQ, GGUF k-quant — defaults to it.
 
@@ -474,7 +474,7 @@ lora_config = LoraConfig(
 
 model = get_peft_model(base_model, lora_config)
 model.print_trainable_parameters()
-# trainable: ~20M (0.31%)  |  total: ~6.7B
+# trainable: ~40M (0.59%)  |  total: ~6.7B
 ```
 
 ## QLoRA: Quantized Base, Full-Precision Adapters
@@ -654,7 +654,7 @@ Power of this stuff. Not theoretical. Not premature optimization. Difference bet
 
 1. Weights 14 GB (FP16) + gradients 14 GB (FP16) + optimizer 56 GB (FP32 master copy and two FP32 Adam moments, 8 bytes per parameter) is about 84 GB, before activations.
 2. Scale = 1.05 / 7 = 0.15. Divide and round: [2, -5, 0, 7]. Dequantized it becomes [0.30, -0.75, 0.00, 1.05].
-3. Each group of 128 values gets its own scale, so one outlier cannot stretch the grid for millions of values. The cost is one FP16 scale per 128 INT4 values, about 0.8 extra bits, so 4.0 bits becomes about 4.8 effective bits.
+3. Each group of 128 values gets its own scale, so one outlier cannot stretch the grid for millions of values. The cost is one FP16 scale per 128 INT4 values, about 0.125 extra bits, so 4.0 bits becomes about 4.125 effective bits.
 4. GPTQ rounds a weight and then adjusts the remaining unquantized weights to compensate, using the Hessian from a small calibration set. AWQ finds the about 1% salient channels from activations and scales those weights up before quantizing (and activations down), so they get finer resolution.
 5. It divides each activation channel by a smoothing factor s and multiplies the matching weight column by s: (X / s) · (W · s) = X · W. Activation outliers move into the weights, so both quantize cleanly (W8A8).
 6. With B = 0, B·A = 0 at step 0, so the model starts identical to the pre-trained base and training is stable. After training you merge W_merged = W + B·A, so the architecture is unchanged and there is no extra runtime cost.

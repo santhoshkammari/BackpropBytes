@@ -43,7 +43,7 @@ Now messy part. Actual text of Article 22 does not say "right to explanation." P
 
 What is not debatable: practical reality. If you deploy automated decision system in EU that affects lives — loan approvals, hiring decisions, insurance pricing — you need explanation of what happened and why. Question is not whether explanation needed. Question: what kind, for whom, and how good.
 
-**EU AI Act**, finalized in 2024, pushed bar higher. It classifies AI systems by risk tier. Systems used in credit scoring, hiring, criminal justice, and healthcare are "high-risk" and face strict transparency requirements under Article 13: they must be designed so deployers can "reasonably understand system's functioning." Technical documentation mandatory. Penalties for non-compliance run up to €35 million or 7% of global annual turnover. Not typo. Seven percent.
+**EU AI Act**, finalized in 2024, pushed bar higher. It classifies AI systems by risk tier. Systems used in credit scoring, hiring, criminal justice, and healthcare are "high-risk" and face strict transparency requirements under Article 13: they must be designed so deployers can "reasonably understand system's functioning." Technical documentation mandatory. Penalties for non-compliance run up to €15 million or 3% of global annual turnover. Not typo. Three percent.
 
 Think building code for house. GDPR is foundation — says you need walls and roof (basic transparency). AI Act is inspection checklist — wall thickness, fire exits, load-bearing requirements. Skip inspection, penalty can bankrupt you.
 
@@ -163,7 +163,7 @@ This is where documentation standards enter. Confession: I thought model documen
 
 **Caveats and Recommendations** — limitations, failure modes, things next person needs to know. "Model performance degrades significantly for applicants with less than 2 years of credit history. Consider manual review for these cases."
 
-**Datasheets for datasets**, proposed by Gebru et al. in 2021, apply same philosophy to data. They ask: Why was dataset created? Who funded it? What's in it? How was consent obtained? What known limitations exist? Datasheet for training data behind Priya's loan model should disclose that data comes from single lender's historical decisions — decisions that may already be biased.
+**Datasheets for datasets**, proposed by Gebru et al. in 2018, apply same philosophy to data. They ask: Why was dataset created? Who funded it? What's in it? How was consent obtained? What known limitations exist? Datasheet for training data behind Priya's loan model should disclose that data comes from single lender's historical decisions — decisions that may already be biased.
 
 Nutrition label analogy goes further. Nutrition label does not stop you from eating junk food — it makes accidental junk-food choice harder. Model cards and datasheets do not stop irresponsible AI — they make deploying irresponsible AI while claiming ignorance much harder.
 

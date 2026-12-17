@@ -310,7 +310,7 @@ Most serving frameworks expose two interfaces: REST (JSON over HTTP) and gRPC (P
 
 ## Shrinking the Recipe — Optimization for Production
 
-Restaurant is running, but head chef (model) is expensive. Transformer at 200ms per prediction on $2/hour GPU, serving 100 requests per second, costs about $50,000 per month. VP of engineering wants $5,000. Next step: make recipe faster, cheaper, smaller without ruining dish.
+Restaurant is running, but head chef (model) is expensive. Transformer at 200ms per prediction on $2/hour GPU, serving 100 requests per second, costs about $29,000 per month. VP of engineering wants $5,000. Next step: make recipe faster, cheaper, smaller without ruining dish.
 
 Every optimization technique trades some accuracy for speed or size. Goal: hit latency and cost targets while staying inside acceptable accuracy budget. Next: three major techniques.
 

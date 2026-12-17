@@ -26,7 +26,7 @@ Privacy-preserving machine learning uses math and systems tricks to train and de
 
 Start with story. Three hospitals — City General, Valley Medical, Riverside Clinic — each hold thousands of patient records. They want joint disease prediction model. Obvious plan: pool data, strip names and social security numbers, train on combined dataset.
 
-Netflix did this in 2006. It released 10 million movie ratings for recommendation contest, stripped usernames, assumed enough. Narayanan and Shmatikov cross-referenced "anonymous" ratings with public IMDb reviews and re-identified users within weeks. Trick was low-tech: six or eight overlapping ratings on similar dates could fingerprint person. Suddenly user #482,931 had name and private viewing history.
+Netflix did this in 2006. It released 100 million movie ratings for recommendation contest, stripped usernames, assumed enough. Narayanan and Shmatikov cross-referenced "anonymous" ratings with public IMDb reviews and re-identified users within weeks. Trick was low-tech: six or eight overlapping ratings on similar dates could fingerprint person. Suddenly user #482,931 had name and private viewing history.
 
 Same problem for hospitals. Even without names, rare mix of diagnosis, age, and zip code can identify person. A 34-year-old in zip code 02139 with rare condition may be only match in whole dataset. "Anonymized" data is often polite fiction. Fix is not better anonymization. Fix is systems with mathematical protection for each record, no matter what attacker already knows.
 

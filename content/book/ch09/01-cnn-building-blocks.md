@@ -395,7 +395,7 @@ Break it apart instead of memorizing. Start with input width W. Kernel needs K p
 # (224 - 3 + 2×1) / 1 + 1 = 224  ← same padding preserves size
 
 # First downsample: W=224, 3×3 kernel, padding=1, stride=2
-# (224 - 3 + 2) / 2 + 1 = 223/2 + 1 = 111.5 + 1 = 112  (floor division)
+# (224 - 3 + 2) / 2 + 1 = 223/2 + 1 = 111 + 1 = 112  (floor division)
 # ResNet's opening: W=224, 7×7 kernel, padding=3, stride=2
 # (224 - 7 + 6) / 2 + 1 = 223/2 + 1 = 112  ← exactly what ResNet does
 ```
@@ -847,7 +847,7 @@ x = torch.randn(2, 3, 224, 224)
 print(model(x).shape)  # torch.Size([2, 2])
 
 total = sum(p.numel() for p in model.parameters())
-print(f"Total parameters: {total:,}")  # ~957K — fits on almost any device
+print(f"Total parameters: {total:,}")  # ~1.15M — fits on almost any device
 ```
 
 <figure class="dg">
@@ -918,7 +918,7 @@ for name, layer in layers:
     params = sum(p.numel() for p in layer.parameters())
     print(f"{name:25s} → {params:>10,} parameters")
 
-# For our security camera model (~957K), the vast majority sits in
+# For our security camera model (~1.15M), the vast majority sits in
 # the 128→256 and 256→256 stages. The 3→64 layers are tiny.
 ```
 

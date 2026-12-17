@@ -72,9 +72,9 @@ for depth in [10, 20, 50]:
 # After 50 layers: 0.25^50 = 7.89e-31
 ```
 
-After 10 layers: gradient is one millionth of original. After 20: less than trillionth. After 50: float32 rounds to exactly zero. Remember — 0.25 is *best case*. Real neurons saturate often, actual numbers worse.
+After 10 layers: gradient is one millionth of original. After 20: less than trillionth. After 50: about 7.9 × 10⁻³¹, effectively zero. Remember — 0.25 is *best case*. Real neurons saturate often, actual numbers worse.
 
-First time computing 0.25²⁰ = 10⁻¹³ feels unreal. But that's literally what happens. Early layers receive gradients so small weights barely move from random start. Last few layers near loss train fine — healthy gradients. Result: network where top floors furnished, foundation still scaffolding. Penthouse on sand.
+First time computing 0.25²⁰ ≈ 10⁻¹² feels unreal. But that's literally what happens. Early layers receive gradients so small weights barely move from random start. Last few layers near loss train fine — healthy gradients. Result: network where top floors furnished, foundation still scaffolding. Penthouse on sand.
 
 ### How You Spot It
 

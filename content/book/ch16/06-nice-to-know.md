@@ -188,7 +188,7 @@ Act classifies AI systems into four risk tiers. **Unacceptable risk** systems �
 
 Enforcement teeth are real. Violations can bring fines up to €35 million or 7% of global annual turnover — whichever is higher. For context, GDPR maximum is 4%. EU is not playing.
 
-Implementation is staggered. Unacceptable-risk bans took effect six months after entry into force. Transparency obligations follow at one year. High-risk system requirements roll out fully by 2026. New European AI Office oversees compliance alongside national regulators in each member state.
+Implementation is staggered. Unacceptable-risk bans took effect six months after entry into force. Transparency obligations follow at two years. High-risk system requirements roll out fully by 2026. New European AI Office oversees compliance alongside national regulators in each member state.
 
 Accountability gets tricky fast. Accountability requires that someone explain why decision was made. For logistic regression, straightforward. For 175-billion-parameter language model used to triage medical patients? Interpretability research has not solved that, and Act does not resolve tension between requiring explainability and allowing complex models. It mandates outcome (accountability) without mandating technical mechanism. Wise pragmatism or exploitable gap. Next few years decide.
 
@@ -196,15 +196,15 @@ Accountability gets tricky fast. Accountability requires that someone explain wh
 
 Every automation wave triggers same debate: "this time it's different." Every time, optimists cite same history. ATMs did not eliminate bank tellers — teller employment grew because cheaper branch operations led to more branches. Spreadsheets did not eliminate accountants — they removed bookkeeping and created financial analysis. Industrial Revolution destroyed cottage industries and created factory jobs that eventually paid better.
 
-Pattern is real, and AI numbers look similar at first glance: projections for 2024–2030 estimate about 85 million jobs displaced worldwide and about 97 million new jobs created. Net positive about 12 million. Sounds manageable.
+Pattern is real, and AI numbers look similar at first glance: projections for 2020–2025 estimate about 85 million jobs displaced worldwide and about 97 million new jobs created. Net positive about 12 million. Sounds manageable.
 
 What feels different this time: previous automation waves targeted physical labor and routine cognitive tasks — data entry, assembly lines, switchboard operation. AI affects non-routine cognitive work: writing, analysis, code generation, legal research, medical diagnosis. College education was supposed to protect these tasks. When vulnerability reaches work requiring judgment, creativity, and expertise, "new jobs will appear" gets harder to say with confidence, because those skills used to be fallback.
 
 2024 research adds useful nuance. About 70% of workers in highly AI-exposed roles have strong adaptive capacity — they can shift to new roles or learn complementary skills. But about 6 million workers in clerical and administrative fields, disproportionately women and older adults, have limited adaptive capacity. For them, "transition period" is not abstraction. It means years of disrupted income, identity, and community.
 
 <figure class="dg">
-<svg viewBox="0 0 480 250" role="img" aria-label="Projected 2024 to 2030 jobs worldwide: 85 million displaced, 97 million created, net plus 12 million. Separately, about 6 million clerical and administrative workers have limited capacity to adapt.">
-<text class="h" x="20" y="22">Jobs, 2024–2030 projection (millions)</text>
+<svg viewBox="0 0 480 250" role="img" aria-label="Projected 2020 to 2025 jobs worldwide: 85 million displaced, 97 million created, net plus 12 million. Separately, about 6 million clerical and administrative workers have limited capacity to adapt.">
+<text class="h" x="20" y="22">Jobs, 2020–2025 projection (millions)</text>
 <text class="s" x="20" y="60">displaced</text>
 <rect class="bxw" x="120" y="46" width="255" height="22"/><text class="s wa" x="381" y="62">85</text>
 <text class="s" x="20" y="96">created</text>

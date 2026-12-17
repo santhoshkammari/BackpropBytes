@@ -166,7 +166,7 @@ Beta-Binomial is workhorse of Bayesian inference. It is conjugate pair you will 
 
 Scenario: still testing green signup button. You want θ, true probability that visitor clicks. Data is binary — each visitor either clicks (success) or does not (failure). That makes likelihood Binomial.
 
-Beta distribution lives on interval [0, 1], exact range of probability. It has two parameters, α and β. Intuition: α counts “imaginary successes already seen,” and β counts “imaginary failures already seen.” Beta(1, 1) is flat — every θ value from 0 to 1 is equally likely. That is “I have no idea” prior. Beta(10, 10) peaks at 0.5 — you are fairly confident rate is near 50%, as if 10 heads and 10 tails were already seen. Beta(2, 8) peaks near 0.2 — belief says rate is low.
+Beta distribution lives on interval [0, 1], exact range of probability. It has two parameters, α and β. Intuition: α counts “imaginary successes already seen,” and β counts “imaginary failures already seen.” Beta(1, 1) is flat — every θ value from 0 to 1 is equally likely. That is “I have no idea” prior. Beta(10, 10) peaks at 0.5 — you are fairly confident rate is near 50%, as if 10 heads and 10 tails were already seen. Beta(2, 8) peaks near 0.125 — belief says rate is low.
 
 <figure class="dg">
 <svg viewBox="0 0 480 280" role="img" aria-label="Three Beta curves over theta from 0 to 1: Beta(1,1) is flat at height 1, Beta(10,10) peaks at 0.5, Beta(2,8) peaks near 0.125.">

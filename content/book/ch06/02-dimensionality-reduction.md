@@ -183,12 +183,12 @@ n = X_centered.shape[0]
 C = (1 / (n - 1)) * X_centered.T @ X_centered
 print("Covariance matrix (3×3):")
 print(np.round(C, 1))
-# [[2091.7  266.6  634.2]
-#  [ 266.6   35.6   83.2]
-#  [ 634.2   83.2  203.0]]
+# [[2491.7  310.8 1041.7]
+#  [ 310.8   38.9  129.5]
+#  [1041.7  129.5  437.7]]
 ```
 
-**C = (1/(n−1)) XᵀX** has shape (features × features) — here, 3×3. Diagonal entries are feature variances. C[0,0] = 2091.7 is variance of page\_time; large because page\_time uses big numbers. Off-diagonal C[0,1] = 266.6 is covariance between page\_time and wishlists — positive, so they move together.
+**C = (1/(n−1)) XᵀX** has shape (features × features) — here, 3×3. Diagonal entries are feature variances. C[0,0] = 2491.7 is variance of page\_time; large because page\_time uses big numbers. Off-diagonal C[0,1] = 310.8 is covariance between page\_time and wishlists — positive, so they move together.
 
 Each entry says how two features relate. Covariance matrix summarizes linear relationships in data. PCA looks for directions where variance concentrates.
 
@@ -208,18 +208,18 @@ eigenvalues = eigenvalues[idx]
 eigenvectors = eigenvectors[:, idx]
 
 print("Eigenvalues:", np.round(eigenvalues, 1))
-# [2322.6    7.2    0.5]
+# [2966.2    2.0    0.0]
 
 print("Explained variance ratios:")
 ratios = eigenvalues / eigenvalues.sum()
 print(np.round(ratios, 4))
-# [0.9967  0.0031  0.0002]
+# [0.9993  0.0007  0.0000]
 print("\nFirst eigenvector (PC1 direction):")
 print(np.round(eigenvectors[:, 0], 4))
-# [-0.9539 -0.1220 -0.2740]
+# [-0.9165 -0.1143 -0.3834]
 ```
 
-Look at eigenvalues. First one (2322.6) crushes other two (7.2 and 0.5). So 99.67% of variance in this 3-feature dataset lives along one direction. Data cloud is not sphere. Data cloud is cigar. We started with 3 features. Data screams: one dimension.
+Look at eigenvalues. First one (2966.2) crushes other two (2.0 and 0.05). So 99.93% of variance in this 3-feature dataset lives along one direction. Data cloud is not sphere. Data cloud is cigar. We started with 3 features. Data screams: one dimension.
 
 <figure class="dg">
 <svg viewBox="0 0 480 300" role="img" aria-label="The four centered products plotted by page time and purchases lie almost on one line. PC1 runs along that line; PC2 is short and perpendicular.">
@@ -247,7 +247,7 @@ Look at eigenvalues. First one (2322.6) crushes other two (7.2 and 0.5). So 99.6
 <figcaption>The cloud is a cigar, not a ball: one direction, PC1, holds almost all the spread.</figcaption>
 </figure>
 
-First eigenvector [-0.95, -0.12, -0.27] gives cigar direction. It loads heavily on page\_time, with smaller contributions from wishlists and purchases. This is our "popularity score" direction.
+First eigenvector [-0.92, -0.11, -0.38] gives cigar direction. It loads heavily on page\_time, with smaller contributions from wishlists and purchases. This is our "popularity score" direction.
 
 Formal decomposition: **C = VΛVᵀ**. V holds eigenvectors as columns. Λ holds eigenvalues on diagonal. Equation done. Columns of V are principal component directions. Eigenvalues in Λ say how important each direction is.
 
@@ -255,7 +255,7 @@ Formal decomposition: **C = VΛVᵀ**. V holds eigenvectors as columns. Λ holds
 # Step 4: Project the data onto the first principal component
 pc1 = X_centered @ eigenvectors[:, 0]  # 4 products → 4 scores
 print("PC1 scores:", np.round(pc1, 1))
-# [-56.7  -35.5   50.8   41.5]
+# [-56.7  -36.2   51.7   41.2]
 
 # Products A and B get large negative scores (popular)
 # Products C and D get large positive scores (niche)
@@ -344,11 +344,11 @@ In practice, nobody forms Xᵀ X. We apply **Singular Value Decomposition** dire
 U, sigma, Vt = np.linalg.svd(X_centered, full_matrices=False)
 
 print("Singular values:", np.round(sigma, 2))
-# [83.47   4.65   1.24]
+# [94.33   2.45   0.37]
 
 # The relationship: eigenvalue_i = sigma_i^2 / (n - 1)
 print("Eigenvalues from SVD:", np.round(sigma**2 / (n - 1), 1))
-# [2322.6    7.2    0.5]  — matches eigendecomposition exactly!
+# [2966.2    2.0    0.0]  — matches eigendecomposition exactly!
 
 print("PC directions from SVD (rows of Vt):")
 print(np.round(Vt[0], 4))
@@ -428,7 +428,7 @@ Big limitation: eigendecomposition and SVD find **linear** directions. They can 
 
 Knowing PCA mechanics is one thing. Choosing how many components to keep is real question.
 
-**explained variance ratio** for component k is its eigenvalue divided by sum of all eigenvalues. In product example, PC1 explained 99.67%. Lucky case. Data was almost one-dimensional. Real datasets are messier.
+**explained variance ratio** for component k is its eigenvalue divided by sum of all eigenvalues. In product example, PC1 explained 99.93%. Lucky case. Data was almost one-dimensional. Real datasets are messier.
 
 **scree plot** shows explained variance ratios from largest to smallest. Look for **elbow** — point where curve drops and each extra component gives diminishing returns. Past elbow: mostly noise.
 

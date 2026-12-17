@@ -168,7 +168,7 @@ We need model to show work.
 
 A customer at Shelf & Page writes: "I ordered the hardcover of Project Hail Mary for $24.99 with free shipping. My credit card was charged $52.47. I also had a $5 loyalty discount that wasn't applied. Can you explain the discrepancy?"
 
-If we ask model to classify and resolve this in one shot, arithmetic often breaks. Model may say "the charge should have been $19.99" or some other wrong number. Model pattern-matches "overcharge → give refund" without doing math.
+If we ask model to classify and resolve this in one shot, arithmetic often breaks. Model may say "the charge should have been $24.99" or some other wrong number. Model pattern-matches "overcharge → give refund" without doing math.
 
 In 2022, Jason Wei and colleagues at Google published simple result: make model show reasoning step by step before final answer, and accuracy on reasoning tasks jumps. Name: **Chain-of-Thought (CoT) prompting**.
 

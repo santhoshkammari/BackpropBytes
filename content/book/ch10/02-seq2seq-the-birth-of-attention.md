@@ -247,7 +247,7 @@ Most obvious: **greedy decoding** — each step pick highest-probability token. 
 
 **Beam search** keeps multiple candidates alive. Key parameter = **beam width** (*k*). Trace with k=2 on cooking example, starting from &lt;SOS> token.
 
-Step 1: model predicts first word probabilities. "chop" = 0.6, "cook" = 0.3. Keep both — two beams. Step 2: expand each beam to all possible next words. "chop the" = 0.6 × 0.8 = 0.48, "chop a" = 0.6 × 0.1 = 0.06, "cook the" = 0.3 × 0.7 = 0.21. Four candidates total, keep top 2: "chop the" (0.48), "cook the" (0.21). Continue expanding + pruning until both beams produce end token. Highest cumulative score wins.
+Step 1: model predicts first word probabilities. "chop" = 0.6, "cook" = 0.3. Keep both — two beams. Step 2: expand each beam to all possible next words. "chop the" = 0.6 × 0.8 = 0.48, "chop a" = 0.6 × 0.1 = 0.06, "cook the" = 0.3 × 0.7 = 0.21. Three candidates total, keep top 2: "chop the" (0.48), "cook the" (0.21). Continue expanding + pruning until both beams produce end token. Highest cumulative score wins.
 
 <figure class="dg">
 <svg viewBox="0 0 480 260" role="img" aria-label="Beam search with width 2: SOS branches to chop 0.6 and cook 0.3. Chop the scores 0.48, chop a 0.06, cook the 0.21. The two best, chop the and cook the, are kept; chop a is pruned.">

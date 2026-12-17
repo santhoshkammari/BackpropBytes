@@ -448,7 +448,7 @@ df["price_per_sqft"] = df["rent"] / df["sqft"]
 
 Essence of feature engineering: take two columns model must discover relationship between, hand it that relationship on plate. Ratios, differences, products — building blocks. In credit scoring, `balance / credit_limit` (utilization ratio) = most predictive feature. In e-commerce, `revenue / visits` (conversion value) often matters more than either component alone.
 
-For automated interaction generation, scikit-learn offers `PolynomialFeatures` — use with caution. Fifty features at degree 2 → 1,275 columns. Degree 3 → tens of thousands. Blunt instrument — pair with strong regularization or feature selection, or it drowns model in noise.
+For automated interaction generation, scikit-learn offers `PolynomialFeatures` — use with caution. Fifty features at degree 2 → 1,326 columns. Degree 3 → tens of thousands. Blunt instrument — pair with strong regularization or feature selection, or it drowns model in noise.
 
 ### Datetime Features
 

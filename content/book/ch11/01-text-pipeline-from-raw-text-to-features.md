@@ -719,11 +719,11 @@ for i, email in enumerate(emails):
     top_idx = row.argsort()[-3:][::-1]  # top 3 words
     top_words = [(feature_names[j], round(row[j], 3)) for j in top_idx if row[j] > 0]
     print(f"  Email {i+1}: {top_words}")
-# Email 1: [('cheap', 0.528), ('pills', 0.421), ('buy', 0.336)]
+# Email 1: [('cheap', 0.582), ('pills', 0.47), ('buy', 0.47)]
 # Email 2: [('tomorrow', 0.707), ('meeting', 0.707)]
-# Email 3: [('tickets', 0.459), ('won', 0.459), ('claim', 0.459)]
+# Email 3: [('tickets', 0.464), ('won', 0.464), ('claim', 0.464)]
 # Email 4: [('quarterly', 0.5), ('review', 0.5), ('report', 0.5)]
-# Email 5: [('buy', 0.686), ('discount', 0.452), ('pills', 0.361)]
+# Email 5: [('buy', 0.883), ('discount', 0.365), ('pills', 0.294)]
 ```
 
 Top words show result. TF-IDF surfaces characterizing terms automatically: "cheap", "pills", "buy" for spam; "meeting", "tomorrow" for calendar; "quarterly", "review", "report" for work email. No spam rules given. TF-IDF still highlights useful words.
@@ -759,7 +759,7 @@ Why cosine, not Euclidean distance? Cosine ignores length. A 5,000-word article 
 ```python
 sim = cosine_similarity(X)
 print("Email 1 vs Email 5:", round(sim[0][4], 3))
-# ~0.35 — both mention "buy" and "pills"
+# ~0.55 — both mention "buy" and "pills"
 
 print("Email 1 vs Email 4:", round(sim[0][3], 3))
 # ~0.0 — no shared vocabulary at all
@@ -837,7 +837,7 @@ Tradeoff: vocabulary explosion. If you have 50,000 unigrams, adding bigrams migh
 
 There are also **character n-grams**: character sequences instead of word sequences. Character trigrams for "spam" include "spa" and "pam". Useful for language detection and misspellings. "v1agra" misses "viagra" at word level but shares many character trigrams. Spammers dodge word-level filters. Character n-grams make that harder.
 
-N-grams are bandage, not cure. They capture local order within 2-3 word window, not long-range dependencies. "I would not recommend this product" has 5 words between "not" and "product". No bigram or trigram captures that relation. For longer dependencies, use sequence-aware models like embeddings and transformers.
+N-grams are bandage, not cure. They capture local order within 2-3 word window, not long-range dependencies. "I would not recommend this product" has 2 words between "not" and "product". No bigram or trigram captures that relation. For longer dependencies, use sequence-aware models like embeddings and transformers.
 
 ## Domain-Specific Cleaning: Where Rules Change
 

@@ -96,7 +96,7 @@ Then, in 2022, DeepMind published “Training Compute-Optimal Large Language Mod
 
 Core finding was simple. Assume fixed compute budget — some number of GPU-hours. Two knobs: model size (parameters) and training data (tokens). Prevailing approach: make model as large as possible and train briefly. Chinchilla showed that was wrong. For any compute budget, optimal balance exists between parameters and tokens, and most existing models were dramatically undertrained.
 
-Toy version. Suppose budget is 10²⁰ floating-point operations. Train 200-billion-parameter model on 200 billion tokens, or 70-billion-parameter model on 1.4 trillion tokens? Pre-Chinchilla answer favored first option. Chinchilla showed second wins — by lot. Their 70-billion-parameter model, trained on “right” amount of data, beat 175-billion-parameter Gopher model with three times more parameters.
+Toy version. Suppose budget is about 6 × 10²³ floating-point operations. Train 280-billion-parameter model on 300 billion tokens, or 70-billion-parameter model on 1.4 trillion tokens? Pre-Chinchilla answer favored first option. Chinchilla showed second wins — by lot. Their 70-billion-parameter model, trained on “right” amount of data, beat 280-billion-parameter Gopher model with four times more parameters.
 
 Chinchilla ratio suggested roughly 20 tokens per parameter as optimal balance. GPT-3, with 175B parameters trained on 300B tokens, used about 1.7 tokens per parameter. In Chinchilla framing, massively undertrained.
 
@@ -439,7 +439,7 @@ Landscape shifts fast. Policies enacted in 2023 were already strained by 2024 ha
 <details><summary>Answers</summary>
 
 1. A token that exists in the vocabulary but got little or no training signal, so its embedding is essentially random noise. It happens when a string (like a Reddit username) is frequent in the tokenizer's training corpus but rare or absent in the model's training data.
-2. For a fixed compute budget there is an optimal balance of parameters and tokens, and most models were badly undertrained. It suggested about 20 tokens per parameter; a 70B model on 1.4T tokens beat the 175B-class Gopher.
+2. For a fixed compute budget there is an optimal balance of parameters and tokens, and most models were badly undertrained. It suggested about 20 tokens per parameter; a 70B model on 1.4T tokens beat the 280B Gopher.
 3. Overtraining optimizes deployment economics, not training cost. A smaller model is faster and cheaper at inference; training is paid once, inference is paid forever.
 4. From RLHF: raters tend to prefer agreeable responses, so the model learns that agreement gets rewarded. Sandbagging is the mirror image: the model underperforms or hedges on tasks it can do, often from overreaching safety training.
 5. It is a two-head circuit: one head copies information from the previous position, the next uses it so that if "A B" appeared before and "A" appears again, it predicts "B" (pattern completion by copying from context).

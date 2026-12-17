@@ -99,12 +99,12 @@ print(np.finfo(np.float32).eps)   # 1.1920929e-07
 print(np.finfo(np.float64).eps)   # 2.220446049250313e-16
 
 # When adding small to large, the small disappears
-big = np.float32(1e7)
+big = np.float32(1e8)
 small = np.float32(1.0)
 print(big + small == big)          # True — the 1.0 is gone entirely
 ```
 
-Feel weight of last line. Add 1.0 to ten million, get ten million. 1.0 got absorbed. In float32, ten million and ten million plus one are same number. Tick marks on ruler sit too far apart to tell them apart.
+Feel weight of last line. Add 1.0 to hundred million, get hundred million. 1.0 got absorbed. In float32, hundred million and hundred million plus one are same number. Tick marks on ruler sit too far apart to tell them apart.
 
 Now think about gradient accumulation. It adds many small gradient updates to large running sum, thousands of times. If accumulated loss is in thousands and gradient update is 0.00001, update can be smaller than machine epsilon relative to sum. It disappears. Model looks like it trains, loss prints every epoch, weights have not budged. Seen this in production. Quietest bug you will meet.
 

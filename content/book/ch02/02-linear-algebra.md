@@ -139,8 +139,8 @@ from numpy.linalg import norm
 cos_ab = np.dot(alice, bob) / (norm(alice) * norm(bob))
 cos_ac = np.dot(alice, carol) / (norm(alice) * norm(carol))
 
-print(f"cos(Alice, Bob):   {cos_ab:.4f}")   # ~0.937 — very similar
-print(f"cos(Alice, Carol): {cos_ac:.4f}")    # ~0.610 — less similar
+print(f"cos(Alice, Bob):   {cos_ab:.4f}")   # ~0.966 — very similar
+print(f"cos(Alice, Carol): {cos_ac:.4f}")    # ~0.626 — less similar
 ```
 
 ### Norms: Measuring Size and the Geometry of Regularization

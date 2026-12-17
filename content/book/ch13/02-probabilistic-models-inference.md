@@ -99,7 +99,7 @@ P(Cold, Flu, Allergies, Fever, Cough, Runny, Fatigue)
 <figcaption>Each arrow goes from cause to effect, and each node only needs a small table given its own parents.</figcaption>
 </figure>
 
-Each node’s probability depends only on its *parents* in graph. Factoring rule for Bayesian networks. Instead of 127 numbers for full joint table, we need: 1 number for P(Cold), 1 for P(Flu), 1 for P(Allergies), 1 for P(Fever | Flu), 3 for P(Cough | Cold, Flu), 3 for P(Runny | Cold, Allergies), and 3 for P(Fatigue | Flu, Allergies). That’s 13 numbers, not 127. Savings grow exponentially as more variables are added.
+Each node’s probability depends only on its *parents* in graph. Factoring rule for Bayesian networks. Instead of 127 numbers for full joint table, we need: 1 number for P(Cold), 1 for P(Flu), 1 for P(Allergies), 2 for P(Fever | Flu), 4 for P(Cough | Cold, Flu), 4 for P(Runny | Cold, Allergies), and 4 for P(Fatigue | Flu, Allergies). That’s 17 numbers, not 127. Savings grow exponentially as more variables are added.
 
 Why is throwing away joint probabilities okay? Conditional independence. Drawing arrows this way asserts, for example, that once you know flu status, fever is independent of allergy status. Modeling assumption. Must be roughly right. When right, compression is dramatic.
 
@@ -634,7 +634,7 @@ MCMC and VI are not really competitors — they’re complementary tools for dif
 
 <details><summary>Answers</summary>
 
-1. 13 numbers instead of 127, because each node depends only on its parents (conditional independence).
+1. 17 numbers instead of 127, because each node depends only on its parents (conditional independence).
 2. Belief in Flu goes up. Observing a common effect makes the causes dependent; this is "explaining away".
 3. The acceptance probability uses the ratio p(θ′|D) / p(θ|D), and the normalizing constant cancels in the ratio.
 4. HMC uses the gradient of the log-posterior to roll a "ball" with momentum along the posterior surface. NUTS removes the hand-tuning of the number of leapfrog steps by stopping when the trajectory starts to U-turn.

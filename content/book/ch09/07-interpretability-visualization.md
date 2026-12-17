@@ -255,7 +255,7 @@ def occlusion_map(model, img_tensor, target_class, patch=32, stride=8):
 
 Appeal: method is **model-agnostic**. Works on CNNs, transformers, even model behind API where you only get predictions. No weight access needed — model treated as pure black box.
 
-Cost: speed. 224×224 image with 32×32 patch, stride 8 → ~576 forward passes per image. Fine for inspecting handful of suspicious predictions. Impractical for large-scale analysis — why Grad-CAM (one forward + one backward pass) remains default for routine work.
+Cost: speed. 224×224 image with 32×32 patch, stride 8 → 625 forward passes per image. Fine for inspecting handful of suspicious predictions. Impractical for large-scale analysis — why Grad-CAM (one forward + one backward pass) remains default for routine work.
 
 <figure class="dg">
 <svg viewBox="0 0 480 300" role="img" aria-label="A grey 32 by 32 patch slides over the 224 by 224 image in steps of 8 pixels. At each position the model runs again and the drop in confidence is recorded. The map is high where covering hurts, over the lesion. Grad-CAM needs one forward and one backward pass; occlusion needs one forward pass per position, hundreds in all.">
@@ -538,7 +538,7 @@ Next time model hits impressive accuracy, instead of celebrating and shipping �
 1. The gradient of the class score with respect to each input pixel (absolute value, max over RGB). Gradients are local: they show the effect of moving one pixel by a tiny amount, so each pixel is a noisy estimate of a broader pattern.
 2. SmoothGrad averages saliency maps over many noisy copies of the input (e.g. 50), so speckle cancels out. Integrated Gradients averages gradients along a path from a baseline (often black, or the dataset mean) to the input and multiplies by (input − baseline); it satisfies sensitivity and implementation invariance.
 3. (1) Global-average-pool the gradients of the target class over each feature map to get one weight per channel; (2) take the weighted sum of feature maps and apply ReLU; (3) upscale to input size. Limitation: the 7×7 grid makes the heatmap coarse.
-4. It covers parts of the image and measures the confidence drop, with no gradients or model internals, so it cannot lie about which region carries signal. It needs many forward passes (about 576 for a 224×224 image, 32×32 patch, stride 8).
+4. It covers parts of the image and measures the confidence drop, with no gradients or model internals, so it cannot lie about which region carries signal. It needs many forward passes (625 for a 224×224 image, 32×32 patch, stride 8).
 5. Collect images with and without a concept, take activations at a layer, and train a linear classifier; the normal vector of its boundary is the CAV. The TCAV score is the fraction of class images whose score rises when activations move in that direction (0.5 means random, high means the concept matters).
 6. Attention shows where the model looks, not what causes the prediction; later layers may ignore that information. Use Attention Rollout or Grad-CAM on patch embeddings for causal attribution.
 7. Randomizing a trained model's weights barely changed some methods' outputs (e.g. Guided Backpropagation), so those methods showed input structure, not the model's reasoning. No single method should be trusted alone.

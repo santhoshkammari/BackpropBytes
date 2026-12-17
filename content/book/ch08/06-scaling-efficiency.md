@@ -73,7 +73,7 @@ Make it tangible. Arithmetic for 1B parameter model using mixed precision (float
 <figcaption>Parameters are the smallest slice: Adam states and the FP32 master copy take most of the 16 GB before any data arrives.</figcaption>
 </figure>
 
-That 1B model barely fits on 24 GB consumer GPU (RTX 3090/4090) with small batch size. Now think about 7B model: 7× everything, roughly 130–140 GB for parameters, gradients, and optimizer state alone — before activations. Need at least two A100-80GB GPUs, and throughput still not addressed.
+That 1B model barely fits on 24 GB consumer GPU (RTX 3090/4090) with small batch size. Now think about 7B model: 7× everything, roughly 112 GB for parameters, gradients, and optimizer state alone — before activations. Need at least two A100-80GB GPUs, and throughput still not addressed.
 
 This drives everything in this section. Every technique here — distributed training, mixed precision, gradient checkpointing, sharding — exists because VRAM runs out. Need split work or shrink memory footprint.
 
@@ -345,7 +345,7 @@ Two more gotchas. First, log metrics and save checkpoints only on rank 0 — eve
 
 ## When the Model Doesn't Fit: FSDP and DeepSpeed ZeRO
 
-DDP replicates entire model on every GPU. For 7B parameter model with Adam, that is ~130 GB of state per GPU — more than any single GPU has. This is where **sharding** enters.
+DDP replicates entire model on every GPU. For 7B parameter model with Adam, that is ~112 GB of state per GPU — more than any single GPU has. This is where **sharding** enters.
 
 Core insight: most memory sitting on each GPU during DDP training is redundant. Every GPU holds full copy of optimizer state, even though each GPU needs those states only during optimizer step. With 8 GPUs, you store same 8 GB of Adam moments 8 times. That is 56 GB wasted.
 
@@ -428,7 +428,7 @@ Everything so far is data parallelism — same model (or shards of it), differen
 
 **Tensor parallelism** splits individual layers across GPUs. Take large linear layer multiplying hidden state by weight matrix. If weight matrix is too wide for one GPU — or you want faster computation — split matrix column-wise across 4 GPUs, have each GPU compute its quarter of output, then combine results. In transformer architectures, this usually applies to attention heads and MLP layers: each GPU computes subset of attention heads or part of feed-forward network.
 
-Requirement: fast interconnect between GPUs. Tensor parallelism communicates at every layer — partial results must be combined before next layer can proceed. On NVLink (600 GB/s on H100), this is practical. Over PCIe (64 GB/s), communication overhead kills throughput. That is why tensor parallelism usually stays within one node with NVLink, not across nodes.
+Requirement: fast interconnect between GPUs. Tensor parallelism communicates at every layer — partial results must be combined before next layer can proceed. On NVLink (900 GB/s on H100), this is practical. Over PCIe (64 GB/s), communication overhead kills throughput. That is why tensor parallelism usually stays within one node with NVLink, not across nodes.
 
 ### Pipeline Parallelism
 

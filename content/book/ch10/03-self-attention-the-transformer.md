@@ -155,7 +155,7 @@ First real operation: Q × K⊤. Gives 3×3 matrix where entry (i, j) = dot prod
 scores = Q @ K.T
 
 scores = [[ 2, 12,  8],    ← "The"'s question matched strongly with "cat" (12)
-          [ 4,  8,  8],    ← "cat"'s question matched equally with "cat" and "sat"
+          [12,  8, 16],    ← "cat"'s question matched most strongly with "sat" (16)
           [ 8, 16, 16]]    ← "sat"'s question matched very strongly with "cat" and "sat"
 ```
 
@@ -192,12 +192,12 @@ Now softmax operates in healthy region — multiple positions share attention, g
 scaled_scores = scores / √4 = scores / 2
 
 scaled_scores = [[1.0, 6.0, 4.0],
-                 [2.0, 4.0, 4.0],
+                 [6.0, 4.0, 8.0],
                  [4.0, 8.0, 8.0]]
 ```
 
 <figure class="dg">
-<svg viewBox="0 0 480 220" role="img" aria-label="Score grid Q times K transpose for The, cat, sat: 2, 12, 8; 4, 8, 8; 8, 16, 16. Divided by square root of 4 it becomes 1, 6, 4; 2, 4, 4; 4, 8, 8.">
+<svg viewBox="0 0 480 220" role="img" aria-label="Score grid Q times K transpose for The, cat, sat: 2, 12, 8; 12, 8, 16; 8, 16, 16. Divided by square root of 4 it becomes 1, 6, 4; 6, 4, 8; 4, 8, 8.">
 <defs><marker id="b1003ba" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="s" x="62" y="82" text-anchor="end">The</text>
 <text class="s" x="62" y="116" text-anchor="end">cat</text>
@@ -213,11 +213,11 @@ scaled_scores = [[1.0, 6.0, 4.0],
 <rect class="fa" x="158" y="60" width="44" height="34" opacity="0.31"/><rect class="gr" x="158" y="60" width="44" height="34"/>
 <text class="mono" x="180" y="82" text-anchor="middle">8</text>
 <rect class="fa" x="70" y="94" width="44" height="34" opacity="0.18"/><rect class="gr" x="70" y="94" width="44" height="34"/>
-<text class="mono" x="92" y="116" text-anchor="middle">4</text>
+<text class="mono" x="92" y="116" text-anchor="middle">12</text>
 <rect class="fa" x="114" y="94" width="44" height="34" opacity="0.31"/><rect class="gr" x="114" y="94" width="44" height="34"/>
 <text class="mono" x="136" y="116" text-anchor="middle">8</text>
 <rect class="fa" x="158" y="94" width="44" height="34" opacity="0.31"/><rect class="gr" x="158" y="94" width="44" height="34"/>
-<text class="mono" x="180" y="116" text-anchor="middle">8</text>
+<text class="mono" x="180" y="116" text-anchor="middle">16</text>
 <rect class="fa" x="70" y="128" width="44" height="34" opacity="0.31"/><rect class="gr" x="70" y="128" width="44" height="34"/>
 <text class="mono" x="92" y="150" text-anchor="middle">8</text>
 <rect class="fa" x="114" y="128" width="44" height="34" opacity="0.56"/><rect class="gr" x="114" y="128" width="44" height="34"/>
@@ -235,11 +235,11 @@ scaled_scores = [[1.0, 6.0, 4.0],
 <rect class="fa" x="408" y="60" width="44" height="34" opacity="0.31"/><rect class="gr" x="408" y="60" width="44" height="34"/>
 <text class="mono" x="430" y="82" text-anchor="middle">4</text>
 <rect class="fa" x="320" y="94" width="44" height="34" opacity="0.18"/><rect class="gr" x="320" y="94" width="44" height="34"/>
-<text class="mono" x="342" y="116" text-anchor="middle">2</text>
+<text class="mono" x="342" y="116" text-anchor="middle">6</text>
 <rect class="fa" x="364" y="94" width="44" height="34" opacity="0.31"/><rect class="gr" x="364" y="94" width="44" height="34"/>
 <text class="mono" x="386" y="116" text-anchor="middle">4</text>
 <rect class="fa" x="408" y="94" width="44" height="34" opacity="0.31"/><rect class="gr" x="408" y="94" width="44" height="34"/>
-<text class="mono" x="430" y="116" text-anchor="middle">4</text>
+<text class="mono" x="430" y="116" text-anchor="middle">8</text>
 <rect class="fa" x="320" y="128" width="44" height="34" opacity="0.31"/><rect class="gr" x="320" y="128" width="44" height="34"/>
 <text class="mono" x="342" y="150" text-anchor="middle">4</text>
 <rect class="fa" x="364" y="128" width="44" height="34" opacity="0.56"/><rect class="gr" x="364" y="128" width="44" height="34"/>
@@ -259,12 +259,12 @@ Apply softmax row by row. Each row becomes probability distribution summing to 1
 ```text
 weights = softmax(scaled_scores, dim=-1)
 
-weights ≈ [[0.006, 0.880, 0.114],    ← "The" puts 88% on "cat," 11% on "sat"
-           [0.035, 0.483, 0.483],    ← "cat" splits evenly between itself and "sat"
-           [0.002, 0.499, 0.499]]    ← "sat" splits evenly between "cat" and itself
+weights ≈ [[0.006, 0.876, 0.118],    ← "The" puts 88% on "cat," 12% on "sat"
+           [0.117, 0.016, 0.867],    ← "cat" puts 87% on "sat," 12% on "The"
+           [0.009, 0.496, 0.496]]    ← "sat" splits evenly between "cat" and itself
 ```
 
-Without scaling, "The"'s raw scores [2, 12, 8] softmax to ~[0.00005, 0.982, 0.018] — nearly 100% on "cat." With scaling, "sat" gets meaningful 11% weight. Gradient now flows to that position too, model learns finer-grained attention patterns.
+Without scaling, "The"'s raw scores [2, 12, 8] softmax to ~[0.00005, 0.982, 0.018] — nearly 100% on "cat." With scaling, "sat" gets meaningful 12% weight. Gradient now flows to that position too, model learns finer-grained attention patterns.
 
 <figure class="dg">
 <svg viewBox="0 0 480 235" role="img" aria-label="Weights for the word The. Raw scores give about 0, 0.98, 0.02. Scaled scores give 0.006, 0.88, 0.12.">
@@ -306,16 +306,16 @@ Last operation: multiply attention weights by V. Each output row = weighted blen
 ```text
 output = weights @ V
 
-"The" ≈ 0.006·[2,1,0,1] + 0.880·[0,2,4,2] + 0.114·[2,2,2,2]
-       ≈ [0.24, 1.99, 3.75, 1.99]
+"The" ≈ 0.006·[2,1,0,1] + 0.876·[0,2,4,2] + 0.118·[2,2,2,2]
+       ≈ [0.25, 1.99, 3.74, 1.99]
 
-"cat" ≈ 0.035·[2,1,0,1] + 0.483·[0,2,4,2] + 0.483·[2,2,2,2]
-       ≈ [1.04, 1.97, 2.90, 1.97]
+"cat" ≈ 0.117·[2,1,0,1] + 0.016·[0,2,4,2] + 0.867·[2,2,2,2]
+       ≈ [1.97, 1.88, 1.80, 1.88]
 
-"sat" ≈ [1.00, 2.00, 3.00, 2.00]
+"sat" ≈ [1.01, 1.99, 2.97, 1.99]
 ```
 
-"The" started as [1, 0, 1, 0], ended up ~[0.24, 1.99, 3.75, 1.99]. Absorbed information heavily from "cat" — 88% of "cat"'s value vector blended in. Output for "The" no longer about "The" alone. It's **context-aware representation** — blend of entire sentence, weighted by relevance.
+"The" started as [1, 0, 1, 0], ended up ~[0.25, 1.99, 3.74, 1.99]. Absorbed information heavily from "cat" — 88% of "cat"'s value vector blended in. Output for "The" no longer about "The" alone. It's **context-aware representation** — blend of entire sentence, weighted by relevance.
 
 That's self-attention. Filing cabinet analogy holds: "The" walked through room, compared question against every drawer label, pulled out weighted mix of contents.
 

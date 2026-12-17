@@ -324,7 +324,7 @@ For pure quadratic like f(x) = (1/2)xᵀAx − bᵀx, Newton's method finds exac
 <figcaption>On a narrow bowl the gradient points across the valley, so gradient descent zigzags; Newton uses curvature and lands in one step.</figcaption>
 </figure>
 
-Problem is cost. Hessian for model with n parameters is n × n matrix. For network with 10 million parameters, that is 10^14 entries — roughly 100 terabytes in single precision. Cannot compute it. Cannot store it. Cannot invert it. Even approximate methods struggle at this scale.
+Problem is cost. Hessian for model with n parameters is n × n matrix. For network with 10 million parameters, that is 10^14 entries — roughly 400 terabytes in single precision. Cannot compute it. Cannot store it. Cannot invert it. Even approximate methods struggle at this scale.
 
 <figure class="dg">
 <svg viewBox="0 0 480 196" role="img" aria-label="Log-scale bars of numbers to store for n equals ten million parameters: the gradient has ten to the 7, L-BFGS with m equals 10 has ten to the 8, the full Hessian has ten to the 14.">

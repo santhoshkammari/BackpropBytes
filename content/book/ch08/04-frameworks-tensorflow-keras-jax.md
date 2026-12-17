@@ -71,7 +71,7 @@ Most important TensorFlow idea. Shows up in interviews all time. TF lives in two
 
 In **eager mode**, every op runs immediately and returns concrete value. Print it, inspect with Python debugger, mix with regular Python code. Feels natural. Also slower, because each op goes through Python interpreter and per-op GPU dispatch overhead.
 
-In **graph mode**, wrap function with `@tf.function`. TensorFlow traces it — records every op without executing — and builds computation graph. Then TF hands graph to compiler (XLA, same compiler JAX uses), which fuses ops, removes redundancies, optimizes memory layout, produces one compiled kernel. Result runs fast because Python stays out of execution loop.
+In **graph mode**, wrap function with `@tf.function`. TensorFlow traces it — records every op without executing — and builds computation graph. Then TF hands graph to optimizer (Grappler by default; XLA, same compiler JAX uses, with `jit_compile=True` or on TPU), which fuses ops, removes redundancies, optimizes memory layout, produces one compiled kernel. Result runs fast because Python stays out of execution loop.
 
 ```python
 import tensorflow as tf
@@ -269,7 +269,7 @@ Subtle point: `grads` is dictionary with exact same structure as `params`. JAX c
 <figcaption>Put a function in, get a gradient function out; its result has exactly the same pytree structure as params.</figcaption>
 </figure>
 
-`jax.jit` takes function and compiles it with XLA (Accelerated Linear Algebra), same compiler behind TensorFlow graph mode. First call to jit-compiled function makes JAX trace it — special tracer objects flow through function, record every op — then compile resulting computation graph. Future calls with same input shapes run compiled version directly, no Python in path.
+`jax.jit` takes function and compiles it with XLA (Accelerated Linear Algebra), same compiler behind TensorFlow's `jit_compile=True`. First call to jit-compiled function makes JAX trace it — special tracer objects flow through function, record every op — then compile resulting computation graph. Future calls with same input shapes run compiled version directly, no Python in path.
 
 ```python
 @jax.jit
@@ -505,7 +505,7 @@ Best part about frameworks: once you understand one deeply, others take days, no
 
 <details><summary>Answers</summary>
 
-1. In eager mode every op runs immediately and returns a concrete value (easy to debug, slower). In graph mode, `@tf.function` traces the function into a graph that XLA compiles and optimizes (fast, Python stays out of the loop).
+1. In eager mode every op runs immediately and returns a concrete value (easy to debug, slower). In graph mode, `@tf.function` traces the function into a graph that TF optimizes, and XLA compiles with `jit_compile=True` (fast, Python stays out of the loop).
 2. Side effects happen during tracing, not execution: `print()` fires once during tracing and then never again. Use `tf.print()`.
 3. It returns a new function that computes the gradient, not a value. PyTorch accumulates gradients as state on `.grad` attributes; JAX has no state and no side effects.
 4. Pure functions are safe to transform: JAX can compile, differentiate, vectorize and parallelize them and the result stays correct.

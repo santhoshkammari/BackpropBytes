@@ -46,7 +46,7 @@ x = np.array([150, 1])    # 150-word email with a link
 w = np.array([0.01, 0.9]) # cares a lot about links, a little about length
 b = -1.0
 
-print(neuron(x, w, b))    # 0.73 — looks fairly spammy
+print(neuron(x, w, b))    # 0.80 — looks fairly spammy
 ```
 
 <figure class="dg">

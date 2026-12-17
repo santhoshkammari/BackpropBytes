@@ -26,7 +26,7 @@ This section covers edges of core NLP: language structure beyond word sequences,
 
 ## Linguistic Structure: Parsing Sentences
 
-Building customer support bot. Customer writes: "The defective battery in my new laptop died." Bot must know "defective" describes "battery," "my new laptop" gives location, and "died" names event. Bag-of-words model sees seven unrelated tokens. Parser sees structure.
+Building customer support bot. Customer writes: "The defective battery in my new laptop died." Bot must know "defective" describes "battery," "my new laptop" gives location, and "died" names event. Bag-of-words model sees eight unrelated tokens. Parser sees structure.
 
 Two main ways diagram sentence. Each reveals different thing.
 

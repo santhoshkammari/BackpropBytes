@@ -335,7 +335,7 @@ Counterfactuals matter for attribution, fairness, and legal reasoning: “was dr
 
 ### Instrumental Variables
 
-Sometimes experiment is impossible and causal effect is tangled with unmeasured confounders. **Instrumental variables** (IVs) offer clever back door — more precisely, front door around confounder.
+Sometimes experiment is impossible and causal effect is tangled with unmeasured confounders. **Instrumental variables** (IVs) offer clever side door around confounder.
 
 Instrument Z must satisfy three conditions: affect treatment X, affect outcome Y *only through* X, and stay independent of unmeasured confounders. Classic example: distance to hospital as instrument for whether patient receives surgery. Patients closer to hospital are more likely to get surgery, and distance itself does not directly affect health outcomes except through surgery decision.
 
@@ -441,7 +441,7 @@ Learning theory keeps asking one haunting question: why do overparameterized neu
 
 **PAC-Bayes bounds** give some of tightest non-vacuous generalization guarantees for stochastic and Bayesian learners. PAC means “Probably Approximately Correct.” Framework asks how likely learning algorithm is to produce hypothesis that stays approximately correct on new data.
 
-Key insight is simple. Start with **prior** distribution P over hypotheses — belief before data. After training, you have **posterior** distribution Q. PAC-Bayes bound says generalization gap for model drawn from Q is bounded by training error *plus* complexity term proportional to KL(Q || P) divided by square root of training example count.
+Key insight is simple. Start with **prior** distribution P over hypotheses — belief before data. After training, you have **posterior** distribution Q. PAC-Bayes bound says test error for model drawn from Q is bounded by training error *plus* complexity term that grows like square root of KL(Q || P) divided by training example count.
 
 Read that again. Complexity penalty is not parameter count. It is distance your posterior moved from prior. If prior is reasonable and training does not push weights far away, bound stays tight — regardless of parameter count. One of few theoretical tools that starts to explain why deep learning works.
 
@@ -457,9 +457,9 @@ Answer: yes.
 
 Setup is simple. Take any trained model — random forest, neural network, linear regression, whatever. Keep held-out calibration set unused in training. For each calibration example, compute **nonconformity score** — measure of how “strange” example is relative to model prediction. For regression, maybe absolute residual |y − ŷ|. For classification, maybe 1 minus predicted probability of true class.
 
-Now new example arrives. You want 90% prediction interval. Sort calibration scores and take 90th percentile. That threshold defines interval. For regression: prediction ± threshold. For classification: include all classes whose predicted probability exceeds threshold.
+Now new example arrives. You want 90% prediction interval. Sort calibration scores and take 90th percentile. That threshold defines interval. For regression: prediction ± threshold. For classification: include all classes whose predicted probability is at least 1 minus threshold.
 
-Guarantee: if calibration data and future data come from same distribution — exchangeability assumption, weaker than independence — true label falls inside prediction set with exactly specified coverage probability. Not approximately. Not asymptotically. Exactly, in finite sample.
+Guarantee: if calibration data and future data come from same distribution — exchangeability assumption, weaker than independence — true label falls inside prediction set with at least specified coverage probability. Not approximately. Not asymptotically. At least, in finite sample.
 
 Back to clinic. You trained model to predict patient blood pressure. On calibration set, compute residuals. For new patient, conformal prediction says: “I predict 130 mmHg, and I guarantee that 90% of time, true value falls in [118, 142].” Guarantee holds regardless of whether model is neural network or linear regression, whether data is Gaussian or heavy-tailed, whether model is well specified or totally wrong. Only requirement: new patient comes from same distribution as calibration patients.
 
@@ -533,7 +533,7 @@ Conformal prediction has quietly grown since about 2020, with libraries like `MA
 4. The first is an observed association, which confounders such as severity can bias. The second is the effect of an intervention that forces the drug on every patient and breaks the arrows into the treatment.
 5. The balance between new tables and existing tables: large α gives many small clusters, small α gives few large clusters.
 6. KL(Q || P), how far the posterior moved from the prior.
-7. With exchangeable data, the true label falls in the prediction set with exactly the stated coverage, in finite samples, for any model. It does not guarantee that the intervals are tight.
+7. With exchangeable data, the true label falls in the prediction set with at least the stated coverage, in finite samples, for any model. It does not guarantee that the intervals are tight.
 
 </details>
 

@@ -142,7 +142,7 @@ Yurii Nesterov added clever twist: don’t compute gradient at current position.
 
 ```python
 # Nesterov momentum (conceptual)
-lookahead = theta + momentum * v
+lookahead = theta - lr * momentum * v
 gradient = compute_gradient(lookahead)
 v = momentum * v + gradient
 theta = theta - lr * v
@@ -186,7 +186,7 @@ G = decay * G + (1 - decay) * gradient ** 2
 theta = theta - (lr / (sqrt(G) + epsilon)) * gradient
 ```
 
-With `decay = 0.99`, gradients from 100 steps ago barely matter in `G`. Effective learning rate can rise again if recent gradients get smaller. Dying-LR problem solved. RMSprop became default adaptive optimizer for a while and still appears in reinforcement learning codebases and RNN training. Next optimizer combined both ideas seen so far — momentum and per-parameter adaptivity — into one algorithm.
+With `decay = 0.99`, gradients from 500 steps ago barely matter in `G`. Effective learning rate can rise again if recent gradients get smaller. Dying-LR problem solved. RMSprop became default adaptive optimizer for a while and still appears in reinforcement learning codebases and RNN training. Next optimizer combined both ideas seen so far — momentum and per-parameter adaptivity — into one algorithm.
 
 <figure class="dg">
 <svg viewBox="0 0 480 280" role="img" aria-label="Effective learning rate over training steps. Adagrad's rate keeps falling toward zero. RMSprop's rate falls, then rises again when recent gradients get small.">

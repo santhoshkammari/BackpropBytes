@@ -200,7 +200,7 @@ See result. Attempt 3 made subtraction error. Attempt 8 botched addition. Errors
 <figcaption>Errors scatter while correct chains pile up on one value, so voting recovers 45.</figcaption>
 </figure>
 
-Binomial math makes this intuitive. If single-attempt accuracy is p, probability that majority of N attempts is correct follows binomial distribution. For p = 0.6 and N = 10, majority-vote accuracy jumps to about 83%. For N = 20, about 92%. Trade compute for reliability. More attempts cost more, accuracy rises.
+Binomial math makes this intuitive. If single-attempt accuracy is p, probability that majority of N attempts is correct follows binomial distribution. For p = 0.6 and N = 10, majority-vote accuracy jumps to about 83%. For N = 20, about 87%. Trade compute for reliability. More attempts cost more, accuracy rises.
 
 Returns diminish. Jump from 1 to 5 samples matters most. Jump from 20 to 40 barely helps. Hard limit too: systematic blind spots. If model consistently misunderstands concept, more samples do nothing. Same wrong answer ten times. Samples from one model not truly independent; they share training biases and conceptual gaps.
 
@@ -307,7 +307,7 @@ That paradigm shift sits behind OpenAI's o1 (September 2024) and o3 (December 20
 
 Back to chess. Standard CoT is giving blitz player paper during game; player can jot calculations but still plays blitz with existing skill. Thinking tokens differ. Player has been *trained* to think deeply. Player practices analyzing positions, considering counterarguments, revising evaluations. Player takes more time on hard positions, less on easy ones. Deliberation becomes internal.
 
-Results clear. On 2024 AIME (American Invitational Mathematics Examination), o1-preview scored 83%. GPT-4o scored 13%. Same underlying transformer architecture. Same rough parameter scale. Difference is mostly inference-time computation — and fact that o1 was *trained* to use that computation well.
+Results clear. On 2024 AIME (American Invitational Mathematics Examination), o1 scored 83%. GPT-4o scored 13%. Same underlying transformer architecture. Same rough parameter scale. Difference is mostly inference-time computation — and fact that o1 was *trained* to use that computation well.
 
 Mechanical view: one forward pass sends question through transformer's layers — say 96 — and out other side. Fixed computation. Each thinking token sends through all 96 layers again. Then next thinking token does same. Model that generates 500 thinking tokens before answering does 500 × 96 layers of computation on problem, versus 1 × 96 for immediate answer. Model builds **variable-depth computation graph**.
 
@@ -324,7 +324,7 @@ question → [96 layers] → think_1 → [96 layers] → think_2 → ...
 ```
 
 <figure class="dg">
-<svg viewBox="0 0 480 268" role="img" aria-label="Passes before the answer on a log scale: 1 for a direct answer, 50 with chain of thought, 500 with thinking tokens. AIME 2024: GPT-4o 13%, o1-preview 83%.">
+<svg viewBox="0 0 480 268" role="img" aria-label="Passes before the answer on a log scale: 1 for a direct answer, 50 with chain of thought, 500 with thinking tokens. AIME 2024: GPT-4o 13%, o1 83%.">
 <text class="h" x="20" y="22">Passes before the answer</text>
 <text class="s" x="20" y="50">direct</text>
 <rect class="fm" x="140" y="36" width="4" height="18" rx="2"/>
@@ -349,7 +349,7 @@ question → [96 layers] → think_1 → [96 layers] → think_2 → ...
 <text class="s" x="20" y="201">GPT-4o</text>
 <rect class="fm" x="140" y="188" width="39" height="18" rx="2"/>
 <text class="s" x="185" y="201">13%</text>
-<text class="s" x="20" y="227">o1-preview</text>
+<text class="s" x="20" y="227">o1</text>
 <rect class="fo" x="140" y="214" width="249" height="18" rx="2"/>
 <text class="s ok" x="395" y="227">83%</text>
 <text class="s m" x="20" y="256">Same kind of layers; o1 is trained to use the extra passes.</text>

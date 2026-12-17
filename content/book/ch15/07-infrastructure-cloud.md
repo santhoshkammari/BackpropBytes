@@ -40,7 +40,7 @@ GPU has three numbers that matter for ML. Learn what each number does and which 
 
 **VRAM** (Video RAM, also called GPU memory) = counter space. Model weights, input data, intermediate activations, gradients all must fit at same time. If model plus working data exceeds VRAM, job crashes. No graceful fallback. Out-of-memory error. Training run dies.
 
-For PetSnap ResNet-50, model weights in FP32 (32-bit floating point, 4 bytes per parameter) take about 100 million parameters × 4 bytes = 400 MB. Tiny. An 8 GB GPU handles that easily. But 7-billion parameter LLM in FP16 (2 bytes per parameter) needs 14 GB for weights alone. Add gradients, optimizer states, activations during training, and total reaches 80–100 GB. No single consumer GPU fits that.
+For PetSnap ResNet-50, model weights in FP32 (32-bit floating point, 4 bytes per parameter) take about 25 million parameters × 4 bytes = 100 MB. Tiny. An 8 GB GPU handles that easily. But 7-billion parameter LLM in FP16 (2 bytes per parameter) needs 14 GB for weights alone. Add gradients, optimizer states, activations during training, and total reaches 80–100 GB. No single consumer GPU fits that.
 
 **Compute** (measured in TFLOPS — trillions of floating-point operations per second) = burner heat. More TFLOPS means more matrix multiplications per second. Result: faster training, faster inference. Modern GPUs hit top TFLOPS with **Tensor Cores**, circuits built for matrix multiply-accumulate operations that dominate deep learning.
 
@@ -84,7 +84,7 @@ Make this concrete. These are GPUs you actually see in cloud ML today, ordered f
 
 **NVIDIA A100** changed ML infrastructure in 2020. Specs: 80 GB HBM2e memory, 312 TF32 TFLOPS, 2,039 GB/s memory bandwidth, about $3–5 per hour in cloud. It became training workhorse. For PetSnap, A100 is overkill for inference. For fine-tuning 7B language model on pet breed descriptions, one A100 can handle QLoRA. Two A100s can handle full fine-tuning up to about 13B parameters.
 
-**NVIDIA H100** (Hopper architecture, 2022) = current frontier. Same 80 GB VRAM as A100, but 3× memory bandwidth (3,350 GB/s via HBM3), nearly 3× compute (989 TF32 TFLOPS), native FP8 support. Cloud pricing runs about $8–12 per hour. Benchmarks show H100 training same task 3–4× faster than A100. Finish sooner, and cost per training run can end up *lower* despite higher hourly rate. Math works.
+**NVIDIA H100** (Hopper architecture, 2022) = current frontier. Same 80 GB VRAM as A100, but 1.6× memory bandwidth (3,350 GB/s via HBM3), nearly 3× compute (989 TF32 TFLOPS), native FP8 support. Cloud pricing runs about $8–12 per hour. Benchmarks show H100 training same task 3–4× faster than A100. Finish sooner, and cost per training run can end up *lower* despite higher hourly rate. Math works.
 
 <figure class="dg">
 <svg viewBox="0 0 480 236" role="img" aria-label="VRAM bars: T4 16 GB at 0.50 to 1 dollar per hour, L4 24 GB at 0.80 to 1.20, A100 80 GB at 3 to 5, H100 80 GB at 8 to 12. H100 has 3,350 GB/s bandwidth against 2,039 for A100.">
@@ -119,7 +119,7 @@ Rule of thumb: if team is already deep in GCP with JAX, TPUs make sense. If team
 
 Every infrastructure decision starts with one question: how much GPU memory do I need? Learn arithmetic once. GPU choices get much easier.
 
-Back to PetSnap. Upgrade from ResNet-50 (100M parameters) to 7-billion parameter vision-language model so users can ask pet questions in natural language. How much VRAM needed?
+Back to PetSnap. Upgrade from ResNet-50 (25M parameters) to 7-billion parameter vision-language model so users can ask pet questions in natural language. How much VRAM needed?
 
 For **inference**, main cost is model weights. Each parameter uses bytes based on numerical precision. **FP32** uses 4 bytes per parameter. **FP16** and **BF16** use 2 bytes. **INT8** uses 1 byte. **INT4** uses half byte. So 7B model in FP16 takes 14 GB. In INT4, 3.5 GB. Then add KV cache overhead — memory for previous tokens during text generation — usually 20–30% more. Result: FP16 inference needs about 18 GB. INT4 inference needs about 4.5 GB.
 
@@ -431,7 +431,7 @@ Eventually every serious ML team asks one question: buy our own GPUs or not?
 
 Arithmetic is more nuanced than either side admits. Cloud side says flexibility wins. On-prem side says hardware purchase saved 60%. Both can be right. Numbers decide.
 
-Suppose PetSnap now runs GPU workloads 18 hours a day, 7 days a week. That is about 6,500 GPU-hours per year per GPU. In cloud, one A100 at $4/hour costs about $26,000/year. Buying A100-based server — around $150,000 for 8-GPU system, about $19,000 per GPU slot after amortization — plus $2,000/year for electricity and cooling gives about $21,000/year for first three years, then about $2,000/year for remaining life. Over three years, cloud costs about $78,000 per GPU. On-prem costs about $25,000 per GPU. Savings are real.
+Suppose PetSnap now runs GPU workloads 18 hours a day, 7 days a week. That is about 6,500 GPU-hours per year per GPU. In cloud, one A100 at $4/hour costs about $26,000/year. Buying A100-based server — around $150,000 for 8-GPU system, about $19,000 per GPU slot after amortization — plus $2,000/year for electricity and cooling gives about $21,000 for first year, then about $2,000/year for remaining life. Over three years, cloud costs about $78,000 per GPU. On-prem costs about $25,000 per GPU. Savings are real.
 
 <figure class="dg">
 <svg viewBox="0 0 480 272" role="img" aria-label="Cumulative cost per GPU over three years at 18 hours a day. Cloud A100 at 4 dollars per hour grows 26 thousand per year to 78 thousand. On-prem starts at 19 thousand and adds 2 thousand per year to 25 thousand.">

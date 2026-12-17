@@ -120,10 +120,10 @@ model.fc = nn.Linear(2048, 5)
 trainable = sum(p.numel() for p in model.parameters() if p.requires_grad)
 total = sum(p.numel() for p in model.parameters())
 print(f"Training {trainable:,} of {total:,} parameters ({100*trainable/total:.2f}%)")
-# Training 10,245 of 25,567,957 parameters (0.04%)
+# Training 10,245 of 23,518,277 parameters (0.04%)
 ```
 
-We train 0.04% of network. Ten thousand parameters out of 25.5 million. Everything else stays exactly as ImageNet left it. Training takes minutes on single GPU, not days. And it works. With 800 images, this approach often hits 85-90% accuracy on natural-image tasks — impossible if trained from scratch.
+We train 0.04% of network. Ten thousand parameters out of 23.5 million. Everything else stays exactly as ImageNet left it. Training takes minutes on single GPU, not days. And it works. With 800 images, this approach often hits 85-90% accuracy on natural-image tasks — impossible if trained from scratch.
 
 <figure class="dg">
 <svg viewBox="0 0 480 236" role="img" aria-label="ResNet-50 feature extraction: the frozen backbone of stem and layers 1 to 4 turns an image into a 2048 vector; the old 1000-class head is dropped and a new 2048 to 5 head with 10,245 weights is trained.">
@@ -748,7 +748,7 @@ Next time someone asks for classifier from 800 images, do not panic about data s
 <details><summary>Answers</summary>
 
 1. The first few layers (edges, corners, simple textures) are almost universal: transferring the first three layers caused almost no loss even between very different tasks. Later layers are more task-specific, and fine-tuning recovers most of the gap there.
-2. Freeze the whole pretrained backbone and train only a new head (2048 → 5). That is 10,245 of 25,567,957 parameters, about 0.04%.
+2. Freeze the whole pretrained backbone and train only a new head (2048 → 5). That is 10,245 of 23,518,277 parameters, about 0.04%.
 3. Train the head first, then unfreeze blocks one at a time from the output backward. Each layer group gets a learning rate about 10× smaller than the one above (head 1e-3, layer4 1e-4, layer3 1e-5). A trained head gives coherent gradients, so the backbone is not corrupted by noise from a random head.
 4. In training mode BatchNorm recomputes mean and variance from small mini-batches (e.g. 32 of 800 images). Those noisy statistics replace the ImageNet ones and can drop validation accuracy by 5–15% while training loss still looks fine.
 5. Pretrained features hurt the task, usually when the target domain (X-rays, satellite, spectrograms) differs structurally from ImageNet. Signs: fine-tuning does worse than training from scratch, accuracy flatlines at a mediocre level, and validation loss climbs while training loss drops.

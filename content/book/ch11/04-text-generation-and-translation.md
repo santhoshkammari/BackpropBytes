@@ -139,9 +139,9 @@ Raw logits:
 
 At **temperature T = 1.0**, nothing changes. Divide by 1, apply softmax, get original distribution. Cat dominates.
 
-At **T = 0.5**, divide each logit by 0.5, doubling them: cat's logit → 6.0, sat's → 3.0. Softmax on amplified logits: gap between cat and everything else becomes enormous. Cat's probability jumps from ~0.65 to ~0.95. Distribution gets sharper — peakier. Model more confident, more predictable. As T→0, converges to greedy decoding.
+At **T = 0.5**, divide each logit by 0.5, doubling them: cat's logit → 6.0, sat's → 3.0. Softmax on amplified logits: gap between cat and everything else becomes enormous. Cat's probability jumps from ~0.73 to ~0.95. Distribution gets sharper — peakier. Model more confident, more predictable. As T→0, converges to greedy decoding.
 
-At **T = 2.0**, divide by 2, halving logits: cat's → 1.5, sat's → 0.75. Differences between logits shrink. Softmax produces flatter distribution — cat drops to ~0.35, other tokens get more mass. More randomness, more surprise. As T→∞, every token equally likely.
+At **T = 2.0**, divide by 2, halving logits: cat's → 1.5, sat's → 0.75. Differences between logits shrink. Softmax produces flatter distribution — cat drops to ~0.48, other tokens get more mass. More randomness, more surprise. As T→∞, every token equally likely.
 
 The formula is: `P(token_i) = exp(logit_i / T) / Σ exp(logit_j / T)`
 
@@ -303,7 +303,7 @@ Why smarter than top-k. Different step where model very confident:
 <figcaption>Top-p keeps tokens until their running total passes 0.90, so the kept set shrinks when the model is sure; top-k always keeps k.</figcaption>
 </figure>
 
-With p=0.90, nucleus is single token: cat. Almost certainly pick cat — model was confident. But top-k=50 would still consider four other tokens unnecessarily. Opposite scenario: model uncertain, 200 tokens each at 0.005 probability — top-p includes all 200, top-k=50 chops off 150 valid options.
+With p=0.90, nucleus is single token: cat. Almost certainly pick cat — model was confident. But top-k=50 would still consider four other tokens unnecessarily. Opposite scenario: model uncertain, 200 tokens each at 0.005 probability — top-p includes 180 of them, top-k=50 chops off 150 valid options.
 
 Top-p=0.95 is common default, works well across many tasks. Can combine top-p with temperature — apply temperature first to reshape distribution, then top-p to trim tails.
 
@@ -377,7 +377,7 @@ Step 2. Expand each beam:
     "the cat sat"  → -0.36 + log(0.60) = -0.87
     "the cat on"   → -0.36 + log(0.25) = -1.75
     "the sat on"   → -1.90 + log(0.70) = -2.26
-    "the cat mat"  → -0.36 + log(0.08) = -2.86
+    "the cat mat"  → -0.36 + log(0.08) = -2.89
     ... (rest are worse)
 
   Keep top-2: "the cat sat" (-0.87), "the cat on" (-1.75)
@@ -604,7 +604,7 @@ Evaluation problem forces confronting what "good text" means. No formula for it.
 <details><summary>Answers</summary>
 
 1. Generation is autoregressive: each token depends on all previous ones, so it runs one step at a time. The KV-cache stores key and value tensors of past positions, so only the newest token's attention is computed; cost per token drops from O(n²) to O(n).
-2. T = 0.5 doubles the logits, so the distribution gets sharper (cat goes from about 0.65 to about 0.95). T = 2.0 halves them, so it gets flatter (cat drops to about 0.35).
+2. T = 0.5 doubles the logits, so the distribution gets sharper (cat goes from about 0.73 to about 0.95). T = 2.0 halves them, so it gets flatter (cat drops to about 0.48).
 3. Top-k always keeps a fixed number of tokens. Top-p keeps the smallest set whose probabilities sum to at least p, so the nucleus is one token when the model is confident and many tokens when it is unsure.
 4. Adding log probabilities makes longer sequences score lower, so beam search favors short outputs. Dividing the score by length raised to α (about 0.7) corrects this.
 5. BLEU measures n-gram precision against a reference, with a brevity penalty: fast, cheap, but surface-level. COMET is a learned neural metric that reads source, translation and reference, captures meaning, and correlates better with humans, but needs a GPU.

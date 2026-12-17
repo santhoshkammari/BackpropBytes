@@ -272,7 +272,7 @@ Feature: Texture
   threshold 0.5 → left: {Apple,Apple,Lemon,Lemon}  right: {Orange,Orange}
 ```
 
-For each candidate, CART computes Gini reduction. Split "color > 5.5" makes one pure apple child (Gini = 0) and one child with two oranges and two lemons (Gini = 0.5). Weighted reduction is 0.334, best among candidates. CART picks it.
+For each candidate, CART computes Gini reduction. Split "color > 5.5" makes one pure apple child (Gini = 0) and one child with two oranges and two lemons (Gini = 0.5). Weighted reduction is 0.334, tied for best among candidates. CART breaks tie and picks it.
 
 <figure class="dg">
 <svg viewBox="0 0 480 300" role="img" aria-label="Weighted child Gini for each candidate split. Color 1.5 and 7.5 give 0.533, color 3.5 gives 0.444, and color 2.5, color 5.5 and texture 0.5 all give 0.333, the lowest, against 0.667 at the root.">
