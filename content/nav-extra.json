@@ -1,0 +1,72 @@
+[
+ {
+  "title": "Zero to Hero AI book",
+  "url": "book/index.html",
+  "items": [
+   {
+    "title": "Chapter 1: Python & Programming Foundations",
+    "url": "book/ch01.html"
+   },
+   {
+    "title": "Chapter 2: Mathematical Foundations",
+    "url": "book/ch02.html"
+   },
+   {
+    "title": "Chapter 3: Data Fundamentals",
+    "url": "book/ch03.html"
+   },
+   {
+    "title": "Chapter 4: ML Fundamentals & Core Concepts",
+    "url": "book/ch04.html"
+   },
+   {
+    "title": "Chapter 5: Supervised Learning",
+    "url": "book/ch05.html"
+   },
+   {
+    "title": "Chapter 6: Unsupervised Learning",
+    "url": "book/ch06.html"
+   },
+   {
+    "title": "Chapter 7: Deep Learning Foundations",
+    "url": "book/ch07.html"
+   },
+   {
+    "title": "Chapter 8: Training Deep Networks",
+    "url": "book/ch08.html"
+   },
+   {
+    "title": "Chapter 9: CNNs & Computer Vision",
+    "url": "book/ch09.html"
+   },
+   {
+    "title": "Chapter 10: Sequence Models & Attention",
+    "url": "book/ch10.html"
+   },
+   {
+    "title": "Chapter 11: Natural Language Processing",
+    "url": "book/ch11.html"
+   },
+   {
+    "title": "Chapter 12: Large Language Models",
+    "url": "book/ch12.html"
+   },
+   {
+    "title": "Chapter 13: Probabilistic & Bayesian ML",
+    "url": "book/ch13.html"
+   },
+   {
+    "title": "Chapter 14: Generative Models",
+    "url": "book/ch14.html"
+   },
+   {
+    "title": "Chapter 15: ML Systems & Production",
+    "url": "book/ch15.html"
+   },
+   {
+    "title": "Chapter 16: Responsible AI & Ethics",
+    "url": "book/ch16.html"
+   }
+  ]
+ }
+]
