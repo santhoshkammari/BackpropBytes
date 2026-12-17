@@ -1,0 +1,36 @@
+/* Diagram styles for hand-drawn inline SVG (see TEMPLATE.md "Diagrams").
+   Colors come only from the site theme variables, so light/dark and new themes apply.
+   Each var() has a fallback in case a theme renames a variable. */
+:root{--dg-warn:#fb4934;--dg-warnbg:rgba(251,73,52,.10)}
+:root[data-theme="light"]{--dg-warn:#9d0006;--dg-warnbg:rgba(157,0,6,.08)}
+figure.dg{margin:1.4em 0;text-align:center;overflow-x:auto}
+figure.dg svg{display:block;margin:0 auto;max-width:100%;height:auto;color:var(--mut,#6b6b70);font-family:inherit}
+figure.dg figcaption{font-size:.85rem;color:var(--mut,#6b6b70);margin-top:.5em;line-height:1.4}
+.dg text{fill:var(--fg,#1c1c1e);font-size:14px}
+.dg text.s{font-size:12px}
+.dg text.l{font-size:17px}
+.dg text.h{font-size:15px;font-weight:600}
+.dg text.m{fill:var(--mut,#6b6b70)}
+.dg text.ac{fill:var(--acc,#2563eb)}
+.dg text.ok{fill:var(--ok,#16a34a)}
+.dg text.wa{fill:var(--dg-warn,#d97706)}
+.dg text.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.dg .bx{fill:var(--card,#f6f7f9);stroke:var(--mut,#6b6b70);stroke-width:1.2}
+.dg .bxa{fill:var(--accbg,#2563eb14);stroke:var(--acc,#2563eb);stroke-width:1.5}
+.dg .bxo{fill:var(--okbg,rgba(128,160,40,.12));stroke:var(--ok,#16a34a);stroke-width:1.5}
+.dg .bxw{fill:var(--dg-warnbg,#d977061f);stroke:var(--dg-warn,#d97706);stroke-width:1.5}
+.dg .fa{fill:var(--acc,#2563eb)}
+.dg .fo{fill:var(--ok,#16a34a)}
+.dg .fw{fill:var(--dg-warn,#d97706)}
+.dg .fm{fill:var(--up,#a1a1aa)}
+.dg .fb{fill:var(--bg,#ffffff)}
+.dg .ln{fill:none;stroke:var(--mut,#6b6b70);stroke-width:1.5}
+.dg .la{fill:none;stroke:var(--acc,#2563eb);stroke-width:2}
+.dg .lo{fill:none;stroke:var(--ok,#16a34a);stroke-width:2}
+.dg .lw{fill:none;stroke:var(--dg-warn,#d97706);stroke-width:2}
+.dg .gr{fill:none;stroke:var(--mark,var(--line,#e7e7ec));stroke-width:1}
+.dg .dash{stroke-dasharray:5 4}
+.dg .ah{fill:var(--mut,#6b6b70)}
+.dg .aha{fill:var(--acc,#2563eb)}
+.dg .aho{fill:var(--ok,#16a34a)}
+.dg .ahw{fill:var(--dg-warn,#d97706)}

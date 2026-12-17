@@ -32,6 +32,11 @@ When `TEMPLATE.md` changes:
 5. Run `python tools/build.py content _site` and check it builds with no errors.
 6. Commit with a message that names the template version, then push to `main`.
 
+## Diagrams
+- Every page carries several diagrams. Rules, forms and the SVG classes are in `TEMPLATE.md` ("Diagrams").
+- Styles live in `assets/diagrams.css` (theme variables only). Never put colors in an SVG.
+- Run `python tools/check_diagrams.py content` before you commit; it must report 0 problems.
+
 ## Other rules
 - Change a topic's status only in `content/todos.md`.
 - Do not add PDFs or copied book or paper text. Link to sources instead.
