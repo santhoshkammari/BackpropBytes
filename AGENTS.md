@@ -36,3 +36,8 @@ When `TEMPLATE.md` changes:
 - Change a topic's status only in `content/todos.md`.
 - Do not add PDFs or copied book or paper text. Link to sources instead.
 - Do not add private or work-related content.
+
+## Repo deep dives
+- Full architecture guides of code repos live in `content/deepdives/<name>/NN-*.md` (first one: vLLM).
+- Follow `DEEPDIVE.md` for a new one: one writer agent per subsystem, sections stitched whole (never summarized).
+- `tools/build_deepdives.py` builds them after `tools/build.py`; add each guide to `content/nav-extra.json`.

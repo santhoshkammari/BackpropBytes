@@ -21,6 +21,7 @@ jobs:
       - run: pip install markdown
       - run: python tools/build.py content _site
       - run: python tools/build_book.py content _site
+      - run: python tools/build_deepdives.py content _site
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
