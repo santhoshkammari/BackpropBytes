@@ -32,6 +32,22 @@ In math language, we have function f(x) and want input x\* that makes f as small
 
 Fundamental tool is **gradient**, written ∇f(x). It is vector pointing in direction of steepest ascent, and its magnitude tells steepness. To go downhill, walk opposite gradient. That is core intuition behind gradient-based optimization. Most of what follows makes that move smarter.
 
+<figure class="dg">
+<svg viewBox="0 0 480 266" role="img" aria-label="A loss curve with a local minimum and a lower global minimum. At the hiker's point the gradient points uphill to the left, so the step minus gradient goes right, downhill.">
+<defs><marker id="b0205a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="b0205a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="30" y="24">loss f(x): the hiker's landscape</text>
+<path class="ln" d="M40,60 C80,60 110,150 150,150 C190,150 210,90 250,90 C290,90 310,190 350,190 C400,190 430,90 460,50"/>
+<circle class="fw" cx="150" cy="150" r="5"/><text class="s wa" x="150" y="174" text-anchor="middle">local min</text>
+<circle class="fo" cx="350" cy="190" r="5"/><text class="s ok" x="350" y="212" text-anchor="middle">global min</text>
+<circle class="fa" cx="300" cy="140" r="6"/><text class="s ac" x="290" y="160" text-anchor="end">hiker</text>
+<line class="ln dash" x1="300" y1="146" x2="300" y2="222"/>
+<line class="ln" x1="30" y1="222" x2="470" y2="222"/><text class="s m" x="466" y="214" text-anchor="end">x</text>
+<path class="lw" d="M296,236 H238" marker-end="url(#b0205a2)"/><text class="s wa" x="294" y="256" text-anchor="end">∇f: uphill</text>
+<path class="la" d="M304,236 H362" marker-end="url(#b0205a1)"/><text class="s ac" x="306" y="256">−∇f: the step</text>
+</svg>
+<figcaption>The gradient points uphill, so the hiker steps the other way; the walk can stop in a local minimum that is not the global one.</figcaption>
+</figure>
+
 #### 📍 Cross-Reference
 
 Practical ML optimization toolkit — gradient descent, learning rate tuning, momentum, SGD, Adam, AdamW, learning rate schedules, saddle point navigation — lives in Chapter 4: ML Optimization. This section covers math theory: convexity, constrained optimization, duality, second-order methods.
@@ -48,9 +64,45 @@ f(t·x + (1-t)·y) ≤ t·f(x) + (1-t)·f(y)
 
 Inequality says: function value at blend of two inputs is at most blend of two function values. If this holds for your function, hard optimization part mostly done.
 
+<figure class="dg">
+<svg viewBox="0 0 480 262" role="img" aria-label="The bowl f of x equals x squared. The straight chord between the points at x and y lies above the curve. At t equals one half, the chord value is above the curve value.">
+<text class="h" x="30" y="24">convex: the chord stays above the bowl</text>
+<path class="la" d="M60,40 Q240,360 420,40"/>
+<line class="lo" x1="110" y1="116.5" x2="390" y2="88.9"/>
+<circle class="fo" cx="110" cy="116.5" r="5"/><circle class="fo" cx="390" cy="88.9" r="5"/>
+<text class="s ok" x="102" y="112" text-anchor="end">f(x)</text><text class="s ok" x="398" y="84">f(y)</text>
+<circle class="fo" cx="250" cy="102.7" r="4"/><text class="s ok" x="250" y="84" text-anchor="middle">t·f(x) + (1−t)·f(y)</text>
+<line class="ln dash" x1="250" y1="108" x2="250" y2="194"/>
+<circle class="fa" cx="250" cy="199.5" r="4"/><text class="s ac" x="250" y="222" text-anchor="middle">f(t·x + (1−t)·y)</text>
+<line class="ln" x1="40" y1="234" x2="440" y2="234"/>
+<line class="gr dash" x1="110" y1="122" x2="110" y2="234"/><line class="gr dash" x1="390" y1="94" x2="390" y2="234"/>
+<text class="s" x="110" y="252" text-anchor="middle">x</text><text class="s" x="390" y="252" text-anchor="middle">y</text>
+<text class="s m" x="250" y="252" text-anchor="middle">blend, t = ½</text>
+</svg>
+<figcaption>Pick any two points on a convex curve: the straight line between them never dips below the curve.</figcaption>
+</figure>
+
 Why? For convex functions, **every local minimum is global minimum**. No deceptive valleys. If blindfolded hiker finds flat spot at bottom of bowl, that spot is *bottom*. Gradient descent converges to this unique optimum (with small enough learning rate). No tricks. No restarts. No prayers.
 
 **Convex set** is geometric cousin: region where line segment between any two interior points stays inside region. Filled circle is convex. Crescent moon is not. This matters because many optimization problems restrict x to feasible region. If region is convex and objective is convex, problem stays tractable.
+
+<figure class="dg">
+<svg viewBox="0 0 480 214" role="img" aria-label="Left: a filled circle; the segment between two inside points stays inside, so it is convex. Right: a crescent; the segment between its two tips leaves the shape, so it is not convex.">
+<text class="h" x="120" y="24" text-anchor="middle">convex set</text>
+<circle class="bxo" cx="120" cy="104" r="62"/>
+<line class="lo" x1="86" y1="78" x2="152" y2="132"/>
+<circle class="fo" cx="86" cy="78" r="5"/><circle class="fo" cx="152" cy="132" r="5"/>
+<text class="s ok" x="120" y="196" text-anchor="middle">segment stays inside</text>
+<line class="gr" x1="240" y1="34" x2="240" y2="200"/>
+<text class="h" x="360" y="24" text-anchor="middle">not convex</text>
+<path class="bxw" d="M360,44 A60,60 0 0,0 360,164 A30,60 0 0,1 360,44 Z"/>
+<line class="lw dash" x1="332" y1="59" x2="332" y2="149"/>
+<circle class="fw" cx="332" cy="59" r="5"/><circle class="fw" cx="332" cy="149" r="5"/>
+<text class="s wa" x="344" y="108">leaves</text>
+<text class="s wa" x="360" y="196" text-anchor="middle">segment leaves the shape</text>
+</svg>
+<figcaption>A set is convex when the segment between any two of its points stays inside; the crescent fails this test.</figcaption>
+</figure>
 
 Classical ML lives mostly in convex territory. **Linear regression** with squared error gives paraboloid — one bottom, guaranteed. **Logistic regression** with log-loss is convex. **SVMs** minimize convex quadratic under linear constraints. Ridge and Lasso add convex penalties. For these models, gradient descent (or specialized solver) finds global optimum, not approximation. Strong guarantee. Big reason these models stay trustworthy.
 
@@ -98,6 +150,31 @@ Lagrangian is L(x, y, λ) = x² + y² + λ(x + y − 4). Take partial derivative
 
 From first two equations, x = y. Plug into constraint: 2x = 4, so x = y = 2 and λ = −4. Optimal point is (2, 2), closest point on line to origin. Multiplier λ = −4 gives sensitivity: if we relax constraint from x + y = 4 to x + y = 4 + ε, optimal objective decreases by about 4ε. Multiplier is constraint "price."
 
+<figure class="dg">
+<svg viewBox="0 0 480 290" role="img" aria-label="Contours of x squared plus y squared are circles around the origin. The line x plus y equals 4 touches the circle of radius root 8 at the point 2, 2. There the gradient of f is parallel to the gradient of the constraint, and grad f equals 4 times grad g.">
+<defs><marker id="b0205d1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="b0205d2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker><marker id="b0205d3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
+<path class="ln" d="M90,250 H276" marker-end="url(#b0205d3)"/><text class="s m" x="276" y="268" text-anchor="middle">x</text>
+<path class="ln" d="M90,250 V56" marker-end="url(#b0205d3)"/><text class="s m" x="78" y="62" text-anchor="middle">y</text>
+<text class="s m" x="80" y="266" text-anchor="middle">0</text>
+<path class="gr dash" d="M150,250 A60,60 0 0,0 90,190"/>
+<path class="la" d="M203,250 A113,113 0 0,0 90,137"/>
+<path class="gr dash" d="M250,250 A160,160 0 0,0 90,90"/>
+<line class="lw" x1="80" y1="80" x2="260" y2="260"/><text class="s wa" x="100" y="76">x + y = 4</text>
+<path class="la" d="M170,170 L218,122" marker-end="url(#b0205d1)"/>
+<path class="lo" d="M170,170 L186,154" marker-end="url(#b0205d2)"/>
+<text class="s ac" x="224" y="118">∇f = 4·∇g</text>
+<circle class="fa" cx="170" cy="170" r="5"/><text class="s ac" x="160" y="176" text-anchor="end">(2, 2): f = 8</text>
+<text class="h" x="296" y="40">minimize x² + y²</text>
+<text class="s" x="296" y="62">on the line x + y = 4</text>
+<text class="s m" x="296" y="92">circles: contours of f</text>
+<text class="s m" x="296" y="112">best circle just touches</text>
+<text class="s m" x="296" y="130">the line, at (2, 2)</text>
+<text class="s" x="296" y="160">there ∇f ∥ ∇g</text>
+<text class="s ok" x="296" y="184">answer (2, 2), λ = −4</text>
+</svg>
+<figcaption>The answer sits where a contour circle just touches the constraint line; there the two gradients point the same way.</figcaption>
+</figure>
+
 ### KKT Conditions
 
 Equality constraints are tidy. Inequality constraints add complexity. **Karush-Kuhn-Tucker (KKT) conditions** extend Lagrange multipliers to handle both types. For constrained optimization problem to have optimal solution, these four conditions must hold:
@@ -112,6 +189,33 @@ Equality constraints are tidy. Inequality constraints add complexity. **Karush-K
 
 Complementary slackness is deepest rule. At optimum, inactive constraints do not matter — their multipliers are zero, so they add nothing to Lagrangian. Only *active* constraints shape solution. Same idea drives Support Vector Machines: only data points where margin constraint is tight (**support vectors**) determine decision boundary. Remove other training points. Solution stays same.
 
+<figure class="dg">
+<svg viewBox="0 0 480 316" role="img" aria-label="Two cases for the constraint x at most b. Top: the free minimum of f is inside the allowed region, the constraint is loose and its multiplier is zero. Bottom: the free minimum is outside, the answer sits on the boundary x equals b, the constraint is tight and its multiplier is positive.">
+<text class="h" x="30" y="22">case 1: free min is allowed</text>
+<rect class="bxo" x="30" y="34" width="230" height="110"/>
+<text class="s ok" x="38" y="52">allowed: x ≤ b</text>
+<line class="lw dash" x1="260" y1="34" x2="260" y2="144"/>
+<path class="ln" d="M40,60 Q160,200 280,60"/>
+<circle class="fa" cx="160" cy="130" r="5"/><text class="s ac" x="172" y="126">answer</text>
+<text class="s" x="300" y="70">h(x) &lt; 0: loose</text>
+<text class="s ok" x="300" y="92">so μ = 0</text>
+<text class="s m" x="300" y="114">constraint does</text>
+<text class="s m" x="300" y="132">not matter</text>
+<line class="gr" x1="20" y1="160" x2="460" y2="160"/>
+<text class="h" x="30" y="184">case 2: free min is not allowed</text>
+<rect class="bxo" x="30" y="196" width="230" height="110"/>
+<line class="lw dash" x1="260" y1="196" x2="260" y2="306"/>
+<path class="ln" d="M220,200 Q340,348 460,200"/>
+<circle class="fa" cx="260" cy="234" r="5"/><text class="s ac" x="236" y="222" text-anchor="end">answer at b</text>
+<circle class="fb" cx="340" cy="274" r="5"/><circle class="ln" cx="340" cy="274" r="5"/>
+<text class="s wa" x="352" y="298">free min</text>
+<text class="s" x="40" y="258">h(x) = 0: tight</text>
+<text class="s wa" x="40" y="280">so μ &gt; 0</text>
+<text class="s m" x="266" y="300">b</text><text class="s m" x="266" y="138">b</text>
+</svg>
+<figcaption>Either the constraint is loose and its multiplier is zero, or the answer sits on the boundary and the multiplier is positive.</figcaption>
+</figure>
+
 ### Duality
 
 Every constrained optimization problem has twin: **dual problem**. Original is **primal**. Primal minimizes over x with constraints; dual maximizes over Lagrange multipliers. Dual comes from Lagrangian:
@@ -122,6 +226,26 @@ Dual:   maximize_λ  min_x L(x, λ)  subject to λ ≥ 0
 ```
 
 **Weak duality** always holds: dual optimum is lower bound on primal optimum. Dual cannot beat primal. **Strong duality** says they are equal — gap is zero — and holds when primal problem is convex and satisfies mild regularity conditions (Slater's condition, roughly meaning feasible region has interior point). When strong duality holds, solving dual equals solving primal, and dual is sometimes easier.
+
+<figure class="dg">
+<svg viewBox="0 0 480 196" role="img" aria-label="On a number line the dual value rises from the left as it is maximized and the primal value falls from the right as it is minimized. With weak duality the best dual value d star is at most the best primal value p star, leaving a gap. With strong duality the gap is zero.">
+<defs><marker id="b0205f1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="b0205f2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="30" y="24">weak duality: always d* ≤ p*</text>
+<line class="ln" x1="40" y1="70" x2="440" y2="70"/>
+<path class="la" d="M50,58 H212" marker-end="url(#b0205f1)"/><text class="s ac" x="50" y="50">dual: max over λ</text>
+<path class="lo" d="M430,58 H308" marker-end="url(#b0205f2)"/><text class="s ok" x="430" y="50" text-anchor="end">primal: min over x</text>
+<circle class="fa" cx="220" cy="70" r="5"/><circle class="fo" cx="300" cy="70" r="5"/>
+<text class="s ac" x="220" y="90" text-anchor="middle">d*</text><text class="s ok" x="300" y="90" text-anchor="middle">p*</text>
+<path class="lw" d="M224,98 v6 h72 v-6"/><text class="s wa" x="260" y="120" text-anchor="middle">gap</text>
+<text class="h" x="30" y="150">strong duality: gap = 0</text>
+<line class="ln" x1="40" y1="176" x2="440" y2="176"/>
+<path class="la" d="M50,176 H250" marker-end="url(#b0205f1)"/>
+<path class="lo" d="M430,176 H270" marker-end="url(#b0205f2)"/>
+<circle class="fa" cx="260" cy="176" r="6"/><text class="s" x="260" y="164" text-anchor="middle">d* = p*</text>
+<text class="s m" x="440" y="150" text-anchor="end">convex + Slater</text>
+</svg>
+<figcaption>The dual climbs toward the primal from below; for convex problems that meet Slater's condition the two meet.</figcaption>
+</figure>
 
 SVMs are textbook example. Primal SVM is quadratic program over weight vector w. Dual is quadratic program over Lagrange multipliers α\_i, one per training point. Strong duality holds, so both give same solution. Dual has crucial advantage: it depends on training data only through dot products x\_i · x\_j. That makes **kernel trick** possible — replace dot product with kernel function K(x\_i, x\_j) that implicitly computes dot products in high-dimensional feature space, without building coordinates. Dual formulation does not only make SVMs solvable — it makes them powerful.
 
@@ -183,7 +307,41 @@ Why? Hessian tells shape of local bowl. If bowl is wide (gentle curvature), Hess
 
 For pure quadratic like f(x) = (1/2)xᵀAx − bᵀx, Newton's method finds exact minimum in one step, regardless of how badly conditioned A is. Gradient descent on same problem may need thousands of steps if A has wide spread of eigenvalues. That is appeal of second-order methods: they resist ill-conditioning that hurts first-order methods.
 
+<figure class="dg">
+<svg viewBox="0 0 480 246" role="img" aria-label="Contours of a long narrow bowl. Gradient descent zigzags across the narrow valley in many steps. Newton's method jumps straight to the minimum in one step.">
+<defs><marker id="b0205g1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="b0205g2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker></defs>
+<ellipse class="gr" cx="240" cy="110" rx="210" ry="80"/>
+<ellipse class="gr" cx="240" cy="110" rx="140" ry="54"/>
+<ellipse class="gr" cx="240" cy="110" rx="70" ry="27"/>
+<circle class="fo" cx="240" cy="110" r="5"/>
+<polyline class="lw" points="70,80 100,144 134,82 166,136 192,92 212,126 226,102 233,113"/>
+<path class="la" d="M70,80 L233,109" marker-end="url(#b0205g1)"/>
+<circle class="fa" cx="70" cy="80" r="5"/><text class="s" x="62" y="70" text-anchor="end">start</text>
+<text class="s ok" x="252" y="104">min</text>
+<line class="lw" x1="40" y1="212" x2="70" y2="212"/><text class="s wa" x="80" y="216">gradient descent: zigzag, many steps</text>
+<line class="la" x1="40" y1="236" x2="70" y2="236"/><text class="s ac" x="80" y="240">Newton: one step (quadratic)</text>
+</svg>
+<figcaption>On a narrow bowl the gradient points across the valley, so gradient descent zigzags; Newton uses curvature and lands in one step.</figcaption>
+</figure>
+
 Problem is cost. Hessian for model with n parameters is n × n matrix. For network with 10 million parameters, that is 10^14 entries — roughly 100 terabytes in single precision. Cannot compute it. Cannot store it. Cannot invert it. Even approximate methods struggle at this scale.
+
+<figure class="dg">
+<svg viewBox="0 0 480 196" role="img" aria-label="Log-scale bars of numbers to store for n equals ten million parameters: the gradient has ten to the 7, L-BFGS with m equals 10 has ten to the 8, the full Hessian has ten to the 14.">
+<text class="h" x="30" y="24">numbers to store, n = 10⁷ params</text>
+<text class="s m" x="30" y="44">log scale: one tick = ×10</text>
+<text class="s" x="122" y="78" text-anchor="end">gradient n</text>
+<rect class="bxo" x="130" y="62" width="140" height="24"/><text class="s ok" x="278" y="78">10⁷</text>
+<text class="s" x="122" y="116" text-anchor="end">L-BFGS m·n</text>
+<rect class="bxa" x="130" y="100" width="160" height="24"/><text class="s ac" x="298" y="116">10⁸ (m = 10)</text>
+<text class="s" x="122" y="154" text-anchor="end">Hessian n²</text>
+<rect class="bxw" x="130" y="138" width="280" height="24"/><text class="s wa" x="418" y="154">10¹⁴</text>
+<line class="ln" x1="130" y1="174" x2="410" y2="174"/>
+<path class="ln" d="M130,174 v5 M150,174 v5 M170,174 v5 M190,174 v5 M210,174 v5 M230,174 v5 M250,174 v5 M270,174 v5 M290,174 v5 M310,174 v5 M330,174 v5 M350,174 v5 M370,174 v5 M390,174 v5 M410,174 v5"/>
+<text class="s m" x="130" y="192" text-anchor="middle">1</text><text class="s m" x="270" y="192" text-anchor="middle">10⁷</text><text class="s m" x="410" y="192" text-anchor="middle">10¹⁴</text>
+</svg>
+<figcaption>The Hessian needs n² numbers, ten million times more than the gradient; L-BFGS keeps only m gradient-sized vectors.</figcaption>
+</figure>
 
 **L-BFGS** (Limited-memory Broyden-Fletcher-Goldfarb-Shanno) is most practical second-order-ish method. It does not compute Hessian. Instead, it approximates inverse Hessian using last m gradient evaluations (typically m = 5-20). Memory cost is O(mn) instead of O(n²), which is manageable. L-BFGS works well when parameter count is moderate (thousands to low millions) and function is smooth. It is default optimizer in scipy's `minimize` function and works very well for logistic regression, CRFs, other classical models. But for deep learning with hundreds of millions of parameters and noisy mini-batch gradients, L-BFGS does not shine.
 

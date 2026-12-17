@@ -33,11 +33,53 @@ Core insight: *unlikely events carry more information than likely ones*. Shannon
 
 When p = 1 (certainty), surprise is zero. Outcome already known. When p is tiny, surprise is large. Negative sign stays because log of number between 0 and 1 is negative, and surprise should be positive.
 
+<figure class="dg">
+<svg viewBox="0 0 480 262" role="img" aria-label="The curve of surprise equals minus log base 2 of p. At p equals 1 surprise is 0 bits, at one half it is 1 bit, at one quarter 2 bits, at one eighth 3 bits, and it climbs fast as p goes to zero.">
+<defs><marker id="b0206a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="60" y="22">surprise = −log₂ p</text>
+<path class="ln" d="M60,210 H440" marker-end="url(#b0206a1)"/><text class="s m" x="440" y="248" text-anchor="end">p, chance of the event</text>
+<path class="ln" d="M60,210 V36" marker-end="url(#b0206a1)"/><text class="s m" x="52" y="46" text-anchor="end">bits</text>
+<path class="gr" d="M60,182 H240 M60,154 H150 M60,126 H105"/>
+<text class="s m" x="52" y="214" text-anchor="end">0</text><text class="s m" x="52" y="186" text-anchor="end">1</text><text class="s m" x="52" y="158" text-anchor="end">2</text><text class="s m" x="52" y="130" text-anchor="end">3</text>
+<polyline class="la" points="65.6,42.0 67.0,50.6 68.6,59.2 70.7,67.8 73.2,76.5 76.3,85.1 80.2,93.7 85.0,102.3 91.0,110.9 98.3,119.5 107.5,128.2 118.7,136.8 132.7,145.4 150.0,154.0 171.4,162.6 197.9,171.2 230.7,179.8 271.2,188.5 321.4,197.1 383.6,205.7 420.0,210.0"/>
+<circle class="fa" cx="105" cy="126" r="4"/><text class="s" x="113" y="122">p = ⅛: 3 bits</text>
+<circle class="fa" cx="150" cy="154" r="4"/><text class="s" x="158" y="150">p = ¼: 2 bits</text>
+<circle class="fa" cx="240" cy="182" r="4"/><text class="s" x="248" y="178">p = ½: 1 bit</text>
+<circle class="fo" cx="420" cy="210" r="5"/><text class="s ok" x="420" y="196" text-anchor="middle">p = 1: 0</text>
+<text class="s m" x="240" y="230" text-anchor="middle">½</text><text class="s m" x="420" y="230" text-anchor="middle">1</text><text class="s m" x="60" y="230" text-anchor="middle">0</text>
+<text class="s wa" x="84" y="54">rare: big surprise</text>
+</svg>
+<figcaption>Each halving of the chance adds one bit of surprise; a sure event carries none.</figcaption>
+</figure>
+
 **Entropy** is *average surprise* across all possible outcomes, weighted by each outcome's probability:
 
 `H(X) = -Σ p(xᵢ) log₂ p(xᵢ)`
 
 Back to weather app. City with sunshine 99% of time and rain 1% has entropy about 0.08 bits. Average surprise stays tiny, so weather prediction needs barely any information. City with sun half time and rain half time has entropy 1 bit: maximum uncertainty for two outcomes. City with three equally likely states (sunny, rainy, cloudy) reaches about 1.58 bits. More outcomes mean more uncertainty and more bits to describe result.
+
+<figure class="dg">
+<svg viewBox="0 0 480 252" role="img" aria-label="Left: entropy of a two-outcome city against the chance of rain; it is 0.08 bits at 1 percent and peaks at 1 bit at 50 percent. Right: bars for three cities: 0.08 bits, 1 bit, and 1.58 bits for three equal outcomes.">
+<text class="h" x="30" y="24">entropy H, two outcomes</text>
+<line class="ln" x1="40" y1="200" x2="240" y2="200"/><line class="ln" x1="40" y1="200" x2="40" y2="50"/>
+<path class="gr" d="M40,60 H240"/>
+<text class="s m" x="34" y="64" text-anchor="end">1</text><text class="s m" x="34" y="204" text-anchor="end">0</text>
+<polyline class="la" points="40.1,199.1 45.1,176.0 50.1,159.6 55.1,146.0 60.1,134.2 65.1,123.8 70.1,114.5 75.1,106.2 80.1,98.8 85.1,92.2 90.1,86.4 95.0,81.2 100.0,76.6 105.0,72.6 110.0,69.2 115.0,66.4 120.0,64.1 125.0,62.3 130.0,61.0 135.0,60.3 140.0,60.0 145.0,60.3 150.0,61.0 155.0,62.3 160.0,64.1 165.0,66.4 170.0,69.2 175.0,72.6 180.0,76.6 185.0,81.2 190.0,86.4 194.9,92.2 199.9,98.8 204.9,106.2 209.9,114.5 214.9,123.8 219.9,134.2 224.9,146.0 229.9,159.6 234.9,176.0 239.9,199.1"/>
+<circle class="fo" cx="140" cy="60" r="5"/><text class="s ok" x="140" y="46" text-anchor="middle">50/50: 1 bit</text>
+<circle class="fw" cx="42" cy="188.7" r="5"/><text class="s wa" x="52" y="186">99/1: 0.08</text>
+<text class="s m" x="40" y="218" text-anchor="middle">0</text><text class="s m" x="140" y="218" text-anchor="middle">½</text><text class="s m" x="240" y="218" text-anchor="middle">1</text>
+<text class="s m" x="140" y="240" text-anchor="middle">chance of rain</text>
+<line class="gr" x1="270" y1="34" x2="270" y2="236"/>
+<text class="h" x="290" y="24">three cities</text>
+<line class="ln" x1="290" y1="200" x2="470" y2="200"/>
+<rect class="bxw" x="300" y="193" width="40" height="7"/><text class="s" x="320" y="188" text-anchor="middle">0.08</text>
+<rect class="bxa" x="360" y="110" width="40" height="90"/><text class="s" x="380" y="102" text-anchor="middle">1.0</text>
+<rect class="bxo" x="420" y="58" width="40" height="142"/><text class="s" x="440" y="50" text-anchor="middle">1.58</text>
+<text class="s m" x="320" y="218" text-anchor="middle">99/1</text><text class="s m" x="380" y="218" text-anchor="middle">50/50</text><text class="s m" x="440" y="218" text-anchor="middle">⅓ each</text>
+<text class="s m" x="380" y="240" text-anchor="middle">bits</text>
+</svg>
+<figcaption>Entropy is highest when outcomes are equally likely; more equal outcomes mean more bits.</figcaption>
+</figure>
 
 Pattern: entropy is highest when outcomes are equally likely and lowest when one outcome is certain. Think filing cabinet. Cabinet with one labeled folder and everything inside has zero entropy. Cabinet with documents scattered across dozens of folders has high entropy. More mess means more information needed to say where anything is.
 
@@ -115,6 +157,38 @@ Cross-entropy bundles two parts: inherent uncertainty in data and penalty for be
 
 Fundamental relationship is `H(P, Q) = H(P) + D_KL(P ‖ Q)`. Cross-entropy equals true entropy plus KL divergence. Since H(P) is constant during training, minimizing cross-entropy is *mathematically identical* to minimizing KL divergence. Not coincidence. Not approximation. Identity. Reason cross-entropy loss works.
 
+<figure class="dg">
+<svg viewBox="0 0 480 280" role="img" aria-label="Left: true weather P is sunny 0.7, rainy 0.2, cloudy 0.1; the model Q says 0.9, 0.08, 0.02. Right: the cross-entropy of 0.97 nats is a stack of the entropy H of P, 0.80 nats, plus the KL divergence, 0.17 nats.">
+<text class="h" x="30" y="24">truth P vs model Q</text>
+<g transform="translate(0,14)">
+<line class="ln" x1="30" y1="200" x2="250" y2="200"/>
+<rect class="bxo" x="40" y="74" width="26" height="126"/><rect class="bxa" x="70" y="38" width="26" height="162"/>
+<rect class="bxo" x="114" y="164" width="26" height="36"/><rect class="bxa" x="144" y="185.6" width="26" height="14.4"/>
+<rect class="bxo" x="188" y="182" width="26" height="18"/><rect class="bxa" x="218" y="196.4" width="26" height="3.6"/>
+<text class="s ok" x="53" y="68" text-anchor="middle">.7</text><text class="s ac" x="83" y="32" text-anchor="middle">.9</text>
+<text class="s ok" x="127" y="158" text-anchor="middle">.2</text><text class="s ac" x="160" y="178" text-anchor="middle">.08</text>
+<text class="s ok" x="201" y="176" text-anchor="middle">.1</text><text class="s ac" x="234" y="190" text-anchor="middle">.02</text>
+<text class="s m" x="68" y="218" text-anchor="middle">sunny</text><text class="s m" x="142" y="218" text-anchor="middle">rainy</text><text class="s m" x="216" y="218" text-anchor="middle">cloudy</text>
+<rect class="bxo" x="40" y="236" width="12" height="12"/><text class="s" x="58" y="247">P truth</text>
+<rect class="bxa" x="130" y="236" width="12" height="12"/><text class="s" x="148" y="247">Q model</text>
+</g>
+<line class="gr" x1="270" y1="34" x2="270" y2="262"/>
+<text class="h" x="290" y="24">cost in nats</text>
+<g transform="translate(0,14)">
+<line class="ln" x1="290" y1="200" x2="470" y2="200"/>
+<rect class="bxo" x="300" y="80" width="56" height="120"/><text class="s" x="328" y="144" text-anchor="middle">0.80</text>
+<rect class="bxw" x="300" y="54.5" width="56" height="25.5"/><text class="s" x="328" y="72" text-anchor="middle">0.17</text>
+<text class="s ok" x="366" y="144">H(P) entropy</text>
+<text class="s wa" x="366" y="72">D_KL waste</text>
+<path class="ln" d="M296,54.5 h-6 v145.5 h6"/>
+<text class="s" x="300" y="42">H(P,Q) = 0.97</text>
+<text class="s m" x="290" y="222">cross-entropy =</text>
+<text class="s m" x="290" y="240">entropy + KL</text>
+</g>
+</svg>
+<figcaption>With the page's weather numbers, cross-entropy 0.97 nats splits into 0.80 nats the weather must cost plus 0.17 nats wasted by the wrong model.</figcaption>
+</figure>
+
 KL divergence is always non-negative. You can never beat true distribution's own entropy. This fact, called Gibbs' inequality, means best possible cross-entropy loss is H(P), reached only when Q = P exactly.
 
 ### Forward vs Reverse KL
@@ -128,6 +202,30 @@ KL divergence is **asymmetric**: D\_KL(P ‖ Q) ≠ D\_KL(Q ‖ P). Not minor de
 **Reverse KL**, D\_KL(Q ‖ P), penalizes Q for placing mass where P is near zero. Model logic: do not put probability where data would not go. Result is *mode-seeking*. Q locks onto one mode of P and ignores others. Variational inference does this.
 
 Picture target distribution P with two peaks, like two clusters of weather patterns. If Q can only be one Gaussian, forward KL stretches Q across both peaks: covers both, fits neither well. Reverse KL collapses Q onto one peak: fits one well, ignores other. Neither is universally right. Choice depends on whether missing mode or being imprecise everywhere hurts more.
+
+<figure class="dg">
+<svg viewBox="0 0 480 316" role="img" aria-label="Target P has two peaks. Top: forward KL fits one wide Gaussian Q that covers both peaks and the empty gap between them. Bottom: reverse KL fits a narrow Q on one peak and ignores the other.">
+<text class="h" x="30" y="22">forward KL(P ‖ Q): mode-covering</text>
+<g transform="translate(0,140)">
+<line class="ln" x1="30" y1="0" x2="450" y2="0"/>
+<polyline class="ln" points="40,-0.0 47,-0.0 53,-0.0 60,-0.0 67,-0.0 73,-0.1 80,-0.2 87,-0.4 93,-1.0 100,-2.0 107,-3.9 113,-7.0 120,-11.6 127,-17.7 133,-25.1 140,-32.9 147,-39.9 153,-44.7 160,-46.5 167,-44.7 173,-39.9 180,-32.9 187,-25.1 193,-17.7 200,-11.6 207,-7.0 213,-3.9 220,-2.1 227,-1.0 233,-0.5 240,-0.4 247,-0.5 253,-1.0 260,-2.1 267,-3.9 273,-7.0 280,-11.6 287,-17.7 293,-25.1 300,-32.9 307,-39.9 313,-44.7 320,-46.5 327,-44.7 333,-39.9 340,-32.9 347,-25.1 353,-17.7 360,-11.6 367,-7.0 373,-3.9 380,-2.0 387,-1.0 393,-0.4 400,-0.2 407,-0.1 413,-0.0 420,-0.0 427,-0.0 433,-0.0 440,-0.0"/>
+<polyline class="la" points="40,-1.6 47,-1.9 53,-2.2 60,-2.7 67,-3.2 73,-3.7 80,-4.3 87,-5.0 93,-5.8 100,-6.6 107,-7.5 113,-8.5 120,-9.6 127,-10.7 133,-11.9 140,-13.1 147,-14.3 153,-15.6 160,-16.9 167,-18.2 173,-19.4 180,-20.6 187,-21.7 193,-22.8 200,-23.7 207,-24.6 213,-25.3 220,-25.8 227,-26.2 233,-26.5 240,-26.6 247,-26.5 253,-26.2 260,-25.8 267,-25.3 273,-24.6 280,-23.7 287,-22.8 293,-21.7 300,-20.6 307,-19.4 313,-18.2 320,-16.9 327,-15.6 333,-14.3 340,-13.1 347,-11.9 353,-10.7 360,-9.6 367,-8.5 373,-7.5 380,-6.6 387,-5.8 393,-5.0 400,-4.3 407,-3.7 413,-3.2 420,-2.7 427,-2.2 433,-1.9 440,-1.6"/>
+<text class="s m" x="160" y="-54" text-anchor="middle">P</text><text class="s m" x="320" y="-54" text-anchor="middle">P</text>
+<text class="s ac" x="240" y="-36" text-anchor="middle">Q</text>
+<text class="s wa" x="240" y="18" text-anchor="middle">Q puts mass in the empty gap</text>
+</g>
+<text class="h" x="30" y="184">reverse KL(Q ‖ P): mode-seeking</text>
+<g transform="translate(0,300)">
+<line class="ln" x1="30" y1="0" x2="450" y2="0"/>
+<polyline class="ln" points="40,-0.0 47,-0.0 53,-0.0 60,-0.0 67,-0.0 73,-0.1 80,-0.2 87,-0.4 93,-1.0 100,-2.0 107,-3.9 113,-7.0 120,-11.6 127,-17.7 133,-25.1 140,-32.9 147,-39.9 153,-44.7 160,-46.5 167,-44.7 173,-39.9 180,-32.9 187,-25.1 193,-17.7 200,-11.6 207,-7.0 213,-3.9 220,-2.1 227,-1.0 233,-0.5 240,-0.4 247,-0.5 253,-1.0 260,-2.1 267,-3.9 273,-7.0 280,-11.6 287,-17.7 293,-25.1 300,-32.9 307,-39.9 313,-44.7 320,-46.5 327,-44.7 333,-39.9 340,-32.9 347,-25.1 353,-17.7 360,-11.6 367,-7.0 373,-3.9 380,-2.0 387,-1.0 393,-0.4 400,-0.2 407,-0.1 413,-0.0 420,-0.0 427,-0.0 433,-0.0 440,-0.0"/>
+<polyline class="la" points="40,-0.0 47,-0.0 53,-0.0 60,-0.0 67,-0.1 73,-0.2 80,-0.5 87,-1.1 93,-2.4 100,-4.8 107,-8.9 113,-15.3 120,-24.5 127,-36.5 133,-50.5 140,-65.0 147,-77.9 153,-86.8 160,-90.0 167,-86.8 173,-77.9 180,-65.0 187,-50.5 193,-36.5 200,-24.5 207,-15.3 213,-8.9 220,-4.8 227,-2.4 233,-1.1 240,-0.5 247,-0.2 253,-0.1 260,-0.0 267,-0.0 273,-0.0 280,-0.0 287,-0.0 293,-0.0 300,-0.0 307,-0.0 313,-0.0 320,-0.0 327,-0.0 333,-0.0 340,-0.0 347,-0.0 353,-0.0 360,-0.0 367,-0.0 373,-0.0 380,-0.0 387,-0.0 393,-0.0 400,-0.0 407,-0.0 413,-0.0 420,-0.0 427,-0.0 433,-0.0 440,-0.0"/>
+<text class="s ac" x="184" y="-72">Q</text>
+<text class="s m" x="320" y="-54" text-anchor="middle">P</text>
+<text class="s wa" x="320" y="-80" text-anchor="middle">this peak ignored</text>
+</g>
+</svg>
+<figcaption>Forward KL makes one Gaussian Q blanket both peaks; reverse KL makes Q sit tightly on one peak.</figcaption>
+</figure>
 
 This is why variational inference often produces posteriors that are too narrow. It uses reverse KL. Approximate posterior would rather be confidently wrong about some modes than place probability where true posterior is low.
 
@@ -185,6 +283,22 @@ If X and Y are independent, I(X; Y) = 0. Knowing one tells you nothing about oth
 
 Venn diagram gives clear picture. Draw two overlapping circles: H(X) and H(Y). Overlap is mutual information: shared uncertainty. Total area of both circles is joint entropy H(X, Y). Part of Y that does not overlap with X is conditional entropy H(Y|X). Information-theoretic relationships become statements about circle areas.
 
+<figure class="dg">
+<svg viewBox="0 0 480 262" role="img" aria-label="Two overlapping circles H of X and H of Y. The overlap is the mutual information I of X and Y. The left-only part is H of X given Y, the right-only part is H of Y given X. Both circles together are the joint entropy H of X and Y.">
+<text class="s ac" x="160" y="24" text-anchor="middle">H(X)</text><text class="s ac" x="320" y="24" text-anchor="middle">H(Y)</text>
+<circle class="bxa" cx="190" cy="120" r="90"/>
+<circle class="bxa" cx="290" cy="120" r="90"/>
+<path class="bxo" d="M240,45.2 A90,90 0 0,1 240,194.8 A90,90 0 0,1 240,45.2 Z"/>
+<text class="s" x="148" y="116" text-anchor="middle">H(X|Y)</text><text class="s m" x="148" y="134" text-anchor="middle">X only</text>
+<text class="s ok" x="240" y="116" text-anchor="middle">I(X;Y)</text><text class="s m" x="240" y="134" text-anchor="middle">shared</text>
+<text class="s" x="332" y="116" text-anchor="middle">H(Y|X)</text><text class="s m" x="332" y="134" text-anchor="middle">Y only</text>
+<path class="ln" d="M100,222 v8 h280 v-8"/>
+<text class="s" x="240" y="250" text-anchor="middle">both circles: H(X,Y)</text>
+<text class="s m" x="20" y="250">I = H(Y) − H(Y|X)</text>
+</svg>
+<figcaption>Mutual information is the overlap: the part of Y's uncertainty that X also holds.</figcaption>
+</figure>
+
 ### Feature Selection That Actually Works
 
 Why mutual information matters in practical ML: Pearson correlation measures *linear* relationships. If Y = X² and X is symmetric around zero, Pearson correlation between X and Y is exactly zero. It misses relationship completely. Mutual information sees full picture because it captures *any* statistical dependency, linear or not.
@@ -236,6 +350,24 @@ One profound result fits in one line. If X → Y → Z form chain, so Z depends 
 
 **Processing data can only destroy information, never create it.** Every transformation, function, and neural-network layer can only lose information about original input. If preprocessing throws away detail from raw signal, no downstream model can recover it. Ever.
 
+<figure class="dg">
+<svg viewBox="0 0 480 236" role="img" aria-label="A chain X to Y to Z: raw input, layer 1, layer 2. Below, a bar for I of X and Y and a shorter bar for I of X and Z. Information about X can only shrink along the chain.">
+<defs><marker id="b0206f1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
+<rect class="bxa" x="20" y="30" width="110" height="50" rx="6"/><text class="h" x="75" y="52" text-anchor="middle">X</text><text class="s" x="75" y="70" text-anchor="middle">raw input</text>
+<rect class="bxa" x="185" y="30" width="110" height="50" rx="6"/><text class="h" x="240" y="52" text-anchor="middle">Y</text><text class="s" x="240" y="70" text-anchor="middle">layer 1</text>
+<rect class="bxa" x="350" y="30" width="110" height="50" rx="6"/><text class="h" x="405" y="52" text-anchor="middle">Z</text><text class="s" x="405" y="70" text-anchor="middle">layer 2</text>
+<path class="la" d="M130,55 H183" marker-end="url(#b0206f1)"/><path class="la" d="M295,55 H348" marker-end="url(#b0206f1)"/>
+<text class="s m" x="240" y="104" text-anchor="middle">Z sees X only through Y</text>
+<text class="s" x="110" y="140" text-anchor="end">I(X; Y)</text>
+<rect class="bxo" x="120" y="124" width="280" height="24"/>
+<text class="s" x="110" y="178" text-anchor="end">I(X; Z)</text>
+<rect class="bxo" x="120" y="162" width="180" height="24"/>
+<rect class="bxw" x="300" y="162" width="100" height="24"/><text class="s wa" x="350" y="178" text-anchor="middle">lost</text>
+<text class="s" x="240" y="214" text-anchor="middle">I(X; Z) ≤ I(X; Y): no step can win it back</text>
+</svg>
+<figcaption>Each step can keep or lose information about X, never add it; the lost part is gone for every later layer.</figcaption>
+</figure>
+
 This sounds bleak, but it explains deep learning. Good neural network does not try to preserve all information. It tries to throw away *right* information. Photo of dog contains breed, lighting, camera sensor noise, JPEG compression artifacts, and exact background-wall shade. Breed classifier should keep breed information and discard rest aggressively.
 
 Think of filing cabinet again. Massive cabinet holds every document ever generated: raw input. Job is not building bigger cabinet. Job is building smaller one that keeps documents needed for task and shreds rest. Each neural-network layer is clerk deciding what to keep and what to shred. Data processing inequality says clerk can never un-shred document.
@@ -253,6 +385,22 @@ Naftali Tishby and colleagues formalized key idea: goal of learned representatio
 First term says: compress, reduce how much T remembers about X. Second says: keep parts that predict Y. Parameter β controls tradeoff. High β means prioritize prediction accuracy. Low β means prioritize compression.
 
 In 2017, Shwartz-Ziv and Tishby proposed two distinct phases in deep-network training, visible on information plane plotting I(T; X) vs I(T; Y) for each layer over training. First comes **fitting phase**: mutual information with target Y rises as network learns prediction. Then comes **compression phase**: mutual information with input X falls as network forgets irrelevant details.
+
+<figure class="dg">
+<svg viewBox="0 0 480 276" role="img" aria-label="The information plane: horizontal axis I of T and X, vertical axis I of T and Y. A layer's path first goes up and right during fitting, then turns left while staying high during compression.">
+<defs><marker id="b0206g1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b0206g2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="b0206g3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="60" y="22">information plane (one layer)</text>
+<path class="ln" d="M60,230 H450" marker-end="url(#b0206g1)"/><text class="s m" x="450" y="250" text-anchor="end">I(T; X): memory of input →</text>
+<path class="ln" d="M60,230 V40" marker-end="url(#b0206g1)"/><text class="s m" x="68" y="52">I(T; Y)</text><text class="s m" x="68" y="68">target info ↑</text>
+<path class="la" d="M90,214 C150,200 260,150 352,88" marker-end="url(#b0206g2)"/>
+<circle class="fa" cx="90" cy="214" r="5"/><text class="s m" x="100" y="226">start</text>
+<path class="lo" d="M370,80 C330,62 270,60 212,62" marker-end="url(#b0206g3)"/>
+<text class="s ac" x="250" y="176">1. fitting: I(T;Y) rises</text>
+<text class="s ok" x="440" y="46" text-anchor="end">2. compression: I(T;X) falls</text>
+<text class="s wa" x="450" y="270" text-anchor="end">seen with tanh; debated for ReLU</text>
+</svg>
+<figcaption>Proposed training path of a layer: it first learns about the target, then forgets details of the input.</figcaption>
+</figure>
 
 Open question: is this compression phase universal? Evidence is strong for networks with saturating activations like tanh, where gradient noise naturally drives compression. ReLU networks are murkier: some studies find compression, others do not. Information bottleneck remains powerful lens for understanding deep learning, but universality debate is real and still ongoing.
 
@@ -335,6 +483,30 @@ left = np.array([1, 1, 1, 0])   # high-humidity group
 right = np.array([0, 0, 0, 0])  # low-humidity group
 print(f"Information gain: {info_gain(labels, left, right):.3f} bits")
 ```
+
+<figure class="dg">
+<svg viewBox="0 0 480 292" role="img" aria-label="Decision tree split from the code. The parent has 5 sunny and 3 rainy days, entropy 0.954 bits. High humidity gets 1 sunny and 3 rainy, entropy 0.811. Low humidity gets 4 sunny, entropy 0. Weighted child entropy is 0.406, so the information gain is 0.549 bits.">
+<defs><marker id="b0206h1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
+<rect class="bxa" x="140" y="14" width="200" height="72" rx="6"/>
+<text class="s" x="240" y="34" text-anchor="middle">all 8 days</text>
+<circle class="fo" cx="186" cy="52" r="6"/><circle class="fo" cx="202" cy="52" r="6"/><circle class="fo" cx="218" cy="52" r="6"/><circle class="fo" cx="234" cy="52" r="6"/><circle class="fo" cx="250" cy="52" r="6"/><circle class="fw" cx="266" cy="52" r="6"/><circle class="fw" cx="282" cy="52" r="6"/><circle class="fw" cx="298" cy="52" r="6"/>
+<text class="s" x="240" y="78" text-anchor="middle">H = 0.954 bits</text>
+<path class="ln" d="M200,86 L132,126" marker-end="url(#b0206h1)"/><path class="ln" d="M280,86 L348,126" marker-end="url(#b0206h1)"/>
+<text class="s m" x="152" y="104" text-anchor="end">high humidity</text><text class="s m" x="328" y="104">low humidity</text>
+<rect class="bxw" x="30" y="128" width="190" height="72" rx="6"/>
+<circle class="fo" cx="95" cy="150" r="6"/><circle class="fw" cx="111" cy="150" r="6"/><circle class="fw" cx="127" cy="150" r="6"/><circle class="fw" cx="143" cy="150" r="6"/>
+<text class="s" x="125" y="176" text-anchor="middle">4 days, H = 0.811</text>
+<text class="s m" x="125" y="194" text-anchor="middle">still mixed</text>
+<rect class="bxo" x="260" y="128" width="190" height="72" rx="6"/>
+<circle class="fo" cx="331" cy="150" r="6"/><circle class="fo" cx="347" cy="150" r="6"/><circle class="fo" cx="363" cy="150" r="6"/><circle class="fo" cx="379" cy="150" r="6"/>
+<text class="s" x="355" y="176" text-anchor="middle">4 days, H = 0</text>
+<text class="s m" x="355" y="194" text-anchor="middle">pure</text>
+<text class="s" x="30" y="230">children: 4/8·0.811 + 4/8·0 = 0.406</text>
+<text class="s ok" x="30" y="254">gain = 0.954 − 0.406 = 0.549 bits</text>
+<circle class="fo" cx="36" cy="276" r="6"/><text class="s" x="48" y="281">sunny</text><circle class="fw" cx="116" cy="276" r="6"/><text class="s" x="128" y="281">rainy</text>
+</svg>
+<figcaption>The split leaves one pure group, so it removes 0.549 of the 0.954 bits of uncertainty about the weather.</figcaption>
+</figure>
 
 ## Recall
 

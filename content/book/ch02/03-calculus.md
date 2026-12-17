@@ -31,6 +31,28 @@ Imagine house-price model from square footage. One weight, w. Prediction is: pre
 
 Now nudge w. Increase from 100 to 100.001. Run prediction again. Loss changes to 4,998. Nudge of 0.001 in w caused change of −2 in loss. Ratio of those changes — output wobble per unit input wobble — is **derivative**. Formally, if loss is function L(w), derivative is L'(w) = lim(h→0) [L(w+h) − L(w)] / h. Geometrically: slope of tangent line at current position.
 
+<figure class="dg">
+<svg viewBox="0 0 460 280" role="img" aria-label="Loss curve L(w) with the tangent at w = 100. Nudging w by 0.001 changes the loss by minus 2, so the slope, the derivative, is minus 2000.">
+<path class="ln" d="M40,30 V250 H430"/>
+<text class="s m" x="46" y="40">L(w)</text>
+<text class="s m" x="428" y="268" text-anchor="end">w</text>
+<polyline class="la" fill="none" points="40.0,50.0 49.6,64.9 59.2,79.2 68.8,92.9 78.4,105.9 88.0,118.4 97.6,130.3 107.2,141.5 116.8,152.1 126.4,162.2 136.0,171.6 145.6,180.4 155.2,188.6 164.8,196.2 174.4,203.2 184.0,209.6 193.6,215.4 203.2,220.5 212.8,225.1 222.4,229.1 232.0,232.4 241.6,235.1 251.2,237.3 260.8,238.8 270.4,239.7 280.0,240.0 289.6,239.7 299.2,238.8 308.8,237.3 318.4,235.1 328.0,232.4 337.6,229.1 347.2,225.1 356.8,220.5 366.4,215.4 376.0,209.6 385.6,203.2 395.2,196.2 404.8,188.6 414.4,180.4 424.0,171.6"/>
+<path class="lw dash" d="M86.0,124.1 L216.0,247.6"/>
+<circle class="fa" cx="136.0" cy="171.6" r="4"/>
+<path class="ln" d="M136.0,171.6 H186.0 V219.1"/>
+<text class="s m" x="161" y="165.6" text-anchor="middle">Δw</text>
+<text class="s m" x="192" y="200.348">ΔL</text>
+<text class="s ac" x="130" y="193.6" text-anchor="end">w = 100</text>
+<text class="s" x="240" y="50">nudge w: 100 → 100.001</text>
+<text class="s" x="240" y="68">loss: 5000 → 4998</text>
+<text class="s mono wa" x="240" y="92">slope = −2 / 0.001</text>
+<text class="s mono wa" x="240" y="110">      = −2000</text>
+<text class="s m" x="240" y="134">negative: turn w up</text>
+<text class="s m" x="250" y="268" text-anchor="end">triangle: zoomed in</text>
+</svg>
+<figcaption>The derivative is the slope of the tangent: a tiny nudge of w, divided into the change in loss it causes.</figcaption>
+</figure>
+
 Call this nudge test. Poke one knob, watch output. Derivative measures output sensitivity to poke. Large positive derivative means "turn knob up, loss shoots up — turn it down." Negative derivative means opposite. Derivative near zero means loss barely notices this knob right now.
 
 Nudge test is why ML learns. Training means minimizing loss function that depends on millions of parameters. Derivative of loss with respect to each parameter tells exact adjustment direction. Without derivatives, training is blind — random knob flailing, hoping loss goes down.
@@ -55,6 +77,35 @@ Build toward it. Extend house model to two steps. First compute raw score: z = w
 
 For two-step model: dL/dw = dL/da × da/dz × dz/dw. Three factors. Each is local derivative, easy to compute. dL/da tells how loss reacts to activation output. da/dz tells how activation reacts to input. dz/dw tells how raw score reacts to weight. Chain rule multiplies local sensitivities into global sensitivity — how loss at very end reacts to weight at very beginning.
 
+<figure class="dg">
+<svg viewBox="0 0 480 250" role="img" aria-label="Forward: w goes to z = w times x, then a = sigmoid(z), then loss L. Backward: the local slopes dL/da, da/dz and dz/dw flow back and multiply to give dL/dw.">
+<defs><marker id="b0203ba" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="b0203bo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="s ac" x="20" y="22">forward: compute values</text>
+<rect class="bxa" x="20" y="40" width="84" height="44" rx="5"/>
+<text class="mono" x="62" y="66.9" text-anchor="middle">w</text>
+<path class="la" d="M104,62 H138" marker-end="url(#b0203ba)"/>
+<rect class="bx" x="140" y="40" width="84" height="44" rx="5"/>
+<text class="mono" x="182" y="66.9" text-anchor="middle">z = w·x</text>
+<path class="la" d="M224,62 H258" marker-end="url(#b0203ba)"/>
+<rect class="bx" x="260" y="40" width="84" height="44" rx="5"/>
+<text class="mono" x="302" y="66.9" text-anchor="middle">a = σ(z)</text>
+<path class="la" d="M344,62 H378" marker-end="url(#b0203ba)"/>
+<rect class="bxo" x="380" y="40" width="84" height="44" rx="5"/>
+<text class="mono" x="422" y="66.9" text-anchor="middle">L</text>
+<path class="lo" d="M172,84 V114 H72 V88" marker-end="url(#b0203bo)"/>
+<text class="s ok" x="122" y="134" text-anchor="middle">dz/dw = x</text>
+<path class="lo" d="M292,84 V114 H192 V88" marker-end="url(#b0203bo)"/>
+<text class="s ok" x="242" y="134" text-anchor="middle">da/dz = σ'(z)</text>
+<path class="lo" d="M412,84 V114 H312 V88" marker-end="url(#b0203bo)"/>
+<text class="s ok" x="362" y="134" text-anchor="middle">dL/da</text>
+<text class="s ok" x="20" y="166">backward: multiply local slopes</text>
+<rect class="bxo" x="20" y="180" width="440" height="34" rx="5"/>
+<text class="mono" x="240" y="201.9" text-anchor="middle">dL/dw = dL/da × da/dz × dz/dw</text>
+<text class="s m" x="20" y="238">x = square footage (fixed input)</text>
+</svg>
+<figcaption>Values flow forward; local slopes flow back and multiply into dL/dw.</figcaption>
+</figure>
+
 Now scale up. Neural network with 50 layers is 50 nested functions, with loss function on top. Chain rule lets you peel them apart one layer at time, multiplying local derivatives as you go. That multiplication — from output back to each parameter — is backpropagation. Nothing more. Nothing less. Chain rule, applied systematically from end back to beginning. Formal details come later; essence is here.
 
 Limitation is subtle but important. Chain rule gives exact derivatives, but says nothing about behavior when you multiply dozens together. Question is: what happens when you chain 50 or 100 local derivatives? That causes some of deep learning's worst headaches. We get there soon.
@@ -68,6 +119,29 @@ House-price model has limped along with one weight. Time for second feature: num
 Now stack partial derivatives into vector: ∇L = [∂L/∂w₁, ∂L/∂w₂]. That vector is **gradient**. It points in direction of steepest ascent of loss function — direction that increases loss fastest. Its magnitude tells how steep slope is.
 
 Key insight for optimization: to minimize loss, walk opposite gradient. If gradient points northeast, step southwest. That is gradient descent in one sentence. **Directional derivative** tells rate of change in any direction — dot product of gradient with chosen direction vector. Gradient direction gives maximum directional derivative. It is steepest way uphill, so negative gradient is steepest way downhill.
+
+<figure class="dg">
+<svg viewBox="0 0 460 280" role="img" aria-label="Loss contours around the minimum. At a point the gradient arrow points uphill, at right angles to the contour. Steps along minus the gradient walk down to the minimum.">
+<defs><marker id="b0203cw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker></defs>
+<ellipse class="ln" cx="210" cy="150" rx="60.0" ry="30.0"/>
+<ellipse class="ln" cx="210" cy="150" rx="110.0" ry="55.0"/>
+<ellipse class="ln" cx="210" cy="150" rx="160.0" ry="80.0"/>
+<circle class="fo" cx="210" cy="150" r="4"/>
+<text class="s ok" x="218" y="168">min</text>
+<circle class="fa" cx="87.4" cy="98.6" r="4"/>
+<path class="lw" d="M87.4,98.6 L64.9,60.8" marker-end="url(#b0203cw)"/>
+<text class="s wa" x="72.9098" y="64.7787">∇L uphill</text>
+<path class="lo" d="M87.4,98.6 L113.2,141.8 L133.5,148.7 L149.6,149.8 L162.3,150.0 L172.3,150.0 L180.2,150.0 L186.5,150.0 L191.4,150.0 L195.3,150.0 L198.4,150.0 L200.8,150.0 L202.8,150.0 L204.3,150.0 L205.5,150.0 L206.4,150.0 L207.2,150.0 L207.8,150.0 L208.2,150.0 L208.6,150.0 L208.9,150.0"/>
+<circle class="fo" cx="113.2" cy="141.8" r="2.5"/>
+<circle class="fo" cx="133.5" cy="148.7" r="2.5"/>
+<circle class="fo" cx="149.6" cy="149.8" r="2.5"/>
+<circle class="fo" cx="162.3" cy="150.0" r="2.5"/>
+<circle class="fo" cx="172.3" cy="150.0" r="2.5"/>
+<text class="s ok" x="110" y="182">−∇L steps</text>
+<text class="s m" x="20" y="266">w₁, w₂: two knobs; rings: equal loss</text>
+</svg>
+<figcaption>The gradient points straight uphill across the contours; gradient descent steps the other way, again and again.</figcaption>
+</figure>
 
 Think hiking in fog. You cannot see valley floor, but you can feel slope under your feet. Gradient is that slope. Step downhill, feel new slope, step again. Eventually you reach bottom. Analogy returns later — loss terrain is more interesting than simple valley.
 
@@ -133,6 +207,29 @@ Update rule becomes: w\_new = w − α × ∇L(w). That is gradient descent. Der
 
 Learning rate α controls how far we trust linear approximation. Too large, and step goes beyond valid region — loss may increase, training may oscillate or diverge. Too small, and progress crawls, wasting thousands of iterations. Think of Taylor expansion as tangent plane touching loss surface at one point. Plane guides few nearby steps, but wander too far and real surface curves away. Learning rate keeps you inside zone where approximation holds.
 
+<figure class="dg">
+<svg viewBox="0 0 460 290" role="img" aria-label="At the current w the tangent line points downhill. A small step lands where the curve still matches the tangent and loss drops. A big step goes past the bottom, where the real curve is higher than at the start.">
+<defs><marker id="b0203eo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker><marker id="b0203ew" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker></defs>
+<path class="ln" d="M40,24 V260 H440"/>
+<text class="s m" x="46" y="36">L(w)</text>
+<text class="s m" x="438" y="278" text-anchor="end">w</text>
+<polyline class="la" fill="none" points="59.0,51.2 66.6,67.8 74.2,83.6 81.8,98.7 89.4,113.1 97.0,126.8 104.6,139.8 112.2,152.0 119.8,163.5 127.4,174.3 135.0,184.4 142.6,193.8 150.2,202.4 157.8,210.3 165.4,217.5 173.0,224.0 180.6,229.8 188.2,234.8 195.8,239.1 203.4,242.7 211.0,245.6 218.6,247.8 226.2,249.2 233.8,249.9 241.4,249.9 249.0,249.2 256.6,247.8 264.2,245.6 271.8,242.7 279.4,239.1 287.0,234.8 294.6,229.8 302.2,224.0 309.8,217.5 317.4,210.3 325.0,202.4 332.6,193.8 340.2,184.4 347.8,174.3 355.4,163.5 363.0,152.0 370.6,139.8 378.2,126.8 385.8,113.1 393.4,98.7 401.0,83.6 408.6,67.8 416.2,51.2"/>
+<path class="ln dash" d="M70.8,82.2 L160.8,235.7"/>
+<circle class="fa" cx="100.8" cy="133.4" r="5"/>
+<text class="s ac" x="90.8" y="149.36" text-anchor="end">now</text>
+<circle class="fo" cx="138.8" cy="189.2" r="5"/>
+<path class="lo" d="M100.8,139.4 Q119.8,163.4 134.8,186.2" marker-end="url(#b0203eo)"/>
+<text class="s ok" x="148.8" y="207.16">small α: loss down</text>
+<circle class="fw" cx="397.2" cy="91.2" r="5"/>
+<path class="lw dash" d="M104.8,129.4 Q249.0,63.4 393.2,87.2" marker-end="url(#b0203ew)"/>
+<text class="s wa" x="370" y="118" text-anchor="end">big α: past the</text>
+<text class="s wa" x="370" y="134" text-anchor="end">bottom, loss up</text>
+<text class="s m" x="200" y="150">dashed: tangent</text>
+<text class="s m" x="200" y="166">(1st-order Taylor)</text>
+</svg>
+<figcaption>The tangent is only trusted near the current point: a small step lowers the loss, a big step overshoots and raises it.</figcaption>
+</figure>
+
 ```python
 import numpy as np
 
@@ -186,6 +283,38 @@ Original TensorFlow built graph once and reused it — **static graph**. You had
 Remember hiking analogy — follow slope downhill to find valley. Now make terrain strange. In some directions, slope gets flatter and flatter as you walk, until you can barely feel it under your feet. You get stuck on almost-flat plateau, unable to tell which way is downhill. That is **vanishing gradient problem**.
 
 When network has many layers, gradient at each layer is product of local derivatives from every layer above it. If each local derivative is less than 1, product shrinks exponentially. Sigmoid activations are worst offender — maximum derivative is 0.25. Twenty sigmoid layers give gradient multiplied by 0.25²⁰ ≈ 10⁻¹². Early layers receive signal so faint they cannot learn. Loss flatlining after many epochs often traces back to vanishing gradients.
+
+<figure class="dg">
+<svg viewBox="0 0 460 290" role="img" aria-label="Log-scale chart: gradient size after k sigmoid layers is at most 0.25 to the power k, falling to about 10 to the minus 12 at 20 layers. Active ReLU layers keep it at 1.">
+<path class="ln" d="M70,30 V230 H430"/>
+<path class="gr" d="M70,40.0 H420"/>
+<text class="s m" x="64" y="44" text-anchor="end">10⁰</text>
+<path class="gr" d="M70,103.3 H420"/>
+<text class="s m" x="64" y="107.333" text-anchor="end">10⁻⁴</text>
+<path class="gr" d="M70,166.7 H420"/>
+<text class="s m" x="64" y="170.667" text-anchor="end">10⁻⁸</text>
+<path class="gr" d="M70,230.0 H420"/>
+<text class="s m" x="64" y="234" text-anchor="end">10⁻¹²</text>
+<text class="s m" x="70" y="248" text-anchor="middle">0</text>
+<text class="s m" x="157.5" y="248" text-anchor="middle">5</text>
+<text class="s m" x="245" y="248" text-anchor="middle">10</text>
+<text class="s m" x="332.5" y="248" text-anchor="middle">15</text>
+<text class="s m" x="420" y="248" text-anchor="middle">20</text>
+<text class="s m" x="245" y="270" text-anchor="middle">sigmoid layers the gradient passes back</text>
+<path class="lo" d="M70.0,38.0 H420.0"/>
+<text class="s ok" x="420" y="32" text-anchor="end">ReLU active: × 1</text>
+<polyline class="lw" fill="none" points="70.0,40.0 87.5,49.5 105.0,59.1 122.5,68.6 140.0,78.1 157.5,87.7 175.0,97.2 192.5,106.7 210.0,116.3 227.5,125.8 245.0,135.3 262.5,144.9 280.0,154.4 297.5,163.9 315.0,173.5 332.5,183.0 350.0,192.5 367.5,202.1 385.0,211.6 402.5,221.1 420.0,230.7"/>
+<circle class="fw" cx="70.0" cy="40.0" r="3"/>
+<circle class="fw" cx="157.5" cy="87.7" r="3"/>
+<circle class="fw" cx="245.0" cy="135.3" r="3"/>
+<circle class="fw" cx="332.5" cy="183.0" r="3"/>
+<circle class="fw" cx="420.0" cy="230.7" r="3"/>
+<text class="s wa" x="80" y="220">20 layers: 0.25²⁰ ≈ 10⁻¹²</text>
+<text class="s wa" x="175" y="78">× 0.25 per layer</text>
+<text class="s m" x="20" y="22">gradient size</text>
+</svg>
+<figcaption>Each sigmoid layer multiplies the gradient by at most 0.25, so after 20 layers almost nothing is left.</figcaption>
+</figure>
 
 Fixes are well-established. **ReLU activations** pass gradients through at full strength (multiplied by 1) when active. **Residual connections** add shortcut that lets gradients skip layers entirely — highway for gradient signal. **Careful initialization** (He initialization for ReLU, Xavier for tanh) sets initial weights so activation variance stays roughly constant across layers, preventing gradients from shrinking or growing from start.
 
@@ -268,6 +397,48 @@ for name, param in model.named_parameters():
     print(f"{name}: shape={param.shape}, grad_norm={param.grad.norm():.4f}")
 ```
 
+<figure class="dg">
+<svg viewBox="0 0 480 310" role="img" aria-label="Graph for L = x0 squared + 3 x0 x1 at x0 = 1, x1 = 2. Forward values: x0 squared = 1, x0 x1 = 2, times 3 = 6, L = 7. Backward: x0 gets 2 from the square path and 6 from the product path, total 8; x1 gets 3.">
+<defs><marker id="b0203fa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
+<rect class="bxa" x="20" y="54" width="80" height="44" rx="5"/>
+<text class="mono" x="60" y="71.9" text-anchor="middle">x₀</text>
+<text class="mono" x="60" y="89.9" text-anchor="middle">= 1</text>
+<rect class="bxa" x="20" y="204" width="80" height="44" rx="5"/>
+<text class="mono" x="60" y="221.9" text-anchor="middle">x₁</text>
+<text class="mono" x="60" y="239.9" text-anchor="middle">= 2</text>
+<rect class="bx" x="150" y="24" width="100" height="44" rx="5"/>
+<text class="mono" x="200" y="41.9" text-anchor="middle">x₀²</text>
+<text class="mono" x="200" y="59.9" text-anchor="middle">= 1</text>
+<rect class="bx" x="150" y="184" width="100" height="44" rx="5"/>
+<text class="mono" x="200" y="201.9" text-anchor="middle">x₀·x₁</text>
+<text class="mono" x="200" y="219.9" text-anchor="middle">= 2</text>
+<rect class="bx" x="290" y="184" width="80" height="44" rx="5"/>
+<text class="mono" x="330" y="201.9" text-anchor="middle">× 3</text>
+<text class="mono" x="330" y="219.9" text-anchor="middle">= 6</text>
+<rect class="bxo" x="390" y="104" width="80" height="44" rx="5"/>
+<text class="mono" x="430" y="121.9" text-anchor="middle">+</text>
+<text class="mono" x="430" y="139.9" text-anchor="middle">L = 7</text>
+<path class="la" d="M100,70 L148,48" marker-end="url(#b0203fa)"/>
+<path class="la" d="M100,84 L148,194" marker-end="url(#b0203fa)"/>
+<path class="la" d="M100,226 H148" marker-end="url(#b0203fa)"/>
+<path class="la" d="M250,46 L388,118" marker-end="url(#b0203fa)"/>
+<path class="la" d="M250,206 H288" marker-end="url(#b0203fa)"/>
+<path class="la" d="M340,184 L404,150" marker-end="url(#b0203fa)"/>
+<text class="s ok" x="124" y="48" text-anchor="middle">2</text>
+<text class="s ok" x="110" y="140" text-anchor="middle">6</text>
+<text class="s ok" x="124" y="218" text-anchor="middle">3</text>
+<text class="s ok" x="320" y="74" text-anchor="middle">1</text>
+<text class="s ok" x="269" y="198" text-anchor="middle">3</text>
+<text class="s ok" x="378" y="158" text-anchor="middle">1</text>
+<text class="s ok" x="20" y="16">∂L/∂x₀ = 2 + 6 = 8</text>
+<text class="s ok" x="20" y="266">∂L/∂x₁ = 3</text>
+<line class="gr" x1="20" y1="280" x2="460" y2="280"/>
+<text class="s ac" x="20" y="300">boxes: forward values</text>
+<text class="s ok" x="260" y="300">green: backward slopes</text>
+</svg>
+<figcaption>One backward pass sends a slope down every edge; x₀ adds its two paths (2 + 6 = 8), matching x.grad = [8, 3].</figcaption>
+</figure>
+
 ## The Softmax + Cross-Entropy Miracle
 
 This derivation is central to classification, so it gets its own section. Ending is one of best in ML.
@@ -277,6 +448,50 @@ Take network that outputs raw logits z. Softmax converts them to predicted proba
 Now gradient ∂L/∂z\_i. You need derivatives through log and softmax. This involves softmax Jacobian, dense K×K matrix — sounds messy. But something beautiful happens. For correct class: ∂L/∂z\_k = ŷ\_k − 1. For every other class: ∂L/∂z\_i = ŷ\_i. Combine with one-hot vector: ∇\_z L = ŷ − y.
 
 Gradient of cross-entropy loss with respect to logits is predicted probability minus true label. That is it. Jacobian, logarithm, summation — everything cancels into ŷ − y.
+
+<figure class="dg">
+<svg viewBox="0 0 480 292" role="img" aria-label="Example with 3 classes: predicted probabilities 0.7, 0.2, 0.1; true class is class 1, one-hot 0, 1, 0. The gradient y-hat minus y is 0.7, minus 0.8, 0.1.">
+<text class="s m" x="20" y="22">example: 3 classes, true class = 1</text>
+<text class="s mono" x="86" y="46" text-anchor="middle">ŷ softmax</text>
+<path class="ln" d="M20,150 H152"/>
+<rect class="bxa" x="30" y="94" width="28" height="56"/>
+<text class="s" x="44" y="88" text-anchor="middle">0.7</text>
+<text class="s m" x="44" y="170" text-anchor="middle">0</text>
+<rect class="bxa" x="72" y="134" width="28" height="16"/>
+<text class="s" x="86" y="128" text-anchor="middle">0.2</text>
+<text class="s m" x="86" y="170" text-anchor="middle">1</text>
+<rect class="bxa" x="114" y="142" width="28" height="8"/>
+<text class="s" x="128" y="136" text-anchor="middle">0.1</text>
+<text class="s m" x="128" y="170" text-anchor="middle">2</text>
+<text class="s m" x="86" y="192" text-anchor="middle">class</text>
+<text class="s mono" x="241" y="46" text-anchor="middle">y one-hot</text>
+<path class="ln" d="M175,150 H307"/>
+<text class="s" x="199" y="144" text-anchor="middle">0</text>
+<text class="s m" x="199" y="170" text-anchor="middle">0</text>
+<rect class="bxo" x="227" y="70" width="28" height="80"/>
+<text class="s" x="241" y="64" text-anchor="middle">1</text>
+<text class="s m" x="241" y="170" text-anchor="middle">1</text>
+<text class="s" x="283" y="144" text-anchor="middle">0</text>
+<text class="s m" x="283" y="170" text-anchor="middle">2</text>
+<text class="s m" x="241" y="192" text-anchor="middle">class</text>
+<text class="s mono" x="396" y="46" text-anchor="middle">ŷ − y grad</text>
+<path class="ln" d="M330,160 H462"/>
+<rect class="bx" x="340" y="104" width="28" height="56"/>
+<text class="s" x="354" y="98" text-anchor="middle">0.7</text>
+<text class="s m" x="354" y="262" text-anchor="middle">0</text>
+<rect class="bxw" x="382" y="160" width="28" height="64"/>
+<text class="s" x="396" y="240" text-anchor="middle">−0.8</text>
+<text class="s m" x="396" y="262" text-anchor="middle">1</text>
+<rect class="bx" x="424" y="152" width="28" height="8"/>
+<text class="s" x="438" y="146" text-anchor="middle">0.1</text>
+<text class="s m" x="438" y="262" text-anchor="middle">2</text>
+<text class="s m" x="396" y="282" text-anchor="middle">class</text>
+<text class="s" x="20" y="226">step = −grad:</text>
+<text class="s ok" x="20" y="244">true class up,</text>
+<text class="s m" x="20" y="262">others down</text>
+</svg>
+<figcaption>The gradient on the logits is just ŷ − y: push the true class up (−0.8 means raise it) and the others down.</figcaption>
+</figure>
 
 This elegance is not accident — cross-entropy loss was designed to pair with softmax. And beauty is not only point; numerical stability is. Computing log(softmax(z)) naively is catastrophically unstable — softmax can produce values near zero, and log of near-zero is negative infinity. Frameworks provide combined `log_softmax` or `cross_entropy` that uses log-sum-exp trick internally for stability. Always pass raw logits to loss function. Never compute softmax yourself and then take log. Combined implementation gives elegant ŷ − y gradient and numerical stability in one package.
 

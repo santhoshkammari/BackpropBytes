@@ -54,6 +54,51 @@ print(type(line))  # matplotlib.lines.Line2D
 
 When matplotlib renders to screen or file, it walks this tree top-down. Figure tells each Axes to draw itself. Each Axes tells its Artists to draw themselves. Actual pixel work happens through **Renderer** (turns abstract shapes into pixels) and **Canvas** (surface pixels land on — screen, PNG, PDF). Different backends supply different Canvas-Renderer pairs, so same code can produce desktop window, PNG on server, or vector PDF for paper.
 
+<figure class="dg">
+<svg viewBox="0 0 480 362" role="img" aria-label="Tree: one Figure holds two Axes; each Axes holds Artists like Line2D, Text and ticks. A Renderer turns them into pixels on a Canvas: screen, PNG or PDF.">
+<defs><marker id="b0106aa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b0106ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
+<rect class="bxa" x="150" y="14" width="180" height="44" rx="5"/>
+<text x="240" y="31.9" text-anchor="middle">Figure (canvas)</text>
+<text class="s m" x="240" y="49.2" text-anchor="middle">savefig, suptitle</text>
+<rect class="bx" x="30" y="96" width="190" height="44" rx="5"/>
+<text x="125" y="113.9" text-anchor="middle">Axes 1 (frame)</text>
+<text class="s m" x="125" y="131.2" text-anchor="middle">set_title, plot</text>
+<rect class="bx" x="260" y="96" width="190" height="44" rx="5"/>
+<text x="355" y="113.9" text-anchor="middle">Axes 2 (frame)</text>
+<text class="s m" x="355" y="131.2" text-anchor="middle">own x/y system</text>
+<path class="ln" d="M205,58 L132,94" marker-end="url(#b0106aa)"/>
+<path class="ln" d="M275,58 L348,94" marker-end="url(#b0106aa)"/>
+<rect class="bx" x="30" y="176" width="58" height="32" rx="5"/>
+<text class="s" x="59" y="196.2" text-anchor="middle">Line2D</text>
+<rect class="bx" x="96" y="176" width="58" height="32" rx="5"/>
+<text class="s" x="125" y="196.2" text-anchor="middle">Text</text>
+<rect class="bx" x="162" y="176" width="58" height="32" rx="5"/>
+<text class="s" x="191" y="196.2" text-anchor="middle">Ticks</text>
+<rect class="bx" x="260" y="176" width="190" height="32" rx="5"/>
+<text class="s" x="355" y="196.2" text-anchor="middle">more Artists</text>
+<path class="ln" d="M95,140 L62,174" marker-end="url(#b0106aa)"/>
+<path class="ln" d="M125,140 V174" marker-end="url(#b0106aa)"/>
+<path class="ln" d="M155,140 L188,174" marker-end="url(#b0106aa)"/>
+<path class="ln" d="M355,140 V174" marker-end="url(#b0106aa)"/>
+<text class="s m" x="240" y="230" text-anchor="middle">all of these are Artists</text>
+<rect class="bxa" x="110" y="244" width="260" height="36" rx="5"/>
+<text x="240" y="266.9" text-anchor="middle">Renderer: shapes to pixels</text>
+<path class="la" d="M125,208 V242" marker-end="url(#b0106ab)"/>
+<path class="la" d="M355,208 V242" marker-end="url(#b0106ab)"/>
+<rect class="bxo" x="40" y="314" width="120" height="34" rx="5"/>
+<text class="s" x="100" y="335.2" text-anchor="middle">screen</text>
+<rect class="bxo" x="180" y="314" width="120" height="34" rx="5"/>
+<text class="s" x="240" y="335.2" text-anchor="middle">PNG file</text>
+<rect class="bxo" x="320" y="314" width="120" height="34" rx="5"/>
+<text class="s" x="380" y="335.2" text-anchor="middle">PDF (vector)</text>
+<path class="la" d="M200,280 L104,312" marker-end="url(#b0106ab)"/>
+<path class="la" d="M240,280 V312" marker-end="url(#b0106ab)"/>
+<path class="la" d="M280,280 L376,312" marker-end="url(#b0106ab)"/>
+<text class="s m" x="10" y="300">Canvas:</text>
+</svg>
+<figcaption>The Figure holds Axes, each Axes holds Artists, and the backend's Renderer and Canvas turn the tree into a window, a PNG or a PDF.</figcaption>
+</figure>
+
 Reason for hammering this: Figure-Axes-Artist distinction is skeleton key to matplotlib. Once you see it, arbitrary things start making sense. Why both `fig.suptitle()` and `ax.set_title()`? Different hierarchy levels — one labels canvas, other labels frame. Why does `fig.savefig()` live on Figure? Because saving is canvas-level operation.
 
 We return to this canvas-and-frame analogy often. It keeps paying off.
@@ -87,6 +132,47 @@ plt.close(fig)
 Same result, no ambiguity. `ax` object IS specific picture frame you draw on. You can pass it to function, return it, store it in list. It has clear identity, not side-channel to hidden global state.
 
 Back to studio analogy: pyplot style is yelling commands into room and hoping right assistant hears. OO style is handing instructions directly to person doing work. One scales. Other does not.
+
+<figure class="dg">
+<svg viewBox="0 0 480 330" role="img" aria-label="Top: plt.plot, plt.title and plt.xlabel all go to a hidden current axes, which may be Figure 1 or Figure 2. Bottom: ax1.plot goes to ax1 and ax2.set_title goes to ax2.">
+<defs><marker id="b0106ba" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b0106bb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker><marker id="b0106bc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="20" y="24">pyplot: hidden current axes</text>
+<rect class="bx" x="20" y="40" width="130" height="30" rx="5"/>
+<text class="s mono" x="85" y="59.2" text-anchor="middle">plt.plot()</text>
+<rect class="bx" x="20" y="80" width="130" height="30" rx="5"/>
+<text class="s mono" x="85" y="99.2" text-anchor="middle">plt.title()</text>
+<rect class="bx" x="20" y="120" width="130" height="30" rx="5"/>
+<text class="s mono" x="85" y="139.2" text-anchor="middle">plt.xlabel()</text>
+<rect class="bxw" x="195" y="72" width="130" height="46" rx="5"/>
+<text x="260" y="90.9" text-anchor="middle">current axes</text>
+<text class="s m" x="260" y="108.2" text-anchor="middle">hidden state</text>
+<path class="ln" d="M150,55 L193,84" marker-end="url(#b0106ba)"/>
+<path class="ln" d="M150,95 H193" marker-end="url(#b0106ba)"/>
+<path class="ln" d="M150,135 L193,106" marker-end="url(#b0106ba)"/>
+<rect class="bx" x="370" y="50" width="95" height="34" rx="5"/>
+<text class="s" x="417.5" y="71.2" text-anchor="middle">Figure 1</text>
+<rect class="bx" x="370" y="106" width="95" height="34" rx="5"/>
+<text class="s" x="417.5" y="127.2" text-anchor="middle">Figure 2</text>
+<path class="lw" d="M325,86 L368,70" marker-end="url(#b0106bb)"/>
+<path class="lw dash" d="M325,104 L368,120" marker-end="url(#b0106bb)"/>
+<text class="wa" x="352" y="100" text-anchor="middle">?</text>
+<text class="s wa" x="20" y="168">plot lands on the wrong axes, no error</text>
+<path class="gr" d="M10,184 H470"/>
+<text class="h" x="20" y="212">OO: you name the target</text>
+<rect class="bx" x="20" y="226" width="150" height="30" rx="5"/>
+<text class="s mono" x="95" y="245.2" text-anchor="middle">ax1.plot()</text>
+<rect class="bx" x="20" y="266" width="150" height="30" rx="5"/>
+<text class="s mono" x="95" y="285.2" text-anchor="middle">ax2.set_title()</text>
+<rect class="bxo" x="300" y="226" width="110" height="30" rx="5"/>
+<text class="s" x="355" y="245.2" text-anchor="middle">ax1</text>
+<rect class="bxo" x="300" y="266" width="110" height="30" rx="5"/>
+<text class="s" x="355" y="285.2" text-anchor="middle">ax2</text>
+<path class="lo" d="M170,241 H298" marker-end="url(#b0106bc)"/>
+<path class="lo" d="M170,281 H298" marker-end="url(#b0106bc)"/>
+<text class="s ok" x="20" y="318">each call hits the object you hold</text>
+</svg>
+<figcaption>pyplot sends every call to a hidden 'current' axes; the OO style sends each call to the exact axes you hold.</figcaption>
+</figure>
 
 For rest of this section, we use OO interface only. If you keep one thing, keep this: `fig, ax = plt.subplots()` is line separating code that works from code that works until it does not.
 
@@ -132,6 +218,35 @@ plt.close(fig)
 
 Now we see right skew — most houses cluster in $200k–$400k range, with long tail of expensive outliers. That skew matters. It suggests log-transforming target before feeding it to linear model.
 
+<figure class="dg">
+<svg viewBox="0 0 440 250" role="img" aria-label="Sketch of a histogram of house prices: tall bars in the 200k to 400k dollar range, then a long tail of a few expensive houses to the right.">
+<defs><marker id="b0106ca" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker></defs>
+<path class="ln" d="M50,200 H420 M50,200 V30"/>
+<rect class="bx" x="56" y="180" width="22" height="20"/>
+<rect class="bxa" x="80" y="145" width="22" height="55"/>
+<rect class="bxa" x="104" y="100" width="22" height="100"/>
+<rect class="bxa" x="128" y="70" width="22" height="130"/>
+<rect class="bxa" x="152" y="80" width="22" height="120"/>
+<rect class="bxa" x="176" y="110" width="22" height="90"/>
+<rect class="bx" x="200" y="138" width="22" height="62"/>
+<rect class="bx" x="224" y="158" width="22" height="42"/>
+<rect class="bx" x="248" y="170" width="22" height="30"/>
+<rect class="bx" x="272" y="180" width="22" height="20"/>
+<rect class="bx" x="296" y="186" width="22" height="14"/>
+<rect class="bx" x="320" y="190" width="22" height="10"/>
+<rect class="bx" x="344" y="193" width="22" height="7"/>
+<rect class="bx" x="368" y="195" width="22" height="5"/>
+<path class="la" d="M80,58 V50 H198 V58"/>
+<text class="s ac" x="139" y="44" text-anchor="middle">$200k–$400k</text>
+<text class="s wa" x="330" y="140" text-anchor="middle">long tail</text>
+<path class="lw" d="M330,148 L372,178" marker-end="url(#b0106ca)"/>
+<text class="s m" x="58" y="36">Count</text>
+<text class="s m" x="420" y="220" text-anchor="end">Sale Price ($) →</text>
+<text class="s ok" x="50" y="242">right skew → log-transform the target</text>
+</svg>
+<figcaption>Most prices sit in the $200k–$400k bins; the long right tail is why we log-transform the target.</figcaption>
+</figure>
+
 What about relationship between every pair of features? We could make scatter plots one at a time, but with five features that means ten combinations. Better question: "are any features strongly correlated?" Right answer: correlation heatmap.
 
 ```python
@@ -157,6 +272,38 @@ plt.close(fig)
 
 Box plot reveals what average would hide: 3-bedroom homes have widest price spread, suggesting bedroom count alone is weak predictor once you are in 3-bedroom category. Outlier dots above whiskers? Those are houses worth investigating one by one.
 
+<figure class="dg">
+<svg viewBox="0 0 480 290" role="img" aria-label="Box plots of price for 2, 3 and 4 bedrooms. The 3-bedroom box is tallest, the widest spread. Labels on the 4-bedroom box show outlier dots, whisker, Q3, median and Q1.">
+<path class="ln" d="M60,250 H330 M60,250 V24"/>
+<text class="s m" x="64" y="30">price</text>
+<path class="ln" d="M110,190 V200 M110,220 V232 M98,190 H122 M98,232 H122"/>
+<rect class="bx" x="82" y="200" width="56" height="20"/>
+<path class="la" d="M82,212 H138"/>
+<path class="ln" d="M200,80 V110 M200,200 V236 M188,80 H212 M188,236 H212"/>
+<rect class="bxw" x="172" y="110" width="56" height="90"/>
+<path class="la" d="M172,160 H228"/>
+<path class="ln" d="M290,60 V80 M290,125 V150 M278,60 H302 M278,150 H302"/>
+<rect class="bx" x="262" y="80" width="56" height="45"/>
+<path class="la" d="M262,100 H318"/>
+<circle class="fa" cx="290" cy="42" r="4"/><circle class="fa" cx="290" cy="32" r="4"/>
+<text class="s wa" x="200" y="72" text-anchor="middle">widest spread</text>
+<path class="ln" d="M302,37 H338"/>
+<text class="s" x="344" y="41">outlier dots</text>
+<path class="ln" d="M302,60 H338"/>
+<text class="s" x="344" y="64">whisker top</text>
+<path class="ln" d="M322,80 H338"/>
+<text class="s" x="344" y="84">Q3 (75%)</text>
+<path class="ln" d="M322,100 H338"/>
+<text class="s" x="344" y="104">median</text>
+<path class="ln" d="M322,125 H338"/>
+<text class="s" x="344" y="129">Q1 (25%)</text>
+<text class="s" x="110" y="270" text-anchor="middle">2 bed</text>
+<text class="s" x="200" y="270" text-anchor="middle">3 bed</text>
+<text class="s" x="290" y="270" text-anchor="middle">4 bed</text>
+</svg>
+<figcaption>Each box shows median and middle 50%; whiskers show the range; dots above are outliers worth a look.</figcaption>
+</figure>
+
 Mental framework: question determines chart.
 
 | **Your Question** | **Chart Type** | **Why This One** |
@@ -168,6 +315,57 @@ Mental framework: question determines chart.
 | How does something change over time or epochs? | Line plot | Emphasizes trends and changes in order |
 | How do categories compare in magnitude? | Bar chart | Position on a common axis; humans compare lengths well |
 | What do all pairwise relationships look like? | Pair plot | Grid of scatter plots and histograms for every combination |
+
+<figure class="dg">
+<svg viewBox="0 0 460 372" role="img" aria-label="Decision chain: ask each question in turn. Yes leads to a chart: histogram or KDE, scatter, box or violin, line, bar, heatmap, pair plot.">
+<defs><marker id="b0106ea" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker><marker id="b0106eb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="10" y="22">Start: what do you want to know?</text>
+<rect class="bx" x="10" y="36" width="250" height="34" rx="5"/>
+<text x="135" y="57.9" text-anchor="middle">one variable: its shape?</text>
+<rect class="bxo" x="302" y="36" width="150" height="34" rx="5"/>
+<text x="377" y="57.9" text-anchor="middle">Histogram / KDE</text>
+<path class="lo" d="M260,53 H300" marker-end="url(#b0106ea)"/>
+<path class="ln dash" d="M60,70 V82" marker-end="url(#b0106eb)"/>
+<rect class="bx" x="10" y="84" width="250" height="34" rx="5"/>
+<text x="135" y="105.9" text-anchor="middle">two numbers: related?</text>
+<rect class="bxo" x="302" y="84" width="150" height="34" rx="5"/>
+<text x="377" y="105.9" text-anchor="middle">Scatter plot</text>
+<path class="lo" d="M260,101 H300" marker-end="url(#b0106ea)"/>
+<path class="ln dash" d="M60,118 V130" marker-end="url(#b0106eb)"/>
+<rect class="bx" x="10" y="132" width="250" height="34" rx="5"/>
+<text x="135" y="153.9" text-anchor="middle">a number across groups?</text>
+<rect class="bxo" x="302" y="132" width="150" height="34" rx="5"/>
+<text x="377" y="153.9" text-anchor="middle">Box / Violin</text>
+<path class="lo" d="M260,149 H300" marker-end="url(#b0106ea)"/>
+<path class="ln dash" d="M60,166 V178" marker-end="url(#b0106eb)"/>
+<rect class="bx" x="10" y="180" width="250" height="34" rx="5"/>
+<text x="135" y="201.9" text-anchor="middle">change over time?</text>
+<rect class="bxo" x="302" y="180" width="150" height="34" rx="5"/>
+<text x="377" y="201.9" text-anchor="middle">Line plot</text>
+<path class="lo" d="M260,197 H300" marker-end="url(#b0106ea)"/>
+<path class="ln dash" d="M60,214 V226" marker-end="url(#b0106eb)"/>
+<rect class="bx" x="10" y="228" width="250" height="34" rx="5"/>
+<text x="135" y="249.9" text-anchor="middle">compare category sizes?</text>
+<rect class="bxo" x="302" y="228" width="150" height="34" rx="5"/>
+<text x="377" y="249.9" text-anchor="middle">Bar chart</text>
+<path class="lo" d="M260,245 H300" marker-end="url(#b0106ea)"/>
+<path class="ln dash" d="M60,262 V274" marker-end="url(#b0106eb)"/>
+<rect class="bx" x="10" y="276" width="250" height="34" rx="5"/>
+<text x="135" y="297.9" text-anchor="middle">which features correlate?</text>
+<rect class="bxo" x="302" y="276" width="150" height="34" rx="5"/>
+<text x="377" y="297.9" text-anchor="middle">Heatmap</text>
+<path class="lo" d="M260,293 H300" marker-end="url(#b0106ea)"/>
+<path class="ln dash" d="M60,310 V322" marker-end="url(#b0106eb)"/>
+<rect class="bx" x="10" y="324" width="250" height="34" rx="5"/>
+<text x="135" y="345.9" text-anchor="middle">all pairs at once?</text>
+<rect class="bxo" x="302" y="324" width="150" height="34" rx="5"/>
+<text x="377" y="345.9" text-anchor="middle">Pair plot</text>
+<path class="lo" d="M260,341 H300" marker-end="url(#b0106ea)"/>
+<text class="s ok" x="281" y="44" text-anchor="middle">yes</text>
+<text class="s m" x="68" y="80">no</text>
+</svg>
+<figcaption>Start from your question and go down until one says yes; the chart on its right answers it.</figcaption>
+</figure>
 
 That is seven chart types. They cover roughly 95% of what you need in ML workflow. Remaining 5% — radar charts, treemaps, Sankey diagrams — are niche enough that you will know when you need them, and not worth memorizing early.
 
@@ -230,6 +428,42 @@ Old default colormap in matplotlib was **jet** — rainbow spectrum from blue th
 
 In 2015, matplotlib switched default to **viridis** — colormap designed so equal numerical steps produce equal perceptual steps in color. Change was not cosmetic. It corrected systematic source of visual error.
 
+<figure class="dg">
+<svg viewBox="0 0 460 320" role="img" aria-label="Bars show how much the color seems to change for each equal data step. For jet the bars are uneven: small at cyan, large at yellow-green. For viridis all bars are equal.">
+<text class="h" x="20" y="24">jet (old default)</text>
+<path class="ln" d="M50,120 H410"/>
+<rect class="bxw" x="60" y="92" width="40" height="28"/>
+<rect class="bxw" x="110" y="102" width="40" height="18"/>
+<rect class="bxw" x="160" y="112" width="40" height="8"/>
+<rect class="bxw" x="210" y="70" width="40" height="50"/>
+<rect class="bxw" x="260" y="62" width="40" height="58"/>
+<rect class="bxw" x="310" y="90" width="40" height="30"/>
+<rect class="bxw" x="360" y="98" width="40" height="22"/>
+<text class="s wa" x="180" y="104" text-anchor="middle">stalls</text>
+<text class="s wa" x="280" y="54" text-anchor="middle">jumps</text>
+<text class="s m" x="80" y="136" text-anchor="middle">blue</text>
+<text class="s m" x="180" y="136" text-anchor="middle">cyan</text>
+<text class="s m" x="230" y="136" text-anchor="middle">green</text>
+<text class="s m" x="280" y="136" text-anchor="middle">yellow</text>
+<text class="s m" x="380" y="136" text-anchor="middle">red</text>
+<path class="gr" d="M10,154 H450"/>
+<text class="h" x="20" y="180">viridis (default since 2015)</text>
+<path class="ln" d="M50,270 H410"/>
+<rect class="bxo" x="60" y="240" width="40" height="30"/>
+<rect class="bxo" x="110" y="240" width="40" height="30"/>
+<rect class="bxo" x="160" y="240" width="40" height="30"/>
+<rect class="bxo" x="210" y="240" width="40" height="30"/>
+<rect class="bxo" x="260" y="240" width="40" height="30"/>
+<rect class="bxo" x="310" y="240" width="40" height="30"/>
+<rect class="bxo" x="360" y="240" width="40" height="30"/>
+<text class="s ok" x="230" y="228" text-anchor="middle">equal steps look equal</text>
+<text class="s m" x="80" y="286" text-anchor="middle">purple</text>
+<text class="s m" x="380" y="286" text-anchor="middle">yellow</text>
+<text class="s m" x="20" y="306">bar: seen color change per equal data step</text>
+</svg>
+<figcaption>With jet, equal data steps look unequal (stall at cyan, jump at yellow-green); with viridis they look equal.</figcaption>
+</figure>
+
 Viridis also solves second problem: colorblind accessibility. About 8% of men and 0.5% of women have some form of color vision deficiency, most often red-green. Jet fails these users — large parts of rainbow merge into muddy bands. Viridis, plus plasma, inferno, magma, and cividis, was designed to stay distinguishable under every common form of color vision deficiency.
 
 Practical rule: for **sequential** data (values going low to high), use viridis or siblings. For **diverging** data (values going both directions from center, like correlation coefficients from -1 to +1), use `coolwarm` or `RdBu` centered at zero. For **categorical** data, use distinct hues — seaborn's default palette handles this well.
@@ -280,6 +514,24 @@ Quick note on Altair, another option worth knowing. Altair takes **declarative**
 Visualization in notebook is one thing. Visualization in production pipeline — generating figures automatically, logging them to experiment trackers, running on server with no display — is different discipline.
 
 First production lesson, learned hard way: **memory leaks**. Each matplotlib Figure object allocates memory. In notebook, `plt.show()` renders and garbage collector can clean up. In script or training loop, if you create figures without closing them, each one stays around. Generate thousand figures — one per training epoch, say — and process bloats until crash. Fix: always close what you open.
+
+<figure class="dg">
+<svg viewBox="0 0 440 260" role="img" aria-label="Sketch of process memory over 1000 epochs. Without plt.close the memory climbs steadily until the process crashes. With plt.close each epoch it stays flat.">
+<defs><marker id="b0106ga" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker></defs>
+<path class="ln" d="M50,210 H410 M50,210 V36"/>
+<text class="s m" x="56" y="30">process memory</text>
+<path class="lw" d="M50,188 C150,170 260,110 368,56" marker-end="url(#b0106ga)"/>
+<text class="s wa" x="378" y="52">crash</text>
+<text class="s wa" x="64" y="90">no close: one more</text>
+<text class="s wa" x="64" y="106">Figure per epoch</text>
+<path class="lo" d="M50,188 H410"/>
+<text class="s ok" x="230" y="180" text-anchor="middle">plt.close(fig) every epoch</text>
+<text class="s m" x="50" y="228" text-anchor="middle">0</text>
+<text class="s m" x="410" y="228" text-anchor="middle">1000</text>
+<text class="s m" x="230" y="250" text-anchor="middle">epoch →</text>
+</svg>
+<figcaption>Without plt.close(fig) every epoch adds a Figure and memory climbs to a crash; with it, memory stays flat.</figcaption>
+</figure>
 
 ```python
 for epoch in range(1000):
@@ -333,6 +585,34 @@ Tufte's principle matters now more than ever, because default output from most v
 But dishonest charts are not always about decoration. More dangerous forms are structural. Truncated y-axis — starting at 95% instead of 0% — makes 2% improvement look like 40% jump. Cherry-picked time ranges can turn flat trend into hockey stick. Dual y-axes make unrelated metrics look correlated because scales can be adjusted independently to create any visual relationship you want. I have seen all of these in ML papers and production dashboards.
 
 Truncated axis problem is especially common in ML. When reporting accuracy improvement from 96.2% to 97.1%, starting y-axis at 0% makes improvement invisible. Starting it at 95% makes it dramatic. Neither is absolutely "wrong," but second is misleading if audience misses axis. Honest approach: show full axis AND zoomed inset, or explicitly annotate scale.
+
+<figure class="dg">
+<svg viewBox="0 0 480 280" role="img" aria-label="Left: accuracy bars 96.2 and 97.1 percent on an axis from 0 to 100 percent look almost equal. Right: the same numbers on an axis from 95 to 98 percent make the new bar look almost twice as tall.">
+<text class="h" x="20" y="20">axis from 0%</text>
+<text class="h" x="260" y="20">axis from 95%</text>
+<path class="ln" d="M50,230 H200 M50,230 V50 M45,50 H50"/>
+<text class="s m" x="40" y="234" text-anchor="end">0%</text>
+<text class="s m" x="40" y="54" text-anchor="end">100%</text>
+<rect class="bx" x="80" y="56.8" width="40" height="173.2"/>
+<text class="s" x="100" y="50.8" text-anchor="middle">96.2</text>
+<rect class="bxa" x="140" y="55.2" width="40" height="174.8"/>
+<text class="s" x="160" y="49.2" text-anchor="middle">97.1</text>
+<path class="ln" d="M300,230 H450 M300,230 V50 M295,50 H300"/>
+<text class="s m" x="290" y="234" text-anchor="end">95%</text>
+<text class="s m" x="290" y="54" text-anchor="end">98%</text>
+<rect class="bx" x="330" y="158" width="40" height="72"/>
+<text class="s" x="350" y="152" text-anchor="middle">96.2</text>
+<rect class="bxw" x="390" y="104" width="40" height="126"/>
+<text class="s" x="410" y="98" text-anchor="middle">97.1</text>
+<text class="s m" x="100" y="248" text-anchor="middle">old</text>
+<text class="s m" x="350" y="248" text-anchor="middle">old</text>
+<text class="s m" x="160" y="248" text-anchor="middle">new</text>
+<text class="s m" x="410" y="248" text-anchor="middle">new</text>
+<text class="s ok" x="125" y="272" text-anchor="middle">gain looks small</text>
+<text class="s wa" x="375" y="272" text-anchor="middle">gain looks huge</text>
+</svg>
+<figcaption>Same two numbers: from 0% the gain is small and honest; from 95% it looks almost twice as big.</figcaption>
+</figure>
 
 For house price model, imagine plotting predicted vs. actual prices. If we show only range where model performs well and crop out tail where it falls apart, chart looks great. Senior interviewer or senior engineer will ask: "What happens outside this range?" If you do not have answer — or worse, cropped it deliberately — conversation ends.
 

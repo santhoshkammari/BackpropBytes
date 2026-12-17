@@ -47,6 +47,47 @@ Suppose tiny ML project has three files: `train.py`, `config.yaml`, and `data/da
 
 Mental model that unlocks everything: Git is photo album, not film strip. Each commit is complete photo of project at that moment. File that did not change gets pointer to old photo, not new one. Keep this model in mind. Everything else clicks.
 
+<figure class="dg">
+<svg viewBox="0 0 480 270" role="img" aria-label="Commit 1 and commit 2 each list train.py, config.yaml and dataset.csv. Commit 2 points to a new train.py blob but to the same config and dataset blobs as commit 1.">
+<defs><marker id="b0107aa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b0107ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
+<rect class="bxa" x="20" y="40" width="120" height="30" rx="5"/>
+<text class="s" x="80" y="59.2" text-anchor="middle">commit 1</text>
+<rect class="bxa" x="340" y="40" width="120" height="30" rx="5"/>
+<text class="s" x="400" y="59.2" text-anchor="middle">commit 2</text>
+<text class="s m" x="240" y="30" text-anchor="middle">stored blobs</text>
+<rect class="bx" x="20" y="90" width="120" height="30" rx="5"/>
+<text class="s mono" x="80" y="109.2" text-anchor="middle">train.py</text>
+<rect class="bxw" x="340" y="90" width="120" height="30" rx="5"/>
+<text class="s mono" x="400" y="109.2" text-anchor="middle">train.py</text>
+<rect class="bx" x="20" y="130" width="120" height="30" rx="5"/>
+<text class="s mono" x="80" y="149.2" text-anchor="middle">config.yaml</text>
+<rect class="bx" x="340" y="130" width="120" height="30" rx="5"/>
+<text class="s mono" x="400" y="149.2" text-anchor="middle">config.yaml</text>
+<rect class="bx" x="20" y="170" width="120" height="30" rx="5"/>
+<text class="s mono" x="80" y="189.2" text-anchor="middle">dataset.csv</text>
+<rect class="bx" x="340" y="170" width="120" height="30" rx="5"/>
+<text class="s mono" x="400" y="189.2" text-anchor="middle">dataset.csv</text>
+<rect class="bxo" x="175" y="40" width="130" height="30" rx="5"/>
+<text class="s" x="240" y="59.2" text-anchor="middle">train.py v2</text>
+<rect class="bx" x="175" y="90" width="130" height="30" rx="5"/>
+<text class="s" x="240" y="109.2" text-anchor="middle">train.py v1</text>
+<rect class="bx" x="175" y="130" width="130" height="30" rx="5"/>
+<text class="s" x="240" y="149.2" text-anchor="middle">config</text>
+<rect class="bx" x="175" y="170" width="130" height="30" rx="5"/>
+<text class="s" x="240" y="189.2" text-anchor="middle">dataset</text>
+<path class="ln" d="M140,105 H173" marker-end="url(#b0107aa)"/>
+<path class="ln" d="M140,145 H173" marker-end="url(#b0107aa)"/>
+<path class="ln" d="M140,185 H173" marker-end="url(#b0107aa)"/>
+<path class="lo" d="M340,105 L307,59" marker-end="url(#b0107ab)"/>
+<path class="ln" d="M340,145 H307" marker-end="url(#b0107aa)"/>
+<path class="ln" d="M340,185 H307" marker-end="url(#b0107aa)"/>
+<text class="s wa" x="470" y="236" text-anchor="end">red: edited file</text>
+<text class="s ok" x="20" y="236">unchanged: same blob, stored once</text>
+<text class="s m" x="20" y="256">6 file entries, 4 blobs</text>
+</svg>
+<figcaption>Each commit is a full snapshot, but unchanged files point to the same stored blob, so 6 file entries need only 4 blobs.</figcaption>
+</figure>
+
 Full snapshots raise obvious question: how does Git avoid eating your disk alive? Object model answers that.
 
 ## The Object Model
@@ -98,6 +139,45 @@ Add balanced sampling to training loop
 
 That is commit. Small text file with four fields. Content determines hash, and hash becomes commit identity. Change message by one character and hash changes—it becomes different commit. This immutability is fundamental to Git's integrity. Every commit forms cryptographic chain back to first one—tamper with middle commit and hash changes cascade forward, making damage visible.
 
+<figure class="dg">
+<svg viewBox="0 0 480 350" role="img" aria-label="A commit points to its parent commit and to a root tree. The root tree maps config.yaml and train.py to blobs a8c3f2e1 and 4d9f7a12, and data to a sub-tree.">
+<defs><marker id="b0107ba" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b0107bb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
+<rect class="bx" x="10" y="20" width="125" height="46" rx="5"/>
+<text class="s" x="72.5" y="38.2" text-anchor="middle">parent</text>
+<text class="s mono" x="72.5" y="56.2" text-anchor="middle">3a1b2c4d</text>
+<rect class="bxa" x="165" y="20" width="150" height="46" rx="5"/>
+<text x="240" y="38.9" text-anchor="middle">commit</text>
+<text class="s m" x="240" y="56.2" text-anchor="middle">author, message</text>
+<path class="ln" d="M165,43 H137" marker-end="url(#b0107ba)"/>
+<rect class="bxa" x="165" y="110" width="150" height="46" rx="5"/>
+<text x="240" y="128.9" text-anchor="middle">root tree</text>
+<text class="s m" x="240" y="146.2" text-anchor="middle">names → hashes</text>
+<path class="la" d="M240,66 V108" marker-end="url(#b0107bb)"/>
+<path class="ln" d="M200,156 L87,226" marker-end="url(#b0107ba)"/>
+<path class="ln" d="M240,156 V226" marker-end="url(#b0107ba)"/>
+<path class="ln" d="M280,156 L393,226" marker-end="url(#b0107ba)"/>
+<text class="s mono" x="132" y="190" text-anchor="end">config.yaml</text>
+<text class="s mono" x="246" y="196">train.py</text>
+<text class="s mono" x="352" y="190">data/</text>
+<rect class="bx" x="20" y="228" width="130" height="46" rx="5"/>
+<text x="85" y="246.9" text-anchor="middle">blob</text>
+<text class="s mono" x="85" y="264.2" text-anchor="middle">a8c3f2e1</text>
+<rect class="bx" x="175" y="228" width="130" height="46" rx="5"/>
+<text x="240" y="246.9" text-anchor="middle">blob</text>
+<text class="s mono" x="240" y="264.2" text-anchor="middle">4d9f7a12</text>
+<rect class="bx" x="330" y="228" width="130" height="46" rx="5"/>
+<text x="395" y="246.9" text-anchor="middle">tree</text>
+<text class="s m" x="395" y="264.2" text-anchor="middle">for data/</text>
+<path class="ln" d="M395,274 V292" marker-end="url(#b0107ba)"/>
+<rect class="bx" x="330" y="294" width="130" height="28" rx="5"/>
+<text class="s" x="395" y="312.2" text-anchor="middle">more blobs</text>
+<text class="s m" x="10" y="300">blob: bytes only,</text>
+<text class="s m" x="10" y="316">no file name</text>
+<text class="s ok" x="10" y="342">id of every object = SHA-1 of its content</text>
+</svg>
+<figcaption>The commit points to a tree; the tree holds the names and points to blobs; blobs hold only bytes.</figcaption>
+</figure>
+
 Objects give us content-addressed snapshot store. But how do we navigate it—how do we know which commit is current, and what is branch, really?
 
 ## The Three Trees
@@ -119,6 +199,32 @@ git diff           # working directory vs. staging area
 git diff --staged  # staging area vs. last commit
 git status         # shows the state of all three trees at once
 ```
+
+<figure class="dg">
+<svg viewBox="0 0 500 252" role="img" aria-label="Three boxes: working directory, staging area, repository. git add moves changes from the first to the second, git commit from the second to the third. git diff compares the first two, git diff --staged the last two, git status shows all three.">
+<defs><marker id="b0107ca" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
+<rect class="bx" x="10" y="56" width="120" height="56" rx="5"/>
+<text x="70" y="79.9" text-anchor="middle">working dir</text>
+<text class="s m" x="70" y="97.2" text-anchor="middle">files on disk</text>
+<rect class="bxa" x="190" y="56" width="120" height="56" rx="5"/>
+<text x="250" y="79.9" text-anchor="middle">staging area</text>
+<text class="s m" x="250" y="97.2" text-anchor="middle">index (draft)</text>
+<rect class="bxo" x="370" y="56" width="120" height="56" rx="5"/>
+<text x="430" y="79.9" text-anchor="middle">repository</text>
+<text class="s m" x="430" y="97.2" text-anchor="middle">.git commits</text>
+<path class="la" d="M130,84 H188" marker-end="url(#b0107ca)"/>
+<path class="la" d="M310,84 H368" marker-end="url(#b0107ca)"/>
+<text class="s mono ac" x="160" y="48" text-anchor="middle">git add</text>
+<text class="s mono ac" x="340" y="48" text-anchor="middle">git commit</text>
+<path class="ln" d="M70,134 V140 H250 V134"/>
+<text class="s mono" x="160" y="156" text-anchor="middle">git diff</text>
+<path class="ln" d="M250,178 V184 H430 V178"/>
+<text class="s mono" x="340" y="200" text-anchor="middle">git diff --staged</text>
+<path class="ln" d="M70,222 V228 H430 V222"/>
+<text class="s mono" x="250" y="244" text-anchor="middle">git status: all three</text>
+</svg>
+<figcaption>git add and git commit move changes left to right; each diff command compares one pair of trees.</figcaption>
+</figure>
 
 If working directory is workshop, staging area is box where you pack items before shipping. You choose what goes in box. Commit ships box and seals it permanently. Once sealed, nothing changes—ever.
 
@@ -145,6 +251,57 @@ cat .git/HEAD
 Switch branches with `git checkout feature` or `git switch feature`. Git updates `.git/HEAD` to point to new branch. Then commit happens. Git follows HEAD, finds current branch, and updates that branch's ref file to point to new commit. Mechanism is simple.
 
 **Detached HEAD** happens when HEAD points directly to commit hash instead of branch name. You are looking at specific snapshot but not on named branch. Commits you make become orphaned—not reachable from any branch—unless you create new branch before leaving. First time I saw "detached HEAD state" in terminal, panic. Now I run `git switch -c new-branch-name` and move on.
+
+<figure class="dg">
+<svg viewBox="0 0 480 420" role="img" aria-label="Top: HEAD holds ref: refs/heads/main, main holds a commit hash, a new commit moves main forward. Bottom: detached HEAD holds a commit hash directly; a new commit made there is on no branch.">
+<defs><marker id="b0107da" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="b0107db" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b0107dc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker><marker id="b0107dd" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="10" y="22">On a branch</text>
+<rect class="bxa" x="10" y="36" width="200" height="44" rx="5"/>
+<text class="s" x="110" y="53.2" text-anchor="middle">.git/HEAD</text>
+<text class="s mono" x="110" y="71.2" text-anchor="middle">ref: refs/heads/main</text>
+<rect class="bxa" x="260" y="36" width="210" height="44" rx="5"/>
+<text class="s mono" x="365" y="53.2" text-anchor="middle">refs/heads/main</text>
+<text class="s mono" x="365" y="71.2" text-anchor="middle">a1b2c3d4… (41 bytes)</text>
+<path class="la" d="M210,58 H258" marker-end="url(#b0107da)"/>
+<circle class="bx" cx="140" cy="124" r="14"/>
+<text class="s" x="140" y="128" text-anchor="middle">C1</text>
+<circle class="bx" cx="220" cy="124" r="14"/>
+<text class="s" x="220" y="128" text-anchor="middle">C2</text>
+<circle class="bx" cx="300" cy="124" r="14"/>
+<text class="s" x="300" y="128" text-anchor="middle">C3</text>
+<circle class="bxo dash" cx="380" cy="124" r="14"/>
+<text class="s" x="380" y="128" text-anchor="middle">C4</text>
+<path class="ln" d="M206,124 L156,124" marker-end="url(#b0107db)"/>
+<path class="ln" d="M286,124 L236,124" marker-end="url(#b0107db)"/>
+<path class="ln" d="M366,124 L316,124" marker-end="url(#b0107db)"/>
+<path class="la" d="M330,80 L308,108" marker-end="url(#b0107da)"/>
+<path class="lo dash" d="M400,80 L390,106" marker-end="url(#b0107dc)"/>
+<text class="s m" x="10" y="170">new commit: Git writes its hash into main</text>
+<path class="gr" d="M10,186 H470"/>
+<text class="h" x="10" y="212">Detached HEAD</text>
+<rect class="bxw" x="10" y="226" width="200" height="44" rx="5"/>
+<text class="s" x="110" y="243.2" text-anchor="middle">.git/HEAD</text>
+<text class="s m" x="110" y="261.2" text-anchor="middle">a hash, no branch</text>
+<rect class="bx" x="330" y="226" width="140" height="44" rx="5"/>
+<text class="s mono" x="400" y="252.2" text-anchor="middle">main</text>
+<circle class="bx" cx="140" cy="314" r="14"/>
+<text class="s" x="140" y="318" text-anchor="middle">C1</text>
+<circle class="bx" cx="220" cy="314" r="14"/>
+<text class="s" x="220" y="318" text-anchor="middle">C2</text>
+<circle class="bx" cx="300" cy="314" r="14"/>
+<text class="s" x="300" y="318" text-anchor="middle">C3</text>
+<path class="ln" d="M206,314 L156,314" marker-end="url(#b0107db)"/>
+<path class="ln" d="M286,314 L236,314" marker-end="url(#b0107db)"/>
+<path class="lw" d="M150,270 L208,300" marker-end="url(#b0107dd)"/>
+<path class="ln" d="M400,270 L312,302" marker-end="url(#b0107db)"/>
+<circle class="bxw dash" cx="220" cy="374" r="14"/>
+<text class="s" x="220" y="378" text-anchor="middle">N</text>
+<path class="lw" d="M220,360 L220,330" marker-end="url(#b0107dd)"/>
+<text class="s wa" x="244" y="378">orphan if you leave</text>
+<text class="s ok" x="10" y="410">fix: git switch -c new-branch-name</text>
+</svg>
+<figcaption>A branch is a file holding one commit hash and HEAD names the branch; when HEAD holds a hash itself, new commits belong to no branch.</figcaption>
+</figure>
 
 **Tags** work similarly. Lightweight tags are ref files in `.git/refs/tags/`—like branches, but they do not move when you commit. Annotated tags are full objects with their own hash, author, and message, pointed to by ref. Both are stable named bookmarks to specific commits—usually release versions.
 
@@ -178,6 +335,81 @@ git rebase main     # replay feature commits on top of latest main
 
 But catch exists. Replaying commits creates new commits—new parent, new hash—even if diff is identical. Old commits still exist in object store, but branch now points to new ones. If someone else pulled your feature branch and based work on old commits, they now have commits that no longer exist on any branch. Their history diverged from yours in painful way.
 
+<figure class="dg">
+<svg viewBox="0 0 480 424" role="img" aria-label="Fast-forward: main moves from B to D, no new commit. Three-way merge: a merge commit M with two parents joins main and feature. Rebase: feature commits are replayed as D' and E' after C with new hashes; old D and E stay in the store on no branch.">
+<defs><marker id="b0107ea" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b0107eb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker><marker id="b0107ec" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="10" y="20">fast-forward</text>
+<circle class="bx" cx="60" cy="62" r="14"/>
+<text class="s" x="60" y="66" text-anchor="middle">A</text>
+<circle class="bx" cx="130" cy="62" r="14"/>
+<text class="s" x="130" y="66" text-anchor="middle">B</text>
+<circle class="bxa" cx="200" cy="62" r="14"/>
+<text class="s" x="200" y="66" text-anchor="middle">C</text>
+<circle class="bxa" cx="270" cy="62" r="14"/>
+<text class="s" x="270" y="66" text-anchor="middle">D</text>
+<path class="ln" d="M116,62 L76,62" marker-end="url(#b0107ea)"/>
+<path class="ln" d="M186,62 L146,62" marker-end="url(#b0107ea)"/>
+<path class="ln" d="M256,62 L216,62" marker-end="url(#b0107ea)"/>
+<text class="s m" x="130" y="40" text-anchor="middle">main</text>
+<text class="s ok" x="270" y="40" text-anchor="middle">main</text>
+<path class="lo dash" d="M154,36 H244" marker-end="url(#b0107eb)"/>
+<text class="s ac" x="235" y="96" text-anchor="middle">feature</text>
+<text class="s ok" x="300" y="66">no new commit</text>
+<path class="gr" d="M10,112 H470"/>
+<text class="h" x="10" y="134">three-way merge</text>
+<circle class="bx" cx="60" cy="200" r="14"/>
+<text class="s" x="60" y="204" text-anchor="middle">A</text>
+<circle class="bx" cx="140" cy="170" r="14"/>
+<text class="s" x="140" y="174" text-anchor="middle">B</text>
+<circle class="bx" cx="220" cy="170" r="14"/>
+<text class="s" x="220" y="174" text-anchor="middle">C</text>
+<circle class="bxa" cx="140" cy="230" r="14"/>
+<text class="s" x="140" y="234" text-anchor="middle">D</text>
+<circle class="bxa" cx="220" cy="230" r="14"/>
+<text class="s" x="220" y="234" text-anchor="middle">E</text>
+<circle class="bxo" cx="310" cy="200" r="14"/>
+<text class="s" x="310" y="204" text-anchor="middle">M</text>
+<path class="ln" d="M127,175 L75,194" marker-end="url(#b0107ea)"/>
+<path class="ln" d="M206,170 L156,170" marker-end="url(#b0107ea)"/>
+<path class="ln" d="M127,225 L75,206" marker-end="url(#b0107ea)"/>
+<path class="ln" d="M206,230 L156,230" marker-end="url(#b0107ea)"/>
+<path class="lo" d="M297,196 L235,175" marker-end="url(#b0107eb)"/>
+<path class="lo" d="M297,204 L235,225" marker-end="url(#b0107eb)"/>
+<text class="s m" x="60" y="180" text-anchor="middle">ancestor</text>
+<text class="s m" x="220" y="150" text-anchor="middle">main</text>
+<text class="s ac" x="220" y="262" text-anchor="middle">feature</text>
+<text class="s ok" x="334" y="196">merge commit</text>
+<text class="s ok" x="334" y="212">2 parents</text>
+<path class="gr" d="M10,276 H470"/>
+<text class="h" x="10" y="298">rebase</text>
+<circle class="bx" cx="60" cy="338" r="14"/>
+<text class="s" x="60" y="342" text-anchor="middle">A</text>
+<circle class="bx" cx="140" cy="338" r="14"/>
+<text class="s" x="140" y="342" text-anchor="middle">B</text>
+<circle class="bx" cx="220" cy="338" r="14"/>
+<text class="s" x="220" y="342" text-anchor="middle">C</text>
+<circle class="bxa" cx="300" cy="338" r="14"/>
+<text class="s" x="300" y="342" text-anchor="middle">D'</text>
+<circle class="bxa" cx="380" cy="338" r="14"/>
+<text class="s" x="380" y="342" text-anchor="middle">E'</text>
+<path class="ln" d="M126,338 L76,338" marker-end="url(#b0107ea)"/>
+<path class="ln" d="M206,338 L156,338" marker-end="url(#b0107ea)"/>
+<path class="la" d="M286,338 L236,338" marker-end="url(#b0107ec)"/>
+<path class="la" d="M366,338 L316,338" marker-end="url(#b0107ec)"/>
+<text class="s m" x="220" y="316" text-anchor="middle">main</text>
+<text class="s ac" x="380" y="316" text-anchor="middle">feature</text>
+<text class="s ac" x="340" y="374" text-anchor="middle">new hashes</text>
+<circle class="bx dash" cx="140" cy="396" r="14"/>
+<text class="s" x="140" y="400" text-anchor="middle">D</text>
+<circle class="bx dash" cx="220" cy="396" r="14"/>
+<text class="s" x="220" y="400" text-anchor="middle">E</text>
+<path class="ln dash" d="M129,388 L73,347" marker-end="url(#b0107ea)"/>
+<path class="ln dash" d="M206,396 L156,396" marker-end="url(#b0107ea)"/>
+<text class="s m" x="246" y="400">old D, E: on no branch</text>
+</svg>
+<figcaption>Fast-forward only moves the pointer, merge adds a two-parent commit, and rebase copies your commits with new hashes.</figcaption>
+</figure>
+
 Golden rule: **never rebase commits that other people have already pulled**. Local branch you have not pushed? Rebase away. Shared branch? Do not. I rebased shared branch once while colleague was actively working on it. Team lost half day figuring out what happened and reconstructing work. Bad afternoon.
 
 ## When Everything Goes Wrong
@@ -202,6 +434,43 @@ Even after hard reset seems to destroy last three commits, those commits still s
 ### Bisect — Binary Search for Bugs
 
 **Bisect** is one of Git's most underused superpowers. Code worked at commit A and is broken at commit Z, with 200 commits in between. Git bisect performs binary search: it checks out midpoint, you test it, tell Git good or bad, and Git cuts range in half. Repeat until exact commit that introduced bug appears. For 200 commits, that is at most 8 tests.
+
+<figure class="dg">
+<svg viewBox="0 0 490 290" role="img" aria-label="Bars shrink by half at each test: 200, 100, 50, 25, 13, 7, 4, 2, 1 commits left. After 8 tests one commit is left: the first bad one.">
+<text class="s ok" x="90" y="22">good A</text>
+<text class="s wa" x="450" y="22" text-anchor="end">bad Z</text>
+<rect class="bx" x="90" y="34" width="360" height="16"/>
+<text class="s m" x="10" y="47">start</text>
+<text class="s" x="456" y="47">200</text>
+<rect class="bxa" x="90" y="58" width="180" height="16"/>
+<text class="s m" x="10" y="71">test 1</text>
+<text class="s" x="276" y="71">100</text>
+<rect class="bxa" x="90" y="82" width="90" height="16"/>
+<text class="s m" x="10" y="95">test 2</text>
+<text class="s" x="186" y="95">50</text>
+<rect class="bxa" x="90" y="106" width="45" height="16"/>
+<text class="s m" x="10" y="119">test 3</text>
+<text class="s" x="141" y="119">25</text>
+<rect class="bxa" x="90" y="130" width="23" height="16"/>
+<text class="s m" x="10" y="143">test 4</text>
+<text class="s" x="119" y="143">13</text>
+<rect class="bxa" x="90" y="154" width="13" height="16"/>
+<text class="s m" x="10" y="167">test 5</text>
+<text class="s" x="109" y="167">7</text>
+<rect class="bxa" x="90" y="178" width="7" height="16"/>
+<text class="s m" x="10" y="191">test 6</text>
+<text class="s" x="103" y="191">4</text>
+<rect class="bxa" x="90" y="202" width="4" height="16"/>
+<text class="s m" x="10" y="215">test 7</text>
+<text class="s" x="100" y="215">2</text>
+<rect class="bxo" x="90" y="226" width="4" height="16"/>
+<text class="s m" x="10" y="239">test 8</text>
+<text class="s" x="100" y="239">1</text>
+<text class="s ok" x="118" y="239">first bad commit</text>
+<text class="s" x="10" y="276">200 commits: at most 8 tests (2⁸ = 256)</text>
+</svg>
+<figcaption>Each test cuts the suspect range in half, so 200 commits need at most 8 tests.</figcaption>
+</figure>
 
 ```bash
 git bisect start
@@ -239,6 +508,39 @@ git reset --hard HEAD~1    # undo last commit; changes DESTROYED
 ```
 
 Soft reset is most useful. Made commit with bad message? `git reset --soft HEAD~1`, fix message, recommit. Need to break big commit into smaller ones? Soft reset, re-add carefully. Mixed reset is default and fine for most cases. Hard reset needs caution—it discards working directory changes too. But even then: commit object still exists. Reflog still points to it. You can get it back within 90-day window.
+
+<figure class="dg">
+<svg viewBox="0 0 500 236" role="img" aria-label="Grid of reset modes. All three move the branch back to HEAD~1. Soft keeps the changes staged. Mixed resets staging and keeps the changes in the working directory. Hard resets both and wipes the changes.">
+<text class="s m" x="170" y="22" text-anchor="middle">branch</text>
+<text class="s m" x="300" y="22" text-anchor="middle">staging</text>
+<text class="s m" x="430" y="22" text-anchor="middle">working dir</text>
+<text class="mono" x="10" y="57">--soft</text>
+<rect class="bxa" x="110" y="34" width="120" height="36" rx="5"/>
+<text class="s mono" x="170" y="56.2" text-anchor="middle">HEAD~1</text>
+<rect class="bxo" x="240" y="34" width="120" height="36" rx="5"/>
+<text class="s" x="300" y="56.2" text-anchor="middle">changes kept</text>
+<rect class="bx" x="370" y="34" width="120" height="36" rx="5"/>
+<text class="s" x="430" y="56.2" text-anchor="middle">untouched</text>
+<text class="mono" x="10" y="101">--mixed</text>
+<rect class="bxa" x="110" y="78" width="120" height="36" rx="5"/>
+<text class="s mono" x="170" y="100.2" text-anchor="middle">HEAD~1</text>
+<rect class="bx" x="240" y="78" width="120" height="36" rx="5"/>
+<text class="s" x="300" y="100.2" text-anchor="middle">reset</text>
+<rect class="bxo" x="370" y="78" width="120" height="36" rx="5"/>
+<text class="s" x="430" y="100.2" text-anchor="middle">changes kept</text>
+<text class="mono" x="10" y="145">--hard</text>
+<rect class="bxa" x="110" y="122" width="120" height="36" rx="5"/>
+<text class="s mono" x="170" y="144.2" text-anchor="middle">HEAD~1</text>
+<rect class="bx" x="240" y="122" width="120" height="36" rx="5"/>
+<text class="s" x="300" y="144.2" text-anchor="middle">reset</text>
+<rect class="bxw" x="370" y="122" width="120" height="36" rx="5"/>
+<text class="s" x="430" y="144.2" text-anchor="middle">wiped</text>
+<text class="s m" x="10" y="180">--mixed is the default</text>
+<text class="s ok" x="10" y="204">even after --hard: the commit object stays</text>
+<text class="s ok" x="10" y="222">in the reflog for 90 days</text>
+</svg>
+<figcaption>All three modes move the branch back; they differ in where your changes end up, and --hard wipes them.</figcaption>
+</figure>
 
 Reason these rescue tools exist—the reason reflog can recover from hard reset, reason bisect can navigate hundreds of commits efficiently—is object model. Commits are immutable and content-addressed. They do not get deleted because branch stops pointing to them. Understanding internals is not academic. It changes how mistakes feel.
 
@@ -297,6 +599,35 @@ dvc add data/train.csv
 ```
 
 This does two things. First, it adds `data/train.csv` to `.gitignore`, so Git ignores actual file. Second, it creates `data/train.csv.dvc`—small text file containing file's hash and size, which *does* go in Git. When collaborator clones repo and runs `dvc pull`, DVC fetches actual data from remote storage (S3, GCS, Azure, SSH—DVC supports all of them). Git history stays lean. Data stays versioned.
+
+<figure class="dg">
+<svg viewBox="0 0 480 296" role="img" aria-label="Git holds train.py, a small train.csv.dvc file with hash and size, and .gitignore. Remote storage such as S3 or GCS holds the real train.csv. dvc push sends the file from your disk to the remote, dvc pull brings it back.">
+<defs><marker id="b0107ha" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b0107hb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
+<rect class="bxa" x="10" y="20" width="210" height="140" rx="5"/>
+<text class="s ac" x="20" y="42">Git repo (small text)</text>
+<text class="s mono" x="24" y="66">train.py</text>
+<text class="s mono" x="24" y="85">train.csv.dvc</text>
+<text class="s m" x="24" y="104">  hash + size</text>
+<text class="s mono" x="24" y="123">.gitignore</text>
+<text class="s m" x="24" y="142">  data/train.csv</text>
+<rect class="bxo" x="280" y="20" width="190" height="140" rx="5"/>
+<text class="s ok" x="290" y="42">remote storage</text>
+<text class="s mono" x="294" y="72">train.csv</text>
+<text class="s m" x="294" y="91">  real bytes</text>
+<text class="s m" x="294" y="124">S3, GCS, Azure,</text>
+<text class="s m" x="294" y="143">SSH</text>
+<path class="ln dash" d="M126,81 H278" marker-end="url(#b0107ha)"/>
+<text class="s m" x="250" y="72" text-anchor="middle">names</text>
+<rect class="bx" x="130" y="214" width="220" height="56" rx="5"/>
+<text class="s mono" x="240" y="237.2" text-anchor="middle">your disk: data/train.csv</text>
+<text class="s m" x="240" y="255.2" text-anchor="middle">real file, Git ignores it</text>
+<path class="lo" d="M330,212 L392,162" marker-end="url(#b0107hb)"/>
+<path class="lo" d="M420,162 L358,240" marker-end="url(#b0107hb)"/>
+<text class="s mono ok" x="404" y="204">dvc pull</text>
+<text class="s mono ok" x="352" y="190" text-anchor="end">dvc push</text>
+</svg>
+<figcaption>Git keeps only the small .dvc pointer; the real data lives in remote storage and moves with dvc push and dvc pull.</figcaption>
+</figure>
 
 DVC also defines pipelines. `dvc.yaml` describes ML workflow as DAG of stages—preprocess, train, evaluate—each with defined inputs and outputs. Run `dvc repro` and DVC reruns only stages whose inputs changed. This is reproducibility infrastructure: given commit and data version, you can reproduce exact model that produced result.
 

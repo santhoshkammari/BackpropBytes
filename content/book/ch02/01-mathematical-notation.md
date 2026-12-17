@@ -55,6 +55,52 @@ Not every paper follows this. Some use plain letters for everything and force co
 
 Back to attention formula: `Q`, `K`, `V` are uppercase. They are matrices. Each has tokens in rows, features in columns. First puzzle piece solved.
 
+<figure class="dg">
+<svg viewBox="0 0 480 246" role="img" aria-label="Four object types: a scalar is one number, a vector is a 1D list, a matrix is a 2D grid, a tensor has 3 or more axes. Each extra axis adds one index.">
+<text class="h" x="60" y="24" text-anchor="middle">scalar</text>
+<text class="s m mono" x="60" y="44" text-anchor="middle">x</text>
+<text class="h" x="180" y="24" text-anchor="middle">vector</text>
+<text class="s m mono" x="180" y="44" text-anchor="middle">bold x</text>
+<text class="h" x="300" y="24" text-anchor="middle">matrix</text>
+<text class="s m mono" x="300" y="44" text-anchor="middle">bold X</text>
+<text class="h" x="420" y="24" text-anchor="middle">tensor</text>
+<text class="s m mono" x="420" y="44" text-anchor="middle">curly X</text>
+<rect class="bxa" x="38" y="86" width="44" height="30" rx="3"/>
+<text class="mono" x="60" y="105.9" text-anchor="middle">0.01</text>
+<rect class="bxa" x="160" y="62" width="40" height="26" rx="0"/>
+<text class="mono" x="180" y="79.9" text-anchor="middle">1.0</text>
+<rect class="bxa" x="160" y="88" width="40" height="26" rx="0"/>
+<text class="mono" x="180" y="105.9" text-anchor="middle">2.0</text>
+<rect class="bxa" x="160" y="114" width="40" height="26" rx="0"/>
+<text class="mono" x="180" y="131.9" text-anchor="middle">3.0</text>
+<rect class="bxa" x="258" y="62" width="28" height="26"/>
+<rect class="bxa" x="286" y="62" width="28" height="26"/>
+<rect class="bxa" x="314" y="62" width="28" height="26"/>
+<rect class="bx" x="258" y="88" width="28" height="26"/>
+<rect class="bx" x="286" y="88" width="28" height="26"/>
+<rect class="bx" x="314" y="88" width="28" height="26"/>
+<rect class="bx" x="258" y="114" width="28" height="26"/>
+<rect class="bx" x="286" y="114" width="28" height="26"/>
+<rect class="bx" x="314" y="114" width="28" height="26"/>
+<rect class="bx" x="408" y="62" width="60" height="60"/>
+<rect class="bx" x="400" y="72" width="60" height="60"/>
+<rect class="bxa" x="392" y="82" width="60" height="60"/>
+<path class="gr" d="M412,82 H452 M412,102 H452 M412,122 H452 M412,82 V142 M432,82 V142"/>
+<text class="s" x="60" y="166" text-anchor="middle">0 axes</text>
+<text class="s ac mono" x="60" y="186" text-anchor="middle">x</text>
+<text class="s" x="180" y="166" text-anchor="middle">1 axis</text>
+<text class="s ac mono" x="180" y="186" text-anchor="middle">x[i]</text>
+<text class="s" x="300" y="166" text-anchor="middle">2 axes</text>
+<text class="s ac mono" x="300" y="186" text-anchor="middle">X[i][j]</text>
+<text class="s" x="420" y="166" text-anchor="middle">3+ axes</text>
+<text class="s ac mono" x="420" y="186" text-anchor="middle">X[b][i][j]</text>
+<line class="gr" x1="20" y1="202" x2="460" y2="202"/>
+<text class="s" x="20" y="222">Q, K, V are uppercase: matrices</text>
+<text class="s m" x="20" y="240">tokens in rows, features in columns</text>
+</svg>
+<figcaption>Each object type adds one axis and one index; Q, K and V are uppercase, so they are matrices.</figcaption>
+</figure>
+
 ## Greek Letters: The Ten That Cover 90% of ML
 
 Greek letters look exotic, but reason is same as `i` for loop counters — convention. These cover most ML papers:
@@ -97,6 +143,44 @@ In attention formula, `Kᵀ` is K transposed — keys matrix flips so `QKᵀ` pr
 
 Same typographic slot means four different things. Big confusion source for engineers reading ML papers. Only fix: use context. Check attached symbol, notation section, shapes.
 
+<figure class="dg">
+<svg viewBox="0 0 480 300" role="img" aria-label="The superscript slot can mean sample index, power, transpose or inverse. The subscript slot can mean an index or a label.">
+<defs><marker id="b0201b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="20" y="22">Same spot, different jobs</text>
+<rect class="bxa" x="20" y="92" width="140" height="36" rx="5"/>
+<text x="90" y="114.9" text-anchor="middle">superscript</text>
+<rect class="bx" x="200" y="40" width="270" height="30" rx="4"/>
+<text class="mono ac" x="214" y="60">x⁽³⁾</text>
+<text x="270" y="60">3rd training sample</text>
+<path class="ln" d="M160,110 C180,110 178,55 198,55" marker-end="url(#b0201b)"/>
+<rect class="bx" x="200" y="76" width="270" height="30" rx="4"/>
+<text class="mono ac" x="214" y="96">x²</text>
+<text x="270" y="96">power: x squared</text>
+<path class="ln" d="M160,110 C180,110 178,91 198,91" marker-end="url(#b0201b)"/>
+<rect class="bx" x="200" y="112" width="270" height="30" rx="4"/>
+<text class="mono ac" x="214" y="132">Xᵀ</text>
+<text x="270" y="132">transpose of X</text>
+<path class="ln" d="M160,110 C180,110 178,127 198,127" marker-end="url(#b0201b)"/>
+<rect class="bx" x="200" y="148" width="270" height="30" rx="4"/>
+<text class="mono ac" x="214" y="168">W⁻¹</text>
+<text x="270" y="168">inverse of W</text>
+<path class="ln" d="M160,110 C180,110 178,163 198,163" marker-end="url(#b0201b)"/>
+<line class="gr" x1="20" y1="192" x2="460" y2="192"/>
+<rect class="bxa" x="20" y="216" width="140" height="36" rx="5"/>
+<text x="90" y="238.9" text-anchor="middle">subscript</text>
+<rect class="bx" x="200" y="204" width="270" height="30" rx="4"/>
+<text class="mono ac" x="214" y="224">xᵢ</text>
+<text x="270" y="224">index: x[i]</text>
+<path class="ln" d="M160,234 C180,234 178,219 198,219" marker-end="url(#b0201b)"/>
+<rect class="bx" x="200" y="240" width="270" height="30" rx="4"/>
+<text class="mono ac" x="214" y="260">dₖ</text>
+<text x="270" y="260">label: key size</text>
+<path class="ln" d="M160,234 C180,234 178,255 198,255" marker-end="url(#b0201b)"/>
+<text class="s m" x="20" y="290">Parens on top: sample. No parens: power.</text>
+</svg>
+<figcaption>One slot, many jobs: read the symbol it sits on and the context to know which job it does.</figcaption>
+</figure>
+
 ## Decorators: What Sits on Top of Variables
 
 Symbols also wear small decorations that change meaning. Think adjectives on noun.
@@ -133,6 +217,65 @@ y_hat = np.array([2.8, 5.2, 2.3, 6.8])
 mse = np.mean((y - y_hat) ** 2)  # 0.04
 ```
 
+<figure class="dg">
+<svg viewBox="0 0 480 250" role="img" aria-label="MSE worked out: four squared differences of 0.04 add to 0.16, then divide by n equals 4 to get 0.04.">
+<defs><marker id="b0201ca" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="b0201c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="s m" x="34" y="28" text-anchor="middle">i</text>
+<text class="s mono" x="94" y="28" text-anchor="middle">y</text>
+<text class="s mono" x="160" y="28" text-anchor="middle">ŷ</text>
+<text class="s mono" x="236" y="28" text-anchor="middle">y − ŷ</text>
+<text class="s mono" x="330" y="28" text-anchor="middle">(y − ŷ)²</text>
+<text class="s m" x="34" y="61" text-anchor="middle">1</text>
+<rect class="bx" x="70" y="40" width="48" height="28" rx="3"/>
+<text class="mono" x="94" y="58.9" text-anchor="middle">3.0</text>
+<rect class="bx" x="136" y="40" width="48" height="28" rx="3"/>
+<text class="mono" x="160" y="58.9" text-anchor="middle">2.8</text>
+<rect class="bx" x="206" y="40" width="60" height="28" rx="3"/>
+<text class="mono" x="236" y="58.9" text-anchor="middle">0.2</text>
+<rect class="bxa" x="296" y="40" width="68" height="28" rx="3"/>
+<text class="mono" x="330" y="58.9" text-anchor="middle">0.04</text>
+<text class="s m" x="34" y="93" text-anchor="middle">2</text>
+<rect class="bx" x="70" y="72" width="48" height="28" rx="3"/>
+<text class="mono" x="94" y="90.9" text-anchor="middle">5.0</text>
+<rect class="bx" x="136" y="72" width="48" height="28" rx="3"/>
+<text class="mono" x="160" y="90.9" text-anchor="middle">5.2</text>
+<rect class="bx" x="206" y="72" width="60" height="28" rx="3"/>
+<text class="mono" x="236" y="90.9" text-anchor="middle">−0.2</text>
+<rect class="bxa" x="296" y="72" width="68" height="28" rx="3"/>
+<text class="mono" x="330" y="90.9" text-anchor="middle">0.04</text>
+<text class="s m" x="34" y="125" text-anchor="middle">3</text>
+<rect class="bx" x="70" y="104" width="48" height="28" rx="3"/>
+<text class="mono" x="94" y="122.9" text-anchor="middle">2.5</text>
+<rect class="bx" x="136" y="104" width="48" height="28" rx="3"/>
+<text class="mono" x="160" y="122.9" text-anchor="middle">2.3</text>
+<rect class="bx" x="206" y="104" width="60" height="28" rx="3"/>
+<text class="mono" x="236" y="122.9" text-anchor="middle">0.2</text>
+<rect class="bxa" x="296" y="104" width="68" height="28" rx="3"/>
+<text class="mono" x="330" y="122.9" text-anchor="middle">0.04</text>
+<text class="s m" x="34" y="157" text-anchor="middle">4</text>
+<rect class="bx" x="70" y="136" width="48" height="28" rx="3"/>
+<text class="mono" x="94" y="154.9" text-anchor="middle">7.0</text>
+<rect class="bx" x="136" y="136" width="48" height="28" rx="3"/>
+<text class="mono" x="160" y="154.9" text-anchor="middle">6.8</text>
+<rect class="bx" x="206" y="136" width="60" height="28" rx="3"/>
+<text class="mono" x="236" y="154.9" text-anchor="middle">0.2</text>
+<rect class="bxa" x="296" y="136" width="68" height="28" rx="3"/>
+<text class="mono" x="330" y="154.9" text-anchor="middle">0.04</text>
+<path class="la" d="M366,54 H376 V152 H366"/>
+<path class="la" d="M376,103 H392" marker-end="url(#b0201ca)"/>
+<rect class="bxa" x="394" y="86" width="78" height="34" rx="5"/>
+<text class="mono" x="433" y="107.9" text-anchor="middle">Σ = 0.16</text>
+<path class="ln" d="M433,120 V150" marker-end="url(#b0201c)"/>
+<text class="s" x="440" y="142">÷ 4</text>
+<rect class="bxo" x="394" y="152" width="78" height="34" rx="5"/>
+<text class="mono" x="433" y="173.9" text-anchor="middle">0.04</text>
+<text class="s ok" x="433" y="204" text-anchor="middle">MSE</text>
+<text class="s mono" x="20" y="210">for i in 1..n:  add (yᵢ − ŷᵢ)²</text>
+<text class="s m" x="20" y="236">then divide by n</text>
+</svg>
+<figcaption>Σ is a loop that adds the last column; dividing by n = 4 gives the mean, 0.04.</figcaption>
+</figure>
+
 Now products. Likelihood function for independent data points:
 
 ```text
@@ -165,6 +308,38 @@ losses = np.array([0.9, 0.3, 0.7, 0.1, 0.5])
 np.min(losses)      # 0.1  — the smallest loss value
 np.argmin(losses)   # 3    — the INDEX that achieves it
 ```
+
+<figure class="dg">
+<svg viewBox="0 0 440 284" role="img" aria-label="Bar chart of losses 0.9, 0.3, 0.7, 0.1, 0.5 at index 0 to 4. min is the smallest height, 0.1. argmin is its position, index 3.">
+<path class="ln" d="M60,40 V200 H410"/>
+<text class="s m" x="20" y="30">loss</text>
+<rect class="bx" x="78" y="56" width="40" height="144"/>
+<text class="s" x="98" y="50" text-anchor="middle">0.9</text>
+<text class="s m" x="98" y="218" text-anchor="middle">0</text>
+<rect class="bx" x="146" y="152" width="40" height="48"/>
+<text class="s" x="166" y="146" text-anchor="middle">0.3</text>
+<text class="s m" x="166" y="218" text-anchor="middle">1</text>
+<rect class="bx" x="214" y="88" width="40" height="112"/>
+<text class="s" x="234" y="82" text-anchor="middle">0.7</text>
+<text class="s m" x="234" y="218" text-anchor="middle">2</text>
+<rect class="bxo" x="282" y="184" width="40" height="16"/>
+<text class="s" x="302" y="178" text-anchor="middle">0.1</text>
+<text class="s ok" x="302" y="218" text-anchor="middle">3</text>
+<rect class="bx" x="350" y="120" width="40" height="80"/>
+<text class="s" x="370" y="114" text-anchor="middle">0.5</text>
+<text class="s m" x="370" y="218" text-anchor="middle">4</text>
+<path class="lo dash" d="M60,184 H280"/>
+<text class="s ok" x="54" y="188" text-anchor="end">0.1</text>
+<text class="s m" x="230" y="236" text-anchor="middle">index</text>
+<text class="s mono" x="20" y="258">min(losses)</text>
+<text class="s mono" x="140" y="258">= 0.1</text>
+<text class="s m" x="200" y="258">the value (height)</text>
+<text class="s mono ok" x="20" y="276">argmin(losses)</text>
+<text class="s mono ok" x="140" y="276">= 3</text>
+<text class="s m" x="200" y="276">the index (position)</text>
+</svg>
+<figcaption>min reads the height of the lowest bar (0.1); argmin reads where that bar stands (index 3).</figcaption>
+</figure>
 
 In ML training, `argmin_θ L(θ)` is what optimizer does every step — nudging θ toward value that minimizes loss. Optimization field studies how to do this efficiently.
 
@@ -250,6 +425,51 @@ scores = np.einsum('bqd,bkd->bqk', Q, K)  # 8×10×10
 
 Last example is core of self-attention. `Q` and `K` share batch dimension `b` (kept in output) and feature dimension `d` (summed over — present in both inputs, absent in output). Result is score matrix for each batch, with one score for every query-key pair. That is `QKᵀ` from attention formula, written as one string.
 
+<figure class="dg">
+<svg viewBox="0 0 480 270" role="img" aria-label="einsum bqd,bkd to bqk: b is in both inputs and the output so it is kept, d is in both inputs but not the output so it is summed, q and k become the result axes.">
+<text class="s mono" x="20" y="22">einsum('bqd,bkd-&gt;bqk', Q, K)</text>
+<text class="h" x="26" y="58" text-anchor="middle">Q</text>
+<rect class="bxo" x="48" y="36" width="64" height="32" rx="4"/>
+<text class="mono" x="80" y="56.9" text-anchor="middle">b 8</text>
+<rect class="bxa" x="118" y="36" width="64" height="32" rx="4"/>
+<text class="mono" x="150" y="56.9" text-anchor="middle">q 10</text>
+<rect class="bxw" x="188" y="36" width="64" height="32" rx="4"/>
+<text class="mono" x="220" y="56.9" text-anchor="middle">d 64</text>
+<text class="s mono m" x="262" y="57">(8, 10, 64)</text>
+<text class="h" x="26" y="102" text-anchor="middle">K</text>
+<rect class="bxo" x="48" y="80" width="64" height="32" rx="4"/>
+<text class="mono" x="80" y="100.9" text-anchor="middle">b 8</text>
+<rect class="bxa" x="118" y="80" width="64" height="32" rx="4"/>
+<text class="mono" x="150" y="100.9" text-anchor="middle">k 10</text>
+<rect class="bxw" x="188" y="80" width="64" height="32" rx="4"/>
+<text class="mono" x="220" y="100.9" text-anchor="middle">d 64</text>
+<text class="s mono m" x="262" y="101">(8, 10, 64)</text>
+<line class="gr" x1="48" y1="130" x2="250" y2="130"/>
+<text class="h" x="26" y="166" text-anchor="middle">S</text>
+<rect class="bxo" x="48" y="144" width="64" height="32" rx="4"/>
+<text class="mono" x="80" y="164.9" text-anchor="middle">b 8</text>
+<rect class="bxa" x="118" y="144" width="64" height="32" rx="4"/>
+<text class="mono" x="150" y="164.9" text-anchor="middle">q 10</text>
+<rect class="bxa" x="188" y="144" width="64" height="32" rx="4"/>
+<text class="mono" x="220" y="164.9" text-anchor="middle">k 10</text>
+<text class="s mono m" x="262" y="165">(8, 10, 10)</text>
+<rect class="bx" x="412" y="40" width="60" height="60"/>
+<rect class="bx" x="404" y="48" width="60" height="60"/>
+<rect class="bxa" x="396" y="56" width="60" height="60"/>
+<path class="gr" d="M396,71 H456 M396,86 H456 M396,101 H456 M411,56 V116 M426,56 V116 M441,56 V116"/>
+<text class="s" x="430" y="136" text-anchor="middle">S: 8 grids</text>
+<text class="s m" x="430" y="152" text-anchor="middle">10 × 10</text>
+<line class="gr" x1="20" y1="192" x2="460" y2="192"/>
+<rect class="bxo" x="20" y="206" width="14" height="14" rx="2"/>
+<text class="s" x="44" y="218">b: in inputs and output: kept</text>
+<rect class="bxw" x="20" y="228" width="14" height="14" rx="2"/>
+<text class="s" x="44" y="240">d: in both inputs only: summed</text>
+<rect class="bxa" x="20" y="250" width="14" height="14" rx="2"/>
+<text class="s" x="44" y="262">q, k: one input each: result axes</text>
+</svg>
+<figcaption>Letters in both inputs but not the output (d) are summed away; letters in the output (b, q, k) stay.</figcaption>
+</figure>
+
 Complex einsum patterns still make many people write shapes on paper. Fine. Goal is not speed. Goal is precision.
 
 ## Blackboard Bold and Calligraphic Fonts
@@ -277,6 +497,45 @@ L = -(1/n) Σᵢ [yᵢ ln(pᵢ) + (1-yᵢ) ln(1-pᵢ)]
 ```
 
 Three names, same thing: minimize negative log-likelihood, minimize cross-entropy, maximize likelihood. Pattern behind most loss functions: write probabilistic model, take likelihood, apply log, negate, average.
+
+<figure class="dg">
+<svg viewBox="0 0 470 300" role="img" aria-label="Recipe: likelihood is a product that underflows; take log to get a sum; negate because optimizers minimize; average to get cross-entropy.">
+<defs><marker id="b0201f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b0201fa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
+<rect class="bx" x="20" y="20" width="104" height="40" rx="5"/>
+<text class="s" x="72" y="44.2" text-anchor="middle">likelihood</text>
+<path class="ln" d="M124,40 H146" marker-end="url(#b0201f)"/>
+<rect class="bxw" x="148" y="20" width="176" height="40" rx="5"/>
+<text class="mono" x="236" y="44.9" text-anchor="middle">Πᵢ p(xᵢ)</text>
+<text class="s wa" x="336" y="37">0.1¹⁰⁰⁰ → 0.0</text>
+<text class="s wa" x="336" y="53">underflow</text>
+<path class="la" d="M236,60 V84" marker-end="url(#b0201fa)"/>
+<rect class="bx" x="20" y="86" width="104" height="40" rx="5"/>
+<text class="s" x="72" y="110.2" text-anchor="middle">take log</text>
+<path class="ln" d="M124,106 H146" marker-end="url(#b0201f)"/>
+<rect class="bx" x="148" y="86" width="176" height="40" rx="5"/>
+<text class="mono" x="236" y="110.9" text-anchor="middle">Σᵢ ln p(xᵢ)</text>
+<text class="s m" x="336" y="103">product → sum</text>
+<text class="s m" x="336" y="119">= −2302.6, safe</text>
+<path class="la" d="M236,126 V150" marker-end="url(#b0201fa)"/>
+<rect class="bx" x="20" y="152" width="104" height="40" rx="5"/>
+<text class="s" x="72" y="176.2" text-anchor="middle">negate</text>
+<path class="ln" d="M124,172 H146" marker-end="url(#b0201f)"/>
+<rect class="bx" x="148" y="152" width="176" height="40" rx="5"/>
+<text class="mono" x="236" y="176.9" text-anchor="middle">−Σᵢ ln p(xᵢ)</text>
+<text class="s m" x="336" y="169">we minimize,</text>
+<text class="s m" x="336" y="185">not maximize</text>
+<path class="la" d="M236,192 V216" marker-end="url(#b0201fa)"/>
+<rect class="bx" x="20" y="218" width="104" height="40" rx="5"/>
+<text class="s" x="72" y="242.2" text-anchor="middle">average</text>
+<path class="ln" d="M124,238 H146" marker-end="url(#b0201f)"/>
+<rect class="bxo" x="148" y="218" width="176" height="40" rx="5"/>
+<text class="mono" x="236" y="242.9" text-anchor="middle">−(1/n) Σᵢ ln p(xᵢ)</text>
+<text class="s ok" x="336" y="235">cross-entropy</text>
+<text class="s ok" x="336" y="251">(NLL)</text>
+<text class="s m" x="20" y="288">1000 values of 0.1: same data, two ways.</text>
+</svg>
+<figcaption>Product, then log, then negate, then average: the steps that turn a likelihood into the cross-entropy loss.</figcaption>
+</figure>
 
 ```python
 import numpy as np
@@ -313,6 +572,50 @@ Attention(Q, K, V) = softmax(QKᵀ / √dₖ) V
 **softmax(…)** — function that converts scaled scores to probabilities. Each row of result sums to 1. Now each query has probability distribution over all keys.
 
 **softmax(…) V** — matrix-multiply attention weights with V. This is weighted sum of value vectors. Each query output is blend of all value vectors, weighted by how much attention query pays to each key.
+
+<figure class="dg">
+<svg viewBox="0 0 480 440" role="img" aria-label="Attention data flow: Q (n by dk) times K transpose (dk by n) gives an n by n score matrix, scaled by root dk, softmax per row, then times V (n by dv) gives the n by dv output.">
+<defs><marker id="b0201ga" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="s m" x="20" y="22">n = number of tokens</text>
+<rect class="bxa" x="50" y="36" width="100" height="46" rx="5"/>
+<text class="mono" x="100" y="54.9" text-anchor="middle">Q</text>
+<text class="mono" x="100" y="72.9" text-anchor="middle">n × dₖ</text>
+<rect class="bxa" x="190" y="36" width="100" height="46" rx="5"/>
+<text class="mono" x="240" y="54.9" text-anchor="middle">Kᵀ</text>
+<text class="mono" x="240" y="72.9" text-anchor="middle">dₖ × n</text>
+<path class="la" d="M100,82 C100,96 150,96 150,108" marker-end="url(#b0201ga)"/>
+<path class="la" d="M240,82 C240,96 190,96 190,108" marker-end="url(#b0201ga)"/>
+<rect class="bx" x="90" y="110" width="160" height="46" rx="5"/>
+<text class="mono" x="170" y="128.9" text-anchor="middle">QKᵀ scores</text>
+<text class="mono" x="170" y="146.9" text-anchor="middle">n × n</text>
+<text class="s m" x="262" y="128">query · key for</text>
+<text class="s m" x="262" y="144">every token pair</text>
+<path class="la" d="M170,156 V178" marker-end="url(#b0201ga)"/>
+<rect class="bx" x="90" y="180" width="160" height="36" rx="5"/>
+<text class="mono" x="170" y="202.9" text-anchor="middle">÷ √dₖ</text>
+<text class="s m" x="262" y="203">keeps scores small</text>
+<path class="la" d="M170,216 V238" marker-end="url(#b0201ga)"/>
+<rect class="bx" x="90" y="240" width="160" height="46" rx="5"/>
+<text class="mono" x="170" y="258.9" text-anchor="middle">softmax by row</text>
+<text class="mono" x="170" y="276.9" text-anchor="middle">n × n</text>
+<text class="s m" x="262" y="258">each row sums to 1:</text>
+<text class="s m" x="262" y="274">weights over keys</text>
+<path class="la" d="M170,286 V308" marker-end="url(#b0201ga)"/>
+<rect class="bx" x="90" y="310" width="160" height="36" rx="5"/>
+<text class="mono" x="170" y="332.9" text-anchor="middle">weights × V</text>
+<rect class="bxa" x="340" y="306" width="110" height="46" rx="5"/>
+<text class="mono" x="395" y="324.9" text-anchor="middle">V</text>
+<text class="mono" x="395" y="342.9" text-anchor="middle">n × dᵥ</text>
+<path class="la" d="M340,328 H252" marker-end="url(#b0201ga)"/>
+<path class="la" d="M170,346 V368" marker-end="url(#b0201ga)"/>
+<rect class="bxo" x="90" y="370" width="160" height="46" rx="5"/>
+<text class="mono" x="170" y="388.9" text-anchor="middle">output</text>
+<text class="mono" x="170" y="406.9" text-anchor="middle">n × dᵥ</text>
+<text class="s m" x="262" y="390">one blended value</text>
+<text class="s m" x="262" y="406">row per token</text>
+</svg>
+<figcaption>Follow the shapes: two n × dₖ matrices make an n × n score grid, and multiplying by V brings it back to one row per token.</figcaption>
+</figure>
 
 Done. One formula, twelve notation concepts. Now it reads like code.
 

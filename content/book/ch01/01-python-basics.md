@@ -56,6 +56,41 @@ Bytes:       1110 0010 | 10 000010 | 10 101100
 
 Peel off framing bits (`1110`, `10`, `10`) and you recover original code point. That's all text editor, HTTP server, Python runtime do when handling non-ASCII text.
 
+<figure class="dg">
+<svg viewBox="0 0 480 262" role="img" aria-label="The 16 bits of U+20AC split into 4, 6 and 6 bits. Each group goes into one byte after the frame bits 1110, 10 and 10, giving 0xE2 0x82 0xAC.">
+<defs><marker id="b0101aa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="30" y="24">€ = U+20AC = 0010 0000 1010 1100</text>
+<rect class="bxa" x="60" y="44" width="70" height="32" rx="5"/>
+<text class="mono" x="95" y="64.9" text-anchor="middle">0010</text>
+<rect class="bxa" x="195" y="44" width="90" height="32" rx="5"/>
+<text class="mono" x="240" y="64.9" text-anchor="middle">000010</text>
+<rect class="bxa" x="340" y="44" width="90" height="32" rx="5"/>
+<text class="mono" x="385" y="64.9" text-anchor="middle">101100</text>
+<path class="la" d="M95,78 V122" marker-end="url(#b0101aa)"/>
+<text class="s m" x="103" y="104">4 bits</text>
+<path class="la" d="M240,78 V122" marker-end="url(#b0101aa)"/>
+<text class="s m" x="248" y="104">6 bits</text>
+<path class="la" d="M385,78 V122" marker-end="url(#b0101aa)"/>
+<text class="s m" x="393" y="104">6 bits</text>
+<rect class="bx" x="30" y="124" width="130" height="40" rx="5"/>
+<text class="mono wa" x="57.2" y="149">1110</text>
+<text class="mono ac" x="99.2" y="149">0010</text>
+<rect class="bx" x="175" y="124" width="130" height="40" rx="5"/>
+<text class="mono wa" x="202.2" y="149">10</text>
+<text class="mono ac" x="227.4" y="149">000010</text>
+<rect class="bx" x="320" y="124" width="130" height="40" rx="5"/>
+<text class="mono wa" x="347.2" y="149">10</text>
+<text class="mono ac" x="372.4" y="149">101100</text>
+<text class="mono ok" x="95" y="188" text-anchor="middle">0xE2</text>
+<text class="mono ok" x="240" y="188" text-anchor="middle">0x82</text>
+<text class="mono ok" x="385" y="188" text-anchor="middle">0xAC</text>
+<text class="s wa" x="30" y="220">frame bits</text>
+<text class="s ac" x="118" y="220">payload bits</text>
+<text class="s m" x="30" y="246">1110 = start of a 3-byte char; 10 = continuation</text>
+</svg>
+<figcaption>The € code point is cut into 4 + 6 + 6 payload bits; each byte adds its frame bits in front.</figcaption>
+</figure>
+
 ### Python: str Is Not Bytes
 
 Python 3 made clean separation Python 2 bungled: `str` = sequence of Unicode *code points*. `bytes` = sequence of raw octets. Completely different types. Move between them: **encode** (str → bytes) or **decode** (bytes → str), always specify encoding.
@@ -76,6 +111,48 @@ b.decode("ascii")          # UnicodeDecodeError: byte 0xc3 out of range
 ```
 
 `len()` discrepancy — 4 chars but 5 bytes — source of ML preprocessing bugs. Naive `text[:max_len]` truncation operates on bytes, not chars. Can cut multi-byte sequence in half → invalid UTF-8. Always decode to `str` first, operate on code points, encode back if needed.
+
+<figure class="dg">
+<svg viewBox="0 0 480 250" role="img" aria-label="The str cafe-acute has 4 code points. UTF-8 turns them into 5 bytes because e-acute needs 2 bytes. Cutting the bytes after 4 leaves 0xC3 alone, which is invalid.">
+<defs><marker id="b0101ba" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="20" y="22">str: code points</text>
+<rect class="bxa" x="40" y="32" width="56" height="34" rx="5"/>
+<text class="l" x="68" y="55" text-anchor="middle">c</text>
+<text class="s m" x="68" y="82" text-anchor="middle">U+0063</text>
+<rect class="bxa" x="110" y="32" width="56" height="34" rx="5"/>
+<text class="l" x="138" y="55" text-anchor="middle">a</text>
+<text class="s m" x="138" y="82" text-anchor="middle">U+0061</text>
+<rect class="bxa" x="180" y="32" width="56" height="34" rx="5"/>
+<text class="l" x="208" y="55" text-anchor="middle">f</text>
+<text class="s m" x="208" y="82" text-anchor="middle">U+0066</text>
+<rect class="bxa" x="250" y="32" width="56" height="34" rx="5"/>
+<text class="l" x="278" y="55" text-anchor="middle">é</text>
+<text class="s m" x="278" y="82" text-anchor="middle">U+00E9</text>
+<text class="ac" x="392" y="54">len = 4</text>
+<path class="ln" d="M68,88 V122" marker-end="url(#b0101ba)"/>
+<path class="ln" d="M138,88 V122" marker-end="url(#b0101ba)"/>
+<path class="ln" d="M208,88 V122" marker-end="url(#b0101ba)"/>
+<path class="ln" d="M278,88 V122" marker-end="url(#b0101ba)"/>
+<path class="ln" d="M278,94 L346,122" marker-end="url(#b0101ba)"/>
+<text class="s m" x="20" y="108">encode</text>
+<rect class="bx" x="40" y="124" width="56" height="34" rx="5"/>
+<text class="mono s" x="68" y="145.2" text-anchor="middle">0x63</text>
+<rect class="bx" x="110" y="124" width="56" height="34" rx="5"/>
+<text class="mono s" x="138" y="145.2" text-anchor="middle">0x61</text>
+<rect class="bx" x="180" y="124" width="56" height="34" rx="5"/>
+<text class="mono s" x="208" y="145.2" text-anchor="middle">0x66</text>
+<rect class="bxw" x="250" y="124" width="56" height="34" rx="5"/>
+<text class="mono s" x="278" y="145.2" text-anchor="middle">0xC3</text>
+<rect class="bxw" x="320" y="124" width="56" height="34" rx="5"/>
+<text class="mono s" x="348" y="145.2" text-anchor="middle">0xA9</text>
+<text class="wa" x="392" y="146">len = 5</text>
+<path class="lw" d="M40,172 v8 h266 v-8"/>
+<text class="s wa" x="173" y="200" text-anchor="middle">bytes[:4] keeps 0xC3 alone</text>
+<text class="s wa" x="173" y="218" text-anchor="middle">→ invalid UTF-8</text>
+<text class="s ok" x="20" y="242">Fix: slice the str (code points), then encode.</text>
+</svg>
+<figcaption>One é is one code point but two bytes, so a cut by bytes can split a character.</figcaption>
+</figure>
 
 #### BOM and UTF-16
 
@@ -125,6 +202,87 @@ Concrete example: **6.5** in float32:
 
 6.5 in binary: `110.1` (4 + 2 + 0.5). Normalized: `1.101 × 2^2`. Sign bit: 0 (positive). Exponent: 2 + 127 = 129 = `10000001` (127 bias lets negative exponents work without separate sign). Mantissa: `10100000000000000000000` (`101` after implicit leading 1, padded with zeros).
 
+<figure class="dg">
+<svg viewBox="0 0 500 196" role="img" aria-label="Float32 bits of 6.5: sign 0, exponent 10000001 which is 129, mantissa 101 followed by zeros. Value is 2 to the power 2 times 1.625, which is 6.5.">
+<text class="h" x="26" y="22">6.5 = 110.1₂ = 1.101₂ × 2²</text>
+<rect class="bx" x="26" y="54" width="14" height="28"/>
+<text class="s mono" x="33" y="73" text-anchor="middle">0</text>
+<rect class="bxa" x="40" y="54" width="14" height="28"/>
+<text class="s mono" x="47" y="73" text-anchor="middle">1</text>
+<rect class="bxa" x="54" y="54" width="14" height="28"/>
+<text class="s mono" x="61" y="73" text-anchor="middle">0</text>
+<rect class="bxa" x="68" y="54" width="14" height="28"/>
+<text class="s mono" x="75" y="73" text-anchor="middle">0</text>
+<rect class="bxa" x="82" y="54" width="14" height="28"/>
+<text class="s mono" x="89" y="73" text-anchor="middle">0</text>
+<rect class="bxa" x="96" y="54" width="14" height="28"/>
+<text class="s mono" x="103" y="73" text-anchor="middle">0</text>
+<rect class="bxa" x="110" y="54" width="14" height="28"/>
+<text class="s mono" x="117" y="73" text-anchor="middle">0</text>
+<rect class="bxa" x="124" y="54" width="14" height="28"/>
+<text class="s mono" x="131" y="73" text-anchor="middle">0</text>
+<rect class="bxa" x="138" y="54" width="14" height="28"/>
+<text class="s mono" x="145" y="73" text-anchor="middle">1</text>
+<rect class="bxo" x="152" y="54" width="14" height="28"/>
+<text class="s mono" x="159" y="73" text-anchor="middle">1</text>
+<rect class="bxo" x="166" y="54" width="14" height="28"/>
+<text class="s mono" x="173" y="73" text-anchor="middle">0</text>
+<rect class="bxo" x="180" y="54" width="14" height="28"/>
+<text class="s mono" x="187" y="73" text-anchor="middle">1</text>
+<rect class="bx" x="194" y="54" width="14" height="28"/>
+<text class="s mono" x="201" y="73" text-anchor="middle">0</text>
+<rect class="bx" x="208" y="54" width="14" height="28"/>
+<text class="s mono" x="215" y="73" text-anchor="middle">0</text>
+<rect class="bx" x="222" y="54" width="14" height="28"/>
+<text class="s mono" x="229" y="73" text-anchor="middle">0</text>
+<rect class="bx" x="236" y="54" width="14" height="28"/>
+<text class="s mono" x="243" y="73" text-anchor="middle">0</text>
+<rect class="bx" x="250" y="54" width="14" height="28"/>
+<text class="s mono" x="257" y="73" text-anchor="middle">0</text>
+<rect class="bx" x="264" y="54" width="14" height="28"/>
+<text class="s mono" x="271" y="73" text-anchor="middle">0</text>
+<rect class="bx" x="278" y="54" width="14" height="28"/>
+<text class="s mono" x="285" y="73" text-anchor="middle">0</text>
+<rect class="bx" x="292" y="54" width="14" height="28"/>
+<text class="s mono" x="299" y="73" text-anchor="middle">0</text>
+<rect class="bx" x="306" y="54" width="14" height="28"/>
+<text class="s mono" x="313" y="73" text-anchor="middle">0</text>
+<rect class="bx" x="320" y="54" width="14" height="28"/>
+<text class="s mono" x="327" y="73" text-anchor="middle">0</text>
+<rect class="bx" x="334" y="54" width="14" height="28"/>
+<text class="s mono" x="341" y="73" text-anchor="middle">0</text>
+<rect class="bx" x="348" y="54" width="14" height="28"/>
+<text class="s mono" x="355" y="73" text-anchor="middle">0</text>
+<rect class="bx" x="362" y="54" width="14" height="28"/>
+<text class="s mono" x="369" y="73" text-anchor="middle">0</text>
+<rect class="bx" x="376" y="54" width="14" height="28"/>
+<text class="s mono" x="383" y="73" text-anchor="middle">0</text>
+<rect class="bx" x="390" y="54" width="14" height="28"/>
+<text class="s mono" x="397" y="73" text-anchor="middle">0</text>
+<rect class="bx" x="404" y="54" width="14" height="28"/>
+<text class="s mono" x="411" y="73" text-anchor="middle">0</text>
+<rect class="bx" x="418" y="54" width="14" height="28"/>
+<text class="s mono" x="425" y="73" text-anchor="middle">0</text>
+<rect class="bx" x="432" y="54" width="14" height="28"/>
+<text class="s mono" x="439" y="73" text-anchor="middle">0</text>
+<rect class="bx" x="446" y="54" width="14" height="28"/>
+<text class="s mono" x="453" y="73" text-anchor="middle">0</text>
+<rect class="bx" x="460" y="54" width="14" height="28"/>
+<text class="s mono" x="467" y="73" text-anchor="middle">0</text>
+<text class="s" x="33" y="46" text-anchor="middle">S</text>
+<text class="s ac" x="96" y="46" text-anchor="middle">exp: 8 bits</text>
+<text class="s" x="313" y="46" text-anchor="middle">mantissa: 23 bits</text>
+<path class="ln" d="M41,88 v6 h110 v-6"/>
+<text class="s ac" x="96" y="110" text-anchor="middle">129 = 2 + 127</text>
+<path class="ln" d="M153,88 v6 h320 v-6"/>
+<text class="s ok" x="313" y="110" text-anchor="middle">stores 101; leading 1 is hidden</text>
+<text class="mono" x="26" y="144">value = (−1)⁰ × 2^(129−127) × 1.101₂</text>
+<text class="mono ok" x="76.4" y="168">= 1 × 4 × 1.625 = 6.5</text>
+<text class="s m" x="26" y="190">hex: 0x40D00000</text>
+</svg>
+<figcaption>6.5 is 1.101 × 2² in binary: sign 0, exponent 2 + 127 = 129, mantissa 101 then zeros.</figcaption>
+</figure>
+
 This has fundamental consequence that bites people daily:
 
 ```text
@@ -144,6 +302,40 @@ Common float types in ML:
 | `float64` (double) | 64 | 11 | 52 | ~15.9 | ±1.8×10^308 |
 
 `bfloat16` — Google Brain invented for deep learning. Same exponent range as `float32` (same magnitudes, critical for gradient spikes), but fewer mantissa bits (less precision). Tradeoff: lose small-digit precision but almost never overflow. Standard `float16` overflows at 65,504 — gradient spike pushes past that, loss becomes `inf`, then `NaN`, training run dead.
+
+<figure class="dg">
+<svg viewBox="0 0 500 312" role="img" aria-label="Bars of sign, exponent and mantissa bits for float16, bfloat16, float32 and float64. Bfloat16 and float32 share an 8-bit exponent, so they share the same range.">
+<rect class="bx" x="16" y="12" width="14" height="14"/>
+<text class="s" x="36" y="24">sign</text>
+<rect class="bxa" x="86" y="12" width="14" height="14"/>
+<text class="s" x="106" y="24">exponent</text>
+<rect class="bxo" x="186" y="12" width="14" height="14"/>
+<text class="s" x="206" y="24">mantissa</text>
+<text class="mono" x="16" y="64">float16</text>
+<rect class="bx" x="96" y="50" width="5" height="20"/>
+<rect class="bxa" x="101" y="50" width="25" height="20"/>
+<rect class="bxo" x="126" y="50" width="50" height="20"/>
+<text class="s wa" x="96" y="88">1+5+10 · max ±65,504 · ~3.3 digits</text>
+<text class="mono" x="16" y="122">bfloat16</text>
+<rect class="bx" x="96" y="108" width="5" height="20"/>
+<rect class="bxa" x="101" y="108" width="40" height="20"/>
+<rect class="bxo" x="141" y="108" width="35" height="20"/>
+<text class="s" x="96" y="146">1+8+7 · max ±3.4×10³⁸ · ~2.4 digits</text>
+<text class="mono" x="16" y="180">float32</text>
+<rect class="bx" x="96" y="166" width="5" height="20"/>
+<rect class="bxa" x="101" y="166" width="40" height="20"/>
+<rect class="bxo" x="141" y="166" width="115" height="20"/>
+<text class="s" x="96" y="204">1+8+23 · max ±3.4×10³⁸ · ~7.2 digits</text>
+<text class="mono" x="16" y="238">float64</text>
+<rect class="bx" x="96" y="224" width="5" height="20"/>
+<rect class="bxa" x="101" y="224" width="55" height="20"/>
+<rect class="bxo" x="156" y="224" width="260" height="20"/>
+<text class="s" x="96" y="262">1+11+52 · max ±1.8×10³⁰⁸ · ~15.9 digits</text>
+<text class="s ac" x="190" y="122">← same 8-bit exponent as float32</text>
+<text class="s wa" x="16" y="296">float16 overflows past 65,504 → inf → NaN</text>
+</svg>
+<figcaption>Exponent bits set the range, mantissa bits set the precision; bfloat16 keeps the float32 exponent.</figcaption>
+</figure>
 
 Three IEEE 754 special values: `inf` (exponent all 1s, mantissa all 0s), `-inf`, `NaN` (exponent all 1s, any non-zero mantissa). `NaN` is only value in computing not equal to itself: `NaN != NaN` is `True`. By design — signals something went wrong.
 
@@ -347,6 +539,69 @@ Set uses hashing for O(1) lookup. Maintains array of slots (8 to start). Add ele
 
 Collision (two elements same slot): Python uses **open addressing** — probes next slots until empty found. Table stays under 2/3 full (CPython resizes then). Expected probes constant → average lookup O(1).
 
+<figure class="dg">
+<svg viewBox="0 0 480 320" role="img" aria-label="Top: checking x in a list compares x with every item, one by one, O(n). Bottom: checking x in a set hashes x to 738291, takes it mod 8 to get slot 3, and checks only that slot, O(1) on average.">
+<defs><marker id="b0101ea" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker><marker id="b0101eb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="20" y="22">x in my_list: compare every item</text>
+<rect class="bxw" x="20" y="34" width="48" height="30" rx="5"/>
+<text class="s mono" x="44" y="53.2" text-anchor="middle">p0</text>
+<rect class="bxw" x="72" y="34" width="48" height="30" rx="5"/>
+<text class="s mono" x="96" y="53.2" text-anchor="middle">p1</text>
+<rect class="bxw" x="124" y="34" width="48" height="30" rx="5"/>
+<text class="s mono" x="148" y="53.2" text-anchor="middle">p2</text>
+<rect class="bxw" x="176" y="34" width="48" height="30" rx="5"/>
+<text class="s mono" x="200" y="53.2" text-anchor="middle">p3</text>
+<rect class="bxw" x="228" y="34" width="48" height="30" rx="5"/>
+<text class="s mono" x="252" y="53.2" text-anchor="middle">p4</text>
+<rect class="bxw" x="280" y="34" width="48" height="30" rx="5"/>
+<text class="s mono" x="304" y="53.2" text-anchor="middle">p5</text>
+<rect class="bxw" x="332" y="34" width="48" height="30" rx="5"/>
+<text class="s mono" x="356" y="53.2" text-anchor="middle">p6</text>
+<rect class="bx" x="384" y="34" width="48" height="30" rx="5"/>
+<text class="s mono" x="408" y="53.2" text-anchor="middle">p7</text>
+<path class="lw" d="M44,72 C120,96 330,96 408,72" marker-end="url(#b0101ea)"/>
+<text class="s wa" x="226" y="104" text-anchor="middle">== on each, one by one</text>
+<text class="s wa" x="20" y="128">O(n): 1M items → up to 1M compares</text>
+<line class="gr" x1="20" y1="142" x2="460" y2="142"/>
+<text class="h" x="20" y="166">x in my_set: jump to one slot</text>
+<rect class="bxa" x="20" y="178" width="40" height="32" rx="5"/>
+<text class="mono" x="40" y="198.9" text-anchor="middle">x</text>
+<rect class="bxa" x="84" y="178" width="150" height="32" rx="5"/>
+<text class="s mono" x="159" y="198.2" text-anchor="middle">hash(x) = 738291</text>
+<rect class="bxa" x="258" y="178" width="140" height="32" rx="5"/>
+<text class="s mono" x="328" y="198.2" text-anchor="middle">738291 % 8 = 3</text>
+<path class="la" d="M60,194 H82" marker-end="url(#b0101eb)"/>
+<path class="la" d="M234,194 H256" marker-end="url(#b0101eb)"/>
+<rect class="bx" x="20" y="242" width="48" height="30" rx="5"/>
+<text class="s m" x="44" y="261.2" text-anchor="middle"></text>
+<text class="s m" x="44" y="288" text-anchor="middle">0</text>
+<rect class="bx" x="72" y="242" width="48" height="30" rx="5"/>
+<text class="s m" x="96" y="261.2" text-anchor="middle">obj</text>
+<text class="s m" x="96" y="288" text-anchor="middle">1</text>
+<rect class="bx" x="124" y="242" width="48" height="30" rx="5"/>
+<text class="s m" x="148" y="261.2" text-anchor="middle">obj</text>
+<text class="s m" x="148" y="288" text-anchor="middle">2</text>
+<rect class="bxo" x="176" y="242" width="48" height="30" rx="5"/>
+<text class="s mono" x="200" y="261.2" text-anchor="middle">x?</text>
+<text class="s m" x="200" y="288" text-anchor="middle">3</text>
+<rect class="bx" x="228" y="242" width="48" height="30" rx="5"/>
+<text class="s m" x="252" y="261.2" text-anchor="middle"></text>
+<text class="s m" x="252" y="288" text-anchor="middle">4</text>
+<rect class="bx" x="280" y="242" width="48" height="30" rx="5"/>
+<text class="s m" x="304" y="261.2" text-anchor="middle">obj</text>
+<text class="s m" x="304" y="288" text-anchor="middle">5</text>
+<rect class="bx" x="332" y="242" width="48" height="30" rx="5"/>
+<text class="s m" x="356" y="261.2" text-anchor="middle"></text>
+<text class="s m" x="356" y="288" text-anchor="middle">6</text>
+<rect class="bx" x="384" y="242" width="48" height="30" rx="5"/>
+<text class="s m" x="408" y="261.2" text-anchor="middle">obj</text>
+<text class="s m" x="408" y="288" text-anchor="middle">7</text>
+<path class="la" d="M328,210 V226 H200 V240" marker-end="url(#b0101eb)"/>
+<text class="s ok" x="20" y="312">O(1) average: 1 hash, 1 slot (+ next slots on collision)</text>
+</svg>
+<figcaption>A list compares x with every item; a set computes one slot from hash(x) and looks only there.</figcaption>
+</figure>
+
 Tradeoff: only **hashable** objects in set — immutable types (integers, strings, tuples of hashable elements). Lists: mutable → unhashable. Mutate list after adding → hash changes → set loses it. Python prevents this.
 
 ```python
@@ -383,6 +638,62 @@ Two arrays: **hash table** (sparse array of indices) and **dense array** of `(ha
 ```
 
 Compact design uses ~25% less memory than pre-3.6: sparse table stores small integers (indices) not full entries, dense array has no gaps.
+
+<figure class="dg">
+<svg viewBox="0 0 480 310" role="img" aria-label="d lookup of key lr: hash gives 2847291, which picks slot 5 of the sparse index table. Slot 5 holds 0, which points to entry 0 of the dense array: hash, key lr, value 0.01.">
+<defs><marker id="b0101fa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="b0101fb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
+<rect class="bxa" x="16" y="14" width="80" height="32" rx="5"/>
+<text class="s mono" x="56" y="34.2" text-anchor="middle">d["lr"]</text>
+<rect class="bxa" x="120" y="14" width="180" height="32" rx="5"/>
+<text class="s mono" x="210" y="34.2" text-anchor="middle">hash("lr") = 2847291</text>
+<rect class="bxa" x="324" y="14" width="140" height="32" rx="5"/>
+<text class="s mono" x="394" y="34.2" text-anchor="middle">% size → slot 5</text>
+<path class="la" d="M96,30 H118" marker-end="url(#b0101fa)"/>
+<path class="la" d="M300,30 H322" marker-end="url(#b0101fa)"/>
+<text class="s m" x="16" y="80">sparse index table (small ints)</text>
+<rect class="bx" x="16" y="88" width="40" height="30" rx="5"/>
+<text class="mono" x="36" y="107.9" text-anchor="middle">–</text>
+<text class="s m" x="36" y="134" text-anchor="middle">0</text>
+<rect class="bx" x="60" y="88" width="40" height="30" rx="5"/>
+<text class="mono" x="80" y="107.9" text-anchor="middle">–</text>
+<text class="s m" x="80" y="134" text-anchor="middle">1</text>
+<rect class="bx" x="104" y="88" width="40" height="30" rx="5"/>
+<text class="mono" x="124" y="107.9" text-anchor="middle">1</text>
+<text class="s m" x="124" y="134" text-anchor="middle">2</text>
+<rect class="bx" x="148" y="88" width="40" height="30" rx="5"/>
+<text class="mono" x="168" y="107.9" text-anchor="middle">–</text>
+<text class="s m" x="168" y="134" text-anchor="middle">3</text>
+<rect class="bx" x="192" y="88" width="40" height="30" rx="5"/>
+<text class="mono" x="212" y="107.9" text-anchor="middle">–</text>
+<text class="s m" x="212" y="134" text-anchor="middle">4</text>
+<rect class="bxa" x="236" y="88" width="40" height="30" rx="5"/>
+<text class="mono" x="256" y="107.9" text-anchor="middle">0</text>
+<text class="s m" x="256" y="134" text-anchor="middle">5</text>
+<rect class="bx" x="280" y="88" width="40" height="30" rx="5"/>
+<text class="mono" x="300" y="107.9" text-anchor="middle">–</text>
+<text class="s m" x="300" y="134" text-anchor="middle">6</text>
+<rect class="bx" x="324" y="88" width="40" height="30" rx="5"/>
+<text class="mono" x="344" y="107.9" text-anchor="middle">–</text>
+<text class="s m" x="344" y="134" text-anchor="middle">7</text>
+<text class="m" x="372" y="108">…</text>
+<path class="la" d="M394,46 V64 H256 V86" marker-end="url(#b0101fa)"/>
+<rect class="bx" x="16" y="174" width="60" height="30" rx="5"/>
+<text class="s m" x="46" y="193.2" text-anchor="middle">0</text>
+<rect class="bxo" x="76" y="174" width="300" height="30" rx="5"/>
+<text class="s mono" x="226" y="193.2" text-anchor="middle">(2847291, "lr", 0.01)</text>
+<rect class="bx" x="16" y="208" width="60" height="30" rx="5"/>
+<text class="s m" x="46" y="227.2" text-anchor="middle">1</text>
+<rect class="bx" x="76" y="208" width="300" height="30" rx="5"/>
+<text class="s mono" x="226" y="227.2" text-anchor="middle">(h₂, "epochs", 20)</text>
+<path class="la" d="M266,118 V172" marker-end="url(#b0101fa)"/>
+<path class="ln dash" d="M134,118 V150 H8 V223 H14" marker-end="url(#b0101fb)"/>
+<text class="ok" x="390" y="194">→ 0.01</text>
+<text class="s m" x="16" y="258">↑ dense entries: insertion order, no gaps</text>
+<text class="s" x="16" y="282">Empty slots cost one small int, not a full entry:</text>
+<text class="s ok" x="16" y="300">~25% less memory than before Python 3.6.</text>
+</svg>
+<figcaption>The sparse table holds only small indices; the dense array holds the real entries in insertion order.</figcaption>
+</figure>
 
 Dicts: natural choice for experiment records — fast key lookup, add/remove fields freely.
 
@@ -494,6 +805,83 @@ Four stages per batch: **Sampler** generates index permutation (shuffled for tra
 ```
 
 `prefetch_factor` (default: 2): batches each worker prepares ahead. 4 workers + prefetch\_factor=2 → up to 8 batches queued while GPU processes current. Called **double buffering** (multi-buffering). Key to hiding data loading latency behind GPU computation.
+
+<figure class="dg">
+<svg viewBox="0 0 480 322" role="img" aria-label="Timeline. With num_workers 0 the main process loads a batch, then the GPU runs it, so the GPU waits during every load. With 4 workers, each worker loads a different batch at the same time, so after a first wait the GPU runs one batch after another.">
+<text class="h" x="10" y="20">num_workers=0: GPU waits</text>
+<text class="s" x="10" y="46">load</text>
+<text class="s" x="10" y="76">GPU</text>
+<rect class="bx" x="60" y="30" width="120" height="24" rx="2"/>
+<text class="s" x="120" y="46.2" text-anchor="middle">load</text>
+<rect class="bxw" x="60" y="60" width="120" height="24" rx="2"/>
+<text class="s wa" x="120" y="76.2" text-anchor="middle">idle</text>
+<rect class="bx" x="210" y="30" width="120" height="24" rx="2"/>
+<text class="s" x="270" y="46.2" text-anchor="middle">load</text>
+<rect class="bxw" x="210" y="60" width="120" height="24" rx="2"/>
+<text class="s wa" x="270" y="76.2" text-anchor="middle">idle</text>
+<rect class="bx" x="360" y="30" width="100" height="24" rx="2"/>
+<text class="s" x="410" y="46.2" text-anchor="middle">load</text>
+<rect class="bxw" x="360" y="60" width="100" height="24" rx="2"/>
+<text class="s wa" x="410" y="76.2" text-anchor="middle">idle</text>
+<rect class="bxa" x="180" y="60" width="30" height="24" rx="2"/>
+<text class="s" x="195" y="76.2" text-anchor="middle">0</text>
+<rect class="bxa" x="330" y="60" width="30" height="24" rx="2"/>
+<text class="s" x="345" y="76.2" text-anchor="middle">1</text>
+<text class="h" x="10" y="120">num_workers=4: workers load ahead</text>
+<text class="s" x="10" y="148">W0</text>
+<rect class="bx" x="60" y="132" width="120" height="22" rx="2"/>
+<text class="s" x="120" y="147.2" text-anchor="middle">batch 0</text>
+<rect class="bx" x="180" y="132" width="120" height="22" rx="2"/>
+<text class="s" x="240" y="147.2" text-anchor="middle">batch 4</text>
+<rect class="bx" x="300" y="132" width="120" height="22" rx="2"/>
+<text class="s" x="360" y="147.2" text-anchor="middle">batch 8</text>
+<text class="s" x="10" y="176">W1</text>
+<rect class="bx" x="60" y="160" width="120" height="22" rx="2"/>
+<text class="s" x="120" y="175.2" text-anchor="middle">batch 1</text>
+<rect class="bx" x="180" y="160" width="120" height="22" rx="2"/>
+<text class="s" x="240" y="175.2" text-anchor="middle">batch 5</text>
+<rect class="bx" x="300" y="160" width="120" height="22" rx="2"/>
+<text class="s" x="360" y="175.2" text-anchor="middle">batch 9</text>
+<text class="s" x="10" y="204">W2</text>
+<rect class="bx" x="60" y="188" width="120" height="22" rx="2"/>
+<text class="s" x="120" y="203.2" text-anchor="middle">batch 2</text>
+<rect class="bx" x="180" y="188" width="120" height="22" rx="2"/>
+<text class="s" x="240" y="203.2" text-anchor="middle">batch 6</text>
+<rect class="bx" x="300" y="188" width="120" height="22" rx="2"/>
+<text class="s" x="360" y="203.2" text-anchor="middle">batch 10</text>
+<text class="s" x="10" y="232">W3</text>
+<rect class="bx" x="60" y="216" width="120" height="22" rx="2"/>
+<text class="s" x="120" y="231.2" text-anchor="middle">batch 3</text>
+<rect class="bx" x="180" y="216" width="120" height="22" rx="2"/>
+<text class="s" x="240" y="231.2" text-anchor="middle">batch 7</text>
+<rect class="bx" x="300" y="216" width="120" height="22" rx="2"/>
+<text class="s" x="360" y="231.2" text-anchor="middle">batch 11</text>
+<text class="s" x="10" y="262">GPU</text>
+<rect class="bxw" x="60" y="246" width="120" height="24" rx="2"/>
+<text class="s wa" x="120" y="262.2" text-anchor="middle">first wait</text>
+<rect class="bxa" x="180" y="246" width="30" height="24" rx="2"/>
+<text class="s" x="195" y="262.2" text-anchor="middle">0</text>
+<rect class="bxa" x="210" y="246" width="30" height="24" rx="2"/>
+<text class="s" x="225" y="262.2" text-anchor="middle">1</text>
+<rect class="bxa" x="240" y="246" width="30" height="24" rx="2"/>
+<text class="s" x="255" y="262.2" text-anchor="middle">2</text>
+<rect class="bxa" x="270" y="246" width="30" height="24" rx="2"/>
+<text class="s" x="285" y="262.2" text-anchor="middle">3</text>
+<rect class="bxa" x="300" y="246" width="30" height="24" rx="2"/>
+<text class="s" x="315" y="262.2" text-anchor="middle">4</text>
+<rect class="bxa" x="330" y="246" width="30" height="24" rx="2"/>
+<text class="s" x="345" y="262.2" text-anchor="middle">5</text>
+<rect class="bxa" x="360" y="246" width="30" height="24" rx="2"/>
+<text class="s" x="375" y="262.2" text-anchor="middle">6</text>
+<rect class="bxa" x="390" y="246" width="30" height="24" rx="2"/>
+<text class="s" x="405" y="262.2" text-anchor="middle">7</text>
+<rect class="bxa" x="420" y="246" width="30" height="24" rx="2"/>
+<text class="s" x="435" y="262.2" text-anchor="middle">8</text>
+<text class="s m" x="10" y="294">While the GPU runs batch N, workers make N+1, N+2, …</text>
+<text class="s ok" x="10" y="314">4 workers × prefetch_factor 2 → up to 8 queued</text>
+</svg>
+<figcaption>Workers load the next batches while the GPU runs the current one, so the GPU stops waiting.</figcaption>
+</figure>
 
 Gotchas: each worker gets *fork*/*spawn* of main process + dataset copy. Large in-memory dataset × `num_workers` = multiplied memory. Fix: memory-mapped files or lazy loading in `__getitem__`. Random state not automatically different across workers — data augmentation with `random` / `numpy.random` needs `worker_init_fn` seeding each worker differently, or identical augmentations across workers.
 
@@ -667,6 +1055,43 @@ for threshold in [0.7, 0.8, 0.9]:
     filters.append(lambda r, t=threshold: r["accuracy"] >= t)
     # t=threshold evaluates at definition time, freezing the value
 ```
+
+<figure class="dg">
+<svg viewBox="0 0 480 246" role="img" aria-label="Left: three lambdas all point to one variable threshold, which ends the loop at 0.9, so f0 with accuracy 0.75 gives False. Right: each lambda keeps its own default t, 0.7, 0.8 and 0.9, so f0 gives True.">
+<defs><marker id="b0101ha" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="16" y="22">Late binding</text>
+<text class="h" x="256" y="22">t=threshold default</text>
+<line class="gr" x1="240" y1="8" x2="240" y2="238"/>
+<rect class="bx" x="20" y="40" width="56" height="28" rx="5"/>
+<text class="mono" x="48" y="58.9" text-anchor="middle">f0</text>
+<path class="ln" d="M76,54 L134,84" marker-end="url(#b0101ha)"/>
+<rect class="bx" x="20" y="80" width="56" height="28" rx="5"/>
+<text class="mono" x="48" y="98.9" text-anchor="middle">f1</text>
+<path class="ln" d="M76,94 L134,94" marker-end="url(#b0101ha)"/>
+<rect class="bx" x="20" y="120" width="56" height="28" rx="5"/>
+<text class="mono" x="48" y="138.9" text-anchor="middle">f2</text>
+<path class="ln" d="M76,134 L134,104" marker-end="url(#b0101ha)"/>
+<rect class="bxw" x="136" y="70" width="92" height="48" rx="5"/>
+<text class="s mono" x="182" y="90.2" text-anchor="middle">threshold</text>
+<text class="s mono" x="182" y="106.2" text-anchor="middle">= 0.9</text>
+<text class="s m" x="182" y="134" text-anchor="middle">loop ended</text>
+<rect class="bxo" x="262" y="40" width="150" height="28" rx="5"/>
+<text class="s mono" x="337" y="58.2" text-anchor="middle">f0: t = 0.7</text>
+<rect class="bxo" x="262" y="80" width="150" height="28" rx="5"/>
+<text class="s mono" x="337" y="98.2" text-anchor="middle">f1: t = 0.8</text>
+<rect class="bxo" x="262" y="120" width="150" height="28" rx="5"/>
+<text class="s mono" x="337" y="138.2" text-anchor="middle">f2: t = 0.9</text>
+<line class="gr" x1="16" y1="160" x2="230" y2="160"/>
+<line class="gr" x1="256" y1="160" x2="470" y2="160"/>
+<text class="s mono" x="20" y="184">f0({"accuracy": 0.75})</text>
+<text class="s mono" x="20" y="206">0.75 &gt;= 0.9</text>
+<text class="wa" x="20" y="228">False</text>
+<text class="s mono" x="262" y="184">f0({"accuracy": 0.75})</text>
+<text class="s mono" x="262" y="206">0.75 &gt;= 0.7</text>
+<text class="ok" x="262" y="228">True</text>
+</svg>
+<figcaption>Late binding shares one variable; a default argument freezes the value at definition time.</figcaption>
+</figure>
 
 Default arguments evaluated at definition time — same behavior that caused mutable default bug *fixes* late binding here. Same rule, opposite consequence. Python is consistent. Mental models are not.
 

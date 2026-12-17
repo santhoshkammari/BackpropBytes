@@ -58,7 +58,74 @@ dis.dis(count_errors)
 
 Each line = one bytecode instruction. `LOAD_FAST` pushes local variable onto stack. `CALL_FUNCTION` pops arguments from stack, calls callable on top. `STORE_FAST` takes result, binds it to local name. VM does not know variable names at execution time — works with indices into arrays of names and constants, stored in **code object**.
 
+<figure class="dg">
+<svg viewBox="0 0 490 244" role="img" aria-label="Four steps for return len(errors): LOAD_GLOBAL pushes len, LOAD_FAST pushes errors, CALL_FUNCTION 1 pops both and pushes the result, RETURN_VALUE pops the result.">
+<defs><marker id="b0108ba" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="10" y="20">return len(errors) as stack ops</text>
+<text class="s mono ac" x="65" y="48" text-anchor="middle">LOAD_GLOBAL</text>
+<text class="s mono m" x="65" y="64" text-anchor="middle">len</text>
+<rect class="bx" x="22" y="136" width="86" height="28" rx="5"/>
+<text class="s mono" x="65" y="154.2" text-anchor="middle">len</text>
+<path class="ln" d="M16,168 H114"/>
+<path class="la" d="M116,56 H134" marker-end="url(#b0108ba)"/>
+<text class="s mono ac" x="185" y="48" text-anchor="middle">LOAD_FAST</text>
+<text class="s mono m" x="185" y="64" text-anchor="middle">errors</text>
+<rect class="bx" x="142" y="136" width="86" height="28" rx="5"/>
+<text class="s mono" x="185" y="154.2" text-anchor="middle">len</text>
+<rect class="bx" x="142" y="106" width="86" height="28" rx="5"/>
+<text class="s mono" x="185" y="124.2" text-anchor="middle">errors</text>
+<path class="ln" d="M136,168 H234"/>
+<path class="la" d="M236,56 H254" marker-end="url(#b0108ba)"/>
+<text class="s mono ac" x="305" y="48" text-anchor="middle">CALL_FUNCTION</text>
+<text class="s mono m" x="305" y="64" text-anchor="middle">1 arg</text>
+<rect class="bxo" x="262" y="136" width="86" height="28" rx="5"/>
+<text class="s mono" x="305" y="154.2" text-anchor="middle">result</text>
+<path class="ln" d="M256,168 H354"/>
+<path class="la" d="M356,56 H374" marker-end="url(#b0108ba)"/>
+<text class="s mono ac" x="425" y="48" text-anchor="middle">RETURN_VALUE</text>
+<path class="ln" d="M376,168 H474"/>
+<text class="s m" x="415" y="140" text-anchor="middle">empty</text>
+<text class="s m" x="10" y="190">stack after each op (top is up)</text>
+<text class="s m" x="10" y="214">the VM uses indexes into the code object,</text>
+<text class="s m" x="10" y="232">not variable names</text>
+</svg>
+<figcaption>The VM works on a stack: loads push values, CALL_FUNCTION pops the function and its argument and pushes the result.</figcaption>
+</figure>
+
 That code object gets saved to `.pyc` file in `__pycache__/`. Next import of same module skips parsing and compiling, loads cached bytecode direct. Reason first import slower than later ones.
+
+<figure class="dg">
+<svg viewBox="0 0 480 334" role="img" aria-label="script.py goes to the parser, which makes an AST; the compiler makes bytecode in a code object; the VM loop in ceval.c runs it. The code object is saved to a .pyc file, so the next import skips parsing and compiling.">
+<defs><marker id="b0108aa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="b0108ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
+<rect class="bx" x="120" y="14" width="200" height="34" rx="5"/>
+<text class="mono" x="220" y="35.9" text-anchor="middle">script.py</text>
+<rect class="bxa" x="120" y="72" width="200" height="44" rx="5"/>
+<text x="220" y="89.9" text-anchor="middle">parser</text>
+<text class="s m" x="220" y="107.2" text-anchor="middle">→ AST (tree)</text>
+<rect class="bxa" x="120" y="140" width="200" height="44" rx="5"/>
+<text x="220" y="157.9" text-anchor="middle">compiler</text>
+<text class="s m" x="220" y="175.2" text-anchor="middle">→ bytecode</text>
+<rect class="bxo" x="120" y="208" width="200" height="44" rx="5"/>
+<text x="220" y="225.9" text-anchor="middle">code object</text>
+<text class="s m" x="220" y="243.2" text-anchor="middle">ops, names, consts</text>
+<rect class="bxa" x="120" y="276" width="200" height="44" rx="5"/>
+<text x="220" y="293.9" text-anchor="middle">VM loop: ceval.c</text>
+<text class="s m" x="220" y="311.2" text-anchor="middle">runs ops one by one</text>
+<path class="la" d="M220,48 V70" marker-end="url(#b0108aa)"/>
+<path class="la" d="M220,116 V138" marker-end="url(#b0108aa)"/>
+<path class="la" d="M220,184 V206" marker-end="url(#b0108aa)"/>
+<path class="la" d="M220,252 V274" marker-end="url(#b0108aa)"/>
+<rect class="bx" x="350" y="208" width="120" height="44" rx="5"/>
+<text class="s" x="410" y="225.2" text-anchor="middle">.pyc file</text>
+<text class="s mono" x="410" y="243.2" text-anchor="middle">__pycache__/</text>
+<path class="ln" d="M320,222 H348" marker-end="url(#b0108ab)"/>
+<path class="ln dash" d="M350,240 H322" marker-end="url(#b0108ab)"/>
+<path class="ln" d="M326,72 H336 V184 H326"/>
+<text class="s m" x="344" y="124">skipped on</text>
+<text class="s m" x="344" y="140">next import</text>
+</svg>
+<figcaption>Source becomes an AST, then bytecode in a code object, which the ceval.c loop runs; the .pyc cache skips the first two steps next time.</figcaption>
+</figure>
 
 Performance reason: each iteration of Python `for` loop is several bytecode instructions — load iterator, call `__next__`, check `StopIteration`, branch back. Call `np.sum(array)`, and one bytecode instruction (`CALL_FUNCTION`) drops into C code, rips through millions of elements without touching bytecode loop. Gap between "Python loop over million items" and "one C call over million items" not 2x. It is 100x. Now you know why.
 
@@ -76,6 +143,46 @@ typedef struct _object {
 `ob_refcnt` is reference count — more on that soon. `ob_type` is pointer to another object (`PyTypeObject`) that says what thing is and what operations it supports. Integer extends base struct with field for actual numeric value. List extends it with pointer to resizable array of other `PyObject` pointers. Top level: all look same to interpreter.
 
 People say "everything in Python is an object." Not philosophy. Literal C struct. Every variable you create in Python is pointer to one of these structs on **heap** — memory region managed by allocator, not stack. Write `a = [1, 2, 3]`, list struct gets allocated on heap and `a` points to it. Write `b = a`, you do not copy list. You create second pointer to same struct. One list, two names.
+
+<figure class="dg">
+<svg viewBox="0 0 490 292" role="img" aria-label="Names a and b both point to one list object on the heap. The list object has ob_refcnt 2, ob_type pointing to the list type, and ob_item pointing to an array of three pointers to int objects 1, 2 and 3.">
+<defs><marker id="b0108ca" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="b0108cb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h mono" x="10" y="24">a = [1, 2, 3];  b = a</text>
+<text class="s m" x="10" y="60">names</text>
+<rect class="bx" x="10" y="70" width="50" height="30" rx="5"/>
+<text class="mono" x="35" y="89.9" text-anchor="middle">a</text>
+<rect class="bx" x="10" y="124" width="50" height="30" rx="5"/>
+<text class="mono" x="35" y="143.9" text-anchor="middle">b</text>
+<path class="la" d="M60,85 L118,98" marker-end="url(#b0108ca)"/>
+<path class="la" d="M60,139 L118,122" marker-end="url(#b0108ca)"/>
+<rect class="bxa" x="120" y="56" width="230" height="110" rx="5"/>
+<text class="s ac" x="130" y="76">list object (heap)</text>
+<path class="gr" d="M120,84 H350 M120,112 H350 M120,140 H350"/>
+<text class="s mono" x="130" y="103">ob_refcnt = 2</text>
+<text class="s mono" x="130" y="131">ob_type → list type</text>
+<text class="s mono" x="130" y="158">ob_item →</text>
+<rect class="bx" x="380" y="140" width="30" height="28" rx="0"/>
+<text class="s mono" x="395" y="158.2" text-anchor="middle">p0</text>
+<rect class="bx" x="410" y="140" width="30" height="28" rx="0"/>
+<text class="s mono" x="425" y="158.2" text-anchor="middle">p1</text>
+<rect class="bx" x="440" y="140" width="30" height="28" rx="0"/>
+<text class="s mono" x="455" y="158.2" text-anchor="middle">p2</text>
+<path class="ln" d="M210,154 H330 V154 L378,154" marker-end="url(#b0108cb)"/>
+<rect class="bx" x="290" y="222" width="60" height="34" rx="5"/>
+<text class="s" x="320" y="243.2" text-anchor="middle">int 1</text>
+<path class="ln" d="M395,168 L320,220" marker-end="url(#b0108cb)"/>
+<rect class="bx" x="355" y="222" width="60" height="34" rx="5"/>
+<text class="s" x="385" y="243.2" text-anchor="middle">int 2</text>
+<path class="ln" d="M425,168 L385,220" marker-end="url(#b0108cb)"/>
+<rect class="bx" x="420" y="222" width="60" height="34" rx="5"/>
+<text class="s" x="450" y="243.2" text-anchor="middle">int 3</text>
+<path class="ln" d="M455,168 L450,220" marker-end="url(#b0108cb)"/>
+<text class="s ok" x="10" y="276">one list, two names: no copy</text>
+<text class="s m" x="10" y="212">each int is a</text>
+<text class="s m" x="10" y="228">PyObject too</text>
+</svg>
+<figcaption>a and b are two pointers to one list struct on the heap; b = a copies the pointer, not the list.</figcaption>
+</figure>
 
 Key insight. `df2 = df` does not copy DataFrame because assignment never copies. It creates new pointer to same heap object. Want real copy? Call `df.copy()`. Same with NumPy: slicing returns **view** — new object sharing same underlying memory buffer. Modify view, original changes.
 
@@ -102,6 +209,38 @@ del logs
 # only it was holding alive
 ```
 
+<figure class="dg">
+<svg viewBox="0 0 480 230" role="img" aria-label="Four steps: after logs = [...] one name holds the list, after backup = logs two names, after del backup one name, after del logs none and the list is freed. getrefcount prints 2, 3, 2 because it adds one for its own argument.">
+<defs><marker id="b0108da" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="s mono ac" x="70" y="24" text-anchor="middle">logs = [...]</text>
+<rect class="bx" x="28" y="120" width="84" height="26" rx="5"/>
+<text class="s mono" x="70" y="137.2" text-anchor="middle">logs</text>
+<text class="s" x="70" y="168" text-anchor="middle">refs: 1</text>
+<text class="s m" x="70" y="186" text-anchor="middle">prints 2</text>
+<text class="s mono ac" x="190" y="24" text-anchor="middle">backup = logs</text>
+<rect class="bx" x="148" y="120" width="84" height="26" rx="5"/>
+<text class="s mono" x="190" y="137.2" text-anchor="middle">logs</text>
+<rect class="bx" x="148" y="90" width="84" height="26" rx="5"/>
+<text class="s mono" x="190" y="107.2" text-anchor="middle">backup</text>
+<text class="s" x="190" y="168" text-anchor="middle">refs: 2</text>
+<text class="s m" x="190" y="186" text-anchor="middle">prints 3</text>
+<text class="s mono ac" x="310" y="24" text-anchor="middle">del backup</text>
+<rect class="bx" x="268" y="120" width="84" height="26" rx="5"/>
+<text class="s mono" x="310" y="137.2" text-anchor="middle">logs</text>
+<text class="s" x="310" y="168" text-anchor="middle">refs: 1</text>
+<text class="s m" x="310" y="186" text-anchor="middle">prints 2</text>
+<text class="s mono ac" x="430" y="24" text-anchor="middle">del logs</text>
+<text class="s" x="430" y="168" text-anchor="middle">refs: 0</text>
+<rect class="bxo" x="388" y="110" width="84" height="34" rx="5"/>
+<text class="s" x="430" y="131.2" text-anchor="middle">freed</text>
+<path class="ln" d="M20,40 H468" marker-end="url(#b0108da)"/>
+<text class="s m" x="468" y="58" text-anchor="end">time</text>
+<path class="gr" d="M10,150 H470"/>
+<text class="s m" x="10" y="216">getrefcount adds 1 for its own argument</text>
+</svg>
+<figcaption>Each name adds one to the count; at zero CPython frees the list at once. getrefcount prints one more than the names.</figcaption>
+</figure>
+
 Elegant in common case. Most objects get created, used, discarded inside single function. Reference counting handles that with zero garbage-collector delay — memory reclaimed moment object no longer needed. Reason `del df` on huge DataFrame often frees gigabytes instantly. Count hits zero, memory goes back to allocator. Done.
 
 But system has crack. Imagine two objects pointing to each other: object A references B, B references A. Even if nothing else in program uses either one, both reference counts stay at one. They never hit zero. They sit in memory forever.
@@ -111,6 +250,58 @@ But system has crack. Imagine two objects pointing to each other: object A refer
 Here CPython's cyclic garbage collector steps in. One job: find and destroy reference cycles reference counting cannot handle.
 
 Collector divides objects into three **generations**. Generation 0 holds new objects. When collector runs and object survives (still reachable), object moves to Generation 1. Survive again, move to Generation 2. Key insight: most objects die young. Temporary list inside function, string built for log message — created and destroyed in milliseconds. So Generation 0 gets collected often (every ~700 allocations by default), while Generation 2 gets collected rarely.
+
+<figure class="dg">
+<svg viewBox="0 0 500 340" role="img" aria-label="Top: objects A and B point to each other, so each count stays at 1 even with no outside names, and only the cyclic GC can free them. Bottom: generation 0 holds new objects and runs often, about every 700 allocations; survivors move to generation 1, then generation 2, which runs rarely.">
+<defs><marker id="b0108ea" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker><marker id="b0108eb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="10" y="22">reference cycle</text>
+<rect class="bxw" x="80" y="38" width="110" height="46" rx="5"/>
+<text x="135" y="56.9" text-anchor="middle">A</text>
+<text class="s mono" x="135" y="74.2" text-anchor="middle">refcnt 1</text>
+<rect class="bxw" x="290" y="38" width="110" height="46" rx="5"/>
+<text x="345" y="56.9" text-anchor="middle">B</text>
+<text class="s mono" x="345" y="74.2" text-anchor="middle">refcnt 1</text>
+<path class="lw" d="M190,52 H288" marker-end="url(#b0108ea)"/>
+<path class="lw" d="M290,72 H192" marker-end="url(#b0108ea)"/>
+<text class="s wa" x="10" y="110">no names point here, counts never reach 0</text>
+<text class="s ok" x="10" y="130">cyclic GC finds and frees such islands</text>
+<path class="gr" d="M10,148 H490"/>
+<text class="h" x="10" y="172">GC generations</text>
+<rect class="bxa" x="10" y="186" width="120" height="50" rx="5"/>
+<text x="70" y="206.9" text-anchor="middle">Gen 0</text>
+<text class="s m" x="70" y="224.2" text-anchor="middle">new objects</text>
+<rect class="bx" x="190" y="186" width="120" height="50" rx="5"/>
+<text x="250" y="206.9" text-anchor="middle">Gen 1</text>
+<text class="s m" x="250" y="224.2" text-anchor="middle">survived 1</text>
+<rect class="bx" x="370" y="186" width="120" height="50" rx="5"/>
+<text x="430" y="206.9" text-anchor="middle">Gen 2</text>
+<text class="s m" x="430" y="224.2" text-anchor="middle">survived 2</text>
+<path class="ln" d="M130,211 H188" marker-end="url(#b0108eb)"/>
+<path class="ln" d="M310,211 H368" marker-end="url(#b0108eb)"/>
+<text class="s m" x="160" y="204" text-anchor="middle">survive</text>
+<text class="s m" x="340" y="204" text-anchor="middle">survive</text>
+<path class="la" d="M22,248 V262"/>
+<path class="la" d="M33,248 V262"/>
+<path class="la" d="M43,248 V262"/>
+<path class="la" d="M54,248 V262"/>
+<path class="la" d="M65,248 V262"/>
+<path class="la" d="M75,248 V262"/>
+<path class="la" d="M86,248 V262"/>
+<path class="la" d="M97,248 V262"/>
+<path class="la" d="M107,248 V262"/>
+<path class="la" d="M118,248 V262"/>
+<path class="la" d="M202,248 V262"/>
+<path class="la" d="M250,248 V262"/>
+<path class="la" d="M298,248 V262"/>
+<path class="la" d="M430,248 V262"/>
+<text class="s" x="70" y="282" text-anchor="middle">runs often</text>
+<text class="s m" x="70" y="298" text-anchor="middle">~700 allocs</text>
+<text class="s" x="250" y="282" text-anchor="middle">less often</text>
+<text class="s" x="430" y="282" text-anchor="middle">rarely</text>
+<text class="s ok" x="10" y="328">most objects die young, in Gen 0</text>
+</svg>
+<figcaption>A cycle keeps both counts at 1, so the cyclic GC must free it; it checks young objects often and old ones rarely.</figcaption>
+</figure>
 
 Mailroom picture. Letters arriving today get checked tonight. Still unclaimed after week, move to shelf checked monthly. Survive month, move to storage room checked yearly. Most letters get picked up same day.
 
@@ -123,6 +314,110 @@ Real bug pattern: training run crashes around epoch 15 — always epoch 15, no m
 Reference counting and garbage collector decide *when* memory gets freed. Allocator decides *how* underlying memory blocks get managed. CPython does not use system `malloc` for most objects. It uses allocator called **pymalloc**, tuned for Python pattern: millions of tiny objects created and destroyed fast.
 
 Architecture has three levels. Bottom: CPython asks operating system for large chunks called **arenas** — each 256 KB. Each arena splits into **pools** of 4 KB. Each pool splits into fixed-size **blocks** tuned for one object size class. Objects up to 512 bytes go through pymalloc. Bigger ones go straight to system allocator.
+
+<figure class="dg">
+<svg viewBox="0 0 480 300" role="img" aria-label="An arena of 256 KB holds 64 pools of 4 KB in an 8 by 8 grid. One pool is shown larger: it is split into blocks of one size, some used and some free. Objects up to 512 bytes use pymalloc; bigger ones use system malloc.">
+<text class="s ac" x="10" y="28">arena: 256 KB</text>
+<rect class="bx" x="10" y="40" width="200" height="200" rx="3"/>
+<rect class="bx" x="22" y="52" width="20" height="20" rx="1"/>
+<rect class="bx" x="44" y="52" width="20" height="20" rx="1"/>
+<rect class="bx" x="66" y="52" width="20" height="20" rx="1"/>
+<rect class="bx" x="88" y="52" width="20" height="20" rx="1"/>
+<rect class="bx" x="110" y="52" width="20" height="20" rx="1"/>
+<rect class="bx" x="132" y="52" width="20" height="20" rx="1"/>
+<rect class="bx" x="154" y="52" width="20" height="20" rx="1"/>
+<rect class="bxa" x="176" y="52" width="20" height="20" rx="1"/>
+<rect class="bx" x="22" y="74" width="20" height="20" rx="1"/>
+<rect class="bx" x="44" y="74" width="20" height="20" rx="1"/>
+<rect class="bx" x="66" y="74" width="20" height="20" rx="1"/>
+<rect class="bx" x="88" y="74" width="20" height="20" rx="1"/>
+<rect class="bx" x="110" y="74" width="20" height="20" rx="1"/>
+<rect class="bx" x="132" y="74" width="20" height="20" rx="1"/>
+<rect class="bx" x="154" y="74" width="20" height="20" rx="1"/>
+<rect class="bx" x="176" y="74" width="20" height="20" rx="1"/>
+<rect class="bx" x="22" y="96" width="20" height="20" rx="1"/>
+<rect class="bx" x="44" y="96" width="20" height="20" rx="1"/>
+<rect class="bx" x="66" y="96" width="20" height="20" rx="1"/>
+<rect class="bx" x="88" y="96" width="20" height="20" rx="1"/>
+<rect class="bx" x="110" y="96" width="20" height="20" rx="1"/>
+<rect class="bx" x="132" y="96" width="20" height="20" rx="1"/>
+<rect class="bx" x="154" y="96" width="20" height="20" rx="1"/>
+<rect class="bx" x="176" y="96" width="20" height="20" rx="1"/>
+<rect class="bx" x="22" y="118" width="20" height="20" rx="1"/>
+<rect class="bx" x="44" y="118" width="20" height="20" rx="1"/>
+<rect class="bx" x="66" y="118" width="20" height="20" rx="1"/>
+<rect class="bx" x="88" y="118" width="20" height="20" rx="1"/>
+<rect class="bx" x="110" y="118" width="20" height="20" rx="1"/>
+<rect class="bx" x="132" y="118" width="20" height="20" rx="1"/>
+<rect class="bx" x="154" y="118" width="20" height="20" rx="1"/>
+<rect class="bx" x="176" y="118" width="20" height="20" rx="1"/>
+<rect class="bx" x="22" y="140" width="20" height="20" rx="1"/>
+<rect class="bx" x="44" y="140" width="20" height="20" rx="1"/>
+<rect class="bx" x="66" y="140" width="20" height="20" rx="1"/>
+<rect class="bx" x="88" y="140" width="20" height="20" rx="1"/>
+<rect class="bx" x="110" y="140" width="20" height="20" rx="1"/>
+<rect class="bx" x="132" y="140" width="20" height="20" rx="1"/>
+<rect class="bx" x="154" y="140" width="20" height="20" rx="1"/>
+<rect class="bx" x="176" y="140" width="20" height="20" rx="1"/>
+<rect class="bx" x="22" y="162" width="20" height="20" rx="1"/>
+<rect class="bx" x="44" y="162" width="20" height="20" rx="1"/>
+<rect class="bx" x="66" y="162" width="20" height="20" rx="1"/>
+<rect class="bx" x="88" y="162" width="20" height="20" rx="1"/>
+<rect class="bx" x="110" y="162" width="20" height="20" rx="1"/>
+<rect class="bx" x="132" y="162" width="20" height="20" rx="1"/>
+<rect class="bx" x="154" y="162" width="20" height="20" rx="1"/>
+<rect class="bx" x="176" y="162" width="20" height="20" rx="1"/>
+<rect class="bx" x="22" y="184" width="20" height="20" rx="1"/>
+<rect class="bx" x="44" y="184" width="20" height="20" rx="1"/>
+<rect class="bx" x="66" y="184" width="20" height="20" rx="1"/>
+<rect class="bx" x="88" y="184" width="20" height="20" rx="1"/>
+<rect class="bx" x="110" y="184" width="20" height="20" rx="1"/>
+<rect class="bx" x="132" y="184" width="20" height="20" rx="1"/>
+<rect class="bx" x="154" y="184" width="20" height="20" rx="1"/>
+<rect class="bx" x="176" y="184" width="20" height="20" rx="1"/>
+<rect class="bx" x="22" y="206" width="20" height="20" rx="1"/>
+<rect class="bx" x="44" y="206" width="20" height="20" rx="1"/>
+<rect class="bx" x="66" y="206" width="20" height="20" rx="1"/>
+<rect class="bx" x="88" y="206" width="20" height="20" rx="1"/>
+<rect class="bx" x="110" y="206" width="20" height="20" rx="1"/>
+<rect class="bx" x="132" y="206" width="20" height="20" rx="1"/>
+<rect class="bx" x="154" y="206" width="20" height="20" rx="1"/>
+<rect class="bx" x="176" y="206" width="20" height="20" rx="1"/>
+<text class="s m" x="10" y="258">64 pools × 4 KB</text>
+<path class="ln dash" d="M198,52 L260,40 M198,72 L260,190"/>
+<rect class="bxa" x="260" y="40" width="210" height="150" rx="3"/>
+<text class="s ac" x="272" y="60">pool: 4 KB</text>
+<rect class="bxo" x="272" y="70" width="28" height="22" rx="1"/>
+<rect class="bxo" x="304" y="70" width="28" height="22" rx="1"/>
+<rect class="bxo" x="336" y="70" width="28" height="22" rx="1"/>
+<rect class="bx" x="368" y="70" width="28" height="22" rx="1"/>
+<rect class="bxo" x="400" y="70" width="28" height="22" rx="1"/>
+<rect class="bx" x="432" y="70" width="28" height="22" rx="1"/>
+<rect class="bx" x="272" y="96" width="28" height="22" rx="1"/>
+<rect class="bxo" x="304" y="96" width="28" height="22" rx="1"/>
+<rect class="bxo" x="336" y="96" width="28" height="22" rx="1"/>
+<rect class="bxo" x="368" y="96" width="28" height="22" rx="1"/>
+<rect class="bx" x="400" y="96" width="28" height="22" rx="1"/>
+<rect class="bx" x="432" y="96" width="28" height="22" rx="1"/>
+<rect class="bx" x="272" y="122" width="28" height="22" rx="1"/>
+<rect class="bxo" x="304" y="122" width="28" height="22" rx="1"/>
+<rect class="bxo" x="336" y="122" width="28" height="22" rx="1"/>
+<rect class="bxo" x="368" y="122" width="28" height="22" rx="1"/>
+<rect class="bx" x="400" y="122" width="28" height="22" rx="1"/>
+<rect class="bx" x="432" y="122" width="28" height="22" rx="1"/>
+<rect class="bxo" x="272" y="148" width="28" height="22" rx="1"/>
+<rect class="bx" x="304" y="148" width="28" height="22" rx="1"/>
+<rect class="bxo" x="336" y="148" width="28" height="22" rx="1"/>
+<rect class="bx" x="368" y="148" width="28" height="22" rx="1"/>
+<rect class="bx" x="400" y="148" width="28" height="22" rx="1"/>
+<rect class="bx" x="432" y="148" width="28" height="22" rx="1"/>
+<text class="s m" x="272" y="208">blocks: one size each</text>
+<text class="s mono ok" x="260" y="236">≤ 512 B → pymalloc</text>
+<text class="s mono m" x="260" y="256">&gt; 512 B → system malloc</text>
+<text class="s wa" x="10" y="288">freed blocks stay in the arena, not given back to the OS</text>
+</svg>
+<figcaption>pymalloc carves 256 KB arenas into 4 KB pools and each pool into same-size blocks; freed blocks stay in the arena for reuse.</figcaption>
+</figure>
 
 Why matter? Explains behavior that confuses everybody first time: Python processes often do not return memory to operating system, even after you `del` everything. Memory gets freed back to pymalloc pools and arenas, but pymalloc keeps those arenas for future allocations. OS sees process using same RAM. Python sees memory ready for new objects. Not leak. Optimization — OS reallocation is slow.
 
@@ -141,6 +436,42 @@ C level: GIL lives in `ceval.c` beside bytecode evaluation loop. It is mutex wit
 Could CPython use fine-grained per-object locks instead? Theory: yes. Practice: adding lock to every `PyObject` slows single-threaded case — overwhelmingly common case — by 30-40%. Tradeoff got rejected decades ago and re-checked several times. Single coarse lock keeps common path fast.
 
 Kitchen analogy goes further. Chef can step away from stove to check delivery (I/O), and while chef waits, another chef uses stove. Same thing here: **GIL gets released during I/O operations**. Network calls, disk reads, database queries — thread doing I/O drops GIL, waits for OS response, reacquires GIL when data arrives. Not loophole. Design. I/O-bound multithreaded Python works well because stove stays free while chefs wait for deliveries.
+
+<figure class="dg">
+<svg viewBox="0 0 480 226" role="img" aria-label="Two thread lanes over time. Thread 1 runs while thread 2 waits; after about 5 ms they switch. When thread 1 starts I/O it drops the GIL and thread 2 runs during the wait. Only one thread runs bytecode at a time.">
+<defs><marker id="b0108ga" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="s" x="10" y="59">thread 1</text>
+<rect class="bxa" x="90" y="40" width="100" height="28" rx="2"/>
+<text class="s" x="140" y="58.2" text-anchor="middle">runs</text>
+<rect class="bx" x="190" y="40" width="80" height="28" rx="2"/>
+<text class="s" x="230" y="58.2" text-anchor="middle">waits</text>
+<rect class="bxa" x="270" y="40" width="30" height="28" rx="2"/>
+<text class="s" x="285" y="58.2" text-anchor="middle"></text>
+<rect class="bxo" x="300" y="40" width="100" height="28" rx="2"/>
+<text class="s" x="350" y="58.2" text-anchor="middle">I/O, no GIL</text>
+<rect class="bxa" x="400" y="40" width="70" height="28" rx="2"/>
+<text class="s" x="435" y="58.2" text-anchor="middle">runs</text>
+<text class="s" x="10" y="109">thread 2</text>
+<rect class="bx" x="90" y="90" width="100" height="28" rx="2"/>
+<text class="s" x="140" y="108.2" text-anchor="middle">waits</text>
+<rect class="bxa" x="190" y="90" width="80" height="28" rx="2"/>
+<text class="s" x="230" y="108.2" text-anchor="middle">runs</text>
+<rect class="bx" x="270" y="90" width="30" height="28" rx="2"/>
+<text class="s" x="285" y="108.2" text-anchor="middle"></text>
+<rect class="bxa" x="300" y="90" width="100" height="28" rx="2"/>
+<text class="s" x="350" y="108.2" text-anchor="middle">runs</text>
+<rect class="bx" x="400" y="90" width="70" height="28" rx="2"/>
+<text class="s" x="435" y="108.2" text-anchor="middle">waits</text>
+<path class="ln" d="M90,138 V144 H190 V138"/>
+<text class="s m" x="140" y="160" text-anchor="middle">~5 ms</text>
+<text class="s ok" x="350" y="160" text-anchor="middle">thread 1 drops the GIL</text>
+<text class="s ok" x="350" y="176" text-anchor="middle">for I/O: thread 2 runs</text>
+<path class="ln" d="M90,196 H470" marker-end="url(#b0108ga)"/>
+<text class="s m" x="470" y="214" text-anchor="end">time</text>
+<text class="s ac" x="90" y="214">one runs box at any moment</text>
+</svg>
+<figcaption>Only one thread runs bytecode at a time; the GIL changes hands about every 5 ms, and a thread waiting on I/O lets the other run.</figcaption>
+</figure>
 
 ## Where the GIL Doesn't Matter (and Where It Bites)
 
@@ -161,6 +492,65 @@ Practical test: simple. If you profile multi-threaded Python program and CPU usa
 ## Threading, Multiprocessing, and Picking the Right Tool
 
 Expand log ingestion pipeline. Now need to process 10,000 log files: download from remote server, parse each file for error patterns (CPU-intensive regex work), push results to database. Three stages. Three bottleneck profiles. Here picking right concurrency tool stops being theory.
+
+<figure class="dg">
+<svg viewBox="0 0 480 280" role="img" aria-label="Three stages: download runs 20 threads inside one process with one GIL; parse runs 8 processes, each with its own GIL; results go to the database.">
+<defs><marker id="b0108ha" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="80" y="24" text-anchor="middle">1 download</text>
+<text class="h" x="250" y="24" text-anchor="middle">2 parse</text>
+<text class="h" x="410" y="24" text-anchor="middle">3 store</text>
+<rect class="bx" x="10" y="40" width="140" height="170" rx="5"/>
+<rect class="bxw" x="20" y="50" width="60" height="24" rx="5"/>
+<text class="s" x="50" y="66.2" text-anchor="middle">1 GIL</text>
+<circle class="bxa" cx="32" cy="98" r="6"/>
+<circle class="bxa" cx="56" cy="98" r="6"/>
+<circle class="bxa" cx="80" cy="98" r="6"/>
+<circle class="bxa" cx="104" cy="98" r="6"/>
+<circle class="bxa" cx="128" cy="98" r="6"/>
+<circle class="bxa" cx="32" cy="120" r="6"/>
+<circle class="bxa" cx="56" cy="120" r="6"/>
+<circle class="bxa" cx="80" cy="120" r="6"/>
+<circle class="bxa" cx="104" cy="120" r="6"/>
+<circle class="bxa" cx="128" cy="120" r="6"/>
+<circle class="bxa" cx="32" cy="142" r="6"/>
+<circle class="bxa" cx="56" cy="142" r="6"/>
+<circle class="bxa" cx="80" cy="142" r="6"/>
+<circle class="bxa" cx="104" cy="142" r="6"/>
+<circle class="bxa" cx="128" cy="142" r="6"/>
+<circle class="bxa" cx="32" cy="164" r="6"/>
+<circle class="bxa" cx="56" cy="164" r="6"/>
+<circle class="bxa" cx="80" cy="164" r="6"/>
+<circle class="bxa" cx="104" cy="164" r="6"/>
+<circle class="bxa" cx="128" cy="164" r="6"/>
+<text class="s" x="80" y="200" text-anchor="middle">20 threads</text>
+<rect class="bxa" x="170" y="40" width="75" height="34" rx="5"/>
+<text class="s" x="207.5" y="61.2" text-anchor="middle">proc+GIL</text>
+<rect class="bxa" x="255" y="40" width="75" height="34" rx="5"/>
+<text class="s" x="292.5" y="61.2" text-anchor="middle">proc+GIL</text>
+<rect class="bxa" x="170" y="84" width="75" height="34" rx="5"/>
+<text class="s" x="207.5" y="105.2" text-anchor="middle">proc+GIL</text>
+<rect class="bxa" x="255" y="84" width="75" height="34" rx="5"/>
+<text class="s" x="292.5" y="105.2" text-anchor="middle">proc+GIL</text>
+<rect class="bxa" x="170" y="128" width="75" height="34" rx="5"/>
+<text class="s" x="207.5" y="149.2" text-anchor="middle">proc+GIL</text>
+<rect class="bxa" x="255" y="128" width="75" height="34" rx="5"/>
+<text class="s" x="292.5" y="149.2" text-anchor="middle">proc+GIL</text>
+<rect class="bxa" x="170" y="172" width="75" height="34" rx="5"/>
+<text class="s" x="207.5" y="193.2" text-anchor="middle">proc+GIL</text>
+<rect class="bxa" x="255" y="172" width="75" height="34" rx="5"/>
+<text class="s" x="292.5" y="193.2" text-anchor="middle">proc+GIL</text>
+<text class="s" x="250" y="226" text-anchor="middle">8 processes</text>
+<rect class="bx" x="350" y="100" width="120" height="50" rx="5"/>
+<text x="410" y="129.9" text-anchor="middle">database</text>
+<path class="la" d="M150,125 H168" marker-end="url(#b0108ha)"/>
+<path class="la" d="M330,125 H348" marker-end="url(#b0108ha)"/>
+<text class="s ac" x="80" y="250" text-anchor="middle">I/O: threads</text>
+<text class="s ac" x="250" y="250" text-anchor="middle">CPU: processes</text>
+<text class="s mono m" x="80" y="270" text-anchor="middle">ThreadPool</text>
+<text class="s mono m" x="250" y="270" text-anchor="middle">ProcessPool</text>
+</svg>
+<figcaption>I/O-bound downloads share one GIL across 20 threads; CPU-bound parsing needs 8 processes, each with its own GIL.</figcaption>
+</figure>
 
 **Stage 1: Downloading — I/O-bound.** GIL gets released while waiting for network responses, so threads work perfectly. Twenty threads. Twenty concurrent downloads. Each thread spends 95% of time waiting for data, and GIL stays free during wait.
 

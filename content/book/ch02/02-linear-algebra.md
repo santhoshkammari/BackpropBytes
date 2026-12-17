@@ -73,6 +73,63 @@ print(f"Alice · Carol: {alice_carol}")  # 23 — less agreement
 
 Alice and Bob agree more than Alice and Carol. Dot product catches it. But problem: if Alice used 1-to-10 instead of 1-to-5, all dot products would double even though her preferences stay same. Vector magnitude contaminates similarity.
 
+<figure class="dg">
+<svg viewBox="0 0 480 300" role="img" aria-label="Ratings matrix: Alice 5 2 4, Bob 4 1 5, Carol 1 5 2. Alice dot Bob multiplies matching entries 20, 2, 20 and sums to 42. Alice dot Carol gives 5, 10, 8, sum 23.">
+<defs><marker id="b0202a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="s m" x="135" y="26" text-anchor="middle">Alien</text>
+<text class="s m" x="211" y="26" text-anchor="middle">Titanic</text>
+<text class="s m" x="287" y="26" text-anchor="middle">Toy Story</text>
+<text class="s" x="20" y="55">Alice</text>
+<rect class="bxa" x="100" y="36" width="70" height="28" rx="3"/>
+<text class="mono" x="135" y="54.9" text-anchor="middle">5</text>
+<rect class="bxa" x="176" y="36" width="70" height="28" rx="3"/>
+<text class="mono" x="211" y="54.9" text-anchor="middle">2</text>
+<rect class="bxa" x="252" y="36" width="70" height="28" rx="3"/>
+<text class="mono" x="287" y="54.9" text-anchor="middle">4</text>
+<text class="s" x="20" y="87">Bob</text>
+<rect class="bx" x="100" y="68" width="70" height="28" rx="3"/>
+<text class="mono" x="135" y="86.9" text-anchor="middle">4</text>
+<rect class="bx" x="176" y="68" width="70" height="28" rx="3"/>
+<text class="mono" x="211" y="86.9" text-anchor="middle">1</text>
+<rect class="bx" x="252" y="68" width="70" height="28" rx="3"/>
+<text class="mono" x="287" y="86.9" text-anchor="middle">5</text>
+<text class="s" x="20" y="119">Carol</text>
+<rect class="bx" x="100" y="100" width="70" height="28" rx="3"/>
+<text class="mono" x="135" y="118.9" text-anchor="middle">1</text>
+<rect class="bx" x="176" y="100" width="70" height="28" rx="3"/>
+<text class="mono" x="211" y="118.9" text-anchor="middle">5</text>
+<rect class="bx" x="252" y="100" width="70" height="28" rx="3"/>
+<text class="mono" x="287" y="118.9" text-anchor="middle">2</text>
+<line class="gr" x1="20" y1="142" x2="460" y2="142"/>
+<text class="s" x="20" y="166">Alice · Bob</text>
+<text class="s" x="20" y="230">Alice · Carol</text>
+<rect class="bx" x="103" y="176" width="64" height="28" rx="3"/>
+<text class="s mono" x="135" y="194.2" text-anchor="middle">5×4=20</text>
+<text class="s m" x="173" y="195" text-anchor="middle">+</text>
+<rect class="bx" x="179" y="176" width="64" height="28" rx="3"/>
+<text class="s mono" x="211" y="194.2" text-anchor="middle">2×1=2</text>
+<text class="s m" x="249" y="195" text-anchor="middle">+</text>
+<rect class="bx" x="255" y="176" width="64" height="28" rx="3"/>
+<text class="s mono" x="287" y="194.2" text-anchor="middle">4×5=20</text>
+<path class="ln" d="M324,190 H354" marker-end="url(#b0202a)"/>
+<rect class="bxo" x="356" y="176" width="70" height="28" rx="3"/>
+<text class="mono" x="391" y="194.9" text-anchor="middle">= 42</text>
+<rect class="bx" x="103" y="240" width="64" height="28" rx="3"/>
+<text class="s mono" x="135" y="258.2" text-anchor="middle">5×1=5</text>
+<text class="s m" x="173" y="259" text-anchor="middle">+</text>
+<rect class="bx" x="179" y="240" width="64" height="28" rx="3"/>
+<text class="s mono" x="211" y="258.2" text-anchor="middle">2×5=10</text>
+<text class="s m" x="249" y="259" text-anchor="middle">+</text>
+<rect class="bx" x="255" y="240" width="64" height="28" rx="3"/>
+<text class="s mono" x="287" y="258.2" text-anchor="middle">4×2=8</text>
+<path class="ln" d="M324,254 H354" marker-end="url(#b0202a)"/>
+<rect class="bx" x="356" y="240" width="70" height="28" rx="3"/>
+<text class="mono" x="391" y="258.9" text-anchor="middle">= 23</text>
+<text class="s m" x="20" y="292">bigger sum = more agreement</text>
+</svg>
+<figcaption>Multiply matching ratings, then add: Alice and Bob agree more (42) than Alice and Carol (23).</figcaption>
+</figure>
+
 Enter **cosine similarity**. It divides dot product by product of vector magnitudes: `cos(θ) = (a · b) / (‖a‖ × ‖b‖)`. This removes magnitude and leaves pure directional agreement, number between −1 and +1. Word embeddings like Word2Vec use cosine similarity to show that "king" and "queen" point in similar directions even when vector lengths differ.
 
 ```python
@@ -91,6 +148,38 @@ print(f"cos(Alice, Carol): {cos_ac:.4f}")    # ~0.610 — less similar
 A **norm** measures vector size. The **L2 norm** (Euclidean norm) is straight-line distance from origin: `‖v‖₂ = √(v₁² + v₂² + ... + vₙ²)`. The **L1 norm** (Manhattan distance) sums absolute values: `‖v‖₁ = |v₁| + |v₂| + ... + |vₙ|`. The **L∞ norm** is largest absolute component.
 
 Why norms matter? Regularization. Interview-relevant geometry. L2 regularization (Ridge) penalizes L2 norm of weight vector. Set of vectors with L2 norm ≤ 1 is smooth circle (2D) or sphere (higher dimensions). Optimizer slides smoothly, so weights shrink but rarely hit zero. L1 regularization (Lasso) penalizes L1 norm. L1 "ball" is diamond with sharp corners on axes. Hit corner and some weights become exactly zero. That gives sparsity — feature selection for free. L2 does not.
+
+<figure class="dg">
+<svg viewBox="0 0 480 306" role="img" aria-label="Left: L2 ball is a circle; the loss contour touches it at a point where both weights are non-zero. Right: L1 ball is a diamond; the contour touches it at a corner on the axis, so w1 is exactly zero.">
+<text class="h" x="110" y="24" text-anchor="middle">L2 (Ridge)</text>
+<path class="gr" d="M40,190 H180"/>
+<path class="gr" d="M110,240 V40"/>
+<text class="s m" x="182" y="206" text-anchor="end">w₁</text>
+<text class="s m" x="116" y="50">w₂</text>
+<circle class="bxa" cx="110" cy="190" r="40"/>
+<ellipse class="lw" cx="170.0" cy="130.0" rx="64.1" ry="32.1"/>
+<ellipse class="lw dash" cx="170.0" cy="130.0" rx="35.3" ry="17.6"/>
+<circle class="fw" cx="170.0" cy="130.0" r="3"/>
+<circle class="fo" cx="126.6" cy="153.6" r="5"/>
+<text class="s ok" x="110" y="266" text-anchor="middle">touch: both w ≠ 0</text>
+<text class="s ok" x="110" y="282" text-anchor="middle">weights shrink</text>
+<text class="h" x="345" y="24" text-anchor="middle">L1 (Lasso)</text>
+<path class="gr" d="M275,190 H415"/>
+<path class="gr" d="M345,240 V40"/>
+<text class="s m" x="417" y="206" text-anchor="end">w₁</text>
+<text class="s m" x="351" y="50">w₂</text>
+<path class="bxa" d="M385,190 L345,150 L305,190 L345,230 Z"/>
+<ellipse class="lw" cx="405.0" cy="130.0" rx="72.1" ry="36.1"/>
+<ellipse class="lw dash" cx="405.0" cy="130.0" rx="39.7" ry="19.8"/>
+<circle class="fw" cx="405.0" cy="130.0" r="3"/>
+<circle class="fo" cx="345.0" cy="150.0" r="5"/>
+<text class="s ok" x="345" y="266" text-anchor="middle">touch at corner:</text>
+<text class="s ok" x="345" y="282" text-anchor="middle">w₁ = 0 exactly</text>
+<text class="s wa" x="20" y="298">rings: loss contours</text>
+<text class="s wa" x="260" y="298">dot: unpenalized best</text>
+</svg>
+<figcaption>The loss contour first touches the circle at a smooth spot, but touches the diamond at a corner, where one weight is exactly 0.</figcaption>
+</figure>
 
 ```python
 w = np.array([0.5, -1.2, 0.01, 3.0])
@@ -154,6 +243,64 @@ Y = X @ W.T + b   # (100, 3) — all samples transformed simultaneously
 print(f"Batch output shape: {Y.shape}")
 ```
 
+<figure class="dg">
+<svg viewBox="0 0 480 300" role="img" aria-label="y = Wx + b: W is 3 by 4, x has 4 entries, b and y have 3. Row 0 of W dotted with x gives y[0]. For a batch, X (100 by 4) times W transpose (4 by 3) gives Y (100 by 3).">
+<defs><marker id="b0202co" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker><marker id="b0202c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="20" y="22">one layer: y = Wx + b</text>
+<rect class="bxa" x="20" y="56" width="22" height="22"/>
+<rect class="bxa" x="42" y="56" width="22" height="22"/>
+<rect class="bxa" x="64" y="56" width="22" height="22"/>
+<rect class="bxa" x="86" y="56" width="22" height="22"/>
+<rect class="bx" x="20" y="78" width="22" height="22"/>
+<rect class="bx" x="42" y="78" width="22" height="22"/>
+<rect class="bx" x="64" y="78" width="22" height="22"/>
+<rect class="bx" x="86" y="78" width="22" height="22"/>
+<rect class="bx" x="20" y="100" width="22" height="22"/>
+<rect class="bx" x="42" y="100" width="22" height="22"/>
+<rect class="bx" x="64" y="100" width="22" height="22"/>
+<rect class="bx" x="86" y="100" width="22" height="22"/>
+<text class="l" x="120" y="94" text-anchor="middle">×</text>
+<rect class="bxa" x="134" y="45" width="22" height="22"/>
+<rect class="bxa" x="134" y="67" width="22" height="22"/>
+<rect class="bxa" x="134" y="89" width="22" height="22"/>
+<rect class="bxa" x="134" y="111" width="22" height="22"/>
+<text class="l" x="172" y="94" text-anchor="middle">+</text>
+<rect class="bx" x="186" y="56" width="22" height="22"/>
+<rect class="bx" x="186" y="78" width="22" height="22"/>
+<rect class="bx" x="186" y="100" width="22" height="22"/>
+<text class="l" x="224" y="94" text-anchor="middle">=</text>
+<rect class="bxo" x="238" y="56" width="22" height="22"/>
+<rect class="bx" x="238" y="78" width="22" height="22"/>
+<rect class="bx" x="238" y="100" width="22" height="22"/>
+<text class="s mono" x="64" y="152" text-anchor="middle">W 3×4</text>
+<text class="s mono" x="145" y="152" text-anchor="middle">x (4)</text>
+<text class="s mono" x="197" y="152" text-anchor="middle">b (3)</text>
+<text class="s mono" x="249" y="152" text-anchor="middle">y (3)</text>
+<path class="lo" d="M262,67 H290" marker-end="url(#b0202co)"/>
+<text class="s ok" x="296" y="64">y[0] = row 0</text>
+<text class="s ok" x="296" y="80">of W · x, + b[0]</text>
+<text class="s m" x="296" y="112">4 inputs → 3 outputs</text>
+<line class="gr" x1="20" y1="170" x2="460" y2="170"/>
+<text class="h" x="20" y="194">batch of 100: Y = X @ W.T + b</text>
+<rect class="bxa" x="20" y="210" width="60" height="80" rx="5"/>
+<text class="s mono" x="50" y="246.2" text-anchor="middle">X</text>
+<text class="s mono" x="50" y="262.2" text-anchor="middle">100×4</text>
+<text class="l" x="96" y="256" text-anchor="middle">@</text>
+<rect class="bx" x="112" y="220" width="60" height="40" rx="5"/>
+<text class="s mono" x="142" y="236.2" text-anchor="middle">Wᵀ</text>
+<text class="s mono" x="142" y="252.2" text-anchor="middle">4×3</text>
+<text class="s mono" x="188" y="246" text-anchor="middle">+ b</text>
+<path class="ln" d="M206,250 H232" marker-end="url(#b0202c)"/>
+<rect class="bxo" x="234" y="210" width="50" height="80" rx="5"/>
+<text class="s mono" x="259" y="246.2" text-anchor="middle">Y</text>
+<text class="s mono" x="259" y="262.2" text-anchor="middle">100×3</text>
+<text class="s m" x="300" y="236">inner sizes:</text>
+<text class="s ok" x="300" y="254">4 and 4 match</text>
+<text class="s m" x="300" y="272">outer: 100 × 3</text>
+</svg>
+<figcaption>Each output is one row of W dotted with x; in a batch the inner sizes (4 and 4) must match.</figcaption>
+</figure>
+
 ### Transpose, Identity, and Special Matrices
 
 **transpose** flips matrix across diagonal: rows become columns, columns become rows. m×n becomes n×m. In NumPy: `A.T`. Transposes show up everywhere — normal equation for regression is `x̂ = (AᵀA)⁻¹Aᵀb`.
@@ -194,6 +341,40 @@ P = np.array([[1, 0], [0, 0]])
 print(P @ v)  # [1, 0] — shadow on x-axis
 ```
 
+<figure class="dg">
+<svg viewBox="0 0 500 250" role="img" aria-label="Three matrices act on v = (1, 1): stretch S gives (2, 0.5), rotation by 45 degrees gives (0, 1.414), projection P gives the shadow (1, 0).">
+<defs><marker id="b0202d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b0202da" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="90" y="24" text-anchor="middle">stretch S</text>
+<path class="gr" d="M24,170 H160"/>
+<path class="gr" d="M44,184 V50"/>
+<rect class="bx dash" x="44" y="130" width="40" height="40"/>
+<rect class="bxa" x="44" y="150.0" width="80" height="20.0"/>
+<path class="ln dash" d="M44,170 L82,132" marker-end="url(#b0202d)"/>
+<path class="la" d="M44,170 L122.1,150.5" marker-end="url(#b0202da)"/>
+<text class="s ac" x="128" y="144">(2, 0.5)</text>
+<text class="s mono m" x="90" y="206" text-anchor="middle">[[2,0],[0,0.5]]</text>
+<text class="h" x="255" y="24" text-anchor="middle">rotate 45°</text>
+<path class="gr" d="M189,170 H325"/>
+<path class="gr" d="M209,184 V50"/>
+<path class="ln dash" d="M209,170 L247,132" marker-end="url(#b0202d)"/>
+<path class="la" d="M209,170 L209.0,115.4" marker-end="url(#b0202da)"/>
+<path class="ln" d="M229,150 A28.3,28.3 0 0 0 209,141.7"/>
+<text class="s ac" x="217" y="108">(0, 1.41)</text>
+<text class="s mono m" x="255" y="206" text-anchor="middle">rotation</text>
+<text class="h" x="420" y="24" text-anchor="middle">project P</text>
+<path class="gr" d="M354,170 H490"/>
+<path class="gr" d="M374,184 V50"/>
+<path class="ln dash" d="M374,170 L412,132" marker-end="url(#b0202d)"/>
+<path class="la" d="M374,170 L412.0,170.0" marker-end="url(#b0202da)"/>
+<path class="ln dash" d="M414,130 V166"/>
+<text class="s ac" x="424" y="164">(1, 0)</text>
+<text class="s mono m" x="420" y="206" text-anchor="middle">[[1,0],[0,0]]</text>
+<text class="s m" x="20" y="238">dashed: v = (1, 1)</text>
+<text class="s ac" x="220" y="238">solid: matrix @ v</text>
+</svg>
+<figcaption>Same input v = (1, 1), three machines: stretch it, turn it, or flatten it to its shadow.</figcaption>
+</figure>
+
 ### The Determinant: How Much Space Gets Scaled
 
 **determinant** of square matrix is single number telling scaling factor of transformation. For 2×2 matrix `[[a, b], [c, d]]`, it is `ad - bc`. Absolute value tells how much area (2D) or volume (3D) changes. Determinant 2 doubles area. Determinant −1 flips orientation, like mirror, while keeping area.
@@ -208,6 +389,33 @@ print(f"det(A) = {np.linalg.det(A):.1f}")  # 10.0 — scales area by 10x
 B = np.array([[1, 2], [2, 4]])
 print(f"det(B) = {np.linalg.det(B):.1f}")  # 0.0 — squishes to a line
 ```
+
+<figure class="dg">
+<svg viewBox="0 0 480 270" role="img" aria-label="Left: A = [[3,1],[2,4]] sends the unit square to a parallelogram with sides (3,2) and (1,4), area 10. Right: B = [[1,2],[2,4]] has columns (1,2) and (2,4) on one line, so the area is 0.">
+<text class="s mono" x="120" y="24" text-anchor="middle">A = [[3,1],[2,4]]</text>
+<path class="gr" d="M30,220 H170"/>
+<path class="gr" d="M40,230 V50"/>
+<rect class="bx dash" x="40" y="198" width="22" height="22"/>
+<path class="bxa" d="M40,220 L106,176 L128,88 L62,132 Z"/>
+<text class="s ac" x="112" y="190">(3,2)</text>
+<text class="s ac" x="12" y="132">(1,4)</text>
+<text class="ok" x="150" y="120">det = 10</text>
+<text class="s m" x="150" y="138">area × 10</text>
+<text class="s mono" x="370" y="24" text-anchor="middle">B = [[1,2],[2,4]]</text>
+<path class="gr" d="M270,220 H410"/>
+<path class="gr" d="M280,230 V50"/>
+<rect class="bx dash" x="280" y="198" width="22" height="22"/>
+<path class="lw" d="M280,220 L324,132"/>
+<circle class="fw" cx="302" cy="176" r="3"/><circle class="fw" cx="324" cy="132" r="3"/>
+<text class="s wa" x="310" y="180">(1,2)</text>
+<text class="s wa" x="332" y="136">(2,4)</text>
+<text class="wa" x="370" y="120">det = 0</text>
+<text class="s m" x="370" y="138">flat: a line</text>
+<text class="s m" x="370" y="154">cannot undo</text>
+<text class="s m" x="20" y="256">dashed: unit square, area 1</text>
+</svg>
+<figcaption>The determinant is the area the unit square turns into: 10 for A, 0 for B, which flattens space onto a line.</figcaption>
+</figure>
 
 In probability, determinant of covariance matrix appears in normalization constant of multivariate Gaussian. Geometrically, it measures volume of uncertainty ellipsoid.
 
@@ -232,6 +440,27 @@ If A is square and invertible, there is one exact solution. If equations outnumb
 **least squares** solution is x̂ that minimizes `‖Ax - b‖²` — total squared error. Shadow analogy fits here. b is point in high-dimensional space. Column space of A is flat surface inside that space. Least squares solution Ax̂ is point on that surface closest to b. Geometrically, it is **projection** — shadow of b dropped onto column space.
 
 Residual `b - Ax̂` is perpendicular to column space. That gives **normal equation**: `AᵀAx̂ = Aᵀb`. “Normal” means perpendicular. Equation guarantees error is orthogonal to every feature — model extracted everything it can from data.
+
+<figure class="dg">
+<svg viewBox="0 0 440 306" role="img" aria-label="b sits above the plane of the column space of A. Its shadow on the plane is A x-hat. The residual b minus A x-hat is perpendicular to the plane.">
+<defs><marker id="b0202fa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="b0202fo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
+<path class="bx" d="M30,200 L270,240 L410,160 L170,120 Z"/>
+<text class="s m" x="290" y="254">column space of A</text>
+<circle class="fm" cx="110" cy="190" r="3"/>
+<path class="la" d="M110,190 L288,48" marker-end="url(#b0202fa)"/>
+<path class="lo" d="M110,190 L288,168" marker-end="url(#b0202fo)"/>
+<path class="lw dash" d="M290,50 V166"/>
+<path class="ln" d="M290,156 h12 v12"/>
+<text class="ac" x="300" y="50">b (observed)</text>
+<text class="s wa" x="300" y="108">b − Ax̂</text>
+<text class="s wa" x="300" y="124">residual ⟂</text>
+<text class="ok" x="170" y="162">Ax̂</text>
+<text class="s ok" x="170" y="178">shadow</text>
+<text class="s mono" x="20" y="280">⟂ means: Aᵀ(b − Ax̂) = 0</text>
+<text class="s mono" x="20" y="298">so AᵀAx̂ = Aᵀb  (normal equation)</text>
+</svg>
+<figcaption>Least squares drops b straight down onto the column space: the shadow is the prediction, the drop is the residual.</figcaption>
+</figure>
 
 ```python
 import numpy as np
@@ -317,6 +546,32 @@ for i in range(len(eigenvalues)):
     lv = eigenvalues[i] * eigenvectors[:, i]
     print(f"Av = {Av.round(4)}, λv = {lv.round(4)}, match: {np.allclose(Av, lv)}")
 ```
+
+<figure class="dg">
+<svg viewBox="0 0 480 280" role="img" aria-label="For A = [[4,2],[2,3]], eigenvector v1 is only stretched by 5.56 and v2 by 1.44, staying on their own lines. A plain vector u = (1,0) becomes (4,2) and turns.">
+<defs><marker id="b0202ga" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="b0202g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b0202gw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker></defs>
+<path class="gr dash" d="M77.1,247.5 L254.0,109.4"/>
+<path class="gr dash" d="M153.5,256.9 L69.8,149.7"/>
+<path class="la" d="M120,214 L267.9,98.6" marker-end="url(#b0202ga)"/>
+<path class="ln" d="M120,214 L145.6,194.0" marker-end="url(#b0202g)"/>
+<path class="la" d="M120,214 L90.8,176.6" marker-end="url(#b0202ga)"/>
+<path class="ln" d="M120,214 L100.0,188.4" marker-end="url(#b0202g)"/>
+<path class="ln dash" d="M120,214 L152.5,214.0" marker-end="url(#b0202g)"/>
+<path class="lw" d="M120,214 L254.7,146.7" marker-end="url(#b0202gw)"/>
+<text class="s ac" x="275.043" y="101.632">Av₁</text>
+<text class="s ac" x="59.9025" y="169.451">Av₂</text>
+<text class="s wa" x="262" y="150">Au</text>
+<text class="s m" x="150" y="232">u</text>
+<text class="s mono" x="300" y="30">A = [[4,2],[2,3]]</text>
+<text class="s ac mono" x="300" y="166">Av₁ = 5.56 v₁</text>
+<text class="s ac mono" x="300" y="184">Av₂ = 1.44 v₂</text>
+<text class="s m" x="300" y="202">same line, new length</text>
+<text class="s wa mono" x="300" y="232">u = (1, 0)</text>
+<text class="s wa mono" x="300" y="250">Au = (4, 2)</text>
+<text class="s m" x="300" y="268">direction changed</text>
+</svg>
+<figcaption>Eigenvectors stay on their own line and only get longer or shorter; any other vector also turns.</figcaption>
+</figure>
 
 ### Computation and the Spectral Theorem
 
@@ -446,6 +701,40 @@ Back to telescope: eigenvectors found best angles for square transformations. SV
 ### Low-Rank Approximation and the Netflix Prize
 
 SVD earns “Swiss Army knife” name here. Keep top k singular values, zero rest, and you get matrix approximation. **Eckart-Young theorem** says this is best possible rank-k approximation — nothing else of rank k gets closer in Frobenius or spectral norm. If 1000×1000 matrix has 10 important singular values, you can store about 20,000 numbers instead of 1,000,000.
+
+<figure class="dg">
+<svg viewBox="0 0 480 250" role="img" aria-label="SVD: A (m by n) equals U times Sigma times V transpose. Keeping only the first k columns of U, the top k singular values and the first k rows of V transpose gives the best rank-k approximation.">
+<text class="h" x="20" y="22">A = U Σ Vᵀ, then keep top k</text>
+<rect class="bx" x="20" y="44" width="70" height="100" rx="5"/>
+<text class="s mono" x="55" y="90.2" text-anchor="middle">A</text>
+<text class="s mono" x="55" y="106.2" text-anchor="middle">m×n</text>
+<text class="l" x="104" y="100" text-anchor="middle">=</text>
+<rect class="bxa" x="120" y="44" width="20" height="100"/>
+<rect class="bxa" x="140" y="44" width="20" height="100"/>
+<rect class="bx dash" x="160" y="44" width="20" height="100"/>
+<rect class="bx dash" x="180" y="44" width="20" height="100"/>
+<text class="s mono" x="160" y="162" text-anchor="middle">U</text>
+<rect class="bx" x="214" y="64" width="80" height="80"/>
+<circle class="fa" cx="224" cy="74" r="6"/>
+<circle class="fa" cx="244" cy="94" r="5"/>
+<circle class="fm" cx="264" cy="114" r="4"/>
+<circle class="fm" cx="284" cy="134" r="3"/>
+<text class="s mono" x="254" y="162" text-anchor="middle">Σ</text>
+<rect class="bxa" x="310" y="64" width="70" height="20"/>
+<rect class="bxa" x="310" y="84" width="70" height="20"/>
+<rect class="bx dash" x="310" y="104" width="70" height="20"/>
+<rect class="bx dash" x="310" y="124" width="70" height="20"/>
+<text class="s mono" x="345" y="162" text-anchor="middle">Vᵀ</text>
+<text class="s ac" x="394" y="78">keep</text>
+<text class="s ac" x="394" y="94">top k</text>
+<text class="s m" x="394" y="118">drop</text>
+<text class="s m" x="394" y="134">the rest</text>
+<text class="s m" x="20" y="196">big dots: large singular values</text>
+<text class="s mono" x="20" y="218">Vᵀ: rotate, Σ: scale, U: rotate</text>
+<text class="s ok" x="20" y="240">Eckart-Young: best rank-k fit</text>
+</svg>
+<figcaption>Keep the first k columns of U, the top k singular values and the first k rows of Vᵀ; their product is the best rank-k copy of A.</figcaption>
+</figure>
 
 This powered Netflix Prize. In 2006, Netflix offered $1 million for 10% recommendation boost. Simon Funk described method: SVD on ratings matrix — factor user×movie matrix into user-factor and movie-factor matrices, then multiply back to predict missing ratings. Key idea: if Alice and Bob both love sci-fi, and Alice rated *Interstellar* but Bob did not, latent “sci-fi” factor helps predict Bob's rating.
 

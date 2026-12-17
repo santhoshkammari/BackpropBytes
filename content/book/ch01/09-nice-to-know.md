@@ -39,6 +39,30 @@ print(log_run("run_b"))  # {'name': 'run_b', 'tags': ['v1', 'v1']}  ← wait, wh
 
 Second call inherits tags from first. Default list `[]` gets created *once* — when Python reads function definition, not each call. Every call without `tags` shares same list object in memory. Like giving everyone in restaurant same plate — first person adds food, next person gets it too.
 
+<figure class="dg">
+<svg viewBox="0 0 480 226" role="img" aria-label="The def line creates one list object once. Both calls log_run('run_a') and log_run('run_b') append to that same list, which ends as ['v1', 'v1'].">
+<defs><marker id="b0109aa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b0109ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker></defs>
+<rect class="bx" x="10" y="14" width="260" height="30" rx="5"/>
+<text class="s mono" x="140" y="33.2" text-anchor="middle">def log_run(name, tags=[])</text>
+<path class="ln" d="M270,29 H385"/>
+<path class="ln dash" d="M385,29 V68" marker-end="url(#b0109aa)"/>
+<text class="s m" x="290" y="22">made once</text>
+<rect class="bx" x="10" y="80" width="170" height="30" rx="5"/>
+<text class="s mono" x="95" y="99.2" text-anchor="middle">log_run('run_a')</text>
+<rect class="bx" x="10" y="140" width="170" height="30" rx="5"/>
+<text class="s mono" x="95" y="159.2" text-anchor="middle">log_run('run_b')</text>
+<rect class="bxw" x="300" y="70" width="170" height="50" rx="5"/>
+<text class="s" x="385" y="90.2" text-anchor="middle">one list object</text>
+<text class="s mono" x="385" y="108.2" text-anchor="middle">['v1', 'v1']</text>
+<path class="lw" d="M180,95 L298,92" marker-end="url(#b0109ab)"/>
+<path class="lw" d="M180,155 L298,112" marker-end="url(#b0109ab)"/>
+<text class="s wa" x="300" y="150">both append here</text>
+<text class="s ok" x="10" y="198">fix: tags=None, then tags = [] inside</text>
+<text class="s ok" x="10" y="216">gives a new list on every call</text>
+</svg>
+<figcaption>The default list is made once at def time, so every call without tags appends to the same object.</figcaption>
+</figure>
+
 This burned me in production. Logging function accumulated metadata across requests, and bug showed only under load because sequential test calls hid it. Fix: use `None` as sentinel.
 
 ```python
@@ -78,6 +102,48 @@ callbacks[0]()  # Recording loss ✓
 ```
 
 `m=m` trick captures value *at that moment* by binding it to default parameter. Looks odd. Standard pattern.
+
+<figure class="dg">
+<svg viewBox="0 0 480 300" role="img" aria-label="Top: three callbacks all look up the same loop variable m, which is 'f1' after the loop, so all print f1. Bottom: with m=m each callback stores its own value: loss, accuracy, f1.">
+<defs><marker id="b0109ba" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker><marker id="b0109bb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h mono" x="10" y="20">lambda: print(m)</text>
+<rect class="bx" x="10" y="34" width="120" height="28" rx="5"/>
+<text class="s mono" x="70" y="52.2" text-anchor="middle">callbacks[0]</text>
+<rect class="bx" x="10" y="70" width="120" height="28" rx="5"/>
+<text class="s mono" x="70" y="88.2" text-anchor="middle">callbacks[1]</text>
+<rect class="bx" x="10" y="106" width="120" height="28" rx="5"/>
+<text class="s mono" x="70" y="124.2" text-anchor="middle">callbacks[2]</text>
+<rect class="bxw" x="200" y="58" width="90" height="48" rx="5"/>
+<text class="mono" x="245" y="77.9" text-anchor="middle">m</text>
+<text class="s m" x="245" y="95.2" text-anchor="middle">loop var</text>
+<path class="lw" d="M130,48 L198,70" marker-end="url(#b0109ba)"/>
+<path class="lw" d="M130,84 L198,78" marker-end="url(#b0109ba)"/>
+<path class="lw" d="M130,120 L198,86" marker-end="url(#b0109ba)"/>
+<path class="lw" d="M290,82 H348" marker-end="url(#b0109ba)"/>
+<rect class="bxw" x="350" y="66" width="110" height="32" rx="5"/>
+<text class="mono" x="405" y="86.9" text-anchor="middle">'f1'</text>
+<text class="s wa" x="350" y="120">all print f1</text>
+<path class="gr" d="M10,150 H470"/>
+<text class="h mono" x="10" y="176">lambda m=m: print(m)</text>
+<rect class="bx" x="10" y="190" width="120" height="28" rx="5"/>
+<text class="s mono" x="70" y="208.2" text-anchor="middle">callbacks[0]</text>
+<rect class="bxo" x="200" y="190" width="150" height="28" rx="5"/>
+<text class="s mono" x="275" y="208.2" text-anchor="middle">m = 'loss'</text>
+<path class="lo" d="M130,204 H198" marker-end="url(#b0109bb)"/>
+<rect class="bx" x="10" y="226" width="120" height="28" rx="5"/>
+<text class="s mono" x="70" y="244.2" text-anchor="middle">callbacks[1]</text>
+<rect class="bxo" x="200" y="226" width="150" height="28" rx="5"/>
+<text class="s mono" x="275" y="244.2" text-anchor="middle">m = 'accuracy'</text>
+<path class="lo" d="M130,240 H198" marker-end="url(#b0109bb)"/>
+<rect class="bx" x="10" y="262" width="120" height="28" rx="5"/>
+<text class="s mono" x="70" y="280.2" text-anchor="middle">callbacks[2]</text>
+<rect class="bxo" x="200" y="262" width="150" height="28" rx="5"/>
+<text class="s mono" x="275" y="280.2" text-anchor="middle">m = 'f1'</text>
+<path class="lo" d="M130,276 H198" marker-end="url(#b0109bb)"/>
+<text class="s ok" x="360" y="226">own value each</text>
+</svg>
+<figcaption>A plain lambda reads m when it runs, after the loop ended; m=m copies the value when the lambda is made.</figcaption>
+</figure>
 
 ### is vs ==
 
@@ -119,6 +185,39 @@ print(config["params"]["lr"])           # 0.001 ✓ original untouched
 ```
 
 `deepcopy` walks whole object tree and makes independent copies at every level. Slower, but only safe choice for nested mutable structures.
+
+<figure class="dg">
+<svg viewBox="0 0 480 300" role="img" aria-label="Shallow copy: config and config_v2 are two outer dicts that point to one shared params dict, so setting lr to 0.01 changes both. Deep copy: each has its own params dict; the original keeps lr 0.001.">
+<defs><marker id="b0109ca" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker><marker id="b0109cb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h mono" x="10" y="20">copy.copy (shallow)</text>
+<rect class="bx" x="10" y="34" width="120" height="30" rx="5"/>
+<text class="s mono" x="70" y="53.2" text-anchor="middle">config</text>
+<rect class="bx" x="10" y="84" width="120" height="30" rx="5"/>
+<text class="s mono" x="70" y="103.2" text-anchor="middle">config_v2</text>
+<rect class="bxw" x="240" y="52" width="160" height="44" rx="5"/>
+<text class="s mono" x="320" y="69.2" text-anchor="middle">params</text>
+<text class="s mono" x="320" y="87.2" text-anchor="middle">lr: 0.01</text>
+<path class="lw" d="M130,49 L238,66" marker-end="url(#b0109ca)"/>
+<path class="lw" d="M130,99 L238,84" marker-end="url(#b0109ca)"/>
+<text class="s wa" x="10" y="136">one inner dict: change one, both change</text>
+<path class="gr" d="M10,150 H470"/>
+<text class="h mono" x="10" y="176">copy.deepcopy</text>
+<rect class="bx" x="10" y="190" width="120" height="30" rx="5"/>
+<text class="s mono" x="70" y="209.2" text-anchor="middle">config</text>
+<rect class="bx" x="10" y="240" width="120" height="30" rx="5"/>
+<text class="s mono" x="70" y="259.2" text-anchor="middle">config_v2</text>
+<rect class="bx" x="240" y="186" width="160" height="40" rx="5"/>
+<text class="s mono" x="320" y="202.2" text-anchor="middle">params</text>
+<text class="s mono" x="320" y="218.2" text-anchor="middle">lr: 0.001</text>
+<rect class="bxo" x="240" y="236" width="160" height="40" rx="5"/>
+<text class="s mono" x="320" y="252.2" text-anchor="middle">params (copy)</text>
+<text class="s mono" x="320" y="268.2" text-anchor="middle">lr: 0.01</text>
+<path class="lo" d="M130,205 L238,205" marker-end="url(#b0109cb)"/>
+<path class="lo" d="M130,255 L238,255" marker-end="url(#b0109cb)"/>
+<text class="s ok" x="10" y="292">independent at every level</text>
+</svg>
+<figcaption>copy.copy makes a new outer dict but shares the inner one; copy.deepcopy copies every level.</figcaption>
+</figure>
 
 ## Decorators Under the Hood
 
@@ -207,6 +306,26 @@ def train(epochs): ...
 
 Three levels deep. Outermost function (`timer`) takes arguments and returns real decorator. Middle function (`decorator`) takes function. Innermost (`wrapper`) does work. I still double-check this nesting every time. Makes sense once you trace it. Feels confusing every time you write from scratch.
 
+<figure class="dg">
+<svg viewBox="0 0 480 284" role="img" aria-label="Three nested functions: timer takes threshold and returns decorator; decorator takes func and returns wrapper; wrapper times func and prints if elapsed is over threshold.">
+<text class="h mono" x="10" y="18">@timer(threshold=0.5) on train</text>
+<rect class="bx" x="10" y="30" width="460" height="200" rx="5"/>
+<text class="s mono ac" x="22" y="50">timer(threshold)</text>
+<text class="s m" x="458" y="50" text-anchor="end">returns decorator</text>
+<rect class="bxa" x="30" y="64" width="420" height="150" rx="5"/>
+<text class="s mono ac" x="42" y="84">decorator(func)</text>
+<text class="s m" x="438" y="84" text-anchor="end">returns wrapper</text>
+<rect class="bxo" x="50" y="98" width="380" height="100" rx="5"/>
+<text class="s mono ok" x="62" y="118">wrapper(*args, **kwargs)</text>
+<text class="s mono" x="72" y="144">result = func(*args)</text>
+<text class="s mono" x="72" y="164">if elapsed &gt; threshold: print</text>
+<text class="s mono" x="72" y="184">return result</text>
+<text class="s mono" x="10" y="254">train = timer(threshold=0.5)(train)</text>
+<text class="s m" x="10" y="272">name train now points to wrapper</text>
+</svg>
+<figcaption>The outer function takes the settings, the middle one takes the function, and the inner wrapper does the work and sees both.</figcaption>
+</figure>
+
 ### Stacking Decorators
 
 Stack decorators. They apply bottom-up, execute top-down.
@@ -218,6 +337,25 @@ def train(epochs): ...
 ```
 
 Equivalent to `train = authenticate(timer(train))`. At definition time, `timer` wraps `train` first, then `authenticate` wraps result. On call, `authenticate`'s wrapper runs first (outermost layer), then `timer`'s, then original function. Like Russian dolls — build inside out, open outside in.
+
+<figure class="dg">
+<svg viewBox="0 0 480 252" role="img" aria-label="Nested boxes: authenticate's wrapper holds timer's wrapper, which holds train. timer is applied first, authenticate second. A call enters authenticate's wrapper first, then timer's, then train.">
+<defs><marker id="b0109ea" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
+<rect class="bxa" x="60" y="30" width="360" height="170" rx="5"/>
+<text class="s ac" x="70" y="48">authenticate's wrapper</text>
+<text class="s m" x="412" y="48" text-anchor="end">applied 2nd</text>
+<rect class="bx" x="90" y="70" width="300" height="100" rx="5"/>
+<text class="s" x="100" y="88">timer's wrapper</text>
+<text class="s m" x="382" y="88" text-anchor="end">applied 1st</text>
+<rect class="bxo" x="130" y="110" width="220" height="40" rx="5"/>
+<text class="mono" x="240" y="134.9" text-anchor="middle">train</text>
+<path class="la" d="M270,8 V108" marker-end="url(#b0109ea)"/>
+<text class="s ac" x="278" y="22">call</text>
+<text class="s m" x="10" y="224">call: authenticate, then timer, then train</text>
+<text class="s mono" x="10" y="244">train = authenticate(timer(train))</text>
+</svg>
+<figcaption>Decorators build inside out (timer first) and a call opens them outside in (authenticate first).</figcaption>
+</figure>
 
 ## Context Managers — Cleanup You Can't Forget
 
@@ -240,6 +378,34 @@ with DatabaseConnection() as conn:
 ```
 
 If INSERT fails, `__exit__` still runs and closes connection. No leaked handles. No `finally` blocks to remember. Cleanup baked into structure.
+
+<figure class="dg">
+<svg viewBox="0 0 440 300" role="img" aria-label="Flow of a with block: __enter__ connects, the body runs, then __exit__ closes the connection whether the body finished or raised. With return False an exception goes on after cleanup.">
+<defs><marker id="b0109fa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="b0109fb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker><marker id="b0109fc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker><marker id="b0109fd" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
+<rect class="bx" x="60" y="10" width="320" height="30" rx="5"/>
+<text class="s mono" x="220" y="29.2" text-anchor="middle">with DatabaseConnection() as conn</text>
+<rect class="bxa" x="110" y="62" width="220" height="32" rx="5"/>
+<text class="s mono" x="220" y="82.2" text-anchor="middle">__enter__: connect</text>
+<rect class="bx" x="80" y="114" width="280" height="32" rx="5"/>
+<text class="s mono" x="220" y="134.2" text-anchor="middle">conn.execute('INSERT ...')</text>
+<path class="la" d="M220,40 V60" marker-end="url(#b0109fa)"/>
+<path class="la" d="M220,94 V112" marker-end="url(#b0109fa)"/>
+<path class="lo" d="M150,146 V198" marker-end="url(#b0109fb)"/>
+<path class="lw" d="M290,146 V198" marker-end="url(#b0109fc)"/>
+<text class="s ok" x="158" y="178">no error</text>
+<text class="s wa" x="298" y="178">exception</text>
+<rect class="bxo" x="60" y="200" width="320" height="32" rx="5"/>
+<text class="s mono" x="220" y="220.2" text-anchor="middle">__exit__: conn.close()  always</text>
+<rect class="bx" x="20" y="262" width="190" height="30" rx="5"/>
+<text class="s" x="115" y="281.2" text-anchor="middle">code after with</text>
+<rect class="bxw" x="230" y="262" width="200" height="30" rx="5"/>
+<text class="s" x="330" y="281.2" text-anchor="middle">error goes on</text>
+<path class="ln" d="M150,232 L118,260" marker-end="url(#b0109fd)"/>
+<path class="lw" d="M290,232 L326,260" marker-end="url(#b0109fc)"/>
+<text class="s mono m" x="436" y="252" text-anchor="end">return False</text>
+</svg>
+<figcaption>__exit__ runs on both paths, so the connection always closes; returning False lets the error go on.</figcaption>
+</figure>
 
 But writing class with `__enter__` and `__exit__` for every small cleanup task gets tedious. `contextlib` helps.
 
@@ -296,6 +462,42 @@ Subtle point. Python separates **data descriptors** (define `__set__` or `__dele
 
 Lookup order (data descriptor → instance dict → non-data descriptor) takes time to internalize. I still draw it on paper when debugging weird behavior. No need to memorize it. But know it exists. Next time attribute access acts strange, you know where to look.
 
+<figure class="dg">
+<svg viewBox="0 0 480 290" role="img" aria-label="Lookup order for t.x: first a data descriptor on the class, such as a property; then the instance __dict__; then a non-data descriptor or class attribute, such as a method; else AttributeError.">
+<defs><marker id="b0109ga" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker><marker id="b0109gb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
+<text class="h" x="10" y="22">t.x: Python checks in this order</text>
+<rect class="bx" x="10" y="36" width="250" height="44" rx="5"/>
+<text x="135" y="53.9" text-anchor="middle">data descriptor on class?</text>
+<text class="s m" x="135" y="71.2" text-anchor="middle">has __set__</text>
+<rect class="bxo" x="300" y="36" width="170" height="44" rx="5"/>
+<text x="385" y="53.9" text-anchor="middle">call __get__</text>
+<text class="s m" x="385" y="71.2" text-anchor="middle">e.g. property</text>
+<path class="lo" d="M260,58 H298" marker-end="url(#b0109ga)"/>
+<path class="ln dash" d="M60,80 V102" marker-end="url(#b0109gb)"/>
+<rect class="bx" x="10" y="104" width="250" height="44" rx="5"/>
+<text x="135" y="121.9" text-anchor="middle">x in t.__dict__?</text>
+<text class="s m" x="135" y="139.2" text-anchor="middle">instance value</text>
+<rect class="bxo" x="300" y="104" width="170" height="44" rx="5"/>
+<text x="385" y="121.9" text-anchor="middle">return it</text>
+<text class="s m" x="385" y="139.2" text-anchor="middle">plain attribute</text>
+<path class="lo" d="M260,126 H298" marker-end="url(#b0109ga)"/>
+<path class="ln dash" d="M60,148 V170" marker-end="url(#b0109gb)"/>
+<rect class="bx" x="10" y="172" width="250" height="44" rx="5"/>
+<text x="135" y="189.9" text-anchor="middle">non-data descr. on class?</text>
+<text class="s m" x="135" y="207.2" text-anchor="middle">only __get__</text>
+<rect class="bxo" x="300" y="172" width="170" height="44" rx="5"/>
+<text x="385" y="189.9" text-anchor="middle">call __get__</text>
+<text class="s m" x="385" y="207.2" text-anchor="middle">e.g. method</text>
+<path class="lo" d="M260,194 H298" marker-end="url(#b0109ga)"/>
+<path class="ln dash" d="M60,216 V238" marker-end="url(#b0109gb)"/>
+<text class="s ok" x="279" y="48" text-anchor="middle">yes</text>
+<text class="s m" x="68" y="98">no</text>
+<rect class="bxw" x="10" y="240" width="250" height="34" rx="5"/>
+<text class="mono" x="135" y="261.9" text-anchor="middle">AttributeError</text>
+</svg>
+<figcaption>Python checks data descriptors before the instance dict, and the instance dict before methods; that is why a property cannot be shadowed but a method can.</figcaption>
+</figure>
+
 ## Metaclasses — The Nuclear Option
 
 Metaclass is class whose instances are classes. If that sentence made you stop, good. Same here. Analogy: if class is blueprint for objects, metaclass is blueprint for blueprints. It controls what happens when class gets *defined*, not when instances get created.
@@ -309,6 +511,35 @@ class Article(models.Model):
 ```
 
 You are not writing normal class. Metaclass `ModelBase` intercepts class definition and does big work: inspects every attribute, builds database column mappings from field objects, registers model with Django app registry, sets up query managers, wires signal handlers. All before single instance exists. That is why `Article.objects.filter(published=True)` works — metaclass created `objects` for you.
+
+<figure class="dg">
+<svg viewBox="0 0 480 260" role="img" aria-label="ModelBase, the metaclass, makes the class Article when the class is defined. Article makes instances when called. At definition ModelBase maps fields to database columns, registers the model and adds Article.objects.">
+<defs><marker id="b0109ha" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="b0109hb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b0109hc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
+<rect class="bxa" x="10" y="20" width="170" height="46" rx="5"/>
+<text class="mono" x="95" y="38.9" text-anchor="middle">ModelBase</text>
+<text class="s m" x="95" y="56.2" text-anchor="middle">metaclass</text>
+<rect class="bx" x="10" y="110" width="170" height="46" rx="5"/>
+<text class="mono" x="95" y="128.9" text-anchor="middle">Article</text>
+<text class="s m" x="95" y="146.2" text-anchor="middle">class</text>
+<rect class="bx" x="10" y="200" width="170" height="46" rx="5"/>
+<text class="mono" x="95" y="218.9" text-anchor="middle">article</text>
+<text class="s m" x="95" y="236.2" text-anchor="middle">instance</text>
+<path class="la" d="M95,66 V108" marker-end="url(#b0109ha)"/>
+<path class="ln" d="M95,156 V198" marker-end="url(#b0109hb)"/>
+<text class="s ac" x="104" y="92">class def</text>
+<text class="s mono m" x="104" y="182">Article(...)</text>
+<rect class="bxo" x="230" y="40" width="240" height="116" rx="5"/>
+<text class="s ok" x="242" y="62">at class definition:</text>
+<text class="s" x="248" y="88">• fields → DB columns</text>
+<text class="s" x="248" y="110">• registers the model</text>
+<text class="s" x="248" y="132">• adds Article.objects</text>
+<path class="lo dash" d="M180,43 L228,62" marker-end="url(#b0109hc)"/>
+<text class="s m" x="230" y="196">simpler, ~80% of uses:</text>
+<text class="s mono ok" x="230" y="214">__init_subclass__</text>
+<text class="s m" x="230" y="232">(auto registration)</text>
+</svg>
+<figcaption>A metaclass makes classes the way a class makes objects; Django's ModelBase does its work once, when Article is defined.</figcaption>
+</figure>
 
 But here is key point — you will read metaclass code far more often than you will write it. And for most cases where you *think* you need metaclass, Python 3.6+ has simpler alternative.
 
