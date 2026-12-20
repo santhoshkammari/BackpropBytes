@@ -6616,10 +6616,16 @@
        "kind": "topic",
        "id": "t424",
        "title": "Lineage: DDPM → DDIM → latent → DiT → consistency / flow matching",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/424-lineage-ddpm-ddim-latent-dit-consistency-flow-matching.html",
+       "source": "content/pages/424.md",
+       "deep_dives": [
+        {
+         "title": "424 — Lineage: DDPM → DDIM → latent → DiT → consistency / flow matching",
+         "url": "topics/t424-diffusion-lineage.html",
+         "source": "content/topics/t424-diffusion-lineage/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7715,6 +7721,7 @@
   "notes/classic-generative-models.html",
   "notes/evaluating-generative-models.html",
   "notes/generative-models-nice-to-know-generative-models.html",
+  "learn/424-lineage-ddpm-ddim-latent-dit-consistency-flow-matching.html",
   "notes/diffusion-models.html",
   "notes/modern-breakthroughs-in-generative-ai.html",
   "notes/fairness-bias-detection.html",
