@@ -250,7 +250,7 @@ Status: ✅ Done · 🟡 In progress · ⬜ Todo
 | 242 | 06 Sequence Models & Transformers | Efficient Attention and Long Context | Sparse attention lineage: fixed patterns → LSH → sliding window → learned sparse | ⬜ Todo |
 | 243 | 06 Sequence Models & Transformers | Efficient Attention and Long Context | Linear attention and the recurrent revival: linear → RetNet / RWKV → SSMs → hybrids | ⬜ Todo |
 | 244 | 06 Sequence Models & Transformers | Efficient Attention and Long Context | Exact but IO-aware: FlashAttention 1 → 2 → 3 → 4 | ⬜ Todo |
-| 245 | 06 Sequence Models & Transformers | Efficient Attention and Long Context | KV cache and head sharing: MHA → MQA → GQA → MLA | ⬜ Todo |
+| 245 | 06 Sequence Models & Transformers | Efficient Attention and Long Context | KV cache and head sharing: MHA → MQA → GQA → MLA | ✅ Done |
 | 246 | 06 Sequence Models & Transformers | Efficient Attention and Long Context | Serving: making decode fast | ⬜ Todo |
 | 247 | 06 Sequence Models & Transformers | Efficient Attention and Long Context | Long context | ⬜ Todo |
 | 248 | 06 Sequence Models & Transformers | Efficient Attention and Long Context | Recent architecture tweaks (2024–26 papers) | ⬜ Todo |

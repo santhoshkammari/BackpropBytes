@@ -4314,10 +4314,16 @@
        "kind": "topic",
        "id": "t245",
        "title": "KV cache and head sharing: MHA → MQA → GQA → MLA",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/245-kv-cache-and-head-sharing-mha-mqa-gqa-mla.html",
+       "source": "content/pages/245.md",
+       "deep_dives": [
+        {
+         "title": "245 — KV cache and head sharing: MHA → MQA → GQA → MLA",
+         "url": "topics/t245-kv-cache-head-sharing.html",
+         "source": "content/topics/t245-kv-cache-head-sharing/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7668,6 +7674,7 @@
   "notes/seq2seq-the-birth-of-attention.html",
   "notes/self-attention-the-transformer.html",
   "notes/bert-gpt-the-two-paradigms.html",
+  "learn/245-kv-cache-and-head-sharing-mha-mqa-gqa-mla.html",
   "notes/state-space-models-mamba.html",
   "notes/interpretability-efficient-architectures.html",
   "notes/sequence-models-attention-nice-to-know-the-transformer-variant-zoo.html",
