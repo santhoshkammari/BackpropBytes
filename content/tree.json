@@ -5342,10 +5342,16 @@
        "kind": "topic",
        "id": "t325",
        "title": "Scaling laws lineage",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/325-scaling-laws-lineage.html",
+       "source": "content/pages/325.md",
+       "deep_dives": [
+        {
+         "title": "325 — Scaling laws lineage",
+         "url": "topics/t325-scaling-laws-lineage.html",
+         "source": "content/topics/t325-scaling-laws-lineage/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7684,6 +7690,7 @@
   "notes/the-nlp-task-landscape.html",
   "notes/text-generation-and-translation.html",
   "notes/natural-language-processing-nice-to-know-natural-language-processing.html",
+  "learn/325-scaling-laws-lineage.html",
   "notes/llm-training-pretraining-scaling-fundamentals.html",
   "notes/llm-families-architecture.html",
   "notes/alignment-safety.html",
