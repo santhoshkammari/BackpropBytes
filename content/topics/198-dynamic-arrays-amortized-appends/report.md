@@ -76,7 +76,7 @@ You append into the reserved space between logical size and capacity. When logic
 
 The fix is to **over-allocate**. Instead of growing by 1, the array grows by a constant factor (the *growth factor*, usually a ≈ 2 in textbooks). The key insight: **the capacities form a geometric progression.** After n appends, the total cost of all the resizes is the sum of a geometric series:
 
-1 + 2 + 4 + 8 + … + 2^(log n) = 2·(2^(log n) − 1) ≈ 2n = O(n).
+1 + 2 + 4 + 8 + … + 2^(log n) = 2·2^(log n) − 1 = 2n − 1 ≈ 2n = O(n).
 
 <figure class="dg">
 <svg viewBox="0 0 460 308" role="img" aria-label="Bar chart of the cost of appends 1 to 16 into an array that doubles from capacity 1. Every append costs 1 write; appends 2, 3, 5 and 9 also copy 1, 2, 4 and 8 items. The total is 31, an average of about 1.9 per append.">
@@ -190,7 +190,7 @@ The textbook says "double it," but real Python does not double. The CPython sour
 new_allocated = newsize + (newsize >> 3) + 6      # 1/8 of size, padded to multiple of 4
 ```
 
-`newsize >> 3` is `newsize // 8`, so the growth factor is **~1.125**, not 2.0. The code comments literally spell out the growth pattern: **"0, 4, 8, 16, 24, 32, 40, 52, 64, 76, ..."** — a ~1.125× growth with alignment padding, not a pure doubling. And the *reason* is documented in a comment: "The over-allocation is mild, but is enough to give linear-time amortized behavior over a long sequence of appends()." The shrinking side implements hysteresis: "Do not overallocate if the new size is closer to overallocated size than to the old size" — so Python keeps the slack buffer rather than reallocating smaller, avoiding the grow/shrink thrash. The fast path (append into existing slack) is "a few instructions"; only the slow path (no slack) reallocates. This is the theory (geometric series) and the method (amortized analysis) made concrete.
+`newsize >> 3` is `newsize // 8`, so the growth factor is **~1.125**, not 2.0. The code comments literally spell out the growth pattern: **"0, 4, 8, 16, 24, 32, 40, 52, 64, 76, ..."** — a ~1.125× growth with alignment padding, not a pure doubling. And the *reason* is documented in a comment: "The over-allocation is mild, but is enough to give linear-time amortized behavior over a long sequence of appends()." The shrinking side implements hysteresis: `list_resize` only reallocs smaller when `newsize` falls below half the allocated size (and the list is not already small) — "If the newsize falls lower than half the allocated size, then proceed with the realloc() to shrink the list" and "gh-158592: do not shrink a small list" — so Python keeps the slack buffer rather than reallocating smaller, avoiding the grow/shrink thrash. Separately, the resize math caps over-allocation: "Do not overallocate if the new size is closer to overallocated size than to the old size." The fast path (append into existing slack) is "a few instructions"; only the slow path (no slack) reallocates. This is the theory (geometric series) and the method (amortized analysis) made concrete.
 
 <figure class="dg">
 <svg viewBox="0 0 470 296" role="img" aria-label="Step chart of capacity against size from 0 to 70 items. A doubling array jumps 4, 8, 16, 32, 64, 128. CPython lists step 4, 8, 16, 24, 32, 40, 52, 64, 76, staying much closer to the size line, so less space is wasted.">
@@ -256,7 +256,7 @@ new_allocated = newsize + (newsize >> 3) + 6      # 1/8 of size, padded to multi
 - Growth formula: `new_allocated = ((size_t)newsize + (newsize >> 3) + 6) & ~(size_t)3;`
 - Comment: "The over-allocation is mild, but is enough to give linear-time amortized behavior over a long sequence of appends()."
 - Comment: "The growth pattern is: 0, 4, 8, 16, 24, 32, 40, 52, 64, 76, ..."
-- Hysteresis: "Do not overallocate if the new size is closer to overallocated size than to the old size."
+- Shrink guard: "If the newsize falls lower than half the allocated size, then proceed with the realloc() to shrink the list"; "gh-158592: do not shrink a small list". Overallocation cap: "Do not overallocate if the new size is closer to overallocated size than to the old size."
 - Fast path: "Always inlining list_resize() makes the fast path a few instructions."
 
 ## The single fact
@@ -265,8 +265,8 @@ new_allocated = newsize + (newsize >> 3) + 6      # 1/8 of size, padded to multi
 
 ## What is still missing
 
-- A hand-worked numeric example: start with capacity 4, append 32 elements, trace the capacities (4→8→16→32) and show the sum 4+8+16+32 = 62 ≈ 2·32 = O(n). (Lab work, not report text.)
-- The potential-function derivation in full (potential = capacity − size) — CLRS §11.1 / §17.3; the two Wikipedia notes state the result but not the full potential math.
+- A hand-worked numeric example: start with capacity 4, append 32 elements, trace the capacities (4→8→16→32) and show the sum 4+8+16+32 = 60 ≈ 2·32 = O(n). (Lab work, not report text.)
+- The potential-function derivation in full (potential = capacity − size) — CLRS §17.4 (dynamic tables), with the potential method from §17.3; the two Wikipedia notes state the result but not the full potential math.
 - The linked-list comparison (why you *don't* always pick a linked list — index access Θ(n) for linked list vs. Θ(1) for dynamic array, but mid-insertion Θ(n) vs. Θ(1)).
 - The next item: 199 "Prefix sums and difference arrays".
 
