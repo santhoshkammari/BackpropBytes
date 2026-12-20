@@ -273,6 +273,11 @@
        "source": "content/pages/08.md",
        "deep_dives": [
         {
+         "title": "012 — Closures: Captured State",
+         "url": "topics/012-closures-captured-state.html",
+         "source": "content/topics/012-closures-captured-state/report.md"
+        },
+        {
          "title": "039 — Closures — Captured State",
          "url": "topics/039-closures-captured-state.html",
          "source": "content/topics/039-closures-captured-state/report.md"
