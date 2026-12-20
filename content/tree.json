@@ -5820,6 +5820,21 @@
        "deep_dives": []
       },
       {
+       "kind": "topic",
+       "id": "t604",
+       "title": "LLM-as-a-judge",
+       "status": "done",
+       "url": "learn/604-llm-as-a-judge.html",
+       "source": "content/pages/604.md",
+       "deep_dives": [
+        {
+         "title": "LLM-as-a-judge",
+         "url": "topics/604-llm-as-a-judge.html",
+         "source": "content/topics/604-llm-as-a-judge/report.md"
+        }
+       ]
+      },
+      {
        "kind": "read",
        "id": "read-ch12-10",
        "title": "LLM Evaluation",
@@ -7705,6 +7720,7 @@
   "vllm/13-multimodal-lora.html",
   "vllm/14-source-tree.html",
   "notes/prompt-engineering.html",
+  "learn/604-llm-as-a-judge.html",
   "notes/llm-evaluation.html",
   "notes/reasoning-inference-time-scaling.html",
   "notes/emerging-patterns-the-frontier-is-shifting-under-our-feet.html",
