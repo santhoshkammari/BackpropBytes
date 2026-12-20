@@ -5402,10 +5402,16 @@
        "kind": "topic",
        "id": "t330",
        "title": "Landscape and choosing a model",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/330-landscape-and-choosing-a-model.html",
+       "source": "content/pages/330.md",
+       "deep_dives": [
+        {
+         "title": "330 — Landscape and choosing a model",
+         "url": "topics/t330-landscape-and-choosing-a-model.html",
+         "source": "content/topics/t330-landscape-and-choosing-a-model/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7685,6 +7691,7 @@
   "notes/text-generation-and-translation.html",
   "notes/natural-language-processing-nice-to-know-natural-language-processing.html",
   "notes/llm-training-pretraining-scaling-fundamentals.html",
+  "learn/330-landscape-and-choosing-a-model.html",
   "notes/llm-families-architecture.html",
   "notes/alignment-safety.html",
   "notes/efficient-llms-quantization-peft.html",
