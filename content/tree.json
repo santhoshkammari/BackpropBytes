@@ -6159,6 +6159,21 @@
        "url": null,
        "source": null,
        "deep_dives": []
+      },
+      {
+       "kind": "topic",
+       "id": "t503",
+       "title": "Agent SDKs compared (2026)",
+       "status": "done",
+       "url": "learn/503-agent-sdks-compared-2026.html",
+       "source": "content/pages/503.md",
+       "deep_dives": [
+        {
+         "title": "256 — Agent SDKs compared (2026)",
+         "url": "topics/256-agent-sdks-compared.html",
+         "source": "content/topics/256-agent-sdks-compared/report.md"
+        }
+       ]
       }
      ]
     },
@@ -7710,6 +7725,7 @@
   "notes/emerging-patterns-the-frontier-is-shifting-under-our-feet.html",
   "notes/large-language-models-nice-to-know-the-weird-wild-edges-of-llms.html",
   "notes/agentic-ai.html",
+  "learn/503-agent-sdks-compared-2026.html",
   "notes/rag-semantic-search.html",
   "notes/reinforcement-learning.html",
   "notes/classic-generative-models.html",
