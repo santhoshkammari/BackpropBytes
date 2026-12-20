@@ -1065,6 +1065,11 @@
          "source": "content/topics/060-sparse-matrices-when-your-data-is-mostly-nothing/report.md"
         },
         {
+         "title": "061 — Optimization — Navigating a Landscape Blindfolded",
+         "url": "topics/061-optimization-navigating-a-landscape-blindfolded.html",
+         "source": "content/topics/061-optimization-navigating-a-landscape-blindfolded/report.md"
+        },
+        {
          "title": "062 — Statistical Testing — Is Your Model Improvement Real?",
          "url": "topics/062-statistical-testing-is-your-model-improvement-real.html",
          "source": "content/topics/062-statistical-testing-is-your-model-improvement-real/report.md"
