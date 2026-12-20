@@ -79,12 +79,37 @@ def list_breaks(text):
     return "\n".join(out)
 
 
+def run_fences(text):
+    # ```python run -> ```python-run: fenced_code stops the info string at the first space,
+    # so the marker has to be one word. md_html turns it back into a block with a Run button.
+    out, fence = [], False
+    for ln in text.split("\n"):
+        if re.match(r"^ *(```|~~~)", ln):
+            if not fence and re.match(r"^ *`{3,} *python run *$", ln):
+                ln = re.sub(r"python run *$", "python-run", ln)
+            fence = not fence
+        out.append(ln)
+    return "\n".join(out)
+
+
+RUN_CODE = re.compile(r'<pre><code class="language-python-run">(.*?)</code></pre>', re.S)
+
+
+def run_block(m):
+    # The code is already escaped by markdown; keep it verbatim and add the button + output area.
+    return ('<div class="runcode"><pre><code class="language-python">' + m.group(1) + '</code></pre>'
+            '<button class="runbtn" type="button" title="Run this snippet in your browser">Run</button>'
+            '<div class="runout" hidden aria-live="polite"></div></div>')
+
+
 def md_html(text):
-    text = list_breaks(lift_fences(text)).replace("<details>", '<details markdown="1">')
+    text = run_fences(list_breaks(lift_fences(text))).replace("<details>", '<details markdown="1">')
     h = markdown.markdown(text, extensions=["fenced_code", "tables", "sane_lists", "md_in_html", "toc"],
                           extension_configs={"toc": {"permalink": False}})
     # ```mermaid fences -> <pre class="mermaid"> (drawn in the browser by assets/mermaid.min.js)
-    return re.sub(r'<pre><code class="language-mermaid">(.*?)</code></pre>', r'<pre class="mermaid">\1</pre>', h, flags=re.S)
+    h = re.sub(r'<pre><code class="language-mermaid">(.*?)</code></pre>', r'<pre class="mermaid">\1</pre>', h, flags=re.S)
+    # ```python run fences -> code block with a Run button (runs in the browser with Pyodide, see JS)
+    return RUN_CODE.sub(run_block, h)
 
 
 MERMAID = ('<script src="{up}assets/mermaid.min.js"></script><script>(function(){{if(!window.mermaid)return;'
@@ -279,6 +304,12 @@ ul.rows li>a:hover{background:var(--band);color:var(--ink)}ul.rows li.up>span{co
 article{font-size:15px;line-height:1.7;overflow-wrap:break-word}
 article pre{background:var(--band);border:1px solid var(--faint);border-radius:6px;padding:14px 16px;overflow-x:auto;font-size:13px;line-height:1.5}
 article code{font-family:var(--mono);font-size:.92em}article :not(pre)>code{background:var(--faint);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
+/* runnable code: Run executes the snippet in the page with Pyodide, loaded only on the first click */
+.runcode{position:relative;margin:14px 0}.runcode pre{margin:0}
+.runbtn{position:absolute;top:9px;right:9px;font:500 11px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;padding:6px 12px;border-radius:999px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer}
+.runbtn:hover{background:var(--rule);color:var(--on-accent)}.runbtn:disabled{opacity:.55;cursor:progress}
+.runout{margin-top:8px;border:1px solid var(--faint);border-left:3px solid var(--ok);border-radius:6px;background:var(--band);padding:10px 14px;font:13px/1.55 var(--mono);white-space:pre-wrap;overflow-x:auto}
+.runout.err{border-left-color:var(--rule)}
 article table{border-collapse:collapse;display:block;overflow-x:auto;font-size:13px}article th,article td{border:1px solid var(--faint);padding:7px 11px;text-align:left}
 article th{background:var(--band);font-weight:500;color:var(--ink);text-transform:uppercase;font-size:11.5px;letter-spacing:.05em}
 article blockquote{border-left:3px solid var(--rule);margin:0;padding:2px 16px;color:var(--mut)}article img{max-width:100%;border-radius:6px}
@@ -418,6 +449,31 @@ if(cx0&&window.GRAPH){var cx=cx0,W,H,dpr=window.devicePixelRatio||1,P=[],L=[];
   P.forEach(function(p){cx.globalAlpha=p.k<2?.95:.7;cx.fillStyle=p.k<2?col:fgc;cx.beginPath();cx.arc(p.x,p.y,p.k===0?5:p.k===1?3.6:p.k===2?2.2:1.7,0,7);cx.fill()});cx.globalAlpha=1;
   if(!still)requestAnimationFrame(step)}
  var still=matchMedia('(prefers-reduced-motion: reduce)').matches;if(still){for(var s=0;s<300;s++)step()}else step()}
+/* ---- runnable code blocks: Pyodide is downloaded only when Run is clicked ---- */
+var PYODIDE_URL='https://cdn.jsdelivr.net/pyodide/v314.0.8/full/';
+var pyReady=null,pyBusy=false;
+function loadPy(){
+ if(!pyReady)pyReady=new Promise(function(ok,no){
+  var s=document.createElement('script');s.src=PYODIDE_URL+'pyodide.js';
+  s.onload=function(){loadPyodide({indexURL:PYODIDE_URL}).then(ok,no)};
+  s.onerror=function(){no(new Error('Could not download Pyodide.'))};
+  document.head.appendChild(s)});
+ return pyReady}
+document.addEventListener('click',function(ev){
+ var btn=ev.target.closest&&ev.target.closest('.runbtn');if(!btn||pyBusy)return;
+ var box=btn.closest('.runcode'),code=box.querySelector('code').textContent,out=box.querySelector('.runout');
+ pyBusy=true;btn.disabled=true;out.hidden=false;out.className='runout';out.textContent='Loading Python (first run only)…';
+ loadPy().then(function(py){
+  py.setStdout({batched:function(s){out.textContent+=s}});
+  py.setStderr({batched:function(s){out.textContent+=s}});
+  return py.loadPackagesFromImports(code,{messageCallback:function(m){out.textContent=m+'\n'}})
+   .then(function(){out.textContent='';return py.runPythonAsync(code)})
+   .then(function(r){if(r!==undefined){out.textContent+=String(r)+'\n';if(r&&r.destroy)r.destroy()}
+    if(!out.textContent)out.textContent='(no output)'})
+   .catch(function(e){out.className='runout err';out.textContent+=(out.textContent?'\n':'')+String(e)})
+ }).catch(function(e){out.className='runout err';out.textContent=String(e)})
+ .then(function(){pyBusy=false;btn.disabled=false;btn.textContent='Run again'});
+});
 })();
 """
 
