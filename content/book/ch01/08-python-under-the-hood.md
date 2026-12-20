@@ -566,7 +566,7 @@ urls = [f"https://logs.example.com/files/{i}.log" for i in range(10_000)]
 
 with ThreadPoolExecutor(max_workers=20) as pool:
     raw_logs = list(pool.map(download_log, urls))
-# 20 downloads happening concurrently. Wall time: ~500x faster than sequential.
+# 20 downloads happening concurrently. Wall time: ~20x faster than sequential.
 ```
 
 **Stage 2: Parsing — CPU-bound.** Regex over megabytes of text is pure computation. Threads would take turns on GIL. Need separate processes, each with own interpreter and own GIL.
