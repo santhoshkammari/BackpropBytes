@@ -6001,10 +6001,16 @@
        "kind": "topic",
        "id": "t372",
        "title": "Protocol lineage: ad-hoc functions → shared standards",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/372-protocol-lineage-ad-hoc-functions-shared-standards.html",
+       "source": "content/pages/372.md",
+       "deep_dives": [
+        {
+         "title": "372 — Protocol lineage: ad-hoc functions → shared standards",
+         "url": "topics/372-protocol-lineage-ad-hoc-to-shared-standards.html",
+         "source": "content/topics/372-protocol-lineage-ad-hoc-to-shared-standards/report.md"
+        }
+       ]
       }
      ]
     },
@@ -7710,6 +7716,7 @@
   "notes/emerging-patterns-the-frontier-is-shifting-under-our-feet.html",
   "notes/large-language-models-nice-to-know-the-weird-wild-edges-of-llms.html",
   "notes/agentic-ai.html",
+  "learn/372-protocol-lineage-ad-hoc-functions-shared-standards.html",
   "notes/rag-semantic-search.html",
   "notes/reinforcement-learning.html",
   "notes/classic-generative-models.html",
