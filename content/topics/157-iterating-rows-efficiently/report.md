@@ -6,7 +6,7 @@
 **Method:** Hunt goldmines → deep-read like code → point notes → grow report
 
 ## What we are looking at
-Row-wise iteration is the cost item that every DataFrame performance story hits. The %prun profile of `df.apply(lambda x: integrate_f(x['a'], x['b'], x['N']), axis=1)` counts 617,888 function calls in 0.155s for 1000 rows — 3000 of them are `series.py:1088(__getitem__)`, i.e. three Series-`__getitem__` calls per row, and 552,423 calls to the user's inner function. "By far the majority of time is spend inside either integrate_f or f... by far." The ansvey is the sequence the page more intentionally walks: pure Python (50ms) → plain Cython (46.5ms, one-third, still row-boxing) → typed Cython (7.07ms, 10x over Python) → ndarray loops (775us, "Looping over an ndarray is faster in Cython than looping over a Series object") → boundscheck-off Cython (667us). Numba is an alternative JIT path (798us), and `numba.vectorize(df['a'].to_numpy())` (145us) still beats the vectorized `df['a'] * 2` (233us). The rule from the basics page: "When a vectorized equivalent exists, it will generally be much faster. Every example above can be written more directly without apply." The order is: vectorized → map/replace → `to_numpy()` + loop. Mutating inside a UDF never works — the row is a copy.
+Row-wise iteration is the cost item that every DataFrame performance story hits. The %prun profile of `df.apply(lambda x: integrate_f(x['a'], x['b'], x['N']), axis=1)` counts 617,888 function calls in 0.155s for 1000 rows — 3000 of them are `series.py:1088(__getitem__)`, i.e. three Series-`__getitem__` calls per row, and 552,423 calls to the user's inner function. "By far the majority of time is spend inside either integrate_f or f... by far." The ansvey is the sequence the page more intentionally walks: pure Python (50ms) → plain Cython (46.5ms, ~7%, still row-boxing) → typed Cython (7.07ms, ~7x over Python) → ndarray loops (775us, "Looping over an ndarray is faster in Cython than looping over a Series object") → boundscheck-off Cython (667us). Numba is an alternative JIT path (798us), and `numba.vectorize(df['a'].to_numpy())` (145us) still beats the vectorized `df['a'] * 2` (233us). The rule from the basics page: "When a vectorized equivalent exists, it will generally be much faster. Every example above can be written more directly without apply." The order is: vectorized → map/replace → `to_numpy()` + loop. Mutating inside a UDF never reaches the frame: a same-dtype row is read-only (assignment raises), a mixed-dtype row is a copy.
 
 ## Deep reads
 
@@ -49,7 +49,7 @@ Row-wise iteration is the cost item that every DataFrame performance story hits.
 </figure>
 
 - "By far the majority of time is spend inside either integrate_f or f, hence we'll concentrate our efforts cythonizing these two functions."
-- Plain Cython 46.5ms; typed 7.07ms; "Annotating the functions with C types yields an over ten times performance improvement compared to the original Python implementation."
+- Plain Cython 46.5ms; typed 7.07ms; "Annotating the functions with C types yields an over ten times performance improvement compared to the original Python implementation." [~7x: 50ms → 7.07ms]
 - ndarray: "Looping over an ndarray is faster in Cython than looping over a Series object." `apply_integrate_f(df['a'].to_numpy(), df['b'].to_numpy(), df['N'].to_numpy())` → "775 us +- 1.58 us per loop".
 
 <figure class="dg">
@@ -125,7 +125,7 @@ Row-wise iteration is the cost item that every DataFrame performance story hits.
 
 ### Source 3: https://pandas.pydata.org/docs/user_guide/gotchas.html
 **URL:** https://pandas.pydata.org/docs/user_guide/gotchas.html
-- "Mutating with User Defined Function (UDF) methods: DataFrame.apply() iterates internally; substituting a UDF with a mutating inside is a no-no... the row receives a view, not a live array, so assignments inside the UDF disappear."
+- "Mutating with User Defined Function (UDF) methods: DataFrame.apply() iterates internally; substituting a UDF with a mutating inside is a no-no." The row is not the frame: a mixed-dtype row is a copy (assignments disappear), a same-dtype row is a read-only view in pandas 3 (assignment raises ValueError).
 - "The float-boxing cost: apply() calls the function once per row, and each cell is boxed and unboxed through the Series machinery — 617,888 calls on 1000 rows is the tax."
 - "If you must use apply(), consider using to_numpy() on each column and looping over the arrays instead" — exactly the fix shown in enhancingperf.html.
 
