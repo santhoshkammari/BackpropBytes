@@ -30,7 +30,7 @@ Why arrays exist at all: memory layout, contiguity, strides, SIMD, cache localit
 - **A Python `list` in CPython is `PyListObject` in `listobject.c/h`.**
 - **`ob_item` is a vector of pointers.** Each item in the vector is a pointer to a Python object. The list does NOT store values contiguously — it stores pointers to objects placed elsewhere in memory.
 - Memory layout of the list struct: `ob_refcnt`, `ob_type`, `ob_size`, `ob_item`, `allocated`.
-- **Growth pattern in `list_resize()`:** 0, 4, 8, 16, 25, 35, 46, 58, 72, 88... over-allocates to allow linear-time amortized appends.
+- **Growth pattern in `list_resize()`:** 0, 4, 8, 16, 24, 32, 40, 52, 64, 76... over-allocates to allow linear-time amortized appends.
 - **Weakness:** based on older CPython (3.11+ renamed struct names); no memory footprint numbers.
 - [checked]
 
@@ -592,7 +592,7 @@ Why arrays exist at all: memory layout, contiguity, strides, SIMD, cache localit
 
 ## The Python list cost (per item)
 
-- `8 bytes` (pointer in `ob_item`) + `28 bytes` (PyObject, e.g. small int) + `8 bytes` (`ob_type` pointer) + `16 bytes` (refcount/type) ≈ **40-60 bytes per element** vs **8 bytes per element** for float64 NumPy array.
+- `8 bytes` (pointer in `ob_item`) + `28 bytes` (small int object: refcount, type, size and digit) = **36 bytes per element** vs **8 bytes per element** for float64 NumPy array.
 - A CPython list of size 10,000,000 ints: ~80MB (80000056 bytes measured for the pointer array, plus 280MB for int objects = ~360MB total).
 - A 10M-element `float64` NumPy array: **80,000,000 bytes = 80MB**.
 
