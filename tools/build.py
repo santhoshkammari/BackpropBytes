@@ -117,6 +117,101 @@ guides_in = lambda p, s: [g for g in guides if g["part"] == p and g["section"] =
 pos = {u: i for i, (_, u) in enumerate(order)}
 
 
+# ---------------- glossary (content/glossary.md) ----------------
+# One entry per line:  - **term** (@page hint) definition
+# The hint picks the page that explains the term best: an exact id (t23, read-ch01-03, guide-vllm, p3)
+# or a title phrase. Entries are grouped by first letter and built into glossary.html.
+GLOSS = []
+GLOSS_ENTRY = re.compile(r"^-\s+\*\*(.+?)\*\*\s+\(@(.+?)\)\s+(.*\S)\s*$")
+
+
+def clean_title(s):
+    return re.sub(r"^\d+\s*[—–-]\s*", "", s).strip()
+
+
+def term_slug(s):
+    return re.sub(r"[^a-z0-9]+", "-", s.lower()).strip("-") or "term"
+
+
+def load_glossary(SRC, T):
+    path = os.path.join(SRC, "glossary.md")
+    if not os.path.isfile(path):
+        return []
+    cands = []
+    for t in T["topics"]:
+        cands.append(dict(kind="topic", key="t%d" % t["id"], title=t["task"],
+                          url=t["url"] or "%s#t%d" % (T["part_url"][t["part"]], t["id"]),
+                          part=t["part"], done=bool(t["url"])))
+    for d in T["dives"]:
+        cands.append(dict(kind="dive", key="dive:" + d["folder"], title=clean_title(d["title"]), url=d["url"],
+                          part=d["part"], done=True))
+    for r in T["reads"]:
+        cands.append(dict(kind="read", key=r["id"], title=r["title"], url=r["url"], part=r["part"], done=True))
+    for g in T["guides"]:
+        cands.append(dict(kind="guide", key=g["id"], title=g["title"], url=g["url"], part=g["part"], done=True))
+    for p in T["parts"]:
+        for s in T["sections_of"][p]:
+            cands.append(dict(kind="section", key="%s#%s" % (p, s), title=s, url=T["sec_url"](p, s), part=p, done=True))
+        cands.append(dict(kind="part", key="p" + p[:2], title=p, url=T["part_url"][p], part=p, done=True))
+    bykey = {c["key"]: c for c in cands}
+    bonus = dict(topic=8, dive=6, read=4, guide=4, section=2, part=0)
+
+    def raw(title, phrase):
+        t, p = title.lower().strip(), phrase.lower().strip()
+        if t == p:
+            return 120
+        if t.startswith(p):
+            return 80
+        if re.search(r"(?<![a-z0-9])" + re.escape(p) + r"(?![a-z0-9])", t):
+            return 60
+        if all(re.search(r"(?<![a-z0-9])" + re.escape(w) + r"(?![a-z0-9])", t) for w in p.split()):
+            return 40
+        return 0
+
+    def rank(c, p):
+        r = raw(c["title"], p)
+        return r + (bonus[c["kind"]] if r else 0) + (4 if c["kind"] == "topic" and c["done"] else 0) - len(c["title"]) / 25.0
+
+    def pick(term, phrase):
+        p = phrase.strip()
+        if p.lower() in bykey:
+            return bykey[p.lower()]
+        pool = cands
+        if p.lower().startswith("dive:"):
+            pool, p = [c for c in cands if c["kind"] == "dive"], p[5:]
+        best = max(pool, key=lambda c: rank(c, p))
+        if not raw(best["title"], p):
+            print("glossary: no page for %r (term %r)" % (phrase, term), file=sys.stderr)
+            return bykey["p01"]
+        return best
+
+    entries, seen = [], set()
+    in_comment = False
+    for line in open(path, encoding="utf-8"):
+        s = line.strip()
+        if in_comment:
+            in_comment = "-->" not in s
+            continue
+        if s.startswith("<!--"):
+            in_comment = "-->" not in s
+            continue
+        m = GLOSS_ENTRY.match(s)
+        if not m:
+            continue
+        term, hint, definition = m.groups()
+        slug = "g-" + term_slug(term)
+        while slug in seen:
+            slug += "-x"
+        seen.add(slug)
+        entries.append(dict(term=term, definition=definition, slug=slug, target=pick(term, hint),
+                            letter=term[0].upper() if term[0].isalpha() else "0-9"))
+    entries.sort(key=lambda e: (e["letter"] == "0-9", e["letter"], e["term"].lower()))
+    return entries
+
+
+GLOSS = load_glossary(SRC, T)
+
+
 def prev_next(url):
     i = pos.get(url)
     if i is None:
@@ -145,6 +240,7 @@ for g in guides:
     idx += [[g["title"], g["part"] + " › " + g["section"] + " · guide", g["url"], ""]]
     idx += [[x["title"], g["title"][:40] + " · guide", x["url"], ""] for x in g["sections"]]
 idx += [[dv["title"], dv["part"] + " › deep dive", dv["url"], ""] for dv in dives]
+idx += [[e["term"], "Glossary · " + e["target"]["title"], "glossary.html#" + e["slug"], ""] for e in GLOSS]
 
 # graph: root -> parts -> sections -> topics, long reads and guides, plus "next" links inside a section
 gn, gl = [dict(id="root", n="BackpropBytes", g=0, k=0, u="index.html")], []
@@ -297,6 +393,17 @@ article details[open]>summary{border-bottom:1px solid var(--faint);margin-bottom
 .mermaid svg,pre.mermaid svg{max-width:none!important;height:auto}
 article svg,article .dg{max-width:100%}
 .inset{margin:40px 0 0}.inset h2{margin-top:0}
+/* glossary */
+.az{display:flex;flex-wrap:wrap;gap:2px 12px;margin:14px 0 8px;font-size:13px;font-variant-numeric:tabular-nums}
+.az a{color:var(--ink);text-decoration:none}.az a:hover{color:var(--fg);text-decoration:underline}
+dl.gloss{margin:0 0 10px;padding:0}
+dl.gloss dt{font-weight:500;color:var(--ink);margin-top:16px;font-size:15px}
+dl.gloss dd{margin:2px 0 0;max-width:var(--measure)}
+dl.gloss dd .gsee{display:inline-block;font-size:12.5px;color:var(--mut);text-decoration:none;border-bottom:1px dotted var(--mark)}
+dl.gloss dd .gsee:hover{color:var(--ink);border-color:var(--rule)}
+.gmuted{color:var(--mut);font-size:11px;text-transform:lowercase}
+a.gl{text-decoration:underline dotted;text-decoration-color:var(--mark);text-underline-offset:.2em}
+a.gl:hover{text-decoration-color:var(--rule);color:var(--ink)}
 /* home */
 .mast{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(20px,3vw,48px);padding:clamp(18px,3vw,40px) var(--gutter) 28px}
 .mast>*{min-width:0}.mast .l{display:flex;flex-direction:column;container-type:inline-size}
@@ -355,7 +462,7 @@ function e(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;')}
 /* ---- sidebar ---- */
 var side=document.getElementById('side');
 if(side){
- var h='<div class="tools"><a href="'+root+'index.html">Home</a><a href="'+root+'graph.html">Knowledge graph</a><a href="'+root+'library.html">Deep dives</a>'+
+ var h='<div class="tools"><a href="'+root+'index.html">Home</a><a href="'+root+'graph.html">Knowledge graph</a><a href="'+root+'library.html">Deep dives</a><a href="'+root+'glossary.html">Glossary</a>'+
   '<label><input type="checkbox" id="donly">Done only</label></div><div class="grp">Curriculum</div>';
  NAV.forEach(function(p){var dn=0,tot=0,cur=abs(p.u)===here||(p.y&&abs(p.y)===here),secs='';
   p.s.forEach(function(s){var items='',open=false;
@@ -486,7 +593,7 @@ def page(title, body, depth, crumbs=None, toc=True, wide=False, home=False):
 <link rel="stylesheet" href="{up}style.css?v={V}"><link rel="stylesheet" href="{up}assets/diagrams.css?v={V}"></head>
 <body><a class="skip" href="#main">skip to content</a><header class="top"><div class="in"><button class="menu" id="menu" aria-label="Menu">menu</button>
 <a class="brand" href="{up}index.html">backprop<span>bytes</span></a>
-<span class="tlinks"><a href="{up}index.html#parts">Parts</a><a href="{up}graph.html">Graph</a><a href="{up}library.html">Deep dives</a></span>
+<span class="tlinks"><a href="{up}index.html#parts">Parts</a><a href="{up}graph.html">Graph</a><a href="{up}library.html">Deep dives</a><a href="{up}glossary.html">Glossary</a></span>
 <div class="sbox"><input id="q" placeholder="search 500+ topics  ( / )" aria-label="Search" autocomplete="off"><div class="sres" id="sres"></div></div>
 <button class="theme" id="theme" aria-label="Switch to light theme"><i></i></button></div></header>
 <div class="layout{' notoc' if wide or not toc else ''}"><aside id="side"></aside>{main}{'' if wide or not toc else '<aside id="toc"></aside>'}</div>
@@ -522,12 +629,89 @@ def pn_for(url, depth=1):
     return pn(pv, nx, depth)
 
 
+# ---------------- glossary links on every page ----------------
+# The first use of a glossary term in an article links to its glossary entry. Text inside links,
+# code, headings and diagrams is left alone, and a page gets a bounded number of links so it stays readable.
+GLOSS_SKIP = {"return", "state", "pipeline", "rank", "precision", "kernel", "prior", "generator",
+              "advantage", "environment", "action", "iteration", "decode", "alignment", "policy", "streaming"}  # too common to link everywhere
+GLOSS_PROTECT = {"a", "code", "pre", "h1", "h2", "h3", "h4", "h5", "h6", "summary", "script", "style", "svg", "title", "textarea"}
+GLOSS_VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr", "path", "circle", "rect", "line", "polyline", "polygon", "text", "marker", "defs", "stop"}
+
+
+def _gloss_pattern():
+    lower, cased = [], []
+    for e in GLOSS:
+        t = e["term"]
+        if t.lower() in GLOSS_SKIP:
+            continue
+        vs = [t]
+        if not any(c.isupper() for c in t):
+            vs += [t + "s", t + "es"]
+            if t.lower().endswith("y"):
+                vs.append(t[:-1] + "ies")
+        for v in vs:
+            (cased if any(c.isupper() for c in v) else lower).append((v, e))
+    lower.sort(key=lambda x: -len(x[0]))
+    cased.sort(key=lambda x: -len(x[0]))
+    alts = []
+    if lower:
+        alts.append("(?i:" + "|".join(re.escape(v) for v, _ in lower) + ")")
+    if cased:
+        alts.append("(?:" + "|".join(re.escape(v) for v, _ in cased) + ")")
+    if not alts:
+        return None, {}
+    pat = re.compile(r"(?<![A-Za-z0-9])(?:" + "|".join(alts) + r")(?![A-Za-z0-9])")
+    return pat, {v.lower(): e for v, e in lower + cased}
+
+
+def glossify(h, depth=1):
+    pat, lut = _gloss_pattern()
+    if not pat:
+        return h
+    up = "../" * depth
+    used, n = set(), 0
+    cap = max(9, min(24, len(re.sub(r"<[^>]+>", " ", h)) // 220))
+    out, stack = [], []
+    for tok in re.findall(r"<[^>]+>|[^<]+", h):
+        if tok.startswith("<"):
+            tm = re.match(r"<\s*(/?)\s*([A-Za-z0-9-]+)", tok)
+            if tm:
+                closing, name = tm.group(1), tm.group(2).lower()
+                if closing:
+                    if name in stack:
+                        while stack.pop() != name:
+                            pass
+                elif name not in GLOSS_VOID and not tok.rstrip().endswith("/>"):
+                    stack.append(name)
+            out.append(tok)
+            continue
+        if n >= cap or any(x in GLOSS_PROTECT for x in stack):
+            out.append(tok)
+            continue
+        res, last = [], 0
+        for m in pat.finditer(tok):
+            e = lut.get(m.group(0).lower())
+            if not e or e["slug"] in used:
+                continue
+            used.add(e["slug"])
+            res.append(tok[last:m.start()])
+            res.append('<a class="gl" href="%sglossary.html#%s" title="Glossary: %s">%s</a>' %
+                       (up, e["slug"], esc(e["term"]), m.group(0)))
+            last = m.end()
+            n += 1
+            if n >= cap:
+                break
+        res.append(tok[last:])
+        out.append("".join(res))
+    return "".join(out)
+
+
 # ---------------- topic pages ----------------
 for t in done_pages:
     body_md = re.sub(r"^#\s+.+\n", "", t["page"], count=1)
     p, s = t["part"], t["section"]
     b = [f"<h1>{esc(t['task'])}</h1><p class='muted'>Topic {t['id']} · {esc(s)}</p>",
-         "<article>" + md_html(body_md) + "</article>"]
+         "<article>" + glossify(md_html(body_md)) + "</article>"]
     ds = dives_of.get(t["id"], [])
     if ds:
         b.append("<h2 id='go-deeper'>Go deeper</h2><p class='muted'>Full study notes behind this page.</p><ul class='rows'>")
@@ -542,7 +726,7 @@ for r in reads:
     p, s = r["part"], r["section"]
     body = re.sub(r"^#\s+.+\n", "", r["text"], count=1)
     b = [f"<h1>{esc(r['title'])}</h1><p class='muted'>Long read · {esc(p)} › {esc(s)}</p>",
-         "<article>" + md_html(body) + "</article>", section_box(p, s, r["url"]), pn_for(r["url"])]
+         "<article>" + glossify(md_html(body)) + "</article>", section_box(p, s, r["url"]), pn_for(r["url"])]
     write(r["url"], page(r["title"], "".join(b), 1, crumbs_for(p, s)))
 
 # ---------------- guides (content/deepdives/<name> -> <name>/) ----------------
@@ -563,13 +747,13 @@ for g in guides:
     gc = crumbs_for(p, s, (g["title"], g["url"]))
     rows = "".join(f"<li><a href='{x['slug']}.html'><span class='n'>{x['num']}</span><span>{esc(x['title'])}</span></a></li>" for x in g["sections"])
     body = (f"<p class='muted'>Guide · {esc(p)} › {esc(s)}</p>"
-            + "<article>" + link_refs(md_html(g["overview"]["text"]), page_href) + "</article>"
+            + "<article>" + glossify(link_refs(md_html(g["overview"]["text"]), page_href)) + "</article>"
             + "<h2 id='sections'>All sections</h2><ul class='rows'>" + rows
             + "<li><a href='all.html'><span class='n'>all</span><span>The whole guide on one page</span></a></li></ul>"
             + section_box(p, s, g["url"]) + pn_for(g["url"]))
     write(g["url"], page(g["title"], body, 1, crumbs_for(p, s)))
     for x in g["sections"]:
-        art = link_refs(md_html(x["text"]), page_href)
+        art = glossify(link_refs(md_html(x["text"]), page_href))
         write(x["url"], page(x["title"], "<article>" + art + "</article>" + pn_for(x["url"]), 1, gc))
     out = [f"<h1>{esc(g['title'])}: the whole guide</h1>",
            "<p class='muted'>Every section below is the full text, stitched in reading order.</p>"]
@@ -579,7 +763,7 @@ for g in guides:
         h = re.sub(r'<h([3-6]) id="[^"]*"', r"<h\1", h)  # keep only section titles in the toc
         h = re.sub(r'<h2 id="[^"]*"', f'<h2 id="s{x["num"]}"', h, count=1)
         out.append("<article>" + link_refs(h, anchor_href) + "</article><hr>")
-    write(g["all_url"], page(g["title"] + ": whole guide", "".join(out), 1, gc + [("Whole guide", None)]))
+    write(g["all_url"], page(g["title"] + ": whole guide", glossify("".join(out)), 1, gc + [("Whole guide", None)]))
 
 # ---------------- redirects (old URLs keep working) ----------------
 for old, new in T["redirects"].items():
@@ -602,7 +786,7 @@ for dv in dives:
     j = sib.index(dv)
     prev = (sib[j - 1]["title"], sib[j - 1]["url"]) if j else None
     nxt = (sib[j + 1]["title"], sib[j + 1]["url"]) if j + 1 < len(sib) else None
-    art = re.sub(r'<a href="(?!https?:)[^"]*\.md">(.*?)</a>', r"\1", md_html(dv["text"]))  # source notes are not published
+    art = glossify(re.sub(r'<a href="(?!https?:)[^"]*\.md">(.*?)</a>', r"\1", md_html(dv["text"])))  # source notes are not published
     write(dv["url"], page(dv["title"], head + "<article>" + art + "</article>" + pn(prev, nxt, 1), 1, crumbs))
 
 # ---------------- syllabus pages ----------------
@@ -697,6 +881,40 @@ for p in parts:
         lib.append(f"<li><a href='{d['url']}'><span>{esc(d['title'])}</span>" + (f"<span class='b up'>{esc(tt)}</span>" if tt else "") + "</a></li>")
     lib.append("</ul>")
 write("library.html", page("Deep dives", "".join(lib), 0, [("Home", "index.html"), ("Deep dives", None)]))
+
+
+# ---------------- glossary page ----------------
+def glossary_body():
+    if not GLOSS:
+        return "<h1>Glossary</h1><p class='muted'>No terms yet.</p>"
+    letters = []
+    for e in GLOSS:
+        if e["letter"] not in letters:
+            letters.append(e["letter"])
+    b = [f"<h1>Glossary</h1><p class='muted'>{len(GLOSS)} AI/ML terms, one or two plain sentences each. "
+         "Every term links to the page that explains it best.</p>",
+         "<nav class='az' aria-label='Jump to a letter'>"
+         + "".join(f"<a href='#letter-{slug(x)}'>{esc(x)}</a>" for x in letters) + "</nav>"]
+    cur = None
+    for e in GLOSS:
+        if e["letter"] != cur:
+            if cur is not None:
+                b.append("</dl>")
+            cur = e["letter"]
+            b.append(f"<h2 id='letter-{slug(cur)}'>{esc(cur)}</h2><dl class='gloss'>")
+        t, kind = e["target"], e["target"]["kind"]
+        label = {"topic": "topic", "dive": "deep dive", "read": "long read", "guide": "guide",
+                 "section": "section", "part": "part"}[kind]
+        b.append(f"<dt id='{e['slug']}'>{esc(e['term'])}</dt><dd>"
+                 + re.sub(r"^<p>|</p>\s*$", "", md_html(e["definition"]))
+                 + f" <a class='gsee' href='{t['url']}'>{esc(t['title'])} <span class='gmuted'>· {label}</span></a></dd>")
+    if cur is not None:
+        b.append("</dl>")
+    return "".join(b)
+
+
+write("glossary.html", page("Glossary", glossary_body(), 0, [("Home", "index.html"), ("Glossary", None)]))
+
 write("reports.html", "<!doctype html><meta http-equiv='refresh' content='0;url=library.html'>")
 
 # 404 page: GitHub Pages serves it at any missing address, so every link is pinned to the site root with <base>.
