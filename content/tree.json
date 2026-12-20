@@ -4278,10 +4278,16 @@
        "kind": "topic",
        "id": "t241",
        "title": "The quadratic wall",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/241-the-quadratic-wall.html",
+       "source": "content/pages/241.md",
+       "deep_dives": [
+        {
+         "title": "241 — The quadratic wall: The Quadratic Wall, Softmax attention cost, Vanilla attention scaling limitations",
+         "url": "topics/t241-the-quadratic-wall.html",
+         "source": "content/topics/t241-the-quadratic-wall/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7668,6 +7674,7 @@
   "notes/seq2seq-the-birth-of-attention.html",
   "notes/self-attention-the-transformer.html",
   "notes/bert-gpt-the-two-paradigms.html",
+  "learn/241-the-quadratic-wall.html",
   "notes/state-space-models-mamba.html",
   "notes/interpretability-efficient-architectures.html",
   "notes/sequence-models-attention-nice-to-know-the-transformer-variant-zoo.html",
