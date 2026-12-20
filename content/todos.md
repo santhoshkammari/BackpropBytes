@@ -381,7 +381,7 @@ Status: ✅ Done · 🟡 In progress · ⬜ Todo
 | 373 | 10 Agents | The Agent Loop — Reason, Act, Observe | The Perceive-Reason-Act Loop | ⬜ Todo |
 | 374 | 10 Agents | The Agent Loop — Reason, Act, Observe | Building from Scratch | ⬜ Todo |
 | 375 | 10 Agents | Memory & Context | State vs. Memory | ⬜ Todo |
-| 376 | 10 Agents | Memory & Context | Short-term (in-context) | ⬜ Todo |
+| 376 | 10 Agents | Memory & Context | Short-term (in-context) | ✅ Done |
 | 377 | 10 Agents | Memory & Context | Long-term (persistent) | ⬜ Todo |
 | 378 | 10 Agents | Memory & Context | Memory operations & failures | ⬜ Todo |
 | 379 | 10 Agents | Memory & Context | Putting it together | ⬜ Todo |
