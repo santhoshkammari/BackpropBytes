@@ -11,6 +11,7 @@ Inputs (all under content/):
   book/chNN/*.md     long reads, shown under their curriculum section as notes/<slug>.html
   deepdives/<name>/  guides (e.g. vLLM), shown under their section as <name>/...
   placement.json     which section each long read and guide belongs to
+  paths.json         guided learning paths (ordered topic and long-read ids), built as paths/<id>.html
 The map of every page (parts > sections > topics, long reads, guides; reading order; redirects)
 comes from tools/tree.py and is written to content/tree.json and to the site as tree.json.
 """
@@ -116,6 +117,37 @@ reads_in = lambda p, s: [r for r in reads if r["part"] == p and r["section"] == 
 guides_in = lambda p, s: [g for g in guides if g["part"] == p and g["section"] == s]
 pos = {u: i for i, (_, u) in enumerate(order)}
 
+# ---------------- learning paths (content/paths.json -> paths/<id>.html) ----------------
+path_file = os.path.join(SRC, "paths.json")
+path_data = json.load(open(path_file, encoding="utf-8")) if os.path.isfile(path_file) else {"paths": []}
+path_hours = path_data.get("hours", {})
+topic_by_key = {"t%d" % t["id"]: t for t in topics}
+read_by_id, guide_by_id = {r["id"]: r for r in reads}, {g["id"]: g for g in guides}
+
+
+def path_step(raw):
+    item = {"id": raw} if isinstance(raw, str) else raw
+    i, hours = item["id"], item.get("hours")
+    if i in topic_by_key:
+        t = topic_by_key[i]
+        return dict(id=i, kind="topic", title=t["task"], url=t["url"] or "%s#t%d" % (part_url[t["part"]], t["id"]),
+                    done=t["status"] == "done", hours=hours or path_hours.get("topic", 1.5))
+    for kind, table in (("read", read_by_id), ("guide", guide_by_id)):
+        if i in table:
+            x = table[i]
+            return dict(id=i, kind=kind, title=x["title"], url=x["url"], done=True,
+                        hours=hours or path_hours.get(kind, 3))
+    sys.exit("paths.json: unknown id %r (not a topic, long read or guide)" % i)
+
+
+paths = []
+for pth in path_data.get("paths", []):
+    steps = [path_step(x) for x in pth["items"]]
+    ready = sum(x["done"] for x in steps)
+    paths.append(dict(id=pth["id"], title=pth["title"], goal=pth.get("goal", ""), weeks=pth.get("weeks"),
+                      url="paths/%s.html" % slug(pth["id"]), steps=steps, ready=ready,
+                      pct=100 * ready // max(len(steps), 1), hours=round(sum(x["hours"] for x in steps))))
+
 
 def prev_next(url):
     i = pos.get(url)
@@ -145,6 +177,7 @@ for g in guides:
     idx += [[g["title"], g["part"] + " › " + g["section"] + " · guide", g["url"], ""]]
     idx += [[x["title"], g["title"][:40] + " · guide", x["url"], ""] for x in g["sections"]]
 idx += [[dv["title"], dv["part"] + " › deep dive", dv["url"], ""] for dv in dives]
+idx += [[p["title"], "Learning path" + (" · %s weeks" % p["weeks"] if p["weeks"] else ""), p["url"], ""] for p in paths]
 
 # graph: root -> parts -> sections -> topics, long reads and guides, plus "next" links inside a section
 gn, gl = [dict(id="root", n="BackpropBytes", g=0, k=0, u="index.html")], []
@@ -355,7 +388,7 @@ function e(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;')}
 /* ---- sidebar ---- */
 var side=document.getElementById('side');
 if(side){
- var h='<div class="tools"><a href="'+root+'index.html">Home</a><a href="'+root+'graph.html">Knowledge graph</a><a href="'+root+'library.html">Deep dives</a>'+
+ var h='<div class="tools"><a href="'+root+'index.html">Home</a><a href="'+root+'index.html#paths">Paths</a><a href="'+root+'graph.html">Knowledge graph</a><a href="'+root+'library.html">Deep dives</a>'+
   '<label><input type="checkbox" id="donly">Done only</label></div><div class="grp">Curriculum</div>';
  NAV.forEach(function(p){var dn=0,tot=0,cur=abs(p.u)===here||(p.y&&abs(p.y)===here),secs='';
   p.s.forEach(function(s){var items='',open=false;
@@ -486,7 +519,7 @@ def page(title, body, depth, crumbs=None, toc=True, wide=False, home=False):
 <link rel="stylesheet" href="{up}style.css?v={V}"><link rel="stylesheet" href="{up}assets/diagrams.css?v={V}"></head>
 <body><a class="skip" href="#main">skip to content</a><header class="top"><div class="in"><button class="menu" id="menu" aria-label="Menu">menu</button>
 <a class="brand" href="{up}index.html">backprop<span>bytes</span></a>
-<span class="tlinks"><a href="{up}index.html#parts">Parts</a><a href="{up}graph.html">Graph</a><a href="{up}library.html">Deep dives</a></span>
+<span class="tlinks"><a href="{up}index.html#parts">Parts</a><a href="{up}index.html#paths">Paths</a><a href="{up}graph.html">Graph</a><a href="{up}library.html">Deep dives</a></span>
 <div class="sbox"><input id="q" placeholder="search 500+ topics  ( / )" aria-label="Search" autocomplete="off"><div class="sres" id="sres"></div></div>
 <button class="theme" id="theme" aria-label="Switch to light theme"><i></i></button></div></header>
 <div class="layout{' notoc' if wide or not toc else ''}"><aside id="side"></aside>{main}{'' if wide or not toc else '<aside id="toc"></aside>'}</div>
@@ -642,8 +675,31 @@ for pi, p in enumerate(parts):
     nxt = (parts[pi + 1], part_url[parts[pi + 1]]) if pi + 1 < len(parts) else None
     b.append(pn(prev, nxt, 1))
     write(part_url[p], page(p, "".join(b), 1, [("Home", "index.html"), (p, None)]))
-    cards.append(f"<a class='card' href='{part_url[p]}'><span class='ix'>part {pi + 1:02d}</span><h3>{esc(re.sub(r'^\d+\s+', '', p))}</h3>"
+    name = re.sub(r'^\d+\s+', '', p)
+    cards.append(f"<a class='card' href='{part_url[p]}'><span class='ix'>part {pi + 1:02d}</span><h3>{esc(name)}</h3>"
                  f"<div class='muted'>{dn}/{len(ts)} done · {len(sections_of[p])} sections</div><div class='bar'><i style='width:{pct}%'></i></div></a>")
+
+# ---------------- learning path pages ----------------
+for pi, pth in enumerate(paths):
+    prev = (paths[pi - 1]["title"], paths[pi - 1]["url"]) if pi else None
+    nxt = (paths[pi + 1]["title"], paths[pi + 1]["url"]) if pi + 1 < len(paths) else None
+    rows = []
+    for si, st in enumerate(pth["steps"], 1):
+        badge = {"topic": "Done" if st["done"] else "Upcoming", "read": "Long read", "guide": "Guide"}[st["kind"]]
+        cls = "done" if st["kind"] == "topic" and st["done"] else ("up" if not st["done"] else "")
+        rows.append(f"<li><a href='../{st['url']}'><span class='n'>{si:02d}</span><span>{esc(st['title'])}</span>"
+                    f"<span class='muted'>{st['hours']:g}h</span><span class='b {cls}'>{badge}</span></a></li>")
+    per_week = pth["hours"] / pth["weeks"] if pth["weeks"] else 0
+    meta = " · ".join(x for x in [f"{pth['weeks']} weeks" if pth["weeks"] else "", f"~{pth['hours']} hours",
+                                 f"~{per_week:.1f} h a week" if per_week else "",
+                                 f"{pth['ready']} of {len(pth['steps'])} steps ready"] if x)
+    body = (f"<h1>{esc(pth['title'])}</h1><p class='muted'>{meta}</p>"
+            f"<div class='bar'><i style='width:{pth['pct']}%'></i></div>"
+            f"<p>{esc(pth['goal'])}</p><h2 id='steps'>The path</h2>"
+            "<p class='muted'>Done topics open their page; upcoming ones open the part where they will live. Long reads are ready now.</p>"
+            "<ul class='rows'>" + "".join(rows) + "</ul>" + pn(prev, nxt, 1))
+    write(pth["url"], page(pth["title"], body, 1,
+                           [("Home", "index.html"), ("Learning paths", "index.html#paths"), (pth["title"], None)]))
 
 # ---------------- home ----------------
 tot, dn = len(topics), sum(t["status"] == "done" for t in topics)
@@ -677,6 +733,17 @@ if done_pages:
                 "<a href='graph.html'>open the graph ↗</a></div>")
 home.append("<section class='hsec' id='parts'><p class='lab'>01 / parts</p><div><h2>Twelve parts, <em>from Python to production.</em></h2>"
             f"<div class='grid'>{''.join(cards)}</div></div></section>")
+if paths:
+    pcards = []
+    for pth in paths:
+        pcards.append(f"<a class='card' href='{pth['url']}'><span class='ix'>{pth['weeks']} weeks · ~{pth['hours']} h</span>"
+                      f"<h3>{esc(pth['title'])}</h3><div class='muted'>{esc(pth['goal'])}</div>"
+                      f"<div class='muted'>{pth['ready']}/{len(pth['steps'])} steps ready</div>"
+                      f"<div class='bar'><i style='width:{pth['pct']}%'></i></div></a>")
+    home.append("<section class='hsec' id='paths'><p class='lab'>02 / paths</p><div>"
+                "<h2>Pick a path, <em>reach a goal.</em></h2>"
+                "<p class='muted'>Guided orders through the curriculum, with a time estimate. Progress follows the topics that are already written.</p>"
+                f"<div class='grid'>{''.join(pcards)}</div></div></section>")
 write("index.html", page("Home", "".join(home), 0, toc=False, home=True))
 
 # ---------------- graph ----------------
