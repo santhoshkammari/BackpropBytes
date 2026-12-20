@@ -362,7 +362,7 @@ Status: ✅ Done · 🟡 In progress · ⬜ Todo
 | 354 | 09 Large Language Models | Building With LLMs — Prompting, Structured Output, Context & RAG | Multimodal LLMs | ⬜ Todo |
 | 355 | 09 Large Language Models | Evaluation, Safety & Interpretability | Evaluation | ⬜ Todo |
 | 356 | 09 Large Language Models | Evaluation, Safety & Interpretability | Safety in practice | ⬜ Todo |
-| 357 | 09 Large Language Models | Evaluation, Safety & Interpretability | Alignment research and open problems | ⬜ Todo |
+| 357 | 09 Large Language Models | Evaluation, Safety & Interpretability | Alignment research and open problems | ✅ Done |
 | 358 | 09 Large Language Models | Evaluation, Safety & Interpretability | Hallucination | ⬜ Todo |
 | 359 | 09 Large Language Models | Evaluation, Safety & Interpretability | Mechanistic interpretability | ⬜ Todo |
 | 360 | 09 Large Language Models | Reasoning & Frontiers | Prompt-level reasoning lineage | ⬜ Todo |
