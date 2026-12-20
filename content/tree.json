@@ -503,6 +503,11 @@
          "source": "content/topics/026-The-Anti-Patterns-That-Kill-Codebases/report.md"
         },
         {
+         "title": "027 — Evolution to Production Code",
+         "url": "topics/027-evolution-to-production-code.html",
+         "source": "content/topics/027-Evolution-to-production-code/report.md"
+        },
+        {
          "title": "065 — ML class design patterns",
          "url": "topics/065-ml-class-design-patterns.html",
          "source": "content/topics/065-ml-class-design-patterns/report.md"
