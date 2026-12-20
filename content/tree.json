@@ -1070,6 +1070,11 @@
          "source": "content/topics/062-statistical-testing-is-your-model-improvement-real/report.md"
         },
         {
+         "title": "064 — Signal Processing, the Toolbox, and Where SciPy Stops",
+         "url": "topics/064-signal-processing-the-toolbox-and-where-scipy-stops.html",
+         "source": "content/topics/064-signal-processing-the-toolbox-and-where-scipy-stops/report.md"
+        },
+        {
          "title": "137 — Inside CSR — How Three Arrays Replace a Giant Matrix",
          "url": "topics/137-inside-csr-how-three-arrays-replace-a-giant-matrix.html",
          "source": "content/topics/137-inside-csr-how-three-arrays-replace-a-giant-matrix/report.md"
