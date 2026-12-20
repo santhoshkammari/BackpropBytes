@@ -5333,10 +5333,16 @@
        "kind": "topic",
        "id": "t324",
        "title": "Tokenizer and objective",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/324-tokenizer-and-objective.html",
+       "source": "content/pages/324.md",
+       "deep_dives": [
+        {
+         "title": "324 — Tokenizer and objective",
+         "url": "topics/t324-tokenizer-and-objective.html",
+         "source": "content/topics/t324-tokenizer-and-objective/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7684,6 +7690,7 @@
   "notes/the-nlp-task-landscape.html",
   "notes/text-generation-and-translation.html",
   "notes/natural-language-processing-nice-to-know-natural-language-processing.html",
+  "learn/324-tokenizer-and-objective.html",
   "notes/llm-training-pretraining-scaling-fundamentals.html",
   "notes/llm-families-architecture.html",
   "notes/alignment-safety.html",
