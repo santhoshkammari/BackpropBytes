@@ -47,7 +47,7 @@ Reshaping: how it changes strides without copying data. The stride connection be
 ### Source 5: NumPy Docs — `np.concatenate`
 **URL:** https://numpy.org/doc/stable/reference/generated/numpy.concatenate.html
 
-- Concatenation joins arrays along a new axis. New data buffer — no view possible.
+- Concatenation joins arrays along an existing axis. New data buffer — no view possible.
 - [checked]
 
 ### Source 6: NumPy Docs — `np.stack`
@@ -290,7 +290,7 @@ Example: `a.T.reshape(40_000, 5_000)` — the transpose left data column-by-colu
 ## What is still missing
 
 - `np.reshape` source code (the stride calculation)
-- `order='K'` in 2.1 (keep memory layout)
+- `order='K'` is not permitted in `reshape` (only `'C'`, `'F'`, `'A'`); `ravel`/`flatten` accept it (keep memory layout)
 - Full details of `np.expand_dims`
 - `np.transpose` vs `arr.T` details
 
