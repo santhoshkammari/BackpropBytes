@@ -158,7 +158,7 @@ The GIL: a mutex that allows only one thread to execute Python bytecode at a tim
 |---------|--------|
 | Definition | Mutex: only one thread executes Python bytecode at a time |
 | Why it exists | Reference counting needs protection from race conditions; C extension compatibility |
-| Mechanics | `PyEval_AcquireThread`/`PyEval_ReleaseThread` around every bytecode op |
+| Mechanics | A thread holds the GIL while it runs bytecode; a waiting thread requests a drop after the switch interval (`sys.setswitchinterval`, 5 ms default), and the holder also releases it on blocking I/O |
 | Cache physics | `Py_INCREF` on shared object bounces cache line between cores (~40–100+ cycles) |
 | I/O-bound | GIL released during `socket.recv()`, `file.read()`, `time.sleep()`, C extensions |
 | CPU-bound | Bottleneck — 1 core, plus acquire/release overhead |

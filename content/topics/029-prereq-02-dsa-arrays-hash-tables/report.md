@@ -46,7 +46,7 @@ Arrays are the flat, cache-friendly storage you index directly; hash tables are 
 - HashMaps: use a hash function to map keys to array indices. The purpose is to reduce search/time from O(n) to O(1).
 - A hash function should ideally be "perfect" (unique index per key). In practice collisions are unavoidable; Python heals them via linear/random probing and rehashing.
 - Collision resolution: separate chaining (linked list per bucket) or open addressing (probe next slot).
-- Load factor = items / bucket size. Python triggers rehash (double capacity) when load factor > 0.75. Rehash costs O(n) but is amortized; amortized insertion/lookup is O(1).
+- Load factor = items / bucket size. CPython triggers rehash (double capacity) when the table is 2/3 full (load factor ≈ 0.67). Rehash costs O(n) but is amortized; amortized insertion/lookup is O(1).
 - Key example: word-count with an array of two parallel arrays is O(n²); with a HashMap it is O(n).
 - Sets implemented on a HashMap: add/has/delete are amortized O(1) because keys are unique.
 - Insert/lookup worst case is O(n) when all keys collide, and this is the case Big-O guards against.
