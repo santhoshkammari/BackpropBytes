@@ -67,7 +67,7 @@ Worked: `nums = [2, 7, 9], target = 9`. i=0, x=2, y=7, not seen → seen={2:0}. 
 
 "If the array is sorted, use two pointers. Place one pointer at the very beginning and one at the very end. Calculate the sum of the two elements. If the sum equals the target, you found the pair. If the sum is less than the target, move the left pointer right. If the sum is greater, move the right pointer left." (NamasteDev.)
 
-The invariant: after sorting, `nums[left] + nums[right]` is the only sum the sweep can produce while `left < right` stays valid. Sum too small → need a bigger sum → only `left++` can fix it (moving right left would make it smaller); sum too large → only `right--` can fix it. So both pointers converge monotonically, at most 2n-1 steps, no rechecks:
+The invariant: after sorting, `nums[left] + nums[right]` is the only sum the sweep can produce while `left < right` stays valid. Sum too small → need a bigger sum → only `left++` can fix it (moving right left would make it smaller); sum too large → only `right--` can fix it. So both pointers converge monotonically, at most n-1 steps, no rechecks:
 
 ```python
 def two_sum_sorted(nums, target):
@@ -350,7 +350,7 @@ The O(n) two-sum rows come from the hash-map note (O(n) time/space) and the two-
 ## What is still missing
 
 - A **worked 4-Sum** (fix two, two-pointer the rest) with code — the family rule is stated (NamasteDev) and the 3Sum heart is coded (AlgoMonster), but no source here gives 4-Sum code. (Lab work.)
-- A **worked 2-Sum-Sorted** on a concrete sorted array (e.g. `[1, 3, 4, 5, 8], target 9` → `[3, 5]` via 1+8, 3+5 found after two steps) — the NamasteDev rule is prose-only. (Lab work.)
+- A **worked 2-Sum-Sorted** on a concrete sorted array (e.g. `[1, 3, 4, 5, 8], target 9` → `[0, 4]` via 1+8, found at step 1) — the NamasteDev rule is prose-only. (Lab work.)
 - The **K-Sum early-break** generalized: "fix prefix sum > remaining max sum → break" at each nesting level. (Lab work.)
 - **Two Sum Variations** beyond the sum family (Two Sum II / Three Sum II / 4Sum II as *counting* variants with arrays instead of one array) — named in the broader hash-map pattern world but out of scope here. (Lab / follow-up item.)
 - The next item: 206 "Encode/decode design problems."
