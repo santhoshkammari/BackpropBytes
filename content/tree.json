@@ -6634,10 +6634,16 @@
        "kind": "topic",
        "id": "t426",
        "title": "Beyond images",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/426-beyond-images.html",
+       "source": "content/pages/426.md",
+       "deep_dives": [
+        {
+         "title": "426 — Beyond images",
+         "url": "topics/426-beyond-images.html",
+         "source": "content/topics/426-beyond-images/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7715,6 +7721,7 @@
   "notes/classic-generative-models.html",
   "notes/evaluating-generative-models.html",
   "notes/generative-models-nice-to-know-generative-models.html",
+  "learn/426-beyond-images.html",
   "notes/diffusion-models.html",
   "notes/modern-breakthroughs-in-generative-ai.html",
   "notes/fairness-bias-detection.html",
