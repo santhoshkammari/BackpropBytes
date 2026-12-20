@@ -20,7 +20,7 @@ Encapsulation is the class's self-defense: bundle data and functionality, hide t
 - The `Counter` example: without privacy, `counter.current = -999` breaks the invariant. `counter.value()` returns -999.
 - "Python doesn't have a concept of private attributes. All attributes are accessible from the outside of a class."
 - **Convention:** `self._current = 0` — "this means that the _attribute should not be manipulated and may have a breaking change."
-- **Name mangling:** Python changes `__attribute` to `_ClassName__attribute` automatically. "You cannot access the `__attribute` directly from the outside of a class." `instance._class__attribute` still works (impolite).
+- **Name mangling:** Python changes `__attribute` to `_ClassName__attribute` automatically. "You cannot access the `__attribute` directly from the outside of a class." `instance._ClassName__attribute` still works (impolite).
 - A property with only a getter makes a read-only attribute (`AttributeError: can't set attribute`).
 
 <figure class="dg">

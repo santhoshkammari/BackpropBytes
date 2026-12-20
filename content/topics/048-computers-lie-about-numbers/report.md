@@ -82,7 +82,7 @@ Computers lie about numbers: floating point, catastrophic cancellation, precisio
 ### Source 4: Bruce Bush — The Perils of Floating Point (1996)
 **URL:** https://www.cybermask-web-studio.com/... (search-verified)
 
-- 8,388,607 floats between 1 and 2 vs 8191 between 1023 and 1024.
+- 8,388,607 floats between 1 and 2 vs 16383 between 1023 and 1024.
 - `1000.2 − 1000.0 == 0.200012` → safe eps comparison.
 - [checked]
 
@@ -102,7 +102,7 @@ Computers lie about numbers: floating point, catastrophic cancellation, precisio
 ### Source 7: NumPy scalars and dtypes
 **URL:** https://numpy.org/doc/stable/reference/... (search-verified)
 
-- float16→0.099975586, float32→0.099975586, float64→0.100000000000000006.
+- float16→0.099975586, float32→0.100000001490116, float64→0.100000000000000006.
 - int32 overflow 100^9→−1486618624.
 - [checked]
 

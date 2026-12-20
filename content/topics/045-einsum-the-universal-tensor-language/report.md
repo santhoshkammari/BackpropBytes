@@ -17,8 +17,8 @@ einsum: Einstein summation in NumPy. A single language for matrix product, trans
 **URL:** https://numpy.org/doc/stable/reference/generated/numpy.einsum.html
 
 - **Einstein summation:** "einstein summation is a convenient way to write complex tensor operations in a compact form."
-- **Implicit mode:** inputs assigned letters in alphabetical order (e.g. `ij,jh->ih` for matmul).
-- **Explicit mode:** you specify the output labels (e.g. `ik,jk->ij` for dot / trace).
+- **Implicit mode:** no `->`; repeated labels are summed and the free labels come out sorted alphabetically (e.g. `ij,jk` for matmul).
+- **Explicit mode:** you specify the output labels with `->` (e.g. `ij,jk->ik` for matmul, `ii->` for trace).
 - **Ellipsis (`...`):** broadcast over unspecified dims.
 - **Alphabetical output ordering:** "if the output is not specified, the output is sorted in ascending order to be the same as the alphabet."
 - **View semantics:** `einsum('ii->i', a)` returns a view (return_view=True). But repeated indices in the operand mean non-contiguous output — not a simple view.
@@ -118,7 +118,7 @@ dimension size 1 = broadcast
 
 Examples:
 - `ij,jh->ih` — matrix product
-- `ii->i` — trace / diagonal (view)
+- `ii->i` — diagonal (view); `ii->` (or `ii`) — trace
 - `ijk,ikj->ijk` — transpose
 - `ij,ij->` — inner product
 - `ij->` — sum
