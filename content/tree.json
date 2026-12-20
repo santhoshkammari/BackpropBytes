@@ -6607,10 +6607,16 @@
        "kind": "topic",
        "id": "t423",
        "title": "Diffusion mechanics",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/423-diffusion-mechanics.html",
+       "source": "content/pages/423.md",
+       "deep_dives": [
+        {
+         "title": "423 — Diffusion mechanics",
+         "url": "topics/t423-diffusion-mechanics.html",
+         "source": "content/topics/t423-diffusion-mechanics/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7715,6 +7721,7 @@
   "notes/classic-generative-models.html",
   "notes/evaluating-generative-models.html",
   "notes/generative-models-nice-to-know-generative-models.html",
+  "learn/423-diffusion-mechanics.html",
   "notes/diffusion-models.html",
   "notes/modern-breakthroughs-in-generative-ai.html",
   "notes/fairness-bias-detection.html",
