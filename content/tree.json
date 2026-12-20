@@ -5484,6 +5484,21 @@
        "deep_dives": []
       },
       {
+       "kind": "topic",
+       "id": "t503",
+       "title": "Preference tuning beyond RLHF: DPO, IPO, KTO, ORPO, SimPO",
+       "status": "done",
+       "url": "learn/503-preference-tuning-beyond-rlhf-dpo-ipo-kto-orpo-simpo.html",
+       "source": "content/pages/503.md",
+       "deep_dives": [
+        {
+         "title": "Preference tuning beyond RLHF: DPO, IPO, KTO, ORPO, SimPO",
+         "url": "topics/t503-preference-tuning-beyond-rlhf.html",
+         "source": "content/topics/t503-preference-tuning-beyond-rlhf/report.md"
+        }
+       ]
+      },
+      {
        "kind": "read",
        "id": "read-ch12-06",
        "title": "Alignment & Safety",
@@ -7686,6 +7701,7 @@
   "notes/natural-language-processing-nice-to-know-natural-language-processing.html",
   "notes/llm-training-pretraining-scaling-fundamentals.html",
   "notes/llm-families-architecture.html",
+  "learn/503-preference-tuning-beyond-rlhf-dpo-ipo-kto-orpo-simpo.html",
   "notes/alignment-safety.html",
   "notes/efficient-llms-quantization-peft.html",
   "notes/llm-production-serving-inference.html",
