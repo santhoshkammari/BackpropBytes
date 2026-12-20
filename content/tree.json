@@ -5965,10 +5965,16 @@
        "kind": "topic",
        "id": "t368",
        "title": "Tool Use",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/368-tool-use.html",
+       "source": "content/pages/368.md",
+       "deep_dives": [
+        {
+         "title": "368 — Tool Use",
+         "url": "topics/t368-tool-use.html",
+         "source": "content/topics/t368-tool-use/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7710,6 +7716,7 @@
   "notes/emerging-patterns-the-frontier-is-shifting-under-our-feet.html",
   "notes/large-language-models-nice-to-know-the-weird-wild-edges-of-llms.html",
   "notes/agentic-ai.html",
+  "learn/368-tool-use.html",
   "notes/rag-semantic-search.html",
   "notes/reinforcement-learning.html",
   "notes/classic-generative-models.html",
