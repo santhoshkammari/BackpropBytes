@@ -430,7 +430,7 @@ Status: ✅ Done · 🟡 In progress · ⬜ Todo
 | 422 | 11 Retrieval, Search & Generative Models | Generative Model Families & Their Evaluation | Misuse & robustness | ⬜ Todo |
 | 423 | 11 Retrieval, Search & Generative Models | Diffusion → Flow Matching & Generative Applications | Diffusion mechanics | ⬜ Todo |
 | 424 | 11 Retrieval, Search & Generative Models | Diffusion → Flow Matching & Generative Applications | Lineage: DDPM → DDIM → latent → DiT → consistency / flow matching | ⬜ Todo |
-| 425 | 11 Retrieval, Search & Generative Models | Diffusion → Flow Matching & Generative Applications | Controllable text-to-image & editing | ⬜ Todo |
+| 425 | 11 Retrieval, Search & Generative Models | Diffusion → Flow Matching & Generative Applications | Controllable text-to-image & editing | ✅ Done |
 | 426 | 11 Retrieval, Search & Generative Models | Diffusion → Flow Matching & Generative Applications | Beyond images | ⬜ Todo |
 | 427 | 11 Retrieval, Search & Generative Models | Diffusion → Flow Matching & Generative Applications | Synthetic data for training | ⬜ Todo |
 | 428 | 11 Retrieval, Search & Generative Models | Trustworthy ML: Fairness, Privacy, Explainability | Fairness | ⬜ Todo |

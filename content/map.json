@@ -344,5 +344,8 @@
   "230-minimum-window-substring",
   "231-window-with-at-most-k-distinct",
   "232-sliding-window-maximum-deque"
+ ],
+ "425": [
+  "t425-controllable-text-to-image-editing"
  ]
 }
