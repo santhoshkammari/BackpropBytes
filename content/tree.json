@@ -5502,10 +5502,16 @@
        "kind": "topic",
        "id": "t337",
        "title": "Quantization fundamentals",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/337-quantization-fundamentals.html",
+       "source": "content/pages/337.md",
+       "deep_dives": [
+        {
+         "title": "337 — Quantization fundamentals",
+         "url": "topics/t337-quantization-fundamentals.html",
+         "source": "content/topics/t337-quantization-fundamentals/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7687,6 +7693,7 @@
   "notes/llm-training-pretraining-scaling-fundamentals.html",
   "notes/llm-families-architecture.html",
   "notes/alignment-safety.html",
+  "learn/337-quantization-fundamentals.html",
   "notes/efficient-llms-quantization-peft.html",
   "notes/llm-production-serving-inference.html",
   "vllm/index.html",
