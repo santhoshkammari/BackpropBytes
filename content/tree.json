@@ -6540,10 +6540,16 @@
        "kind": "topic",
        "id": "t419",
        "title": "GANs",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/419-gans.html",
+       "source": "content/pages/419.md",
+       "deep_dives": [
+        {
+         "title": "419 — GANs (Generative Adversarial Networks)",
+         "url": "topics/t419-gans.html",
+         "source": "content/topics/t419-gans/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7712,6 +7718,7 @@
   "notes/agentic-ai.html",
   "notes/rag-semantic-search.html",
   "notes/reinforcement-learning.html",
+  "learn/419-gans.html",
   "notes/classic-generative-models.html",
   "notes/evaluating-generative-models.html",
   "notes/generative-models-nice-to-know-generative-models.html",
