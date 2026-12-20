@@ -642,7 +642,8 @@ for pi, p in enumerate(parts):
     nxt = (parts[pi + 1], part_url[parts[pi + 1]]) if pi + 1 < len(parts) else None
     b.append(pn(prev, nxt, 1))
     write(part_url[p], page(p, "".join(b), 1, [("Home", "index.html"), (p, None)]))
-    cards.append(f"<a class='card' href='{part_url[p]}'><span class='ix'>part {pi + 1:02d}</span><h3>{esc(re.sub(r'^\d+\s+', '', p))}</h3>"
+    pname = esc(re.sub(r"^\d+\s+", "", p))
+    cards.append(f"<a class='card' href='{part_url[p]}'><span class='ix'>part {pi + 1:02d}</span><h3>{pname}</h3>"
                  f"<div class='muted'>{dn}/{len(ts)} done · {len(sections_of[p])} sections</div><div class='bar'><i style='width:{pct}%'></i></div></a>")
 
 # ---------------- home ----------------

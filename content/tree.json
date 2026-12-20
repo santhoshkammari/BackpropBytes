@@ -5360,10 +5360,16 @@
        "kind": "topic",
        "id": "t327",
        "title": "Build one from scratch",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/327-build-one-from-scratch.html",
+       "source": "content/pages/327.md",
+       "deep_dives": [
+        {
+         "title": "327 — Build one from scratch",
+         "url": "topics/327-build-one-from-scratch.html",
+         "source": "content/topics/327-build-one-from-scratch/report.md"
+        }
+       ]
       },
       {
        "kind": "read",
@@ -7684,6 +7690,7 @@
   "notes/the-nlp-task-landscape.html",
   "notes/text-generation-and-translation.html",
   "notes/natural-language-processing-nice-to-know-natural-language-processing.html",
+  "learn/327-build-one-from-scratch.html",
   "notes/llm-training-pretraining-scaling-fundamentals.html",
   "notes/llm-families-architecture.html",
   "notes/alignment-safety.html",
