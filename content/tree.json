@@ -6005,6 +6005,21 @@
        "url": null,
        "source": null,
        "deep_dives": []
+      },
+      {
+       "kind": "topic",
+       "id": "t587",
+       "title": "Model Context Protocol (MCP)",
+       "status": "done",
+       "url": "learn/587-model-context-protocol-mcp.html",
+       "source": "content/pages/587.md",
+       "deep_dives": [
+        {
+         "title": "587 — Model Context Protocol (MCP)",
+         "url": "topics/587-model-context-protocol.html",
+         "source": "content/topics/587-model-context-protocol/report.md"
+        }
+       ]
       }
      ]
     },
@@ -7710,6 +7725,7 @@
   "notes/emerging-patterns-the-frontier-is-shifting-under-our-feet.html",
   "notes/large-language-models-nice-to-know-the-weird-wild-edges-of-llms.html",
   "notes/agentic-ai.html",
+  "learn/587-model-context-protocol-mcp.html",
   "notes/rag-semantic-search.html",
   "notes/reinforcement-learning.html",
   "notes/classic-generative-models.html",
