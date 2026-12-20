@@ -1070,6 +1070,11 @@
          "source": "content/topics/062-statistical-testing-is-your-model-improvement-real/report.md"
         },
         {
+         "title": "063 — Spatial Search — Finding Neighbors, and Knowing When to Stop",
+         "url": "topics/063-spatial-search-finding-neighbors-and-knowing-when-to-stop.html",
+         "source": "content/topics/063-spatial-search-finding-neighbors-and-knowing-when-to-stop/report.md"
+        },
+        {
          "title": "137 — Inside CSR — How Three Arrays Replace a Giant Matrix",
          "url": "topics/137-inside-csr-how-three-arrays-replace-a-giant-matrix.html",
          "source": "content/topics/137-inside-csr-how-three-arrays-replace-a-giant-matrix/report.md"
