@@ -231,6 +231,8 @@ header.top .in{height:60px;padding:0 var(--gutter);display:flex;gap:20px;align-i
 #side .kd{font-style:normal;font-size:9.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink);border:1px solid var(--mark);border-radius:2px;padding:0 4px;margin-right:7px;vertical-align:1px}
 #side li.gd details{margin:0}#side li.gd summary{padding:0}#side li.gd summary::before{display:none}#side li.gd summary a{flex:1}
 #side .dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--ok);margin-right:7px;vertical-align:1px}
+#side .tools .qp{font-size:11.5px;border:1px solid var(--mark);border-radius:999px;padding:3px 10px;color:var(--mut);text-transform:lowercase;cursor:default}
+#side .tools .qp b{color:var(--ink);font-weight:500}#side .tools .qp:empty{display:none}
 #side.doneonly li.up{display:none}
 main{padding:28px clamp(18px,3vw,52px) 88px;min-width:0;width:100%}
 main.home{max-width:none;padding:0 0 88px}
@@ -275,6 +277,27 @@ ul.rows li>a:hover{background:var(--band);color:var(--ink)}ul.rows li.up>span{co
 .btn,.chips a.pri{display:inline-flex;align-items:center;gap:.5em;font:500 14px/1 var(--mono);padding:11px 16px 12px;border-radius:999px;border:1px solid var(--accent);background:var(--accent);color:var(--on-accent);text-decoration:none;transition:background-color .2s,color .2s,border-color .2s}
 .btn:hover,.chips a.pri:hover{background:var(--fg);border-color:var(--fg);color:var(--bg)}
 .note{border:1px solid var(--faint);border-left:3px solid var(--rule);border-radius:6px;padding:12px 16px;background:var(--band);font-size:13px}
+/* recall quiz */
+.quiz .qtop{display:flex;gap:14px;align-items:center;margin:0 0 16px;font-size:12.5px;color:var(--mut)}
+.quiz .qscore{white-space:nowrap}
+.quiz .qbar{flex:0 1 240px;height:4px;background:var(--faint);border-radius:99px;overflow:hidden}
+.quiz .qbar i{display:block;height:100%;width:0;background:var(--rule);transition:width .25s}
+.quiz.qdone .qbar i{background:var(--ok)}
+.quiz .ql{list-style:none;padding:0;margin:0;display:grid;gap:14px}
+.quiz .q{border:1px solid var(--faint);border-radius:6px;padding:14px 16px;background:var(--band);max-width:none;transition:border-color .2s}
+.quiz .q.right{border-color:var(--ok)}.quiz .q.wrong{border-color:var(--rule)}
+.quiz .qq{font-weight:500;margin:0 0 10px;max-width:none}
+.quiz .qin{display:block;margin:0 0 10px}
+.quiz .qin input{width:100%;max-width:520px;padding:7px 10px;border:1px solid var(--mark);border-radius:4px;background:var(--bg);color:var(--fg);font:inherit;font-size:13.5px}
+.quiz .qin input::placeholder{color:var(--mut)}
+.quiz .qb{display:flex;gap:8px;flex-wrap:wrap}
+.quiz .qb button{font:500 12.5px var(--mono);padding:6px 12px;border-radius:999px;border:1px solid var(--mark);background:none;color:var(--fg);cursor:pointer}
+.quiz .qb button:hover{border-color:var(--rule);color:var(--ink)}
+.quiz .qb button[hidden],.quiz .qa[hidden]{display:none}
+.quiz .qok[aria-pressed="true"]{background:var(--ok);border-color:var(--ok);color:var(--bg)}
+.quiz .qno[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.quiz .qa{margin-top:12px;padding-top:10px;border-top:1px dashed var(--faint);font-size:14px}
+.quiz .qlab{display:block;font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);margin-bottom:4px}
 /* article */
 article{font-size:15px;line-height:1.7;overflow-wrap:break-word}
 article pre{background:var(--band);border:1px solid var(--faint);border-radius:6px;padding:14px 16px;overflow-x:auto;font-size:13px;line-height:1.5}
@@ -356,7 +379,7 @@ function e(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;')}
 var side=document.getElementById('side');
 if(side){
  var h='<div class="tools"><a href="'+root+'index.html">Home</a><a href="'+root+'graph.html">Knowledge graph</a><a href="'+root+'library.html">Deep dives</a>'+
-  '<label><input type="checkbox" id="donly">Done only</label></div><div class="grp">Curriculum</div>';
+  '<label><input type="checkbox" id="donly">Done only</label><span class="qp" id="qprog" title="Topic recall quizzes finished"></span></div><div class="grp">Curriculum</div>';
  NAV.forEach(function(p){var dn=0,tot=0,cur=abs(p.u)===here||(p.y&&abs(p.y)===here),secs='';
   p.s.forEach(function(s){var items='',open=false;
    s[1].forEach(function(t){var k=t[3];
@@ -380,6 +403,82 @@ if(side){
  var m=document.getElementById('menu');if(m)m.addEventListener('click',function(){document.body.classList.toggle('navopen')});
  side.addEventListener('click',function(ev){if(ev.target.closest('a'))document.body.classList.remove('navopen')});
 }
+/* ---- recall quiz: the markdown Recall section on topic pages becomes a small quiz ---- */
+var qkey='bb-quiz',qstore={};
+try{qstore=JSON.parse(localStorage.getItem(qkey)||'{}')||{}}catch(e){qstore={}}
+function qsave(){try{localStorage.setItem(qkey,JSON.stringify(qstore))}catch(e){}}
+function qchip(){
+ var el=document.getElementById('qprog');if(!el)return;
+ var tot=0,fin=0;
+ NAV.forEach(function(p){p.s.forEach(function(s){s[1].forEach(function(t){
+  if(!t[2]||t[3]==='read'||t[3]==='guide')return;tot++;
+  var r=qstore[abs(t[2])];if(!r||!r.t)return;
+  var n=0;for(var i=0;i<r.t;i++)if(r[i]===1)n++;
+  if(n===r.t)fin++;
+ })})});
+ el.innerHTML='Recall <b>'+fin+'/'+tot+'</b>';
+}
+document.addEventListener('bb-quiz',qchip);
+var qart=document.querySelector('article[data-quiz]');
+if(qart){
+ var qh2=[].slice.call(qart.querySelectorAll('h2')).filter(function(x){return /^recall$/i.test(x.textContent.trim())})[0];
+ var qel=qh2?qh2.nextElementSibling:null,qol=null,qdet=null;
+ while(qel&&qel.tagName!=='H2'){
+  if(qel.tagName==='OL'&&!qol)qol=qel;
+  if(qel.tagName==='DETAILS'){qdet=qel;break}
+  qel=qel.nextElementSibling;
+ }
+ var qitems=qol?[].slice.call(qol.children).filter(function(x){return x.tagName==='LI'}):[];
+ if(qh2&&qitems.length){
+  var qpage=location.pathname,qrec=qstore[qpage]||{};
+  var qans=qdet?[].slice.call(qdet.querySelectorAll('ol > li')):[];
+  var qsec=document.createElement('section');qsec.className='quiz';
+  var qtop=document.createElement('div');qtop.className='qtop';
+  qtop.innerHTML='<span class="qscore" aria-live="polite"></span><span class="qbar"><i></i></span>';
+  qsec.appendChild(qtop);
+  var qlist=document.createElement('ol');qlist.className='ql';qsec.appendChild(qlist);
+  var qscore=qtop.querySelector('.qscore'),qbar=qtop.querySelector('.qbar i'),qels=[];
+  qitems.forEach(function(q,i){
+   var li=document.createElement('li');li.className='q';
+   var qq=document.createElement('div');qq.className='qq';qq.innerHTML=q.innerHTML;
+   var lab=document.createElement('label');lab.className='qin';
+   var inp=document.createElement('input');inp.type='text';inp.autocomplete='off';inp.placeholder='Type your answer, then reveal…';
+   inp.setAttribute('aria-label','Your answer to question '+(i+1));lab.appendChild(inp);
+   var bar=document.createElement('div');bar.className='qb';
+   var show=document.createElement('button');show.type='button';show.className='qshow';show.textContent='Show answer';show.setAttribute('aria-expanded','false');
+   var ok=document.createElement('button');ok.type='button';ok.className='qok';ok.textContent='Right';ok.hidden=true;ok.setAttribute('aria-pressed','false');
+   var no=document.createElement('button');no.type='button';no.className='qno';no.textContent='Missed';no.hidden=true;no.setAttribute('aria-pressed','false');
+   bar.appendChild(show);bar.appendChild(ok);bar.appendChild(no);
+   var key=document.createElement('div');key.className='qa';key.hidden=true;
+   key.innerHTML='<span class="qlab">Answer</span>'+(qans[i]?qans[i].innerHTML:'');
+   li.appendChild(qq);li.appendChild(lab);li.appendChild(bar);li.appendChild(key);qlist.appendChild(li);
+   var x={li:li,ok:ok,no:no,inp:inp,key:key,show:show};qels.push(x);
+   function reveal(){key.hidden=false;show.setAttribute('aria-expanded','true');show.textContent='Hide answer';ok.hidden=false;no.hidden=false}
+   show.addEventListener('click',function(){if(key.hidden)reveal();else{key.hidden=true;show.setAttribute('aria-expanded','false');show.textContent='Show answer'}});
+   ok.addEventListener('click',function(){qmark(i,1)});
+   no.addEventListener('click',function(){qmark(i,-1)});
+   inp.value=(qrec.y&&qrec.y[i])||'';
+   inp.addEventListener('input',function(){qrec.y=qrec.y||[];qrec.y[i]=inp.value.slice(0,400);qrec.t=qels.length;qstore[qpage]=qrec;qsave()});
+   if(qrec[i])reveal();
+  });
+  function qmark(i,v){var cur=qrec[i]||0;qrec[i]=cur===v?0:v;qrec.t=qels.length;qstore[qpage]=qrec;qsave();qpaint()}
+  function qpaint(){
+   var right=0,wrong=0;
+   qels.forEach(function(x,i){var st=qrec[i]||0;
+    x.li.classList.toggle('right',st===1);x.li.classList.toggle('wrong',st===-1);
+    x.ok.setAttribute('aria-pressed',st===1?'true':'false');x.no.setAttribute('aria-pressed',st===-1?'true':'false');
+    if(st===1)right++;else if(st===-1)wrong++;
+   });
+   qscore.textContent=right+' of '+qels.length+' right'+(wrong?' · '+wrong+' to review':'');
+   qbar.style.width=(qels.length?Math.round(100*right/qels.length):0)+'%';
+   qsec.classList.toggle('qdone',qels.length>0&&right===qels.length);
+   document.dispatchEvent(new CustomEvent('bb-quiz',{detail:{right:right,total:qels.length}}));
+  }
+  qh2.insertAdjacentElement('afterend',qsec);qol.remove();if(qdet)qdet.remove();
+  qpaint();
+ }
+}
+qchip();
 /* ---- on this page ---- */
 var toc=document.getElementById('toc');
 if(toc){var hs=[].slice.call(document.querySelectorAll('main h2[id], main h3[id]'));
@@ -527,7 +626,7 @@ for t in done_pages:
     body_md = re.sub(r"^#\s+.+\n", "", t["page"], count=1)
     p, s = t["part"], t["section"]
     b = [f"<h1>{esc(t['task'])}</h1><p class='muted'>Topic {t['id']} · {esc(s)}</p>",
-         "<article>" + md_html(body_md) + "</article>"]
+         "<article data-quiz>" + md_html(body_md) + "</article>"]
     ds = dives_of.get(t["id"], [])
     if ds:
         b.append("<h2 id='go-deeper'>Go deeper</h2><p class='muted'>Full study notes behind this page.</p><ul class='rows'>")
@@ -642,7 +741,8 @@ for pi, p in enumerate(parts):
     nxt = (parts[pi + 1], part_url[parts[pi + 1]]) if pi + 1 < len(parts) else None
     b.append(pn(prev, nxt, 1))
     write(part_url[p], page(p, "".join(b), 1, [("Home", "index.html"), (p, None)]))
-    cards.append(f"<a class='card' href='{part_url[p]}'><span class='ix'>part {pi + 1:02d}</span><h3>{esc(re.sub(r'^\d+\s+', '', p))}</h3>"
+    ptitle = esc(re.sub(r'^\d+\s+', '', p))
+    cards.append(f"<a class='card' href='{part_url[p]}'><span class='ix'>part {pi + 1:02d}</span><h3>{ptitle}</h3>"
                  f"<div class='muted'>{dn}/{len(ts)} done · {len(sections_of[p])} sections</div><div class='bar'><i style='width:{pct}%'></i></div></a>")
 
 # ---------------- home ----------------
