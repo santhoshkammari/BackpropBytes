@@ -5856,10 +5856,16 @@
        "kind": "topic",
        "id": "t362",
        "title": "RL for reasoning lineage",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/362-rl-for-reasoning-lineage.html",
+       "source": "content/pages/362.md",
+       "deep_dives": [
+        {
+         "title": "362 — RL for reasoning lineage",
+         "url": "topics/t362-rl-for-reasoning-lineage.html",
+         "source": "content/topics/t362-rl-for-reasoning-lineage/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7706,6 +7712,7 @@
   "vllm/14-source-tree.html",
   "notes/prompt-engineering.html",
   "notes/llm-evaluation.html",
+  "learn/362-rl-for-reasoning-lineage.html",
   "notes/reasoning-inference-time-scaling.html",
   "notes/emerging-patterns-the-frontier-is-shifting-under-our-feet.html",
   "notes/large-language-models-nice-to-know-the-weird-wild-edges-of-llms.html",
