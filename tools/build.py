@@ -15,10 +15,14 @@ The map of every page (parts > sections > topics, long reads, guides; reading or
 comes from tools/tree.py and is written to content/tree.json and to the site as tree.json.
 """
 import html, json, os, re, sys
+from urllib.parse import quote
 import markdown
 import time
 # Version tag added to our CSS/JS links so browsers fetch new files after each deploy.
 V = (os.environ.get('GITHUB_SHA') or str(int(time.time())))[:10]
+# Where the site is published and where its markdown lives (the footer links point there).
+SITE = "https://santhoshkammari.github.io/BackpropBytes/"
+REPO = "https://github.com/santhoshkammari/BackpropBytes"
 
 SRC, OUT = sys.argv[1], sys.argv[2]
 esc = html.escape
@@ -329,6 +333,8 @@ article svg,article .dg{max-width:100%}
 .glegend{position:absolute;left:var(--gutter);top:16px;z-index:2;background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(14px);border:1px solid var(--mark);border-radius:8px;padding:12px 16px;font-size:12.5px;max-width:320px;color:var(--mut)}
 .glegend b{display:block;font:400 26px/1.1 var(--serif);color:var(--fg);margin-bottom:6px}
 footer{margin-top:64px;color:var(--mut);font-size:13px;border-top:1px solid var(--faint);padding-top:14px}
+footer .flinks{display:flex;gap:18px;flex-wrap:wrap;margin-top:8px}
+footer .flinks a{color:var(--mut)}footer .flinks a:hover{color:var(--ink)}
 main.home footer{margin:64px var(--gutter) 0}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:1ms!important;animation-delay:0ms!important;transition-duration:1ms!important;scroll-behavior:auto!important}}
 """
@@ -466,7 +472,20 @@ def size_svgs(h):
     return re.sub(r'<svg\s[^>]*?viewBox="0 0 ([0-9.]+) [0-9.]+"[^>]*>', fix, h)
 
 
-def page(title, body, depth, crumbs=None, toc=True, wide=False, home=False):
+def page_links(title, url, source):
+    """Footer links for a page with a published URL and a markdown source: edit it, or report a mistake."""
+    if not (url and source):
+        return ""
+    abs_url = SITE + url
+    gh = "%s/%s/%s" % (REPO, "blob" if source.endswith(".md") else "tree", "main/" + quote(source))
+    issue = ("%s/issues/new?title=%s&body=%s" % (REPO, quote("Mistake on: " + title),
+             quote("Page: %s\nURL: %s\nSource: %s\n\nWhat is wrong (quote the sentence if you can):\n\n"
+                   "What it should say:\n" % (title, abs_url, source))))
+    return ('<nav class="flinks"><a href="%s">Edit this page</a>'
+            '<a href="%s">Report a mistake</a></nav>' % (esc(gh), esc(issue)))
+
+
+def page(title, body, depth, crumbs=None, toc=True, wide=False, home=False, url=None, source=None):
     up = "../" * depth
     body = size_svgs(body)
     cls = ' class="home"' if home else ""
@@ -475,7 +494,7 @@ def page(title, body, depth, crumbs=None, toc=True, wide=False, home=False):
         cr = '<div class="crumb">' + " › ".join(
             '<a href="%s%s">%s</a>' % (up, u, esc(n)) if u else esc(n) for n, u in crumbs) + "</div>"
     main = f'<main id="main" style="max-width:none;padding:0">{body}</main>' if wide else \
-        f'<main id="main"{cls}>{cr}{body}<footer>backpropbytes · ai from zero to hero, one topic at a time.</footer></main>'
+        f'<main id="main"{cls}>{cr}{body}<footer>backpropbytes · ai from zero to hero, one topic at a time.{page_links(title, url, source)}</footer></main>'
     return f"""<!doctype html><html lang="en" data-root="{up}"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230c0e12'/%3E%3Ctext x='16' y='22' font-family='monospace' font-size='15' text-anchor='middle' fill='%23f87f4a'%3Ebb%3C/text%3E%3C/svg%3E">
@@ -535,7 +554,7 @@ for t in done_pages:
         b.append("</ul>")
     b.append(section_box(p, s, t["url"]))
     b.append(pn_for(t["url"]))
-    write(t["url"], page(t["task"], "".join(b), 1, crumbs_for(p, s)))
+    write(t["url"], page(t["task"], "".join(b), 1, crumbs_for(p, s), url=t["url"], source="content/pages/%02d.md" % t["id"]))
 
 # ---------------- long reads (content/book -> notes/) ----------------
 for r in reads:
@@ -543,7 +562,7 @@ for r in reads:
     body = re.sub(r"^#\s+.+\n", "", r["text"], count=1)
     b = [f"<h1>{esc(r['title'])}</h1><p class='muted'>Long read · {esc(p)} › {esc(s)}</p>",
          "<article>" + md_html(body) + "</article>", section_box(p, s, r["url"]), pn_for(r["url"])]
-    write(r["url"], page(r["title"], "".join(b), 1, crumbs_for(p, s)))
+    write(r["url"], page(r["title"], "".join(b), 1, crumbs_for(p, s), url=r["url"], source=r["source"]))
 
 # ---------------- guides (content/deepdives/<name> -> <name>/) ----------------
 def link_refs(h, href):
@@ -567,10 +586,11 @@ for g in guides:
             + "<h2 id='sections'>All sections</h2><ul class='rows'>" + rows
             + "<li><a href='all.html'><span class='n'>all</span><span>The whole guide on one page</span></a></li></ul>"
             + section_box(p, s, g["url"]) + pn_for(g["url"]))
-    write(g["url"], page(g["title"], body, 1, crumbs_for(p, s)))
+    write(g["url"], page(g["title"], body, 1, crumbs_for(p, s), url=g["url"], source=g["overview"]["source"]))
     for x in g["sections"]:
         art = link_refs(md_html(x["text"]), page_href)
-        write(x["url"], page(x["title"], "<article>" + art + "</article>" + pn_for(x["url"]), 1, gc))
+        write(x["url"], page(x["title"], "<article>" + art + "</article>" + pn_for(x["url"]), 1, gc,
+                            url=x["url"], source=x["source"]))
     out = [f"<h1>{esc(g['title'])}: the whole guide</h1>",
            "<p class='muted'>Every section below is the full text, stitched in reading order.</p>"]
     for x in [g["overview"]] + g["sections"]:
@@ -579,7 +599,8 @@ for g in guides:
         h = re.sub(r'<h([3-6]) id="[^"]*"', r"<h\1", h)  # keep only section titles in the toc
         h = re.sub(r'<h2 id="[^"]*"', f'<h2 id="s{x["num"]}"', h, count=1)
         out.append("<article>" + link_refs(h, anchor_href) + "</article><hr>")
-    write(g["all_url"], page(g["title"] + ": whole guide", "".join(out), 1, gc + [("Whole guide", None)]))
+    write(g["all_url"], page(g["title"] + ": whole guide", "".join(out), 1, gc + [("Whole guide", None)],
+                              url=g["all_url"], source=g["source"]))
 
 # ---------------- redirects (old URLs keep working) ----------------
 for old, new in T["redirects"].items():
@@ -603,7 +624,8 @@ for dv in dives:
     prev = (sib[j - 1]["title"], sib[j - 1]["url"]) if j else None
     nxt = (sib[j + 1]["title"], sib[j + 1]["url"]) if j + 1 < len(sib) else None
     art = re.sub(r'<a href="(?!https?:)[^"]*\.md">(.*?)</a>', r"\1", md_html(dv["text"]))  # source notes are not published
-    write(dv["url"], page(dv["title"], head + "<article>" + art + "</article>" + pn(prev, nxt, 1), 1, crumbs))
+    write(dv["url"], page(dv["title"], head + "<article>" + art + "</article>" + pn(prev, nxt, 1), 1, crumbs,
+                          url=dv["url"], source=dv["source"]))
 
 # ---------------- syllabus pages ----------------
 for p, sy in syllabus.items():
