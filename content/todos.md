@@ -179,7 +179,7 @@ Status: ✅ Done · 🟡 In progress · ⬜ Todo
 | 171 | 05 Deep Learning | From Neuron to Multilayer Perceptron | The Artificial Neuron | ⬜ Todo |
 | 172 | 05 Deep Learning | From Neuron to Multilayer Perceptron | The Perceptron — A Neuron That Learns | ⬜ Todo |
 | 173 | 05 Deep Learning | From Neuron to Multilayer Perceptron | The XOR Wall | ⬜ Todo |
-| 174 | 05 Deep Learning | From Neuron to Multilayer Perceptron | Stacking Layers — The Multilayer Perceptron | ⬜ Todo |
+| 174 | 05 Deep Learning | From Neuron to Multilayer Perceptron | Stacking Layers — The Multilayer Perceptron | ✅ Done |
 | 175 | 05 Deep Learning | From Neuron to Multilayer Perceptron | The Universal Approximation Theorem | ⬜ Todo |
 | 176 | 05 Deep Learning | From Neuron to Multilayer Perceptron | Deep MLP training challenges | ⬜ Todo |
 | 177 | 05 Deep Learning | Loss Functions — What You Optimize | The Landscape Metaphor | ⬜ Todo |
