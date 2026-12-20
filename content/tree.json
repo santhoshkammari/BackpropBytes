@@ -4227,10 +4227,16 @@
        "kind": "topic",
        "id": "t237",
        "title": "Decoder family: GPT-1 → GPT-2 → GPT-3 → GPT-4",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/237-decoder-family-gpt-1-gpt-2-gpt-3-gpt-4.html",
+       "source": "content/pages/237.md",
+       "deep_dives": [
+        {
+         "title": "237 — Decoder family: GPT-1 → GPT-2 → GPT-3 → GPT-4",
+         "url": "topics/t237-decoder-family-gpt-1-gpt-2-gpt-3-gpt-4.html",
+         "source": "content/topics/t237-decoder-family-gpt-1-gpt-2-gpt-3-gpt-4/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7667,6 +7673,7 @@
   "notes/recurrent-models-rnn-lstm-gru.html",
   "notes/seq2seq-the-birth-of-attention.html",
   "notes/self-attention-the-transformer.html",
+  "learn/237-decoder-family-gpt-1-gpt-2-gpt-3-gpt-4.html",
   "notes/bert-gpt-the-two-paradigms.html",
   "notes/state-space-models-mamba.html",
   "notes/interpretability-efficient-architectures.html",

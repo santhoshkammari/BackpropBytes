@@ -344,5 +344,8 @@
   "230-minimum-window-substring",
   "231-window-with-at-most-k-distinct",
   "232-sliding-window-maximum-deque"
+ ],
+ "237": [
+  "t237-decoder-family-gpt-1-gpt-2-gpt-3-gpt-4"
  ]
 }
