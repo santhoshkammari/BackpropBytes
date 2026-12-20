@@ -5478,10 +5478,16 @@
        "kind": "topic",
        "id": "t336",
        "title": "Preference alignment lineage",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/336-preference-alignment-lineage.html",
+       "source": "content/pages/336.md",
+       "deep_dives": [
+        {
+         "title": "336 — Preference alignment lineage",
+         "url": "topics/t336-preference-alignment-lineage.html",
+         "source": "content/topics/t336-preference-alignment-lineage/report.md"
+        }
+       ]
       },
       {
        "kind": "read",
@@ -7686,6 +7692,7 @@
   "notes/natural-language-processing-nice-to-know-natural-language-processing.html",
   "notes/llm-training-pretraining-scaling-fundamentals.html",
   "notes/llm-families-architecture.html",
+  "learn/336-preference-alignment-lineage.html",
   "notes/alignment-safety.html",
   "notes/efficient-llms-quantization-peft.html",
   "notes/llm-production-serving-inference.html",
