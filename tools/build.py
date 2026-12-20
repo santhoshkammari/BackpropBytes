@@ -79,17 +79,48 @@ def list_breaks(text):
     return "\n".join(out)
 
 
+HEADING = re.compile(r"<h([1-6])(\b[^>]*)>(.*?)</h\1>", re.S)
+
+
+def heading_order(h):
+    """Keep heading levels in order: a page may not jump from h2 to h4, because screen
+    readers then announce a missing level. Never raises a level, only lowers a jump."""
+    prev = 1
+
+    def fix(m):
+        nonlocal prev
+        lvl = int(m.group(1))
+        if lvl != 1:
+            lvl = min(lvl, prev + 1)
+        prev = lvl
+        return f"<h{lvl}{m.group(2)}>{m.group(3)}</h{lvl}>"
+
+    return HEADING.sub(fix, h)
+
+
 def md_html(text):
     text = list_breaks(lift_fences(text)).replace("<details>", '<details markdown="1">')
     h = markdown.markdown(text, extensions=["fenced_code", "tables", "sane_lists", "md_in_html", "toc"],
                           extension_configs={"toc": {"permalink": False}})
     # ```mermaid fences -> <pre class="mermaid"> (drawn in the browser by assets/mermaid.min.js)
-    return re.sub(r'<pre><code class="language-mermaid">(.*?)</code></pre>', r'<pre class="mermaid">\1</pre>', h, flags=re.S)
+    h = re.sub(r'<pre><code class="language-mermaid">(.*?)</code></pre>', r'<pre class="mermaid">\1</pre>', h, flags=re.S)
+    # an empty <th> is a corner label, not a header: as a <td> it stops claiming a column name it does not have
+    h = re.sub(r'<th([^>]*)>\s*</th>', r'<td\1></td>', h)
+    return heading_order(h)
 
 
 MERMAID = ('<script src="{up}assets/mermaid.min.js"></script><script>(function(){{if(!window.mermaid)return;'
            "var c=window.BBMERMAID?window.BBMERMAID():{{securityLevel:'strict'}};c.startOnLoad=false;mermaid.initialize(c);"
-           "mermaid.run({{querySelector:'pre.mermaid'}}).then(bbFitMermaid);addEventListener('resize',bbFitMermaid)}})();"
+           "mermaid.run({{querySelector:'pre.mermaid'}}).then(function(){{bbNameMermaid();bbFitMermaid()}});addEventListener('resize',bbFitMermaid)}})();"
+           # name each diagram for screen readers and make the scroll box reachable by keyboard
+           "function bbNameMermaid(){{var k={{flowchart:'flowchart',sequence:'sequence diagram',sequenceDiagram:'sequence diagram',class:'class diagram',classDiagram:'class diagram',state:'state diagram',stateDiagram:'state diagram',er:'entity relationship diagram',erDiagram:'entity relationship diagram',"
+           "gantt:'gantt chart',journey:'user journey',mindmap:'mindmap',timeline:'timeline',pie:'pie chart',git:'git graph',quadrant:'quadrant chart',sankey:'sankey diagram',"
+           "block:'block diagram',packet:'packet diagram',architecture:'architecture diagram',radar:'radar chart',treemap:'treemap',xychart:'xy chart',requirement:'requirement diagram',c4:'c4 diagram'}};"
+           "document.querySelectorAll('pre.mermaid').forEach(function(pre){{pre.setAttribute('tabindex','0');"
+           "var g=pre.querySelector('svg');if(!g||g.getAttribute('aria-label')||g.querySelector(':scope > title'))return;"
+           "var cls=(g.getAttribute('class')||'').split(/\\s+/)[0],rd=(g.getAttribute('aria-roledescription')||'').toLowerCase().split(/[-\\s]/)[0],kind=k[cls]||k[rd]||'diagram',h=pre.previousElementSibling,head='';"
+           "while(h&&!head){{if(/^H[1-6]$/.test(h.tagName))head=h.textContent.trim();else if(h.querySelector){{var q=h.querySelector('h1,h2,h3,h4,h5,h6');if(q)head=q.textContent.trim()}}h=h.previousElementSibling}}"
+           "var t=document.createElementNS('http://www.w3.org/2000/svg','title');t.textContent=(head?head+' — ':'')+kind;g.insertBefore(t,g.firstChild)}})}}"
            # fit wide diagrams to the column, but never shrink below 75% so labels stay readable (wider ones scroll)
            "function bbFitMermaid(){{document.querySelectorAll('pre.mermaid svg').forEach(function(g){{var vb=g.viewBox&&g.viewBox.baseVal;"
            "if(!vb||!vb.width)return;var c=g.parentNode.clientWidth||vb.width,k=Math.max(Math.min(1,c/vb.width),.75);"
@@ -184,23 +215,23 @@ CSS = r"""
  --bg:#0c0e12;--fg:#ebdbb2;--mut:#928374;--faint:#1a1e24;--band:#13161c;--mark:#2c323c;--ink:#f87f4a;--ok:#b8bb26;
  --selection:rgba(196,111,230,.28);--dots:rgba(255,255,255,.04);--glow1:rgba(254,135,25,.06);--glow2:rgba(69,133,136,.05);
  --line:var(--faint);--card:var(--band);--side:var(--bg);--acc:var(--ink);--accbg:rgba(248,127,74,.08);--up:var(--mut);--code:var(--band);color-scheme:dark}
-:root[data-theme="light"]{--bg:#f4eee2;--fg:#282828;--mut:#665c54;--faint:#e3dbc9;--band:#ded5c2;--mark:#bdae93;--ink:#9d3c13;--ok:#5f5c0b;
+:root[data-theme="light"]{--bg:#f4eee2;--fg:#282828;--mut:#5b534b;--faint:#e3dbc9;--band:#ded5c2;--mark:#bdae93;--ink:#8a3410;--ok:#514f08;
  --selection:rgba(120,90,255,.28);--dots:rgba(0,0,0,.05);--glow1:rgba(254,135,25,.04);--glow2:rgba(69,133,136,.04);--accbg:rgba(248,127,74,.12);color-scheme:light}
 *,*::before,*::after{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:76px}
 body{margin:0;background:var(--bg);color:var(--fg);font:400 15px/1.6 var(--mono);-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%;transition:background-color .3s,color .3s}
 body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
  background:radial-gradient(900px circle at 75% 25%,var(--glow1),transparent 70%),radial-gradient(800px circle at 25% 75%,var(--glow2),transparent 70%),radial-gradient(var(--dots) 1px,transparent 1px) 0 0/24px 24px}
 ::selection{background:var(--selection);color:var(--fg)}
-:focus-visible{outline:2px solid var(--rule);outline-offset:3px;border-radius:2px}
+:focus-visible{outline:2px solid var(--ink);outline-offset:3px;border-radius:2px}
 a{color:inherit;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.22em;transition:color .18s,text-decoration-color .18s}
 a:hover{color:var(--ink);text-decoration-color:var(--rule)}
 .skip{position:absolute;left:-999px;top:8px;z-index:50;background:var(--accent);color:var(--on-accent);padding:6px 12px;border-radius:999px}.skip:focus{left:12px}
 /* header */
 header.top{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--faint)}
 header.top .in{height:60px;padding:0 var(--gutter);display:flex;gap:20px;align-items:center}
-.brand{font:400 28px/1 var(--serif);letter-spacing:-.02em;color:var(--fg);white-space:nowrap;text-decoration:none}.brand span{color:var(--rule)}.brand:hover{color:var(--fg)}
+.brand{font:400 28px/1 var(--serif);letter-spacing:-.02em;color:var(--fg);white-space:nowrap;text-decoration:none}.brand span{color:var(--ink)}.brand:hover{color:var(--fg)}
 .tlinks{display:flex;gap:18px;text-transform:lowercase;font-size:14px}.tlinks a{color:var(--fg)}
-.menu{display:none;background:none;border:1px solid var(--mark);color:var(--fg);border-radius:6px;padding:4px 10px;font:inherit;cursor:pointer}
+.menu{display:none;background:none;border:1px solid var(--mark);color:var(--fg);border-radius:6px;padding:4px 10px;min-height:24px;font:inherit;cursor:pointer}
 .sbox{position:relative;margin-left:auto;width:320px;max-width:44vw}
 .sbox input{width:100%;padding:8px 14px;border:1px solid var(--mark);border-radius:999px;background:var(--band);color:var(--fg);font:400 13px var(--mono)}
 .sbox input::placeholder{color:var(--mut)}
@@ -220,7 +251,7 @@ header.top .in{height:60px;padding:0 var(--gutter);display:flex;gap:20px;align-i
 #side .grp::before{content:"";display:inline-block;width:18px;height:3px;background:var(--rule);vertical-align:middle;margin-right:10px}
 #side details{margin:1px 0}#side summary{list-style:none;cursor:pointer;padding:5px 8px;border-radius:4px;display:flex;gap:6px;align-items:baseline}
 #side summary::-webkit-details-marker{display:none}#side summary:hover{background:var(--band)}
-#side summary::before{content:"+";color:var(--rule);display:inline-block;width:12px;flex:0 0 12px}#side details[open]>summary::before{content:"−"}
+#side summary::before{content:"+";color:var(--ink);display:inline-block;width:12px;flex:0 0 12px}#side details[open]>summary::before{content:"−"}
 #side .pt{font-weight:500}#side .cnt{margin-left:auto;font-size:11px;color:var(--mut);font-variant-numeric:tabular-nums}
 #side .sec{margin-left:12px;border-left:1px solid var(--faint);padding-left:4px}
 #side .sec summary{color:var(--mut);font-size:12.5px}
@@ -229,7 +260,7 @@ header.top .in{height:60px;padding:0 var(--gutter);display:flex;gap:20px;align-i
 #side li span{color:var(--mut)}#side li a:hover,#side a.lk:hover{background:var(--band);color:var(--ink)}
 #side .cur{background:var(--accbg)!important;color:var(--ink)!important;box-shadow:inset 2px 0 0 var(--rule)}
 #side .kd{font-style:normal;font-size:9.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink);border:1px solid var(--mark);border-radius:2px;padding:0 4px;margin-right:7px;vertical-align:1px}
-#side li.gd details{margin:0}#side li.gd summary{padding:0}#side li.gd summary::before{display:none}#side li.gd summary a{flex:1}
+#side li.gd details{margin:0}#side li.gd summary{padding:3px 8px}#side li.gd summary::before{display:none}
 #side .dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--ok);margin-right:7px;vertical-align:1px}
 #side.doneonly li.up{display:none}
 main{padding:28px clamp(18px,3vw,52px) 88px;min-width:0;width:100%}
@@ -237,7 +268,7 @@ main.home{max-width:none;padding:0 0 88px}
 #toc{position:sticky;top:60px;height:calc(100vh - 60px);overflow:auto;padding:30px 16px;font-size:12px}
 #toc b{display:block;color:var(--mut);font-size:11px;font-weight:400;text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px}
 #toc b::before{content:"";display:inline-block;width:18px;height:3px;background:var(--rule);vertical-align:middle;margin-right:10px}
-#toc a{display:block;color:var(--mut);padding:3px 0 3px 12px;border-left:1px solid var(--faint);text-decoration:none;line-height:1.45}#toc a.l3{padding-left:22px}
+#toc a{display:block;color:var(--mut);padding:4px 0 4px 12px;border-left:1px solid var(--faint);text-decoration:none;line-height:1.45}#toc a.l3{padding-left:22px}
 #toc a:hover{color:var(--fg)}#toc a.on{color:var(--ink);border-left:2px solid var(--rule)}
 .layout.notoc{grid-template-columns:290px minmax(0,1fr)}
 @media (max-width:1150px){.layout,.layout.notoc{grid-template-columns:270px minmax(0,1fr)}#toc{display:none}}
@@ -288,7 +319,7 @@ article details[open],details.ans[open]{border-color:var(--mark);padding-bottom:
 article summary,details.ans summary{cursor:pointer;font-weight:500;list-style:none;display:flex;justify-content:space-between;gap:12px;padding:14px 0;font-size:14px}
 summary{cursor:pointer}
 article summary::-webkit-details-marker{display:none}
-article summary::after,details.ans summary::after{content:"+";color:var(--rule);font-size:16px}
+article summary::after,details.ans summary::after{content:"+";color:var(--ink);font-size:16px}
 article details[open]>summary::after,details.ans[open]>summary::after{content:"−"}
 article details[open]>summary{border-bottom:1px solid var(--faint);margin-bottom:10px}
 .pn{display:flex;gap:16px;margin-top:48px}.pn a{flex:1;min-width:0;overflow-wrap:anywhere;border:1px solid var(--faint);border-radius:6px;padding:12px 16px;color:var(--fg);background:var(--band);text-decoration:none;font-size:14px}
@@ -301,7 +332,7 @@ article svg,article .dg{max-width:100%}
 .mast{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(20px,3vw,48px);padding:clamp(18px,3vw,40px) var(--gutter) 28px}
 .mast>*{min-width:0}.mast .l{display:flex;flex-direction:column;container-type:inline-size}
 .wordmark{margin:0 0 0 -.04em;font:400 clamp(56px,7vw,116px)/.85 var(--serif);letter-spacing:-.035em;font-size:clamp(44px,17cqi,116px);white-space:nowrap}
-.wordmark span{font-style:italic;color:var(--rule)}
+.wordmark span{font-style:italic;color:var(--ink)}
 .wordmark::before{display:none}
 .tagline{margin:.8em 0 0;font-size:clamp(15px,1.6vw,20px);line-height:1.35;color:var(--mut);max-width:34ch}
 .start{margin-top:auto;padding-top:36px}.start b{display:block;font-weight:500;font-size:clamp(15px,1.3vw,18px);margin-bottom:8px}
@@ -327,7 +358,7 @@ article svg,article .dg{max-width:100%}
 /* graph page */
 #graph{width:100%;height:calc(100vh - 60px)}.gwrap{position:relative}
 .glegend{position:absolute;left:var(--gutter);top:16px;z-index:2;background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(14px);border:1px solid var(--mark);border-radius:8px;padding:12px 16px;font-size:12.5px;max-width:320px;color:var(--mut)}
-.glegend b{display:block;font:400 26px/1.1 var(--serif);color:var(--fg);margin-bottom:6px}
+.glegend h1{display:block;font:400 26px/1.1 var(--serif);color:var(--fg);margin:0 0 6px}
 footer{margin-top:64px;color:var(--mut);font-size:13px;border-top:1px solid var(--faint);padding-top:14px}
 main.home footer{margin:64px var(--gutter) 0}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:1ms!important;animation-delay:0ms!important;transition-duration:1ms!important;scroll-behavior:auto!important}}
@@ -363,7 +394,7 @@ if(side){
     if(k==='guide'){var gc=abs(t[2])===here,gl='';t[4].forEach(function(x){var c=abs(x[1])===here;if(c)gc=true;
       gl+='<li><a href="'+root+x[1]+'"'+(c?' class="cur" aria-current="page"':'')+'>'+e(x[0])+'</a></li>'});
      if(gc){open=true;cur=true}
-     items+='<li class="gd"><details'+(gc?' open':'')+'><summary><a href="'+root+t[2]+'"'+(abs(t[2])===here?' class="cur" aria-current="page"':'')+'><i class="kd">guide</i>'+e(t[1])+'</a></summary><ul>'+gl+'</ul></details></li>';return}
+     items+='<li class="gd"><details'+(gc?' open':'')+'><summary><i class="kd">guide</i>'+e(t[1])+'</summary><ul><li><a href="'+root+t[2]+'"'+(abs(t[2])===here?' class="cur" aria-current="page"':'')+'>Overview</a></li>'+gl+'</ul></details></li>';return}
     if(k==='read'){var rc=abs(t[2])===here;if(rc){open=true;cur=true}
      items+='<li class="rd"><a href="'+root+t[2]+'"'+(rc?' class="cur" aria-current="page"':'')+'><i class="kd">read</i>'+e(t[1])+'</a></li>';return}
     tot++;if(k==='done')dn++;
@@ -398,6 +429,11 @@ if(q){q.addEventListener('input',run);q.addEventListener('focus',run);
  q.addEventListener('keydown',function(ev){if(ev.key==='Enter'){var a=box.querySelector('a[href]');if(a)location.href=a.href}});
  document.addEventListener('click',function(ev){if(!ev.target.closest('.sbox'))box.style.display='none'});
  document.addEventListener('keydown',function(ev){if(ev.key==='/'&&document.activeElement!==q){ev.preventDefault();q.focus()}if(ev.key==='Escape'){box.style.display='none';q.blur()}})}
+/* ---- keyboard access to scrollable code and tables ---- */
+function focusScroll(){document.querySelectorAll('pre,article table,figure.dg').forEach(function(el){
+ if(el.scrollWidth>el.clientWidth+1){if(!el.hasAttribute('tabindex')){el.setAttribute('tabindex','0');el.setAttribute('data-scrolltab','')}}
+ else if(el.hasAttribute('data-scrolltab')){el.removeAttribute('tabindex');el.removeAttribute('data-scrolltab')}})}
+addEventListener('resize',focusScroll);focusScroll();
 /* ---- hero background graph ---- */
 var cv=document.getElementById('bg');
 var cx0=cv&&cv.getContext&&cv.getContext('2d');
@@ -489,7 +525,7 @@ def page(title, body, depth, crumbs=None, toc=True, wide=False, home=False):
 <span class="tlinks"><a href="{up}index.html#parts">Parts</a><a href="{up}graph.html">Graph</a><a href="{up}library.html">Deep dives</a></span>
 <div class="sbox"><input id="q" placeholder="search 500+ topics  ( / )" aria-label="Search" autocomplete="off"><div class="sres" id="sres"></div></div>
 <button class="theme" id="theme" aria-label="Switch to light theme"><i></i></button></div></header>
-<div class="layout{' notoc' if wide or not toc else ''}"><aside id="side"></aside>{main}{'' if wide or not toc else '<aside id="toc"></aside>'}</div>
+<div class="layout{' notoc' if wide or not toc else ''}"><aside id="side" aria-label="Curriculum"></aside>{main}{'' if wide or not toc else '<aside id="toc" aria-label="On this page"></aside>'}</div>
 <script src="{up}data.js?v={V}"></script><script src="{up}site.js?v={V}"></script>{MERMAID.format(up=up) if 'class="mermaid"' in body else ''}</body></html>"""
 
 
@@ -547,8 +583,9 @@ for r in reads:
 
 # ---------------- guides (content/deepdives/<name> -> <name>/) ----------------
 def link_refs(h, href):
-    """'§05' -> link to section 05, but not inside <pre> blocks."""
-    bits = re.split(r"(<pre.*?</pre>)", h, flags=re.S)
+    """'§05' -> link to section 05, but not inside <pre> blocks or SVG diagrams
+    (an SVG with role="img" must not contain focusable descendants)."""
+    bits = re.split(r"(<pre.*?</pre>|<svg\b.*?</svg>)", h, flags=re.S)
     for i in range(0, len(bits), 2):
         bits[i] = re.sub(r"§(\d{2})", lambda m: f'<a href="{href(m.group(1))}">§{m.group(1)}</a>'
                          if href(m.group(1)) else m.group(0), bits[i])
@@ -680,7 +717,7 @@ home.append("<section class='hsec' id='parts'><p class='lab'>01 / parts</p><div>
 write("index.html", page("Home", "".join(home), 0, toc=False, home=True))
 
 # ---------------- graph ----------------
-gbody = ("<div class='gwrap'><div class='glegend'><b>Knowledge graph</b><br>Every part, section and topic. Bright dots are done, grey are upcoming. "
+gbody = ("<div class='gwrap'><div class='glegend'><h1>Knowledge graph</h1>Every part, section and topic. Bright dots are done, grey are upcoming. "
          "Scroll to zoom, drag to move, click a dot to open it.</div><div id='graph'></div></div>"
          "<script src='assets/force-graph.min.js'></script><script src='graph.js?v="+V+"'></script>")
 write("graph.html", page("Knowledge graph", gbody, 0, wide=True))

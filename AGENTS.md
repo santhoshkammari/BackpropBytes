@@ -63,6 +63,14 @@ When `TEMPLATE.md` changes:
 - Styles live in `assets/diagrams.css` (theme variables only). Never put colors in an SVG.
 - Run `python tools/check_diagrams.py content` before you commit; it must report 0 problems.
 
+## Accessibility
+- Every page must pass the axe-core audit in both themes: build, then run `node tools/a11y/audit.mjs _site`
+  (`--all` audits every page; the PR workflow `.github/workflows/a11y.yml` audits a sample of 20).
+- It runs axe (WCAG 2.0/2.1/2.2 A+AA and best practice) in real Chrome, dark and light, and also checks
+  that every SVG has a title or label and that keyboard focus is visible.
+- Node deps live in `tools/a11y` (`npm ci --prefix tools/a11y`). Chrome must be installed; set
+  `CHROME_PATH` if it is not in a standard place.
+
 ## Other rules
 - Change a topic's status only in `content/todos.md`.
 - Do not add PDFs or copied book or paper text. Link to sources instead.
