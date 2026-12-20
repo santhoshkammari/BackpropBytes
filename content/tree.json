@@ -4209,10 +4209,16 @@
        "kind": "topic",
        "id": "t235",
        "title": "Encoder family: BERT → RoBERTa / ALBERT / DeBERTa → ModernBERT",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/235-encoder-family-bert-roberta-albert-deberta-modernbert.html",
+       "source": "content/pages/235.md",
+       "deep_dives": [
+        {
+         "title": "235 — Encoder family: BERT → RoBERTa / ALBERT / DeBERTa → ModernBERT",
+         "url": "topics/t235-encoder-family-bert-roberta-albert-deberta-modernbert.html",
+         "source": "content/topics/t235-encoder-family-bert-roberta-albert-deberta-modernbert/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7667,6 +7673,7 @@
   "notes/recurrent-models-rnn-lstm-gru.html",
   "notes/seq2seq-the-birth-of-attention.html",
   "notes/self-attention-the-transformer.html",
+  "learn/235-encoder-family-bert-roberta-albert-deberta-modernbert.html",
   "notes/bert-gpt-the-two-paradigms.html",
   "notes/state-space-models-mamba.html",
   "notes/interpretability-efficient-architectures.html",

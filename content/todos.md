@@ -240,7 +240,7 @@ Status: ✅ Done · 🟡 In progress · ⬜ Todo
 | 232 | 06 Sequence Models & Transformers | The Transformer | Sizing it: parameters, FLOPs, memory | ⬜ Todo |
 | 233 | 06 Sequence Models & Transformers | The Transformer | Training it stably | ⬜ Todo |
 | 234 | 06 Sequence Models & Transformers | Pretraining Paradigms: Encoder, Decoder, Encoder-Decoder | The pretrain-then-finetune paradigm | ⬜ Todo |
-| 235 | 06 Sequence Models & Transformers | Pretraining Paradigms: Encoder, Decoder, Encoder-Decoder | Encoder family: BERT → RoBERTa / ALBERT / DeBERTa → ModernBERT | ⬜ Todo |
+| 235 | 06 Sequence Models & Transformers | Pretraining Paradigms: Encoder, Decoder, Encoder-Decoder | Encoder family: BERT → RoBERTa / ALBERT / DeBERTa → ModernBERT | ✅ Done |
 | 236 | 06 Sequence Models & Transformers | Pretraining Paradigms: Encoder, Decoder, Encoder-Decoder | Looking inside: probing and interpretability | ⬜ Todo |
 | 237 | 06 Sequence Models & Transformers | Pretraining Paradigms: Encoder, Decoder, Encoder-Decoder | Decoder family: GPT-1 → GPT-2 → GPT-3 → GPT-4 | ⬜ Todo |
 | 238 | 06 Sequence Models & Transformers | Pretraining Paradigms: Encoder, Decoder, Encoder-Decoder | Encoder-decoder family: T5 → mT5 / FLAN-T5 → UL2 → T5Gemma | ⬜ Todo |
