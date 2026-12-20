@@ -378,6 +378,7 @@ Status: ✅ Done · 🟡 In progress · ⬜ Todo
 | 370 | 10 Agents | Tool Use — Function Calling & Protocols | Call patterns | ⬜ Todo |
 | 371 | 10 Agents | Tool Use — Function Calling & Protocols | Provider formats | ⬜ Todo |
 | 372 | 10 Agents | Tool Use — Function Calling & Protocols | Protocol lineage: ad-hoc functions → shared standards | ⬜ Todo |
+| 587 | 10 Agents | Tool Use — Function Calling & Protocols | Model Context Protocol (MCP) | ✅ Done |
 | 373 | 10 Agents | The Agent Loop — Reason, Act, Observe | The Perceive-Reason-Act Loop | ⬜ Todo |
 | 374 | 10 Agents | The Agent Loop — Reason, Act, Observe | Building from Scratch | ⬜ Todo |
 | 375 | 10 Agents | Memory & Context | State vs. Memory | ⬜ Todo |
