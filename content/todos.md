@@ -385,7 +385,7 @@ Status: ✅ Done · 🟡 In progress · ⬜ Todo
 | 377 | 10 Agents | Memory & Context | Long-term (persistent) | ⬜ Todo |
 | 378 | 10 Agents | Memory & Context | Memory operations & failures | ⬜ Todo |
 | 379 | 10 Agents | Memory & Context | Putting it together | ⬜ Todo |
-| 380 | 10 Agents | Planning & Decomposition | Planning and Decomposition | ⬜ Todo |
+| 380 | 10 Agents | Planning & Decomposition | Planning and Decomposition | ✅ Done |
 | 381 | 10 Agents | Agent Frameworks | Framework Motivation | ⬜ Todo |
 | 382 | 10 Agents | Agent Frameworks | Framework Selection | ⬜ Todo |
 | 383 | 10 Agents | Agent Frameworks | LangChain → LangGraph | ⬜ Todo |
