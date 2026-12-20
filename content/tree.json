@@ -238,6 +238,11 @@
        "source": "content/pages/07.md",
        "deep_dives": [
         {
+         "title": "033 — Lambda and anonymous functions",
+         "url": "topics/033-lambda-and-anonymous-functions.html",
+         "source": "content/topics/033-lambda-and-anonymous-functions/report.md"
+        },
+        {
          "title": "034 — map, filter, reduce",
          "url": "topics/034-map-filter-reduce.html",
          "source": "content/topics/034-map-filter-reduce/report.md"
