@@ -5718,10 +5718,16 @@
        "kind": "topic",
        "id": "t350",
        "title": "Retrieval-augmented generation",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/350-retrieval-augmented-generation.html",
+       "source": "content/pages/350.md",
+       "deep_dives": [
+        {
+         "title": "350 — Retrieval-augmented generation",
+         "url": "topics/350-retrieval-augmented-generation.html",
+         "source": "content/topics/350-retrieval-augmented-generation/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7704,6 +7710,7 @@
   "vllm/12-config-observability.html",
   "vllm/13-multimodal-lora.html",
   "vllm/14-source-tree.html",
+  "learn/350-retrieval-augmented-generation.html",
   "notes/prompt-engineering.html",
   "notes/llm-evaluation.html",
   "notes/reasoning-inference-time-scaling.html",
