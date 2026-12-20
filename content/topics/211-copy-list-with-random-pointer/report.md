@@ -9,7 +9,7 @@
 
 A node has three fields: `val`, `next` (points to the next node or `null`), and `random` (points to **any** node in the list, or `null`). "Construct a deep copy of the list. The deep copy should consist of exactly n brand new nodes, where each new node's next and random pointers point to new nodes in the copied list, such that none of the pointers in the new list point to nodes in the original list." (Vizly: https://vizly.dev/articles/copy-random-pointer-museum-replica). If in the original `X.random -> Y`, then in the copy `x.random` must point to `y` (the copy of Y), not the original Y. (AlgoMonster: https://algo.monster/liteproblems/138).
 
-Key constraints: values are **not** unique (two nodes may both be 13 — the LeetCode example `[[5,Null],[13,0],[7,2],[13,2]]` has two 13s); random may point forward, backward, at itself, or be null; n is in [0, 10,000]. (Interviewing.io: https://interviewing.io/questions/copy-list-with-random-pointers.)
+Key constraints: values are **not** unique (two nodes may both be 13 — the Interviewing.io example `[[5,Null],[13,0],[7,2],[13,2]]` has two 13s); random may point forward, backward, at itself, or be null; n is in [0, 1,000]. (LeetCode: https://leetcode.com/problems/copy-list-with-random-pointer/; Interviewing.io: https://interviewing.io/questions/copy-list-with-random-pointers.)
 
 ## Why it's hard: it's a lookup problem
 
