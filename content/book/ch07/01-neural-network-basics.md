@@ -510,24 +510,24 @@ Useful trick: divide logits by **temperature** T before softmax. Low T (<1) shar
 ```python
 logits = torch.tensor([2.0, 1.0, 0.1])
 
-print(F.softmax(logits / 0.5, dim=0))  # sharp:  [0.836, 0.113, 0.051]
+print(F.softmax(logits / 0.5, dim=0))  # sharp:  [0.864, 0.117, 0.019]
 print(F.softmax(logits / 1.0, dim=0))  # normal: [0.659, 0.242, 0.099]
-print(F.softmax(logits / 2.0, dim=0))  # flat:   [0.457, 0.278, 0.265]
+print(F.softmax(logits / 2.0, dim=0))  # flat:   [0.502, 0.304, 0.194]
 ```
 
 <figure class="dg">
-<svg viewBox="0 0 480 266" role="img" aria-label="Softmax of logits 2.0, 1.0, 0.1 at three temperatures. T = 0.5 gives 0.836, 0.113, 0.051. T = 1 gives 0.659, 0.242, 0.099. T = 2 gives 0.457, 0.278, 0.265.">
+<svg viewBox="0 0 480 266" role="img" aria-label="Softmax of logits 2.0, 1.0, 0.1 at three temperatures. T = 0.5 gives 0.864, 0.117, 0.019. T = 1 gives 0.659, 0.242, 0.099. T = 2 gives 0.502, 0.304, 0.194.">
 <text class="h" x="20" y="22">softmax(logits / T)</text>
 <text class="s m" x="220" y="22">logits 2.0, 1.0, 0.1</text>
 <line class="gr" x1="20" y1="200" x2="460" y2="200"/>
-<rect class="bxa" x="34" y="74.6" width="34" height="125.4" rx="2"/>
-<text class="s" x="51" y="68.6" text-anchor="middle">0.836</text>
+<rect class="bxa" x="34" y="70.4" width="34" height="129.6" rx="2"/>
+<text class="s" x="51" y="64.4" text-anchor="middle">0.864</text>
 <text class="s m" x="51" y="216" text-anchor="middle">2.0</text>
-<rect class="bx" x="76" y="183.05" width="34" height="16.95" rx="2"/>
-<text class="s" x="93" y="177.05" text-anchor="middle">0.113</text>
+<rect class="bx" x="76" y="182.5" width="34" height="17.5" rx="2"/>
+<text class="s" x="93" y="176.5" text-anchor="middle">0.117</text>
 <text class="s m" x="93" y="216" text-anchor="middle">1.0</text>
-<rect class="bx" x="118" y="192.35" width="34" height="7.65" rx="2"/>
-<text class="s" x="135" y="186.35" text-anchor="middle">0.051</text>
+<rect class="bx" x="118" y="197.1" width="34" height="2.9" rx="2"/>
+<text class="s" x="135" y="191.1" text-anchor="middle">0.019</text>
 <text class="s m" x="135" y="216" text-anchor="middle">0.1</text>
 <text x="93" y="240" text-anchor="middle">T = 0.5</text>
 <text class="s m" x="93" y="258" text-anchor="middle">sharp</text>
@@ -542,14 +542,14 @@ print(F.softmax(logits / 2.0, dim=0))  # flat:   [0.457, 0.278, 0.265]
 <text class="s m" x="285" y="216" text-anchor="middle">0.1</text>
 <text x="243" y="240" text-anchor="middle">T = 1</text>
 <text class="s m" x="243" y="258" text-anchor="middle">normal</text>
-<rect class="bxa" x="334" y="131.45" width="34" height="68.55" rx="2"/>
-<text class="s" x="351" y="125.45" text-anchor="middle">0.457</text>
+<rect class="bxa" x="334" y="124.7" width="34" height="75.3" rx="2"/>
+<text class="s" x="351" y="118.7" text-anchor="middle">0.502</text>
 <text class="s m" x="351" y="216" text-anchor="middle">2.0</text>
-<rect class="bx" x="376" y="158.3" width="34" height="41.7" rx="2"/>
-<text class="s" x="393" y="152.3" text-anchor="middle">0.278</text>
+<rect class="bx" x="376" y="154.4" width="34" height="45.6" rx="2"/>
+<text class="s" x="393" y="148.4" text-anchor="middle">0.304</text>
 <text class="s m" x="393" y="216" text-anchor="middle">1.0</text>
-<rect class="bx" x="418" y="160.25" width="34" height="39.75" rx="2"/>
-<text class="s" x="435" y="154.25" text-anchor="middle">0.265</text>
+<rect class="bx" x="418" y="170.9" width="34" height="29.1" rx="2"/>
+<text class="s" x="435" y="164.9" text-anchor="middle">0.194</text>
 <text class="s m" x="435" y="216" text-anchor="middle">0.1</text>
 <text x="393" y="240" text-anchor="middle">T = 2</text>
 <text class="s m" x="393" y="258" text-anchor="middle">flat</text>
