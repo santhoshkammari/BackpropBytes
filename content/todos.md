@@ -346,7 +346,7 @@ Status: ✅ Done · 🟡 In progress · ⬜ Todo
 | 338 | 09 Large Language Models | Efficient Models — Quantization, Pruning & Distillation | Post-training quantization lineage | ⬜ Todo |
 | 339 | 09 Large Language Models | Efficient Models — Quantization, Pruning & Distillation | Pruning and sparsity | ⬜ Todo |
 | 340 | 09 Large Language Models | Efficient Models — Quantization, Pruning & Distillation | Distillation and combining methods | ⬜ Todo |
-| 341 | 09 Large Language Models | Inference & Serving | Why LLM inference is different | ⬜ Todo |
+| 341 | 09 Large Language Models | Inference & Serving | Why LLM inference is different | ✅ Done |
 | 342 | 09 Large Language Models | Inference & Serving | KV cache and memory lineage | ⬜ Todo |
 | 343 | 09 Large Language Models | Inference & Serving | Batching lineage | ⬜ Todo |
 | 344 | 09 Large Language Models | Inference & Serving | Speculative decoding lineage | ⬜ Todo |
