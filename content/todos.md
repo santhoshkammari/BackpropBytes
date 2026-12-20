@@ -388,7 +388,7 @@ Status: ✅ Done · 🟡 In progress · ⬜ Todo
 | 380 | 10 Agents | Planning & Decomposition | Planning and Decomposition | ⬜ Todo |
 | 381 | 10 Agents | Agent Frameworks | Framework Motivation | ⬜ Todo |
 | 382 | 10 Agents | Agent Frameworks | Framework Selection | ⬜ Todo |
-| 383 | 10 Agents | Agent Frameworks | LangChain → LangGraph | ⬜ Todo |
+| 383 | 10 Agents | Agent Frameworks | LangChain → LangGraph | ✅ Done |
 | 384 | 10 Agents | Agent Frameworks | Microsoft: AutoGen + Semantic Kernel → Agent Framework | ⬜ Todo |
 | 385 | 10 Agents | Agent Frameworks | OpenAI: Swarm → Agents SDK | ⬜ Todo |
 | 386 | 10 Agents | Agent Frameworks | Role-based crews | ⬜ Todo |
