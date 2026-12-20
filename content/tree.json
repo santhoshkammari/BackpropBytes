@@ -5417,6 +5417,21 @@
        "deep_dives": []
       },
       {
+       "kind": "topic",
+       "id": "t598",
+       "title": "Mixture-of-Experts LLMs",
+       "status": "done",
+       "url": "learn/598-mixture-of-experts-llms.html",
+       "source": "content/pages/598.md",
+       "deep_dives": [
+        {
+         "title": "Mixture-of-Experts LLMs",
+         "url": "topics/598-mixture-of-experts-llms.html",
+         "source": "content/topics/598-mixture-of-experts-llms/report.md"
+        }
+       ]
+      },
+      {
        "kind": "read",
        "id": "read-ch12-02",
        "title": "LLM Families & Architecture",
@@ -7685,6 +7700,7 @@
   "notes/text-generation-and-translation.html",
   "notes/natural-language-processing-nice-to-know-natural-language-processing.html",
   "notes/llm-training-pretraining-scaling-fundamentals.html",
+  "learn/598-mixture-of-experts-llms.html",
   "notes/llm-families-architecture.html",
   "notes/alignment-safety.html",
   "notes/efficient-llms-quantization-peft.html",
