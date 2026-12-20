@@ -6327,10 +6327,16 @@
        "kind": "topic",
        "id": "t401",
        "title": "Retriever lineage: sparse → dense → late interaction → hybrid",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/401-retriever-lineage-sparse-dense-late-interaction-hybrid.html",
+       "source": "content/pages/401.md",
+       "deep_dives": [
+        {
+         "title": "401 — Retriever lineage: sparse → dense → late interaction → hybrid",
+         "url": "topics/t401-retriever-lineage-sparse-dense-late-interaction-hybrid.html",
+         "source": "content/topics/t401-retriever-lineage-sparse-dense-late-interaction-hybrid/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7710,6 +7716,7 @@
   "notes/emerging-patterns-the-frontier-is-shifting-under-our-feet.html",
   "notes/large-language-models-nice-to-know-the-weird-wild-edges-of-llms.html",
   "notes/agentic-ai.html",
+  "learn/401-retriever-lineage-sparse-dense-late-interaction-hybrid.html",
   "notes/rag-semantic-search.html",
   "notes/reinforcement-learning.html",
   "notes/classic-generative-models.html",
