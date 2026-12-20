@@ -443,7 +443,7 @@ def sinusoidal_pe(max_len, d_model):
 
 pe = sinusoidal_pe(100, 16)
 # pe[0] and pe[1] have different patterns — every position is unique
-# pe[50] - pe[49] ≈ pe[30] - pe[29] — the offset pattern is consistent
+# pe[pos + k] is pe[pos] rotated by a fixed angle per dimension pair
 ```
 
 ### Learned Positional Embeddings
@@ -875,10 +875,10 @@ dummy = torch.randint(0, 30000, (2, 128))
 output = encoder(dummy)
 print(output.shape)   # torch.Size([2, 128, 512])
 total_params = sum(p.numel() for p in encoder.parameters())
-print(f"Parameters: {total_params:,}")   # ~39M for this config
+print(f"Parameters: {total_params:,}")   # ~34.5M for this config
 ```
 
-39M parameters for 6-layer, 512-dimension encoder. GPT-3 has 175B. Architecture identical — difference is scale. More layers, wider dimensions, more heads, more data. That scaling made Transformer foundation of current era.
+34.5M parameters for 6-layer, 512-dimension encoder. GPT-3 has 175B. Architecture identical — difference is scale. More layers, wider dimensions, more heads, more data. That scaling made Transformer foundation of current era.
 
 ## Recall
 1. Where do Q, K and V come from in self-attention?
