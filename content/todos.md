@@ -231,7 +231,7 @@ Status: ✅ Done · 🟡 In progress · ⬜ Todo
 | 223 | 06 Sequence Models & Transformers | Seq2Seq and the Birth of Attention | Encoder-decoder with RNNs | ⬜ Todo |
 | 224 | 06 Sequence Models & Transformers | Seq2Seq and the Birth of Attention | The attention lineage: Bahdanau → Luong → self-attention | ⬜ Todo |
 | 225 | 06 Sequence Models & Transformers | Seq2Seq and the Birth of Attention | Side road: differentiable memory | ⬜ Todo |
-| 226 | 06 Sequence Models & Transformers | Tokens and Embeddings: The Model's Input | Tokenization lineage: word → character → subword → byte-level | ⬜ Todo |
+| 226 | 06 Sequence Models & Transformers | Tokens and Embeddings: The Model's Input | Tokenization lineage: word → character → subword → byte-level | ✅ Done |
 | 227 | 06 Sequence Models & Transformers | Tokens and Embeddings: The Model's Input | Word embeddings: one-hot → word2vec → GloVe → fastText → contextual | ⬜ Todo |
 | 228 | 06 Sequence Models & Transformers | The Transformer | Self-attention from first principles | ⬜ Todo |
 | 229 | 06 Sequence Models & Transformers | The Transformer | Positional encoding lineage: sinusoidal → learned → relative → RoPE / ALiBi → partial NoPE | ⬜ Todo |

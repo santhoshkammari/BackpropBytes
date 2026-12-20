@@ -4106,10 +4106,16 @@
        "kind": "topic",
        "id": "t226",
        "title": "Tokenization lineage: word → character → subword → byte-level",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/226-tokenization-lineage-word-character-subword-byte-level.html",
+       "source": "content/pages/226.md",
+       "deep_dives": [
+        {
+         "title": "226 — Tokenization lineage: word → character → subword → byte-level",
+         "url": "topics/t226-tokenization-lineage.html",
+         "source": "content/topics/t226-tokenization-lineage/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7666,6 +7672,7 @@
   "notes/training-deep-networks-nice-to-know-training-deep-networks.html",
   "notes/recurrent-models-rnn-lstm-gru.html",
   "notes/seq2seq-the-birth-of-attention.html",
+  "learn/226-tokenization-lineage-word-character-subword-byte-level.html",
   "notes/self-attention-the-transformer.html",
   "notes/bert-gpt-the-two-paradigms.html",
   "notes/state-space-models-mamba.html",
