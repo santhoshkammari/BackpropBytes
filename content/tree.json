@@ -5444,10 +5444,16 @@
        "kind": "topic",
        "id": "t333",
        "title": "Training embedding models",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/333-training-embedding-models.html",
+       "source": "content/pages/333.md",
+       "deep_dives": [
+        {
+         "title": "333 — Training embedding models",
+         "url": "topics/333-training-embedding-models.html",
+         "source": "content/topics/333-training-embedding-models/report.md"
+        }
+       ]
       }
      ]
     },
@@ -7686,6 +7692,7 @@
   "notes/natural-language-processing-nice-to-know-natural-language-processing.html",
   "notes/llm-training-pretraining-scaling-fundamentals.html",
   "notes/llm-families-architecture.html",
+  "learn/333-training-embedding-models.html",
   "notes/alignment-safety.html",
   "notes/efficient-llms-quantization-peft.html",
   "notes/llm-production-serving-inference.html",
