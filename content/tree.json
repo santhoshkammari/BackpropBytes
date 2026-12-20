@@ -5435,10 +5435,16 @@
        "kind": "topic",
        "id": "t332",
        "title": "Static → contextual → sentence embeddings",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/332-static-contextual-sentence-embeddings.html",
+       "source": "content/pages/332.md",
+       "deep_dives": [
+        {
+         "title": "332 — Static → contextual → sentence embeddings",
+         "url": "topics/t332-static-contextual-sentence-embeddings.html",
+         "source": "content/topics/t332-static-contextual-sentence-embeddings/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7686,6 +7692,7 @@
   "notes/natural-language-processing-nice-to-know-natural-language-processing.html",
   "notes/llm-training-pretraining-scaling-fundamentals.html",
   "notes/llm-families-architecture.html",
+  "learn/332-static-contextual-sentence-embeddings.html",
   "notes/alignment-safety.html",
   "notes/efficient-llms-quantization-peft.html",
   "notes/llm-production-serving-inference.html",
