@@ -373,7 +373,7 @@ Status: ✅ Done · 🟡 In progress · ⬜ Todo
 | 365 | 10 Agents | What an Agent Is — the LLM Core | Agent Architecture | ⬜ Todo |
 | 366 | 10 Agents | What an Agent Is — the LLM Core | Classical agent taxonomy | ⬜ Todo |
 | 367 | 10 Agents | What an Agent Is — the LLM Core | LLMs as the reasoning core | ⬜ Todo |
-| 368 | 10 Agents | Tool Use — Function Calling & Protocols | Tool Use | ⬜ Todo |
+| 368 | 10 Agents | Tool Use — Function Calling & Protocols | Tool Use | ✅ Done |
 | 369 | 10 Agents | Tool Use — Function Calling & Protocols | Function Calling Basics | ⬜ Todo |
 | 370 | 10 Agents | Tool Use — Function Calling & Protocols | Call patterns | ⬜ Todo |
 | 371 | 10 Agents | Tool Use — Function Calling & Protocols | Provider formats | ⬜ Todo |
