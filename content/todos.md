@@ -407,6 +407,7 @@ Status: ✅ Done · 🟡 In progress · ⬜ Todo
 | 399 | 10 Agents | Frontier — Agentic AI | Discovery agents | ⬜ Todo |
 | 400 | 11 Retrieval, Search & Generative Models | Search & Retrieval: Lexical → Dense → Hybrid | Lexical retrieval & classical IR | ⬜ Todo |
 | 401 | 11 Retrieval, Search & Generative Models | Search & Retrieval: Lexical → Dense → Hybrid | Retriever lineage: sparse → dense → late interaction → hybrid | ⬜ Todo |
+| 609 | 11 Retrieval, Search & Generative Models | Search & Retrieval: Lexical → Dense → Hybrid | Late interaction retrieval (ColBERT, ColPali) | ✅ Done |
 | 402 | 11 Retrieval, Search & Generative Models | Search & Retrieval: Lexical → Dense → Hybrid | Search evaluation & systems | ⬜ Todo |
 | 403 | 11 Retrieval, Search & Generative Models | Search & Retrieval: Lexical → Dense → Hybrid | Multimodal search | ⬜ Todo |
 | 404 | 11 Retrieval, Search & Generative Models | Vector Indexes & Databases | Vector database motivation | ⬜ Todo |
