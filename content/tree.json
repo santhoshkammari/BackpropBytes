@@ -5580,10 +5580,16 @@
        "kind": "topic",
        "id": "t344",
        "title": "Speculative decoding lineage",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/344-speculative-decoding-lineage.html",
+       "source": "content/pages/344.md",
+       "deep_dives": [
+        {
+         "title": "233 — Speculative decoding lineage",
+         "url": "topics/233-speculative-decoding.html",
+         "source": "content/topics/233-speculative-decoding/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7688,6 +7694,7 @@
   "notes/llm-families-architecture.html",
   "notes/alignment-safety.html",
   "notes/efficient-llms-quantization-peft.html",
+  "learn/344-speculative-decoding-lineage.html",
   "notes/llm-production-serving-inference.html",
   "vllm/index.html",
   "vllm/01-entrypoints.html",
