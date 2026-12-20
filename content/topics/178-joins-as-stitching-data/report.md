@@ -102,7 +102,7 @@ The very first connection the SQL user makes is a join. Before any join there ar
 - "Actual SQL implementations normally use other approaches, such as hash joins or sort-merge joins, since computing the Cartesian product is slower."
 - "Three fundamental algorithms for performing a binary join operation exist: nested loop join, sort-merge join and hash join."
 - Self-join section: "A self-join is joining a table to itself..."
-- Tuple order: "join functions commutatively and associatively" - join order does not change the result, but it changes the cost.
+- Tuple order: "join functions commutatively and associatively" - only inner joins are commutative and associative; for them join order does not change the result, but it changes the cost.
 
 ### Source 2: freeCodeCamp — SQL Joins Tutorial
 **URL:** https://www.freecodecamp.org/news/sql-joins-tutorial/
@@ -110,7 +110,7 @@ The very first connection the SQL user makes is a join. Before any join there ar
 - "A **join** is an operation that combines two rows together into one row."
 - "`INNER JOIN` only returns rows where the join condition is true."
 - "`LEFT JOIN` returns all records from the 'left' table. Rows from the 'right' table that don't match the join condition are returned as NULL."
-- "`FULL OUTER JOIN` ... returns both the matched rows and the like rows from each table separately."
+- "`FULL OUTER JOIN` ... returns both the matched rows and the unmatched rows from each table separately."
 - "Multiple joins in a row... it's actually quite simple."
 - "There's really only two types of joins you need to understand for 99.9% of the use cases you'll come across: `INNER JOIN` and `LEFT JOIN`!"
 - "`A left join returns all records from the left hand side table and conditional data from the right hand side`. I only ever use LEFT JOIN and I never use RIGHT JOIN."
