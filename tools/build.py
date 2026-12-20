@@ -14,7 +14,7 @@ Inputs (all under content/):
 The map of every page (parts > sections > topics, long reads, guides; reading order; redirects)
 comes from tools/tree.py and is written to content/tree.json and to the site as tree.json.
 """
-import html, json, os, re, sys
+import datetime, html, json, os, re, subprocess, sys
 import markdown
 import time
 # Version tag added to our CSS/JS links so browsers fetch new files after each deploy.
@@ -475,7 +475,8 @@ def page(title, body, depth, crumbs=None, toc=True, wide=False, home=False):
         cr = '<div class="crumb">' + " › ".join(
             '<a href="%s%s">%s</a>' % (up, u, esc(n)) if u else esc(n) for n, u in crumbs) + "</div>"
     main = f'<main id="main" style="max-width:none;padding:0">{body}</main>' if wide else \
-        f'<main id="main"{cls}>{cr}{body}<footer>backpropbytes · ai from zero to hero, one topic at a time.</footer></main>'
+        f'<main id="main"{cls}>{cr}{body}<footer>backpropbytes · ai from zero to hero, one topic at a time.' \
+        f' · <a href="{up}changelog.html">changelog</a> · <a href="{up}feed.xml">feed</a></footer></main>'
     return f"""<!doctype html><html lang="en" data-root="{up}"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230c0e12'/%3E%3Ctext x='16' y='22' font-family='monospace' font-size='15' text-anchor='middle' fill='%23f87f4a'%3Ebb%3C/text%3E%3C/svg%3E">
@@ -483,6 +484,7 @@ def page(title, body, depth, crumbs=None, toc=True, wide=False, home=False):
 <script>(function(){{var t='dark';try{{if(localStorage.getItem('bb-theme')==='light')t='light'}}catch(e){{}}document.documentElement.setAttribute('data-theme',t)}})();</script>
 <link rel="preload" href="{up}assets/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="{up}assets/fonts/instrument-serif-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="alternate" type="application/rss+xml" title="BackpropBytes" href="{up}feed.xml">
 <link rel="stylesheet" href="{up}style.css?v={V}"><link rel="stylesheet" href="{up}assets/diagrams.css?v={V}"></head>
 <body><a class="skip" href="#main">skip to content</a><header class="top"><div class="in"><button class="menu" id="menu" aria-label="Menu">menu</button>
 <a class="brand" href="{up}index.html">backprop<span>bytes</span></a>
@@ -698,6 +700,117 @@ for p in parts:
     lib.append("</ul>")
 write("library.html", page("Deep dives", "".join(lib), 0, [("Home", "index.html"), ("Deep dives", None)]))
 write("reports.html", "<!doctype html><meta http-equiv='refresh' content='0;url=library.html'>")
+
+# ---------------- changelog & feed (new pages by date, from the git history of content/) ----------------
+KINDS = ["topic", "long read", "guide"]
+
+
+def git_root():
+    try:
+        return subprocess.run(["git", "-C", SRC, "rev-parse", "--show-toplevel"], capture_output=True,
+                              text=True, check=True).stdout.strip() or None
+    except (OSError, subprocess.CalledProcessError):
+        return None
+
+
+ROOT = git_root()
+ADDED = {}  # source path -> ISO time of the commit that added it (one git log pass)
+if ROOT:
+    rel = os.path.relpath(os.path.abspath(SRC), ROOT).replace(os.sep, "/") + "/"
+    out = subprocess.run(["git", "-C", ROOT, "log", "--diff-filter=A", "--name-only",
+                          "--format=C%x09%aI", "--", rel], capture_output=True, text=True).stdout
+    cur = None
+    for ln in out.splitlines():
+        if ln.startswith("C\t"):
+            cur = ln[2:].strip()
+        elif ln.strip() and cur:
+            ADDED.setdefault(ln.strip(), cur)
+
+
+def added_at(src):
+    """ISO date of the commit that added src, else its last commit, else its file time."""
+    d = ADDED.get(src)
+    if not d and ROOT:
+        d = subprocess.run(["git", "-C", ROOT, "log", "-1", "--format=%aI", "--", src],
+                           capture_output=True, text=True).stdout.strip()
+    if d:
+        return d
+    f = os.path.join(ROOT or os.path.dirname(os.path.abspath(SRC)), src)
+    return datetime.datetime.fromtimestamp(os.path.getmtime(f)).astimezone().isoformat() if os.path.isfile(f) else ""
+
+
+def iso_dt(iso):
+    return datetime.datetime.fromisoformat(iso)
+
+
+def rfc822(iso):
+    dt = iso_dt(iso)
+    if dt.tzinfo is None:
+        dt = dt.replace(tzinfo=datetime.timezone.utc)
+    return dt.strftime("%a, %d %b %Y %H:%M:%S %z")
+
+
+def day_stamp(items):
+    return rfc822(max((h["date"] for h in items), key=iso_dt))
+
+
+hist = []
+for t in done_pages:
+    hist.append(dict(kind="topic", title=t["task"], url=t["url"], where="%s › %s" % (t["part"], t["section"]),
+                     date=added_at("content/pages/%02d.md" % t["id"])))
+for r in reads:
+    hist.append(dict(kind="long read", title=r["title"], url=r["url"], where="%s › %s" % (r["part"], r["section"]),
+                     date=added_at(r["source"])))
+for g in guides:
+    ds = [d for d in (added_at(s) for s in [g["overview"]["source"]] + [x["source"] for x in g["sections"]]) if d]
+    hist.append(dict(kind="guide", title=g["title"], url=g["url"], where="%s › %s" % (g["part"], g["section"]),
+                     date=min(ds, key=iso_dt) if ds else ""))
+by_day = {}
+for h in hist:
+    if h["date"]:
+        by_day.setdefault(h["date"][:10], []).append(h)
+days = sorted(by_day, reverse=True)
+
+
+def count_label(items):
+    c = {k: sum(h["kind"] == k for h in items) for k in KINDS}
+    return " · ".join("%d %s" % (c[k], k if c[k] == 1 else k + "s") for k in KINDS if c[k])
+
+
+def nice_day(day):
+    return datetime.date.fromisoformat(day).strftime("%d %B %Y").lstrip("0")
+
+
+site = T["tree"]["site"]
+total = sum(len(v) for v in by_day.values())
+chg = ["<h1>Changelog</h1>",
+       "<p class='muted'>New topic pages, long reads and guides, newest first, dated from the git history of "
+       "<code>content/</code>. Subscribe with the <a href='feed.xml'>feed</a>.</p>"]
+if by_day:
+    chg.append("<div class='note'>%d pages across %d day%s · %s</div>" % (
+        total, len(days), "" if len(days) == 1 else "s", count_label(hist)))
+    for day in days:
+        items = by_day[day]
+        chg.append(f"<article><h2 id='{day}'>{nice_day(day)}</h2><p class='muted'>{count_label(items)}</p><ul class='rows'>")
+        chg += [f"<li><a href='{h['url']}'><span>{esc(h['title'])}</span><span class='b'>{h['kind']}</span></a></li>" for h in items]
+        chg.append("</ul></article>")
+else:
+    chg.append("<div class='note'>No dated pages yet. New topics, long reads and guides will appear here.</div>")
+write("changelog.html", page("Changelog", "".join(chg), 0, [("Home", "index.html"), ("Changelog", None)]))
+
+items = []
+for h in sorted((h for h in hist if h["date"]), key=lambda h: iso_dt(h["date"]), reverse=True):
+    link = site + h["url"]
+    items.append("<item><title>%s</title><link>%s</link><guid isPermaLink=\"true\">%s</guid>"
+                 "<category>%s</category><pubDate>%s</pubDate><description>%s</description></item>" % (
+                     esc(h["title"]), esc(link), esc(link), esc(h["kind"]), rfc822(h["date"]),
+                     esc("%s · %s" % (h["kind"], h["where"]))))
+write("feed.xml", '<?xml version="1.0" encoding="utf-8"?>\n<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel>'
+      "<title>BackpropBytes</title><link>%s</link><description>New topics, long reads and guides on BackpropBytes, "
+      "AI from zero to hero.</description><language>en</language>%s"
+      '<atom:link href="%s" rel="self" type="application/rss+xml"/>%s</channel></rss>\n' % (
+          esc(site), "<lastBuildDate>%s</lastBuildDate>" % day_stamp(by_day[days[0]]) if days else "",
+          esc(site + "feed.xml"), "".join(items)))
 
 # 404 page: GitHub Pages serves it at any missing address, so every link is pinned to the site root with <base>.
 base = re.sub(r"^https?://[^/]+", "", json.load(open(os.path.join(SRC, "tree.json")))["site"]) or "/"
