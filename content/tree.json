@@ -6395,10 +6395,16 @@
        "kind": "topic",
        "id": "t407",
        "title": "From QA to RAG",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/407-from-qa-to-rag.html",
+       "source": "content/pages/407.md",
+       "deep_dives": [
+        {
+         "title": "From QA to RAG",
+         "url": "topics/407-from-qa-to-rag.html",
+         "source": "content/topics/407-from-qa-to-rag/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7710,6 +7716,7 @@
   "notes/emerging-patterns-the-frontier-is-shifting-under-our-feet.html",
   "notes/large-language-models-nice-to-know-the-weird-wild-edges-of-llms.html",
   "notes/agentic-ai.html",
+  "learn/407-from-qa-to-rag.html",
   "notes/rag-semantic-search.html",
   "notes/reinforcement-learning.html",
   "notes/classic-generative-models.html",
