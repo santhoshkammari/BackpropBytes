@@ -441,7 +441,7 @@ Status: ✅ Done · 🟡 In progress · ⬜ Todo
 | 433 | 11 Retrieval, Search & Generative Models | Applied Domains | Tabular ML in production | ⬜ Todo |
 | 434 | 11 Retrieval, Search & Generative Models | Applied Domains | Time-series deep learning | ⬜ Todo |
 | 435 | 11 Retrieval, Search & Generative Models | Applied Domains | Biology & AI | ⬜ Todo |
-| 436 | 11 Retrieval, Search & Generative Models | Applied Domains | Entity resolution | ⬜ Todo |
+| 436 | 11 Retrieval, Search & Generative Models | Applied Domains | Entity resolution | ✅ Done |
 | 437 | 11 Retrieval, Search & Generative Models | Applied Domains | Knowledge graphs | ⬜ Todo |
 | 438 | 11 Retrieval, Search & Generative Models | Applied Domains | Neurosymbolic AI | ⬜ Todo |
 | 439 | 12 MLOps | Why MLOps Exists — The Lifecycle and Its Debts | The Notebook on a Laptop | ⬜ Todo |
