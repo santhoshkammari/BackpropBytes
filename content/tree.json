@@ -4323,10 +4323,16 @@
        "kind": "topic",
        "id": "t246",
        "title": "Serving: making decode fast",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/246-serving-making-decode-fast.html",
+       "source": "content/pages/246.md",
+       "deep_dives": [
+        {
+         "title": "246 — Serving: making decode fast",
+         "url": "topics/246-serving-making-decode-fast.html",
+         "source": "content/topics/246-serving-making-decode-fast/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7668,6 +7674,7 @@
   "notes/seq2seq-the-birth-of-attention.html",
   "notes/self-attention-the-transformer.html",
   "notes/bert-gpt-the-two-paradigms.html",
+  "learn/246-serving-making-decode-fast.html",
   "notes/state-space-models-mamba.html",
   "notes/interpretability-efficient-architectures.html",
   "notes/sequence-models-attention-nice-to-know-the-transformer-variant-zoo.html",
