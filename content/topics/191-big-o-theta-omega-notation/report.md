@@ -140,7 +140,7 @@ Three asymptotic notations describe how an algorithm's running time (or memory) 
 
 ## The single fact
 
-**Big O = upper bound, Big Omega = lower bound, Big Theta = tight (two-sided) bound; all three drop constants and lower-order terms, and "while all three statements are true, progressively more information is contained in each" (O ⊂ Θ ⊂ Ω in information content).**
+**Big O = upper bound, Big Omega = lower bound, Big Theta = tight (two-sided) bound; all three drop constants and lower-order terms, and "while all three statements are true, progressively more information is contained in each" (Θ = O ∩ Ω, so Θ carries the most information: O and Ω each give only one side).**
 
 ## What is still missing
 
