@@ -5469,10 +5469,16 @@
        "kind": "topic",
        "id": "t335",
        "title": "Finetuning in practice — PEFT and tooling",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/335-finetuning-in-practice-peft-and-tooling.html",
+       "source": "content/pages/335.md",
+       "deep_dives": [
+        {
+         "title": "335 — Finetuning in Practice: PEFT and Tooling",
+         "url": "topics/335-finetuning-in-practice-peft-and-tooling.html",
+         "source": "content/topics/335-finetuning-in-practice-peft-and-tooling/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7686,6 +7692,7 @@
   "notes/natural-language-processing-nice-to-know-natural-language-processing.html",
   "notes/llm-training-pretraining-scaling-fundamentals.html",
   "notes/llm-families-architecture.html",
+  "learn/335-finetuning-in-practice-peft-and-tooling.html",
   "notes/alignment-safety.html",
   "notes/efficient-llms-quantization-peft.html",
   "notes/llm-production-serving-inference.html",
