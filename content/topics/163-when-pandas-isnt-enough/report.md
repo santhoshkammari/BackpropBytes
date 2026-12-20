@@ -68,7 +68,7 @@ The boundary between what pandas can handle well and what stops pandas from bein
 <figcaption>Uvik benchmark, shorter is faster: pandas is the slowest at both group-by and joins.</figcaption>
 </figure>
 
-- **50M rows with a 5.84 GiB memory cap: pandas ran out of memory while loading. Polars finished 9 of 10. DuckDB finished all 10** (32.3s for q1–q9, 16.30s for q10).
+- **50M rows with a 5.84 GiB memory cap: pandas ran out of memory while loading. Polars finished 9 of 10. DuckDB finished all 10** (DuckDB: 15.96s for q1–q9, 16.30s for q10, 32.3s total; Polars: 13.15s for q1–q9, then out of memory on q10).
 
 <figure class="dg">
 <svg viewBox="0 0 440 218" role="img" aria-label="Ten queries on 50 million rows under a 5.84 GiB memory cap: DuckDB finished 10 of 10, Polars 9 of 10, pandas ran out of memory while loading.">
@@ -166,7 +166,7 @@ The boundary between what pandas can handle well and what stops pandas from bein
 
 ## The single fact
 
-**The boundary is literal and measured: pandas' single-threaded, NumPy-backend, in-memory DataFrame OOMs at 50 million rows (5.84 GiB cap) and was the slowest engine on every one of twenty group-by queries and joins, while Polars (5.7x faster on group-by) and DuckDB (out-of-core backbone, fastest on 6/10 group-bys) finish every query; the practical exit is to keep pandas for small/interactive work, and send the slow/multi-GB work to Polars (Rust, Arrow, streaming) or DuckDB (SQL OLAP, disk spill), linked through Arrow's zero-copy interchange.**
+**The boundary is literal and measured: pandas' single-threaded, NumPy-backend, in-memory DataFrame OOMs at 50 million rows (5.84 GiB cap) and was the slowest engine on every one of the fifteen group-by and join queries, while Polars (5.7x faster on group-by) and DuckDB (out-of-core backbone, fastest on 6/10 group-bys) finish every query at 10 million rows, and at 50 million Polars finishes 9 of 10 while DuckDB finishes all 10; the practical exit is to keep pandas for small/interactive work, and send the slow/multi-GB work to Polars (Rust, Arrow, streaming) or DuckDB (SQL OLAP, disk spill), linked through Arrow's zero-copy interchange.**
 
 ## What is still missing
 
