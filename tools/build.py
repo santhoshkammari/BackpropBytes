@@ -17,6 +17,7 @@ comes from tools/tree.py and is written to content/tree.json and to the site as 
 import html, json, os, re, sys
 import markdown
 import time
+from pygments.formatters import HtmlFormatter
 # Version tag added to our CSS/JS links so browsers fetch new files after each deploy.
 V = (os.environ.get('GITHUB_SHA') or str(int(time.time())))[:10]
 
@@ -79,12 +80,25 @@ def list_breaks(text):
     return "\n".join(out)
 
 
+MERMAID_FENCE = re.compile(r"^(```|~~~)mermaid[ \t]*\n(.*?)^\1[ \t]*$", re.S | re.M)
+
+
 def md_html(text):
     text = list_breaks(lift_fences(text)).replace("<details>", '<details markdown="1">')
-    h = markdown.markdown(text, extensions=["fenced_code", "tables", "sane_lists", "md_in_html", "toc"],
-                          extension_configs={"toc": {"permalink": False}})
-    # ```mermaid fences -> <pre class="mermaid"> (drawn in the browser by assets/mermaid.min.js)
-    return re.sub(r'<pre><code class="language-mermaid">(.*?)</code></pre>', r'<pre class="mermaid">\1</pre>', h, flags=re.S)
+    # ```mermaid fences -> <pre class="mermaid"> (drawn in the browser by assets/mermaid.min.js).
+    # Pull them out before markdown so the highlighter never touches the diagram source.
+    diagrams = []
+    def keep(m):
+        diagrams.append(m.group(2))
+        return "@@BB-MERMAID-%d@@" % (len(diagrams) - 1)
+    text = MERMAID_FENCE.sub(keep, text)
+    h = markdown.markdown(text, extensions=["fenced_code", "codehilite", "tables", "sane_lists", "md_in_html", "toc"],
+                          extension_configs={"codehilite": {"css_class": "highlight", "guess_lang": False},
+                                             "toc": {"permalink": False}})
+    for i, d in enumerate(diagrams):
+        pre = '<pre class="mermaid">%s</pre>' % d
+        h = h.replace("<p>@@BB-MERMAID-%d@@</p>" % i, pre).replace("@@BB-MERMAID-%d@@" % i, pre)
+    return h
 
 
 MERMAID = ('<script src="{up}assets/mermaid.min.js"></script><script>(function(){{if(!window.mermaid)return;'
@@ -279,6 +293,11 @@ ul.rows li>a:hover{background:var(--band);color:var(--ink)}ul.rows li.up>span{co
 article{font-size:15px;line-height:1.7;overflow-wrap:break-word}
 article pre{background:var(--band);border:1px solid var(--faint);border-radius:6px;padding:14px 16px;overflow-x:auto;font-size:13px;line-height:1.5}
 article code{font-family:var(--mono);font-size:.92em}article :not(pre)>code{background:var(--faint);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
+/* code blocks: build-time syntax colors (see pygments_css) plus a copy button */
+.codewrap{position:relative;margin:1em 0}.codewrap pre{margin:0}
+.copy{position:absolute;top:8px;right:8px;z-index:1;font:500 11px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;padding:5px 10px;border:1px solid var(--mark);border-radius:999px;background:var(--bg);color:var(--mut);cursor:pointer;opacity:0;transition:opacity .15s,color .15s,border-color .15s}
+.codewrap:hover .copy,.copy:focus-visible,.copy.on{opacity:1}.copy:hover{color:var(--ink);border-color:var(--rule)}.copy.on{color:var(--ok);border-color:var(--ok)}
+@media (hover:none){.copy{opacity:1}}
 article table{border-collapse:collapse;display:block;overflow-x:auto;font-size:13px}article th,article td{border:1px solid var(--faint);padding:7px 11px;text-align:left}
 article th{background:var(--band);font-weight:500;color:var(--ink);text-transform:uppercase;font-size:11.5px;letter-spacing:.05em}
 article blockquote{border-left:3px solid var(--rule);margin:0;padding:2px 16px;color:var(--mut)}article img{max-width:100%;border-radius:6px}
@@ -332,6 +351,24 @@ footer{margin-top:64px;color:var(--mut);font-size:13px;border-top:1px solid var(
 main.home footer{margin:64px var(--gutter) 0}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:1ms!important;animation-delay:0ms!important;transition-duration:1ms!important;scroll-behavior:auto!important}}
 """
+
+
+def pygments_css():
+    # Syntax colors come from Pygments at build time; one block per theme so they follow the light/dark toggle.
+    out = []
+    for scope, style in ((':root[data-theme="dark"]', "gruvbox-dark"), (':root[data-theme="light"]', "gruvbox-light")):
+        for line in HtmlFormatter(style=style).get_style_defs(".highlight").splitlines():
+            m = re.match(r"^(.+?)\{(.*?)\}", line)  # a trailing /* Comment */ is fine
+            if not m:
+                continue
+            sels = [s.strip() for s in m.group(1).split(",")]
+            if not all(s.startswith(".highlight ") for s in sels):
+                continue  # drop the base .highlight rule (keeps the site background) and generic pre rules
+            out.append(", ".join(scope + " " + s for s in sels) + "{" + m.group(2) + "}")
+    return "\n".join(out)
+
+
+CSS += "\n" + pygments_css()
 
 JS = r"""
 (function(){
@@ -418,6 +455,17 @@ if(cx0&&window.GRAPH){var cx=cx0,W,H,dpr=window.devicePixelRatio||1,P=[],L=[];
   P.forEach(function(p){cx.globalAlpha=p.k<2?.95:.7;cx.fillStyle=p.k<2?col:fgc;cx.beginPath();cx.arc(p.x,p.y,p.k===0?5:p.k===1?3.6:p.k===2?2.2:1.7,0,7);cx.fill()});cx.globalAlpha=1;
   if(!still)requestAnimationFrame(step)}
  var still=matchMedia('(prefers-reduced-motion: reduce)').matches;if(still){for(var s=0;s<300;s++)step()}else step()}
+/* ---- copy code ---- */
+document.querySelectorAll('article pre:not(.mermaid)').forEach(function(pre){
+ var w=document.createElement('div');w.className='codewrap';pre.parentNode.insertBefore(w,pre);w.appendChild(pre);
+ var b=document.createElement('button');b.type='button';b.className='copy';b.textContent='copy';b.setAttribute('aria-label','Copy code');
+ b.addEventListener('click',function(){
+  var t=pre.innerText,done=function(){b.textContent='copied';b.classList.add('on');setTimeout(function(){b.textContent='copy';b.classList.remove('on')},1500)};
+  var fallback=function(){var a=document.createElement('textarea');a.value=t;a.setAttribute('readonly','');a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();try{document.execCommand('copy');done()}catch(e){}document.body.removeChild(a)};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(done,fallback);else fallback();
+ });
+ w.appendChild(b);
+});
 })();
 """
 
