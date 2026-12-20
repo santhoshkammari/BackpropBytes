@@ -5691,10 +5691,16 @@
        "kind": "topic",
        "id": "t347",
        "title": "Prompting lineage",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/347-prompting-lineage.html",
+       "source": "content/pages/347.md",
+       "deep_dives": [
+        {
+         "title": "347 — Prompting lineage",
+         "url": "topics/t347-prompting-lineage.html",
+         "source": "content/topics/t347-prompting-lineage/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7704,6 +7710,7 @@
   "vllm/12-config-observability.html",
   "vllm/13-multimodal-lora.html",
   "vllm/14-source-tree.html",
+  "learn/347-prompting-lineage.html",
   "notes/prompt-engineering.html",
   "notes/llm-evaluation.html",
   "notes/reasoning-inference-time-scaling.html",
