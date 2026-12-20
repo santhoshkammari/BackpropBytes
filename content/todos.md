@@ -399,7 +399,7 @@ Status: ✅ Done · 🟡 In progress · ⬜ Todo
 | 391 | 10 Agents | Multi-Agent Systems | Behaviour & evaluation | ⬜ Todo |
 | 392 | 10 Agents | Evaluation, Reliability & Safety | Reliability & cost | ⬜ Todo |
 | 393 | 10 Agents | Evaluation, Reliability & Safety | Evaluation & observability | ⬜ Todo |
-| 394 | 10 Agents | Evaluation, Reliability & Safety | Safety & sandboxing | ⬜ Todo |
+| 394 | 10 Agents | Evaluation, Reliability & Safety | Safety & sandboxing | ✅ Done |
 | 395 | 10 Agents | Frontier — Agentic AI | Code generation agents | ⬜ Todo |
 | 396 | 10 Agents | Frontier — Agentic AI | Computer-use agents | ⬜ Todo |
 | 397 | 10 Agents | Frontier — Agentic AI | Deep-research agents | ⬜ Todo |
