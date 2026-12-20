@@ -6549,10 +6549,16 @@
        "kind": "topic",
        "id": "t420",
        "title": "Flows, energy & score models, autoregressive",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/420-flows-energy-score-models-autoregressive.html",
+       "source": "content/pages/420.md",
+       "deep_dives": [
+        {
+         "title": "420 — Flows, Energy & Score Models, Autoregressive",
+         "url": "topics/t420-flows-energy-score-autoregressive.html",
+         "source": "content/topics/t420-flows-energy-score-autoregressive/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7712,6 +7718,7 @@
   "notes/agentic-ai.html",
   "notes/rag-semantic-search.html",
   "notes/reinforcement-learning.html",
+  "learn/420-flows-energy-score-models-autoregressive.html",
   "notes/classic-generative-models.html",
   "notes/evaluating-generative-models.html",
   "notes/generative-models-nice-to-know-generative-models.html",

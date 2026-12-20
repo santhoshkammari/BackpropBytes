@@ -425,7 +425,7 @@ Status: ✅ Done · 🟡 In progress · ⬜ Todo
 | 417 | 11 Retrieval, Search & Generative Models | Reinforcement Learning, Simulation & Embodied AI | Embodied AI | ⬜ Todo |
 | 418 | 11 Retrieval, Search & Generative Models | Generative Model Families & Their Evaluation | Autoencoders → VAEs | ⬜ Todo |
 | 419 | 11 Retrieval, Search & Generative Models | Generative Model Families & Their Evaluation | GANs | ⬜ Todo |
-| 420 | 11 Retrieval, Search & Generative Models | Generative Model Families & Their Evaluation | Flows, energy & score models, autoregressive | ⬜ Todo |
+| 420 | 11 Retrieval, Search & Generative Models | Generative Model Families & Their Evaluation | Flows, energy & score models, autoregressive | ✅ Done |
 | 421 | 11 Retrieval, Search & Generative Models | Generative Model Families & Their Evaluation | Evaluating generative models | ⬜ Todo |
 | 422 | 11 Retrieval, Search & Generative Models | Generative Model Families & Their Evaluation | Misuse & robustness | ⬜ Todo |
 | 423 | 11 Retrieval, Search & Generative Models | Diffusion → Flow Matching & Generative Applications | Diffusion mechanics | ⬜ Todo |
