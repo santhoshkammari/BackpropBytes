@@ -40,7 +40,7 @@ GPU has three numbers that matter for ML. Learn what each number does and which 
 
 **VRAM** (Video RAM, also called GPU memory) = counter space. Model weights, input data, intermediate activations, gradients all must fit at same time. If model plus working data exceeds VRAM, job crashes. No graceful fallback. Out-of-memory error. Training run dies.
 
-For PetSnap ResNet-50, model weights in FP32 (32-bit floating point, 4 bytes per parameter) take about 25 million parameters × 4 bytes = 100 MB. Tiny. An 8 GB GPU handles that easily. But 7-billion parameter LLM in FP16 (2 bytes per parameter) needs 14 GB for weights alone. Add gradients, optimizer states, activations during training, and total reaches 80–100 GB. No single consumer GPU fits that.
+For PetSnap ResNet-50, model weights in FP32 (32-bit floating point, 4 bytes per parameter) take about 25 million parameters × 4 bytes = 100 MB. Tiny. An 8 GB GPU handles that easily. But 7-billion parameter LLM in FP16 (2 bytes per parameter) needs 14 GB for weights alone. Add gradients, optimizer states, activations during training, and total reaches 100–135 GB. No single consumer GPU fits that.
 
 **Compute** (measured in TFLOPS — trillions of floating-point operations per second) = burner heat. More TFLOPS means more matrix multiplications per second. Result: faster training, faster inference. Modern GPUs hit top TFLOPS with **Tensor Cores**, circuits built for matrix multiply-accumulate operations that dominate deep learning.
 
@@ -125,7 +125,7 @@ For **inference**, main cost is model weights. Each parameter uses bytes based o
 
 Meaning: INT4 inference fits on L4 (24 GB). FP16 inference needs A100 (80 GB) or at least GPU with 24+ GB if setup is careful. Hardware choice gets concrete: L4 for quantized serving. A100 for full precision.
 
-For **training**, story gets harsher. Need memory for model weights, gradients, optimizer states. Adam — most common optimizer — stores two extra FP32 copies of every parameter (first and second moment estimates). So 7B model training in BF16 needs about 14 GB (weights in BF16) + 14 GB (gradients in BF16) + 56 GB (optimizer states in FP32, 7B × 4 bytes × 2 copies). That is about 84 GB before activations. Add activation memory — highly variable with batch size and sequence length, often 20–50 GB — and total goes well above 100 GB. No single GPU handles that. Need multiple GPUs together.
+For **training**, story gets harsher. Need memory for model weights, gradients, optimizer states. Adam — most common optimizer — stores two extra FP32 copies of every parameter (first and second moment estimates). So 7B model training in BF16 needs about 14 GB (weights in BF16) + 14 GB (gradients in BF16) + 56 GB (optimizer states in FP32, 7B × 4 bytes × 2 copies). That is about 84 GB before activations. Add activation memory — highly variable with batch size and sequence length, often 20–50 GB — and total lands at 104–134 GB. No single GPU handles that. Need multiple GPUs together.
 
 <figure class="dg">
 <svg viewBox="0 0 480 270" role="img" aria-label="Stacked memory bars for a 7B model. INT4 inference about 4.5 GB. FP16 inference about 18 GB, fits an L4 at 24 GB. BF16 training: 14 GB weights, 14 GB gradients, 56 GB Adam states, 84 GB total before activations of 20 to 50 GB, above the 80 GB A100 line.">
@@ -157,36 +157,35 @@ For **training**, story gets harsher. Need memory for model weights, gradients, 
 </figure>
 
 ```python
-def estimate_vram_gb(params_billions, precision="fp16", mode="inference"):
+def estimate_vram_gb(params_billions, precision="fp16", mode="inference", activation_gb=20):
     """The back-of-envelope VRAM calculation every ML engineer needs."""
     bytes_per_param = {"fp32": 4, "fp16": 2, "bf16": 2, "int8": 1, "int4": 0.5}
     bp = bytes_per_param[precision]
-    model_mem = params_billions * 1e9 * bp / (1024**3)
+    model_mem = params_billions * 1e9 * bp / 1e9  # decimal GB, like GPU specs
 
     if mode == "inference":
         # Model weights + KV cache overhead (~20-30%)
         return model_mem * 1.3
     else:
         # Weights + gradients + Adam optimizer (2 × FP32 copies) + activations
-        optimizer_mem = params_billions * 1e9 * 4 * 2 / (1024**3)
+        optimizer_mem = params_billions * 1e9 * 4 * 2 / 1e9
         grad_mem = model_mem
-        activation_mem = model_mem  # rough lower bound
-        return model_mem + optimizer_mem + grad_mem + activation_mem
+        return model_mem + optimizer_mem + grad_mem + activation_gb
 
-# PetSnap's 7B vision-language model:
+# PetSnap's 7B vision-language model (activation_gb=20, the low end of 20-50 GB):
 # INT4 inference: ~4.5 GB  → fits on an L4 (24 GB) with room to spare
-# BF16 training:  ~105 GB  → needs multiple GPUs (2× A100 80GB, or 1 H100 with FSDP)
+# BF16 training:  ~104 GB → needs multiple GPUs (2× A100 80GB, or 4× A100 with FSDP)
 ```
 
 Important asymmetry: inference memory scales linearly with model size and precision. Predictable. Easy to plan. Training memory grows faster because optimizer-states term gets added. That is why teams often *serve* model on cheaper hardware than hardware used to *train* model.
 
 ## When One GPU Isn't Enough: Scaling Up and Scaling Out
 
-PetSnap 7B model needs ~105 GB for training. A100 has 80 GB. Model does not fit. Now what?
+PetSnap 7B model needs ~104 GB for training. A100 has 80 GB. Model does not fit. Now what?
 
 Two directions exist. Trade-offs differ a lot. Think bigger kitchen versus second kitchen across town.
 
-**Scaling up** (also called **vertical scaling**) means adding more GPUs inside same machine. Server with 8× A100 GPUs connected by **NVLink** — high-speed interconnect moving data between GPUs at 600 GB/s on A100s and 900 GB/s on H100s — acts like one giant kitchen with many stoves sharing one counter. Data moves between GPUs almost as fast as inside one GPU. Usually first move for most teams. PetSnap training job needing 105 GB across two A100s on one node works well. NVLink keeps overhead low.
+**Scaling up** (also called **vertical scaling**) means adding more GPUs inside same machine. Server with 8× A100 GPUs connected by **NVLink** — high-speed interconnect moving data between GPUs at 600 GB/s on A100s and 900 GB/s on H100s — acts like one giant kitchen with many stoves sharing one counter. Data moves between GPUs almost as fast as inside one GPU. Usually first move for most teams. PetSnap training job needing 104 GB across two A100s on one node works well. NVLink keeps overhead low.
 
 **Scaling out** (also called **horizontal scaling**) means adding more machines. Go from one 8×A100 node to four nodes. Now kitchens sit in different buildings. Data travels between machines over **InfiniBand** (50–100 GB/s) or, in cheaper setups, plain Ethernet (~12.5 GB/s for 100 Gigabit). That is 10–70× slower than NVLink. Every time GPUs on different machines exchange information — especially gradient updates after every batch — they pay communication tax.
 
@@ -231,9 +230,9 @@ When training needs multiple GPUs, next question is simple: how split work? Thre
 
 Assume PetSnap's 7B model has 32 transformer layers, and we have 4 GPUs on one machine.
 
-**Data parallelism** is most intuitive. Every GPU gets full copy of model. Training data splits into 4 chunks — GPU 0 handles batch chunk 0, GPU 1 handles batch chunk 1, and so on. After each forward and backward pass, GPUs exchange gradient updates with **AllReduce** so every copy stays synchronized. This is what PyTorch's **DistributedDataParallel (DDP)** does. Easy to set up. Works when model fits on one GPU. But PetSnap's 7B model needs 105 GB for training. It does not fit on one A100. Data parallelism alone cannot help.
+**Data parallelism** is most intuitive. Every GPU gets full copy of model. Training data splits into 4 chunks — GPU 0 handles batch chunk 0, GPU 1 handles batch chunk 1, and so on. After each forward and backward pass, GPUs exchange gradient updates with **AllReduce** so every copy stays synchronized. This is what PyTorch's **DistributedDataParallel (DDP)** does. Easy to set up. Works when model fits on one GPU. But PetSnap's 7B model needs 104 GB for training. It does not fit on one A100. Data parallelism alone cannot help.
 
-Then **Fully Sharded Data Parallelism (FSDP)** enters. Instead of replicating whole model on every GPU, FSDP shards parameters, gradients, optimizer states across GPUs. Each GPU holds only 1/N of model memory footprint, where N is number of GPUs. When layer needs full parameters for forward or backward pass, GPUs gather relevant shard, compute, then release it. Our 105 GB training job across 4 GPUs becomes about 26 GB per GPU. Each A100 handles that comfortably.
+Then **Fully Sharded Data Parallelism (FSDP)** enters. Instead of replicating whole model on every GPU, FSDP shards parameters, gradients, optimizer states across GPUs. Each GPU holds only 1/N of model memory footprint, where N is number of GPUs. When layer needs full parameters for forward or backward pass, GPUs gather relevant shard, compute, then release it. Our 104 GB training job across 4 GPUs becomes 26 GB per GPU. Each A100 handles that comfortably.
 
 ```python
 from torch.distributed.fsdp import FullyShardedDataParallel as FSDP
@@ -245,27 +244,27 @@ model = FSDP(
     sharding_strategy=ShardingStrategy.FULL_SHARD,
     mixed_precision=MixedPrecision(param_dtype=torch.bfloat16),
 )
-# 105 GB model → ~26 GB per GPU across 4 A100s
+# 104 GB → 26 GB per GPU across 4 A100s
 # The trade-off: more communication between GPUs, but the model fits
 ```
 
 <figure class="dg">
-<svg viewBox="0 0 480 290" role="img" aria-label="Left: plain data parallel puts the full 105 GB training state on each of four GPUs, above the 80 GB limit. Right: FSDP shards it so each GPU holds about 26 GB.">
+<svg viewBox="0 0 480 290" role="img" aria-label="Left: plain data parallel puts the full 104 GB training state on each of four GPUs, above the 80 GB limit. Right: FSDP shards it so each GPU holds 26 GB.">
 <text class="h" x="16" y="22">DDP vs FSDP on 4 × A100 80 GB</text>
 <text class="s" x="134" y="46" text-anchor="middle">DDP: full copy each</text>
 <text class="s" x="360" y="46" text-anchor="middle">FSDP: 1/4 each</text>
 <path class="lw dash" d="M10,102 H222"/>
 <text class="s wa" x="46" y="96" text-anchor="end">80 GB</text>
 <rect class="bxw" x="50" y="62" width="36" height="168"/><rect class="bxw" x="94" y="62" width="36" height="168"/><rect class="bxw" x="138" y="62" width="36" height="168"/><rect class="bxw" x="182" y="62" width="36" height="168"/>
-<text class="s wa" x="134" y="248" text-anchor="middle">105 GB each: OOM</text>
+<text class="s wa" x="134" y="248" text-anchor="middle">104 GB each: OOM</text>
 <path class="ln dash" d="M260,102 H460"/>
 <text class="s m" x="460" y="96" text-anchor="end">80 GB limit</text>
 <rect class="bxo" x="270" y="188" width="36" height="42"/><rect class="bxo" x="314" y="188" width="36" height="42"/><rect class="bxo" x="358" y="188" width="36" height="42"/><rect class="bxo" x="402" y="188" width="36" height="42"/>
-<text class="s ok" x="356" y="248" text-anchor="middle">~26 GB each: fits</text>
+<text class="s ok" x="356" y="248" text-anchor="middle">26 GB each: fits</text>
 <path class="ln" d="M10,230 H222 M260,230 H460"/>
 <text class="s m" x="16" y="278">FSDP gathers a layer's shard when needed, then frees it.</text>
 </svg>
-<figcaption>Sharding weights, gradients and optimizer states over four GPUs turns one 105 GB job into four 26 GB pieces.</figcaption>
+<figcaption>Sharding weights, gradients and optimizer states over four GPUs turns one 104 GB job into four 26 GB pieces.</figcaption>
 </figure>
 
 **Tensor parallelism** slices differently. It does not split data or full memory footprint. It splits individual layers. Imagine PetSnap transformer layer with weight matrix shape [4096, 16384]. Tensor parallelism splits matrix into 4 columns — GPU 0 handles columns 0–4095, GPU 1 handles 4096–8191, and so on. Each GPU computes part of layer output, then results get combined. NVIDIA's **Megatron-LM** does this. Catch: GPUs must exchange partial results inside every layer. Communication must be extremely fast. NVLink works. InfiniBand does not. So tensor parallelism is viable only inside one node.
