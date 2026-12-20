@@ -21,6 +21,7 @@ import time
 V = (os.environ.get('GITHUB_SHA') or str(int(time.time())))[:10]
 
 SRC, OUT = sys.argv[1], sys.argv[2]
+ASSETS = os.path.join(os.path.dirname(os.path.abspath(SRC)), "assets")
 esc = html.escape
 
 
@@ -87,13 +88,25 @@ def md_html(text):
     return re.sub(r'<pre><code class="language-mermaid">(.*?)</code></pre>', r'<pre class="mermaid">\1</pre>', h, flags=re.S)
 
 
-MERMAID = ('<script src="{up}assets/mermaid.min.js"></script><script>(function(){{if(!window.mermaid)return;'
-           "var c=window.BBMERMAID?window.BBMERMAID():{{securityLevel:'strict'}};c.startOnLoad=false;mermaid.initialize(c);"
-           "mermaid.run({{querySelector:'pre.mermaid'}}).then(bbFitMermaid);addEventListener('resize',bbFitMermaid)}})();"
-           # fit wide diagrams to the column, but never shrink below 75% so labels stay readable (wider ones scroll)
-           "function bbFitMermaid(){{document.querySelectorAll('pre.mermaid svg').forEach(function(g){{var vb=g.viewBox&&g.viewBox.baseVal;"
-           "if(!vb||!vb.width)return;var c=g.parentNode.clientWidth||vb.width,k=Math.max(Math.min(1,c/vb.width),.75);"
-           "g.removeAttribute('height');g.style.width=Math.round(vb.width*k)+'px';g.style.height='auto';g.style.maxWidth='none'}})}}</script>")
+MERMAID = r"""<script>(function(){var els=document.querySelectorAll('pre.mermaid');if(!els.length)return;
+function fit(){document.querySelectorAll('pre.mermaid svg').forEach(function(g){var vb=g.viewBox&&g.viewBox.baseVal;
+if(!vb||!vb.width)return;var c=g.parentNode.clientWidth||vb.width,k=Math.max(Math.min(1,c/vb.width),.75);
+g.removeAttribute('height');g.style.width=Math.round(vb.width*k)+'px';g.style.height='auto';g.style.maxWidth='none'})}
+var booted=false;function boot(){if(booted)return;booted=true;
+var s=document.createElement('script');s.src='__UP__assets/mermaid.min.js';s.onload=function(){
+if(!window.mermaid)return;var c=window.BBMERMAID?window.BBMERMAID():{securityLevel:'strict'};c.startOnLoad=false;
+mermaid.initialize(c);mermaid.run({querySelector:'pre.mermaid'}).then(fit);addEventListener('resize',fit)};
+document.head.appendChild(s)}
+function watch(){if(!('IntersectionObserver' in window)){boot();return}
+var io=new IntersectionObserver(function(es){
+for(var i=0;i<es.length;i++)if(es[i].isIntersecting){io.disconnect();boot();break}},{rootMargin:'0px'});
+els.forEach(function(el){io.observe(el)})}
+/* Never fetch the 3.5 MB diagram library during the first load: wait until the reader
+   scrolls, taps or types (or the page is opened with a hash), then render what is in view. */
+var armed=false;function arm(){if(armed)return;armed=true;
+['scroll','pointerdown','keydown','touchstart'].forEach(function(t){removeEventListener(t,arm,{passive:true})});watch()}
+['scroll','pointerdown','keydown','touchstart'].forEach(function(t){addEventListener(t,arm,{once:true,passive:true})});
+if(location.hash)arm()})();</script>"""
 
 
 def write(rel, content):
@@ -466,9 +479,28 @@ def size_svgs(h):
     return re.sub(r'<svg\s[^>]*?viewBox="0 0 ([0-9.]+) [0-9.]+"[^>]*>', fix, h)
 
 
-def page(title, body, depth, crumbs=None, toc=True, wide=False, home=False):
+def plain(h, n=155):
+    """First words of rendered HTML as a meta description: tags and entities gone, cut on a word."""
+    s = html.unescape(re.sub(r"<[^>]+>", " ", h))
+    s = re.sub(r"\s+", " ", s).strip()
+    if len(s) > n:
+        s = s[:n].rsplit(" ", 1)[0].rstrip(" ,.;:") + "…"
+    return s
+
+
+DIAGRAM_CSS = ""
+_dcss = os.path.join(ASSETS, "diagrams.css")
+if os.path.isfile(_dcss):
+    DIAGRAM_CSS = open(_dcss, encoding="utf-8").read()
+
+
+def page(title, body, depth, crumbs=None, toc=True, wide=False, home=False, desc=None):
     up = "../" * depth
     body = size_svgs(body)
+    desc = desc or f"{title} · BackpropBytes: AI from zero to hero, one topic at a time."
+    # Inline the theme so the first paint waits for nothing (Lighthouse: render-blocking requests).
+    # Font URLs in the CSS are relative to the site root, so re-base them for nested pages.
+    css = (CSS + DIAGRAM_CSS).replace("url(assets/", "url(%sassets/" % up)
     cls = ' class="home"' if home else ""
     cr = ""
     if crumbs:
@@ -480,17 +512,18 @@ def page(title, body, depth, crumbs=None, toc=True, wide=False, home=False):
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230c0e12'/%3E%3Ctext x='16' y='22' font-family='monospace' font-size='15' text-anchor='middle' fill='%23f87f4a'%3Ebb%3C/text%3E%3C/svg%3E">
 <title>{esc(title)} · BackpropBytes</title>
+<meta name="description" content="{esc(desc)}">
 <script>(function(){{var t='dark';try{{if(localStorage.getItem('bb-theme')==='light')t='light'}}catch(e){{}}document.documentElement.setAttribute('data-theme',t)}})();</script>
 <link rel="preload" href="{up}assets/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="{up}assets/fonts/instrument-serif-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="{up}style.css?v={V}"><link rel="stylesheet" href="{up}assets/diagrams.css?v={V}"></head>
+<style>{css}</style></head>
 <body><a class="skip" href="#main">skip to content</a><header class="top"><div class="in"><button class="menu" id="menu" aria-label="Menu">menu</button>
 <a class="brand" href="{up}index.html">backprop<span>bytes</span></a>
 <span class="tlinks"><a href="{up}index.html#parts">Parts</a><a href="{up}graph.html">Graph</a><a href="{up}library.html">Deep dives</a></span>
 <div class="sbox"><input id="q" placeholder="search 500+ topics  ( / )" aria-label="Search" autocomplete="off"><div class="sres" id="sres"></div></div>
 <button class="theme" id="theme" aria-label="Switch to light theme"><i></i></button></div></header>
 <div class="layout{' notoc' if wide or not toc else ''}"><aside id="side"></aside>{main}{'' if wide or not toc else '<aside id="toc"></aside>'}</div>
-<script src="{up}data.js?v={V}"></script><script src="{up}site.js?v={V}"></script>{MERMAID.format(up=up) if 'class="mermaid"' in body else ''}</body></html>"""
+<script src="{up}data.js?v={V}" defer></script><script src="{up}site.js?v={V}" defer></script>{MERMAID.replace('__UP__', up) if 'class="mermaid"' in body else ''}</body></html>"""
 
 
 def pn(prev, nxt, depth):
@@ -535,7 +568,7 @@ for t in done_pages:
         b.append("</ul>")
     b.append(section_box(p, s, t["url"]))
     b.append(pn_for(t["url"]))
-    write(t["url"], page(t["task"], "".join(b), 1, crumbs_for(p, s)))
+    write(t["url"], page(t["task"], "".join(b), 1, crumbs_for(p, s), desc=plain(md_html(body_md))))
 
 # ---------------- long reads (content/book -> notes/) ----------------
 for r in reads:
@@ -543,7 +576,7 @@ for r in reads:
     body = re.sub(r"^#\s+.+\n", "", r["text"], count=1)
     b = [f"<h1>{esc(r['title'])}</h1><p class='muted'>Long read · {esc(p)} › {esc(s)}</p>",
          "<article>" + md_html(body) + "</article>", section_box(p, s, r["url"]), pn_for(r["url"])]
-    write(r["url"], page(r["title"], "".join(b), 1, crumbs_for(p, s)))
+    write(r["url"], page(r["title"], "".join(b), 1, crumbs_for(p, s), desc=plain(md_html(body))))
 
 # ---------------- guides (content/deepdives/<name> -> <name>/) ----------------
 def link_refs(h, href):
@@ -567,10 +600,10 @@ for g in guides:
             + "<h2 id='sections'>All sections</h2><ul class='rows'>" + rows
             + "<li><a href='all.html'><span class='n'>all</span><span>The whole guide on one page</span></a></li></ul>"
             + section_box(p, s, g["url"]) + pn_for(g["url"]))
-    write(g["url"], page(g["title"], body, 1, crumbs_for(p, s)))
+    write(g["url"], page(g["title"], body, 1, crumbs_for(p, s), desc=plain(md_html(g["overview"]["text"]))))
     for x in g["sections"]:
         art = link_refs(md_html(x["text"]), page_href)
-        write(x["url"], page(x["title"], "<article>" + art + "</article>" + pn_for(x["url"]), 1, gc))
+        write(x["url"], page(x["title"], "<article>" + art + "</article>" + pn_for(x["url"]), 1, gc, desc=plain(art)))
     out = [f"<h1>{esc(g['title'])}: the whole guide</h1>",
            "<p class='muted'>Every section below is the full text, stitched in reading order.</p>"]
     for x in [g["overview"]] + g["sections"]:
@@ -579,7 +612,8 @@ for g in guides:
         h = re.sub(r'<h([3-6]) id="[^"]*"', r"<h\1", h)  # keep only section titles in the toc
         h = re.sub(r'<h2 id="[^"]*"', f'<h2 id="s{x["num"]}"', h, count=1)
         out.append("<article>" + link_refs(h, anchor_href) + "</article><hr>")
-    write(g["all_url"], page(g["title"] + ": whole guide", "".join(out), 1, gc + [("Whole guide", None)]))
+    write(g["all_url"], page(g["title"] + ": whole guide", "".join(out), 1, gc + [("Whole guide", None)],
+                             desc=f"The whole {g['title']} guide on one page: every section in reading order."))
 
 # ---------------- redirects (old URLs keep working) ----------------
 for old, new in T["redirects"].items():
@@ -603,14 +637,14 @@ for dv in dives:
     prev = (sib[j - 1]["title"], sib[j - 1]["url"]) if j else None
     nxt = (sib[j + 1]["title"], sib[j + 1]["url"]) if j + 1 < len(sib) else None
     art = re.sub(r'<a href="(?!https?:)[^"]*\.md">(.*?)</a>', r"\1", md_html(dv["text"]))  # source notes are not published
-    write(dv["url"], page(dv["title"], head + "<article>" + art + "</article>" + pn(prev, nxt, 1), 1, crumbs))
+    write(dv["url"], page(dv["title"], head + "<article>" + art + "</article>" + pn(prev, nxt, 1), 1, crumbs, desc=plain(art)))
 
 # ---------------- syllabus pages ----------------
 for p, sy in syllabus.items():
     write(sy["url"], page(p + " · Full syllabus", "<p class='note'>The full outline for this part, every subtopic. "
                           f"The <a href='../{part_url[p]}'>overview</a> shows which topics are done.</p>"
                           "<article class='syl'>" + md_html(sy["text"]) + "</article>", 1,
-                          [("Home", "index.html"), (p, part_url[p]), ("Full syllabus", None)]))
+                          [("Home", "index.html"), (p, part_url[p]), ("Full syllabus", None)], desc=plain(md_html(sy["text"]))))
 
 # ---------------- part pages ----------------
 cards = []
@@ -641,7 +675,8 @@ for pi, p in enumerate(parts):
     prev = (parts[pi - 1], part_url[parts[pi - 1]]) if pi else None
     nxt = (parts[pi + 1], part_url[parts[pi + 1]]) if pi + 1 < len(parts) else None
     b.append(pn(prev, nxt, 1))
-    write(part_url[p], page(p, "".join(b), 1, [("Home", "index.html"), (p, None)]))
+    write(part_url[p], page(p, "".join(b), 1, [("Home", "index.html"), (p, None)],
+                           desc=f"{p}: {dn} of {len(ts)} topics done, {len(sections_of[p])} sections with syllabi and deep dives."))
     cards.append(f"<a class='card' href='{part_url[p]}'><span class='ix'>part {pi + 1:02d}</span><h3>{esc(re.sub(r'^\d+\s+', '', p))}</h3>"
                  f"<div class='muted'>{dn}/{len(ts)} done · {len(sections_of[p])} sections</div><div class='bar'><i style='width:{pct}%'></i></div></a>")
 
@@ -677,13 +712,16 @@ if done_pages:
                 "<a href='graph.html'>open the graph ↗</a></div>")
 home.append("<section class='hsec' id='parts'><p class='lab'>01 / parts</p><div><h2>Twelve parts, <em>from Python to production.</em></h2>"
             f"<div class='grid'>{''.join(cards)}</div></div></section>")
-write("index.html", page("Home", "".join(home), 0, toc=False, home=True))
+write("index.html", page("Home", "".join(home), 0, toc=False, home=True,
+                         desc="BackpropBytes: AI from zero to hero, one topic at a time. Short pages with the idea, a picture, "
+                              "code and recall questions, plus long reads and deep dives across twelve parts."))
 
 # ---------------- graph ----------------
 gbody = ("<div class='gwrap'><div class='glegend'><b>Knowledge graph</b><br>Every part, section and topic. Bright dots are done, grey are upcoming. "
          "Scroll to zoom, drag to move, click a dot to open it.</div><div id='graph'></div></div>"
          "<script src='assets/force-graph.min.js'></script><script src='graph.js?v="+V+"'></script>")
-write("graph.html", page("Knowledge graph", gbody, 0, wide=True))
+write("graph.html", page("Knowledge graph", gbody, 0, wide=True,
+                         desc="The BackpropBytes knowledge graph: every part, section and topic as an interactive map you can zoom, drag and click."))
 
 # ---------------- library ----------------
 lib = ["<h1>Deep dives</h1><p class='muted'>The full study notes behind the short topic pages.</p>"]
@@ -696,7 +734,8 @@ for p in parts:
         tt = by_id[d["topic"]]["task"] if d["topic"] else ""
         lib.append(f"<li><a href='{d['url']}'><span>{esc(d['title'])}</span>" + (f"<span class='b up'>{esc(tt)}</span>" if tt else "") + "</a></li>")
     lib.append("</ul>")
-write("library.html", page("Deep dives", "".join(lib), 0, [("Home", "index.html"), ("Deep dives", None)]))
+write("library.html", page("Deep dives", "".join(lib), 0, [("Home", "index.html"), ("Deep dives", None)],
+                           desc="Every deep-dive note behind the BackpropBytes short topic pages, grouped by part."))
 write("reports.html", "<!doctype html><meta http-equiv='refresh' content='0;url=library.html'>")
 
 # 404 page: GitHub Pages serves it at any missing address, so every link is pinned to the site root with <base>.
@@ -704,7 +743,8 @@ base = re.sub(r"^https?://[^/]+", "", json.load(open(os.path.join(SRC, "tree.jso
 nf = page("Page not found", "<h1>Page not found</h1><p class='muted'>This address is not on the site. It may have moved when the "
           "curriculum was reorganised.</p><p>Try the search box at the top, or go to the <a href='index.html'>home page</a>, the "
           "<a href='index.html#parts'>twelve parts</a> or the <a href='library.html'>deep dives</a>.</p>",
-          0, [("Home", "index.html"), ("Not found", None)], toc=False)
+          0, [("Home", "index.html"), ("Not found", None)], toc=False,
+          desc="This address is not on the BackpropBytes site. Try the search box or the home page.")
 nf = nf.replace('<a class="skip" href="#main">skip to content</a>', "")  # "#main" would point at the home page under <base>
 write("404.html", nf.replace('<meta charset="utf-8">', f'<meta charset="utf-8"><base href="{base}"><meta name="robots" content="noindex">', 1))
 
@@ -716,8 +756,7 @@ write("data.js", "var NAV=%s;var IDX=%s;var GRAPH=%s;" % tuple(
 write("tree.json", json.dumps(T["tree"], ensure_ascii=False, indent=1))
 write(".nojekyll", "")
 import shutil
-adir = os.path.join(os.path.dirname(os.path.abspath(SRC)), "assets")
-if os.path.isdir(adir):
-    shutil.copytree(adir, os.path.join(OUT, "assets"), dirs_exist_ok=True)
+if os.path.isdir(ASSETS):
+    shutil.copytree(ASSETS, os.path.join(OUT, "assets"), dirs_exist_ok=True)
 print(json.dumps({"parts": len(parts), "topics": tot, "done": dn, "topic_pages": len(done_pages),
                   "deep_dives": len(dives), "syllabus_parts": len(syllabus), "syllabus_subtopics": subs}))

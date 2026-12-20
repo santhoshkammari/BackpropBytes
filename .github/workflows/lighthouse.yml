@@ -1,0 +1,32 @@
+name: Lighthouse
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: lighthouse-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  lighthouse:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install markdown
+      - run: python tools/build.py content _site
+      # @lhci/cli 0.18 pulls an ESM-only chrome-launcher, which Node 22 can require().
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: npm install -g @lhci/cli@0.18.0
+      - run: lhci autorun
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lighthouse-report
+          path: .lighthouseci
+          retention-days: 14
