@@ -141,14 +141,14 @@ Before anything else: Python 3 has exactly **two kinds of text**: `str` (Unicode
 ### Source 5: Alakhnandan — Are Python Strings UTF-8? Real-Time Complexity
 **URL:** https://www.alakhnandan.dev/blog/python-string-utf8-complexity-reality-check (search-verified)
 
-- A Python string is an **immutable array of characters**, each character is a 17-bit **Unicode code point**. [checked]
+- A Python string is an **immutable array of characters**, each character is a 21-bit **Unicode code point**. [checked]
 - Python built `utf-8`, `cp1252`, and `unicode_escape` as string types. [checked]
 - Covers the difference between text strings and byte strings. [checked]
 
 ### Source 6: PyMOTW-3 — codecs (deep technical)
 **URL:** https://pymotw.com/3/codecs/index.html
 
-- **CPython 3.x differentiates text vs bytes.** `bytes` = 8-bit values. `str` = sequence of Unicode code points, stored internally as 2 or 4 bytes. [checked]
+- **CPython 3.x differentiates text vs bytes.** `bytes` = 8-bit values. `str` = sequence of Unicode code points, stored internally as 1, 2 or 4 bytes. [checked]
 - **`codecs.open()`** adds `encoding` and `errors` arguments to built-in `open()`. [checked]
 - **Error handling modes:** strict (raises), replace (U+FFFD), ignore, xmlcharrefreplace, backslashreplace. [checked]
 - **The UTF-16 BOM paradox:** Writing with utf-16, reading with utf-8 → `UnicodeDecodeError: 'utf-8' codec can't decode byte 0xff in position 0`. [checked]
@@ -156,7 +156,7 @@ Before anything else: Python 3 has exactly **two kinds of text**: `str` (Unicode
 - **Incremental encoders:** For large data sets, `IncrementalEncoder`. Each call updates internal state; data only returned when state is consistent. `final=True` flushes. [checked]
 - **Network sockets are byte streams.** `send(str)` raises TypeError. Must use `codecs.getreader()/getwriter()` to wrap makefile. [checked]
 - **sys.stdout default encoding** is a common source of UnicodeEncodeError when writing non-ASCII to a terminal. [checked]
-- **WEAK:** Outdated (2016, Python 3.7.9). Newer CPython stores code points as 4 bytes by default. [checked]
+- **WEAK:** Outdated (2016, Python 3.7.9). Newer CPython (3.3+, PEP 393) stores each string with 1, 2 or 4 bytes per character, picked by its widest character. [checked]
 
 <figure class="dg">
 <svg viewBox="0 0 480 262" role="img" aria-label="'hi' encoded as UTF-16 is the bytes ff fe 68 00 69 00, where ff fe is the byte order mark. A UTF-8 reader fails at byte ff in position 0. Without the mark, reading the bytes as UTF-8 gives h, null, i, null: nulls between the letters.">
@@ -330,7 +330,7 @@ Before anything else: Python 3 has exactly **two kinds of text**: `str` (Unicode
 ## What is still missing
 
 - The `with open()` mechanism at the io module level (what actually happens — `__enter__`, `__exit__`)
-- `surrogateescape` error handler (PEP 383, for Windows filenames)
+- `surrogateescape` error handler (PEP 383, for POSIX filenames)
 - Real interview threads about exception handling patterns (GitHub blocked SO at first attempt)
 - The exception scope (Python 3 changed how exception variables are handled in try/except blocks)
 

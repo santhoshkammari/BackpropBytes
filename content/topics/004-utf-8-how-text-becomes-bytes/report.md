@@ -51,14 +51,14 @@ How Python stores text (str), how encodings convert it to bytes, and why knowing
 
 ### Source 2: PyMOTW-3 — codecs (deep technical)
 **URL:** https://pymotw.com/3/codecs/index.html
-- **CPython 3.x differentiates text vs bytes.** `bytes` = 8-bit values. `str` = sequence of Unicode code points, stored internally as 2 or 4 bytes. [checked]
+- **CPython 3.x differentiates text vs bytes.** `bytes` = 8-bit values. `str` = sequence of Unicode code points, stored internally as 1, 2 or 4 bytes. [checked]
 - **`codecs.open()`** adds `encoding` and `errors` arguments to built-in `open()`. [checked]
 - **Error handling modes:** strict (raises), replace (U+FFFD), ignore, xmlcharrefreplace, backslashreplace. [checked]
 - **Bytes + nulls symptom:** reading UTF-16 data as UTF-8 gives `f\x00r\x00a\x00n\x00\x00a\x00i\x00s\x00` — interleaved nulls. Hallmark signature of the bug. [checked]
 - **Incremental encoders:** For large data sets, use `IncrementalEncoder`. Each call updates internal state; data only returned when state is consistent. `final=True` flushes. [checked]
 - **Network sockets are byte streams.** `send(str)` raises TypeError. Must use `codecs.getreader()/getwriter()` to wrap makefile. [checked]
 - **sys.stdout default encoding** is a common source of UnicodeEncodeError when writing non-ASCII to a terminal. [checked]
-- **WEAK:** Outdated (2016, Python 3.7.9). Newer CPython stores code points as 4 bytes by default. [checked]
+- **WEAK:** Outdated (2016, Python 3.7.9). Newer CPython (3.3+, PEP 393) stores each string with 1, 2 or 4 bytes per character, picked by its widest character. [checked]
 
 ### Source 3: Ned Batchelder — Pragmatic Unicode (PyCon 2012)
 **URL:** https://nedbatchelder.com/text/unipain.html
@@ -78,7 +78,7 @@ How Python stores text (str), how encodings convert it to bytes, and why knowing
 - **ASCII compatible:** 128 characters single-byte, so ASCII text in UTF-8 is identical to an ASCII file. 99.1% of webpages use UTF-8 (2026, W3Techs). [checked]
 - **Overlong encodings** (`U+003F` as `0xC0 0xBF`) are a security problem: they bypass `../` and JavaScript validation — the IIS and Apache Tomcat CVE-2008-2938 attacks. [checked]
 - **Error handling:** decode-wrong-sequences → replace with U+FFFD and continue; throwing an exception is a denial-of-service risk (Python 3.0 exited on invalid argv). [checked]
-- **Surrogates (U+D800–U+DFFF)** are illegal in UTF-8; allowed-informally encoded as **WTF-8**; the CESU-8 variant (6 bytes) also exists. Windows filenames permit surrogate halves — the reason `surrogateescape` exists. [checked]
+- **Surrogates (U+D800–U+DFFF)** are illegal in UTF-8; allowed-informally encoded as **WTF-8**; the CESU-8 variant (6 bytes) also exists. POSIX filenames are byte strings that need not be valid in the locale encoding — the reason `surrogateescape` (PEP 383) exists. [checked]
 - **BOM** (0xEF 0xBB 0xBF) is optional/unrecommended in UTF-8; required only when trans-coding from other encodings. [checked]
 
 <figure class="dg">
@@ -148,8 +148,8 @@ How Python stores text (str), how encodings convert it to bytes, and why knowing
 
 ## What is still missing
 
-- PEP 623 (free-threaded 3.3+ per-string compact storage) — why str is stored 4 bytes by default now
-- The `surrogateescape` error handler (Windows filenames)
+- PEP 393 (per-string compact storage: 1, 2 or 4 bytes) and PEP 623 (removing the legacy `wstr` representation)
+- The `surrogateescape` error handler (POSIX filenames)
 - `chardet` — how to detect encoding of unknown files
 - Encoding detection APIs in modern Python (3.11+ `locale.getencoding()`)
 - The `\r\n` vs `\n` newline translation in text mode
