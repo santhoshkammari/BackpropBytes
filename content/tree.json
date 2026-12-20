@@ -6455,10 +6455,16 @@
        "kind": "topic",
        "id": "t412",
        "title": "Learning to rank",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/412-learning-to-rank.html",
+       "source": "content/pages/412.md",
+       "deep_dives": [
+        {
+         "title": "412 — Learning to rank",
+         "url": "topics/412-learning-to-rank.html",
+         "source": "content/topics/412-learning-to-rank/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7711,6 +7717,7 @@
   "notes/large-language-models-nice-to-know-the-weird-wild-edges-of-llms.html",
   "notes/agentic-ai.html",
   "notes/rag-semantic-search.html",
+  "learn/412-learning-to-rank.html",
   "notes/reinforcement-learning.html",
   "notes/classic-generative-models.html",
   "notes/evaluating-generative-models.html",
