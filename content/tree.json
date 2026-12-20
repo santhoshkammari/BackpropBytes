@@ -6005,6 +6005,21 @@
        "url": null,
        "source": null,
        "deep_dives": []
+      },
+      {
+       "kind": "topic",
+       "id": "t503",
+       "title": "Agent-to-agent protocols (A2A and others)",
+       "status": "done",
+       "url": "learn/503-agent-to-agent-protocols-a2a-and-others.html",
+       "source": "content/pages/503.md",
+       "deep_dives": [
+        {
+         "title": "Agent-to-agent protocols (A2A and others)",
+         "url": "topics/503-agent-to-agent-protocols.html",
+         "source": "content/topics/503-agent-to-agent-protocols/report.md"
+        }
+       ]
       }
      ]
     },
@@ -7710,6 +7725,7 @@
   "notes/emerging-patterns-the-frontier-is-shifting-under-our-feet.html",
   "notes/large-language-models-nice-to-know-the-weird-wild-edges-of-llms.html",
   "notes/agentic-ai.html",
+  "learn/503-agent-to-agent-protocols-a2a-and-others.html",
   "notes/rag-semantic-search.html",
   "notes/reinforcement-learning.html",
   "notes/classic-generative-models.html",
