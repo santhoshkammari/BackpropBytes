@@ -6567,10 +6567,16 @@
        "kind": "topic",
        "id": "t422",
        "title": "Misuse & robustness",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/422-misuse-robustness.html",
+       "source": "content/pages/422.md",
+       "deep_dives": [
+        {
+         "title": "422 — Misuse & robustness",
+         "url": "topics/t422-misuse-and-robustness.html",
+         "source": "content/topics/t422-misuse-and-robustness/report.md"
+        }
+       ]
       },
       {
        "kind": "read",
@@ -7712,6 +7718,7 @@
   "notes/agentic-ai.html",
   "notes/rag-semantic-search.html",
   "notes/reinforcement-learning.html",
+  "learn/422-misuse-robustness.html",
   "notes/classic-generative-models.html",
   "notes/evaluating-generative-models.html",
   "notes/generative-models-nice-to-know-generative-models.html",
