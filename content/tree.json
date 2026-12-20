@@ -6361,10 +6361,16 @@
        "kind": "topic",
        "id": "t404",
        "title": "Vector database motivation",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/404-vector-database-motivation.html",
+       "source": "content/pages/404.md",
+       "deep_dives": [
+        {
+         "title": "404 — Vector database motivation",
+         "url": "topics/404-vector-database-motivation.html",
+         "source": "content/topics/404-vector-database-motivation/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7710,6 +7716,7 @@
   "notes/emerging-patterns-the-frontier-is-shifting-under-our-feet.html",
   "notes/large-language-models-nice-to-know-the-weird-wild-edges-of-llms.html",
   "notes/agentic-ai.html",
+  "learn/404-vector-database-motivation.html",
   "notes/rag-semantic-search.html",
   "notes/reinforcement-learning.html",
   "notes/classic-generative-models.html",
