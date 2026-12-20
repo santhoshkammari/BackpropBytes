@@ -158,7 +158,7 @@ Fast/slow is **not only for cycles**. "Find the middle element" is solved identi
 
 ## Relationship to the lane
 
-This is the **"two pointers at different speeds"** pattern — the second of the two-pointer family (item 220's umbrella: Opposite Ends, Fast & Slow, Sliding Window, Same Direction). Items 220–223 were the **opposite-ends (converging)** half, driven by geometric "move the shorter side" logic on a *sorted/linear* array; this item is the **fast/slow** half, driven by *relative speed* on a *linked list* (or an array, e.g. Find the Duplicate Number, LeetCode 42). The shared spine is "two indices advance together and one reaches a condition the other hasn't" — here the meeting *is* the answer (cycle present / cycle start / list middle).
+This is the **"two pointers at different speeds"** pattern — the second of the two-pointer family (item 220's umbrella: Opposite Ends, Fast & Slow, Sliding Window, Same Direction). Items 220–223 were the **opposite-ends (converging)** half, driven by geometric "move the shorter side" logic on a *sorted/linear* array; this item is the **fast/slow** half, driven by *relative speed* on a *linked list* (or an array, e.g. Find the Duplicate Number, LeetCode 287). The shared spine is "two indices advance together and one reaches a condition the other hasn't" — here the meeting *is* the answer (cycle present / cycle start / list middle).
 
 ## The single fact
 
@@ -166,7 +166,7 @@ This is the **"two pointers at different speeds"** pattern — the second of the
 
 ## What is still missing
 - A **worked step-by-step pointer trace** (which node slow/fast point to at each step for a specific cycle) — the code and proof are in hand; a per-iteration node table is a lab exercise. (Lab work.)
-- The **Find the Duplicate Number (LeetCode 42)** array-variant (Floyd applied to arrays, "Floyd cycle detection algorithm in array") and the **Remove loop** variant (named by codeintuition) — not implemented here. (Next lane.)
+- The **Find the Duplicate Number (LeetCode 287)** array-variant (Floyd applied to arrays, "Floyd cycle detection algorithm in array") and the **Remove loop** variant (named by codeintuition) — not implemented here. (Next lane.)
 - The next item: 225 onward.
 
 ## Next targets
