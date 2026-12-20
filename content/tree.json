@@ -800,6 +800,11 @@
          "source": "content/topics/042-boolean-masking/report.md"
         },
         {
+         "title": "43 — np.where and np.select",
+         "url": "topics/043-np-where-and-np-select.html",
+         "source": "content/topics/043-np-where-and-np-select/report.md"
+        },
+        {
          "title": "100 — Reshape and transpose without copying",
          "url": "topics/100-reshape-and-transpose-without-copying.html",
          "source": "content/topics/100-reshape-and-transpose-without-copying/report.md"
