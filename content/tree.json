@@ -6119,10 +6119,16 @@
        "kind": "topic",
        "id": "t382",
        "title": "Framework Selection",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/382-framework-selection.html",
+       "source": "content/pages/382.md",
+       "deep_dives": [
+        {
+         "title": "382 — Framework Selection",
+         "url": "topics/382-framework-selection.html",
+         "source": "content/topics/382-framework-selection/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7710,6 +7716,7 @@
   "notes/emerging-patterns-the-frontier-is-shifting-under-our-feet.html",
   "notes/large-language-models-nice-to-know-the-weird-wild-edges-of-llms.html",
   "notes/agentic-ai.html",
+  "learn/382-framework-selection.html",
   "notes/rag-semantic-search.html",
   "notes/reinforcement-learning.html",
   "notes/classic-generative-models.html",
