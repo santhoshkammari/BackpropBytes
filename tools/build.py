@@ -106,6 +106,7 @@ def write(rel, content):
 # ---------------- load data (one tree: see tools/tree.py and content/tree.json) ----------------
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import tree as treemod
+import flashcards
 T = treemod.load(SRC)
 treemod.dump(T, SRC)  # keep content/tree.json in step with what is built
 topics, by_id, parts, part_slug, part_url = T["topics"], T["by_id"], T["parts"], T["part_slug"], T["part_url"]
@@ -115,6 +116,26 @@ done_pages = [t for t in topics if t["page"]]
 reads_in = lambda p, s: [r for r in reads if r["part"] == p and r["section"] == s]
 guides_in = lambda p, s: [g for g in guides if g["part"] == p and g["section"] == s]
 pos = {u: i for i, (_, u) in enumerate(order)}
+
+
+# ---------------- flashcards (every Recall -> Anki CSV, per part and all) ----------------
+fcards = []
+for t in topics:
+    if t["page"]:
+        tags = "backpropbytes::%s topic-%02d" % (part_slug[t["part"]], t["id"])
+        fcards += [dict(part=t["part"], url=t["url"], front=q, back=a, tags=tags)
+                  for q, a in flashcards.recall(t["page"])]
+for r in reads:
+    tags = "backpropbytes::%s %s" % (part_slug[r["part"]], r["id"])
+    fcards += [dict(part=r["part"], url=r["url"], front=q, back=a, tags=tags)
+              for q, a in flashcards.recall(r["text"])]
+fcards.sort(key=lambda c: pos.get(c["url"], len(order)))
+part_fcards = {p: [c for c in fcards if c["part"] == p] for p in parts}
+for p in parts:
+    if part_fcards[p]:
+        write("flashcards/%s.csv" % part_slug[p], flashcards.csv_text(part_fcards[p], "BackpropBytes::" + p))
+if fcards:
+    write("flashcards/all.csv", flashcards.csv_text(fcards, "BackpropBytes"))
 
 
 def prev_next(url):
@@ -621,6 +642,9 @@ for pi, p in enumerate(parts):
     b = [f"<h1>{esc(p)}</h1><p class='muted'>{dn} of {len(ts)} topics done"
          + (f" · <a href='../{syllabus[p]['url']}'>full syllabus ({syllabus[p]['count']} subtopics)</a>" if p in syllabus else "")
          + f"</p><div class='bar'><i style='width:{pct}%'></i></div>"]
+    if part_fcards[p]:
+        b.append(f"<p class='note'>Recall flashcards: <a href='../flashcards/{part_slug[p]}.csv' download>Anki CSV for this part ({len(part_fcards[p])} cards)</a>"
+                 " · <a href='../flashcards/all.csv' download>all parts</a></p>")
     for s in sections_of[p]:
         b.append(f"<h2 id='{slug(s)}'>{esc(s)}</h2><ul class='rows'>")
         for t in [x for x in ts if x["section"] == s]:
@@ -671,10 +695,16 @@ home = ["<section class='mast'><div class='l'>",
         "</section><hr class='coral'>",
         f"<div class='band'><span><b>{len(parts)}</b>parts</span><span><b>{tot}</b>topics</span><span><b>{dn}</b>done</span>"
         f"<span><b>{len(reads)}</b>long reads</span><span><b>{len(dives)}</b>deep dives</span>" + (f"<span><b>{subs:,}</b>subtopics</span>" if subs else "")
+        + (f"<span><b>{len(fcards)}</b>flashcards</span>" if fcards else "")
         + "<div class='bar'><i style='width:%d%%'></i></div></div>" % (100 * dn // max(tot, 1))]
 if done_pages:
     home.append(f"<div class='chips' style='margin:18px var(--gutter) 0'><a class='pri' href='{done_pages[0]['url']}'>start learning</a>"
                 "<a href='graph.html'>open the graph ↗</a></div>")
+if fcards:
+    home.append("<div class='chips' style='margin:14px var(--gutter) 0'><span class='muted'>flashcards:</span>"
+                "<a href='flashcards/all.csv' download>all parts (Anki CSV)</a>"
+                + "".join(f"<a href='flashcards/{part_slug[p]}.csv' download>part {esc(p[:2])}</a>" for p in parts if part_fcards[p])
+                + "</div>")
 home.append("<section class='hsec' id='parts'><p class='lab'>01 / parts</p><div><h2>Twelve parts, <em>from Python to production.</em></h2>"
             f"<div class='grid'>{''.join(cards)}</div></div></section>")
 write("index.html", page("Home", "".join(home), 0, toc=False, home=True))
@@ -720,4 +750,5 @@ adir = os.path.join(os.path.dirname(os.path.abspath(SRC)), "assets")
 if os.path.isdir(adir):
     shutil.copytree(adir, os.path.join(OUT, "assets"), dirs_exist_ok=True)
 print(json.dumps({"parts": len(parts), "topics": tot, "done": dn, "topic_pages": len(done_pages),
-                  "deep_dives": len(dives), "syllabus_parts": len(syllabus), "syllabus_subtopics": subs}))
+                  "deep_dives": len(dives), "syllabus_parts": len(syllabus), "syllabus_subtopics": subs,
+                  "flashcards": len(fcards)}))
