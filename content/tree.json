@@ -6293,10 +6293,16 @@
        "kind": "topic",
        "id": "t399",
        "title": "Discovery agents",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/399-discovery-agents.html",
+       "source": "content/pages/399.md",
+       "deep_dives": [
+        {
+         "title": "399 — Discovery agents",
+         "url": "topics/t399-discovery-agents.html",
+         "source": "content/topics/t399-discovery-agents/report.md"
+        }
+       ]
       }
      ]
     }
@@ -7710,6 +7716,7 @@
   "notes/emerging-patterns-the-frontier-is-shifting-under-our-feet.html",
   "notes/large-language-models-nice-to-know-the-weird-wild-edges-of-llms.html",
   "notes/agentic-ai.html",
+  "learn/399-discovery-agents.html",
   "notes/rag-semantic-search.html",
   "notes/reinforcement-learning.html",
   "notes/classic-generative-models.html",
