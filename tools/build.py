@@ -90,9 +90,9 @@ def md_html(text):
 MERMAID = ('<script src="{up}assets/mermaid.min.js"></script><script>(function(){{if(!window.mermaid)return;'
            "var c=window.BBMERMAID?window.BBMERMAID():{{securityLevel:'strict'}};c.startOnLoad=false;mermaid.initialize(c);"
            "mermaid.run({{querySelector:'pre.mermaid'}}).then(bbFitMermaid);addEventListener('resize',bbFitMermaid)}})();"
-           # fit wide diagrams to the column, but never shrink below 75% so labels stay readable (wider ones scroll)
+           # fit wide diagrams to the column, but never shrink below 75% (45% on a phone) so labels stay readable (wider ones scroll)
            "function bbFitMermaid(){{document.querySelectorAll('pre.mermaid svg').forEach(function(g){{var vb=g.viewBox&&g.viewBox.baseVal;"
-           "if(!vb||!vb.width)return;var c=g.parentNode.clientWidth||vb.width,k=Math.max(Math.min(1,c/vb.width),.75);"
+           "if(!vb||!vb.width)return;var c=g.parentNode.clientWidth||vb.width,k=Math.max(Math.min(1,c/vb.width),c<480?.45:.75);"
            "g.removeAttribute('height');g.style.width=Math.round(vb.width*k)+'px';g.style.height='auto';g.style.maxWidth='none'}})}}</script>")
 
 
@@ -180,13 +180,13 @@ CSS = r"""
 @font-face{font-family:"IBM Plex Mono";src:url(assets/fonts/ibm-plex-mono-latin-400-italic.woff2) format("woff2");font-weight:400;font-style:italic;font-display:swap}
 @font-face{font-family:"IBM Plex Mono";src:url(assets/fonts/ibm-plex-mono-latin-500-normal.woff2) format("woff2");font-weight:500 600;font-style:normal;font-display:swap}
 :root{--serif:"Instrument Serif","Iowan Old Style","Palatino Linotype",Georgia,serif;--mono:"IBM Plex Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace;
- --gutter:clamp(16px,3.5vw,48px);--measure:118ch;--rule:#f87f4a;--accent:#fe8719;--on-accent:#140504;
+ --gutter:clamp(16px,3.5vw,48px);--head:60px;--measure:118ch;--rule:#f87f4a;--accent:#fe8719;--on-accent:#140504;
  --bg:#0c0e12;--fg:#ebdbb2;--mut:#928374;--faint:#1a1e24;--band:#13161c;--mark:#2c323c;--ink:#f87f4a;--ok:#b8bb26;
  --selection:rgba(196,111,230,.28);--dots:rgba(255,255,255,.04);--glow1:rgba(254,135,25,.06);--glow2:rgba(69,133,136,.05);
  --line:var(--faint);--card:var(--band);--side:var(--bg);--acc:var(--ink);--accbg:rgba(248,127,74,.08);--up:var(--mut);--code:var(--band);color-scheme:dark}
 :root[data-theme="light"]{--bg:#f4eee2;--fg:#282828;--mut:#665c54;--faint:#e3dbc9;--band:#ded5c2;--mark:#bdae93;--ink:#9d3c13;--ok:#5f5c0b;
  --selection:rgba(120,90,255,.28);--dots:rgba(0,0,0,.05);--glow1:rgba(254,135,25,.04);--glow2:rgba(69,133,136,.04);--accbg:rgba(248,127,74,.12);color-scheme:light}
-*,*::before,*::after{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:76px}
+*,*::before,*::after{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:calc(var(--head) + 16px)}
 body{margin:0;background:var(--bg);color:var(--fg);font:400 15px/1.6 var(--mono);-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%;transition:background-color .3s,color .3s}
 body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
  background:radial-gradient(900px circle at 75% 25%,var(--glow1),transparent 70%),radial-gradient(800px circle at 25% 75%,var(--glow2),transparent 70%),radial-gradient(var(--dots) 1px,transparent 1px) 0 0/24px 24px}
@@ -211,8 +211,8 @@ header.top .in{height:60px;padding:0 var(--gutter);display:flex;gap:20px;align-i
 .theme i{width:14px;height:14px;border-radius:50%;border:1px solid var(--fg);background:linear-gradient(90deg,var(--fg) 50%,transparent 50%);transition:transform .5s cubic-bezier(.6,0,.2,1)}
 :root[data-theme="dark"] .theme i{transform:rotate(180deg)}
 /* layout */
-.layout{display:grid;grid-template-columns:290px minmax(0,1fr) 240px;min-height:calc(100vh - 60px)}
-#side{position:sticky;top:60px;height:calc(100vh - 60px);overflow:auto;border-right:1px solid var(--faint);padding:16px 10px 48px 14px;font-size:13px}
+.layout{display:grid;grid-template-columns:290px minmax(0,1fr) 240px;min-height:calc(100vh - var(--head))}
+#side{position:sticky;top:var(--head);height:calc(100vh - var(--head));overflow:auto;border-right:1px solid var(--faint);padding:16px 10px 48px 14px;font-size:13px}
 #side .tools{display:flex;gap:6px;padding:0 4px 12px;flex-wrap:wrap}
 #side .tools a,#side .tools label{font-size:11.5px;border:1px solid var(--mark);border-radius:999px;padding:3px 10px;color:var(--fg);cursor:pointer;user-select:none;text-decoration:none;text-transform:lowercase}
 #side .tools a:hover{border-color:var(--rule);color:var(--ink)}#side .tools input{vertical-align:-2px;margin:0 5px 0 0;accent-color:var(--rule)}
@@ -234,7 +234,7 @@ header.top .in{height:60px;padding:0 var(--gutter);display:flex;gap:20px;align-i
 #side.doneonly li.up{display:none}
 main{padding:28px clamp(18px,3vw,52px) 88px;min-width:0;width:100%}
 main.home{max-width:none;padding:0 0 88px}
-#toc{position:sticky;top:60px;height:calc(100vh - 60px);overflow:auto;padding:30px 16px;font-size:12px}
+#toc{position:sticky;top:var(--head);height:calc(100vh - var(--head));overflow:auto;padding:30px 16px;font-size:12px}
 #toc b{display:block;color:var(--mut);font-size:11px;font-weight:400;text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px}
 #toc b::before{content:"";display:inline-block;width:18px;height:3px;background:var(--rule);vertical-align:middle;margin-right:10px}
 #toc a{display:block;color:var(--mut);padding:3px 0 3px 12px;border-left:1px solid var(--faint);text-decoration:none;line-height:1.45}#toc a.l3{padding-left:22px}
@@ -242,9 +242,20 @@ main.home{max-width:none;padding:0 0 88px}
 .layout.notoc{grid-template-columns:290px minmax(0,1fr)}
 @media (max-width:1150px){.layout,.layout.notoc{grid-template-columns:270px minmax(0,1fr)}#toc{display:none}}
 @media (max-width:860px){.layout{display:block}.menu{display:block}.tlinks{display:none}.sbox{max-width:none;flex:1}
- #side{position:fixed;left:0;top:60px;width:86vw;max-width:330px;z-index:25;background:var(--bg);transform:translateX(-105%);transition:transform .2s;box-shadow:0 0 40px rgba(0,0,0,.45)}
+ #side{position:fixed;left:0;top:var(--head);width:86vw;max-width:330px;z-index:25;background:var(--bg);transform:translateX(-105%);transition:transform .2s;box-shadow:0 0 40px rgba(0,0,0,.45)}
  body.navopen #side{transform:none}main{padding:20px 16px 72px}}
-@media (max-width:520px){header.top .in{height:54px;gap:12px}.brand{font-size:22px}.theme{flex-basis:30px;width:30px;height:30px}}
+@media (max-width:520px){:root{--head:104px}
+ header.top .in{height:var(--head);gap:8px 10px;padding:8px var(--gutter);flex-wrap:wrap;align-content:center}
+ .brand{font-size:22px}.menu{height:40px;padding:0 12px}
+ .theme{flex-basis:40px;width:40px;height:40px;margin-left:auto}
+ .sbox{order:3;flex:1 1 100%;width:100%}.sbox input{height:40px}.sres{top:44px}
+ #side{width:92vw;padding-top:10px}
+ #side summary{padding:8px}#side li a,#side li span,#side a.lk{padding:8px 10px}
+ .pn{flex-direction:column;gap:10px}.pn a.nx{text-align:left}
+ ul.rows li>a{flex-wrap:wrap}ul.rows li>a>span:first-child{min-width:0;overflow-wrap:anywhere}
+ .b{white-space:normal;max-width:100%;text-align:right}
+ .glegend{max-width:calc(100% - 2 * var(--gutter));padding:10px 12px;font-size:11.5px}.glegend b{font-size:22px}}
+@media (max-width:640px){article .dg svg{min-width:0!important}}
 /* type */
 .crumb{font-size:12px;color:var(--mut);margin-bottom:10px;text-transform:lowercase}.crumb a{color:var(--mut)}
 h1{font:400 clamp(36px,4.4vw,58px)/1.05 var(--serif);letter-spacing:-.025em;margin:.1em 0 .35em;overflow-wrap:anywhere}
@@ -325,7 +336,7 @@ article svg,article .dg{max-width:100%}
 @media (max-width:860px){.mast,.hsec{grid-template-columns:minmax(0,1fr)}.start{padding-top:24px}.hsec .lab{margin-bottom:10px}}
 @media (max-width:640px){.btn,.chips a.pri{font-size:13px;padding:8px 14px 9px}}
 /* graph page */
-#graph{width:100%;height:calc(100vh - 60px)}.gwrap{position:relative}
+#graph{width:100%;height:calc(100vh - var(--head));height:calc(100dvh - var(--head))}.gwrap{position:relative}
 .glegend{position:absolute;left:var(--gutter);top:16px;z-index:2;background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(14px);border:1px solid var(--mark);border-radius:8px;padding:12px 16px;font-size:12.5px;max-width:320px;color:var(--mut)}
 .glegend b{display:block;font:400 26px/1.1 var(--serif);color:var(--fg);margin-bottom:6px}
 footer{margin-top:64px;color:var(--mut);font-size:13px;border-top:1px solid var(--faint);padding-top:14px}
