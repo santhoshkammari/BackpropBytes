@@ -4305,10 +4305,16 @@
        "kind": "topic",
        "id": "t244",
        "title": "Exact but IO-aware: FlashAttention 1 → 2 → 3 → 4",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/244-exact-but-io-aware-flashattention-1-2-3-4.html",
+       "source": "content/pages/244.md",
+       "deep_dives": [
+        {
+         "title": "Exact but IO-aware: FlashAttention 1 → 2 → 3 → 4",
+         "url": "topics/t244-flashattention-io-aware.html",
+         "source": "content/topics/t244-flashattention-io-aware/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7668,6 +7674,7 @@
   "notes/seq2seq-the-birth-of-attention.html",
   "notes/self-attention-the-transformer.html",
   "notes/bert-gpt-the-two-paradigms.html",
+  "learn/244-exact-but-io-aware-flashattention-1-2-3-4.html",
   "notes/state-space-models-mamba.html",
   "notes/interpretability-efficient-architectures.html",
   "notes/sequence-models-attention-nice-to-know-the-transformer-variant-zoo.html",
