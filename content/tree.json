@@ -6232,10 +6232,16 @@
        "kind": "topic",
        "id": "t393",
        "title": "Evaluation & observability",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/393-evaluation-observability.html",
+       "source": "content/pages/393.md",
+       "deep_dives": [
+        {
+         "title": "393 — Evaluation & Observability",
+         "url": "topics/t393-evaluation-observability.html",
+         "source": "content/topics/t393-evaluation-observability/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7710,6 +7716,7 @@
   "notes/emerging-patterns-the-frontier-is-shifting-under-our-feet.html",
   "notes/large-language-models-nice-to-know-the-weird-wild-edges-of-llms.html",
   "notes/agentic-ai.html",
+  "learn/393-evaluation-observability.html",
   "notes/rag-semantic-search.html",
   "notes/reinforcement-learning.html",
   "notes/classic-generative-models.html",
