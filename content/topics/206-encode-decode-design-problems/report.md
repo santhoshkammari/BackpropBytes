@@ -7,7 +7,7 @@
 
 ## What we are looking at
 
-The **encode/decode design problem** (LeetCode 271, "Encode and Decode Strings") is: given a list of strings that may contain *any* of the 256 ASCII characters (including delimiters, digits, punctuation), implement two functions:
+The **encode/decode design problem** (LeetCode 271, "Encode and Decode Strings") is: given a list of strings that may contain *any* of the 128 ASCII characters (including delimiters, digits, punctuation; LeetCode's constraint says 256, counting all 8-bit values), implement two functions:
 - `encode(strs)` — squeeze the list into **one string**,
 - `decode(s)` — rebuild **exactly** the original list,
 
