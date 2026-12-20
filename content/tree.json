@@ -5838,10 +5838,16 @@
        "kind": "topic",
        "id": "t360",
        "title": "Prompt-level reasoning lineage",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/360-prompt-level-reasoning-lineage.html",
+       "source": "content/pages/360.md",
+       "deep_dives": [
+        {
+         "title": "360 — Prompt-level reasoning lineage",
+         "url": "topics/t360-prompt-level-reasoning-lineage.html",
+         "source": "content/topics/t360-prompt-level-reasoning-lineage/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7706,6 +7712,7 @@
   "vllm/14-source-tree.html",
   "notes/prompt-engineering.html",
   "notes/llm-evaluation.html",
+  "learn/360-prompt-level-reasoning-lineage.html",
   "notes/reasoning-inference-time-scaling.html",
   "notes/emerging-patterns-the-frontier-is-shifting-under-our-feet.html",
   "notes/large-language-models-nice-to-know-the-weird-wild-edges-of-llms.html",
