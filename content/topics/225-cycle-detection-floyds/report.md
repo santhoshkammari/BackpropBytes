@@ -166,7 +166,7 @@ It is the only approach that is O(n) time and O(1) space **without modifying the
 
 **NeetCode 287 (three, array-specific):**
 1. **Modifying the array** when not allowed (negative marking / in-place sort mutate).
-2. **Off-by-one index mapping** — values are [1,n] but indices are [0,n-1]; value n maps to index n-1.
+2. **Off-by-one index mapping** — the array has n+1 slots (indices [0,n]) and values [1,n]; value n maps to index n, and index 0 is only the start, never a target.
 3. **Meeting point ≠ duplicate** — the phase-1 meeting is not the duplicate; the duplicate is the phase-2 meeting (the cycle entry).
 
 ## Complexity
