@@ -6649,6 +6649,21 @@
        "deep_dives": []
       },
       {
+       "kind": "topic",
+       "id": "t503",
+       "title": "Video generation models",
+       "status": "done",
+       "url": "learn/503-video-generation-models.html",
+       "source": "content/pages/503.md",
+       "deep_dives": [
+        {
+         "title": "503 — Video generation models",
+         "url": "topics/503-video-generation-models.html",
+         "source": "content/topics/503-video-generation-models/report.md"
+        }
+       ]
+      },
+      {
        "kind": "read",
        "id": "read-ch14-02",
        "title": "Diffusion Models",
@@ -7715,6 +7730,7 @@
   "notes/classic-generative-models.html",
   "notes/evaluating-generative-models.html",
   "notes/generative-models-nice-to-know-generative-models.html",
+  "learn/503-video-generation-models.html",
   "notes/diffusion-models.html",
   "notes/modern-breakthroughs-in-generative-ai.html",
   "notes/fairness-bias-detection.html",
