@@ -415,7 +415,7 @@ Status: ✅ Done · 🟡 In progress · ⬜ Todo
 | 407 | 11 Retrieval, Search & Generative Models | Question Answering & RAG | From QA to RAG | ⬜ Todo |
 | 408 | 11 Retrieval, Search & Generative Models | Question Answering & RAG | The basic pipeline | ⬜ Todo |
 | 409 | 11 Retrieval, Search & Generative Models | Question Answering & RAG | Evaluating RAG | ⬜ Todo |
-| 410 | 11 Retrieval, Search & Generative Models | Question Answering & RAG | RAG lineage: naive → advanced → corrective → graph / agentic | ⬜ Todo |
+| 410 | 11 Retrieval, Search & Generative Models | Question Answering & RAG | RAG lineage: naive → advanced → corrective → graph / agentic | ✅ Done |
 | 411 | 11 Retrieval, Search & Generative Models | Question Answering & RAG | Shipping it | ⬜ Todo |
 | 412 | 11 Retrieval, Search & Generative Models | Ranking & Recommender Systems | Learning to rank | ⬜ Todo |
 | 413 | 11 Retrieval, Search & Generative Models | Ranking & Recommender Systems | Recommender lineage: CF → MF → deep/two-tower → sequential → generative | ⬜ Todo |
