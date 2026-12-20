@@ -198,6 +198,11 @@
          "source": "content/topics/021-lists-dynamic-arrays-amortized-o1-when-they-hurt/report.md"
         },
         {
+         "title": "023 — Dict from first principles",
+         "url": "topics/023-dict-from-first-principles.html",
+         "source": "content/topics/023-dict-from-first-principles/report.md"
+        },
+        {
          "title": "024 — Hashing, collisions, and resizing",
          "url": "topics/024-hashing-collisions-and-resizing.html",
          "source": "content/topics/024-hashing-collisions-and-resizing/report.md"
