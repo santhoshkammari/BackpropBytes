@@ -6239,6 +6239,21 @@
       },
       {
        "kind": "topic",
+       "id": "t592",
+       "title": "Evaluating agents",
+       "status": "done",
+       "url": "learn/592-evaluating-agents.html",
+       "source": "content/pages/592.md",
+       "deep_dives": [
+        {
+         "title": "592 — Evaluating agents",
+         "url": "topics/592-evaluating-agents.html",
+         "source": "content/topics/592-evaluating-agents/report.md"
+        }
+       ]
+      },
+      {
+       "kind": "topic",
        "id": "t394",
        "title": "Safety & sandboxing",
        "status": "up",
@@ -7710,6 +7725,7 @@
   "notes/emerging-patterns-the-frontier-is-shifting-under-our-feet.html",
   "notes/large-language-models-nice-to-know-the-weird-wild-edges-of-llms.html",
   "notes/agentic-ai.html",
+  "learn/592-evaluating-agents.html",
   "notes/rag-semantic-search.html",
   "notes/reinforcement-learning.html",
   "notes/classic-generative-models.html",
