@@ -6078,10 +6078,16 @@
        "kind": "topic",
        "id": "t379",
        "title": "Putting it together",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/379-putting-it-together.html",
+       "source": "content/pages/379.md",
+       "deep_dives": [
+        {
+         "title": "379 — Putting it together",
+         "url": "topics/t379-putting-it-together.html",
+         "source": "content/topics/t379-putting-it-together/report.md"
+        }
+       ]
       }
      ]
     },
@@ -7710,6 +7716,7 @@
   "notes/emerging-patterns-the-frontier-is-shifting-under-our-feet.html",
   "notes/large-language-models-nice-to-know-the-weird-wild-edges-of-llms.html",
   "notes/agentic-ai.html",
+  "learn/379-putting-it-together.html",
   "notes/rag-semantic-search.html",
   "notes/reinforcement-learning.html",
   "notes/classic-generative-models.html",
