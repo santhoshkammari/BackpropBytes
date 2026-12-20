@@ -4115,10 +4115,16 @@
        "kind": "topic",
        "id": "t227",
        "title": "Word embeddings: one-hot → word2vec → GloVe → fastText → contextual",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/227-word-embeddings-one-hot-word2vec-glove-fasttext-contextual.html",
+       "source": "content/pages/227.md",
+       "deep_dives": [
+        {
+         "title": "227 — Word embeddings: one-hot → word2vec → GloVe → fastText → contextual",
+         "url": "topics/227-word-embeddings-lineage.html",
+         "source": "content/topics/227-word-embeddings-lineage/report.md"
+        }
+       ]
       }
      ]
     },
@@ -7666,6 +7672,7 @@
   "notes/training-deep-networks-nice-to-know-training-deep-networks.html",
   "notes/recurrent-models-rnn-lstm-gru.html",
   "notes/seq2seq-the-birth-of-attention.html",
+  "learn/227-word-embeddings-one-hot-word2vec-glove-fasttext-contextual.html",
   "notes/self-attention-the-transformer.html",
   "notes/bert-gpt-the-two-paradigms.html",
   "notes/state-space-models-mamba.html",
