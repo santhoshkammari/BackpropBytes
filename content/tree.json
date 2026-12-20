@@ -4245,10 +4245,16 @@
        "kind": "topic",
        "id": "t239",
        "title": "Choosing a paradigm",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/239-choosing-a-paradigm.html",
+       "source": "content/pages/239.md",
+       "deep_dives": [
+        {
+         "title": "239 — Choosing a paradigm",
+         "url": "topics/239-choosing-a-paradigm.html",
+         "source": "content/topics/239-choosing-a-paradigm/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7667,6 +7673,7 @@
   "notes/recurrent-models-rnn-lstm-gru.html",
   "notes/seq2seq-the-birth-of-attention.html",
   "notes/self-attention-the-transformer.html",
+  "learn/239-choosing-a-paradigm.html",
   "notes/bert-gpt-the-two-paradigms.html",
   "notes/state-space-models-mamba.html",
   "notes/interpretability-efficient-architectures.html",
