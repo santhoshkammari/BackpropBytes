@@ -391,7 +391,7 @@ Status: ✅ Done · 🟡 In progress · ⬜ Todo
 | 383 | 10 Agents | Agent Frameworks | LangChain → LangGraph | ⬜ Todo |
 | 384 | 10 Agents | Agent Frameworks | Microsoft: AutoGen + Semantic Kernel → Agent Framework | ⬜ Todo |
 | 385 | 10 Agents | Agent Frameworks | OpenAI: Swarm → Agents SDK | ⬜ Todo |
-| 386 | 10 Agents | Agent Frameworks | Role-based crews | ⬜ Todo |
+| 386 | 10 Agents | Agent Frameworks | Role-based crews | ✅ Done |
 | 387 | 10 Agents | Multi-Agent Systems | Bottlenecks of Single Agents | ⬜ Todo |
 | 388 | 10 Agents | Multi-Agent Systems | Orchestration Patterns | ⬜ Todo |
 | 389 | 10 Agents | Multi-Agent Systems | Communication | ⬜ Todo |

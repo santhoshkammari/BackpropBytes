@@ -6155,10 +6155,16 @@
        "kind": "topic",
        "id": "t386",
        "title": "Role-based crews",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/386-role-based-crews.html",
+       "source": "content/pages/386.md",
+       "deep_dives": [
+        {
+         "title": "386 — Role-based crews",
+         "url": "topics/t386-role-based-crews.html",
+         "source": "content/topics/t386-role-based-crews/report.md"
+        }
+       ]
       }
      ]
     },
@@ -7710,6 +7716,7 @@
   "notes/emerging-patterns-the-frontier-is-shifting-under-our-feet.html",
   "notes/large-language-models-nice-to-know-the-weird-wild-edges-of-llms.html",
   "notes/agentic-ai.html",
+  "learn/386-role-based-crews.html",
   "notes/rag-semantic-search.html",
   "notes/reinforcement-learning.html",
   "notes/classic-generative-models.html",
