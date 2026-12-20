@@ -4073,10 +4073,16 @@
        "kind": "topic",
        "id": "t224",
        "title": "The attention lineage: Bahdanau → Luong → self-attention",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/224-the-attention-lineage-bahdanau-luong-self-attention.html",
+       "source": "content/pages/224.md",
+       "deep_dives": [
+        {
+         "title": "224 — The attention lineage: Bahdanau → Luong → self-attention",
+         "url": "topics/224-attention-lineage-bahdanau-luong-self-attention.html",
+         "source": "content/topics/224-attention-lineage-bahdanau-luong-self-attention/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7665,6 +7671,7 @@
   "notes/scaling-efficiency.html",
   "notes/training-deep-networks-nice-to-know-training-deep-networks.html",
   "notes/recurrent-models-rnn-lstm-gru.html",
+  "learn/224-the-attention-lineage-bahdanau-luong-self-attention.html",
   "notes/seq2seq-the-birth-of-attention.html",
   "notes/self-attention-the-transformer.html",
   "notes/bert-gpt-the-two-paradigms.html",
