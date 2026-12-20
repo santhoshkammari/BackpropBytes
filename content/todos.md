@@ -369,7 +369,7 @@ Status: ✅ Done · 🟡 In progress · ⬜ Todo
 | 361 | 09 Large Language Models | Reasoning & Frontiers | Test-time compute and reasoning models | ⬜ Todo |
 | 362 | 09 Large Language Models | Reasoning & Frontiers | RL for reasoning lineage | ⬜ Todo |
 | 363 | 09 Large Language Models | Reasoning & Frontiers | Latent and recurrent reasoning | ⬜ Todo |
-| 364 | 09 Large Language Models | Reasoning & Frontiers | Frontier directions | ⬜ Todo |
+| 364 | 09 Large Language Models | Reasoning & Frontiers | Frontier directions | ✅ Done |
 | 365 | 10 Agents | What an Agent Is — the LLM Core | Agent Architecture | ⬜ Todo |
 | 366 | 10 Agents | What an Agent Is — the LLM Core | Classical agent taxonomy | ⬜ Todo |
 | 367 | 10 Agents | What an Agent Is — the LLM Core | LLMs as the reasoning core | ⬜ Todo |

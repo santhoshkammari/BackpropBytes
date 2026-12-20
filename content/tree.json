@@ -5874,10 +5874,16 @@
        "kind": "topic",
        "id": "t364",
        "title": "Frontier directions",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/364-frontier-directions.html",
+       "source": "content/pages/364.md",
+       "deep_dives": [
+        {
+         "title": "364 — Frontier directions: eight bets at the edge of LLM research",
+         "url": "topics/t364-frontier-directions.html",
+         "source": "content/topics/t364-frontier-directions/report.md"
+        }
+       ]
       },
       {
        "kind": "read",
@@ -7706,6 +7712,7 @@
   "vllm/14-source-tree.html",
   "notes/prompt-engineering.html",
   "notes/llm-evaluation.html",
+  "learn/364-frontier-directions.html",
   "notes/reasoning-inference-time-scaling.html",
   "notes/emerging-patterns-the-frontier-is-shifting-under-our-feet.html",
   "notes/large-language-models-nice-to-know-the-weird-wild-edges-of-llms.html",
