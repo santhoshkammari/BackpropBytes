@@ -5736,10 +5736,16 @@
        "kind": "topic",
        "id": "t352",
        "title": "Long-form generation",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/352-long-form-generation.html",
+       "source": "content/pages/352.md",
+       "deep_dives": [
+        {
+         "title": "t352 — Long-form generation",
+         "url": "topics/t352-long-form-generation.html",
+         "source": "content/topics/t352-long-form-generation/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7704,6 +7710,7 @@
   "vllm/12-config-observability.html",
   "vllm/13-multimodal-lora.html",
   "vllm/14-source-tree.html",
+  "learn/352-long-form-generation.html",
   "notes/prompt-engineering.html",
   "notes/llm-evaluation.html",
   "notes/reasoning-inference-time-scaling.html",
