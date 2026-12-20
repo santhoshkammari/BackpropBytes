@@ -6265,11 +6265,17 @@
       {
        "kind": "topic",
        "id": "t396",
-       "title": "Computer-use agents",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "title": "Computer-use and browser agents",
+       "status": "done",
+       "url": "learn/396-computer-use-and-browser-agents.html",
+       "source": "content/pages/396.md",
+       "deep_dives": [
+        {
+         "title": "396 — Computer-use and browser agents",
+         "url": "topics/396-computer-use-and-browser-agents.html",
+         "source": "content/topics/396-computer-use-and-browser-agents/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7710,6 +7716,7 @@
   "notes/emerging-patterns-the-frontier-is-shifting-under-our-feet.html",
   "notes/large-language-models-nice-to-know-the-weird-wild-edges-of-llms.html",
   "notes/agentic-ai.html",
+  "learn/396-computer-use-and-browser-agents.html",
   "notes/rag-semantic-search.html",
   "notes/reinforcement-learning.html",
   "notes/classic-generative-models.html",
