@@ -5745,10 +5745,16 @@
        "kind": "topic",
        "id": "t353",
        "title": "Multilingual",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/353-multilingual.html",
+       "source": "content/pages/353.md",
+       "deep_dives": [
+        {
+         "title": "353 — Multilingual",
+         "url": "topics/353-multilingual.html",
+         "source": "content/topics/353-multilingual/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7704,6 +7710,7 @@
   "vllm/12-config-observability.html",
   "vllm/13-multimodal-lora.html",
   "vllm/14-source-tree.html",
+  "learn/353-multilingual.html",
   "notes/prompt-engineering.html",
   "notes/llm-evaluation.html",
   "notes/reasoning-inference-time-scaling.html",
