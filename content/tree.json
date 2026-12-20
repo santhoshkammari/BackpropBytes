@@ -4022,10 +4022,16 @@
        "kind": "topic",
        "id": "t220",
        "title": "The vanilla RNN",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/220-the-vanilla-rnn.html",
+       "source": "content/pages/220.md",
+       "deep_dives": [
+        {
+         "title": "220 — The vanilla RNN",
+         "url": "topics/t220-vanilla-rnn.html",
+         "source": "content/topics/t220-vanilla-rnn/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7664,6 +7670,7 @@
   "notes/training-debugging-stability.html",
   "notes/scaling-efficiency.html",
   "notes/training-deep-networks-nice-to-know-training-deep-networks.html",
+  "learn/220-the-vanilla-rnn.html",
   "notes/recurrent-models-rnn-lstm-gru.html",
   "notes/seq2seq-the-birth-of-attention.html",
   "notes/self-attention-the-transformer.html",
