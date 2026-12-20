@@ -5417,6 +5417,21 @@
        "deep_dives": []
       },
       {
+       "kind": "topic",
+       "id": "t503",
+       "title": "Long context: RoPE scaling, YaRN and attention sinks",
+       "status": "done",
+       "url": "learn/503-long-context-rope-scaling-yarn-and-attention-sinks.html",
+       "source": "content/pages/503.md",
+       "deep_dives": [
+        {
+         "title": "503 — Long context: RoPE scaling, YaRN and attention sinks",
+         "url": "topics/503-long-context-rope-scaling-yarn-attention-sinks.html",
+         "source": "content/topics/503-long-context-rope-scaling-yarn-attention-sinks/report.md"
+        }
+       ]
+      },
+      {
        "kind": "read",
        "id": "read-ch12-02",
        "title": "LLM Families & Architecture",
@@ -7685,6 +7700,7 @@
   "notes/text-generation-and-translation.html",
   "notes/natural-language-processing-nice-to-know-natural-language-processing.html",
   "notes/llm-training-pretraining-scaling-fundamentals.html",
+  "learn/503-long-context-rope-scaling-yarn-and-attention-sinks.html",
   "notes/llm-families-architecture.html",
   "notes/alignment-safety.html",
   "notes/efficient-llms-quantization-peft.html",
