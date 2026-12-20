@@ -1060,6 +1060,11 @@
        "source": "content/pages/29.md",
        "deep_dives": [
         {
+         "title": "059 — Standing on FORTRAN Shoulders",
+         "url": "topics/059-standing-on-fortran-shoulders.html",
+         "source": "content/topics/059-standing-on-fortran-shoulders/report.md"
+        },
+        {
          "title": "060 — Sparse Matrices — When Your Data is Mostly Nothing",
          "url": "topics/060-sparse-matrices-when-your-data-is-mostly-nothing.html",
          "source": "content/topics/060-sparse-matrices-when-your-data-is-mostly-nothing/report.md"
