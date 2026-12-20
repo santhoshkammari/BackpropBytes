@@ -5529,10 +5529,16 @@
        "kind": "topic",
        "id": "t340",
        "title": "Distillation and combining methods",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/340-distillation-and-combining-methods.html",
+       "source": "content/pages/340.md",
+       "deep_dives": [
+        {
+         "title": "340 — Distillation and Combining Methods",
+         "url": "topics/t340-distillation-and-combining-methods.html",
+         "source": "content/topics/t340-distillation-and-combining-methods/report.md"
+        }
+       ]
       },
       {
        "kind": "read",
@@ -7687,6 +7693,7 @@
   "notes/llm-training-pretraining-scaling-fundamentals.html",
   "notes/llm-families-architecture.html",
   "notes/alignment-safety.html",
+  "learn/340-distillation-and-combining-methods.html",
   "notes/efficient-llms-quantization-peft.html",
   "notes/llm-production-serving-inference.html",
   "vllm/index.html",
