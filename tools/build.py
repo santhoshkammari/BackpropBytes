@@ -8,6 +8,7 @@ Inputs (all under content/):
   map.json           topic ID -> list of deep-dive folders in topics/
   topics/<folder>/   long deep-dive notes (report.md or report/README.md)
   syllabus/NN.md     full syllabus outline for part NN
+  parts/NN.md        part page front text: outcomes, who it's for, prerequisites, time, reading order
   book/chNN/*.md     long reads, shown under their curriculum section as notes/<slug>.html
   deepdives/<name>/  guides (e.g. vLLM), shown under their section as <name>/...
   placement.json     which section each long read and guide belongs to
@@ -110,6 +111,7 @@ T = treemod.load(SRC)
 treemod.dump(T, SRC)  # keep content/tree.json in step with what is built
 topics, by_id, parts, part_slug, part_url = T["topics"], T["by_id"], T["parts"], T["part_slug"], T["part_url"]
 sections_of, sec_url, dives, dives_of, syllabus = T["sections_of"], T["sec_url"], T["dives"], T["dives_of"], T["syllabus"]
+parts_front = T["parts_front"]
 reads, guides, order = T["reads"], T["guides"], T["order"]
 done_pages = [t for t in topics if t["page"]]
 reads_in = lambda p, s: [r for r in reads if r["part"] == p and r["section"] == s]
@@ -275,6 +277,13 @@ ul.rows li>a:hover{background:var(--band);color:var(--ink)}ul.rows li.up>span{co
 .btn,.chips a.pri{display:inline-flex;align-items:center;gap:.5em;font:500 14px/1 var(--mono);padding:11px 16px 12px;border-radius:999px;border:1px solid var(--accent);background:var(--accent);color:var(--on-accent);text-decoration:none;transition:background-color .2s,color .2s,border-color .2s}
 .btn:hover,.chips a.pri:hover{background:var(--fg);border-color:var(--fg);color:var(--bg)}
 .note{border:1px solid var(--faint);border-left:3px solid var(--rule);border-radius:6px;padding:12px 16px;background:var(--band);font-size:13px}
+/* part page front matter: outcomes, who it's for, time, reading order */
+.front{margin:22px 0 30px;padding:4px 22px 14px;border-left:3px solid var(--rule);background:var(--band);border-radius:0 8px 8px 0;font-size:14px}
+.front>p:first-child{color:var(--mut);margin-top:14px}
+.front h2{font-size:23px;margin:22px 0 8px}
+.front ul,.front ol{padding-left:22px;margin:6px 0 0}.front li{margin:5px 0}
+.front p{max-width:var(--measure)}
+.front strong{color:var(--ink);font-weight:500}
 /* article */
 article{font-size:15px;line-height:1.7;overflow-wrap:break-word}
 article pre{background:var(--band);border:1px solid var(--faint);border-radius:6px;padding:14px 16px;overflow-x:auto;font-size:13px;line-height:1.5}
@@ -621,6 +630,8 @@ for pi, p in enumerate(parts):
     b = [f"<h1>{esc(p)}</h1><p class='muted'>{dn} of {len(ts)} topics done"
          + (f" · <a href='../{syllabus[p]['url']}'>full syllabus ({syllabus[p]['count']} subtopics)</a>" if p in syllabus else "")
          + f"</p><div class='bar'><i style='width:{pct}%'></i></div>"]
+    if parts_front.get(p):
+        b.append("<section class='front'>" + md_html(parts_front[p]) + "</section>")
     for s in sections_of[p]:
         b.append(f"<h2 id='{slug(s)}'>{esc(s)}</h2><ul class='rows'>")
         for t in [x for x in ts if x["section"] == s]:

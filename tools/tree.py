@@ -15,6 +15,7 @@ Shape of content/tree.json:
 
 Inputs (all under content/):
   todos.md, pages/NN.md, map.json, topics/, syllabus/NN.md   the curriculum (see tools/build.py)
+  parts/NN.md                                                  front text of part page NN
   book/chNN/MM-slug.md                                         long reads (text of the old "book")
   deepdives/<name>/NN-slug.md                                  guides, e.g. the vLLM deep dive
   placement.json                                               where each long read and guide sits
@@ -94,6 +95,12 @@ def load(SRC):
             txt = open(f, encoding="utf-8").read()
             n = re.search(r"^(\d+) topics", txt, re.M)
             syllabus[p] = dict(text=txt, count=int(n.group(1)) if n else 0, url="syllabus/%s.html" % part_slug[p])
+
+    parts_front = {}
+    for p in parts:
+        f = os.path.join(SRC, "parts", p[:2] + ".md")
+        if os.path.isfile(f):
+            parts_front[p] = open(f, encoding="utf-8").read()
 
     # ---------- placement ----------
     pl = json.load(open(os.path.join(SRC, "placement.json"), encoding="utf-8"))
@@ -214,6 +221,7 @@ def load(SRC):
 
     return dict(topics=topics, by_id=by_id, parts=parts, part_slug=part_slug, part_url=part_url,
                 sections_of=sections_of, sec_url=sec_url, dives=dives, dives_of=dives_of, syllabus=syllabus,
+                parts_front=parts_front,
                 reads=reads, guides=guides, order=order, redirects=redirects, tree=tree)
 
 
