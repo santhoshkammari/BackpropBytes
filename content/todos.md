@@ -366,7 +366,7 @@ Status: ✅ Done · 🟡 In progress · ⬜ Todo
 | 358 | 09 Large Language Models | Evaluation, Safety & Interpretability | Hallucination | ⬜ Todo |
 | 359 | 09 Large Language Models | Evaluation, Safety & Interpretability | Mechanistic interpretability | ⬜ Todo |
 | 360 | 09 Large Language Models | Reasoning & Frontiers | Prompt-level reasoning lineage | ⬜ Todo |
-| 361 | 09 Large Language Models | Reasoning & Frontiers | Test-time compute and reasoning models | ⬜ Todo |
+| 361 | 09 Large Language Models | Reasoning & Frontiers | Test-time compute and reasoning models | ✅ Done |
 | 362 | 09 Large Language Models | Reasoning & Frontiers | RL for reasoning lineage | ⬜ Todo |
 | 363 | 09 Large Language Models | Reasoning & Frontiers | Latent and recurrent reasoning | ⬜ Todo |
 | 364 | 09 Large Language Models | Reasoning & Frontiers | Frontier directions | ⬜ Todo |
