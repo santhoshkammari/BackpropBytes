@@ -178,7 +178,7 @@ Status: ✅ Done · 🟡 In progress · ⬜ Todo
 | 170 | 04 Classical Machine Learning | Unsupervised & Representation Learning | Self-supervised & representation learning | ⬜ Todo |
 | 171 | 05 Deep Learning | From Neuron to Multilayer Perceptron | The Artificial Neuron | ⬜ Todo |
 | 172 | 05 Deep Learning | From Neuron to Multilayer Perceptron | The Perceptron — A Neuron That Learns | ⬜ Todo |
-| 173 | 05 Deep Learning | From Neuron to Multilayer Perceptron | The XOR Wall | ⬜ Todo |
+| 173 | 05 Deep Learning | From Neuron to Multilayer Perceptron | The XOR Wall | ✅ Done |
 | 174 | 05 Deep Learning | From Neuron to Multilayer Perceptron | Stacking Layers — The Multilayer Perceptron | ⬜ Todo |
 | 175 | 05 Deep Learning | From Neuron to Multilayer Perceptron | The Universal Approximation Theorem | ⬜ Todo |
 | 176 | 05 Deep Learning | From Neuron to Multilayer Perceptron | Deep MLP training challenges | ⬜ Todo |
