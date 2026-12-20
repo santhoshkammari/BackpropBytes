@@ -79,6 +79,23 @@ a light toggle, coral rules) and the full-width layout: content fills the space 
 text lines stay at a readable length, and code, tables and diagrams use the full width.
 This is the default for every page, and `AGENTS.md` requires it.
 
+## Page views
+
+The site counts page views with [GoatCounter](https://www.goatcounter.com/): no cookies, no
+personal data, just the page path and the referrer, so the owner can see which pages people read
+and where they come from. There is one setting, at the top of `tools/build.py`:
+
+```
+GOATCOUNTER = os.environ.get("BB_GOATCOUNTER", "backpropbytes")
+```
+
+- `GOATCOUNTER` is your GoatCounter site code, the `<code>` in `https://<code>.goatcounter.com`.
+  Create a free account there and use its code; the default is `backpropbytes`.
+- Set it to an empty string (or run `BB_GOATCOUNTER= python tools/build.py content _site`) to turn
+  analytics off, for example in a local build.
+- The 404 page is never counted: it is served at any missing address, so counting it would only
+  record broken links.
+
 ## Add or update pages
 
 1. Read `content/tree.json` to see where the page belongs.
