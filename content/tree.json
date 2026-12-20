@@ -6110,10 +6110,16 @@
        "kind": "topic",
        "id": "t381",
        "title": "Framework Motivation",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/381-framework-motivation.html",
+       "source": "content/pages/381.md",
+       "deep_dives": [
+        {
+         "title": "381 — Framework Motivation",
+         "url": "topics/t381-framework-motivation.html",
+         "source": "content/topics/t381-framework-motivation/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7710,6 +7716,7 @@
   "notes/emerging-patterns-the-frontier-is-shifting-under-our-feet.html",
   "notes/large-language-models-nice-to-know-the-weird-wild-edges-of-llms.html",
   "notes/agentic-ai.html",
+  "learn/381-framework-motivation.html",
   "notes/rag-semantic-search.html",
   "notes/reinforcement-learning.html",
   "notes/classic-generative-models.html",
