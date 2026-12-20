@@ -423,7 +423,7 @@ Status: ✅ Done · 🟡 In progress · ⬜ Todo
 | 415 | 11 Retrieval, Search & Generative Models | Reinforcement Learning, Simulation & Embodied AI | RL foundations | ⬜ Todo |
 | 416 | 11 Retrieval, Search & Generative Models | Reinforcement Learning, Simulation & Embodied AI | Simulation & digital twins | ⬜ Todo |
 | 417 | 11 Retrieval, Search & Generative Models | Reinforcement Learning, Simulation & Embodied AI | Embodied AI | ⬜ Todo |
-| 418 | 11 Retrieval, Search & Generative Models | Generative Model Families & Their Evaluation | Autoencoders → VAEs | ⬜ Todo |
+| 418 | 11 Retrieval, Search & Generative Models | Generative Model Families & Their Evaluation | Autoencoders → VAEs | ✅ Done |
 | 419 | 11 Retrieval, Search & Generative Models | Generative Model Families & Their Evaluation | GANs | ⬜ Todo |
 | 420 | 11 Retrieval, Search & Generative Models | Generative Model Families & Their Evaluation | Flows, energy & score models, autoregressive | ⬜ Todo |
 | 421 | 11 Retrieval, Search & Generative Models | Generative Model Families & Their Evaluation | Evaluating generative models | ⬜ Todo |
