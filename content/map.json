@@ -328,6 +328,9 @@
   "218-queue-and-deque",
   "219-queue-via-two-stacks"
  ],
+ "225": [
+  "t225-differentiable-memory"
+ ],
  "45": [
   "220-opposite-end-two-pointers",
   "221-sorted-array-pair-search",

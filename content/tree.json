@@ -4082,10 +4082,16 @@
        "kind": "topic",
        "id": "t225",
        "title": "Side road: differentiable memory",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/225-side-road-differentiable-memory.html",
+       "source": "content/pages/225.md",
+       "deep_dives": [
+        {
+         "title": "225 — Side road: differentiable memory: Neural Turing Machines, The Differentiable Everything Insight",
+         "url": "topics/t225-differentiable-memory.html",
+         "source": "content/topics/t225-differentiable-memory/report.md"
+        }
+       ]
       },
       {
        "kind": "read",
@@ -7665,6 +7671,7 @@
   "notes/scaling-efficiency.html",
   "notes/training-deep-networks-nice-to-know-training-deep-networks.html",
   "notes/recurrent-models-rnn-lstm-gru.html",
+  "learn/225-side-road-differentiable-memory.html",
   "notes/seq2seq-the-birth-of-attention.html",
   "notes/self-attention-the-transformer.html",
   "notes/bert-gpt-the-two-paradigms.html",
