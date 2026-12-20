@@ -4040,10 +4040,16 @@
        "kind": "topic",
        "id": "t222",
        "title": "Putting RNNs to work",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/222-putting-rnns-to-work.html",
+       "source": "content/pages/222.md",
+       "deep_dives": [
+        {
+         "title": "222 — Putting RNNs to work",
+         "url": "topics/t222-putting-rnns-to-work.html",
+         "source": "content/topics/t222-putting-rnns-to-work/report.md"
+        }
+       ]
       },
       {
        "kind": "read",
@@ -7664,6 +7670,7 @@
   "notes/training-debugging-stability.html",
   "notes/scaling-efficiency.html",
   "notes/training-deep-networks-nice-to-know-training-deep-networks.html",
+  "learn/222-putting-rnns-to-work.html",
   "notes/recurrent-models-rnn-lstm-gru.html",
   "notes/seq2seq-the-birth-of-attention.html",
   "notes/self-attention-the-transformer.html",
