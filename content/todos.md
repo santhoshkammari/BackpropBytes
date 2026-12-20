@@ -440,7 +440,7 @@ Status: ✅ Done · 🟡 In progress · ⬜ Todo
 | 432 | 11 Retrieval, Search & Generative Models | Applied Domains | Anomaly detection | ⬜ Todo |
 | 433 | 11 Retrieval, Search & Generative Models | Applied Domains | Tabular ML in production | ⬜ Todo |
 | 434 | 11 Retrieval, Search & Generative Models | Applied Domains | Time-series deep learning | ⬜ Todo |
-| 435 | 11 Retrieval, Search & Generative Models | Applied Domains | Biology & AI | ⬜ Todo |
+| 435 | 11 Retrieval, Search & Generative Models | Applied Domains | Biology & AI | ✅ Done |
 | 436 | 11 Retrieval, Search & Generative Models | Applied Domains | Entity resolution | ⬜ Todo |
 | 437 | 11 Retrieval, Search & Generative Models | Applied Domains | Knowledge graphs | ⬜ Todo |
 | 438 | 11 Retrieval, Search & Generative Models | Applied Domains | Neurosymbolic AI | ⬜ Todo |
