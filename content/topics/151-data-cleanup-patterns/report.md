@@ -116,7 +116,7 @@ Data cleanup patterns: the first gate every real pipeline must pass. `fillna` re
 - "Basic fillna() with a Scalar Value": `df.fillna(0)`. Caveat: "filling a price column with 0 is misleading -- it suggests the product is free."
 - Full signature: `DataFrame.fillna(value=None, method=None, axis=None, inplace=False, limit=None)`.
 - "fillna() with a Dictionary: Different Values per Column" — the recommended production pattern, per-column dict of fill values.
-- "Forward Fill (ffill) and Backward Fill (bfill)": "Forward fill carries the last known value forward; backward fill takes the next known value backward." pandas 2.1+ gives `df.ffill()` and `df.bfill()` directly.
+- "Forward Fill (ffill) and Backward Fill (bfill)": "Forward fill carries the last known value forward; backward fill takes the next known value backward." `df.ffill()` and `df.bfill()` have done this directly for a long time (Series.ffill is already in the pandas 0.20 release notes); pandas 2.1 deprecated `fillna(method=...)` in their favour.
 - "Limiting Propagation with limit": "critical for time-series data where you want to fill small gaps but flag longer outages for manual review."
 - "fillna() with Mean, Median, and Mode": mean for symmetric, median for skewed/outliers, mode for categorical.
 - "For machine learning pipelines, consider using sklearn.impute.SimpleImputer which integrates with scikit-learn pipelines."

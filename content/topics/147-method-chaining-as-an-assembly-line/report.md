@@ -6,7 +6,7 @@
 **Method:** Hunt goldmines → deep-read like code → point notes → grow report
 
 ## What we are looking at
-Method chaining: every pandas method returns the object, so steps compose into a line. `pipe` injects your own Python functions into that same line by feeding the DataFrame as the first positional argument, which keeps the code reading top-to-bottom as steps rather than nested calls. GroupBy operations chain too — `.groupby` + `.pipe` + named aggregation — and the doc strongly prefers built-in GroupBy operations over UDF `apply` for speed.
+Method chaining: most pandas methods return a new object, so steps compose into a line; `inplace=True` methods return `None` and break the chain. `pipe` injects your own Python functions into that same line by feeding the DataFrame as the first positional argument, which keeps the code reading top-to-bottom as steps rather than nested calls. GroupBy operations chain too — `.groupby` + `.pipe` + named aggregation — and the doc strongly prefers built-in GroupBy operations over UDF `apply` for speed.
 
 ## Deep reads
 
@@ -141,7 +141,7 @@ Method chaining: every pandas method returns the object, so steps compose into a
 - Chained named aggregation: "(grouped['C'].agg([('foo', 'sum'), ('bar', 'mean'), ('baz', 'std')]))".
 
 ## The single fact
-**Chaining = every method returns the object; `pipe` makes your functions join the same line; built-ins stay ahead of `apply` for speed.**
+**Chaining = most methods return the object (`inplace=True` returns `None`); `pipe` makes your functions join the same line; built-ins stay ahead of `apply` for speed.**
 
 ## Source list
 1. `pandas-basics-chain.md` — method chaining + pipe

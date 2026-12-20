@@ -6,7 +6,7 @@
 **Method:** Hunt goldmines → deep-read like code → point notes → grow report
 
 ## What we are looking at
-The silent NaN factory: pandas does not have one missing value — it has three sentinels, and each one behaves differently. `np.nan` is the NA sentinel for NumPy dtypes (float), and it is the special float that is **not equal to itself** — `np.nan == np.nan` is `False`. This makes equality tests silent failures: a boolean mask like `df == np.nan` returns all False even when the NaN is right there. `NaT` is the sentinel for dates, and `pd.NA` is the sentinel for nullable dtypes, which were added so you could keep Int64, float64, Boolean, and string dtypes with missing values without the coercion history. Every NaN in a float column coerces the type (integer → float64, boolean → object), and `isna()` catches NaN, None, and NaT at once while `==` never does.
+The silent NaN factory: pandas does not have one missing value — it has three sentinels, and each one behaves differently. `np.nan` is the NA sentinel for NumPy dtypes (float), and it is the special float that is **not equal to itself** — `np.nan == np.nan` is `False`. This makes equality tests silent failures: a boolean mask like `df == np.nan` returns all False even when the NaN is right there. `NaT` is the sentinel for dates, and `pd.NA` is the sentinel for nullable dtypes, which were added so you could keep Int64, Float64, Boolean, and string dtypes with missing values without the coercion history. Every NaN in a float column coerces the type (integer → float64, boolean → object), and `isna()` catches NaN, None, and NaT at once while `==` never does.
 
 ## Deep reads
 
