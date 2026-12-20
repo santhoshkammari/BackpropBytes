@@ -238,6 +238,11 @@
        "source": "content/pages/07.md",
        "deep_dives": [
         {
+         "title": "031 — Functions as values",
+         "url": "topics/031-functions-as-values.html",
+         "source": "content/topics/031-functions-as-values/report.md"
+        },
+        {
          "title": "034 — map, filter, reduce",
          "url": "topics/034-map-filter-reduce.html",
          "source": "content/topics/034-map-filter-reduce/report.md"
