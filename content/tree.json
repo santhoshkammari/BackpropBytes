@@ -5315,10 +5315,16 @@
        "kind": "topic",
        "id": "t322",
        "title": "Orientation — the whole field in one place",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/322-orientation-the-whole-field-in-one-place.html",
+       "source": "content/pages/322.md",
+       "deep_dives": [
+        {
+         "title": "322 — Orientation: the whole field in one place",
+         "url": "topics/t322-orientation-whole-field.html",
+         "source": "content/topics/t322-orientation-whole-field/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7684,6 +7690,7 @@
   "notes/the-nlp-task-landscape.html",
   "notes/text-generation-and-translation.html",
   "notes/natural-language-processing-nice-to-know-natural-language-processing.html",
+  "learn/322-orientation-the-whole-field-in-one-place.html",
   "notes/llm-training-pretraining-scaling-fundamentals.html",
   "notes/llm-families-architecture.html",
   "notes/alignment-safety.html",
