@@ -6558,10 +6558,16 @@
        "kind": "topic",
        "id": "t421",
        "title": "Evaluating generative models",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/421-evaluating-generative-models.html",
+       "source": "content/pages/421.md",
+       "deep_dives": [
+        {
+         "title": "421 — Evaluating Generative Models",
+         "url": "topics/421-evaluating-generative-models.html",
+         "source": "content/topics/421-evaluating-generative-models/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7712,6 +7718,7 @@
   "notes/agentic-ai.html",
   "notes/rag-semantic-search.html",
   "notes/reinforcement-learning.html",
+  "learn/421-evaluating-generative-models.html",
   "notes/classic-generative-models.html",
   "notes/evaluating-generative-models.html",
   "notes/generative-models-nice-to-know-generative-models.html",
