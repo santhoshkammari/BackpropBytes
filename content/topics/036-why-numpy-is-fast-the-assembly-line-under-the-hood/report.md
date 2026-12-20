@@ -60,7 +60,7 @@ Why NumPy is fast: the assembly line. Contiguous memory, no type checks, compile
 ### Source 7: NumPy Memory Alignment
 **URL:** https://bandit.ai/... (search-verified)
 
-- Memory alignment: data buffers are aligned to cache line boundaries.
+- Memory alignment: data buffers are aligned for the dtype (multiples of `itemsize`), not to cache-line boundaries.
 - [checked]
 
 ### Source 8: Why NumPy Is Fast (blog)

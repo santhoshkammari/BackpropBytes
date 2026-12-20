@@ -109,7 +109,7 @@ The four ingredients: shape, dtype, strides, data buffer. Every NumPy array is o
 
 - **The offset formula:** `offset = sum(np.array(i) * a.strides)` for element `(i[0], i[1], ..., i[n])`.
 - **Example:** 32-bit int array `[[0..4],[5..9]]` → strides (20, 4). 4 bytes for the next column, 20 bytes (5 values) for the next row.
-- **Multi-dimensional:** `y = reshape(arange(2*3*4), (2,3,4))` → strides (48, 16, 4).
+- **Multi-dimensional:** `y = reshape(arange(2*3*4, dtype=np.int32), (2,3,4))` → strides (48, 16, 4).
 - **Warning:** setting `arr.strides` directly is discouraged; `as_strided` preferred.
 - Strides are in **bytes**, not elements, and need not be multiples of itemsize (strided slices).
 - [checked]
@@ -196,7 +196,7 @@ The four ingredients: shape, dtype, strides, data buffer. Every NumPy array is o
 - The offset formula `n_offset = Σ s_k n_k`.
 - **C order:** strides computed so trailing dimension is contiguous.
 - **F order:** leading dimension contiguous.
-- **Alignment rules:** data buffers aligned to cache-line boundaries.
+- **Alignment rules:** an array is aligned when the base offset and every element offset are multiples of `itemsize` (not necessarily cache-line boundaries).
 - [checked]
 
 ### Source 4: arXiv — Array Programming with NumPy (2020)
@@ -274,7 +274,7 @@ Plus metadata: `nd`, `base`, `flags` (C_CONTIGUOUS / F_CONTIGUOUS / ALIGNED / OW
 
 `offset = Σ strides[k] * index[k]` → element address = `data + offset`.
 
-For `mat[4][5]` (int32): `data + 4*20 + 5*4` = `data + 60 + 20` = 60 + 20.
+For `mat[4][5]` (int32): `data + 4*20 + 5*4` = `data + 80 + 20` = 100.
 
 For a strided view `arr[::2]`: strides = 8 instead of 4. Jump 2 elements.
 
