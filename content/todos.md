@@ -253,7 +253,7 @@ Status: ✅ Done · 🟡 In progress · ⬜ Todo
 | 245 | 06 Sequence Models & Transformers | Efficient Attention and Long Context | KV cache and head sharing: MHA → MQA → GQA → MLA | ⬜ Todo |
 | 246 | 06 Sequence Models & Transformers | Efficient Attention and Long Context | Serving: making decode fast | ⬜ Todo |
 | 247 | 06 Sequence Models & Transformers | Efficient Attention and Long Context | Long context | ⬜ Todo |
-| 248 | 06 Sequence Models & Transformers | Efficient Attention and Long Context | Recent architecture tweaks (2024–26 papers) | ⬜ Todo |
+| 248 | 06 Sequence Models & Transformers | Efficient Attention and Long Context | Recent architecture tweaks (2024–26 papers) | ✅ Done |
 | 249 | 06 Sequence Models & Transformers | Conditional Compute, Merging and Compression | Mixture of Experts lineage: Switch → Mixtral → DeepSeekMoE | ⬜ Todo |
 | 250 | 06 Sequence Models & Transformers | Conditional Compute, Merging and Compression | Model merging and editing | ⬜ Todo |
 | 251 | 06 Sequence Models & Transformers | Conditional Compute, Merging and Compression | Compression and efficiency engineering | ⬜ Todo |

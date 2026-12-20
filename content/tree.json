@@ -4341,10 +4341,16 @@
        "kind": "topic",
        "id": "t248",
        "title": "Recent architecture tweaks (2024–26 papers)",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/248-recent-architecture-tweaks-2024-26-papers.html",
+       "source": "content/pages/248.md",
+       "deep_dives": [
+        {
+         "title": "248 — Recent architecture tweaks (2024–26 papers)",
+         "url": "topics/248-recent-architecture-tweaks.html",
+         "source": "content/topics/248-recent-architecture-tweaks/report.md"
+        }
+       ]
       },
       {
        "kind": "read",
@@ -7668,6 +7674,7 @@
   "notes/seq2seq-the-birth-of-attention.html",
   "notes/self-attention-the-transformer.html",
   "notes/bert-gpt-the-two-paradigms.html",
+  "learn/248-recent-architecture-tweaks-2024-26-papers.html",
   "notes/state-space-models-mamba.html",
   "notes/interpretability-efficient-architectures.html",
   "notes/sequence-models-attention-nice-to-know-the-transformer-variant-zoo.html",
