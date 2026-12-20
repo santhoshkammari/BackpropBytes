@@ -5324,10 +5324,16 @@
        "kind": "topic",
        "id": "t323",
        "title": "Pretraining data",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/323-pretraining-data.html",
+       "source": "content/pages/323.md",
+       "deep_dives": [
+        {
+         "title": "323 — Pretraining data",
+         "url": "topics/t323-pretraining-data.html",
+         "source": "content/topics/t323-pretraining-data/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7684,6 +7690,7 @@
   "notes/the-nlp-task-landscape.html",
   "notes/text-generation-and-translation.html",
   "notes/natural-language-processing-nice-to-know-natural-language-processing.html",
+  "learn/323-pretraining-data.html",
   "notes/llm-training-pretraining-scaling-fundamentals.html",
   "notes/llm-families-architecture.html",
   "notes/alignment-safety.html",
