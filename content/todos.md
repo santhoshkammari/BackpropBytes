@@ -383,7 +383,7 @@ Status: ✅ Done · 🟡 In progress · ⬜ Todo
 | 375 | 10 Agents | Memory & Context | State vs. Memory | ⬜ Todo |
 | 376 | 10 Agents | Memory & Context | Short-term (in-context) | ⬜ Todo |
 | 377 | 10 Agents | Memory & Context | Long-term (persistent) | ⬜ Todo |
-| 378 | 10 Agents | Memory & Context | Memory operations & failures | ⬜ Todo |
+| 378 | 10 Agents | Memory & Context | Memory operations & failures | ✅ Done |
 | 379 | 10 Agents | Memory & Context | Putting it together | ⬜ Todo |
 | 380 | 10 Agents | Planning & Decomposition | Planning and Decomposition | ⬜ Todo |
 | 381 | 10 Agents | Agent Frameworks | Framework Motivation | ⬜ Todo |
