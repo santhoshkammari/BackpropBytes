@@ -6531,10 +6531,16 @@
        "kind": "topic",
        "id": "t418",
        "title": "Autoencoders → VAEs",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/418-autoencoders-vaes.html",
+       "source": "content/pages/418.md",
+       "deep_dives": [
+        {
+         "title": "418 — Autoencoders → VAEs",
+         "url": "topics/418-autoencoders-to-vaes.html",
+         "source": "content/topics/418-autoencoders-to-vaes/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7712,6 +7718,7 @@
   "notes/agentic-ai.html",
   "notes/rag-semantic-search.html",
   "notes/reinforcement-learning.html",
+  "learn/418-autoencoders-vaes.html",
   "notes/classic-generative-models.html",
   "notes/evaluating-generative-models.html",
   "notes/generative-models-nice-to-know-generative-models.html",
