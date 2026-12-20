@@ -4218,10 +4218,16 @@
        "kind": "topic",
        "id": "t236",
        "title": "Looking inside: probing and interpretability",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/236-looking-inside-probing-and-interpretability.html",
+       "source": "content/pages/236.md",
+       "deep_dives": [
+        {
+         "title": "236 — Looking inside: probing and interpretability",
+         "url": "topics/t236-looking-inside-probing-interpretability.html",
+         "source": "content/topics/t236-looking-inside-probing-interpretability/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7667,6 +7673,7 @@
   "notes/recurrent-models-rnn-lstm-gru.html",
   "notes/seq2seq-the-birth-of-attention.html",
   "notes/self-attention-the-transformer.html",
+  "learn/236-looking-inside-probing-and-interpretability.html",
   "notes/bert-gpt-the-two-paradigms.html",
   "notes/state-space-models-mamba.html",
   "notes/interpretability-efficient-architectures.html",
