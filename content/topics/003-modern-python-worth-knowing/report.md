@@ -95,7 +95,7 @@ Python 3.10/3.11/3.12/3.13 ship major features that changed how you write Python
 **URL:** https://docs.python.org/3.13/whatsnew/3.10.html
 
 - **Structural pattern match** — `match/case` statements. [checked]
-- **`X | Y` unions** — Type hints use builtin generics: `list[int]`, `X | Y` for unions. [checked]
+- **`X | Y` unions** (PEP 604) — `X | Y` for unions in type hints; builtin generics like `list[int]` came earlier, in 3.9 (PEP 585). [checked]
 - **PEP 626: Precise line numbers in tracebacks** — Better SyntaxErrors. [checked]
 - **Improved error messages** — `did_you_mean` for function arguments and variables. [checked]
 
@@ -145,7 +145,7 @@ Python 3.10/3.11/3.12/3.13 ship major features that changed how you write Python
 
 Every release cycles the same thing: **speed** (C faster, faster startup) + **syntax** (new language features) + **dedup** (removing old API). The 2026-2027 era is defined by:
 1. **3.10** — `match/case`, union types, precise tracebacks
-2. **3.11** — F-strings, exception groups, 10-60% speedup, `tomllib`
+2. **3.11** — Exception groups, fine-grained tracebacks, 10-60% speedup, `tomllib`
 3. **3.12** — Type parameters, f-strings formalized, per-interpreter GIL, comprehensions inlined, comprehension `str` deleted
 4. **3.13** — Free-threading (`python3.13t`), JIT, `copy.replace()`
 
