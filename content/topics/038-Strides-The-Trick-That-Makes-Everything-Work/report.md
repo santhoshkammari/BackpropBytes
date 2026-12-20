@@ -150,8 +150,8 @@ Example: `arr = np.array([[1,2,3],[11,12,13]])` (uint8, C order):
 <figcaption>In C order with strides (3, 1), one row step jumps 3 bytes and one column step jumps 1 byte, so [1, 2] lands on byte 5.</figcaption>
 </figure>
 
-Example: F order → strides = (1, 3).
-- `arr[1, 2]` → offset = 1*1 + 2*3 = 7 → data + 7.
+Example: F order → strides = (1, 2).
+- `arr[1, 2]` → offset = 1*1 + 2*2 = 5 → data + 5.
 
 ## The Trick (why it matters)
 
