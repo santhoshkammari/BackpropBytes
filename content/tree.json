@@ -5778,10 +5778,16 @@
        "kind": "topic",
        "id": "t355",
        "title": "Evaluation",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/355-evaluation.html",
+       "source": "content/pages/355.md",
+       "deep_dives": [
+        {
+         "title": "Evaluation",
+         "url": "topics/t355-evaluation.html",
+         "source": "content/topics/t355-evaluation/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7705,6 +7711,7 @@
   "vllm/13-multimodal-lora.html",
   "vllm/14-source-tree.html",
   "notes/prompt-engineering.html",
+  "learn/355-evaluation.html",
   "notes/llm-evaluation.html",
   "notes/reasoning-inference-time-scaling.html",
   "notes/emerging-patterns-the-frontier-is-shifting-under-our-feet.html",
