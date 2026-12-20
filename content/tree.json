@@ -6404,10 +6404,16 @@
        "kind": "topic",
        "id": "t408",
        "title": "The basic pipeline",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/408-the-basic-pipeline.html",
+       "source": "content/pages/408.md",
+       "deep_dives": [
+        {
+         "title": "The basic pipeline",
+         "url": "topics/t408-basic-rag-pipeline.html",
+         "source": "content/topics/t408-basic-rag-pipeline/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7710,6 +7716,7 @@
   "notes/emerging-patterns-the-frontier-is-shifting-under-our-feet.html",
   "notes/large-language-models-nice-to-know-the-weird-wild-edges-of-llms.html",
   "notes/agentic-ai.html",
+  "learn/408-the-basic-pipeline.html",
   "notes/rag-semantic-search.html",
   "notes/reinforcement-learning.html",
   "notes/classic-generative-models.html",
