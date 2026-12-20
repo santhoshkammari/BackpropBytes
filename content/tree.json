@@ -5298,13 +5298,7 @@
    "title": "09 Large Language Models",
    "url": "parts/09-large-language-models.html",
    "syllabus": "syllabus/09-large-language-models.html",
-   "deep_dives": [
-    {
-     "title": "vLLM V1 Engine and Model Runner V2 — Deep-Dive Report",
-     "url": "topics/vllm-understand.html",
-     "source": "content/topics/vllm-understand/report/README.md"
-    }
-   ],
+   "deep_dives": [],
    "sections": [
     {
      "id": "s9_0",
@@ -5673,6 +5667,10 @@
         {
          "title": "14. The full vLLM source tree",
          "url": "vllm/14-source-tree.html"
+        },
+        {
+         "title": "vLLM V1 Engine and Model Runner V2 — Deep-Dive Report",
+         "url": "vllm/15-v1-engine-mrv2-report.html"
         },
         {
          "title": "The whole guide on one page",
@@ -7704,6 +7702,7 @@
   "vllm/12-config-observability.html",
   "vllm/13-multimodal-lora.html",
   "vllm/14-source-tree.html",
+  "vllm/15-v1-engine-mrv2-report.html",
   "notes/prompt-engineering.html",
   "notes/llm-evaluation.html",
   "notes/reasoning-inference-time-scaling.html",
@@ -7864,6 +7863,7 @@
   "book/ch14.html": "parts/11-retrieval-search-generative-models.html#generative-model-families-their-evaluation",
   "book/ch15.html": "parts/12-mlops.html#system-design-optimization",
   "book/ch16.html": "parts/11-retrieval-search-generative-models.html#trustworthy-ml-fairness-privacy-explainability",
-  "book/index.html": "index.html#parts"
+  "book/index.html": "index.html#parts",
+  "topics/vllm-understand.html": "vllm/15-v1-engine-mrv2-report.html"
  }
 }
