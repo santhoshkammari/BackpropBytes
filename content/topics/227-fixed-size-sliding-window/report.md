@@ -75,7 +75,7 @@ def max_sum_sliding_window(nums, k):
 ```
 "It allows us to reduce time complexity **from O(n×k) to O(n)** in many cases by **avoiding redundant work**." (eXpl0it_32.) Same in four languages (Python, JavaScript, Java) with the `left`/`right` pointer form (devgenius: https://blog.devgenius.io/window-sliding-technique-find-the-maximum-sum-subarray-of-a-fixed-size-k-4d153b640562):
 ```
-left = 0; right = 0; current_sum = 0
+left = 0; right = k; current_sum = 0
 for i in range(k): current_sum += arr[i]          # seed the window
 while right < n:
     max_sum = max(max_sum, current_sum)
@@ -99,7 +99,7 @@ def sliding_window(arr):
         result = max(result, right - left + 1)
     return result
 ```
-Hello Interview writes the fixed-k case in the **`start`/`end` formulation** — the most general shape of the template (iterate `end`; once `end - start + 1 == k`, record, then *always* evict and advance `start`). Note the seed `float('-inf')`, which is correct because the constraints allow negatives (`-10,000 <= nums[i]`):
+Hello Interview writes the fixed-k case in the **`start`/`end` formulation** — the most general shape of the template (iterate `end`; once `end - start + 1 == k`, record, then evict and advance `start`). Note the seed `float('-inf')`, which is correct because the constraints allow negatives (`-10,000 <= nums[i]`):
 ```
 def max_subarray_sum(nums, k):
     max_sum = float('-inf')
@@ -109,8 +109,8 @@ def max_subarray_sum(nums, k):
         state += nums[end]
         if end - start + 1 == k:
             max_sum = max(max_sum, state)
-        state -= nums[start]
-        start += 1
+            state -= nums[start]
+            start += 1
     return max_sum
 ```
 Constraints (Hello Interview): `1 <= nums.length <= 100,000`, `-10,000 <= nums[i] <= 10,000`, `1 <= k <= nums.length`. The `-inf` seed (not `0`) is the one detail that breaks under negatives — `0` would be wrong for an all-negative array.
