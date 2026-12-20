@@ -6284,10 +6284,16 @@
        "kind": "topic",
        "id": "t398",
        "title": "Training agents with RL",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/398-training-agents-with-rl.html",
+       "source": "content/pages/398.md",
+       "deep_dives": [
+        {
+         "title": "398 — Training agents with RL",
+         "url": "topics/t398-training-agents-with-rl.html",
+         "source": "content/topics/t398-training-agents-with-rl/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7710,6 +7716,7 @@
   "notes/emerging-patterns-the-frontier-is-shifting-under-our-feet.html",
   "notes/large-language-models-nice-to-know-the-weird-wild-edges-of-llms.html",
   "notes/agentic-ai.html",
+  "learn/398-training-agents-with-rl.html",
   "notes/rag-semantic-search.html",
   "notes/reinforcement-learning.html",
   "notes/classic-generative-models.html",
