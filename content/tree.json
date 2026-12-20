@@ -4158,10 +4158,16 @@
        "kind": "topic",
        "id": "t231",
        "title": "Build it yourself",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/231-build-it-yourself.html",
+       "source": "content/pages/231.md",
+       "deep_dives": [
+        {
+         "title": "Build a Transformer in PyTorch",
+         "url": "topics/t231-build-a-transformer-in-pytorch.html",
+         "source": "content/topics/t231-build-a-transformer-in-pytorch/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7666,6 +7672,7 @@
   "notes/training-deep-networks-nice-to-know-training-deep-networks.html",
   "notes/recurrent-models-rnn-lstm-gru.html",
   "notes/seq2seq-the-birth-of-attention.html",
+  "learn/231-build-it-yourself.html",
   "notes/self-attention-the-transformer.html",
   "notes/bert-gpt-the-two-paradigms.html",
   "notes/state-space-models-mamba.html",

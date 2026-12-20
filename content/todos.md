@@ -236,7 +236,7 @@ Status: ✅ Done · 🟡 In progress · ⬜ Todo
 | 228 | 06 Sequence Models & Transformers | The Transformer | Self-attention from first principles | ⬜ Todo |
 | 229 | 06 Sequence Models & Transformers | The Transformer | Positional encoding lineage: sinusoidal → learned → relative → RoPE / ALiBi → partial NoPE | ⬜ Todo |
 | 230 | 06 Sequence Models & Transformers | The Transformer | Inside the block: residual stream, norm, FFN | ⬜ Todo |
-| 231 | 06 Sequence Models & Transformers | The Transformer | Build it yourself | ⬜ Todo |
+| 231 | 06 Sequence Models & Transformers | The Transformer | Build it yourself | ✅ Done |
 | 232 | 06 Sequence Models & Transformers | The Transformer | Sizing it: parameters, FLOPs, memory | ⬜ Todo |
 | 233 | 06 Sequence Models & Transformers | The Transformer | Training it stably | ⬜ Todo |
 | 234 | 06 Sequence Models & Transformers | Pretraining Paradigms: Encoder, Decoder, Encoder-Decoder | The pretrain-then-finetune paradigm | ⬜ Todo |
