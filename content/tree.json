@@ -4415,10 +4415,16 @@
        "kind": "topic",
        "id": "t252",
        "title": "Vision Transformer lineage: ViT → DeiT → Swin / PVT / CvT → BEiT → DINOv2 / v3",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/252-vision-transformer-lineage-vit-deit-swin-pvt-cvt-beit-dinov2-v3.html",
+       "source": "content/pages/252.md",
+       "deep_dives": [
+        {
+         "title": "252 — Vision Transformer lineage: ViT → DeiT → Swin / PVT / CvT → BEiT → DINOv2 / v3",
+         "url": "topics/252-vision-transformer-lineage.html",
+         "source": "content/topics/252-vision-transformer-lineage/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7671,6 +7677,7 @@
   "notes/state-space-models-mamba.html",
   "notes/interpretability-efficient-architectures.html",
   "notes/sequence-models-attention-nice-to-know-the-transformer-variant-zoo.html",
+  "learn/252-vision-transformer-lineage-vit-deit-swin-pvt-cvt-beit-dinov2-v3.html",
   "notes/cnn-building-blocks.html",
   "notes/architecture-evolution.html",
   "notes/transfer-learning.html",
