@@ -136,7 +136,7 @@ remove(node):                // works from ANY node's address
     node.prev.next  := node.next
     node.next.prev  := node.prev
 insertBefore(node, newNode): // symmetric, O(1), from the node alone
-    newNode.prev  := node
+    newNode.prev  := node.prev
     newNode.next  := node
     node.prev.next := newNode
     node.prev     := newNode
