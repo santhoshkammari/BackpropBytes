@@ -5535,6 +5535,21 @@
        "deep_dives": []
       },
       {
+       "kind": "topic",
+       "id": "t606",
+       "title": "Knowledge distillation for LLMs",
+       "status": "done",
+       "url": "learn/606-knowledge-distillation-for-llms.html",
+       "source": "content/pages/606.md",
+       "deep_dives": [
+        {
+         "title": "606 — Knowledge Distillation for LLMs",
+         "url": "topics/606-knowledge-distillation-for-llms.html",
+         "source": "content/topics/606-knowledge-distillation-for-llms/report.md"
+        }
+       ]
+      },
+      {
        "kind": "read",
        "id": "read-ch12-07",
        "title": "Efficient LLMs — Quantization & PEFT",
@@ -7687,6 +7702,7 @@
   "notes/llm-training-pretraining-scaling-fundamentals.html",
   "notes/llm-families-architecture.html",
   "notes/alignment-safety.html",
+  "learn/606-knowledge-distillation-for-llms.html",
   "notes/efficient-llms-quantization-peft.html",
   "notes/llm-production-serving-inference.html",
   "vllm/index.html",
