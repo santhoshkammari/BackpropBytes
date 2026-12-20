@@ -5589,10 +5589,16 @@
        "kind": "topic",
        "id": "t345",
        "title": "Serving engines",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/345-serving-engines.html",
+       "source": "content/pages/345.md",
+       "deep_dives": [
+        {
+         "title": "345 — Serving engines",
+         "url": "topics/t345-serving-engines.html",
+         "source": "content/topics/t345-serving-engines/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7688,6 +7694,7 @@
   "notes/llm-families-architecture.html",
   "notes/alignment-safety.html",
   "notes/efficient-llms-quantization-peft.html",
+  "learn/345-serving-engines.html",
   "notes/llm-production-serving-inference.html",
   "vllm/index.html",
   "vllm/01-entrypoints.html",
