@@ -94,7 +94,9 @@ When `TEMPLATE.md` changes, agents follow `AGENTS.md` to bring every topic page 
 
 Every push to `main` rebuilds the site and deploys it to GitHub Pages
 (`.github/workflows/pages.yml`, about a minute). CSS and script links carry a version tag,
-so browsers load the new files after each deploy.
+so browsers load the new files after each deploy. The build also writes `manifest.json` and
+`sw.js`: the site installs to a phone home screen, and the service worker keeps visited pages
+readable offline in one cache per deploy version, deleting older caches when a new deploy takes over.
 
 Preview locally:
 

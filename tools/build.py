@@ -339,7 +339,8 @@ var root=document.documentElement.getAttribute('data-root')||'';
 /* ---- theme ---- */
 function th(){return document.documentElement.getAttribute('data-theme')==='light'?'light':'dark'}
 var tb=document.getElementById('theme');
-function lab(){if(tb)tb.setAttribute('aria-label',th()==='dark'?'Switch to light theme':'Switch to dark theme')}lab();
+function lab(){if(tb)tb.setAttribute('aria-label',th()==='dark'?'Switch to light theme':'Switch to dark theme');
+ var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',th()==='dark'?'#0c0e12':'#f4eee2')}lab();
 if(tb)tb.addEventListener('click',function(){var n=th()==='dark'?'light':'dark';document.documentElement.setAttribute('data-theme',n);
  try{localStorage.setItem('bb-theme',n)}catch(e){}lab();document.dispatchEvent(new CustomEvent('bb-theme',{detail:n}));
  if(document.querySelector('.mermaid,pre.mermaid'))location.reload()});
@@ -418,6 +419,8 @@ if(cx0&&window.GRAPH){var cx=cx0,W,H,dpr=window.devicePixelRatio||1,P=[],L=[];
   P.forEach(function(p){cx.globalAlpha=p.k<2?.95:.7;cx.fillStyle=p.k<2?col:fgc;cx.beginPath();cx.arc(p.x,p.y,p.k===0?5:p.k===1?3.6:p.k===2?2.2:1.7,0,7);cx.fill()});cx.globalAlpha=1;
   if(!still)requestAnimationFrame(step)}
  var still=matchMedia('(prefers-reduced-motion: reduce)').matches;if(still){for(var s=0;s<300;s++)step()}else step()}
+/* ---- offline: the site installs to a home screen and pages you visited open offline ---- */
+if('serviceWorker' in navigator)addEventListener('load',function(){navigator.serviceWorker.register(root+'sw.js').catch(function(){})});
 })();
 """
 
@@ -451,6 +454,51 @@ setTimeout(function(){G.zoomToFit(600,40)},1800);
 if(typeof GRAPH!=='undefined')bbGraphStart();else document.addEventListener('DOMContentLoaded',bbGraphStart);
 """
 
+# Service worker: one cache per deploy. V is the deploy version (see the top of this file), so a new
+# deploy ships a byte-different worker, and every older BackpropBytes cache is deleted on activate.
+SW = r"""/* BackpropBytes service worker: offline reading for the pages you have visited.
+   One cache per deploy: the cache name carries the deploy version, and a new worker
+   deletes every older BackpropBytes cache before it takes over. */
+const V = '__V__';
+const CACHE = 'backpropbytes-' + V;
+const CORE = ['index.html', 'style.css?v=' + V, 'site.js?v=' + V, 'data.js?v=' + V];
+
+self.addEventListener('install', e => {
+  e.waitUntil(caches.open(CACHE)
+    .then(c => Promise.all(CORE.map(u => c.add(u).catch(() => {}))))
+    .then(() => self.skipWaiting()));
+});
+
+self.addEventListener('activate', e => {
+  e.waitUntil(caches.keys()
+    .then(keys => Promise.all(keys.filter(k => k.startsWith('backpropbytes-') && k !== CACHE).map(k => caches.delete(k))))
+    .then(() => self.clients.claim()));
+});
+
+const save = (req, res) => {
+  if (!res || !res.ok || res.type !== 'basic') return Promise.resolve(res);
+  const copy = res.clone();
+  return caches.open(CACHE).then(c => c.put(req, copy)).then(() => res, () => res);
+};
+
+self.addEventListener('fetch', e => {
+  const req = e.request;
+  if (req.method !== 'GET') return;
+  const url = new URL(req.url);
+  if (url.origin !== location.origin) return;
+  if (/\/(sw\.js|manifest\.json)$/.test(url.pathname)) return;
+
+  if (req.mode === 'navigate') {
+    // Network first, so a reader who is online always gets the current deploy; the cache is for offline.
+    e.respondWith(fetch(req).then(res => save(req, res))
+      .catch(() => caches.match(req).then(hit => hit || caches.match('index.html'))));
+    return;
+  }
+  // Assets carry ?v=<deploy> in their URL, so a cached one can never be from an older deploy.
+  e.respondWith(caches.match(req).then(hit => hit || fetch(req).then(res => save(req, res))));
+});
+"""
+
 
 def size_svgs(h):
     # Hand-drawn SVG diagrams have only a viewBox, so the browser would stretch them to the
@@ -478,6 +526,9 @@ def page(title, body, depth, crumbs=None, toc=True, wide=False, home=False):
         f'<main id="main"{cls}>{cr}{body}<footer>backpropbytes · ai from zero to hero, one topic at a time.</footer></main>'
     return f"""<!doctype html><html lang="en" data-root="{up}"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="{up}manifest.json">
+<meta name="theme-color" content="#0c0e12">
+<link rel="apple-touch-icon" href="{up}assets/icons/icon-180.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230c0e12'/%3E%3Ctext x='16' y='22' font-family='monospace' font-size='15' text-anchor='middle' fill='%23f87f4a'%3Ebb%3C/text%3E%3C/svg%3E">
 <title>{esc(title)} · BackpropBytes</title>
 <script>(function(){{var t='dark';try{{if(localStorage.getItem('bb-theme')==='light')t='light'}}catch(e){{}}document.documentElement.setAttribute('data-theme',t)}})();</script>
@@ -711,6 +762,26 @@ write("404.html", nf.replace('<meta charset="utf-8">', f'<meta charset="utf-8"><
 write("style.css", CSS)
 write("site.js", JS)
 write("graph.js", GRAPH_PAGE_JS)
+
+# ---------------- installable app (manifest + service worker) ----------------
+# The site installs to a phone home screen, and the worker keeps visited pages readable offline,
+# one cache per deploy (SW above). Icons live in assets/icons/.
+write("manifest.json", json.dumps({
+    "name": "BackpropBytes",
+    "short_name": "BackpropBytes",
+    "description": "AI from zero to hero, one topic at a time.",
+    "start_url": "./",
+    "scope": "./",
+    "display": "standalone",
+    "background_color": "#0c0e12",
+    "theme_color": "#0c0e12",
+    "icons": [
+        {"src": "assets/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+        {"src": "assets/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+        {"src": "assets/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"},
+    ],
+}, ensure_ascii=False, indent=1))
+write("sw.js", SW.replace("__V__", V))
 write("data.js", "var NAV=%s;var IDX=%s;var GRAPH=%s;" % tuple(
     json.dumps(x, ensure_ascii=False, separators=(",", ":")) for x in (nav, idx, dict(nodes=gn, links=gl))))
 write("tree.json", json.dumps(T["tree"], ensure_ascii=False, indent=1))

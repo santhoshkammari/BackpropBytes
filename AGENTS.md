@@ -65,6 +65,9 @@ When `TEMPLATE.md` changes:
 
 ## Other rules
 - Change a topic's status only in `content/todos.md`.
+- Offline reading: `tools/build.py` writes `manifest.json` and `sw.js` next to the pages; the icons are in
+  `assets/icons/`. The worker caches visited pages and assets under `backpropbytes-<deploy version>` and deletes
+  older caches on activate, so never cache across a deploy version (`V`, the same tag the CSS/JS links use).
 - Do not add PDFs or copied book or paper text. Link to sources instead.
 - Do not add private or work-related content.
 
