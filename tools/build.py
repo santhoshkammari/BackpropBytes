@@ -16,6 +16,7 @@ comes from tools/tree.py and is written to content/tree.json and to the site as 
 """
 import html, json, os, re, sys
 import markdown
+import mermaid_render
 import time
 # Version tag added to our CSS/JS links so browsers fetch new files after each deploy.
 V = (os.environ.get('GITHUB_SHA') or str(int(time.time())))[:10]
@@ -80,11 +81,27 @@ def list_breaks(text):
 
 
 def md_html(text):
-    text = list_breaks(lift_fences(text)).replace("<details>", '<details markdown="1">')
+    text = list_breaks(lift_fences(text))
+    # ```mermaid fences are pre-rendered to inline SVG (tools/mermaid_render.py). A block that cannot be
+    # rendered stays <pre class="mermaid"> and is drawn in the browser by assets/mermaid.min.js instead.
+    blocks = []
+
+    def keep(m):
+        blocks.append(m.group(1))
+        return '\n\n<div data-mermaid="%d"></div>\n\n' % (len(blocks) - 1)
+
+    text = re.sub(r"^[ \t]*```mermaid[ \t]*\n(.*?)^[ \t]*```[ \t]*$", keep, text, flags=re.M | re.S)
+    text = text.replace("<details>", '<details markdown="1">')
     h = markdown.markdown(text, extensions=["fenced_code", "tables", "sane_lists", "md_in_html", "toc"],
                           extension_configs={"toc": {"permalink": False}})
-    # ```mermaid fences -> <pre class="mermaid"> (drawn in the browser by assets/mermaid.min.js)
-    return re.sub(r'<pre><code class="language-mermaid">(.*?)</code></pre>', r'<pre class="mermaid">\1</pre>', h, flags=re.S)
+    for i, src in enumerate(blocks):
+        try:
+            fig = '<div class="mmd">%s</div>' % mermaid_render.render(src)
+        except Exception as e:  # never fail the build over one diagram: fall back to the browser script
+            print("mermaid: browser fallback for block %d (%s)" % (i, e), file=sys.stderr)
+            fig = '<div class="mmd"><pre class="mermaid">%s</pre></div>' % html.escape(src)
+        h = h.replace('<div data-mermaid="%d"></div>' % i, fig)
+    return h
 
 
 MERMAID = ('<script src="{up}assets/mermaid.min.js"></script><script>(function(){{if(!window.mermaid)return;'

@@ -34,7 +34,8 @@ its topics (`kind: "topic"`), long reads (`kind: "read"`) and guides (`kind: "gu
 - `content/placement.json`: the only hand-edited map. `"reads": {"chNN/MM-slug": "<part number> | <start of section title>"}`,
   `"guides": {"<name>": "<part number> | <start of section title>"}`. The section text must match the start of exactly one section in that part.
 - `content/tree.json`: generated, see above.
-- Mermaid is bundled in `assets/mermaid.min.js` (MIT); a page loads it only when it has a ```mermaid block.
+- Mermaid blocks are pre-rendered to inline SVG (flowchart and sequenceDiagram) by `tools/mermaid_render.py` at build time, with colors from `assets/diagrams.css`.
+  `assets/mermaid.min.js` (MIT) is loaded by a page only as a fallback, when a block could not be pre-rendered.
 - Markdown quirks the build fixes for you (`lift_fences`, `list_breaks` in `tools/build.py`): a ``` fence indented under a list item
   is moved to the left edge, and a blank line is added before a list that sits right under a line of text. Still, write
   fences at the left edge and leave a blank line before lists.

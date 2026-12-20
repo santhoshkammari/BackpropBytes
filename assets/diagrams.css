@@ -34,3 +34,29 @@ figure.dg figcaption{font-size:.85rem;color:var(--mut,#6b6b70);margin-top:.5em;l
 .dg .aha{fill:var(--acc,#2563eb)}
 .dg .aho{fill:var(--ok,#16a34a)}
 .dg .ahw{fill:var(--dg-warn,#d97706)}
+
+/* Mermaid blocks, pre-rendered to inline SVG by tools/mermaid_render.py at build time.
+   Same rule as above: classes here, no colors in the SVG itself. */
+.mmd{margin:1.4em 0;text-align:center;overflow-x:auto}
+.mmd svg{display:block;margin:0 auto;height:auto;font-family:var(--mono);color:var(--fg)}
+.mmd .mm-node{fill:var(--band);stroke:var(--mark);stroke-width:1.2}
+.mmd .mm-label{fill:var(--fg);font:13px var(--mono)}
+.mmd .mm-edge{fill:none;stroke:var(--mut);stroke-width:1.4}
+.mmd .mm-edge.dashed{stroke-dasharray:5 4}
+.mmd .mm-arrow{fill:var(--mut)}
+.mmd .mm-elabel{fill:var(--mut);font:12px var(--mono)}
+.mmd .mm-ebg{fill:var(--bg);opacity:.86}
+.mmd .mm-cluster{fill:none;stroke:var(--faint);stroke-dasharray:3 4}
+.mmd .mm-ct{fill:var(--mut);font:12px var(--mono)}
+.mmd .mm-p{fill:var(--band);stroke:var(--mark);stroke-width:1.2}
+.mmd .mm-pt{fill:var(--fg);font:500 12px var(--mono)}
+.mmd .mm-life{fill:none;stroke:var(--mark);stroke-dasharray:4 4}
+.mmd .mm-msg{fill:none;stroke:var(--mut);stroke-width:1.4}
+.mmd .mm-msg.dashed{stroke-dasharray:5 4}
+.mmd .mm-mt{fill:var(--fg);font:12px var(--mono)}
+.mmd .mm-note{fill:var(--band);stroke:var(--mark)}
+.mmd .mm-nt{fill:var(--mut);font:12px var(--mono)}
+.mmd .mm-frame{fill:none;stroke:var(--faint)}
+.mmd .mm-frame-tab{fill:var(--band);stroke:var(--faint)}
+.mmd .mm-frame-sep{fill:none;stroke:var(--faint);stroke-dasharray:4 4}
+.mmd .mm-ft{fill:var(--mut);font:11px var(--mono)}

@@ -1,22 +1,27 @@
-"""Check hand-drawn SVG diagrams in markdown pages.
+"""Check the diagrams in markdown pages.
 
 Usage: python tools/check_diagrams.py FILE_OR_DIR [...]
-Each diagram is a block like:
+Hand-drawn diagrams are blocks like:
     <figure class="dg"><svg viewBox="0 0 W H" role="img" aria-label="...">...</svg>
     <figcaption>Plain words.</figcaption></figure>
 Rules checked: well-formed XML, viewBox width <= 600, role/aria-label, figcaption,
 no blank line inside the block (markdown would break it), no hard-coded colors
 (use the classes in assets/diagrams.css), no <style>/<script>/event attributes,
 unique ids per page, every url(#id) resolves, font-size >= 11.
+Every ```mermaid block must also pre-render to well-formed inline SVG
+(tools/mermaid_render.py); a block that cannot is a problem, not a silent fallback.
 Exit code 1 if any problem.
 """
 import os, re, sys
 import xml.etree.ElementTree as ET
 
+import mermaid_render
+
 SVGNS = "{http://www.w3.org/2000/svg}"
 COLOR_ATTRS = ("fill", "stroke", "color", "stop-color", "flood-color")
 OK_COLORS = {"none", "currentcolor", "inherit", "transparent", "context-stroke", "context-fill"}
 FIG = re.compile(r'<figure class="dg">(.*?)</figure>', re.S)
+MERMAID = re.compile(r"^```mermaid[ \t]*\n(.*?)^```", re.M | re.S)
 
 
 def check_file(path):
@@ -24,6 +29,14 @@ def check_file(path):
     text = open(path, encoding="utf-8").read()
     ids = {}
     n = 0
+    nm = 0
+    for m in MERMAID.finditer(text):
+        nm += 1
+        where = f"{path}:{text.count(chr(10), 0, m.start()) + 1}"
+        try:
+            ET.fromstring(mermaid_render.render(m.group(1)))
+        except Exception as e:
+            errs.append(f"{where}: mermaid block does not pre-render: {e}")
     for m in FIG.finditer(text):
         n += 1
         block = m.group(0)
@@ -87,7 +100,7 @@ def check_file(path):
         for kind, ref in local_ids:
             if kind == "ref" and ("id", ref) not in local_ids:
                 errs.append(f"{where}: url(#{ref}) has no matching id in this <svg>")
-    return n, errs
+    return n, nm, errs
 
 
 def main(args):
@@ -98,14 +111,15 @@ def main(args):
                 files += [os.path.join(d, f) for f in fs if f.endswith(".md")]
         else:
             files.append(a)
-    total, bad = 0, []
+    total, mermaid, bad = 0, 0, []
     for f in sorted(files):
-        n, e = check_file(f)
+        n, nm, e = check_file(f)
         total += n
+        mermaid += nm
         bad += e
     for e in bad:
         print(e)
-    print(f"checked {total} diagrams in {len(files)} files, {len(bad)} problems")
+    print(f"checked {total} diagrams and {mermaid} mermaid blocks in {len(files)} files, {len(bad)} problems")
     return 1 if bad else 0
 
 
