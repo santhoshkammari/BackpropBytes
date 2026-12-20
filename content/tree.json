@@ -6489,10 +6489,16 @@
        "kind": "topic",
        "id": "t415",
        "title": "RL foundations",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/415-rl-foundations.html",
+       "source": "content/pages/415.md",
+       "deep_dives": [
+        {
+         "title": "RL foundations",
+         "url": "topics/t415-rl-foundations.html",
+         "source": "content/topics/t415-rl-foundations/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7711,6 +7717,7 @@
   "notes/large-language-models-nice-to-know-the-weird-wild-edges-of-llms.html",
   "notes/agentic-ai.html",
   "notes/rag-semantic-search.html",
+  "learn/415-rl-foundations.html",
   "notes/reinforcement-learning.html",
   "notes/classic-generative-models.html",
   "notes/evaluating-generative-models.html",
