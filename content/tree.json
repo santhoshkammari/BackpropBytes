@@ -6473,10 +6473,16 @@
        "kind": "topic",
        "id": "t414",
        "title": "Production recommender stack",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/414-production-recommender-stack.html",
+       "source": "content/pages/414.md",
+       "deep_dives": [
+        {
+         "title": "414 — Production recommender stack",
+         "url": "topics/414-production-recommender-stack.html",
+         "source": "content/topics/414-production-recommender-stack/report.md"
+        }
+       ]
       }
      ]
     },
@@ -7711,6 +7717,7 @@
   "notes/large-language-models-nice-to-know-the-weird-wild-edges-of-llms.html",
   "notes/agentic-ai.html",
   "notes/rag-semantic-search.html",
+  "learn/414-production-recommender-stack.html",
   "notes/reinforcement-learning.html",
   "notes/classic-generative-models.html",
   "notes/evaluating-generative-models.html",
