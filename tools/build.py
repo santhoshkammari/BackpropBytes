@@ -387,14 +387,20 @@ if(toc){var hs=[].slice.call(document.querySelectorAll('main h2[id], main h3[id]
  else{toc.innerHTML='<b>On this page</b>'+hs.map(function(x){return '<a class="'+(x.tagName==='H3'?'l3':'')+'" href="#'+x.id+'">'+e(x.textContent)+'</a>'}).join('');
   var ls=toc.querySelectorAll('a');addEventListener('scroll',function(){var k=0;hs.forEach(function(x,i){if(x.getBoundingClientRect().top<120)k=i});
    ls.forEach(function(a,i){a.classList.toggle('on',i===k)})},{passive:true})}}
-/* ---- search ---- */
-var q=document.getElementById('q'),box=document.getElementById('sres');
+/* ---- search (the index is a separate file, loaded on first use) ---- */
+var q=document.getElementById('q'),box=document.getElementById('sres'),idxReq=0,idxFail=0;
+function loadIdx(){if(idxReq||idxFail||window.IDX)return;idxReq=1;
+ var s=document.createElement('script');s.src=root+'search-index.js?v='+(document.documentElement.getAttribute('data-v')||'');
+ s.onload=function(){idxReq=0;if(q.value.trim())run()};
+ s.onerror=function(){idxReq=0;idxFail=1;box.innerHTML='<a class="up">Search is unavailable</a>';box.style.display='block'};
+ document.head.appendChild(s)}
 function run(){var v=q.value.trim().toLowerCase();if(!v){box.style.display='none';return}
+ if(!window.IDX){if(!idxFail)loadIdx();box.innerHTML='<a class="up">'+(idxFail?'Search is unavailable':'Loading search…')+'</a>';box.style.display='block';return}
  var w=v.split(/\s+/),out=[];
  for(var i=0;i<IDX.length&&out.length<40;i++){var x=IDX[i],s=(x[0]+' '+x[1]).toLowerCase();if(w.every(function(y){return s.indexOf(y)>=0}))out.push(x)}
  box.innerHTML=out.length?out.map(function(x){return '<a href="'+root+x[2]+'"'+(x[3]?' class="up"':'')+'>'+e(x[0])+'<small>'+e(x[1])+(x[3]?' · '+x[3]:'')+'</small></a>'}).join(''):'<a class="up">No match</a>';
  box.style.display='block'}
-if(q){q.addEventListener('input',run);q.addEventListener('focus',run);
+if(q){q.addEventListener('input',run);q.addEventListener('focus',function(){loadIdx();run()});
  q.addEventListener('keydown',function(ev){if(ev.key==='Enter'){var a=box.querySelector('a[href]');if(a)location.href=a.href}});
  document.addEventListener('click',function(ev){if(!ev.target.closest('.sbox'))box.style.display='none'});
  document.addEventListener('keydown',function(ev){if(ev.key==='/'&&document.activeElement!==q){ev.preventDefault();q.focus()}if(ev.key==='Escape'){box.style.display='none';q.blur()}})}
@@ -466,7 +472,7 @@ def size_svgs(h):
     return re.sub(r'<svg\s[^>]*?viewBox="0 0 ([0-9.]+) [0-9.]+"[^>]*>', fix, h)
 
 
-def page(title, body, depth, crumbs=None, toc=True, wide=False, home=False):
+def page(title, body, depth, crumbs=None, toc=True, wide=False, home=False, graph=False):
     up = "../" * depth
     body = size_svgs(body)
     cls = ' class="home"' if home else ""
@@ -476,7 +482,7 @@ def page(title, body, depth, crumbs=None, toc=True, wide=False, home=False):
             '<a href="%s%s">%s</a>' % (up, u, esc(n)) if u else esc(n) for n, u in crumbs) + "</div>"
     main = f'<main id="main" style="max-width:none;padding:0">{body}</main>' if wide else \
         f'<main id="main"{cls}>{cr}{body}<footer>backpropbytes · ai from zero to hero, one topic at a time.</footer></main>'
-    return f"""<!doctype html><html lang="en" data-root="{up}"><head><meta charset="utf-8">
+    return f"""<!doctype html><html lang="en" data-root="{up}" data-v="{V}"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230c0e12'/%3E%3Ctext x='16' y='22' font-family='monospace' font-size='15' text-anchor='middle' fill='%23f87f4a'%3Ebb%3C/text%3E%3C/svg%3E">
 <title>{esc(title)} · BackpropBytes</title>
@@ -490,7 +496,7 @@ def page(title, body, depth, crumbs=None, toc=True, wide=False, home=False):
 <div class="sbox"><input id="q" placeholder="search 500+ topics  ( / )" aria-label="Search" autocomplete="off"><div class="sres" id="sres"></div></div>
 <button class="theme" id="theme" aria-label="Switch to light theme"><i></i></button></div></header>
 <div class="layout{' notoc' if wide or not toc else ''}"><aside id="side"></aside>{main}{'' if wide or not toc else '<aside id="toc"></aside>'}</div>
-<script src="{up}data.js?v={V}"></script><script src="{up}site.js?v={V}"></script>{MERMAID.format(up=up) if 'class="mermaid"' in body else ''}</body></html>"""
+<script src="{up}nav.js?v={V}"></script>{f'<script src="{up}graph-data.js?v={V}"></script>' if graph else ''}<script src="{up}site.js?v={V}"></script>{MERMAID.format(up=up) if 'class="mermaid"' in body else ''}</body></html>"""
 
 
 def pn(prev, nxt, depth):
@@ -677,13 +683,13 @@ if done_pages:
                 "<a href='graph.html'>open the graph ↗</a></div>")
 home.append("<section class='hsec' id='parts'><p class='lab'>01 / parts</p><div><h2>Twelve parts, <em>from Python to production.</em></h2>"
             f"<div class='grid'>{''.join(cards)}</div></div></section>")
-write("index.html", page("Home", "".join(home), 0, toc=False, home=True))
+write("index.html", page("Home", "".join(home), 0, toc=False, home=True, graph=True))
 
 # ---------------- graph ----------------
 gbody = ("<div class='gwrap'><div class='glegend'><b>Knowledge graph</b><br>Every part, section and topic. Bright dots are done, grey are upcoming. "
          "Scroll to zoom, drag to move, click a dot to open it.</div><div id='graph'></div></div>"
          "<script src='assets/force-graph.min.js'></script><script src='graph.js?v="+V+"'></script>")
-write("graph.html", page("Knowledge graph", gbody, 0, wide=True))
+write("graph.html", page("Knowledge graph", gbody, 0, wide=True, graph=True))
 
 # ---------------- library ----------------
 lib = ["<h1>Deep dives</h1><p class='muted'>The full study notes behind the short topic pages.</p>"]
@@ -711,8 +717,10 @@ write("404.html", nf.replace('<meta charset="utf-8">', f'<meta charset="utf-8"><
 write("style.css", CSS)
 write("site.js", JS)
 write("graph.js", GRAPH_PAGE_JS)
-write("data.js", "var NAV=%s;var IDX=%s;var GRAPH=%s;" % tuple(
-    json.dumps(x, ensure_ascii=False, separators=(",", ":")) for x in (nav, idx, dict(nodes=gn, links=gl))))
+dump = lambda x: json.dumps(x, ensure_ascii=False, separators=(",", ":"))
+write("nav.js", "var NAV=%s;" % dump(nav))
+write("search-index.js", "var IDX=%s;" % dump(idx))
+write("graph-data.js", "var GRAPH=%s;" % dump(dict(nodes=gn, links=gl)))
 write("tree.json", json.dumps(T["tree"], ensure_ascii=False, indent=1))
 write(".nojekyll", "")
 import shutil
