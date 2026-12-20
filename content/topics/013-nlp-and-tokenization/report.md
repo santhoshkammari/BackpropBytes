@@ -19,7 +19,7 @@ The modern tokenization methods: BPE (Byte-Pair Encoding), WordPiece, Unigram, S
 - BPE: splits by high-frequency bytes. Byte-level BPE: 256 base vocab.
 - WordPiece: splits by best-first matching. `##`-prefix scheme for subwords.
 - Unigram: uses a unigram language model for token splitting.
-- SentencePiece: wordPiece-like but on raw text (no preprocessing).
+- SentencePiece: applies BPE or Unigram to raw text (no pre-tokenization).
 - **Byte-level BPE:** `s` + `b` = 256 base vocab (from HuggingFace).
 - The tokenizer output in F: `tokens` → `ModelInputNumbers`.
 - [checked]
@@ -126,11 +126,11 @@ The modern tokenization methods: BPE (Byte-Pair Encoding), WordPiece, Unigram, S
 </figure>
 
 ### Source 5: SentencePiece Paper (Trong/D/A)
-**URL:** https://arxiv.org/abs/1808.06631 (search-verified)
+**URL:** https://arxiv.org/abs/1808.06226 (search-verified)
 
 - The paper: "SentencePiece: A simple and language independent sub-word tokenizer and detokenizer."
 - Kudo & Richardson (2018).
-- WordPiece-like but on raw text.
+- Applies BPE or Unigram to raw text (no pre-tokenization).
 - The raw-sentence paper abstract (PDF unreadable; flagged as partial).
 - [checked]
 
@@ -143,7 +143,7 @@ The modern tokenization methods: BPE (Byte-Pair Encoding), WordPiece, Unigram, S
 | BPE | Highest freq first | No | 256 (bytes) |
 | WordPiece | Best-first match | `##` + `##`- | 30K tokens |
 | Unigram | Statistical | No | 16K–32K tokens |
-| SentencePiece | WordPiece-like | Yes | 30K tokens |
+| SentencePiece | BPE or Unigram | Yes | 30K tokens |
 
 ## The Pipeline
 

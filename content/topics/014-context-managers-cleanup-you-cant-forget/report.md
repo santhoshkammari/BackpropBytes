@@ -20,7 +20,7 @@ Context managers are the "cleanup you can't forget" protocol. They make `try/fin
 - **If an unhandled exception occurs in the block, it is reraised inside the generator at the point where the yield occurred.** So `try/except/finally` in the generator trap errors or ensure cleanup.
 - `@contextmanager` uses `ContextDecorator`, so created context managers can be used as decorators too.
 - `contextlib.closing(thing)` — context manager that calls `thing.close()` on exit.
-- `contextlib.suppress(*exceptions)` — suppresses specified exceptions; re-enters with the same `with` block.
+- `contextlib.suppress(*exceptions)` — suppresses the specified exceptions and resumes execution after the `with` block (reentrant).
 - `contextlib.nullcontext(enter_result=None)` — returns a no-op context manager.
 - `contextlib.ExitStack` — programmatically combines multiple context managers; callbacks registered in reverse order of registration.
 - `contextlib.redirect_stdout/stderr` — redirect I/O streams.
@@ -43,7 +43,7 @@ Context managers are the "cleanup you can't forget" protocol. They make `try/fin
   - `finally: self.gen.close()`.
 - `_lookup_special(cm, '__enter__', sentinel)` — the `with` statement looks up `__enter__` on the **type** of the object (matching the protocol), not on the object itself.
 - `ExitStack.__enter__` returns `self`. `push()`, `callback()`, `pop_all()`, `close()` — the reverse-order callback stack.
-- `suppress()` — `__enter__` returns `None`, `__exit__` returns `exc_type in self._exceptions`.
+- `suppress()` — `__enter__` returns `None`, `__exit__` returns `True` when `issubclass(exc_type, self._exceptions)` (unsuppressed group members are re-raised).
 - `redirect_stdout(new_target)` — saves `sys.stdout`, sets `sys.stdout` to new target, restores on exit.
 - `chdir(path)` — `os.chdir(path)`, restores old directory. [checked]
 
@@ -58,7 +58,7 @@ Context managers are the "cleanup you can't forget" protocol. They make `try/fin
 ### Source 4: CPython `Python/compile.c` — `with` statement compilation
 **URL:** https://github.com/python/cpython/blob/main/Python/compile.c
 
-- `with` statement → `with` opcode with exception table: `WITH_EXCEPT_START`, `WITH_EXCEPT_CONTINUE`, `WITH_EXCEPT_END`.
+- `with` statement → `SETUP_WITH` pseudo-op (a `try` block with an exception table); `WITH_EXCEPT_START` is the opcode that calls `__exit__(type, value, tb)`.
 - The compiler emits: `enter`, `try: body`, `except: exit`, `finally: exit`.
 - `with` blocks are implemented via exception blocks and contextual fallback (`EXC_TYPE`, `EXC_VALUE`, `EXC_TRACEBACK` pushed/popped on the stack). [checked]
 
