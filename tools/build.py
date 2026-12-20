@@ -293,6 +293,13 @@ article details[open]>summary::after,details.ans[open]>summary::after{content:"�
 article details[open]>summary{border-bottom:1px solid var(--faint);margin-bottom:10px}
 .pn{display:flex;gap:16px;margin-top:48px}.pn a{flex:1;min-width:0;overflow-wrap:anywhere;border:1px solid var(--faint);border-radius:6px;padding:12px 16px;color:var(--fg);background:var(--band);text-decoration:none;font-size:14px}
 .pn a small{display:block;color:var(--mut);font-size:11px;text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px}.pn a.nx{text-align:right}.pn a:hover{border-color:var(--mark);color:var(--ink)}
+.preq{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:18px 32px;margin:36px 0 0;padding-top:18px;border-top:1px solid var(--faint)}
+.preq b{display:block;font-size:11px;font-weight:400;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);margin-bottom:8px}
+.preq b::before{content:"";display:inline-block;width:12px;height:2px;background:var(--rule);vertical-align:middle;margin-right:8px}
+.preq ul{list-style:none;margin:0;padding:0}
+.preq li{font-size:13.5px;line-height:1.55;margin:4px 0}
+.preq li a{color:var(--fg)}
+.preq li small{color:var(--mut);font-size:11px;margin-left:6px;white-space:nowrap}
 .mermaid,pre.mermaid{background:none!important;border:0!important;padding:8px 0!important;margin:1.4em 0;overflow-x:auto;text-align:center}
 .mermaid svg,pre.mermaid svg{max-width:none!important;height:auto}
 article svg,article .dg{max-width:100%}
@@ -522,6 +529,175 @@ def pn_for(url, depth=1):
     return pn(pv, nx, depth)
 
 
+# ---------------- prerequisites (the ↪ prereq lines in content/syllabus) ----------------
+# A prereq line names a part and something in it: "03 Math › Linear Algebra". The part is
+# matched by name first (the syllabus still carries old part numbers), then the target is
+# matched to a section, topic or the part itself. Every resolved target becomes a "Before
+# this" link on the topic page; the reverse becomes "After this". A prereq that points to
+# nothing is flagged on stderr.
+ALIAS = {"dsa": "data structures algorithms", "ml": "machine learning", "math": "mathematical",
+         "llm": "large language models", "llms": "large language models", "cv": "computer vision",
+         "dl": "deep learning", "rag": "retrieval", "gen": "generative"}
+
+
+def words(s):
+    s = re.sub(r"\([^)]*\)", " ", s).lower().replace("&", " and ")
+    return re.sub(r"[^a-z0-9]+", " ", s).split()
+
+
+def alike(a, b):
+    if a == b:
+        return True
+    if len(a) < 4 or len(b) < 4:
+        return False
+    if a.startswith(b) or b.startswith(a):
+        return True
+    n = 0
+    for x, y in zip(a, b):
+        if x != y:
+            break
+        n += 1
+    return n >= 5
+
+
+def overlap(need, have):
+    return sum(1 for a in need if any(alike(a, b) for b in have)) / len(need) if need else 0.0
+
+
+def part_of(ref):
+    """'03 Math' -> ('03 Mathematical Foundations', stale_number?) by name, then number."""
+    ref = ref.strip()
+    num = re.match(r"(\d{1,2})\b", ref)
+    n = int(num.group(1)) if num else None
+    need = []
+    for w in words(re.sub(r"^\d{1,2}\b", "", ref)):
+        need += words(ALIAS.get(w, w))
+    best = None
+    for i, p in enumerate(parts, 1):
+        sc = overlap(need, words(p))
+        if sc > 0 and (best is None or (sc, n == i) > best[0]):
+            best = ((sc, n == i), i, p)
+    if best:
+        return best[2], bool(n and n != best[1])
+    if n and 1 <= n <= len(parts):
+        return parts[n - 1], False
+    return None, False
+
+
+def unit_in(p, target):
+    """The page in part p that a prereq target names: exact, then best overlap. Section on ties."""
+    need = words(target)
+    cands = [(overlap(need, words(s)), s, sec_url(p, s), "sec", None) for s in sections_of[p]]
+    cands += [(overlap(need, words(t["task"])), t["task"], t["url"] or "%s#t%d" % (part_url[p], t["id"]),
+               "topic", t["id"]) for t in topics if t["part"] == p]
+    exact = [c for c in cands if words(c[1]) == need]
+    pool = exact or cands
+    pool.sort(key=lambda c: (-c[0], 0 if c[3] == "sec" else 1))
+    return pool[0] if pool and pool[0][0] >= 0.34 else None
+
+
+def section_named(p, name):
+    for s in sections_of[p]:
+        if s.lower().startswith(name.lower()) or name.lower().startswith(s.lower()):
+            return s
+    return None
+
+
+def topic_named(p, name):
+    exact = [t for t in topics if t["part"] == p and words(t["task"]) == words(name)]
+    if len(exact) == 1:
+        return exact[0]
+    scored = sorted(((overlap(words(name), words(t["task"])), t) for t in topics if t["part"] == p),
+                    key=lambda x: -x[0])
+    if scored and scored[0][0] >= .85 and sum(s == scored[0][0] for s, _ in scored) == 1:
+        return scored[0][1]
+    return None
+
+
+BEFORE, AFTER = {}, {}
+
+
+def add_link(d, key, item, cap=4):
+    lst = d.setdefault(key, [])
+    if len(lst) < cap and item[1] not in {x[1] for x in lst}:
+        lst.append(item)
+
+
+PREREQ = re.compile(r"^\s*-\s*↪\s*\*\s*prereq:\s*(.+?)\s*\*\s*$")
+BOLD = re.compile(r"^(\s*)-\s+\*\*(.+?)\*\*(?:\s*\(\d+\))?\s*$")
+HEAD = re.compile(r"^##\s+(.+?)\s*$")
+PREQ_STATS = dict(lines=0, links=0, unresolved=0, part_only=0, stale=0)
+
+for p, sy in syllabus.items():
+    sec, cur = None, None
+    for ln in sy["text"].split("\n"):
+        m = HEAD.match(ln)
+        if m:
+            sec, cur = section_named(p, re.sub(r"\s*\(\d+\)\s*$", "", m.group(1))), None
+            continue
+        m = BOLD.match(ln)
+        if m:
+            if not m.group(1):
+                cur = topic_named(p, m.group(2))
+            continue
+        m = PREREQ.match(ln)
+        if not m:
+            continue
+        owners = [cur["id"]] if cur else [t["id"] for t in topics if t["part"] == p and t["section"] == sec]
+        if not owners:
+            continue
+        PREQ_STATS["lines"] += 1
+        for chunk in m.group(1).split(";"):
+            chunk = chunk.strip()
+            left, _, right = chunk.partition("›")
+            pp, stale = part_of(left)
+            if not pp:
+                PREQ_STATS["unresolved"] += 1
+                print("prereq points to nothing: %s: %s" % (p, chunk), file=sys.stderr)
+                continue
+            if stale:
+                PREQ_STATS["stale"] += 1
+            u = unit_in(pp, right) if right.strip() else None
+            if u:
+                label, url, tid = u[1], u[2], u[4]
+            else:
+                label, url, tid = pp, part_url[pp], None
+                if right.strip():
+                    PREQ_STATS["part_only"] += 1
+            prefix = re.sub(r"\([^)]*\)", "", left).strip()
+            for o in owners:
+                add_link(BEFORE, o, (label, url, prefix))
+                PREQ_STATS["links"] += 1
+                if tid:
+                    ot = by_id[o]
+                    add_link(AFTER, tid, (ot["task"], ot["url"] or "%s#t%d" % (part_url[ot["part"]], ot["id"]), "needs it"))
+
+if PREQ_STATS["unresolved"] or PREQ_STATS["part_only"] or PREQ_STATS["stale"]:
+    print("prereqs: %(lines)d lines, %(links)d links, %(unresolved)d point to nothing, "
+          "%(part_only)d land on a part only, %(stale)d carry a stale part number" % PREQ_STATS, file=sys.stderr)
+
+
+def prereq_nav(t):
+    """'Before this' (prereqs, then the previous page) and 'After this' (next page, then what needs it)."""
+    i = pos.get(t["url"])
+    b = list(BEFORE.get(t["id"], []))
+    a = list(AFTER.get(t["id"], []))
+    if i:
+        b.append((order[i - 1][0], order[i - 1][1], "previous"))
+    if i is not None and i + 1 < len(order):
+        a.insert(0, (order[i + 1][0], order[i + 1][1], "next"))
+    if not b and not a:
+        return ""
+
+    def col(title, items):
+        li = "".join("<li><a href='../%s'>%s</a>%s</li>" % (esc(u), esc(n), "<small>%s</small>" % esc(k) if k else "")
+                     for n, u, k in items[:4])
+        return "<div><b>%s</b><ul>%s</ul></div>" % (title, li)
+
+    return "<nav class='preq' aria-label='Before and after this topic'>" + \
+        (col("Before this", b) if b else "") + (col("After this", a) if a else "") + "</nav>"
+
+
 # ---------------- topic pages ----------------
 for t in done_pages:
     body_md = re.sub(r"^#\s+.+\n", "", t["page"], count=1)
@@ -533,6 +709,7 @@ for t in done_pages:
         b.append("<h2 id='go-deeper'>Go deeper</h2><p class='muted'>Full study notes behind this page.</p><ul class='rows'>")
         b += [f"<li><a href='../{d['url']}'>{esc(d['title'])}</a></li>" for d in ds]
         b.append("</ul>")
+    b.append(prereq_nav(t))
     b.append(section_box(p, s, t["url"]))
     b.append(pn_for(t["url"]))
     write(t["url"], page(t["task"], "".join(b), 1, crumbs_for(p, s)))
