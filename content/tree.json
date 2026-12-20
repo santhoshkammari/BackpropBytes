@@ -6171,10 +6171,16 @@
        "kind": "topic",
        "id": "t387",
        "title": "Bottlenecks of Single Agents",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/387-bottlenecks-of-single-agents.html",
+       "source": "content/pages/387.md",
+       "deep_dives": [
+        {
+         "title": "387 — Bottlenecks of Single Agents",
+         "url": "topics/t387-bottlenecks-of-single-agents.html",
+         "source": "content/topics/t387-bottlenecks-of-single-agents/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7710,6 +7716,7 @@
   "notes/emerging-patterns-the-frontier-is-shifting-under-our-feet.html",
   "notes/large-language-models-nice-to-know-the-weird-wild-edges-of-llms.html",
   "notes/agentic-ai.html",
+  "learn/387-bottlenecks-of-single-agents.html",
   "notes/rag-semantic-search.html",
   "notes/reinforcement-learning.html",
   "notes/classic-generative-models.html",
