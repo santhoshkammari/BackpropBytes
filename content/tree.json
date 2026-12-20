@@ -6498,10 +6498,16 @@
        "kind": "topic",
        "id": "t416",
        "title": "Simulation & digital twins",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/416-simulation-digital-twins.html",
+       "source": "content/pages/416.md",
+       "deep_dives": [
+        {
+         "title": "416 — Simulation & digital twins",
+         "url": "topics/t416-simulation-digital-twins.html",
+         "source": "content/topics/t416-simulation-digital-twins/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7711,6 +7717,7 @@
   "notes/large-language-models-nice-to-know-the-weird-wild-edges-of-llms.html",
   "notes/agentic-ai.html",
   "notes/rag-semantic-search.html",
+  "learn/416-simulation-digital-twins.html",
   "notes/reinforcement-learning.html",
   "notes/classic-generative-models.html",
   "notes/evaluating-generative-models.html",
