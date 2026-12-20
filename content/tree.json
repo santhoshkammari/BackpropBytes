@@ -4442,10 +4442,16 @@
        "kind": "topic",
        "id": "t255",
        "title": "Segmentation foundation models: SAM → SAM 2 → SAM 3",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/255-segmentation-foundation-models-sam-sam-2-sam-3.html",
+       "source": "content/pages/255.md",
+       "deep_dives": [
+        {
+         "title": "255 — Segmentation foundation models: SAM → SAM 2 → SAM 3",
+         "url": "topics/t255-segmentation-foundation-models.html",
+         "source": "content/topics/t255-segmentation-foundation-models/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7671,6 +7677,7 @@
   "notes/state-space-models-mamba.html",
   "notes/interpretability-efficient-architectures.html",
   "notes/sequence-models-attention-nice-to-know-the-transformer-variant-zoo.html",
+  "learn/255-segmentation-foundation-models-sam-sam-2-sam-3.html",
   "notes/cnn-building-blocks.html",
   "notes/architecture-evolution.html",
   "notes/transfer-learning.html",
