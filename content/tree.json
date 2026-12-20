@@ -4200,10 +4200,16 @@
        "kind": "topic",
        "id": "t234",
        "title": "The pretrain-then-finetune paradigm",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/234-the-pretrain-then-finetune-paradigm.html",
+       "source": "content/pages/234.md",
+       "deep_dives": [
+        {
+         "title": "234 — The pretrain-then-finetune paradigm",
+         "url": "topics/t234-pretrain-then-finetune.html",
+         "source": "content/topics/t234-pretrain-then-finetune/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7667,6 +7673,7 @@
   "notes/recurrent-models-rnn-lstm-gru.html",
   "notes/seq2seq-the-birth-of-attention.html",
   "notes/self-attention-the-transformer.html",
+  "learn/234-the-pretrain-then-finetune-paradigm.html",
   "notes/bert-gpt-the-two-paradigms.html",
   "notes/state-space-models-mamba.html",
   "notes/interpretability-efficient-architectures.html",
