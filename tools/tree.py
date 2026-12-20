@@ -185,6 +185,8 @@ def load(SRC):
             redirects["book/%s.html" % ch] = sec_url(p, r0["section"])
     if reads:
         redirects["book/index.html"] = "index.html#parts"
+    # a deep dive that moved into a guide keeps its old URL working
+    redirects["topics/vllm-understand.html"] = "vllm/15-v1-engine-mrv2-report.html"
 
     # ---------- the tree ----------
     tree_parts = []
