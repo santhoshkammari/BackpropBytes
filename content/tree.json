@@ -5709,10 +5709,16 @@
        "kind": "topic",
        "id": "t349",
        "title": "Managing the context window",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/349-managing-the-context-window.html",
+       "source": "content/pages/349.md",
+       "deep_dives": [
+        {
+         "title": "349 — Managing the context window",
+         "url": "topics/t349-managing-the-context-window.html",
+         "source": "content/topics/t349-managing-the-context-window/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7704,6 +7710,7 @@
   "vllm/12-config-observability.html",
   "vllm/13-multimodal-lora.html",
   "vllm/14-source-tree.html",
+  "learn/349-managing-the-context-window.html",
   "notes/prompt-engineering.html",
   "notes/llm-evaluation.html",
   "notes/reasoning-inference-time-scaling.html",
