@@ -128,9 +128,10 @@ FRONTEND / API PROCESS
   Renderer (tokenize + multimodal)
   InputProcessor: PromptType -> EngineCoreRequest
   AsyncLLM: admission + per-request glue
+  OutputProcessor: detokenize + build outputs
         |  EngineCoreClient  (ZMQ ROUTER / PULL, msgpack)
         v
-ENGINECORE PROCESS (one per DP wave)
+ENGINECORE PROCESS (one per DP rank)
   EngineCore.step(): the CPU loop
   Scheduler: queue + policy
   KVCacheManager: blocks, ref-count, prefix
@@ -140,7 +141,7 @@ WORKER PROCESS (GPU)
   GPUWorker: model, device, NCCL, PP
   GPUModelRunner (MRV2): execute_model + sample_tokens
   Attention / MoE / Linear / RoPE / Pooler
-  Sampler, detokenizer
+  Sampler
 ```
 
 Facts about the topology:
@@ -236,8 +237,9 @@ EngineCore.step():
 ```
 
 One call per step. Each call makes one decision (which requests, how many
-tokens) and launches one model run. The model run is async. The result comes
-back on the next loop. The engine never talks to clients. It talks only to the
+tokens) and launches one model run. The model run is async: it launches
+`execute_model` without blocking, builds the grammar bitmask while the GPU
+runs, then blocks on `future.result()`. The engine never talks to clients. It talks only to the
 scheduler (in) and the worker (out). (Contracts: scheduling §5.)
 
 <figure class="dg">
@@ -558,8 +560,8 @@ The selected backend is an `AttentionBackend` abstract class. It declares:
   supports-DCP, and more.
 - `validate_configuration()` returns reason strings. Empty means valid.
 - `forward_includes_kv_cache_update` is the key flag. It defaults to true.
-  FlashAttention sets it false. FA2 fuses the cache update. So the engine adds a
-  separate `concat_and_cache_*` op.
+  FlashAttention sets it false: FA2 runs the cache update as a separate
+  `reshape_and_cache_flash` op, outside the forward.
 
 The layer then instantiates the impl. The impl calls the ops. The ops are
 Triton kernels. The prefill kernel, the decode kernel, the MLA kernel, and the
@@ -606,7 +608,7 @@ imports it under the alias `GPUModelRunnerV2`. This file **is** Model Runner V2.
 
 ```
 FULL       -> run_fullgraph       (one fixed padded batch)
-PIECEWISE  -> run_pw_graph        (several fixed sub-shapes, no padding)
+PIECEWISE  -> run_pw_graph        (several fixed sub-shapes, tokens padded)
 NONE       -> self.model(...)     (pure eager)
 ```
 
@@ -720,8 +722,9 @@ tensors or attention internals.
 - `execute_model` (line ~1297) is the hot path. The engine calls it every step.
 
 **Two return shapes are deliberate.** A normal GPU replica returns
-`ModelRunnerOutput`. The last pipeline stage has no downstream consumer. So the
-worker returns `IntermediateTensors` there and returns `None`.
+`ModelRunnerOutput`. The last pipeline stage has no downstream consumer, so
+only it returns `ModelRunnerOutput`. Earlier stages send `IntermediateTensors`
+to the next rank and return `None`.
 
 **Pipeline parallel lives in the worker, not the runner.** The runner sees only
 its own layers. The worker injects received intermediate tensors. It issues a
@@ -787,7 +790,8 @@ Only changed fields cross the boundary, because `omit_defaults=True`.
 bias -> penalties -> bad words -> thinking budget -> temperature -> min_p -> top_k/top_p
 ```
 
-Thinking budget runs last, so nothing scales it away. The random draw is a
+Thinking budget runs after the processors but before temperature, min_p and
+top_k/top_p. The random draw is a
 Gumbel-sample kernel with a seeded Murmur3 hash. Draft and target draws use
 different salts. (Contracts: sampling §1, §2.)
 
