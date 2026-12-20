@@ -5384,10 +5384,16 @@
        "kind": "topic",
        "id": "t328",
        "title": "The converged decoder block",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/328-the-converged-decoder-block.html",
+       "source": "content/pages/328.md",
+       "deep_dives": [
+        {
+         "title": "328 — The converged decoder block",
+         "url": "topics/t328-converged-decoder-block.html",
+         "source": "content/topics/t328-converged-decoder-block/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7685,6 +7691,7 @@
   "notes/text-generation-and-translation.html",
   "notes/natural-language-processing-nice-to-know-natural-language-processing.html",
   "notes/llm-training-pretraining-scaling-fundamentals.html",
+  "learn/328-the-converged-decoder-block.html",
   "notes/llm-families-architecture.html",
   "notes/alignment-safety.html",
   "notes/efficient-llms-quantization-peft.html",
