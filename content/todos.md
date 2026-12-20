@@ -401,7 +401,7 @@ Status: ✅ Done · 🟡 In progress · ⬜ Todo
 | 393 | 10 Agents | Evaluation, Reliability & Safety | Evaluation & observability | ⬜ Todo |
 | 394 | 10 Agents | Evaluation, Reliability & Safety | Safety & sandboxing | ⬜ Todo |
 | 395 | 10 Agents | Frontier — Agentic AI | Code generation agents | ⬜ Todo |
-| 396 | 10 Agents | Frontier — Agentic AI | Computer-use agents | ⬜ Todo |
+| 396 | 10 Agents | Frontier — Agentic AI | Computer-use agents | ✅ Done |
 | 397 | 10 Agents | Frontier — Agentic AI | Deep-research agents | ⬜ Todo |
 | 398 | 10 Agents | Frontier — Agentic AI | Training agents with RL | ⬜ Todo |
 | 399 | 10 Agents | Frontier — Agentic AI | Discovery agents | ⬜ Todo |
