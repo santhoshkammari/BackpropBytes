@@ -208,6 +208,11 @@
          "source": "content/topics/027-collections-defaultdict-counter-deque/report.md"
         },
         {
+         "title": "028 — Memory trade-offs and performance",
+         "url": "topics/028-memory-trade-offs-and-performance.html",
+         "source": "content/topics/028-memory-trade-offs-and-performance/report.md"
+        },
+        {
          "title": "029 — Prereq: 02 DSA Arrays, Hash Tables",
          "url": "topics/029-prereq-02-dsa-arrays-hash-tables.html",
          "source": "content/topics/029-prereq-02-dsa-arrays-hash-tables/report.md"
