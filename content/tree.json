@@ -203,6 +203,11 @@
          "source": "content/topics/024-hashing-collisions-and-resizing/report.md"
         },
         {
+         "title": "026 — Sets and hash tables",
+         "url": "topics/026-sets-and-hash-tables.html",
+         "source": "content/topics/026-sets-and-hash-tables/report.md"
+        },
+        {
          "title": "027 — collections: defaultdict, Counter, deque",
          "url": "topics/027-collections-defaultdict-counter-deque.html",
          "source": "content/topics/027-collections-defaultdict-counter-deque/report.md"
