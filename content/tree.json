@@ -6464,10 +6464,16 @@
        "kind": "topic",
        "id": "t413",
        "title": "Recommender lineage: CF → MF → deep/two-tower → sequential → generative",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/413-recommender-lineage-cf-mf-deep-two-tower-sequential-generative.html",
+       "source": "content/pages/413.md",
+       "deep_dives": [
+        {
+         "title": "413 — Recommender lineage: CF → MF → deep/two-tower → sequential → generative",
+         "url": "topics/413-recommender-lineage-cf-mf-two-tower-sequential-generative.html",
+         "source": "content/topics/413-recommender-lineage-cf-mf-two-tower-sequential-generative/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7711,6 +7717,7 @@
   "notes/large-language-models-nice-to-know-the-weird-wild-edges-of-llms.html",
   "notes/agentic-ai.html",
   "notes/rag-semantic-search.html",
+  "learn/413-recommender-lineage-cf-mf-deep-two-tower-sequential-generative.html",
   "notes/reinforcement-learning.html",
   "notes/classic-generative-models.html",
   "notes/evaluating-generative-models.html",
