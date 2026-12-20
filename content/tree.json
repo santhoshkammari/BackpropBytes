@@ -6643,10 +6643,16 @@
        "kind": "topic",
        "id": "t427",
        "title": "Synthetic data for training",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/427-synthetic-data-for-training.html",
+       "source": "content/pages/427.md",
+       "deep_dives": [
+        {
+         "title": "427 — Synthetic Data for Training",
+         "url": "topics/t427-synthetic-data-for-training.html",
+         "source": "content/topics/t427-synthetic-data-for-training/report.md"
+        }
+       ]
       },
       {
        "kind": "read",
@@ -7715,6 +7721,7 @@
   "notes/classic-generative-models.html",
   "notes/evaluating-generative-models.html",
   "notes/generative-models-nice-to-know-generative-models.html",
+  "learn/427-synthetic-data-for-training.html",
   "notes/diffusion-models.html",
   "notes/modern-breakthroughs-in-generative-ai.html",
   "notes/fairness-bias-detection.html",
