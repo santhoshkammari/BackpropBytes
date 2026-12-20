@@ -5754,10 +5754,16 @@
        "kind": "topic",
        "id": "t354",
        "title": "Multimodal LLMs",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/354-multimodal-llms.html",
+       "source": "content/pages/354.md",
+       "deep_dives": [
+        {
+         "title": "354 — Multimodal LLMs",
+         "url": "topics/354-multimodal-llms.html",
+         "source": "content/topics/354-multimodal-llms/report.md"
+        }
+       ]
       },
       {
        "kind": "read",
@@ -7704,6 +7710,7 @@
   "vllm/12-config-observability.html",
   "vllm/13-multimodal-lora.html",
   "vllm/14-source-tree.html",
+  "learn/354-multimodal-llms.html",
   "notes/prompt-engineering.html",
   "notes/llm-evaluation.html",
   "notes/reasoning-inference-time-scaling.html",

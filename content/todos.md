@@ -359,7 +359,7 @@ Status: ✅ Done · 🟡 In progress · ⬜ Todo
 | 351 | 09 Large Language Models | Building With LLMs — Prompting, Structured Output, Context & RAG | Code generation | ⬜ Todo |
 | 352 | 09 Large Language Models | Building With LLMs — Prompting, Structured Output, Context & RAG | Long-form generation | ⬜ Todo |
 | 353 | 09 Large Language Models | Building With LLMs — Prompting, Structured Output, Context & RAG | Multilingual | ⬜ Todo |
-| 354 | 09 Large Language Models | Building With LLMs — Prompting, Structured Output, Context & RAG | Multimodal LLMs | ⬜ Todo |
+| 354 | 09 Large Language Models | Building With LLMs — Prompting, Structured Output, Context & RAG | Multimodal LLMs | ✅ Done |
 | 355 | 09 Large Language Models | Evaluation, Safety & Interpretability | Evaluation | ⬜ Todo |
 | 356 | 09 Large Language Models | Evaluation, Safety & Interpretability | Safety in practice | ⬜ Todo |
 | 357 | 09 Large Language Models | Evaluation, Safety & Interpretability | Alignment research and open problems | ⬜ Todo |
