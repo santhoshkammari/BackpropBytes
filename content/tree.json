@@ -4254,10 +4254,16 @@
        "kind": "topic",
        "id": "t240",
        "title": "Decoding strategies",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/240-decoding-strategies.html",
+       "source": "content/pages/240.md",
+       "deep_dives": [
+        {
+         "title": "240 — Decoding strategies",
+         "url": "topics/t240-decoding-strategies.html",
+         "source": "content/topics/t240-decoding-strategies/report.md"
+        }
+       ]
       },
       {
        "kind": "read",
@@ -7667,6 +7673,7 @@
   "notes/recurrent-models-rnn-lstm-gru.html",
   "notes/seq2seq-the-birth-of-attention.html",
   "notes/self-attention-the-transformer.html",
+  "learn/240-decoding-strategies.html",
   "notes/bert-gpt-the-two-paradigms.html",
   "notes/state-space-models-mamba.html",
   "notes/interpretability-efficient-architectures.html",
