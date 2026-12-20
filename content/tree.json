@@ -5520,10 +5520,16 @@
        "kind": "topic",
        "id": "t339",
        "title": "Pruning and sparsity",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/339-pruning-and-sparsity.html",
+       "source": "content/pages/339.md",
+       "deep_dives": [
+        {
+         "title": "339 — Pruning and Sparsity",
+         "url": "topics/339-pruning-and-sparsity.html",
+         "source": "content/topics/339-pruning-and-sparsity/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7687,6 +7693,7 @@
   "notes/llm-training-pretraining-scaling-fundamentals.html",
   "notes/llm-families-architecture.html",
   "notes/alignment-safety.html",
+  "learn/339-pruning-and-sparsity.html",
   "notes/efficient-llms-quantization-peft.html",
   "notes/llm-production-serving-inference.html",
   "vllm/index.html",
