@@ -302,7 +302,7 @@ scores_fraud = np.random.beta(5, 2, size=100)
 scores_legit = np.random.beta(1.5, 5, size=9900)
 y_scores = np.concatenate([scores_fraud, scores_legit])
 auc = roc_auc_score(y_true, y_scores)
-print(f"AUC: {auc:.3f}")  # ~ 0.96
+print(f"AUC: {auc:.3f}")  # ~ 0.98
 ```
 
 ROC-AUC is standard for model comparison when classes are reasonably balanced. Catch: on heavily imbalanced data, ROC-AUC can look dangerously optimistic.
