@@ -508,3 +508,4 @@ Status: ✅ Done · 🟡 In progress · ⬜ Todo
 | 500 | 12 MLOps | System Design & Optimization | ML system design path | ⬜ Todo |
 | 501 | 12 MLOps | System Design & Optimization | General system design | ⬜ Todo |
 | 502 | 12 MLOps | System Design & Optimization | The interview | ⬜ Todo |
+| 503 | 09 Large Language Models | Inference & Serving | Small language models on CPU and edge | ✅ Done |

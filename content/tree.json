@@ -5604,6 +5604,21 @@
        "deep_dives": []
       },
       {
+       "kind": "topic",
+       "id": "t503",
+       "title": "Small language models on CPU and edge",
+       "status": "done",
+       "url": "learn/503-small-language-models-on-cpu-and-edge.html",
+       "source": "content/pages/503.md",
+       "deep_dives": [
+        {
+         "title": "503 — Small language models on CPU and edge",
+         "url": "topics/503-small-language-models-on-cpu-and-edge.html",
+         "source": "content/topics/503-small-language-models-on-cpu-and-edge/report.md"
+        }
+       ]
+      },
+      {
        "kind": "read",
        "id": "read-ch12-08",
        "title": "LLM Production — Serving & Inference",
@@ -7688,6 +7703,7 @@
   "notes/llm-families-architecture.html",
   "notes/alignment-safety.html",
   "notes/efficient-llms-quantization-peft.html",
+  "learn/503-small-language-models-on-cpu-and-edge.html",
   "notes/llm-production-serving-inference.html",
   "vllm/index.html",
   "vllm/01-entrypoints.html",
