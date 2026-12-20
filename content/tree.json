@@ -6820,10 +6820,16 @@
        "kind": "topic",
        "id": "t438",
        "title": "Neurosymbolic AI",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/438-neurosymbolic-ai.html",
+       "source": "content/pages/438.md",
+       "deep_dives": [
+        {
+         "title": "438 — Neurosymbolic AI",
+         "url": "topics/t438-neurosymbolic-ai.html",
+         "source": "content/topics/t438-neurosymbolic-ai/report.md"
+        }
+       ]
       }
      ]
     }
@@ -7723,6 +7729,7 @@
   "notes/ml-security.html",
   "notes/safety-governance.html",
   "notes/responsible-ai-ethics-nice-to-know-responsible-ai-ethics.html",
+  "learn/438-neurosymbolic-ai.html",
   "notes/data-infrastructure.html",
   "notes/model-development.html",
   "notes/version-control-with-git.html",
