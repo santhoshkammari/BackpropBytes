@@ -5865,10 +5865,16 @@
        "kind": "topic",
        "id": "t363",
        "title": "Latent and recurrent reasoning",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/363-latent-and-recurrent-reasoning.html",
+       "source": "content/pages/363.md",
+       "deep_dives": [
+        {
+         "title": "363 — Latent and recurrent reasoning",
+         "url": "topics/t363-latent-and-recurrent-reasoning.html",
+         "source": "content/topics/t363-latent-and-recurrent-reasoning/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7706,6 +7712,7 @@
   "vllm/14-source-tree.html",
   "notes/prompt-engineering.html",
   "notes/llm-evaluation.html",
+  "learn/363-latent-and-recurrent-reasoning.html",
   "notes/reasoning-inference-time-scaling.html",
   "notes/emerging-patterns-the-frontier-is-shifting-under-our-feet.html",
   "notes/large-language-models-nice-to-know-the-weird-wild-edges-of-llms.html",
