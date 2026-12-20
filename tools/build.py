@@ -466,9 +466,49 @@ def size_svgs(h):
     return re.sub(r'<svg\s[^>]*?viewBox="0 0 ([0-9.]+) [0-9.]+"[^>]*>', fix, h)
 
 
+SITE = T["tree"]["site"]
+SITE = SITE if SITE.endswith("/") else SITE + "/"
+
+
+def plain_text(h):
+    h = re.sub(r"<(script|style)[^>]*>.*?</\1>", " ", h, flags=re.S | re.I)
+    h = re.sub(r"<[^>]+>", " ", h)
+    return re.sub(r"\s+([.,;:!?])", r"\1", " ".join(html.unescape(h).split()))
+
+
+def describe(body, title):
+    """One-line description for <meta> and social cards: the page's Idea line, else its first paragraph."""
+    m = re.search(r"<h[2-6][^>]*>\s*Idea\s*</h[2-6]>\s*<p[^>]*>(.*?)</p>", body, re.S | re.I)
+    text = plain_text(m.group(1)) if m else ""
+    if not text:
+        for attrs, inner in re.findall(r"<p([^>]*)>(.*?)</p>", body, re.S | re.I):
+            if "muted" not in attrs and plain_text(inner):
+                text = plain_text(inner)
+                break
+    text = text or title
+    if len(text) > 160:
+        text = text[:157].rsplit(" ", 1)[0].rstrip(".,;:") + "…"
+    return text
+
+
 def page(title, body, depth, crumbs=None, toc=True, wide=False, home=False):
     up = "../" * depth
     body = size_svgs(body)
+    desc = describe(body, title)
+    og_title = "BackpropBytes" if home else title
+    og_img = SITE + "assets/og.png"
+    meta = (f'<meta name="description" content="{esc(desc, quote=True)}">'
+            f'<meta property="og:type" content="{"website" if home else "article"}">'
+            '<meta property="og:site_name" content="BackpropBytes">'
+            f'<meta property="og:title" content="{esc(og_title, quote=True)}">'
+            f'<meta property="og:description" content="{esc(desc, quote=True)}">'
+            f'<meta property="og:image" content="{esc(og_img, quote=True)}">'
+            '<meta property="og:image:width" content="1200">'
+            '<meta property="og:image:height" content="630">'
+            '<meta name="twitter:card" content="summary_large_image">'
+            f'<meta name="twitter:title" content="{esc(og_title, quote=True)}">'
+            f'<meta name="twitter:description" content="{esc(desc, quote=True)}">'
+            f'<meta name="twitter:image" content="{esc(og_img, quote=True)}">')
     cls = ' class="home"' if home else ""
     cr = ""
     if crumbs:
@@ -480,6 +520,7 @@ def page(title, body, depth, crumbs=None, toc=True, wide=False, home=False):
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230c0e12'/%3E%3Ctext x='16' y='22' font-family='monospace' font-size='15' text-anchor='middle' fill='%23f87f4a'%3Ebb%3C/text%3E%3C/svg%3E">
 <title>{esc(title)} · BackpropBytes</title>
+{meta}
 <script>(function(){{var t='dark';try{{if(localStorage.getItem('bb-theme')==='light')t='light'}}catch(e){{}}document.documentElement.setAttribute('data-theme',t)}})();</script>
 <link rel="preload" href="{up}assets/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="{up}assets/fonts/instrument-serif-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
