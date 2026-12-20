@@ -6370,10 +6370,16 @@
        "kind": "topic",
        "id": "t405",
        "title": "ANN index lineage: LSH → IVF/PQ → HNSW → DiskANN",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/405-ann-index-lineage-lsh-ivf-pq-hnsw-diskann.html",
+       "source": "content/pages/405.md",
+       "deep_dives": [
+        {
+         "title": "405 — ANN index lineage: LSH → IVF/PQ → HNSW → DiskANN",
+         "url": "topics/t405-ann-index-lineage.html",
+         "source": "content/topics/t405-ann-index-lineage/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7710,6 +7716,7 @@
   "notes/emerging-patterns-the-frontier-is-shifting-under-our-feet.html",
   "notes/large-language-models-nice-to-know-the-weird-wild-edges-of-llms.html",
   "notes/agentic-ai.html",
+  "learn/405-ann-index-lineage-lsh-ivf-pq-hnsw-diskann.html",
   "notes/rag-semantic-search.html",
   "notes/reinforcement-learning.html",
   "notes/classic-generative-models.html",
