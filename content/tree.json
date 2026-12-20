@@ -6336,10 +6336,16 @@
        "kind": "topic",
        "id": "t402",
        "title": "Search evaluation & systems",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/402-search-evaluation-systems.html",
+       "source": "content/pages/402.md",
+       "deep_dives": [
+        {
+         "title": "402 — Search evaluation & systems",
+         "url": "topics/t402-search-evaluation-and-systems.html",
+         "source": "content/topics/t402-search-evaluation-and-systems/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7710,6 +7716,7 @@
   "notes/emerging-patterns-the-frontier-is-shifting-under-our-feet.html",
   "notes/large-language-models-nice-to-know-the-weird-wild-edges-of-llms.html",
   "notes/agentic-ai.html",
+  "learn/402-search-evaluation-systems.html",
   "notes/rag-semantic-search.html",
   "notes/reinforcement-learning.html",
   "notes/classic-generative-models.html",
