@@ -5847,10 +5847,16 @@
        "kind": "topic",
        "id": "t361",
        "title": "Test-time compute and reasoning models",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/361-test-time-compute-and-reasoning-models.html",
+       "source": "content/pages/361.md",
+       "deep_dives": [
+        {
+         "title": "361 — Test-time compute and reasoning models",
+         "url": "topics/361-test-time-compute-and-reasoning-models.html",
+         "source": "content/topics/361-test-time-compute-and-reasoning-models/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7706,6 +7712,7 @@
   "vllm/14-source-tree.html",
   "notes/prompt-engineering.html",
   "notes/llm-evaluation.html",
+  "learn/361-test-time-compute-and-reasoning-models.html",
   "notes/reasoning-inference-time-scaling.html",
   "notes/emerging-patterns-the-frontier-is-shifting-under-our-feet.html",
   "notes/large-language-models-nice-to-know-the-weird-wild-edges-of-llms.html",
