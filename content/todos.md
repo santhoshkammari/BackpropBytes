@@ -422,7 +422,7 @@ Status: ✅ Done · 🟡 In progress · ⬜ Todo
 | 414 | 11 Retrieval, Search & Generative Models | Ranking & Recommender Systems | Production recommender stack | ⬜ Todo |
 | 415 | 11 Retrieval, Search & Generative Models | Reinforcement Learning, Simulation & Embodied AI | RL foundations | ⬜ Todo |
 | 416 | 11 Retrieval, Search & Generative Models | Reinforcement Learning, Simulation & Embodied AI | Simulation & digital twins | ⬜ Todo |
-| 417 | 11 Retrieval, Search & Generative Models | Reinforcement Learning, Simulation & Embodied AI | Embodied AI | ⬜ Todo |
+| 417 | 11 Retrieval, Search & Generative Models | Reinforcement Learning, Simulation & Embodied AI | Embodied AI | ✅ Done |
 | 418 | 11 Retrieval, Search & Generative Models | Generative Model Families & Their Evaluation | Autoencoders → VAEs | ⬜ Todo |
 | 419 | 11 Retrieval, Search & Generative Models | Generative Model Families & Their Evaluation | GANs | ⬜ Todo |
 | 420 | 11 Retrieval, Search & Generative Models | Generative Model Families & Their Evaluation | Flows, energy & score models, autoregressive | ⬜ Todo |
