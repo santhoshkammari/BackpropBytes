@@ -86,7 +86,7 @@ Name mangling is not privacy — it is mechanism. `__foo` in class `C` is textua
 <figcaption>Mangling only glues one underscore and the bare class name in front; names that end in two underscores are left alone.</figcaption>
 </figure>
 
-- Only variable/attribute names are mangled. Nested function/class `__name__` attributes, `import __spam`, and `from spam import __f` are NOT mangled.
+- Mangling is textual, whatever the syntactic position: `import __spam` in class `C` binds `_C__spam`, `from spam import __f` binds `_C__f`, and even a parameter `__self` becomes `_C__self`. Names that end in two underscores, like `__name__`, are left alone.
 
 ### Source 3: Stack Overflow — the practical philosophy
 **URL:** https://stackoverflow.com/questions/1301346/what-is-the-meaning-of-single-and-double-underscore-before-an-object-name

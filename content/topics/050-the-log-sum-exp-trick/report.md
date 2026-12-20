@@ -194,7 +194,7 @@ def stable_logsumexp(x):
 3. **The shift is rigorous**: shifting by the max does not reduce accuracy (Blanchard-Higham 2020).
 4. **Every softmax** in deep learning is a log-sum-exp application. Cross-entropy is `logsumexp` + `-logit`.
 5. **Frameworks implement it**: PyTorch `log_softmax`, JAX `logsumexp`, SciPy `logsumexp`.
-6. **Gradient identity**: the gradient of `logsumexp` is the **softmax**. The softmax Jacobian is `I - ss^T`.
+6. **Gradient identity**: the gradient of `logsumexp` is the **softmax**. The softmax Jacobian is `diag(s) − ss^T`.
 
 <figure class="dg">
 <svg viewBox="0 0 480 350" role="img" aria-label="Worked example with logits z = (1, 2, 3). logsumexp(z) = 3.408. log_softmax = z minus LSE = (-2.41, -1.41, -0.41). Cross-entropy for true class 3 = LSE minus z3 = 0.408. The gradient of LSE with respect to z is softmax(z) = (0.090, 0.245, 0.665), which sums to 1.">
