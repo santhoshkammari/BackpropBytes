@@ -5562,10 +5562,16 @@
        "kind": "topic",
        "id": "t342",
        "title": "KV cache and memory lineage",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/342-kv-cache-and-memory-lineage.html",
+       "source": "content/pages/342.md",
+       "deep_dives": [
+        {
+         "title": "KV cache and memory lineage",
+         "url": "topics/t342-kv-cache-memory-lineage.html",
+         "source": "content/topics/t342-kv-cache-memory-lineage/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7688,6 +7694,7 @@
   "notes/llm-families-architecture.html",
   "notes/alignment-safety.html",
   "notes/efficient-llms-quantization-peft.html",
+  "learn/342-kv-cache-and-memory-lineage.html",
   "notes/llm-production-serving-inference.html",
   "vllm/index.html",
   "vllm/01-entrypoints.html",
