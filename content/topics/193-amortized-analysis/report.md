@@ -279,7 +279,7 @@ Two canonical worked examples make it click. **Dynamic array push**: the occasio
 
 ## The single fact
 
-**Amortized analysis spreads the cost of a long sequence of operations so that each operation is charged an amortized cost (upper bounded by the accounting method's banked credit), yielding the true per-operation cost — O(1) for dynamic-array push and two-list queue enqueue/dequeue — where the per-operation worst-case is O(n); it is a worst-case analysis of the *sequence*, not the individual operation, and it differs from average-case analysis because it assumes nothing about the data distribution.**
+**Amortized analysis spreads the cost of a long sequence of operations so that each operation is charged an amortized cost (which may differ from its actual cost, with the banked credit kept non-negative), yielding a per-operation bound, not the true per-operation cost — O(1) for dynamic-array push and two-list queue enqueue/dequeue — where the per-operation worst-case is O(n); it is a worst-case analysis of the *sequence*, not the individual operation, and it differs from average-case analysis because it assumes nothing about the data distribution.**
 
 ## What is still missing
 
