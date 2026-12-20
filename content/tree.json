@@ -428,6 +428,11 @@
        "source": "content/pages/13.md",
        "deep_dives": [
         {
+         "title": "019 — The Dunder Methods That Earn Their Keep",
+         "url": "topics/019-the-dunder-methods-that-earn-their-keep.html",
+         "source": "content/topics/019-the-dunder-methods-that-earn-their-keep/report.md"
+        },
+        {
          "title": "Report — Deep research: @property, @classmethod, @staticmethod",
          "url": "topics/020-at-property-classmethod-staticmethod.html",
          "source": "content/topics/020-at-property-classmethod-staticmethod/report.md"
