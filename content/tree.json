@@ -6507,10 +6507,16 @@
        "kind": "topic",
        "id": "t417",
        "title": "Embodied AI",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/417-embodied-ai.html",
+       "source": "content/pages/417.md",
+       "deep_dives": [
+        {
+         "title": "Embodied AI",
+         "url": "topics/t417-embodied-ai.html",
+         "source": "content/topics/t417-embodied-ai/report.md"
+        }
+       ]
       },
       {
        "kind": "read",
@@ -7711,6 +7717,7 @@
   "notes/large-language-models-nice-to-know-the-weird-wild-edges-of-llms.html",
   "notes/agentic-ai.html",
   "notes/rag-semantic-search.html",
+  "learn/417-embodied-ai.html",
   "notes/reinforcement-learning.html",
   "notes/classic-generative-models.html",
   "notes/evaluating-generative-models.html",
