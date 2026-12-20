@@ -40,6 +40,16 @@ Data slice below. Ten applicants from neighborhood A. Ten from neighborhood B.
 | Hiro | A | $52,000 | 650 | Yes |
 | Irene | B | $55,000 | 660 | No |
 | James | B | $48,000 | 630 | No |
+| Lena | A | $64,000 | 705 | Yes |
+| Ravi | B | $65,000 | 705 | No |
+| Mike | A | $49,000 | 640 | No |
+| Sofia | B | $57,000 | 675 | No |
+| Nina | A | $66,000 | 715 | Yes |
+| Tom | B | $63,000 | 725 | Yes |
+| Omar | A | $54,000 | 655 | No |
+| Uma | B | $50,000 | 645 | No |
+| Priya | A | $60,000 | 695 | Yes |
+| Vic | B | $46,000 | 615 | No |
 
 Pattern jumps out. David matches Alice almost exactly — $61k income, 700 credit score — but David gets denied and Alice gets approved. Grace has stronger numbers than Hiro, yet Hiro gets approved and Grace does not. Look at neighborhood column: approval rate is 70% for A, 10% for B.
 
