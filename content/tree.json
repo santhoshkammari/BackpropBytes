@@ -3440,10 +3440,16 @@
        "kind": "topic",
        "id": "t174",
        "title": "Stacking Layers — The Multilayer Perceptron",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/174-stacking-layers-the-multilayer-perceptron.html",
+       "source": "content/pages/174.md",
+       "deep_dives": [
+        {
+         "title": "174 — Stacking Layers: The Multilayer Perceptron (report)",
+         "url": "topics/t174-stacking-layers-multilayer-perceptron.html",
+         "source": "content/topics/t174-stacking-layers-multilayer-perceptron/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7652,6 +7658,7 @@
   "notes/anomaly-detection.html",
   "notes/em-algorithm-gaussian-mixtures.html",
   "notes/unsupervised-learning-nice-to-know-unsupervised-learning.html",
+  "learn/174-stacking-layers-the-multilayer-perceptron.html",
   "notes/neural-network-basics.html",
   "notes/deep-learning-foundations-nice-to-know-deep-learning-foundations.html",
   "notes/loss-functions.html",
