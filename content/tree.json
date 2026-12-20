@@ -5511,10 +5511,16 @@
        "kind": "topic",
        "id": "t338",
        "title": "Post-training quantization lineage",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/338-post-training-quantization-lineage.html",
+       "source": "content/pages/338.md",
+       "deep_dives": [
+        {
+         "title": "338 — Post-training quantization lineage",
+         "url": "topics/338-post-training-quantization-lineage.html",
+         "source": "content/topics/338-post-training-quantization-lineage/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7687,6 +7693,7 @@
   "notes/llm-training-pretraining-scaling-fundamentals.html",
   "notes/llm-families-architecture.html",
   "notes/alignment-safety.html",
+  "learn/338-post-training-quantization-lineage.html",
   "notes/efficient-llms-quantization-peft.html",
   "notes/llm-production-serving-inference.html",
   "vllm/index.html",
