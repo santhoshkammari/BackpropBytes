@@ -457,14 +457,14 @@ Answer: yes.
 
 Setup is simple. Take any trained model — random forest, neural network, linear regression, whatever. Keep held-out calibration set unused in training. For each calibration example, compute **nonconformity score** — measure of how “strange” example is relative to model prediction. For regression, maybe absolute residual |y − ŷ|. For classification, maybe 1 minus predicted probability of true class.
 
-Now new example arrives. You want 90% prediction interval. Sort calibration scores and take 90th percentile. That threshold defines interval. For regression: prediction ± threshold. For classification: include all classes whose predicted probability is at least 1 minus threshold.
+Now new example arrives. You want 90% prediction interval. Sort calibration scores and take the score at position (n + 1) × 0.9, rounded up, where n is the number of calibration points. Not the 90th percentile. With 20 scores, 21 × 0.9 = 18.9 rounds up to 19, so the threshold is the 19th of 20. That threshold defines interval. For regression: prediction ± threshold. For classification: include all classes whose predicted probability is at least 1 minus threshold.
 
 Guarantee: if calibration data and future data come from same distribution — exchangeability assumption, weaker than independence — true label falls inside prediction set with at least specified coverage probability. Not approximately. Not asymptotically. At least, in finite sample.
 
-Back to clinic. You trained model to predict patient blood pressure. On calibration set, compute residuals. For new patient, conformal prediction says: “I predict 130 mmHg, and I guarantee that 90% of time, true value falls in [118, 142].” Guarantee holds regardless of whether model is neural network or linear regression, whether data is Gaussian or heavy-tailed, whether model is well specified or totally wrong. Only requirement: new patient comes from same distribution as calibration patients.
+Back to clinic. You trained model to predict patient blood pressure. On calibration set, compute residuals. For new patient, conformal prediction says: “I predict 130 mmHg, and I guarantee that at least 90% of the time, true value falls in [118, 142].” Guarantee holds regardless of whether model is neural network or linear regression, whether data is Gaussian or heavy-tailed, whether model is well specified or totally wrong. Only requirement: new patient comes from same distribution as calibration patients.
 
 <figure class="dg">
-<svg viewBox="0 0 480 320" role="img" aria-label="Conformal prediction: 20 calibration residuals sorted from small to large; the 90th percentile is 12 mmHg. For a new patient predicted at 130 mmHg the interval is 130 plus or minus 12, from 118 to 142.">
+<svg viewBox="0 0 480 320" role="img" aria-label="Conformal prediction: 20 calibration residuals sorted from small to large; the 19th of the 20 is 12 mmHg, the threshold for 90 percent coverage. For a new patient predicted at 130 mmHg the interval is 130 plus or minus 12, from 118 to 142.">
 <text class="h" x="10" y="22">calibration: |y − ŷ| sorted</text>
 <rect class="bx" x="30" y="162.55" width="16" height="7.45045"/>
 <rect class="bx" x="51" y="160.137" width="16" height="9.8627"/>
@@ -486,10 +486,10 @@ Back to clinic. You trained model to predict patient blood pressure. On calibrat
 <rect class="bx" x="387" y="100.119" width="16" height="69.8809"/>
 <rect class="bxw" x="408" y="75.5" width="16" height="94.5"/>
 <rect class="bxw" x="429" y="51" width="16" height="119"/>
-<path class="la dash" d="M24,86 H460"/>
-<text class="s ac" x="30" y="80">90th percentile = 12</text>
+<path class="la dash" d="M24,75.5 H460"/>
+<text class="s ac" x="30" y="68">19th of 20 = 12</text>
 <path class="ln" d="M24,170 H460"/>
-<text class="s m" x="30" y="188">18 of 20 below the line</text>
+<text class="s m" x="30" y="188">19 of 20 at or below the line</text>
 <text class="h" x="10" y="222">new patient</text>
 <path class="ln" d="M60,270 H460"/>
 <path class="ln" d="M60,270 v5"/>
@@ -507,7 +507,7 @@ Back to clinic. You trained model to predict patient blood pressure. On calibrat
 <text class="s ac" x="260" y="240" text-anchor="middle">130 ± 12 mmHg</text>
 <text class="s m" x="460" y="312" text-anchor="end">mmHg</text>
 </svg>
-<figcaption>Sort the calibration errors, read off the 90% line (12 mmHg), and use it as the ± for every new prediction.</figcaption>
+<figcaption>Sort the calibration errors, take the 19th of the 20 (12 mmHg), and use it as the ± for every new prediction.</figcaption>
 </figure>
 
 Extraordinary property. No other uncertainty quantification method offers this kind of distribution-free, model-agnostic guarantee.
