@@ -4149,10 +4149,16 @@
        "kind": "topic",
        "id": "t230",
        "title": "Inside the block: residual stream, norm, FFN",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/230-inside-the-block-residual-stream-norm-ffn.html",
+       "source": "content/pages/230.md",
+       "deep_dives": [
+        {
+         "title": "230 — Inside the block: residual stream, norm, FFN",
+         "url": "topics/230-inside-the-block-residual-norm-ffn.html",
+         "source": "content/topics/230-inside-the-block-residual-norm-ffn/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7666,6 +7672,7 @@
   "notes/training-deep-networks-nice-to-know-training-deep-networks.html",
   "notes/recurrent-models-rnn-lstm-gru.html",
   "notes/seq2seq-the-birth-of-attention.html",
+  "learn/230-inside-the-block-residual-stream-norm-ffn.html",
   "notes/self-attention-the-transformer.html",
   "notes/bert-gpt-the-two-paradigms.html",
   "notes/state-space-models-mamba.html",
