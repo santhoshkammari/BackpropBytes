@@ -6017,10 +6017,16 @@
        "kind": "topic",
        "id": "t373",
        "title": "The Perceive-Reason-Act Loop",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/373-the-perceive-reason-act-loop.html",
+       "source": "content/pages/373.md",
+       "deep_dives": [
+        {
+         "title": "373 — The Perceive-Reason-Act Loop",
+         "url": "topics/t373-perceive-reason-act-loop.html",
+         "source": "content/topics/t373-perceive-reason-act-loop/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7710,6 +7716,7 @@
   "notes/emerging-patterns-the-frontier-is-shifting-under-our-feet.html",
   "notes/large-language-models-nice-to-know-the-weird-wild-edges-of-llms.html",
   "notes/agentic-ai.html",
+  "learn/373-the-perceive-reason-act-loop.html",
   "notes/rag-semantic-search.html",
   "notes/reinforcement-learning.html",
   "notes/classic-generative-models.html",
