@@ -6766,10 +6766,16 @@
        "kind": "topic",
        "id": "t432",
        "title": "Anomaly detection",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/432-anomaly-detection.html",
+       "source": "content/pages/432.md",
+       "deep_dives": [
+        {
+         "title": "432 — Anomaly detection",
+         "url": "topics/t432-anomaly-detection.html",
+         "source": "content/topics/t432-anomaly-detection/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7723,6 +7729,7 @@
   "notes/ml-security.html",
   "notes/safety-governance.html",
   "notes/responsible-ai-ethics-nice-to-know-responsible-ai-ethics.html",
+  "learn/432-anomaly-detection.html",
   "notes/data-infrastructure.html",
   "notes/model-development.html",
   "notes/version-control-with-git.html",
