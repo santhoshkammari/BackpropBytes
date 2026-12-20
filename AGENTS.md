@@ -33,6 +33,9 @@ its topics (`kind: "topic"`), long reads (`kind: "read"`) and guides (`kind: "gu
 - `content/deepdives/<name>/`: guides (first one: vLLM), built to `<name>/...` and placed under a section by `placement.json` (`"guides"`).
 - `content/placement.json`: the only hand-edited map. `"reads": {"chNN/MM-slug": "<part number> | <start of section title>"}`,
   `"guides": {"<name>": "<part number> | <start of section title>"}`. The section text must match the start of exactly one section in that part.
+- `content/paths.json`: guided learning paths. Each path is an ordered list of topic IDs (`t12`) and long-read IDs
+  (`read-ch10-03`) with an optional time override; `tools/build.py` builds one page per path at `paths/<id>.html`
+  and shows progress from the topic statuses. Edit it to add or reorder a path.
 - `content/tree.json`: generated, see above.
 - Mermaid is bundled in `assets/mermaid.min.js` (MIT); a page loads it only when it has a ```mermaid block.
 - Markdown quirks the build fixes for you (`lift_fences`, `list_breaks` in `tools/build.py`): a ``` fence indented under a list item

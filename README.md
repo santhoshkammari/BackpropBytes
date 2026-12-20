@@ -52,6 +52,7 @@ content/
   book/chNN/*.md      long reads
   deepdives/<name>/   guides (vllm/ is the first)
   placement.json      which section each long read and guide belongs to (hand-edited)
+  paths.json          guided learning paths: ordered topic and long-read ids (built to paths/<id>.html)
   tree.json           the mapping tree: generated, never edited by hand
 assets/               fonts (SIL OFL), diagram styles, Mermaid and the graph library (MIT)
 tools/
