@@ -394,7 +394,7 @@ Status: ✅ Done · 🟡 In progress · ⬜ Todo
 | 386 | 10 Agents | Agent Frameworks | Role-based crews | ⬜ Todo |
 | 387 | 10 Agents | Multi-Agent Systems | Bottlenecks of Single Agents | ⬜ Todo |
 | 388 | 10 Agents | Multi-Agent Systems | Orchestration Patterns | ⬜ Todo |
-| 389 | 10 Agents | Multi-Agent Systems | Communication | ⬜ Todo |
+| 389 | 10 Agents | Multi-Agent Systems | Communication | ✅ Done |
 | 390 | 10 Agents | Multi-Agent Systems | Roles & interaction | ⬜ Todo |
 | 391 | 10 Agents | Multi-Agent Systems | Behaviour & evaluation | ⬜ Todo |
 | 392 | 10 Agents | Evaluation, Reliability & Safety | Reliability & cost | ⬜ Todo |

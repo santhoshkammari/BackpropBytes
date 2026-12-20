@@ -6189,10 +6189,16 @@
        "kind": "topic",
        "id": "t389",
        "title": "Communication",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/389-communication.html",
+       "source": "content/pages/389.md",
+       "deep_dives": [
+        {
+         "title": "389 — Communication",
+         "url": "topics/389-communication.html",
+         "source": "content/topics/389-communication/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7710,6 +7716,7 @@
   "notes/emerging-patterns-the-frontier-is-shifting-under-our-feet.html",
   "notes/large-language-models-nice-to-know-the-weird-wild-edges-of-llms.html",
   "notes/agentic-ai.html",
+  "learn/389-communication.html",
   "notes/rag-semantic-search.html",
   "notes/reinforcement-learning.html",
   "notes/classic-generative-models.html",
