@@ -298,6 +298,11 @@
        "source": "content/pages/09.md",
        "deep_dives": [
         {
+         "title": "013 — Decorators Under the Hood",
+         "url": "topics/013-decorators-under-the-hood.html",
+         "source": "content/topics/013-decorators-under-the-hood/report.md"
+        },
+        {
          "title": "042 — Decorators Under the Hood",
          "url": "topics/042-decorators-under-the-hood.html",
          "source": "content/topics/042-decorators-under-the-hood/report.md"
