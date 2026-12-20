@@ -341,7 +341,7 @@ def isIsomorphic(s, t):
         t_to_s[ct] = cs
     return True
 ```
-The *bidirectional* check is what makes it a grouping/consistency problem: one-way mapping allows "aabb → abcd" to pass (a→a, a→b contradiction hidden); the second map catches it.
+The *bidirectional* check is what makes it a grouping/consistency problem: one-way mapping allows "ab → aa" to pass (a→a, then b→a, and nothing in s→t objects); the second map catches it.
 
 <figure class="dg">
 <svg viewBox="0 0 460 260" role="img" aria-label="egg and add: e maps to a and g maps to d both ways, so True. ab and aa: s_to_t alone accepts a to a and b to a, but t_to_s already has a mapped to a, not b, so False.">
@@ -392,7 +392,7 @@ The *bidirectional* check is what makes it a grouping/consistency problem: one-w
 
 ## What is still missing
 
-- A **worked multiset example** tracing the char-count tuple as the multinumber on a concrete anagram set (e.g. ["eat","tea","ate"] → the tuple `(1,0,0,1,1,0,...)` shared by all three) and showing *why* it equals the sorted-string key. (Lab work; the notes already carry the multiset definition.)
+- A **worked multiset example** tracing the char-count tuple as the multinumber on a concrete anagram set (e.g. ["eat","tea","ate"] → the tuple `(1,0,0,0,1,0,...,1,...)` shared by all three) and showing *why* it equals the sorted-string key. (Lab work; the notes already carry the multiset definition.)
 - The **top-K "bucket by frequency" intuition** worked on a concrete frequency map (e.g. frequencies {a:5, b:3, c:1, d:3} → buckets → walk from high index down) — the counting-sort-style "counts-as-indices" made visible. (Lab work.)
 - The **LRU Cache** (Pattern 5: hash map + doubly linked list for O(1) get/put/evict) — named in CodeJeet's "Data Structure Design" but not implemented here. (Lab / likely a follow-up item.)
 - A **comparative worked example**: same input, *three* ways — raw array (bounded), hash map (general), and multiset (the char-count tuple) — showing when each is the right tool. (Lab work.)
