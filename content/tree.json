@@ -6334,6 +6334,21 @@
       },
       {
        "kind": "topic",
+       "id": "t609",
+       "title": "Late interaction retrieval (ColBERT, ColPali)",
+       "status": "done",
+       "url": "learn/609-late-interaction-retrieval-colbert-colpali.html",
+       "source": "content/pages/609.md",
+       "deep_dives": [
+        {
+         "title": "609 — Late interaction retrieval (ColBERT, ColPali)",
+         "url": "topics/609-late-interaction-retrieval.html",
+         "source": "content/topics/609-late-interaction-retrieval/report.md"
+        }
+       ]
+      },
+      {
+       "kind": "topic",
        "id": "t402",
        "title": "Search evaluation & systems",
        "status": "up",
@@ -7710,6 +7725,7 @@
   "notes/emerging-patterns-the-frontier-is-shifting-under-our-feet.html",
   "notes/large-language-models-nice-to-know-the-weird-wild-edges-of-llms.html",
   "notes/agentic-ai.html",
+  "learn/609-late-interaction-retrieval-colbert-colpali.html",
   "notes/rag-semantic-search.html",
   "notes/reinforcement-learning.html",
   "notes/classic-generative-models.html",
