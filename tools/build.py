@@ -275,6 +275,13 @@ ul.rows li>a:hover{background:var(--band);color:var(--ink)}ul.rows li.up>span{co
 .btn,.chips a.pri{display:inline-flex;align-items:center;gap:.5em;font:500 14px/1 var(--mono);padding:11px 16px 12px;border-radius:999px;border:1px solid var(--accent);background:var(--accent);color:var(--on-accent);text-decoration:none;transition:background-color .2s,color .2s,border-color .2s}
 .btn:hover,.chips a.pri:hover{background:var(--fg);border-color:var(--fg);color:var(--bg)}
 .note{border:1px solid var(--faint);border-left:3px solid var(--rule);border-radius:6px;padding:12px 16px;background:var(--band);font-size:13px}
+/* reader progress: what this reader marked done, kept in this browser only */
+.myprog{color:var(--ink);font-weight:500;font-variant-numeric:tabular-nums}
+.donebar{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin:30px 0 0}
+.donebar .muted{font-size:12px;margin:0}
+.donebtn{font:500 13px/1 var(--mono);padding:10px 16px 11px;border-radius:999px;border:1px solid var(--mark);background:var(--band);color:var(--fg);cursor:pointer;transition:border-color .2s,color .2s,background-color .2s}
+.donebtn:hover{border-color:var(--rule);color:var(--ink)}
+.donebtn.on{border-color:var(--ok);color:var(--ok);background:transparent}
 /* article */
 article{font-size:15px;line-height:1.7;overflow-wrap:break-word}
 article pre{background:var(--band);border:1px solid var(--faint);border-radius:6px;padding:14px 16px;overflow-x:auto;font-size:13px;line-height:1.5}
@@ -357,7 +364,7 @@ var side=document.getElementById('side');
 if(side){
  var h='<div class="tools"><a href="'+root+'index.html">Home</a><a href="'+root+'graph.html">Knowledge graph</a><a href="'+root+'library.html">Deep dives</a>'+
   '<label><input type="checkbox" id="donly">Done only</label></div><div class="grp">Curriculum</div>';
- NAV.forEach(function(p){var dn=0,tot=0,cur=abs(p.u)===here||(p.y&&abs(p.y)===here),secs='';
+ NAV.forEach(function(p,pi){var cur=abs(p.u)===here||(p.y&&abs(p.y)===here),secs='';
   p.s.forEach(function(s){var items='',open=false;
    s[1].forEach(function(t){var k=t[3];
     if(k==='guide'){var gc=abs(t[2])===here,gl='';t[4].forEach(function(x){var c=abs(x[1])===here;if(c)gc=true;
@@ -366,12 +373,11 @@ if(side){
      items+='<li class="gd"><details'+(gc?' open':'')+'><summary><a href="'+root+t[2]+'"'+(abs(t[2])===here?' class="cur" aria-current="page"':'')+'><i class="kd">guide</i>'+e(t[1])+'</a></summary><ul>'+gl+'</ul></details></li>';return}
     if(k==='read'){var rc=abs(t[2])===here;if(rc){open=true;cur=true}
      items+='<li class="rd"><a href="'+root+t[2]+'"'+(rc?' class="cur" aria-current="page"':'')+'><i class="kd">read</i>'+e(t[1])+'</a></li>';return}
-    tot++;if(k==='done')dn++;
     if(t[2]){var c=abs(t[2])===here;if(c){open=true;cur=true}
      items+='<li><a href="'+root+t[2]+'"'+(c?' class="cur" aria-current="page"':'')+'><i class="dot"></i>'+e(t[1])+'</a></li>'}
     else items+='<li class="up"><span>'+e(t[1])+'</span></li>'});
    secs+='<details class="sec"'+(open?' open':'')+'><summary>'+e(s[0])+'</summary><ul>'+items+'</ul></details>'});
-  h+='<details'+(cur?' open':'')+'><summary><span class="pt">'+e(p.t)+'</span><span class="cnt">'+dn+'/'+tot+'</span></summary>'+
+  h+='<details'+(cur?' open':'')+'><summary><span class="pt">'+e(p.t)+'</span><span class="cnt" data-p="'+pi+'" title="your progress"></span></summary>'+
    '<div class="sec"><a class="lk'+(abs(p.u)===here?' cur':'')+'" href="'+root+p.u+'">Overview</a>'+(p.y?'<a class="lk'+(abs(p.y)===here?' cur':'')+'" href="'+root+p.y+'">Full syllabus</a>':'')+'</div>'+secs+'</details>'});
  side.innerHTML=h;
  var d=document.getElementById('donly');try{d.checked=localStorage.getItem('bb-donly')==='1'}catch(x){}side.classList.toggle('doneonly',d.checked);
@@ -398,6 +404,39 @@ if(q){q.addEventListener('input',run);q.addEventListener('focus',run);
  q.addEventListener('keydown',function(ev){if(ev.key==='Enter'){var a=box.querySelector('a[href]');if(a)location.href=a.href}});
  document.addEventListener('click',function(ev){if(!ev.target.closest('.sbox'))box.style.display='none'});
  document.addEventListener('keydown',function(ev){if(ev.key==='/'&&document.activeElement!==q){ev.preventDefault();q.focus()}if(ev.key==='Escape'){box.style.display='none';q.blur()}})}
+/* ---- reader progress: mark as done, kept in this browser (localStorage) ---- */
+var DONEK='bb-done',LASTK='bb-last';
+function readDone(){try{var m=JSON.parse(localStorage.getItem(DONEK)||'{}');return m&&typeof m==='object'&&!Array.isArray(m)?m:{}}catch(err){return{}}}
+var doneMap=readDone();
+function isDone(u){return Object.prototype.hasOwnProperty.call(doneMap,u)}
+function setDone(u,on){doneMap=readDone();if(on)doneMap[u]=Date.now();else delete doneMap[u];
+ try{localStorage.setItem(DONEK,JSON.stringify(doneMap))}catch(err){}}
+/* every page a reader can finish: topics with a page and long reads (guides are not marked) */
+var MARK=[];NAV.forEach(function(p,pi){p.s.forEach(function(s){s[1].forEach(function(t){if(t[2]&&t[3]!=='guide')MARK.push({p:pi,u:t[2],n:t[1]})})})});
+function marked(list){var n=0;list.forEach(function(m){if(isDone(m.u))n++});return n}
+function paintProgress(){
+ [].forEach.call(document.querySelectorAll('[data-progress]'),function(el){
+  var k=el.getAttribute('data-progress'),list=k==='all'?MARK:MARK.filter(function(m){return NAV[m.p].u===k}),n=marked(list);
+  el.textContent=n+'/'+list.length;
+  var bid=el.getAttribute('data-bar');if(bid){var bar=document.getElementById(bid);if(bar)bar.style.width=(list.length?Math.round(100*n/list.length):0)+'%'}});
+ [].forEach.call(document.querySelectorAll('#side .cnt'),function(c){
+  var pi=+c.getAttribute('data-p'),list=MARK.filter(function(m){return m.p===pi});
+  c.textContent=marked(list)+'/'+list.length});
+}
+var db=document.querySelector('[data-done]');
+if(db){var du=db.getAttribute('data-done');
+ var paintBtn=function(){var on=isDone(du);db.setAttribute('aria-pressed',on?'true':'false');db.textContent=on?'✓ Marked done':'Mark as done';db.classList.toggle('on',on)};
+ paintBtn();
+ db.addEventListener('click',function(){setDone(du,!isDone(du));paintBtn();paintProgress()});
+ try{localStorage.setItem(LASTK,JSON.stringify({u:du,t:document.title.replace(/\s*·\s*BackpropBytes$/,''),ts:Date.now()}))}catch(err){}
+}
+var cont=document.getElementById('continue');
+if(cont){var last=null;try{last=JSON.parse(localStorage.getItem(LASTK)||'null')}catch(err){}
+ if(last&&last.u){var tgt=last,j=-1;
+  if(isDone(last.u)){for(var jj=0;jj<MARK.length;jj++)if(MARK[jj].u===last.u){j=jj;break}
+   for(var kk=j+1;kk<MARK.length;kk++)if(!isDone(MARK[kk].u)){tgt={u:MARK[kk].u,t:MARK[kk].n};break}}
+  cont.innerHTML='<a href="'+root+tgt.u+'">Continue where you left off →</a><span class="muted">'+e(tgt.t)+'</span>'}}
+paintProgress();
 /* ---- hero background graph ---- */
 var cv=document.getElementById('bg');
 var cx0=cv&&cv.getContext&&cv.getContext('2d');
@@ -522,12 +561,18 @@ def pn_for(url, depth=1):
     return pn(pv, nx, depth)
 
 
+def done_bar(url):
+    """'Mark as done' toggle. The state lives in the reader's browser (site.js, localStorage)."""
+    return (f"<p class='donebar'><button class='donebtn' type='button' data-done='{url}' aria-pressed='false'>Mark as done</button>"
+            "<span class='muted'>Saved in this browser only, no sign-in.</span></p>")
+
+
 # ---------------- topic pages ----------------
 for t in done_pages:
     body_md = re.sub(r"^#\s+.+\n", "", t["page"], count=1)
     p, s = t["part"], t["section"]
     b = [f"<h1>{esc(t['task'])}</h1><p class='muted'>Topic {t['id']} · {esc(s)}</p>",
-         "<article>" + md_html(body_md) + "</article>"]
+         "<article>" + md_html(body_md) + "</article>", done_bar(t["url"])]
     ds = dives_of.get(t["id"], [])
     if ds:
         b.append("<h2 id='go-deeper'>Go deeper</h2><p class='muted'>Full study notes behind this page.</p><ul class='rows'>")
@@ -542,7 +587,7 @@ for r in reads:
     p, s = r["part"], r["section"]
     body = re.sub(r"^#\s+.+\n", "", r["text"], count=1)
     b = [f"<h1>{esc(r['title'])}</h1><p class='muted'>Long read · {esc(p)} › {esc(s)}</p>",
-         "<article>" + md_html(body) + "</article>", section_box(p, s, r["url"]), pn_for(r["url"])]
+         "<article>" + md_html(body) + "</article>", done_bar(r["url"]), section_box(p, s, r["url"]), pn_for(r["url"])]
     write(r["url"], page(r["title"], "".join(b), 1, crumbs_for(p, s)))
 
 # ---------------- guides (content/deepdives/<name> -> <name>/) ----------------
@@ -620,6 +665,7 @@ for pi, p in enumerate(parts):
     pct = 100 * dn // max(len(ts), 1)
     b = [f"<h1>{esc(p)}</h1><p class='muted'>{dn} of {len(ts)} topics done"
          + (f" · <a href='../{syllabus[p]['url']}'>full syllabus ({syllabus[p]['count']} subtopics)</a>" if p in syllabus else "")
+         + f" · you: <span class='myprog' data-progress='{part_url[p]}'>0/0</span>"
          + f"</p><div class='bar'><i style='width:{pct}%'></i></div>"]
     for s in sections_of[p]:
         b.append(f"<h2 id='{slug(s)}'>{esc(s)}</h2><ul class='rows'>")
@@ -642,7 +688,8 @@ for pi, p in enumerate(parts):
     nxt = (parts[pi + 1], part_url[parts[pi + 1]]) if pi + 1 < len(parts) else None
     b.append(pn(prev, nxt, 1))
     write(part_url[p], page(p, "".join(b), 1, [("Home", "index.html"), (p, None)]))
-    cards.append(f"<a class='card' href='{part_url[p]}'><span class='ix'>part {pi + 1:02d}</span><h3>{esc(re.sub(r'^\d+\s+', '', p))}</h3>"
+    ptitle = re.sub(r'^\d+\s+', '', p)
+    cards.append(f"<a class='card' href='{part_url[p]}'><span class='ix'>part {pi + 1:02d}</span><h3>{esc(ptitle)}</h3>"
                  f"<div class='muted'>{dn}/{len(ts)} done · {len(sections_of[p])} sections</div><div class='bar'><i style='width:{pct}%'></i></div></a>")
 
 # ---------------- home ----------------
@@ -671,7 +718,10 @@ home = ["<section class='mast'><div class='l'>",
         "</section><hr class='coral'>",
         f"<div class='band'><span><b>{len(parts)}</b>parts</span><span><b>{tot}</b>topics</span><span><b>{dn}</b>done</span>"
         f"<span><b>{len(reads)}</b>long reads</span><span><b>{len(dives)}</b>deep dives</span>" + (f"<span><b>{subs:,}</b>subtopics</span>" if subs else "")
-        + "<div class='bar'><i style='width:%d%%'></i></div></div>" % (100 * dn // max(tot, 1))]
+        + "<div class='bar'><i style='width:%d%%'></i></div></div>" % (100 * dn // max(tot, 1)),
+        "<div class='band'><span>your progress</span><span class='myprog' data-progress='all' data-bar='mybar'>0/0</span>"
+        "<div class='bar'><i id='mybar'></i></div></div>",
+        "<div class='chips' id='continue' style='margin:18px var(--gutter) 0'></div>"]
 if done_pages:
     home.append(f"<div class='chips' style='margin:18px var(--gutter) 0'><a class='pri' href='{done_pages[0]['url']}'>start learning</a>"
                 "<a href='graph.html'>open the graph ↗</a></div>")
