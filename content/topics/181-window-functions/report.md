@@ -165,7 +165,7 @@ A window function runs a calculation across rows related to the current row, ins
 **URL:** https://www.sqlservercentral.com/articles/sql-window-functions-series-lag-and-lead
 - "LAG() and LEAD() are window functions designed to provide a means to fetch data from rows in a relative position to the current row, within a result set."
 - Syntax: `LAG(expression [, offset [, default]]) OVER ([PARTITION BY ...] [ORDER BY ...])`.
-- Window frame pitfall: "By default, the window frame for these functions is between the first row and the current row. If this is not intended, it can skew results... Define your window frame explicitly using the `ROWS BETWEEN` clause."
+- Window frame: `LAG()` and `LEAD()` ignore the frame; they read by offset within the partition, and only `first_value`, `last_value` and `nth_value` act on it (PostgreSQL 9.23; SQLite docs: "The frame-spec is ignored by both lag() and lead()"). The default frame is `RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW`, which includes the current row's tied rows (peers), unlike `ROWS` mode.
 - COALESCE for NULL from adjacent rows; performance advice to break down into CTEs with multiple window functions.
 
 <figure class="dg">
@@ -221,7 +221,7 @@ A window function runs a calculation across rows related to the current row, ins
 ## What is still missing
 
 - Physical execution of window functions in the query plan: sort-merge vs window aggregates.
-- The window frame and its explicit `ROWS BETWEEN` in detail, beyond the LAG/LEAD warning.
+- The window frame in detail (RANGE vs ROWS vs GROUPS, EXCLUDE), beyond the running-total example.
 - `OVER` with `GROUP BY` window functions in OLAP/MDX.
 - The next item: ROW_NUMBER for deduplication, where the row numbering is applied to a duplicate key.
 
