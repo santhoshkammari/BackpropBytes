@@ -5814,10 +5814,16 @@
        "kind": "topic",
        "id": "t359",
        "title": "Mechanistic interpretability",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/359-mechanistic-interpretability.html",
+       "source": "content/pages/359.md",
+       "deep_dives": [
+        {
+         "title": "359 — Mechanistic Interpretability and Sparse Autoencoders",
+         "url": "topics/359-mechanistic-interpretability-and-sparse-autoencoders.html",
+         "source": "content/topics/359-mechanistic-interpretability-and-sparse-autoencoders/report.md"
+        }
+       ]
       },
       {
        "kind": "read",
@@ -7705,6 +7711,7 @@
   "vllm/13-multimodal-lora.html",
   "vllm/14-source-tree.html",
   "notes/prompt-engineering.html",
+  "learn/359-mechanistic-interpretability.html",
   "notes/llm-evaluation.html",
   "notes/reasoning-inference-time-scaling.html",
   "notes/emerging-patterns-the-frontier-is-shifting-under-our-feet.html",
