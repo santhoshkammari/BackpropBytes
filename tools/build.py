@@ -111,6 +111,8 @@ treemod.dump(T, SRC)  # keep content/tree.json in step with what is built
 topics, by_id, parts, part_slug, part_url = T["topics"], T["by_id"], T["parts"], T["part_slug"], T["part_url"]
 sections_of, sec_url, dives, dives_of, syllabus = T["sections_of"], T["sec_url"], T["dives"], T["dives_of"], T["syllabus"]
 reads, guides, order = T["reads"], T["guides"], T["order"]
+SITE = T["tree"]["site"]  # absolute base URL, for og:image
+PART_NO = {p: i for i, p in enumerate(parts, 1)}
 done_pages = [t for t in topics if t["page"]]
 reads_in = lambda p, s: [r for r in reads if r["part"] == p and r["section"] == s]
 guides_in = lambda p, s: [g for g in guides if g["part"] == p and g["section"] == s]
@@ -466,10 +468,20 @@ def size_svgs(h):
     return re.sub(r'<svg\s[^>]*?viewBox="0 0 ([0-9.]+) [0-9.]+"[^>]*>', fix, h)
 
 
+def og_image(crumbs):
+    """The 1200x630 preview card for the page's part, or the home card."""
+    for name, _ in crumbs or []:
+        if name in PART_NO:
+            return SITE + "assets/og/part%02d.png" % PART_NO[name]
+    return SITE + "assets/og/home.png"
+
+
 def page(title, body, depth, crumbs=None, toc=True, wide=False, home=False):
     up = "../" * depth
     body = size_svgs(body)
     cls = ' class="home"' if home else ""
+    desc = "AI from zero to hero, one topic at a time. Short topic pages, diagrams and deep-dive notes across twelve parts."
+    og = og_image(crumbs)
     cr = ""
     if crumbs:
         cr = '<div class="crumb">' + " › ".join(
@@ -480,6 +492,16 @@ def page(title, body, depth, crumbs=None, toc=True, wide=False, home=False):
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230c0e12'/%3E%3Ctext x='16' y='22' font-family='monospace' font-size='15' text-anchor='middle' fill='%23f87f4a'%3Ebb%3C/text%3E%3C/svg%3E">
 <title>{esc(title)} · BackpropBytes</title>
+<meta name="description" content="{esc(desc)}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="BackpropBytes">
+<meta property="og:title" content="{esc(title)} · BackpropBytes">
+<meta property="og:description" content="{esc(desc)}">
+<meta property="og:image" content="{og}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="BackpropBytes: {esc(title)}">
+<meta name="twitter:card" content="summary_large_image">
 <script>(function(){{var t='dark';try{{if(localStorage.getItem('bb-theme')==='light')t='light'}}catch(e){{}}document.documentElement.setAttribute('data-theme',t)}})();</script>
 <link rel="preload" href="{up}assets/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="{up}assets/fonts/instrument-serif-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
