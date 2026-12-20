@@ -5700,10 +5700,16 @@
        "kind": "topic",
        "id": "t348",
        "title": "Structured output and tool calling lineage",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/348-structured-output-and-tool-calling-lineage.html",
+       "source": "content/pages/348.md",
+       "deep_dives": [
+        {
+         "title": "348 — Structured output and tool calling lineage",
+         "url": "topics/348-structured-output-and-tool-calling.html",
+         "source": "content/topics/348-structured-output-and-tool-calling/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7704,6 +7710,7 @@
   "vllm/12-config-observability.html",
   "vllm/13-multimodal-lora.html",
   "vllm/14-source-tree.html",
+  "learn/348-structured-output-and-tool-calling-lineage.html",
   "notes/prompt-engineering.html",
   "notes/llm-evaluation.html",
   "notes/reasoning-inference-time-scaling.html",
