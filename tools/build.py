@@ -23,6 +23,11 @@ V = (os.environ.get('GITHUB_SHA') or str(int(time.time())))[:10]
 SRC, OUT = sys.argv[1], sys.argv[2]
 esc = html.escape
 
+# Page-view analytics: your GoatCounter site code (the <code> in https://<code>.goatcounter.com).
+# GoatCounter counts page views and referrers with no cookies and no personal data.
+# Leave it empty to turn analytics off; the 404 page is never counted.
+GOATCOUNTER = os.environ.get("BB_GOATCOUNTER", "backpropbytes")
+
 
 def slug(s):
     return re.sub(r"[^a-zA-Z0-9]+", "-", s).strip("-").lower() or "x"
@@ -466,7 +471,7 @@ def size_svgs(h):
     return re.sub(r'<svg\s[^>]*?viewBox="0 0 ([0-9.]+) [0-9.]+"[^>]*>', fix, h)
 
 
-def page(title, body, depth, crumbs=None, toc=True, wide=False, home=False):
+def page(title, body, depth, crumbs=None, toc=True, wide=False, home=False, analytics=True):
     up = "../" * depth
     body = size_svgs(body)
     cls = ' class="home"' if home else ""
@@ -476,6 +481,10 @@ def page(title, body, depth, crumbs=None, toc=True, wide=False, home=False):
             '<a href="%s%s">%s</a>' % (up, u, esc(n)) if u else esc(n) for n, u in crumbs) + "</div>"
     main = f'<main id="main" style="max-width:none;padding:0">{body}</main>' if wide else \
         f'<main id="main"{cls}>{cr}{body}<footer>backpropbytes · ai from zero to hero, one topic at a time.</footer></main>'
+    ga = ""
+    if analytics and GOATCOUNTER:
+        ga = ('<script data-goatcounter="https://%s.goatcounter.com/count" async '
+              'src="https://gc.zgo.at/count.js"></script>' % esc(GOATCOUNTER, quote=True))
     return f"""<!doctype html><html lang="en" data-root="{up}"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230c0e12'/%3E%3Ctext x='16' y='22' font-family='monospace' font-size='15' text-anchor='middle' fill='%23f87f4a'%3Ebb%3C/text%3E%3C/svg%3E">
@@ -490,7 +499,7 @@ def page(title, body, depth, crumbs=None, toc=True, wide=False, home=False):
 <div class="sbox"><input id="q" placeholder="search 500+ topics  ( / )" aria-label="Search" autocomplete="off"><div class="sres" id="sres"></div></div>
 <button class="theme" id="theme" aria-label="Switch to light theme"><i></i></button></div></header>
 <div class="layout{' notoc' if wide or not toc else ''}"><aside id="side"></aside>{main}{'' if wide or not toc else '<aside id="toc"></aside>'}</div>
-<script src="{up}data.js?v={V}"></script><script src="{up}site.js?v={V}"></script>{MERMAID.format(up=up) if 'class="mermaid"' in body else ''}</body></html>"""
+<script src="{up}data.js?v={V}"></script><script src="{up}site.js?v={V}"></script>{MERMAID.format(up=up) if 'class="mermaid"' in body else ''}{ga}</body></html>"""
 
 
 def pn(prev, nxt, depth):
@@ -704,7 +713,7 @@ base = re.sub(r"^https?://[^/]+", "", json.load(open(os.path.join(SRC, "tree.jso
 nf = page("Page not found", "<h1>Page not found</h1><p class='muted'>This address is not on the site. It may have moved when the "
           "curriculum was reorganised.</p><p>Try the search box at the top, or go to the <a href='index.html'>home page</a>, the "
           "<a href='index.html#parts'>twelve parts</a> or the <a href='library.html'>deep dives</a>.</p>",
-          0, [("Home", "index.html"), ("Not found", None)], toc=False)
+          0, [("Home", "index.html"), ("Not found", None)], toc=False, analytics=False)
 nf = nf.replace('<a class="skip" href="#main">skip to content</a>', "")  # "#main" would point at the home page under <base>
 write("404.html", nf.replace('<meta charset="utf-8">', f'<meta charset="utf-8"><base href="{base}"><meta name="robots" content="noindex">', 1))
 
