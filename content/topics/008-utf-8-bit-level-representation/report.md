@@ -125,8 +125,8 @@ This means: a dropped byte on a network can be skipped, and the stream continues
 ## The Memory Math
 
 - 1 ASCII char = 1 byte. `len("abc")` → 3 for str, 3 for bytes.
-- `len("é")` → 1 for str, 2 for bytes (110, 10110001).
-- `len("😀")` → 1 for str, 4 for bytes (11110, 10000001, 10000000, 10000000).
+- `len("é")` → 1 for str, 2 for bytes (11000011, 10101001).
+- `len("😀")` → 1 for str, 4 for bytes (11110000, 10011111, 10011000, 10000000).
 - Sorting UTF-8 bytes = sorting UTF-16 code points (in most cases).
 
 <figure class="dg">
