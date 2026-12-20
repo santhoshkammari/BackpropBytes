@@ -255,7 +255,7 @@ Before training, weights are random, so predictions should be roughly uniform ov
 | 1000 (ImageNet) | 6.908 |
 | 30,000 (language model vocab) | 10.31 |
 
-If initial loss is far from this, something is wrong. Much lower? Model has class bias before training — maybe information leak, maybe bad last-layer bias initialization. Much higher? Loss function computes something unexpected. I once saw 47.0 initial loss on 10-class problem. Cause: model output went through softmax before CrossEntropyLoss, which already applies log-softmax internally. Double softmax compressed probabilities and made log-probability far more negative than expected.
+If initial loss is far from this, something is wrong. Much lower? Model has class bias before training — maybe information leak, maybe bad last-layer bias initialization. Much higher? Loss function computes something unexpected: wrong reduction, an extra scale factor, labels off by one. Double softmax is a different trap, and nastier because init looks normal. Squash the logits once and they are still near uniform, so the second softmax gives almost the same loss: for 10 classes it always lands between 1.46 and 2.46, straddling log(10) = 2.303. The real damage is a floor. The true class can never get above e/(e + C−1) — 0.232 for 10 classes, 0.73 for 2 — so the loss can never drop below 1.46 (0.31 for 2), however confident the logits get. Same two logits [2, 0] as the diagram below: correct loss 0.13, double softmax 0.38.
 
 ```python
 # Sanity check: initial loss
@@ -1449,7 +1449,7 @@ Debugging deep learning training is not about memorizing every failure mode. It 
 <details><summary>Answers</summary>
 
 1. Train on one fixed batch for 500-1000 steps. Loss should drop near zero (for the 2-class example, below 0.01 after 500 steps) and accuracy should reach 1.0. If not, you have a bug.
-2. `-log(1/10) = log(10) ≈ 2.303`. Much lower means class bias before training (maybe a leak or bad last-layer bias); much higher means the loss computes something unexpected, such as a double softmax.
+2. `-log(1/10) = log(10) ≈ 2.303`. Much lower means class bias before training (maybe a leak or bad last-layer bias); much higher means the loss computes something unexpected (wrong reduction, extra scaling, misaligned labels). A double softmax barely moves the initial loss, but it puts a floor under it: for 10 classes the loss can never drop below 1.46.
 3. `nn.CrossEntropyLoss` already applies log-softmax, so the loss is still valid and gradients still flow; only the landscape is distorted and accuracy drops. Return raw logits from the model.
 4. Any four of: separate Python, NumPy and PyTorch RNGs; CUDA atomic ops; cuDNN benchmark mode and non-deterministic algorithms; DataLoader worker random states; Python hash randomization.
 5. If total norm `||g||` is above `max_norm`, every gradient is scaled by `max_norm / ||g||`; otherwise nothing changes. It uses all parameters together so relative gradient sizes across layers stay the same.
