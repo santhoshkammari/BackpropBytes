@@ -4332,10 +4332,16 @@
        "kind": "topic",
        "id": "t247",
        "title": "Long context",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/247-long-context.html",
+       "source": "content/pages/247.md",
+       "deep_dives": [
+        {
+         "title": "Long context",
+         "url": "topics/t247-long-context.html",
+         "source": "content/topics/t247-long-context/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7668,6 +7674,7 @@
   "notes/seq2seq-the-birth-of-attention.html",
   "notes/self-attention-the-transformer.html",
   "notes/bert-gpt-the-two-paradigms.html",
+  "learn/247-long-context.html",
   "notes/state-space-models-mamba.html",
   "notes/interpretability-efficient-architectures.html",
   "notes/sequence-models-attention-nice-to-know-the-transformer-variant-zoo.html",
