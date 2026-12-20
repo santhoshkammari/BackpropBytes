@@ -6128,10 +6128,16 @@
        "kind": "topic",
        "id": "t383",
        "title": "LangChain → LangGraph",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/383-langchain-langgraph.html",
+       "source": "content/pages/383.md",
+       "deep_dives": [
+        {
+         "title": "383 — LangChain → LangGraph",
+         "url": "topics/t383-langchain-to-langgraph.html",
+         "source": "content/topics/t383-langchain-to-langgraph/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7710,6 +7716,7 @@
   "notes/emerging-patterns-the-frontier-is-shifting-under-our-feet.html",
   "notes/large-language-models-nice-to-know-the-weird-wild-edges-of-llms.html",
   "notes/agentic-ai.html",
+  "learn/383-langchain-langgraph.html",
   "notes/rag-semantic-search.html",
   "notes/reinforcement-learning.html",
   "notes/classic-generative-models.html",
