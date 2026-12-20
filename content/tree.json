@@ -6413,10 +6413,16 @@
        "kind": "topic",
        "id": "t409",
        "title": "Evaluating RAG",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/409-evaluating-rag.html",
+       "source": "content/pages/409.md",
+       "deep_dives": [
+        {
+         "title": "409 — Evaluating RAG",
+         "url": "topics/409-evaluating-rag.html",
+         "source": "content/topics/409-evaluating-rag/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7710,6 +7716,7 @@
   "notes/emerging-patterns-the-frontier-is-shifting-under-our-feet.html",
   "notes/large-language-models-nice-to-know-the-weird-wild-edges-of-llms.html",
   "notes/agentic-ai.html",
+  "learn/409-evaluating-rag.html",
   "notes/rag-semantic-search.html",
   "notes/reinforcement-learning.html",
   "notes/classic-generative-models.html",
