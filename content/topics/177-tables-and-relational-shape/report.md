@@ -149,4 +149,4 @@ The first leaf of the SQL-for-ML chapter is the oldest shape in data: the table.
 ## Next targets
 
 - Item 178: "Joins as stitching data" (the SQL join mechanics)
-- Item 179: "Aggregates and grouping" (SQL GROUP BY, the aggregates) — whatever follows this node in the ledger
+- Item 179: "Join algorithms, subqueries vs joins, self-joins" (join algorithms in the query plan: nested loop, hash join, merge join, subqueries as alternatives to joins, self-join execution)
