@@ -356,7 +356,7 @@ Status: ✅ Done · 🟡 In progress · ⬜ Todo
 | 348 | 09 Large Language Models | Building With LLMs — Prompting, Structured Output, Context & RAG | Structured output and tool calling lineage | ⬜ Todo |
 | 349 | 09 Large Language Models | Building With LLMs — Prompting, Structured Output, Context & RAG | Managing the context window | ⬜ Todo |
 | 350 | 09 Large Language Models | Building With LLMs — Prompting, Structured Output, Context & RAG | Retrieval-augmented generation | ⬜ Todo |
-| 351 | 09 Large Language Models | Building With LLMs — Prompting, Structured Output, Context & RAG | Code generation | ⬜ Todo |
+| 351 | 09 Large Language Models | Building With LLMs — Prompting, Structured Output, Context & RAG | Code generation | ✅ Done |
 | 352 | 09 Large Language Models | Building With LLMs — Prompting, Structured Output, Context & RAG | Long-form generation | ⬜ Todo |
 | 353 | 09 Large Language Models | Building With LLMs — Prompting, Structured Output, Context & RAG | Multilingual | ⬜ Todo |
 | 354 | 09 Large Language Models | Building With LLMs — Prompting, Structured Output, Context & RAG | Multimodal LLMs | ⬜ Todo |

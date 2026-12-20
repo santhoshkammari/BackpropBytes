@@ -5727,10 +5727,16 @@
        "kind": "topic",
        "id": "t351",
        "title": "Code generation",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/351-code-generation.html",
+       "source": "content/pages/351.md",
+       "deep_dives": [
+        {
+         "title": "351 — Code generation",
+         "url": "topics/t351-code-generation.html",
+         "source": "content/topics/t351-code-generation/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7704,6 +7710,7 @@
   "vllm/12-config-observability.html",
   "vllm/13-multimodal-lora.html",
   "vllm/14-source-tree.html",
+  "learn/351-code-generation.html",
   "notes/prompt-engineering.html",
   "notes/llm-evaluation.html",
   "notes/reasoning-inference-time-scaling.html",
