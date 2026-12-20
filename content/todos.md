@@ -410,7 +410,7 @@ Status: ✅ Done · 🟡 In progress · ⬜ Todo
 | 402 | 11 Retrieval, Search & Generative Models | Search & Retrieval: Lexical → Dense → Hybrid | Search evaluation & systems | ⬜ Todo |
 | 403 | 11 Retrieval, Search & Generative Models | Search & Retrieval: Lexical → Dense → Hybrid | Multimodal search | ⬜ Todo |
 | 404 | 11 Retrieval, Search & Generative Models | Vector Indexes & Databases | Vector database motivation | ⬜ Todo |
-| 405 | 11 Retrieval, Search & Generative Models | Vector Indexes & Databases | ANN index lineage: LSH → IVF/PQ → HNSW → DiskANN | ⬜ Todo |
+| 405 | 11 Retrieval, Search & Generative Models | Vector Indexes & Databases | ANN index lineage: LSH → IVF/PQ → HNSW → DiskANN | ✅ Done |
 | 406 | 11 Retrieval, Search & Generative Models | Vector Indexes & Databases | Tooling & production | ⬜ Todo |
 | 407 | 11 Retrieval, Search & Generative Models | Question Answering & RAG | From QA to RAG | ⬜ Todo |
 | 408 | 11 Retrieval, Search & Generative Models | Question Answering & RAG | The basic pipeline | ⬜ Todo |
