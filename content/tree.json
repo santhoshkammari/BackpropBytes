@@ -6146,10 +6146,16 @@
        "kind": "topic",
        "id": "t385",
        "title": "OpenAI: Swarm → Agents SDK",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/385-openai-swarm-agents-sdk.html",
+       "source": "content/pages/385.md",
+       "deep_dives": [
+        {
+         "title": "OpenAI: Swarm → Agents SDK",
+         "url": "topics/t385-openai-swarm-to-agents-sdk.html",
+         "source": "content/topics/t385-openai-swarm-to-agents-sdk/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7710,6 +7716,7 @@
   "notes/emerging-patterns-the-frontier-is-shifting-under-our-feet.html",
   "notes/large-language-models-nice-to-know-the-weird-wild-edges-of-llms.html",
   "notes/agentic-ai.html",
+  "learn/385-openai-swarm-agents-sdk.html",
   "notes/rag-semantic-search.html",
   "notes/reinforcement-learning.html",
   "notes/classic-generative-models.html",
