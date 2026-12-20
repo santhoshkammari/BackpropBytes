@@ -6649,6 +6649,21 @@
        "deep_dives": []
       },
       {
+       "kind": "topic",
+       "id": "t650",
+       "title": "Flow matching and rectified flow",
+       "status": "done",
+       "url": "learn/650-flow-matching-and-rectified-flow.html",
+       "source": "content/pages/650.md",
+       "deep_dives": [
+        {
+         "title": "650 — Flow matching and rectified flow",
+         "url": "topics/650-flow-matching-and-rectified-flow.html",
+         "source": "content/topics/650-flow-matching-and-rectified-flow/report.md"
+        }
+       ]
+      },
+      {
        "kind": "read",
        "id": "read-ch14-02",
        "title": "Diffusion Models",
@@ -7715,6 +7730,7 @@
   "notes/classic-generative-models.html",
   "notes/evaluating-generative-models.html",
   "notes/generative-models-nice-to-know-generative-models.html",
+  "learn/650-flow-matching-and-rectified-flow.html",
   "notes/diffusion-models.html",
   "notes/modern-breakthroughs-in-generative-ai.html",
   "notes/fairness-bias-detection.html",
