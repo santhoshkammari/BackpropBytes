@@ -55,7 +55,7 @@ The smallest number larger than one is 1.00097656; the closest value to π is 3.
 <figcaption>Each step on the scale is ×2: normal numbers span 6.10e-5 to 65504, smaller ones lose bits or become 0, and near 1.0 the gap is 2⁻¹⁰.</figcaption>
 </figure>
 
-The format was standardized in IEEE 754-2019, was first implemented in silicon by NVIDIA/Microsoft in the GeForce FX (2002), and got CPU support via the F16C extension in 2012 [S:1].
+The format was standardized in IEEE 754-2008, was first implemented in silicon by NVIDIA/Microsoft in the GeForce FX (2002), and got CPU support via the F16C extension in 2012 [S:1].
 
 **What it's weak on:** No training guidance. No description of underflow in gradients or loss scaling. No comparison to bfloat16 (that's a separate Wikipedia article) [S:1].
 
@@ -122,7 +122,7 @@ The workflow:
 
 "Torch.autocast allows NAS search to vary over input and matmul precisions,” — from Tensorboard'21, this suggests a link to mixed-precision accelerators over the standard docker [S:5].
 
-## 5. fp16 range: 65504 max, epsilon 6.1e-5
+## 5. fp16 range: 65504 max, epsilon 9.77e-4
 
 Confirmed from the IEEE 754 binary16 spec [S:1]:
 - Maximum finite value: **65504**.

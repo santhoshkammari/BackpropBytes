@@ -8,7 +8,7 @@
 
 ## 1. Memory math — absolute basics
 
-numpy arrays are the baseline. Formula: **nbytes = rows × cols × itemsize**, where `itemsize` is in bytes (float32→4, float64→8, int32→4, bool→1). `numpy.ndarray.nbytes` gives the total: `np.arange(100, 100).nbytes` is 100 × 100 × 4 = 40,000 bytes ≈ 40 KB. A 1,000×1,000 float32 matrix is 4 MB; a 10,000×10,000 float32 is 400 MB; a 10,000×10,000 float64 is 800 MB; a 100,000×100,000 float32 is 40 GB — too big for most machines. That math comes from `numpy.ndarray` docs and the `dtype` doc (`np.dtype('>i4').itemsize` == 4).
+numpy arrays are the baseline. Formula: **nbytes = rows × cols × itemsize**, where `itemsize` is in bytes (float32→4, float64→8, int32→4, bool→1). `numpy.ndarray.nbytes` gives the total: `np.arange(100, 100)` is empty (shape (0,)), so its `.nbytes` is 0; a 100×100 float32 array is 100 × 100 × 4 = 40,000 bytes ≈ 40 KB. A 1,000×1,000 float32 matrix is 4 MB; a 10,000×10,000 float32 is 400 MB; a 10,000×10,000 float64 is 800 MB; a 100,000×100,000 float32 is 40 GB — too big for most machines. That math comes from `numpy.ndarray` docs and the `dtype` doc (`np.dtype('>i4').itemsize` == 4).
 
 <figure class="dg">
 <svg viewBox="0 0 480 232" role="img" aria-label="Bar chart on a log scale of matrix memory: 1000 by 1000 float32 is 4 MB, 10000 by 10000 float32 is 400 MB, 10000 by 10000 float64 is 800 MB, 100000 by 100000 float32 is 40 GB, too big for most machines.">
@@ -154,10 +154,10 @@ What matters for you: `np.dot` and `@` call BLAS. If you double the matrix size,
 `scipy.sparse.linalg` gives both types:
 
 - **Direct (sparse)**: `spsolve` (via UMFPACK/CXSparse), `splu` (LU factorization — the "factorized ..." row: "pre-factorize, solve repeatedly"), `spilu` (incomplete LU for preconditioners), `spbandwidth`, `spsolve_triangular`, `factorized`.
-- **Iterative**: `cg` (Conjugate Gradient — symmetric positive-definite only), `bicg`, `bicgstab`, `gmres`, `lgmres`, `minres`, `qmr`, `gcrotmk`, `tfqqr`. Least-squares: `lsqr`, `lsmr`. Eigen: `eigs`, `eigsh`, `svds`.
+- **Iterative**: `cg` (Conjugate Gradient — symmetric positive-definite only), `bicg`, `bicgstab`, `gmres`, `lgmres`, `minres`, `qmr`, `gcrotmk`, `tfqmr`. Least-squares: `lsqr`, `lsmr`. Eigen: `eigs`, `eigsh`, `svds`.
 - **Key trick**: `LinearOperator` — "common interface for performing matrix vector products" — lets you pass a function `matvec` instead of a matrix, so you never even materialize A. This is the real trick when the matrix is a black box.
 
-What happens: each iteration takes O(nnz) ops (matvec) and converges in k steps; memory is O(nnz) instead of O(n³). If k is small, you win.
+What happens: each iteration takes O(nnz) ops (matvec) and converges in k steps; memory is O(nnz) instead of O(n²). If k is small, you win.
 
 What if not: dense `numpy.linalg.solve` on a sparse matrix densifies — O(n²) memory, O(n³) time with baseline. That's the number you'd hit.
 

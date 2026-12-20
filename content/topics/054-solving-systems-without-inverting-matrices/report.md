@@ -16,7 +16,7 @@ Why you solve linear systems `Ax = b` by decomposition and iteration, not by `x 
 ### Source 1: Higham (1996) — Seven Sins of Numerical Linear Algebra
 **URL:** https://doi.org/10.1137/1038038 (search-verified)
 
-- **Inverting matrices** is sin #1: loss of accuracy, quadratic time, roundoff noise.
+- **Inverting matrices** is sin #1: loss of accuracy, cubic time, roundoff noise.
 - **LU solve** is much more stable than computing `inv(A)` and multiplying.
 - Backward stability: LU only guarantees `O(κ)` stability; the inverse path loses precision.
 - [checked]
@@ -297,7 +297,7 @@ Here's why.
 ## The Conjugate Gradient (CG)
 
 - Solve `Ax = b`, A SPD.
-- Minimize the residual over the Krylov subspace.
+- Minimize the A-norm of the error over the Krylov subspace.
 - Identity terminates in n iterations.
 - Restarted: after m iterations, error decreases by a factor.
 - Use CGPreconditioner: precondition.
