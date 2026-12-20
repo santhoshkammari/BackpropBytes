@@ -4064,10 +4064,16 @@
        "kind": "topic",
        "id": "t223",
        "title": "Encoder-decoder with RNNs",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/223-encoder-decoder-with-rnns.html",
+       "source": "content/pages/223.md",
+       "deep_dives": [
+        {
+         "title": "223 — Encoder-decoder with RNNs",
+         "url": "topics/223-encoder-decoder-with-rnns.html",
+         "source": "content/topics/223-encoder-decoder-with-rnns/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7665,6 +7671,7 @@
   "notes/scaling-efficiency.html",
   "notes/training-deep-networks-nice-to-know-training-deep-networks.html",
   "notes/recurrent-models-rnn-lstm-gru.html",
+  "learn/223-encoder-decoder-with-rnns.html",
   "notes/seq2seq-the-birth-of-attention.html",
   "notes/self-attention-the-transformer.html",
   "notes/bert-gpt-the-two-paradigms.html",
