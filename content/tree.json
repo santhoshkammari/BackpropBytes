@@ -5598,10 +5598,16 @@
        "kind": "topic",
        "id": "t346",
        "title": "Running it in production",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/346-running-it-in-production.html",
+       "source": "content/pages/346.md",
+       "deep_dives": [
+        {
+         "title": "Running it in production",
+         "url": "topics/346-running-it-in-production.html",
+         "source": "content/topics/346-running-it-in-production/report.md"
+        }
+       ]
       },
       {
        "kind": "read",
@@ -7688,6 +7694,7 @@
   "notes/llm-families-architecture.html",
   "notes/alignment-safety.html",
   "notes/efficient-llms-quantization-peft.html",
+  "learn/346-running-it-in-production.html",
   "notes/llm-production-serving-inference.html",
   "vllm/index.html",
   "vllm/01-entrypoints.html",

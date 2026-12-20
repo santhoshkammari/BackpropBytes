@@ -351,7 +351,7 @@ Status: ✅ Done · 🟡 In progress · ⬜ Todo
 | 343 | 09 Large Language Models | Inference & Serving | Batching lineage | ⬜ Todo |
 | 344 | 09 Large Language Models | Inference & Serving | Speculative decoding lineage | ⬜ Todo |
 | 345 | 09 Large Language Models | Inference & Serving | Serving engines | ⬜ Todo |
-| 346 | 09 Large Language Models | Inference & Serving | Running it in production | ⬜ Todo |
+| 346 | 09 Large Language Models | Inference & Serving | Running it in production | ✅ Done |
 | 347 | 09 Large Language Models | Building With LLMs — Prompting, Structured Output, Context & RAG | Prompting lineage | ⬜ Todo |
 | 348 | 09 Large Language Models | Building With LLMs — Prompting, Structured Output, Context & RAG | Structured output and tool calling lineage | ⬜ Todo |
 | 349 | 09 Large Language Models | Building With LLMs — Prompting, Structured Output, Context & RAG | Managing the context window | ⬜ Todo |
