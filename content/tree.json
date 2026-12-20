@@ -6784,10 +6784,16 @@
        "kind": "topic",
        "id": "t434",
        "title": "Time-series deep learning",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/434-time-series-deep-learning.html",
+       "source": "content/pages/434.md",
+       "deep_dives": [
+        {
+         "title": "434 — Time-series deep learning",
+         "url": "topics/434-time-series-deep-learning.html",
+         "source": "content/topics/434-time-series-deep-learning/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7723,6 +7729,7 @@
   "notes/ml-security.html",
   "notes/safety-governance.html",
   "notes/responsible-ai-ethics-nice-to-know-responsible-ai-ethics.html",
+  "learn/434-time-series-deep-learning.html",
   "notes/data-infrastructure.html",
   "notes/model-development.html",
   "notes/version-control-with-git.html",
