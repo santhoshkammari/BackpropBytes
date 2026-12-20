@@ -339,7 +339,7 @@ Status: ✅ Done · 🟡 In progress · ⬜ Todo
 | 331 | 09 Large Language Models | Architecture & Model Families | Small language models | ⬜ Todo |
 | 332 | 09 Large Language Models | Embeddings — LLMs as Representation Models | Static → contextual → sentence embeddings | ⬜ Todo |
 | 333 | 09 Large Language Models | Embeddings — LLMs as Representation Models | Training embedding models | ⬜ Todo |
-| 334 | 09 Large Language Models | Post-Training — From Base Model to Aligned Assistant | Supervised finetuning and instruction tuning | ⬜ Todo |
+| 334 | 09 Large Language Models | Post-Training — From Base Model to Aligned Assistant | Supervised finetuning and instruction tuning | ✅ Done |
 | 335 | 09 Large Language Models | Post-Training — From Base Model to Aligned Assistant | Finetuning in practice — PEFT and tooling | ⬜ Todo |
 | 336 | 09 Large Language Models | Post-Training — From Base Model to Aligned Assistant | Preference alignment lineage | ⬜ Todo |
 | 337 | 09 Large Language Models | Efficient Models — Quantization, Pruning & Distillation | Quantization fundamentals | ⬜ Todo |

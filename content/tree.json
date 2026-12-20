@@ -5460,10 +5460,16 @@
        "kind": "topic",
        "id": "t334",
        "title": "Supervised finetuning and instruction tuning",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/334-supervised-finetuning-and-instruction-tuning.html",
+       "source": "content/pages/334.md",
+       "deep_dives": [
+        {
+         "title": "334 — Supervised Finetuning and Instruction Tuning",
+         "url": "topics/t334-supervised-finetuning-and-instruction-tuning.html",
+         "source": "content/topics/t334-supervised-finetuning-and-instruction-tuning/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7686,6 +7692,7 @@
   "notes/natural-language-processing-nice-to-know-natural-language-processing.html",
   "notes/llm-training-pretraining-scaling-fundamentals.html",
   "notes/llm-families-architecture.html",
+  "learn/334-supervised-finetuning-and-instruction-tuning.html",
   "notes/alignment-safety.html",
   "notes/efficient-llms-quantization-peft.html",
   "notes/llm-production-serving-inference.html",
