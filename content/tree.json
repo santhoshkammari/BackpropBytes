@@ -203,6 +203,11 @@
          "source": "content/topics/024-hashing-collisions-and-resizing/report.md"
         },
         {
+         "title": "025 — Insertion order preservation",
+         "url": "topics/025-insertion-order-preservation.html",
+         "source": "content/topics/025-insertion-order-preservation/report.md"
+        },
+        {
          "title": "027 — collections: defaultdict, Counter, deque",
          "url": "topics/027-collections-defaultdict-counter-deque.html",
          "source": "content/topics/027-collections-defaultdict-counter-deque/report.md"
