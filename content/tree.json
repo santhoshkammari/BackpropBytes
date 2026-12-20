@@ -5805,10 +5805,16 @@
        "kind": "topic",
        "id": "t358",
        "title": "Hallucination",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/358-hallucination.html",
+       "source": "content/pages/358.md",
+       "deep_dives": [
+        {
+         "title": "Hallucination",
+         "url": "topics/358-hallucination.html",
+         "source": "content/topics/358-hallucination/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7705,6 +7711,7 @@
   "vllm/13-multimodal-lora.html",
   "vllm/14-source-tree.html",
   "notes/prompt-engineering.html",
+  "learn/358-hallucination.html",
   "notes/llm-evaluation.html",
   "notes/reasoning-inference-time-scaling.html",
   "notes/emerging-patterns-the-frontier-is-shifting-under-our-feet.html",
