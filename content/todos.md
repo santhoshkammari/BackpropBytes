@@ -248,7 +248,7 @@ Status: ✅ Done · 🟡 In progress · ⬜ Todo
 | 240 | 06 Sequence Models & Transformers | Pretraining Paradigms: Encoder, Decoder, Encoder-Decoder | Decoding strategies | ⬜ Todo |
 | 241 | 06 Sequence Models & Transformers | Efficient Attention and Long Context | The quadratic wall | ⬜ Todo |
 | 242 | 06 Sequence Models & Transformers | Efficient Attention and Long Context | Sparse attention lineage: fixed patterns → LSH → sliding window → learned sparse | ⬜ Todo |
-| 243 | 06 Sequence Models & Transformers | Efficient Attention and Long Context | Linear attention and the recurrent revival: linear → RetNet / RWKV → SSMs → hybrids | ⬜ Todo |
+| 243 | 06 Sequence Models & Transformers | Efficient Attention and Long Context | Linear attention and the recurrent revival: linear → RetNet / RWKV → SSMs → hybrids | ✅ Done |
 | 244 | 06 Sequence Models & Transformers | Efficient Attention and Long Context | Exact but IO-aware: FlashAttention 1 → 2 → 3 → 4 | ⬜ Todo |
 | 245 | 06 Sequence Models & Transformers | Efficient Attention and Long Context | KV cache and head sharing: MHA → MQA → GQA → MLA | ⬜ Todo |
 | 246 | 06 Sequence Models & Transformers | Efficient Attention and Long Context | Serving: making decode fast | ⬜ Todo |
