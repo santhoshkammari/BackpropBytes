@@ -345,7 +345,7 @@ x = torch.tensor(1e38, dtype=torch.float16)
 print(x)  # tensor(inf) — overflowed
 
 y = torch.tensor(1e38, dtype=torch.bfloat16)
-print(y)  # tensor(1.0000e+38) — same range as float32, no overflow
+print(y)  # tensor(9.9692e+37, dtype=torch.bfloat16) — same range as float32, no overflow
 ```
 
 General rule in modern ML: train in `bfloat16` or mixed precision (`float32` master weights, `bfloat16` forward/backward), accumulate gradients in `float32`, quantize to `int8` or `int4` for inference. Optimal recipe changes with each GPU architecture.
@@ -948,7 +948,7 @@ exp2 = ExperimentResult(0.001, 20, 0.91)
 
 print(exp2 > exp1)      # True — __gt__ compares accuracy
 print(sorted([exp1, exp2]))  # [Exp(lr=0.01, epochs=10, acc=0.820), ...]
-print(exp1 + exp2)       # Exp(lr=0.006, epochs=15, acc=0.865)
+print(exp1 + exp2)       # Exp(lr=0.0055, epochs=15, acc=0.865)
 ```
 
 `sorted()` works on custom objects because we defined `__gt__`. Python sort needs only pair comparison — dunders provide that interface.
