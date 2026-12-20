@@ -6137,10 +6137,16 @@
        "kind": "topic",
        "id": "t384",
        "title": "Microsoft: AutoGen + Semantic Kernel → Agent Framework",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/384-microsoft-autogen-semantic-kernel-agent-framework.html",
+       "source": "content/pages/384.md",
+       "deep_dives": [
+        {
+         "title": "384 — Microsoft: AutoGen + Semantic Kernel → Agent Framework",
+         "url": "topics/384-microsoft-autogen-semantic-kernel-to-agent-framework.html",
+         "source": "content/topics/384-microsoft-autogen-semantic-kernel-to-agent-framework/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7710,6 +7716,7 @@
   "notes/emerging-patterns-the-frontier-is-shifting-under-our-feet.html",
   "notes/large-language-models-nice-to-know-the-weird-wild-edges-of-llms.html",
   "notes/agentic-ai.html",
+  "learn/384-microsoft-autogen-semantic-kernel-agent-framework.html",
   "notes/rag-semantic-search.html",
   "notes/reinforcement-learning.html",
   "notes/classic-generative-models.html",
