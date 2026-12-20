@@ -5411,10 +5411,16 @@
        "kind": "topic",
        "id": "t331",
        "title": "Small language models",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/331-small-language-models.html",
+       "source": "content/pages/331.md",
+       "deep_dives": [
+        {
+         "title": "331 — Small Language Models: The Data Quality Revolution",
+         "url": "topics/t331-small-language-models.html",
+         "source": "content/topics/t331-small-language-models/report.md"
+        }
+       ]
       },
       {
        "kind": "read",
@@ -7685,6 +7691,7 @@
   "notes/text-generation-and-translation.html",
   "notes/natural-language-processing-nice-to-know-natural-language-processing.html",
   "notes/llm-training-pretraining-scaling-fundamentals.html",
+  "learn/331-small-language-models.html",
   "notes/llm-families-architecture.html",
   "notes/alignment-safety.html",
   "notes/efficient-llms-quantization-peft.html",
