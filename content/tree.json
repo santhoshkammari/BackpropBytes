@@ -5571,10 +5571,16 @@
        "kind": "topic",
        "id": "t343",
        "title": "Batching lineage",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/343-batching-lineage.html",
+       "source": "content/pages/343.md",
+       "deep_dives": [
+        {
+         "title": "Batching lineage",
+         "url": "topics/t343-batching-lineage.html",
+         "source": "content/topics/t343-batching-lineage/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7688,6 +7694,7 @@
   "notes/llm-families-architecture.html",
   "notes/alignment-safety.html",
   "notes/efficient-llms-quantization-peft.html",
+  "learn/343-batching-lineage.html",
   "notes/llm-production-serving-inference.html",
   "vllm/index.html",
   "vllm/01-entrypoints.html",
