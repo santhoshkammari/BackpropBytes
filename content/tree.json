@@ -408,6 +408,11 @@
          "source": "content/topics/017-inheritance-when-the-framework-says-so/report.md"
         },
         {
+         "title": "018 — Composition: When You're Building Your Own Thing",
+         "url": "topics/018-composition-when-youre-building-your-own-thing.html",
+         "source": "content/topics/018-composition-when-youre-building-your-own-thing/report.md"
+        },
+        {
          "title": "054 — Inheritance: When the Framework Says So",
          "url": "topics/054-inheritance-when-the-framework-says-so.html",
          "source": "content/topics/054-inheritance-when-the-framework-says-so/report.md"
