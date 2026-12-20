@@ -6693,10 +6693,16 @@
        "kind": "topic",
        "id": "t430",
        "title": "Explainability & interpretability",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/430-explainability-interpretability.html",
+       "source": "content/pages/430.md",
+       "deep_dives": [
+        {
+         "title": "430 — Explainability & interpretability",
+         "url": "topics/t430-explainability-interpretability.html",
+         "source": "content/topics/t430-explainability-interpretability/report.md"
+        }
+       ]
       },
       {
        "kind": "read",
@@ -7717,6 +7723,7 @@
   "notes/generative-models-nice-to-know-generative-models.html",
   "notes/diffusion-models.html",
   "notes/modern-breakthroughs-in-generative-ai.html",
+  "learn/430-explainability-interpretability.html",
   "notes/fairness-bias-detection.html",
   "notes/explainability-interpretability-for-responsible-ai.html",
   "notes/privacy-preserving-ml.html",
