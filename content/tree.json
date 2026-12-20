@@ -4236,10 +4236,16 @@
        "kind": "topic",
        "id": "t238",
        "title": "Encoder-decoder family: T5 → mT5 / FLAN-T5 → UL2 → T5Gemma",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/238-encoder-decoder-family-t5-mt5-flan-t5-ul2-t5gemma.html",
+       "source": "content/pages/238.md",
+       "deep_dives": [
+        {
+         "title": "238 — Encoder-decoder family: T5 → mT5 / FLAN-T5 → UL2 → T5Gemma",
+         "url": "topics/t238-encoder-decoder-family-t5-to-t5gemma.html",
+         "source": "content/topics/t238-encoder-decoder-family-t5-to-t5gemma/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7667,6 +7673,7 @@
   "notes/recurrent-models-rnn-lstm-gru.html",
   "notes/seq2seq-the-birth-of-attention.html",
   "notes/self-attention-the-transformer.html",
+  "learn/238-encoder-decoder-family-t5-mt5-flan-t5-ul2-t5gemma.html",
   "notes/bert-gpt-the-two-paradigms.html",
   "notes/state-space-models-mamba.html",
   "notes/interpretability-efficient-architectures.html",

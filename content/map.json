@@ -344,5 +344,8 @@
   "230-minimum-window-substring",
   "231-window-with-at-most-k-distinct",
   "232-sliding-window-maximum-deque"
+ ],
+ "238": [
+  "t238-encoder-decoder-family-t5-to-t5gemma"
  ]
 }
