@@ -5932,10 +5932,16 @@
        "kind": "topic",
        "id": "t366",
        "title": "Classical agent taxonomy",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/366-classical-agent-taxonomy.html",
+       "source": "content/pages/366.md",
+       "deep_dives": [
+        {
+         "title": "366 — Classical agent taxonomy",
+         "url": "topics/366-classical-agent-taxonomy.html",
+         "source": "content/topics/366-classical-agent-taxonomy/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7709,6 +7715,7 @@
   "notes/reasoning-inference-time-scaling.html",
   "notes/emerging-patterns-the-frontier-is-shifting-under-our-feet.html",
   "notes/large-language-models-nice-to-know-the-weird-wild-edges-of-llms.html",
+  "learn/366-classical-agent-taxonomy.html",
   "notes/agentic-ai.html",
   "notes/rag-semantic-search.html",
   "notes/reinforcement-learning.html",
