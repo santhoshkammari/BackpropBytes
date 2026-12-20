@@ -95,7 +95,7 @@ BF16 (Brain Floating Point Format) was invented by Google Brain and first deploy
 
 ## The single fact
 
-**BF16 trades the 16 exponent bits for 7 mantissa bits: the FP32 dynamic range survives intact and no loss scaling is needed, so it is the practical default 16-bit training format on modern accelerators.**
+**BF16 keeps FP32's 8 exponent bits and cuts the mantissa from 23 to 7: the FP32 dynamic range survives intact and no loss scaling is needed, so it is the practical default 16-bit training format on modern accelerators.**
 
 ## Source list
 

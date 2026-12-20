@@ -7,7 +7,7 @@
 
 ## What we are looking at
 
-The number line is not continuous: the representable numbers are spaced by ULPs that grow logarithmically with magnitude. The gap between 1 and the next representable number is epsilon_mach = β^(1-p); for binary double precision that is 2^{-52} ≈ 2.22×10^{-16}. Rounding to nearest bounds the relative error by half the gap — the critical convention distinction between the full-gap and the half-gap definitions. The gap is not constant: around 1.0 float32 next is +1.0000001, around 10,000,000 next is +8 — so relative precision is constant, absolute precision is not, and you cannot measure tiny changes in large values. Near zero ULPs are tiny, far from zero ULPs become huge. The edge cases: subnormals have fewer significant digits than normals, so rounding near zero is not exact; the underflow level (UFL) is the smallest normal number. IEEE-754 offers four rounding modes: round-to-nearest-even (the preferred default), round-toward-zero, round-up, round-down. The consequence: 1 + 1e-8 == 1 in float32 because the difference is invisible under the local ULP. Conclusion: the number line has holes everywhere, and the hole size varies with magnitude.
+The number line is not continuous: the representable numbers are spaced by ULPs that grow logarithmically with magnitude. The gap between 1 and the next representable number is epsilon_mach = β^(1-p); for binary double precision that is 2^{-52} ≈ 2.22×10^{-16}. Rounding to nearest bounds the relative error by half the gap — the critical convention distinction between the full-gap and the half-gap definitions. The gap is not constant: around 1.0 float32 next is +1.0000001, around 10,000,000 next is +1 — so relative precision is constant, absolute precision is not, and you cannot measure tiny changes in large values. Near zero ULPs are tiny, far from zero ULPs become huge. The edge cases: subnormals have fewer significant digits than normals, so rounding near zero is not exact; the underflow level (UFL) is the smallest normal number. IEEE-754 offers four rounding modes: round-to-nearest-even (the preferred default), round-toward-zero, round-up, round-down. The consequence: 1 + 1e-8 == 1 in float32 because the difference is invisible under the local ULP. Conclusion: the number line has holes everywhere, and the hole size varies with magnitude.
 
 <figure class="dg">
 <svg viewBox="0 0 460 200" role="img" aria-label="A toy float with 2 fraction bits has 4 numbers in each range from 1 to 2, 2 to 4 and 4 to 8. The gap doubles from 0.25 to 0.5 to 1, but gap divided by value stays the same.">
@@ -66,7 +66,7 @@ The number line is not continuous: the representable numbers are spaced by ULPs 
 **Author:** Sho Shimoda
 - "In floating-point arithmetic, not every number you write is a number the machine can store. Between any two representable values, there is a gap—sometimes tiny, sometimes enormous."
 - "A ULP (Unit in the Last Place) is the distance between two adjacent representable floating-point numbers. For a given value x, 1 ULP(x) = spacing between x and the next representable number."
-- "Floating-point numbers are logarithmically spaced—the larger the value, the more widely spaced the representable numbers. For example, around 1.0 (float32): 1.0000000, 1.0000001 (next representable number). Around 10,000,000: 10000000, 10000008 (next representable number)."
+- "Floating-point numbers are logarithmically spaced—the larger the value, the more widely spaced the representable numbers. For example, around 1.0 (float32): 1.0000000, 1.0000001 (next representable number). Around 10,000,000: 10000000, 10000001 (next representable number)."
 - "You cannot measure tiny changes in large values. Relative precision stays constant; absolute precision does not."
 - "Near zero, ULPs are tiny. Far away from zero, ULPs become huge."
 - "This is how gradient updates vanish. It's how optimizers stall."
@@ -97,7 +97,7 @@ The number line is not continuous: the representable numbers are spaced by ULPs 
 
 ## The single fact
 
-The number line has holes: ULPs grow logarithmically, 1 ULP near 1.0 float32 is +1e-7 while near 10,000,000 it is +8.
+The number line has holes: ULPs grow logarithmically, 1 ULP near 1.0 float32 is +1e-7 while near 10,000,000 it is +1.
 
 ## Source list
 
