@@ -402,7 +402,7 @@ Status: ✅ Done · 🟡 In progress · ⬜ Todo
 | 394 | 10 Agents | Evaluation, Reliability & Safety | Safety & sandboxing | ⬜ Todo |
 | 395 | 10 Agents | Frontier — Agentic AI | Code generation agents | ⬜ Todo |
 | 396 | 10 Agents | Frontier — Agentic AI | Computer-use agents | ⬜ Todo |
-| 397 | 10 Agents | Frontier — Agentic AI | Deep-research agents | ⬜ Todo |
+| 397 | 10 Agents | Frontier — Agentic AI | Deep-research agents | ✅ Done |
 | 398 | 10 Agents | Frontier — Agentic AI | Training agents with RL | ⬜ Todo |
 | 399 | 10 Agents | Frontier — Agentic AI | Discovery agents | ⬜ Todo |
 | 400 | 11 Retrieval, Search & Generative Models | Search & Retrieval: Lexical → Dense → Hybrid | Lexical retrieval & classical IR | ⬜ Todo |
