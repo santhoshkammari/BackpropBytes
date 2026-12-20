@@ -435,7 +435,7 @@ Status: ✅ Done · 🟡 In progress · ⬜ Todo
 | 427 | 11 Retrieval, Search & Generative Models | Diffusion → Flow Matching & Generative Applications | Synthetic data for training | ⬜ Todo |
 | 428 | 11 Retrieval, Search & Generative Models | Trustworthy ML: Fairness, Privacy, Explainability | Fairness | ⬜ Todo |
 | 429 | 11 Retrieval, Search & Generative Models | Trustworthy ML: Fairness, Privacy, Explainability | Privacy | ⬜ Todo |
-| 430 | 11 Retrieval, Search & Generative Models | Trustworthy ML: Fairness, Privacy, Explainability | Explainability & interpretability | ⬜ Todo |
+| 430 | 11 Retrieval, Search & Generative Models | Trustworthy ML: Fairness, Privacy, Explainability | Explainability & interpretability | ✅ Done |
 | 431 | 11 Retrieval, Search & Generative Models | Applied Domains | Document AI & OCR: pipeline → end-to-end → VLM | ⬜ Todo |
 | 432 | 11 Retrieval, Search & Generative Models | Applied Domains | Anomaly detection | ⬜ Todo |
 | 433 | 11 Retrieval, Search & Generative Models | Applied Domains | Tabular ML in production | ⬜ Todo |
