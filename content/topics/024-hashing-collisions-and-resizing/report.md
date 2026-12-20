@@ -7,7 +7,7 @@
 
 ## What we are looking at
 
-Hashing in Python is one protocol, two different algorithms in one assignment: `str`/`bytes` use SipHash24 (salted, per-process, cryptographic) while `int` hashes by value (unsalted, mathematically regular). Collisions are resolved by perturbation probing (`i = i*5 + 1 + perturb` with `perturb >>= 5`), keeping the load factor under 2/3. Hashing attacks are why Python's hash is randomized since 3.4.
+Hashing in Python is one protocol, two different algorithms in one assignment: `str`/`bytes` use SipHash13 (salted, per-process, cryptographic) while `int` hashes by value (unsalted, mathematically regular). Collisions are resolved by perturbation probing (`i = i*5 + 1 + perturb` with `perturb >>= 5`), keeping the load factor under 2/3. Hashing attacks are why Python's hash is randomized since 3.3.
 
 ---
 
@@ -130,7 +130,7 @@ Hashing in Python is one protocol, two different algorithms in one assignment: `
 
 ## The two implied facts
 
-1. **Python's hash is one protocol, two personalities.** `str`/`bytes` are salted SipHash24 (random, safe); `int` is by value (deterministic, predictable). This makes collision attacks unsalting-able for strings and easy for int keys chosen by an attacker.
+1. **Python's hash is one protocol, two personalities.** `str`/`bytes` are salted SipHash13 (random, safe); `int` is by value (deterministic, predictable). This makes collision attacks unsalting-able for strings and easy for int keys chosen by an attacker.
 2. **Probing is per-key, not per-table.** The perturbation fuzzes each key through different probe paths, so `dict`/`set` O(1) holds even with clustering — if a set of 500 keys with identical hashes is submitted, it degrades to O(500²) compare chains.
 
 <figure class="dg">

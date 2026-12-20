@@ -17,7 +17,7 @@
 **URL:** https://peps.python.org/pep-0557/
 
 - **Motivation:** `__init__` with 5-15 fields, repeated in every model class — the boilerplate reducer.
-- **`@dataclass`** with flags: `eq` (generate `__eq__`/`__ne__`), `order` (`__lt__`, `__le__`, `__gt__`, `__ge__`), `unsafe_hash` (generate `__hash__`), `frozen` (write properties via `__setattr__`), `slots` (`__slots__` emitted).
+- **`@dataclass`** with flags: `eq` (generate `__eq__`), `order` (`__lt__`, `__le__`, `__gt__`, `__ge__`), `unsafe_hash` (generate `__hash__`), `frozen` (write properties via `__setattr__`), `slots` (`__slots__` emitted).
 - **`__init__` generation:** fields in field order, defaults after non-defaults; `@dataclass` assigns to the instance via `setattr`.
 
 <figure class="dg">
@@ -46,7 +46,7 @@
 ### Source 2: Python 3.15.1 docs — `dataclasses` (official)
 **URL:** https://docs.python.org/3.15/library/dataclasses.html
 
-- `@dataclass` generates `__init__`, `__repr__`, `__eq__`, `__hash__` (when `eq` is on).
+- `@dataclass` generates `__init__`, `__repr__`, `__eq__`; with `eq` on and `frozen` off it sets `__hash__` to `None` (a hash is written only for `frozen=True` or `unsafe_hash=True`).
 - `field(...)` with `init`, `default`, `default_factory`, `compare`, `hash`, `metadata`.
 - `dataclasses.fields` returns `Field` objects; `asdict`/`astuple` do deep copies (deep copies of nested structs).
 - `@dataclass(slots=True)` — emits `__slots__` so instances don't get a `__dict__`.
@@ -118,7 +118,7 @@
 ### Source 6: Real Python — Dataclasses guide
 **URL:** https://realpython.com/python-data-classes/
 
-- `@dataclass` generates `__init__`/`__repr__`/`__eq__`/`__hash__`.
+- `@dataclass` generates `__init__`/`__repr__`/`__eq__`; `__hash__` is `None` by default (written for `frozen=True` or `unsafe_hash=True`).
 - `@frozen` — immutable instances (write-protected, uses `__setattr__`).
 - `@dataclass(slots=True)` — zero `__dict__` (memory + speed), but no dynamic attributes.
 - Comparison: namedtuple (fields by position, no methods), class (full control, all boilerplate). [checked]
@@ -182,7 +182,7 @@
 |---------|-----------|---------|
 | `__init__` | field order, defaults after non-defaults | Constructor boilerplate |
 | `__repr__` | `ClassName(a=1, b=2)` | Debugging |
-| `__eq__` | `__eq__` + `__ne__` | Comparison |
+| `__eq__` | `__eq__` only (`!=` is derived) | Comparison |
 | `__hash__` | `unsafe_hash=True` | Dict/set use |
 | `__slots__` | `slots=True` | Memory |
 | `__post_init__` | user hook | Validation |
