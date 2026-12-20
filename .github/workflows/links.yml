@@ -1,0 +1,67 @@
+name: Link check
+
+# Every Monday: check every internal and external link on the built site and
+# open (or refresh) an issue listing the broken ones.
+on:
+  schedule:
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: link-check
+  cancel-in-progress: true
+
+jobs:
+  links:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - run: pip install markdown
+
+      # Build into a folder named BackpropBytes: the 404 page uses
+      # <base href="/BackpropBytes/">, so the local build must sit at that path
+      # for its links to resolve the same way they do on the live site.
+      - name: Build the site
+        run: python tools/build.py content "$RUNNER_TEMP/BackpropBytes"
+
+      - name: Check every link on the built site
+        id: lychee
+        uses: lycheeverse/lychee-action@v2
+        with:
+          args: >-
+            --no-progress
+            --include-fragments=anchor-only
+            --root-dir "${{ runner.temp }}"
+            "${{ runner.temp }}/BackpropBytes"
+          fail: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Open or update the broken-links issue
+        if: failure() && steps.lychee.outcome == 'failure'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const report = fs.existsSync('lychee/out.md')
+              ? fs.readFileSync('lychee/out.md', 'utf8')
+              : 'Link checking failed, but no report was written. See the workflow logs.';
+            const title = 'Broken links found on the site';
+            const { owner, repo } = context.repo;
+            const body = `${report}\n\n---\nRun: ${context.serverUrl}/${owner}/${repo}/actions/runs/${context.runId}`;
+            const open = await github.rest.issues.listForRepo({ owner, repo, state: 'open', per_page: 100 });
+            const existing = open.data.find((issue) => issue.title === title);
+            if (existing) {
+              await github.rest.issues.update({ owner, repo, issue_number: existing.number, body });
+            } else {
+              await github.rest.issues.create({ owner, repo, title, body });
+            }
