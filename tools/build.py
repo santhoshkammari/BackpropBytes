@@ -127,6 +127,20 @@ def prev_next(url):
 # ---------------- client data ----------------
 # NAV: parts -> sections -> items. Item: [id, title, url, kind] with kind done|wip|up (topics), read, or
 # guide (then a 5th field lists the guide's pages as [title, url]).
+# Section: [title, items, next-read]. next-read is [title, url] of the nearest long read when the section
+# has no written page yet (so the sidebar can say "coming soon" instead of showing an empty list).
+sec_seq = [(p, s) for p in parts for s in sections_of[p]]
+sec_at = {ps: i for i, ps in enumerate(sec_seq)}
+longform = sorted([(sec_at[(r["part"], r["section"])], r["title"], r["url"]) for r in reads]
+                  + [(sec_at[(g["part"], g["section"])], g["title"], g["url"]) for g in guides])
+
+
+def nearest_read(p, s):
+    i = sec_at[(p, s)]
+    # closest long read by section; on a tie the one after the section (what to read next)
+    return list(min(longform, key=lambda x: (abs(x[0] - i), x[0] < i))[1:]) if longform else None
+
+
 nav = []
 for p in parts:
     secs = []
@@ -135,7 +149,8 @@ for p in parts:
         it += [[r["id"], r["title"], r["url"], "read"] for r in reads_in(p, s)]
         it += [[g["id"], g["title"], g["url"], "guide", [[x["title"], x["url"]] for x in g["sections"]] + [["Whole guide on one page", g["all_url"]]]]
                for g in guides_in(p, s)]
-        secs.append([s, it])
+        written = any(t["url"] for t in topics if t["part"] == p and t["section"] == s) or reads_in(p, s) or guides_in(p, s)
+        secs.append([s, it, None if written else nearest_read(p, s)])
     nav.append(dict(t=p, u=part_url[p], y=syllabus.get(p, {}).get("url", ""), s=secs))
 
 idx = [[t["task"], t["part"] + " › " + t["section"], t["url"] or "%s#t%d" % (part_url[t["part"]], t["id"]),
@@ -232,6 +247,9 @@ header.top .in{height:60px;padding:0 var(--gutter);display:flex;gap:20px;align-i
 #side li.gd details{margin:0}#side li.gd summary{padding:0}#side li.gd summary::before{display:none}#side li.gd summary a{flex:1}
 #side .dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--ok);margin-right:7px;vertical-align:1px}
 #side.doneonly li.up{display:none}
+#side li.soon{padding:3px 8px 4px 10px;font-size:11.5px;line-height:1.5;color:var(--mut)}
+#side li.soon a{display:inline;padding:0;font-size:inherit;color:var(--fg)}
+#side li.soon a:hover{background:none;color:var(--ink)}
 main{padding:28px clamp(18px,3vw,52px) 88px;min-width:0;width:100%}
 main.home{max-width:none;padding:0 0 88px}
 #toc{position:sticky;top:60px;height:calc(100vh - 60px);overflow:auto;padding:30px 16px;font-size:12px}
@@ -370,11 +388,12 @@ if(side){
     if(t[2]){var c=abs(t[2])===here;if(c){open=true;cur=true}
      items+='<li><a href="'+root+t[2]+'"'+(c?' class="cur" aria-current="page"':'')+'><i class="dot"></i>'+e(t[1])+'</a></li>'}
     else items+='<li class="up"><span>'+e(t[1])+'</span></li>'});
-   secs+='<details class="sec"'+(open?' open':'')+'><summary>'+e(s[0])+'</summary><ul>'+items+'</ul></details>'});
+   if(s[2])items+='<li class="soon"><i class="kd">coming soon</i>nearest long read: <a href="'+root+s[2][1]+'">'+e(s[2][0])+'</a></li>';
+   secs+='<details class="sec"'+(open?' open':'')+'><summary>'+e(s[0])+(s[2]?'<span class="cnt">soon</span>':'')+'</summary><ul>'+items+'</ul></details>'});
   h+='<details'+(cur?' open':'')+'><summary><span class="pt">'+e(p.t)+'</span><span class="cnt">'+dn+'/'+tot+'</span></summary>'+
    '<div class="sec"><a class="lk'+(abs(p.u)===here?' cur':'')+'" href="'+root+p.u+'">Overview</a>'+(p.y?'<a class="lk'+(abs(p.y)===here?' cur':'')+'" href="'+root+p.y+'">Full syllabus</a>':'')+'</div>'+secs+'</details>'});
  side.innerHTML=h;
- var d=document.getElementById('donly');try{d.checked=localStorage.getItem('bb-donly')==='1'}catch(x){}side.classList.toggle('doneonly',d.checked);
+ var d=document.getElementById('donly');try{d.checked=localStorage.getItem('bb-donly')!=='0'}catch(x){d.checked=true}side.classList.toggle('doneonly',d.checked);
  d.addEventListener('change',function(){try{localStorage.setItem('bb-donly',d.checked?'1':'0')}catch(x){}side.classList.toggle('doneonly',d.checked)});
  var c=side.querySelector('.cur');if(c)c.scrollIntoView({block:'center'});
  var m=document.getElementById('menu');if(m)m.addEventListener('click',function(){document.body.classList.toggle('navopen')});
