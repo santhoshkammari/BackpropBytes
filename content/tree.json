@@ -198,6 +198,11 @@
          "source": "content/topics/021-lists-dynamic-arrays-amortized-o1-when-they-hurt/report.md"
         },
         {
+         "title": "022 — Tuples and named records",
+         "url": "topics/022-tuples-and-named-records.html",
+         "source": "content/topics/022-tuples-and-named-records/report.md"
+        },
+        {
          "title": "024 — Hashing, collisions, and resizing",
          "url": "topics/024-hashing-collisions-and-resizing.html",
          "source": "content/topics/024-hashing-collisions-and-resizing/report.md"
