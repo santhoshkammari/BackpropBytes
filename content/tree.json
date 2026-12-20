@@ -6757,10 +6757,16 @@
        "kind": "topic",
        "id": "t431",
        "title": "Document AI & OCR: pipeline → end-to-end → VLM",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/431-document-ai-ocr-pipeline-end-to-end-vlm.html",
+       "source": "content/pages/431.md",
+       "deep_dives": [
+        {
+         "title": "431 — Document AI & OCR: pipeline → end-to-end → VLM",
+         "url": "topics/431-document-ai-ocr.html",
+         "source": "content/topics/431-document-ai-ocr/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7723,6 +7729,7 @@
   "notes/ml-security.html",
   "notes/safety-governance.html",
   "notes/responsible-ai-ethics-nice-to-know-responsible-ai-ethics.html",
+  "learn/431-document-ai-ocr-pipeline-end-to-end-vlm.html",
   "notes/data-infrastructure.html",
   "notes/model-development.html",
   "notes/version-control-with-git.html",
