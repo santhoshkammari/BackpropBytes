@@ -5796,10 +5796,16 @@
        "kind": "topic",
        "id": "t357",
        "title": "Alignment research and open problems",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/357-alignment-research-and-open-problems.html",
+       "source": "content/pages/357.md",
+       "deep_dives": [
+        {
+         "title": "357 — Alignment research and open problems",
+         "url": "topics/t357-alignment-research-open-problems.html",
+         "source": "content/topics/t357-alignment-research-open-problems/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7705,6 +7711,7 @@
   "vllm/13-multimodal-lora.html",
   "vllm/14-source-tree.html",
   "notes/prompt-engineering.html",
+  "learn/357-alignment-research-and-open-problems.html",
   "notes/llm-evaluation.html",
   "notes/reasoning-inference-time-scaling.html",
   "notes/emerging-patterns-the-frontier-is-shifting-under-our-feet.html",
