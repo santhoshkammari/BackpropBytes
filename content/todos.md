@@ -395,7 +395,7 @@ Status: ✅ Done · 🟡 In progress · ⬜ Todo
 | 387 | 10 Agents | Multi-Agent Systems | Bottlenecks of Single Agents | ⬜ Todo |
 | 388 | 10 Agents | Multi-Agent Systems | Orchestration Patterns | ⬜ Todo |
 | 389 | 10 Agents | Multi-Agent Systems | Communication | ⬜ Todo |
-| 390 | 10 Agents | Multi-Agent Systems | Roles & interaction | ⬜ Todo |
+| 390 | 10 Agents | Multi-Agent Systems | Roles & interaction | ✅ Done |
 | 391 | 10 Agents | Multi-Agent Systems | Behaviour & evaluation | ⬜ Todo |
 | 392 | 10 Agents | Evaluation, Reliability & Safety | Reliability & cost | ⬜ Todo |
 | 393 | 10 Agents | Evaluation, Reliability & Safety | Evaluation & observability | ⬜ Todo |
