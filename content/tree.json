@@ -5553,10 +5553,16 @@
        "kind": "topic",
        "id": "t341",
        "title": "Why LLM inference is different",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/341-why-llm-inference-is-different.html",
+       "source": "content/pages/341.md",
+       "deep_dives": [
+        {
+         "title": "341 — Why LLM inference is different",
+         "url": "topics/t341-why-llm-inference-is-different.html",
+         "source": "content/topics/t341-why-llm-inference-is-different/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7688,6 +7694,7 @@
   "notes/llm-families-architecture.html",
   "notes/alignment-safety.html",
   "notes/efficient-llms-quantization-peft.html",
+  "learn/341-why-llm-inference-is-different.html",
   "notes/llm-production-serving-inference.html",
   "vllm/index.html",
   "vllm/01-entrypoints.html",
