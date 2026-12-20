@@ -18,8 +18,8 @@ Codec errors: `UnicodeDecodeError`, `UnicodeEncodeError`. The 6 error handlers. 
 
 - The 6 handlers: `strict`, `ignore`, `replace`, `backslashreplace`, `xmlcharrefreplace`, `namereplace`.
 - `strict` raises. `ignore` drops. `replace` puts U+FFFD.
-- `backslashreplace`: `b'\xff'` → `'\u00ff'` escape.
-- `xmlcharrefreplace`: `<` → `&lt;`.
+- `backslashreplace`: `b'\xff'` → `'\xff'` escape text (4 chars).
+- `xmlcharrefreplace`: `é` → `&#233;` (decimal code point).
 - `namereplace`: `\N{...}`.
 - `surrogateescape` (not included here) — the big gap: used for file names.
 - [checked]
@@ -62,8 +62,8 @@ Codec errors: `UnicodeDecodeError`, `UnicodeEncodeError`. The 6 error handlers. 
 | `strict` | Raise | Default |
 | `ignore` | Drop bytes | Lossy |
 | `replace` | U+FFFD | Honest |
-| `backslashreplace` | `\u00ff` | Debug |
-| `xmlcharrefreplace` | `&lt;` | XML markup |
+| `backslashreplace` | `\xe9` | Debug |
+| `xmlcharrefreplace` | `&#233;` | XML markup |
 | `namereplace` | `\N{...}` | Debug |
 | `surrogateescape` | U+DC80–U+DCFF | Raw bytes |
 

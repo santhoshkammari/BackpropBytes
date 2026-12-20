@@ -23,8 +23,8 @@ CPython's str internals: PEP 393 flexible representation (1-byte, 2-byte, 4-byte
 - The internal layout is an implementation detail and is NOT an encoding you can choose.
 - IT NEVER LEAKS INTO FILES.
 - PEP 393 was added in Python 3.3 (2012).
-- Memory overhead: a 1-byte-kind str is 49 bytes for 1 char.
-- `sys.getsizeof('a')` = 49 bytes. The expansion from Python 2 is 6 bytes.
+- Memory overhead: a 1-byte-kind str is 50 bytes for 1 char on 64-bit CPython 3.11 and earlier (42 from 3.12).
+- `sys.getsizeof('a')` = 50 bytes on 64-bit CPython 3.11 and earlier (42 from 3.12). The expansion from Python 2 is 6 bytes.
 - [checked]
 
 ### Source 2: CPython unicodeobject C API
@@ -121,7 +121,7 @@ PyUnicodeObject (CPython 3.11+)
 
 ## The Math
 
-- `sys.getsizeof('a')` = 49 bytes for C office 0-char string.
+- `sys.getsizeof('a')` = 50 bytes on 64-bit CPython 3.11 and earlier (42 from 3.12).
 - 10GB ASCII + 1 emoji = x4 blowup.
 - Python 2 str → Python 3 str: 6 bytes expansion.
 - The internal layout is an implementation detail. It IS NOT an encoding.
