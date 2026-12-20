@@ -4460,10 +4460,16 @@
        "kind": "topic",
        "id": "t257",
        "title": "Tabular deep learning",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/257-tabular-deep-learning.html",
+       "source": "content/pages/257.md",
+       "deep_dives": [
+        {
+         "title": "257 — Tabular deep learning",
+         "url": "topics/257-tabular-deep-learning.html",
+         "source": "content/topics/257-tabular-deep-learning/report.md"
+        }
+       ]
       }
      ]
     }
@@ -7671,6 +7677,7 @@
   "notes/state-space-models-mamba.html",
   "notes/interpretability-efficient-architectures.html",
   "notes/sequence-models-attention-nice-to-know-the-transformer-variant-zoo.html",
+  "learn/257-tabular-deep-learning.html",
   "notes/cnn-building-blocks.html",
   "notes/architecture-evolution.html",
   "notes/transfer-learning.html",
