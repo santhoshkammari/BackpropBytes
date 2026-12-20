@@ -426,7 +426,7 @@ Status: ✅ Done · 🟡 In progress · ⬜ Todo
 | 418 | 11 Retrieval, Search & Generative Models | Generative Model Families & Their Evaluation | Autoencoders → VAEs | ⬜ Todo |
 | 419 | 11 Retrieval, Search & Generative Models | Generative Model Families & Their Evaluation | GANs | ⬜ Todo |
 | 420 | 11 Retrieval, Search & Generative Models | Generative Model Families & Their Evaluation | Flows, energy & score models, autoregressive | ⬜ Todo |
-| 421 | 11 Retrieval, Search & Generative Models | Generative Model Families & Their Evaluation | Evaluating generative models | ⬜ Todo |
+| 421 | 11 Retrieval, Search & Generative Models | Generative Model Families & Their Evaluation | Evaluating generative models | ✅ Done |
 | 422 | 11 Retrieval, Search & Generative Models | Generative Model Families & Their Evaluation | Misuse & robustness | ⬜ Todo |
 | 423 | 11 Retrieval, Search & Generative Models | Diffusion → Flow Matching & Generative Applications | Diffusion mechanics | ⬜ Todo |
 | 424 | 11 Retrieval, Search & Generative Models | Diffusion → Flow Matching & Generative Applications | Lineage: DDPM → DDIM → latent → DiT → consistency / flow matching | ⬜ Todo |
