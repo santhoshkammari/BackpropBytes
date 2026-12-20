@@ -6811,10 +6811,16 @@
        "kind": "topic",
        "id": "t437",
        "title": "Knowledge graphs",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/437-knowledge-graphs.html",
+       "source": "content/pages/437.md",
+       "deep_dives": [
+        {
+         "title": "Knowledge graphs",
+         "url": "topics/437-knowledge-graphs.html",
+         "source": "content/topics/437-knowledge-graphs/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7723,6 +7729,7 @@
   "notes/ml-security.html",
   "notes/safety-governance.html",
   "notes/responsible-ai-ethics-nice-to-know-responsible-ai-ethics.html",
+  "learn/437-knowledge-graphs.html",
   "notes/data-infrastructure.html",
   "notes/model-development.html",
   "notes/version-control-with-git.html",
