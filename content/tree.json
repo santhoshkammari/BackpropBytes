@@ -353,6 +353,11 @@
        "source": "content/pages/11.md",
        "deep_dives": [
         {
+         "title": "015 — The Spaghetti Script",
+         "url": "topics/015-the-spaghetti-script.html",
+         "source": "content/topics/015-the-spaghetti-script/report.md"
+        },
+        {
          "title": "046 — The Spaghetti Script",
          "url": "topics/046-the-spaghetti-script.html",
          "source": "content/topics/046-the-spaghetti-script/report.md"
