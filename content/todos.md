@@ -393,7 +393,7 @@ Status: ✅ Done · 🟡 In progress · ⬜ Todo
 | 385 | 10 Agents | Agent Frameworks | OpenAI: Swarm → Agents SDK | ⬜ Todo |
 | 386 | 10 Agents | Agent Frameworks | Role-based crews | ⬜ Todo |
 | 387 | 10 Agents | Multi-Agent Systems | Bottlenecks of Single Agents | ⬜ Todo |
-| 388 | 10 Agents | Multi-Agent Systems | Orchestration Patterns | ⬜ Todo |
+| 388 | 10 Agents | Multi-Agent Systems | Orchestration Patterns | ✅ Done |
 | 389 | 10 Agents | Multi-Agent Systems | Communication | ⬜ Todo |
 | 390 | 10 Agents | Multi-Agent Systems | Roles & interaction | ⬜ Todo |
 | 391 | 10 Agents | Multi-Agent Systems | Behaviour & evaluation | ⬜ Todo |
