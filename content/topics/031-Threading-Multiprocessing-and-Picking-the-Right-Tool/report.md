@@ -87,7 +87,7 @@ Is the task I/O bound (wait on disk/network/DB)?
 <figcaption>Threads help when time is spent waiting (the waits overlap); for CPU work only processes run at the same time.</figcaption>
 </figure>
 
-**Free-threading caveat (3.13+):** PEP 703 adds `--disable-gil` builds. Free-threaded builds have ~1-8% single-threaded overhead (CPython docs). As of 3.13/3.14/3.15, still experimental; the default remains GIL-enabled.
+**Free-threading caveat (3.13+):** PEP 703 adds `--disable-gil` builds. Free-threaded builds have ~1-8% single-threaded overhead (CPython docs). Since 3.14 the free-threaded build is officially supported but still optional (PEP 779); the default remains GIL-enabled.
 
 ## Benchmark Numbers Worth Recording
 
