@@ -14,7 +14,7 @@ Inputs (all under content/):
 The map of every page (parts > sections > topics, long reads, guides; reading order; redirects)
 comes from tools/tree.py and is written to content/tree.json and to the site as tree.json.
 """
-import html, json, os, re, sys
+import base64, html, json, os, re, sys
 import markdown
 import time
 # Version tag added to our CSS/JS links so browsers fetch new files after each deploy.
@@ -85,6 +85,27 @@ def md_html(text):
                           extension_configs={"toc": {"permalink": False}})
     # ```mermaid fences -> <pre class="mermaid"> (drawn in the browser by assets/mermaid.min.js)
     return re.sub(r'<pre><code class="language-mermaid">(.*?)</code></pre>', r'<pre class="mermaid">\1</pre>', h, flags=re.S)
+
+
+# ---------------- full-text search ----------------
+# Every article page is indexed at build time. The inverted index (token -> doc ids) is one small
+# file loaded only when the search box is used; the page text is split into small chunks that are
+# fetched only for the hits on screen (see the search part of JS). data.js stays light.
+SEARCH = {}       # url -> (title, crumb, part, plain text)
+SEARCH_CHUNK = 8  # docs per text chunk
+
+
+def plain(h):
+    """Readable text of a rendered article: no diagrams, scripts, styles or tags."""
+    h = re.sub(r"<(script|style|svg)\b.*?</\1>", " ", h, flags=re.S | re.I)
+    h = re.sub(r'<pre class="mermaid">.*?</pre>', " ", h, flags=re.S)
+    return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", h))).strip()
+
+
+def add_search(url, title, crumb, part, h):
+    text = plain(h)
+    if text:
+        SEARCH[url] = (title, crumb, part, text)
 
 
 MERMAID = ('<script src="{up}assets/mermaid.min.js"></script><script>(function(){{if(!window.mermaid)return;'
@@ -205,8 +226,10 @@ header.top .in{height:60px;padding:0 var(--gutter);display:flex;gap:20px;align-i
 .sbox input{width:100%;padding:8px 14px;border:1px solid var(--mark);border-radius:999px;background:var(--band);color:var(--fg);font:400 13px var(--mono)}
 .sbox input::placeholder{color:var(--mut)}
 .sres{position:absolute;right:0;left:0;top:44px;background:var(--bg);border:1px solid var(--mark);border-radius:8px;max-height:65vh;overflow:auto;display:none;box-shadow:0 12px 36px rgba(0,0,0,.45)}
-.sres a{display:block;padding:9px 14px;border-bottom:1px solid var(--faint);color:var(--fg);text-decoration:none;font-size:13px}.sres a:hover{background:var(--band);color:var(--ink)}
+.sres a{display:block;padding:9px 14px;border-bottom:1px solid var(--faint);color:var(--fg);text-decoration:none;font-size:13px;overflow-wrap:anywhere}.sres a:hover{background:var(--band);color:var(--ink)}
 .sres a small{display:block;color:var(--mut);font-size:11.5px}.sres a.up{opacity:.6}
+.sres .snip{display:block;color:var(--mut);font-size:11.5px;line-height:1.45;margin-top:3px}
+.sres mark{background:var(--accbg);color:var(--ink);border-radius:2px;padding:0 1px}
 .theme{flex:0 0 34px;width:34px;height:34px;border-radius:50%;border:1px solid var(--fg);background:none;cursor:pointer;display:grid;place-items:center;padding:0}
 .theme i{width:14px;height:14px;border-radius:50%;border:1px solid var(--fg);background:linear-gradient(90deg,var(--fg) 50%,transparent 50%);transition:transform .5s cubic-bezier(.6,0,.2,1)}
 :root[data-theme="dark"] .theme i{transform:rotate(180deg)}
@@ -387,14 +410,54 @@ if(toc){var hs=[].slice.call(document.querySelectorAll('main h2[id], main h3[id]
  else{toc.innerHTML='<b>On this page</b>'+hs.map(function(x){return '<a class="'+(x.tagName==='H3'?'l3':'')+'" href="#'+x.id+'">'+e(x.textContent)+'</a>'}).join('');
   var ls=toc.querySelectorAll('a');addEventListener('scroll',function(){var k=0;hs.forEach(function(x,i){if(x.getBoundingClientRect().top<120)k=i});
    ls.forEach(function(a,i){a.classList.toggle('on',i===k)})},{passive:true})}}
-/* ---- search ---- */
+/* ---- search: titles from IDX at once, then words inside pages from the full-text index ---- */
 var q=document.getElementById('q'),box=document.getElementById('sres');
-function run(){var v=q.value.trim().toLowerCase();if(!v){box.style.display='none';return}
- var w=v.split(/\s+/),out=[];
- for(var i=0;i<IDX.length&&out.length<40;i++){var x=IDX[i],s=(x[0]+' '+x[1]).toLowerCase();if(w.every(function(y){return s.indexOf(y)>=0}))out.push(x)}
- box.innerHTML=out.length?out.map(function(x){return '<a href="'+root+x[2]+'"'+(x[3]?' class="up"':'')+'>'+e(x[0])+'<small>'+e(x[1])+(x[3]?' · '+x[3]:'')+'</small></a>'}).join(''):'<a class="up">No match</a>';
- box.style.display='block'}
-if(q){q.addEventListener('input',run);q.addEventListener('focus',run);
+if(q&&box){
+ var MAX=12,SE={idx:null,busy:false,loaded:{},texts:{},post:{}};
+ function toks(v){return v.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean)}
+ function loadIndex(){if(SE.idx||SE.busy)return;SE.busy=true;
+  var s=document.createElement('script');s.src=root+'search/index.js';
+  s.onload=function(){SE.busy=false;SE.idx=window.BBI||null;run()};s.onerror=function(){SE.busy=false};document.head.appendChild(s)}
+ function loadText(n){if(SE.loaded[n])return;SE.loaded[n]=1;
+  var s=document.createElement('script');s.src=root+'search/t-'+n+'.js';
+  s.onload=function(){SE.texts[n]=(window.BBT||{})[n]||{};run()};document.head.appendChild(s)}
+ function ids(b64){var b=atob(b64),out=[],v=0,sh=0,prev=0;
+  for(var i=0;i<b.length;i++){var c=b.charCodeAt(i);v|=(c&127)<<sh;if(c&128)sh+=7;else{prev+=v;out.push(prev);v=0;sh=0}}
+  return out}
+ function post(t){if(SE.post[t])return SE.post[t];var I=SE.idx.i,out=[];
+  if(Object.prototype.hasOwnProperty.call(I,t))out=ids(I[t]);
+  else if(t.length>2){var seen={};for(var k in I)if(k.indexOf(t)===0)ids(I[k]).forEach(function(i){if(!seen[i]){seen[i]=1;out.push(i)}})}
+  SE.post[t]=out;return out}
+ function find(v){var ws=toks(v),sets=ws.map(post),cnt={};
+  if(!ws.length)return [];
+  sets.forEach(function(s){s.forEach(function(i){cnt[i]=(cnt[i]||0)+1})});
+  var all=sets.every(function(s){return s.length})?sets[0].filter(function(i){return sets.every(function(s){return s.indexOf(i)>=0})}):[];
+  var some=Object.keys(cnt).map(Number).sort(function(a,b){return cnt[b]-cnt[a]||a-b}).slice(0,MAX);
+  return all.length?all:some}
+ function mark(s,ws){return s.split(/([A-Za-z0-9]+)/).map(function(p,i){
+  if(i%2&&ws.some(function(w){return p.toLowerCase().indexOf(w)===0}))return '<mark>'+e(p)+'</mark>';return e(p)}).join('')}
+ function snip(id,ws){var n=Math.floor(id/SE.idx.c),t=SE.texts[n]&&SE.texts[n][id];
+  if(!t){loadText(n);return ''}
+  var low=t.toLowerCase(),at=-1;
+  ws.forEach(function(w){var i=low.indexOf(w);if(i>=0&&(at<0||i<at))at=i});
+  if(at<0)return '';
+  var a=Math.max(0,at-70),b=Math.min(t.length,at+130);
+  while(a>0&&t[a-1]!==' ')a--;while(b<t.length&&t[b]!==' ')b++;
+  return (a>0?'… ':'')+mark(t.slice(a,b),ws)+(b<t.length?' …':'')}
+ function run(){var v=q.value.trim();if(!v){box.style.display='none';return}
+  var w=v.toLowerCase().split(/\s+/),ws=toks(v),rows=[],seen={};
+  for(var i=0;i<IDX.length&&rows.length<6;i++){var x=IDX[i],s=(x[0]+' '+x[1]).toLowerCase();
+   if(w.every(function(y){return s.indexOf(y)>=0})){rows.push([x[0],x[1],x[2],x[3],-1]);seen[x[2].split('#')[0]]=1}}
+  if(SE.idx){find(v).forEach(function(id){var d=SE.idx.d[id];
+   if(rows.length>=MAX||seen[d[0]])return;seen[d[0]]=1;rows.push([d[1],d[2],d[0],'',id])})}
+  box.innerHTML=rows.length?rows.map(function(r){
+    return '<a href="'+root+r[2]+'"'+(r[3]?' class="up"':'')+'>'+e(r[0])+'<small>'+e(r[1])+(r[3]?' · '+r[3]:'')+'</small>'
+     +(r[4]>=0?'<span class="snip">'+snip(r[4],ws)+'</span>':'')+'</a>'}).join('')
+    +(SE.idx?'':'<a class="up">loading the full-text index…</a>')
+   :'<a class="up">'+(SE.idx?'No match':'Loading the full-text index…')+'</a>';
+  box.style.display='block'}
+ q.addEventListener('input',run);
+ q.addEventListener('focus',function(){loadIndex();run()});
  q.addEventListener('keydown',function(ev){if(ev.key==='Enter'){var a=box.querySelector('a[href]');if(a)location.href=a.href}});
  document.addEventListener('click',function(ev){if(!ev.target.closest('.sbox'))box.style.display='none'});
  document.addEventListener('keydown',function(ev){if(ev.key==='/'&&document.activeElement!==q){ev.preventDefault();q.focus()}if(ev.key==='Escape'){box.style.display='none';q.blur()}})}
@@ -526,8 +589,10 @@ def pn_for(url, depth=1):
 for t in done_pages:
     body_md = re.sub(r"^#\s+.+\n", "", t["page"], count=1)
     p, s = t["part"], t["section"]
+    art = md_html(body_md)
+    add_search(t["url"], t["task"], f"{p} › {s}", p, art)
     b = [f"<h1>{esc(t['task'])}</h1><p class='muted'>Topic {t['id']} · {esc(s)}</p>",
-         "<article>" + md_html(body_md) + "</article>"]
+         "<article>" + art + "</article>"]
     ds = dives_of.get(t["id"], [])
     if ds:
         b.append("<h2 id='go-deeper'>Go deeper</h2><p class='muted'>Full study notes behind this page.</p><ul class='rows'>")
@@ -541,8 +606,10 @@ for t in done_pages:
 for r in reads:
     p, s = r["part"], r["section"]
     body = re.sub(r"^#\s+.+\n", "", r["text"], count=1)
+    art = md_html(body)
+    add_search(r["url"], r["title"], f"{p} › {s} · long read", p, art)
     b = [f"<h1>{esc(r['title'])}</h1><p class='muted'>Long read · {esc(p)} › {esc(s)}</p>",
-         "<article>" + md_html(body) + "</article>", section_box(p, s, r["url"]), pn_for(r["url"])]
+         "<article>" + art + "</article>", section_box(p, s, r["url"]), pn_for(r["url"])]
     write(r["url"], page(r["title"], "".join(b), 1, crumbs_for(p, s)))
 
 # ---------------- guides (content/deepdives/<name> -> <name>/) ----------------
@@ -562,14 +629,17 @@ for g in guides:
     anchor_href = lambda n: ("#s" + n) if n in by_num else None
     gc = crumbs_for(p, s, (g["title"], g["url"]))
     rows = "".join(f"<li><a href='{x['slug']}.html'><span class='n'>{x['num']}</span><span>{esc(x['title'])}</span></a></li>" for x in g["sections"])
+    ov = link_refs(md_html(g["overview"]["text"]), page_href)
+    add_search(g["url"], g["title"], f"{p} › {s} · guide", p, ov)
     body = (f"<p class='muted'>Guide · {esc(p)} › {esc(s)}</p>"
-            + "<article>" + link_refs(md_html(g["overview"]["text"]), page_href) + "</article>"
+            + "<article>" + ov + "</article>"
             + "<h2 id='sections'>All sections</h2><ul class='rows'>" + rows
             + "<li><a href='all.html'><span class='n'>all</span><span>The whole guide on one page</span></a></li></ul>"
             + section_box(p, s, g["url"]) + pn_for(g["url"]))
     write(g["url"], page(g["title"], body, 1, crumbs_for(p, s)))
     for x in g["sections"]:
         art = link_refs(md_html(x["text"]), page_href)
+        add_search(x["url"], x["title"], f"{p} › {s} · {g['title']}", p, art)
         write(x["url"], page(x["title"], "<article>" + art + "</article>" + pn_for(x["url"]), 1, gc))
     out = [f"<h1>{esc(g['title'])}: the whole guide</h1>",
            "<p class='muted'>Every section below is the full text, stitched in reading order.</p>"]
@@ -603,13 +673,16 @@ for dv in dives:
     prev = (sib[j - 1]["title"], sib[j - 1]["url"]) if j else None
     nxt = (sib[j + 1]["title"], sib[j + 1]["url"]) if j + 1 < len(sib) else None
     art = re.sub(r'<a href="(?!https?:)[^"]*\.md">(.*?)</a>', r"\1", md_html(dv["text"]))  # source notes are not published
+    add_search(dv["url"], dv["title"], f"{dv['part']} › deep dive", dv["part"], art)
     write(dv["url"], page(dv["title"], head + "<article>" + art + "</article>" + pn(prev, nxt, 1), 1, crumbs))
 
 # ---------------- syllabus pages ----------------
 for p, sy in syllabus.items():
+    art = md_html(sy["text"])
+    add_search(sy["url"], p + " · Full syllabus", p, p, art)
     write(sy["url"], page(p + " · Full syllabus", "<p class='note'>The full outline for this part, every subtopic. "
                           f"The <a href='../{part_url[p]}'>overview</a> shows which topics are done.</p>"
-                          "<article class='syl'>" + md_html(sy["text"]) + "</article>", 1,
+                          "<article class='syl'>" + art + "</article>", 1,
                           [("Home", "index.html"), (p, part_url[p]), ("Full syllabus", None)]))
 
 # ---------------- part pages ----------------
@@ -642,7 +715,8 @@ for pi, p in enumerate(parts):
     nxt = (parts[pi + 1], part_url[parts[pi + 1]]) if pi + 1 < len(parts) else None
     b.append(pn(prev, nxt, 1))
     write(part_url[p], page(p, "".join(b), 1, [("Home", "index.html"), (p, None)]))
-    cards.append(f"<a class='card' href='{part_url[p]}'><span class='ix'>part {pi + 1:02d}</span><h3>{esc(re.sub(r'^\d+\s+', '', p))}</h3>"
+    ptitle = re.sub(r'^\d+\s+', '', p)  # hoisted: a backslash is not allowed inside an f-string expression before Python 3.12
+    cards.append(f"<a class='card' href='{part_url[p]}'><span class='ix'>part {pi + 1:02d}</span><h3>{esc(ptitle)}</h3>"
                  f"<div class='muted'>{dn}/{len(ts)} done · {len(sections_of[p])} sections</div><div class='bar'><i style='width:{pct}%'></i></div></a>")
 
 # ---------------- home ----------------
@@ -715,9 +789,47 @@ write("data.js", "var NAV=%s;var IDX=%s;var GRAPH=%s;" % tuple(
     json.dumps(x, ensure_ascii=False, separators=(",", ":")) for x in (nav, idx, dict(nodes=gn, links=gl))))
 write("tree.json", json.dumps(T["tree"], ensure_ascii=False, indent=1))
 write(".nojekyll", "")
+
+
+# ---------------- full-text search files ----------------
+def varint(n):
+    out = bytearray()
+    while True:
+        b = n & 0x7F
+        n >>= 7
+        out.append(b | (0x80 if n else 0))
+        if not n:
+            return bytes(out)
+
+
+def pack(ids):
+    """Ascending doc ids -> base64 of delta varints: a common word lists its docs in a few bytes."""
+    out, prev = bytearray(), 0
+    for i in ids:
+        out += varint(i - prev)
+        prev = i
+    return base64.b64encode(bytes(out)).decode()
+
+
+sdocs = sorted(SEARCH.items(), key=lambda kv: (parts.index(kv[1][2]), pos.get(kv[0], len(order))))
+smeta, sinv = [], {}
+for di, (url, (title, crumb, part, text)) in enumerate(sdocs):
+    smeta.append([url, title, crumb])
+    for w in set(re.findall(r"[a-z0-9]+", text.lower())):
+        sinv.setdefault(w, []).append(di)
+write("search/index.js", "window.BBI=" + json.dumps(
+    {"c": SEARCH_CHUNK, "d": smeta, "i": {w: pack(ids) for w, ids in sorted(sinv.items())}},
+    ensure_ascii=False, separators=(",", ":")) + ";")
+for c in range(0, len(sdocs), SEARCH_CHUNK):
+    chunk = {di: sdocs[di][1][3] for di in range(c, min(c + SEARCH_CHUNK, len(sdocs)))}
+    write("search/t-%d.js" % (c // SEARCH_CHUNK), "(window.BBT=window.BBT||{})[%d]=" % (c // SEARCH_CHUNK)
+          + json.dumps(chunk, ensure_ascii=False, separators=(",", ":")) + ";")
+
 import shutil
 adir = os.path.join(os.path.dirname(os.path.abspath(SRC)), "assets")
 if os.path.isdir(adir):
     shutil.copytree(adir, os.path.join(OUT, "assets"), dirs_exist_ok=True)
 print(json.dumps({"parts": len(parts), "topics": tot, "done": dn, "topic_pages": len(done_pages),
-                  "deep_dives": len(dives), "syllabus_parts": len(syllabus), "syllabus_subtopics": subs}))
+                  "deep_dives": len(dives), "syllabus_parts": len(syllabus), "syllabus_subtopics": subs,
+                  "search_docs": len(sdocs), "search_terms": len(sinv),
+                  "search_chunks": (len(sdocs) + SEARCH_CHUNK - 1) // SEARCH_CHUNK}))
