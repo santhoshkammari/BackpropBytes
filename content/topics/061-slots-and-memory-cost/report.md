@@ -108,7 +108,7 @@ Every Python instance stores its attributes in a dynamic `__dict__`. `__slots__`
 
 - "Slots can be used to make classes faster and use less memory." Dataclasses are regular classes, so `__slots__` works on them.
 - `@dataclass class SlotPosition: __slots__ = ['name', 'lon', 'lat']`.
-- Pympler: `asizeof.asizesof(simple, slot)` → (440, 248) — the slotted instance is less than half the size.
+- Pympler: `asizeof.asizesof(simple, slot)` → (440, 248) — the slotted instance is 56% of the size (248/440), just over half.
 - timeit: `slot.name` → 0.0588 s, `simple.name` → 0.0921 s. "In this particular example, the slot class is about 35% faster."
 - The 3.10+ shortcut: `@dataclass(frozen=True, slots=True)`.
 

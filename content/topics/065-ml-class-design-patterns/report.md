@@ -7,7 +7,7 @@
 
 ## What we are looking at
 
-ML class design is dominated by the scikit-learn estimator contract: a class that plays in `Pipeline`, `GridSearchCV`, and `cross_val_score` must follow rules so the introspection machinery works. `BaseEstimator` provides `get_params`/`set_params`/`clone`; the mixins — `TransformerMixin`, `ClassifierMixin`, `RegressorMixin` — provide `fit_transform`/`score`. The rules are functional: `__init__` is a dumb assigner (no validation, no derived computation) so `clone` builds an equivalent fresh instance; `fit` returns `self` for the chain-idiom and what `Pipeline` needs; learned state lives in trailing-underscore attributes. Beyond the sklearn contract, ML code uses two more structural patterns: inheritance for API compliance and specialization, composition for combining and wrapping components, and config-driven model registration with `@register_model` keys.
+ML class design is dominated by the scikit-learn estimator contract: a class that plays in `Pipeline`, `GridSearchCV`, and `cross_val_score` must follow rules so the introspection machinery works. `BaseEstimator` provides `get_params`/`set_params`, and `sklearn.base.clone` rebuilds an estimator from those params; the mixins — `TransformerMixin`, `ClassifierMixin`, `RegressorMixin` — provide `fit_transform`/`score`. The rules are functional: `__init__` is a dumb assigner (no validation, no derived computation) so `clone` builds an equivalent fresh instance; `fit` returns `self` for the chain-idiom and what `Pipeline` needs; learned state lives in trailing-underscore attributes. Beyond the sklearn contract, ML code uses two more structural patterns: inheritance for API compliance and specialization, composition for combining and wrapping components, and config-driven model registration with `@register_model` keys.
 
 ---
 
@@ -108,7 +108,7 @@ ML class design is dominated by the scikit-learn estimator contract: a class tha
 - Rule 1: "`__init__` is a dumb assigner. It only stores the arguments. No validation, no logging, no derived computation."
 - Rule 2: "`fit` returns `self`. This is what enables the chaining idiom `MyTransformer().fit(X).transform(X)` and what `Pipeline` relies on internally."
 - Rule 3: "Learned state lives in trailing-underscore attributes."
-- "Every estimator inherits two reflective methods from `BaseEstimator`... `get_params()` returns a dict of all constructor arguments... `set_params()` accepts keyword arguments and updates them, returning `self` for chaining... nested parameters via dot notation: `pipeline__clf__C`."
+- "Every estimator inherits two reflective methods from `BaseEstimator`... `get_params()` returns a dict of all constructor arguments... `set_params()` accepts keyword arguments and updates them, returning `self` for chaining... nested parameters via double-underscore notation: `pipeline__clf__C`."
 - "`clone` produces a copy of an estimator with the same hyperparameters but no fitted state. Cross-validation and grid search call `clone` on every fold... `clone` works by reading `get_params` and re-instantiating, which is exactly why `__init__` cannot mutate its arguments."
 
 <figure class="dg">
@@ -149,7 +149,7 @@ ML class design is dominated by the scikit-learn estimator contract: a class tha
 
 ## The single fact
 
-ML class design is a contract about introspection: `__init__` stores params unchanged (dumb assigner), `fit` returns `self`, learned state uses trailing `_`, and the mixin/`BaseEstimator` combination gives `get_params`, `set_params`, `clone`, `fit_transform`, and `score` for free. Everything exists so `Pipeline`, `GridSearchCV`, and `clone` can work without knowing anything about your class.
+ML class design is a contract about introspection: `__init__` stores params unchanged (dumb assigner), `fit` returns `self`, learned state uses trailing `_`, and the mixin/`BaseEstimator` combination gives `get_params`, `set_params`, `fit_transform`, and `score` for free (and `sklearn.base.clone` uses the params). Everything exists so `Pipeline`, `GridSearchCV`, and `clone` can work without knowing anything about your class.
 
 ## Source list
 

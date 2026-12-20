@@ -53,7 +53,7 @@ Statistical testing in ML: p-values, significance, A/B testing, power, chi-squar
 ### Source 6: p-value
 **URL:** https://en.wikipedia.org/wiki/P-value
 
-- The p-value is not the probability that the null is true. It's the probability of the data, given the null.
+- The p-value is not the probability that the null is true. It's the probability, given the null, of a result at least as extreme as the data.
 - The most misinterpreted concept in statistics.
 - [checked]
 
@@ -117,7 +117,7 @@ Statistical testing in ML: p-values, significance, A/B testing, power, chi-squar
 | Type I (α) | False positive — conclude there is an effect when there isn't |
 | Type II (β) | False negative — miss a real effect |
 | Power | 1 - β |
-| P-value | P(data | H0) — not P(H0 | data) |
+| P-value | P(result at least this extreme given H0) — not P(H0 given data) |
 
 <figure class="dg">
 <svg viewBox="0 0 480 290" role="img" aria-label="Two bell curves: H0 centered at 0 and H1 centered at 2.5. A cut at 1.645. The H0 area right of the cut is alpha = 0.05, a false positive. The H1 area left of the cut is beta about 0.20, a missed effect. The H1 area right of the cut is power about 0.80.">

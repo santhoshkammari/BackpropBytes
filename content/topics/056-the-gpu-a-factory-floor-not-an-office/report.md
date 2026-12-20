@@ -149,7 +149,7 @@ GPU → multiple SMs → each SM has:
    - CUDA cores (up to 100+ per SM)
    - shared memory (~100KB)
    - 32-thread warps
-   - 32 registers per thread (in a warp)
+   - up to 255 registers per thread (the hardware max; the SM's 64K registers are shared by all its threads)
 
 Top GPU:
    - grid → blocks → warps → threads

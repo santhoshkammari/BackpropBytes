@@ -7,7 +7,7 @@
 
 ## What we are looking at
 
-Operator overloading teaches objects new tricks: `a + b` triggers `a.__add__(b)`, `a == b` triggers `a.__eq__(b)`, `a in b` triggers `a.__contains__(b)`. Every operator has two dunders — a left-hand and a right-hand one (e.g. `__add__` and `__radd__`) — and `NotImplemented` is the signal that delegates to the reflected method. The rule for teaching: return `NotImplemented` when the operand type isn't supported (never raise `TypeError` — that short-circuits the protocol).
+Operator overloading teaches objects new tricks: `a + b` triggers `a.__add__(b)`, `a == b` triggers `a.__eq__(b)`, `a in b` triggers `b.__contains__(a)`. Every operator has two dunders — a left-hand and a right-hand one (e.g. `__add__` and `__radd__`) — and `NotImplemented` is the signal that delegates to the reflected method. The rule for teaching: return `NotImplemented` when the operand type isn't supported (never raise `TypeError` — that short-circuits the protocol).
 
 ---
 
