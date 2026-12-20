@@ -4433,10 +4433,16 @@
        "kind": "topic",
        "id": "t254",
        "title": "Multimodal: fusion → contrastive → LLM-bridged → any-to-any",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/254-multimodal-fusion-contrastive-llm-bridged-any-to-any.html",
+       "source": "content/pages/254.md",
+       "deep_dives": [
+        {
+         "title": "254 — Multimodal: fusion → contrastive → LLM-bridged → any-to-any",
+         "url": "topics/t254-multimodal-fusion-to-any-to-any.html",
+         "source": "content/topics/t254-multimodal-fusion-to-any-to-any/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7671,6 +7677,7 @@
   "notes/state-space-models-mamba.html",
   "notes/interpretability-efficient-architectures.html",
   "notes/sequence-models-attention-nice-to-know-the-transformer-variant-zoo.html",
+  "learn/254-multimodal-fusion-contrastive-llm-bridged-any-to-any.html",
   "notes/cnn-building-blocks.html",
   "notes/architecture-evolution.html",
   "notes/transfer-learning.html",
