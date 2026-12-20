@@ -4287,10 +4287,16 @@
        "kind": "topic",
        "id": "t242",
        "title": "Sparse attention lineage: fixed patterns → LSH → sliding window → learned sparse",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/242-sparse-attention-lineage-fixed-patterns-lsh-sliding-window-learned-sparse.html",
+       "source": "content/pages/242.md",
+       "deep_dives": [
+        {
+         "title": "242 — Sparse attention lineage: fixed patterns → LSH → sliding window → learned sparse",
+         "url": "topics/t242-sparse-attention-lineage.html",
+         "source": "content/topics/t242-sparse-attention-lineage/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7668,6 +7674,7 @@
   "notes/seq2seq-the-birth-of-attention.html",
   "notes/self-attention-the-transformer.html",
   "notes/bert-gpt-the-two-paradigms.html",
+  "learn/242-sparse-attention-lineage-fixed-patterns-lsh-sliding-window-learned-sparse.html",
   "notes/state-space-models-mamba.html",
   "notes/interpretability-efficient-architectures.html",
   "notes/sequence-models-attention-nice-to-know-the-transformer-variant-zoo.html",
