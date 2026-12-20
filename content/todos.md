@@ -379,7 +379,7 @@ Status: ✅ Done · 🟡 In progress · ⬜ Todo
 | 371 | 10 Agents | Tool Use — Function Calling & Protocols | Provider formats | ⬜ Todo |
 | 372 | 10 Agents | Tool Use — Function Calling & Protocols | Protocol lineage: ad-hoc functions → shared standards | ⬜ Todo |
 | 373 | 10 Agents | The Agent Loop — Reason, Act, Observe | The Perceive-Reason-Act Loop | ⬜ Todo |
-| 374 | 10 Agents | The Agent Loop — Reason, Act, Observe | Building from Scratch | ⬜ Todo |
+| 374 | 10 Agents | The Agent Loop — Reason, Act, Observe | Building from Scratch | ✅ Done |
 | 375 | 10 Agents | Memory & Context | State vs. Memory | ⬜ Todo |
 | 376 | 10 Agents | Memory & Context | Short-term (in-context) | ⬜ Todo |
 | 377 | 10 Agents | Memory & Context | Long-term (persistent) | ⬜ Todo |
