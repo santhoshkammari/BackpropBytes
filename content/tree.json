@@ -4131,10 +4131,16 @@
        "kind": "topic",
        "id": "t228",
        "title": "Self-attention from first principles",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/228-self-attention-from-first-principles.html",
+       "source": "content/pages/228.md",
+       "deep_dives": [
+        {
+         "title": "228 — Self-attention from first principles",
+         "url": "topics/228-self-attention-from-first-principles.html",
+         "source": "content/topics/228-self-attention-from-first-principles/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7666,6 +7672,7 @@
   "notes/training-deep-networks-nice-to-know-training-deep-networks.html",
   "notes/recurrent-models-rnn-lstm-gru.html",
   "notes/seq2seq-the-birth-of-attention.html",
+  "learn/228-self-attention-from-first-principles.html",
   "notes/self-attention-the-transformer.html",
   "notes/bert-gpt-the-two-paradigms.html",
   "notes/state-space-models-mamba.html",
