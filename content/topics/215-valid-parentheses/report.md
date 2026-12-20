@@ -87,7 +87,7 @@ def isValid(self, s):
     mapping = {")": "(", "}": "{", "]": "["}   # closing -> opening
     for c in s:
         if c in mapping:
-            if not stk or stack[-1] != mapping[c]:
+            if not stk or stk[-1] != mapping[c]:
                 return False
             stk.pop()
         else:
@@ -232,7 +232,7 @@ Plus AlgoMonster's style note: the set-concatenation form (`stk[-1]+c in d`) and
 
 ## The single fact
 
-**Valid parentheses is the canonical *LIFO matching* problem: read left to right, push every opener, and on a closer verify the top is its matching opener (via a set of pairs or a close→open map), popping on a match — the string is valid iff no mismatch occurs *and* the stack is empty at the end. It is O(n) time / O(n) space, and the space is not avoidable because counting only checks counts, not nesting (`([)]` has balanced counts but interleaves, not nests — "only a stack can catch that"). Formally, a valid string is a **Dyck word**, a member of a **context-free language** (`S → ε | [ S ] S`), and the stack push/pop procedure is the *definition* of the typed multi-delimiter case. The four bugs are: popping an empty stack, forgetting the final empty check, reversing the mapping direction, and reaching for a queue instead of a stack. This is the bridge problem into the Stack pattern family (Hello Interview's stack page lists it alongside Decode String, Longest Valid Parentheses, and Monotonic Stack) and it *is* the engine of "string parsing" — the next item, 216 "Min stack design," is the direct sibling that adds a query (`get_max`) on top of the same push/pop discipline.**
+**Valid parentheses is the canonical *LIFO matching* problem: read left to right, push every opener, and on a closer verify the top is its matching opener (via a set of pairs or a close→open map), popping on a match — the string is valid iff no mismatch occurs *and* the stack is empty at the end. It is O(n) time / O(n) space, and the space is not avoidable because counting only checks counts, not nesting (`([)]` has balanced counts but interleaves, not nests — "only a stack can catch that"). Formally, a valid string is a **Dyck word**, a member of a **context-free language** (`S → ε | [ S ] S`), and the stack push/pop procedure is the *definition* of the typed multi-delimiter case. The four bugs are: popping an empty stack, forgetting the final empty check, reversing the mapping direction, and reaching for a queue instead of a stack. This is the bridge problem into the Stack pattern family (Hello Interview's stack page lists it alongside Decode String, Longest Valid Parentheses, and Monotonic Stack) and it *is* the engine of "string parsing" — the next item, 216 "Min stack design," is the direct sibling that adds a query (`getMin`) on top of the same push/pop discipline.**
 
 ## What is still missing
 - A **longest-valid-parentheses (LeetCode 32)** treatment — flagged as the sibling in Hello Interview's Stack page, not implemented here. (Next lane.)
