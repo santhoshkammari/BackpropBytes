@@ -5787,10 +5787,16 @@
        "kind": "topic",
        "id": "t356",
        "title": "Safety in practice",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/356-safety-in-practice.html",
+       "source": "content/pages/356.md",
+       "deep_dives": [
+        {
+         "title": "Safety in practice",
+         "url": "topics/t356-safety-in-practice.html",
+         "source": "content/topics/t356-safety-in-practice/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7705,6 +7711,7 @@
   "vllm/13-multimodal-lora.html",
   "vllm/14-source-tree.html",
   "notes/prompt-engineering.html",
+  "learn/356-safety-in-practice.html",
   "notes/llm-evaluation.html",
   "notes/reasoning-inference-time-scaling.html",
   "notes/emerging-patterns-the-frontier-is-shifting-under-our-feet.html",
