@@ -4167,10 +4167,16 @@
        "kind": "topic",
        "id": "t232",
        "title": "Sizing it: parameters, FLOPs, memory",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/232-sizing-it-parameters-flops-memory.html",
+       "source": "content/pages/232.md",
+       "deep_dives": [
+        {
+         "title": "232 — Sizing it: parameters, FLOPs, memory",
+         "url": "topics/t232-sizing-parameters-flops-memory.html",
+         "source": "content/topics/t232-sizing-parameters-flops-memory/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7666,6 +7672,7 @@
   "notes/training-deep-networks-nice-to-know-training-deep-networks.html",
   "notes/recurrent-models-rnn-lstm-gru.html",
   "notes/seq2seq-the-birth-of-attention.html",
+  "learn/232-sizing-it-parameters-flops-memory.html",
   "notes/self-attention-the-transformer.html",
   "notes/bert-gpt-the-two-paradigms.html",
   "notes/state-space-models-mamba.html",
