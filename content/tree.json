@@ -6318,10 +6318,16 @@
        "kind": "topic",
        "id": "t400",
        "title": "Lexical retrieval & classical IR",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/400-lexical-retrieval-classical-ir.html",
+       "source": "content/pages/400.md",
+       "deep_dives": [
+        {
+         "title": "400 — Lexical retrieval and classical IR",
+         "url": "topics/t400-lexical-retrieval-and-classical-ir.html",
+         "source": "content/topics/t400-lexical-retrieval-and-classical-ir/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7710,6 +7716,7 @@
   "notes/emerging-patterns-the-frontier-is-shifting-under-our-feet.html",
   "notes/large-language-models-nice-to-know-the-weird-wild-edges-of-llms.html",
   "notes/agentic-ai.html",
+  "learn/400-lexical-retrieval-classical-ir.html",
   "notes/rag-semantic-search.html",
   "notes/reinforcement-learning.html",
   "notes/classic-generative-models.html",
