@@ -278,7 +278,7 @@ A transpose is a stride swap: it changes which axes the array thinks it sees wit
 
 ## The single fact
 
-Transpose swaps strides, reshape reinterprets the buffer, and the two power tools for copying are `.base`/`OWNDATA`: contiguous reshapes are free, and `reshape` on a strided view always forces a reorder.
+Transpose swaps strides, reshape reinterprets the buffer, and the two power tools for copying are `.base`/`OWNDATA`: contiguous reshapes are free, and `reshape` on a strided view forces a reorder only when the new shape cannot be walked with the existing strides.
 
 ## Source list
 

@@ -63,7 +63,7 @@ The batch norm pattern: a mean of shape `(C,)` against an `(N, C, H, W)` tensor 
 **Author:** TheCodeForge
 
 - "The key insight for batch norm: your mean array (C,) implicitly becomes (1, C, 1, 1) when operating on (N, C, H, W) — but only if you reshape it explicitly, because NumPy aligns shapes from the right. Forgetting this alignment is the #1 cause of broadcasting bugs in normalization pipelines."
-- "When broadcasting breaks, it's almost always because of silent shape mismatches that produce wrong results instead of errors. A classic mistake: subtracting a (C,) mean from a (N, H, W, C) array broadcasts correctly, but subtracting it from (N, C, H, W) does not — it tries to align C with H and fails silently if H==C."
+- "When broadcasting breaks, it's almost always because of silent shape mismatches that produce wrong results instead of errors." A classic mistake: subtracting a (C,) mean from a (N, H, W, C) array broadcasts correctly, but subtracting it from (N, C, H, W) does not — it aligns C with W, and fails silently if W==C.
 - "The practical takeaway: always verify shapes with `.shape` before broadcasting, and use `np.newaxis` or `reshape` to explicitly control dimension alignment."
 - "Boolean operations follow the same rules, enabling vectorized thresholding like `(data - mean) > 2*std` across entire batches."
 - "A batch normalization pipeline can normalize a (batch_size, features) matrix against a (features,) mean vector without a single Python loop."

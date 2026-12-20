@@ -28,7 +28,7 @@ When a shape error strikes, the first step is to print `a.shape`, `b.shape`, and
 **Author:** HowToCodePage
 
 - "The message `operands could not be broadcast together with shapes (3,4) (4,3)` is a complete diagnosis if you read it the right way: NumPy aligns shapes from the right and finds `4` against `3` in the last position. Fix the shape, not the operator."
-- "```a = np.ones((3, 4)); b = np.ones((4, 3)); a + b        # ValueError: shapes (3,4) and (4,3) are not aligned```"
+- "```a = np.ones((3, 4)); b = np.ones((4, 3)); a + b        # ValueError: operands could not be broadcast together with shapes (3,4) (4,3)```"
 - "```a + np.ones((3,))        # fails: compare 4 with 3``` ... `v = np.ones(3); a + v[:, None]           # (3,1) broadcasts against (3,4): rows`"
 
 <figure class="dg">

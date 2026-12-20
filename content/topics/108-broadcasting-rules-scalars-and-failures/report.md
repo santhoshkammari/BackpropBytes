@@ -65,9 +65,9 @@ Broadcasting maps a smaller array onto a larger one by comparing shapes from the
 - "We can think of the scalar `b` being stretched during the arithmetic operation into an array with the same shape as `a`. The stretching analogy is only conceptual. NumPy is smart enough to use the original scalar value without actually making copies."
 - "The `newaxis` index operator inserts a dimension of size 1 ... The result `a[:, np.newaxis] + b` — the outer addition operation of two 1-d arrays."
 
-### Source 2: Georgetown data mining — the right-trap, keepdims, silent failure
+### Source 2: GWU data mining — the right-trap, keepdims, silent failure
 **URL:** https://dats.columbian.gwu.edu/courses/data-mining/week-2/broadcasting.html
-**Author:** Georgetown Data Mining course
+**Author:** Data Mining course, George Washington University (GWU)
 
 - "NumPy lines the two shapes up from the right and compares them dimension by dimension. Two dimensions are compatible when 1. they are equal, or 2. one of them is 1. ... If every pair is compatible, the arrays broadcast; the dimension of size 1 is stretched to match."
 - "Missing dimensions on the left are treated as 1. So `(3,)` is padded to `(1, 3)` when compared against a 2D array."
