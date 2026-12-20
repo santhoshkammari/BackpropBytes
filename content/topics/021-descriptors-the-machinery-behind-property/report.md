@@ -97,7 +97,7 @@ Descripts make `@property` work. They are the attribute-lookup protocol: `__get_
 ### Source 6: CPython Objects/typeobject.c — class creation
 **URL:** https://github.com/python/cpython/blob/main/Objects/typeobject.c
 
-- `type_new()`: scans the new class dictionary; if any entries are descriptors and define `__set_name__()`, that method is called (with `(name, obj)` args).
+- `type_new()`: scans the new class dictionary; if any entries are descriptors and define `__set_name__()`, that method is called (with `(owner, name)` args).
 - Metaclass machinery: `type.__call__` creates an instance via `type_new` then calls `__init__`/`__new__`.
 - Metaclass of `type`: `type` is its own metaclass (`type.__mro__` = `(type, object)`... actually `(type, object)` — `type` is a subclass of `object`).
 - `__init_subclass__` and `__set_name__` hooks run at class creation. [checked]
@@ -126,7 +126,7 @@ Descripts make `@property` work. They are the attribute-lookup protocol: `__get_
 
 - **Classic pitfall — all instances share one descriptor instance:** storing state on the descriptor is a bug. Storage must live on the instance (`obj.__dict__[self.name]`).
 - **LazyProperty example:** `obj.__dict__[self.name] = self.function(obj)` — the caching trick stops working if you add `__set__` (data descriptor wins over the instance `__dict__`). This is the critical insight for `functools.cached_property`.
-- **Recommendation:** prefer non-data (`__get__` only) descriptors when caching; `property`/`classmethod`/`staticmethod` are all non-data descriptors.
+- **Recommendation:** prefer non-data (`__get__` only) descriptors when caching; `classmethod`/`staticmethod` are non-data descriptors, while `property` is a data descriptor (it defines `__set__`/`__delete__`).
 - **When to use:** same validation logic across many properties. [checked]
 
 <figure class="dg">
@@ -220,7 +220,7 @@ Descripts make `@property` work. They are the attribute-lookup protocol: `__get_
 | `__get__(self, obj, type=None)` | `getattr(obj, name)` | object `obj`, class `type` | any value |
 | `__set__(self, obj, value)` | `setattr(obj, name, v)` | object `obj`, value | None (usually) |
 | `__delete__(self, obj)` | `del obj.name` | object `obj` | None |
-| `__set_name__(self, name, owner)` | Class creation (3.6+) | attribute name, owner class | None |
+| `__set_name__(self, owner, name)` | Class creation (3.6+) | owner class, attribute name | None |
 
 ## Data vs non-data
 
@@ -250,7 +250,7 @@ Lookup order (1st → 5th):
 
 ## Key Decisions
 
-1. **`@property` is a non-data descriptor** whose `__get__` calls `fget`. It's in `descrobject.c` as `PyProperty_Type` — the "pure Python equivalent" in the HOWTO emulates it exactly.
+1. **`@property` is a data descriptor** whose `__get__` calls `fget`. It's in `descrobject.c` as `PyProperty_Type` — the "pure Python equivalent" in the HOWTO emulates it exactly.
 2. **`classmethod`/`staticmethod` live in `funcobject.c`**, not `descrobject.c` — they're both non-data descriptors (`sm_descr_get` = identity, `cm_descr_get` = binds to `cls`).
 3. **Functions are non-data descriptors** — `obj.foo` → `func_descr_get` → `PyMethod_New(f, obj)` → bound method. Bound from the *type* (`type(obj).foo`) → `fsel` = the function itself, `Type` = the class.
 4. **`__set_name__` is called by `type.__new__`** — the metaclass scans the class dict at creation. Descriptors only work as class variables, never as instance attributes.

@@ -150,7 +150,7 @@ A `list` in Python is a C array of `PyObject*` pointers with a head-reserved but
 <figcaption>Inserting at the front shifts every item one slot right; appending only fills the next spare slot.</figcaption>
 </figure>
 
-The hidden cost is memory: 1.125× amortized over-allocation means ~6.25% average overhead, growing to ~11% worst case. For 100k-element lists that is ~500 bytes/element wasted — the trade that pays for O(1) appends.
+The hidden cost is memory: 1.125× amortized over-allocation means ~6.25% average overhead, growing to ~11% worst case. For 100k-element lists that is ~0.5 bytes/element wasted — the trade that pays for O(1) appends.
 
 ## Source list
 
