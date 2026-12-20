@@ -5880,6 +5880,21 @@
        "deep_dives": []
       },
       {
+       "kind": "topic",
+       "id": "t605",
+       "title": "Synthetic Data for LLM Training",
+       "status": "done",
+       "url": "learn/605-synthetic-data-for-llm-training.html",
+       "source": "content/pages/605.md",
+       "deep_dives": [
+        {
+         "title": "605 — Synthetic Data for LLM Training",
+         "url": "topics/t605-synthetic-data-for-llm-training.html",
+         "source": "content/topics/t605-synthetic-data-for-llm-training/report.md"
+        }
+       ]
+      },
+      {
        "kind": "read",
        "id": "read-ch12-04",
        "title": "Reasoning & Inference-Time Scaling",
@@ -7706,6 +7721,7 @@
   "vllm/14-source-tree.html",
   "notes/prompt-engineering.html",
   "notes/llm-evaluation.html",
+  "learn/605-synthetic-data-for-llm-training.html",
   "notes/reasoning-inference-time-scaling.html",
   "notes/emerging-patterns-the-frontier-is-shifting-under-our-feet.html",
   "notes/large-language-models-nice-to-know-the-weird-wild-edges-of-llms.html",
