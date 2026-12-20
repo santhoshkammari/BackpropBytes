@@ -4391,10 +4391,16 @@
        "kind": "topic",
        "id": "t251",
        "title": "Compression and efficiency engineering",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/251-compression-and-efficiency-engineering.html",
+       "source": "content/pages/251.md",
+       "deep_dives": [
+        {
+         "title": "251 — Compression and efficiency engineering",
+         "url": "topics/251-compression-and-efficiency-engineering.html",
+         "source": "content/topics/251-compression-and-efficiency-engineering/report.md"
+        }
+       ]
       },
       {
        "kind": "read",
@@ -7670,6 +7676,7 @@
   "notes/bert-gpt-the-two-paradigms.html",
   "notes/state-space-models-mamba.html",
   "notes/interpretability-efficient-architectures.html",
+  "learn/251-compression-and-efficiency-engineering.html",
   "notes/sequence-models-attention-nice-to-know-the-transformer-variant-zoo.html",
   "notes/cnn-building-blocks.html",
   "notes/architecture-evolution.html",
