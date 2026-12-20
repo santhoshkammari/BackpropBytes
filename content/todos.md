@@ -365,6 +365,7 @@ Status: ✅ Done · 🟡 In progress · ⬜ Todo
 | 357 | 09 Large Language Models | Evaluation, Safety & Interpretability | Alignment research and open problems | ⬜ Todo |
 | 358 | 09 Large Language Models | Evaluation, Safety & Interpretability | Hallucination | ⬜ Todo |
 | 359 | 09 Large Language Models | Evaluation, Safety & Interpretability | Mechanistic interpretability | ⬜ Todo |
+| 604 | 09 Large Language Models | Evaluation, Safety & Interpretability | LLM-as-a-judge | ✅ Done |
 | 360 | 09 Large Language Models | Reasoning & Frontiers | Prompt-level reasoning lineage | ⬜ Todo |
 | 361 | 09 Large Language Models | Reasoning & Frontiers | Test-time compute and reasoning models | ⬜ Todo |
 | 362 | 09 Large Language Models | Reasoning & Frontiers | RL for reasoning lineage | ⬜ Todo |
