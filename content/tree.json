@@ -5941,10 +5941,16 @@
        "kind": "topic",
        "id": "t367",
        "title": "LLMs as the reasoning core",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/367-llms-as-the-reasoning-core.html",
+       "source": "content/pages/367.md",
+       "deep_dives": [
+        {
+         "title": "367 — LLMs as the reasoning core",
+         "url": "topics/t367-llms-as-the-reasoning-core.html",
+         "source": "content/topics/t367-llms-as-the-reasoning-core/report.md"
+        }
+       ]
       },
       {
        "kind": "read",
@@ -7709,6 +7715,7 @@
   "notes/reasoning-inference-time-scaling.html",
   "notes/emerging-patterns-the-frontier-is-shifting-under-our-feet.html",
   "notes/large-language-models-nice-to-know-the-weird-wild-edges-of-llms.html",
+  "learn/367-llms-as-the-reasoning-core.html",
   "notes/agentic-ai.html",
   "notes/rag-semantic-search.html",
   "notes/reinforcement-learning.html",
