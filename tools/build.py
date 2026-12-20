@@ -14,7 +14,7 @@ Inputs (all under content/):
 The map of every page (parts > sections > topics, long reads, guides; reading order; redirects)
 comes from tools/tree.py and is written to content/tree.json and to the site as tree.json.
 """
-import html, json, os, re, sys
+import html, json, os, re, subprocess, sys
 import markdown
 import time
 # Version tag added to our CSS/JS links so browsers fetch new files after each deploy.
@@ -101,6 +101,50 @@ def write(rel, content):
     os.makedirs(os.path.dirname(p), exist_ok=True)
     with open(p, "w", encoding="utf-8") as f:
         f.write(content)
+
+
+# ---------------- last updated date and reading time ----------------
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+
+def git_dates():
+    """Source path -> date of the last commit that touched it, from one git log call."""
+    try:
+        log = subprocess.run(["git", "log", "--format=%x00%cs", "--name-only"], cwd=ROOT,
+                             capture_output=True, text=True, check=True).stdout
+    except (OSError, subprocess.CalledProcessError):
+        return {}
+    dates, day = {}, ""
+    for line in log.splitlines():
+        if line.startswith("\x00"):
+            day = line[1:].strip()
+        elif line.strip() and day:
+            dates.setdefault(line.strip(), day)  # newest commit first: the first hit is the last change
+    return dates
+
+
+DATES = git_dates()
+
+
+def last_updated(path):
+    rel = os.path.relpath(os.path.abspath(path), ROOT)
+    if rel in DATES:
+        return DATES[rel]
+    # no git history (uncommitted file, or no repo): fall back to the file's own date
+    return time.strftime("%Y-%m-%d", time.localtime(os.path.getmtime(path))) if os.path.exists(path) else ""
+
+
+def read_time(body):
+    """Minutes to read a page, from the words in its rendered body (200 words a minute)."""
+    words = len(html.unescape(re.sub(r"<[^>]+>", " ", body)).split())
+    return max(1, int(round(words / 200)))
+
+
+def stamp(src, body):
+    """'Last updated ... · N min read' for a page built from source file(s) src."""
+    day = max((last_updated(p) for p in ([src] if isinstance(src, str) else src)), default="")
+    bits = ([f"Last updated <time datetime='{day}'>{day}</time>"] if day else []) + [f"{read_time(body)} min read"]
+    return "<p class='stamp'>" + " · ".join(bits) + "</p>"
 
 
 # ---------------- load data (one tree: see tools/tree.py and content/tree.json) ----------------
@@ -255,6 +299,8 @@ h4,h5,h6{font:500 14px/1.4 var(--mono);margin:1.5em 0 .5em}
 h1 em,h2 em{color:var(--mut)}
 p,li,dd,blockquote{max-width:var(--measure)}
 .muted,.dd-note{color:var(--mut)}
+.stamp{font-size:12px;color:var(--mut);margin:.1em 0 1.4em;font-variant-numeric:tabular-nums}
+.stamp time{color:var(--fg)}
 hr{border:0;height:1px;background:var(--faint);margin:40px 0}
 /* panels & lists */
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:16px;margin-top:8px}
@@ -466,9 +512,15 @@ def size_svgs(h):
     return re.sub(r'<svg\s[^>]*?viewBox="0 0 ([0-9.]+) [0-9.]+"[^>]*>', fix, h)
 
 
-def page(title, body, depth, crumbs=None, toc=True, wide=False, home=False):
+def page(title, body, depth, crumbs=None, toc=True, wide=False, home=False, src=None):
     up = "../" * depth
     body = size_svgs(body)
+    if src:
+        # last updated date + reading time, right under the page title when it has one
+        st = stamp(src, body)
+        body, n = re.subn(r"</h1>", lambda _: "</h1>" + st, body, count=1)
+        if not n:
+            body = st + body
     cls = ' class="home"' if home else ""
     cr = ""
     if crumbs:
@@ -535,7 +587,7 @@ for t in done_pages:
         b.append("</ul>")
     b.append(section_box(p, s, t["url"]))
     b.append(pn_for(t["url"]))
-    write(t["url"], page(t["task"], "".join(b), 1, crumbs_for(p, s)))
+    write(t["url"], page(t["task"], "".join(b), 1, crumbs_for(p, s), src=os.path.join(SRC, "pages", "%02d.md" % t["id"])))
 
 # ---------------- long reads (content/book -> notes/) ----------------
 for r in reads:
@@ -543,7 +595,7 @@ for r in reads:
     body = re.sub(r"^#\s+.+\n", "", r["text"], count=1)
     b = [f"<h1>{esc(r['title'])}</h1><p class='muted'>Long read · {esc(p)} › {esc(s)}</p>",
          "<article>" + md_html(body) + "</article>", section_box(p, s, r["url"]), pn_for(r["url"])]
-    write(r["url"], page(r["title"], "".join(b), 1, crumbs_for(p, s)))
+    write(r["url"], page(r["title"], "".join(b), 1, crumbs_for(p, s), src=r["source"]))
 
 # ---------------- guides (content/deepdives/<name> -> <name>/) ----------------
 def link_refs(h, href):
@@ -567,10 +619,10 @@ for g in guides:
             + "<h2 id='sections'>All sections</h2><ul class='rows'>" + rows
             + "<li><a href='all.html'><span class='n'>all</span><span>The whole guide on one page</span></a></li></ul>"
             + section_box(p, s, g["url"]) + pn_for(g["url"]))
-    write(g["url"], page(g["title"], body, 1, crumbs_for(p, s)))
+    write(g["url"], page(g["title"], body, 1, crumbs_for(p, s), src=g["overview"]["source"]))
     for x in g["sections"]:
         art = link_refs(md_html(x["text"]), page_href)
-        write(x["url"], page(x["title"], "<article>" + art + "</article>" + pn_for(x["url"]), 1, gc))
+        write(x["url"], page(x["title"], "<article>" + art + "</article>" + pn_for(x["url"]), 1, gc, src=x["source"]))
     out = [f"<h1>{esc(g['title'])}: the whole guide</h1>",
            "<p class='muted'>Every section below is the full text, stitched in reading order.</p>"]
     for x in [g["overview"]] + g["sections"]:
@@ -579,7 +631,8 @@ for g in guides:
         h = re.sub(r'<h([3-6]) id="[^"]*"', r"<h\1", h)  # keep only section titles in the toc
         h = re.sub(r'<h2 id="[^"]*"', f'<h2 id="s{x["num"]}"', h, count=1)
         out.append("<article>" + link_refs(h, anchor_href) + "</article><hr>")
-    write(g["all_url"], page(g["title"] + ": whole guide", "".join(out), 1, gc + [("Whole guide", None)]))
+    write(g["all_url"], page(g["title"] + ": whole guide", "".join(out), 1, gc + [("Whole guide", None)],
+                             src=[x["source"] for x in [g["overview"]] + g["sections"]]))
 
 # ---------------- redirects (old URLs keep working) ----------------
 for old, new in T["redirects"].items():
@@ -603,14 +656,15 @@ for dv in dives:
     prev = (sib[j - 1]["title"], sib[j - 1]["url"]) if j else None
     nxt = (sib[j + 1]["title"], sib[j + 1]["url"]) if j + 1 < len(sib) else None
     art = re.sub(r'<a href="(?!https?:)[^"]*\.md">(.*?)</a>', r"\1", md_html(dv["text"]))  # source notes are not published
-    write(dv["url"], page(dv["title"], head + "<article>" + art + "</article>" + pn(prev, nxt, 1), 1, crumbs))
+    write(dv["url"], page(dv["title"], head + "<article>" + art + "</article>" + pn(prev, nxt, 1), 1, crumbs, src=dv["source"]))
 
 # ---------------- syllabus pages ----------------
 for p, sy in syllabus.items():
     write(sy["url"], page(p + " · Full syllabus", "<p class='note'>The full outline for this part, every subtopic. "
                           f"The <a href='../{part_url[p]}'>overview</a> shows which topics are done.</p>"
                           "<article class='syl'>" + md_html(sy["text"]) + "</article>", 1,
-                          [("Home", "index.html"), (p, part_url[p]), ("Full syllabus", None)]))
+                          [("Home", "index.html"), (p, part_url[p]), ("Full syllabus", None)],
+                          src=os.path.join(SRC, "syllabus", p[:2] + ".md")))
 
 # ---------------- part pages ----------------
 cards = []
@@ -641,7 +695,7 @@ for pi, p in enumerate(parts):
     prev = (parts[pi - 1], part_url[parts[pi - 1]]) if pi else None
     nxt = (parts[pi + 1], part_url[parts[pi + 1]]) if pi + 1 < len(parts) else None
     b.append(pn(prev, nxt, 1))
-    write(part_url[p], page(p, "".join(b), 1, [("Home", "index.html"), (p, None)]))
+    write(part_url[p], page(p, "".join(b), 1, [("Home", "index.html"), (p, None)], src=os.path.join(SRC, "todos.md")))
     cards.append(f"<a class='card' href='{part_url[p]}'><span class='ix'>part {pi + 1:02d}</span><h3>{esc(re.sub(r'^\d+\s+', '', p))}</h3>"
                  f"<div class='muted'>{dn}/{len(ts)} done · {len(sections_of[p])} sections</div><div class='bar'><i style='width:{pct}%'></i></div></a>")
 
@@ -677,13 +731,13 @@ if done_pages:
                 "<a href='graph.html'>open the graph ↗</a></div>")
 home.append("<section class='hsec' id='parts'><p class='lab'>01 / parts</p><div><h2>Twelve parts, <em>from Python to production.</em></h2>"
             f"<div class='grid'>{''.join(cards)}</div></div></section>")
-write("index.html", page("Home", "".join(home), 0, toc=False, home=True))
+write("index.html", page("Home", "".join(home), 0, toc=False, home=True, src=os.path.join(SRC, "tree.json")))
 
 # ---------------- graph ----------------
 gbody = ("<div class='gwrap'><div class='glegend'><b>Knowledge graph</b><br>Every part, section and topic. Bright dots are done, grey are upcoming. "
          "Scroll to zoom, drag to move, click a dot to open it.</div><div id='graph'></div></div>"
          "<script src='assets/force-graph.min.js'></script><script src='graph.js?v="+V+"'></script>")
-write("graph.html", page("Knowledge graph", gbody, 0, wide=True))
+write("graph.html", page("Knowledge graph", gbody, 0, wide=True, src=os.path.join(SRC, "tree.json")))
 
 # ---------------- library ----------------
 lib = ["<h1>Deep dives</h1><p class='muted'>The full study notes behind the short topic pages.</p>"]
@@ -696,7 +750,8 @@ for p in parts:
         tt = by_id[d["topic"]]["task"] if d["topic"] else ""
         lib.append(f"<li><a href='{d['url']}'><span>{esc(d['title'])}</span>" + (f"<span class='b up'>{esc(tt)}</span>" if tt else "") + "</a></li>")
     lib.append("</ul>")
-write("library.html", page("Deep dives", "".join(lib), 0, [("Home", "index.html"), ("Deep dives", None)]))
+write("library.html", page("Deep dives", "".join(lib), 0, [("Home", "index.html"), ("Deep dives", None)],
+                           src=os.path.join(SRC, "tree.json")))
 write("reports.html", "<!doctype html><meta http-equiv='refresh' content='0;url=library.html'>")
 
 # 404 page: GitHub Pages serves it at any missing address, so every link is pinned to the site root with <base>.
@@ -704,7 +759,7 @@ base = re.sub(r"^https?://[^/]+", "", json.load(open(os.path.join(SRC, "tree.jso
 nf = page("Page not found", "<h1>Page not found</h1><p class='muted'>This address is not on the site. It may have moved when the "
           "curriculum was reorganised.</p><p>Try the search box at the top, or go to the <a href='index.html'>home page</a>, the "
           "<a href='index.html#parts'>twelve parts</a> or the <a href='library.html'>deep dives</a>.</p>",
-          0, [("Home", "index.html"), ("Not found", None)], toc=False)
+          0, [("Home", "index.html"), ("Not found", None)], toc=False, src=os.path.join(ROOT, "tools", "build.py"))
 nf = nf.replace('<a class="skip" href="#main">skip to content</a>', "")  # "#main" would point at the home page under <base>
 write("404.html", nf.replace('<meta charset="utf-8">', f'<meta charset="utf-8"><base href="{base}"><meta name="robots" content="noindex">', 1))
 
