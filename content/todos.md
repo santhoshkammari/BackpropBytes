@@ -408,7 +408,7 @@ Status: ✅ Done · 🟡 In progress · ⬜ Todo
 | 400 | 11 Retrieval, Search & Generative Models | Search & Retrieval: Lexical → Dense → Hybrid | Lexical retrieval & classical IR | ⬜ Todo |
 | 401 | 11 Retrieval, Search & Generative Models | Search & Retrieval: Lexical → Dense → Hybrid | Retriever lineage: sparse → dense → late interaction → hybrid | ⬜ Todo |
 | 402 | 11 Retrieval, Search & Generative Models | Search & Retrieval: Lexical → Dense → Hybrid | Search evaluation & systems | ⬜ Todo |
-| 403 | 11 Retrieval, Search & Generative Models | Search & Retrieval: Lexical → Dense → Hybrid | Multimodal search | ⬜ Todo |
+| 403 | 11 Retrieval, Search & Generative Models | Search & Retrieval: Lexical → Dense → Hybrid | Multimodal search | ✅ Done |
 | 404 | 11 Retrieval, Search & Generative Models | Vector Indexes & Databases | Vector database motivation | ⬜ Todo |
 | 405 | 11 Retrieval, Search & Generative Models | Vector Indexes & Databases | ANN index lineage: LSH → IVF/PQ → HNSW → DiskANN | ⬜ Todo |
 | 406 | 11 Retrieval, Search & Generative Models | Vector Indexes & Databases | Tooling & production | ⬜ Todo |

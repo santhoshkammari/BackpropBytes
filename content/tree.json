@@ -6345,10 +6345,16 @@
        "kind": "topic",
        "id": "t403",
        "title": "Multimodal search",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/403-multimodal-search.html",
+       "source": "content/pages/403.md",
+       "deep_dives": [
+        {
+         "title": "403 — Multimodal search",
+         "url": "topics/t403-multimodal-search.html",
+         "source": "content/topics/t403-multimodal-search/report.md"
+        }
+       ]
       }
      ]
     },
@@ -7710,6 +7716,7 @@
   "notes/emerging-patterns-the-frontier-is-shifting-under-our-feet.html",
   "notes/large-language-models-nice-to-know-the-weird-wild-edges-of-llms.html",
   "notes/agentic-ai.html",
+  "learn/403-multimodal-search.html",
   "notes/rag-semantic-search.html",
   "notes/reinforcement-learning.html",
   "notes/classic-generative-models.html",
