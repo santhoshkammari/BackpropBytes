@@ -4176,10 +4176,16 @@
        "kind": "topic",
        "id": "t233",
        "title": "Training it stably",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/233-training-it-stably.html",
+       "source": "content/pages/233.md",
+       "deep_dives": [
+        {
+         "title": "233 — Training it stably",
+         "url": "topics/t233-training-it-stably.html",
+         "source": "content/topics/t233-training-it-stably/report.md"
+        }
+       ]
       },
       {
        "kind": "read",
@@ -7666,6 +7672,7 @@
   "notes/training-deep-networks-nice-to-know-training-deep-networks.html",
   "notes/recurrent-models-rnn-lstm-gru.html",
   "notes/seq2seq-the-birth-of-attention.html",
+  "learn/233-training-it-stably.html",
   "notes/self-attention-the-transformer.html",
   "notes/bert-gpt-the-two-paradigms.html",
   "notes/state-space-models-mamba.html",
