@@ -6775,10 +6775,16 @@
        "kind": "topic",
        "id": "t433",
        "title": "Tabular ML in production",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/433-tabular-ml-in-production.html",
+       "source": "content/pages/433.md",
+       "deep_dives": [
+        {
+         "title": "433 — Tabular ML in production",
+         "url": "topics/t433-tabular-ml-in-production.html",
+         "source": "content/topics/t433-tabular-ml-in-production/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7723,6 +7729,7 @@
   "notes/ml-security.html",
   "notes/safety-governance.html",
   "notes/responsible-ai-ethics-nice-to-know-responsible-ai-ethics.html",
+  "learn/433-tabular-ml-in-production.html",
   "notes/data-infrastructure.html",
   "notes/model-development.html",
   "notes/version-control-with-git.html",
