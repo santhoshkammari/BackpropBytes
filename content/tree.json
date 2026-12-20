@@ -6431,10 +6431,16 @@
        "kind": "topic",
        "id": "t411",
        "title": "Shipping it",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/411-shipping-it.html",
+       "source": "content/pages/411.md",
+       "deep_dives": [
+        {
+         "title": "411 — Shipping it: running a RAG pipeline in production",
+         "url": "topics/t411-shipping-it.html",
+         "source": "content/topics/t411-shipping-it/report.md"
+        }
+       ]
       },
       {
        "kind": "read",
@@ -7710,6 +7716,7 @@
   "notes/emerging-patterns-the-frontier-is-shifting-under-our-feet.html",
   "notes/large-language-models-nice-to-know-the-weird-wild-edges-of-llms.html",
   "notes/agentic-ai.html",
+  "learn/411-shipping-it.html",
   "notes/rag-semantic-search.html",
   "notes/reinforcement-learning.html",
   "notes/classic-generative-models.html",
