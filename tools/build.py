@@ -111,6 +111,12 @@ treemod.dump(T, SRC)  # keep content/tree.json in step with what is built
 topics, by_id, parts, part_slug, part_url = T["topics"], T["by_id"], T["parts"], T["part_slug"], T["part_url"]
 sections_of, sec_url, dives, dives_of, syllabus = T["sections_of"], T["sec_url"], T["dives"], T["dives_of"], T["syllabus"]
 reads, guides, order = T["reads"], T["guides"], T["order"]
+SITE = T["tree"]["site"].rstrip("/") + "/"
+TAGLINE = "AI from zero to hero, one topic at a time. Short pages: the idea, a picture, a little code, recall questions."
+ORG = {"@type": "Organization", "name": "BackpropBytes", "url": SITE}
+COURSE_ID = SITE + "#course"
+COURSE = {"@type": "Course", "@id": COURSE_ID, "name": "BackpropBytes", "url": SITE,
+          "description": TAGLINE, "provider": ORG}
 done_pages = [t for t in topics if t["page"]]
 reads_in = lambda p, s: [r for r in reads if r["part"] == p and r["section"] == s]
 guides_in = lambda p, s: [g for g in guides if g["part"] == p and g["section"] == s]
@@ -466,7 +472,55 @@ def size_svgs(h):
     return re.sub(r'<svg\s[^>]*?viewBox="0 0 ([0-9.]+) [0-9.]+"[^>]*>', fix, h)
 
 
-def page(title, body, depth, crumbs=None, toc=True, wide=False, home=False):
+def md_summary(text, limit=180):
+    """First plain paragraph of a markdown page, as text, for a meta description."""
+    for block in re.split(r"\n\s*\n", text):
+        if "```" in block or block.lstrip().startswith(("<", "|")):
+            continue
+        lines = [ln for ln in block.splitlines()
+                 if ln.strip() and not re.match(r"^\s*(#|>|[-*+] |\d+[.)] |\*[^*]+\*$|_[^_]+_$)", ln)]
+        b = " ".join(lines).strip()
+        if not b:
+            continue
+        b = re.sub(r"`([^`]*)`", r"\1", b)
+        b = re.sub(r"!?\[([^\]]*)\]\([^)]*\)", r"\1", b)
+        b = re.sub(r"\*\*?([^*]+)\*\*?", r"\1", b)
+        b = re.sub(r"\s+", " ", b).strip()
+        if b:
+            return (b[:limit].rsplit(" ", 1)[0] + "…" if len(b) > limit else b)
+    return ""
+
+
+def ld(schema):
+    # JSON-LD for search engines; "</" is escaped so no title can close the script tag early.
+    data = json.dumps(schema, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    return '<script type="application/ld+json">%s</script>' % data
+
+
+def course_schema(name, description, url, part=False):
+    obj = {"@context": "https://schema.org", "@type": "Course", "@id": url + "#course", "name": name, "description": description,
+           "url": url, "provider": ORG, "isAccessibleForFree": True, "inLanguage": "en",
+           "hasCourseInstance": {"@type": "CourseInstance", "courseMode": "online"}}
+    if part:
+        obj["isPartOf"] = COURSE
+    return obj
+
+
+def learning_schema(t):
+    return {"@context": "https://schema.org", "@type": "LearningResource", "name": t["task"],
+            "description": md_summary(t["page"]) or "Topic %d of the free BackpropBytes AI course: %s." % (t["id"], t["task"]),
+            "url": SITE + t["url"], "learningResourceType": "Lesson", "educationalLevel": "Beginner",
+            "isAccessibleForFree": True, "inLanguage": "en", "provider": ORG, "isPartOf": COURSE}
+
+
+def article_schema(r):
+    return {"@context": "https://schema.org", "@type": "Article", "headline": r["title"],
+            "description": md_summary(r["text"]) or "A long read from the free BackpropBytes AI course: %s." % r["title"],
+            "url": SITE + r["url"], "author": ORG, "publisher": ORG,
+            "isAccessibleForFree": True, "inLanguage": "en", "isPartOf": COURSE}
+
+
+def page(title, body, depth, crumbs=None, toc=True, wide=False, home=False, schema=None):
     up = "../" * depth
     body = size_svgs(body)
     cls = ' class="home"' if home else ""
@@ -483,7 +537,7 @@ def page(title, body, depth, crumbs=None, toc=True, wide=False, home=False):
 <script>(function(){{var t='dark';try{{if(localStorage.getItem('bb-theme')==='light')t='light'}}catch(e){{}}document.documentElement.setAttribute('data-theme',t)}})();</script>
 <link rel="preload" href="{up}assets/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="{up}assets/fonts/instrument-serif-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="{up}style.css?v={V}"><link rel="stylesheet" href="{up}assets/diagrams.css?v={V}"></head>
+<link rel="stylesheet" href="{up}style.css?v={V}"><link rel="stylesheet" href="{up}assets/diagrams.css?v={V}">{ld(schema) if schema else ""}</head>
 <body><a class="skip" href="#main">skip to content</a><header class="top"><div class="in"><button class="menu" id="menu" aria-label="Menu">menu</button>
 <a class="brand" href="{up}index.html">backprop<span>bytes</span></a>
 <span class="tlinks"><a href="{up}index.html#parts">Parts</a><a href="{up}graph.html">Graph</a><a href="{up}library.html">Deep dives</a></span>
@@ -535,7 +589,7 @@ for t in done_pages:
         b.append("</ul>")
     b.append(section_box(p, s, t["url"]))
     b.append(pn_for(t["url"]))
-    write(t["url"], page(t["task"], "".join(b), 1, crumbs_for(p, s)))
+    write(t["url"], page(t["task"], "".join(b), 1, crumbs_for(p, s), schema=learning_schema(t)))
 
 # ---------------- long reads (content/book -> notes/) ----------------
 for r in reads:
@@ -543,7 +597,7 @@ for r in reads:
     body = re.sub(r"^#\s+.+\n", "", r["text"], count=1)
     b = [f"<h1>{esc(r['title'])}</h1><p class='muted'>Long read · {esc(p)} › {esc(s)}</p>",
          "<article>" + md_html(body) + "</article>", section_box(p, s, r["url"]), pn_for(r["url"])]
-    write(r["url"], page(r["title"], "".join(b), 1, crumbs_for(p, s)))
+    write(r["url"], page(r["title"], "".join(b), 1, crumbs_for(p, s), schema=article_schema(r)))
 
 # ---------------- guides (content/deepdives/<name> -> <name>/) ----------------
 def link_refs(h, href):
@@ -641,7 +695,9 @@ for pi, p in enumerate(parts):
     prev = (parts[pi - 1], part_url[parts[pi - 1]]) if pi else None
     nxt = (parts[pi + 1], part_url[parts[pi + 1]]) if pi + 1 < len(parts) else None
     b.append(pn(prev, nxt, 1))
-    write(part_url[p], page(p, "".join(b), 1, [("Home", "index.html"), (p, None)]))
+    write(part_url[p], page(p, "".join(b), 1, [("Home", "index.html"), (p, None)],
+                           schema=course_schema(p, "%s: part %d of %d of the free BackpropBytes AI course, %d of %d topics done."
+                                                % (p, pi + 1, len(parts), dn, len(ts)), SITE + part_url[p], part=True)))
     cards.append(f"<a class='card' href='{part_url[p]}'><span class='ix'>part {pi + 1:02d}</span><h3>{esc(re.sub(r'^\d+\s+', '', p))}</h3>"
                  f"<div class='muted'>{dn}/{len(ts)} done · {len(sections_of[p])} sections</div><div class='bar'><i style='width:{pct}%'></i></div></a>")
 
@@ -662,7 +718,7 @@ for g in guides:
     start.append((g["title"].split(":")[0] + " guide", g["url"]))
 home = ["<section class='mast'><div class='l'>",
         "<h1 class='wordmark'>backprop<span>bytes</span></h1>",
-        "<p class='tagline'>AI from zero to hero, one topic at a time. Short pages: the idea, a picture, a little code, recall questions.</p>",
+        f"<p class='tagline'>{TAGLINE}</p>",
         "<div class='start'><b>getting started</b><ol>"
         + "".join(f"<li><span class='k'>{i + 1:02d}</span><a href='{u}'>{esc(n)}</a></li>" for i, (n, u) in enumerate(start))
         + "</ol></div></div>",
@@ -677,7 +733,8 @@ if done_pages:
                 "<a href='graph.html'>open the graph ↗</a></div>")
 home.append("<section class='hsec' id='parts'><p class='lab'>01 / parts</p><div><h2>Twelve parts, <em>from Python to production.</em></h2>"
             f"<div class='grid'>{''.join(cards)}</div></div></section>")
-write("index.html", page("Home", "".join(home), 0, toc=False, home=True))
+write("index.html", page("Home", "".join(home), 0, toc=False, home=True,
+                         schema=course_schema("BackpropBytes", TAGLINE, SITE)))
 
 # ---------------- graph ----------------
 gbody = ("<div class='gwrap'><div class='glegend'><b>Knowledge graph</b><br>Every part, section and topic. Bright dots are done, grey are upcoming. "
