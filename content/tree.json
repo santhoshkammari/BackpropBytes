@@ -5923,10 +5923,16 @@
        "kind": "topic",
        "id": "t365",
        "title": "Agent Architecture",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/365-agent-architecture.html",
+       "source": "content/pages/365.md",
+       "deep_dives": [
+        {
+         "title": "365 — Agent Architecture",
+         "url": "topics/365-agent-architecture.html",
+         "source": "content/topics/365-agent-architecture/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7709,6 +7715,7 @@
   "notes/reasoning-inference-time-scaling.html",
   "notes/emerging-patterns-the-frontier-is-shifting-under-our-feet.html",
   "notes/large-language-models-nice-to-know-the-weird-wild-edges-of-llms.html",
+  "learn/365-agent-architecture.html",
   "notes/agentic-ai.html",
   "notes/rag-semantic-search.html",
   "notes/reinforcement-learning.html",
