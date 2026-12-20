@@ -131,10 +131,10 @@ Time **O(n)** where `n = len(s)` — each character is visited at most twice, on
 AlgoMonster gives the full table (https://algo.monster/liteproblems/76). `need = {'A':1,'B':1,'C':1}`, `window={}`, `cnt=0`, `l=0`.
 
 **Expand** to r=5: window grows A,D,O,B,E,C; `cnt` reaches 3 (A, then B, then C) at r=5 → first valid window "ADOBEC" (len 6), `mi=6, k=0`.
-**Contract:** removing `s[l='A']` would drop `cnt` below 3 (A is needed) → stop, `l` stays 0.
+**Contract:** remove `s[l='A']` → `cnt` drops to 2 (A is needed) → stop, `l=1`.
 **Expand** r=6..9 (O,D,E,B): `cnt` stays 2 (A still missing).
 **r=10 ('A'):** `cnt` back to 3 → valid; window "DOBECODEBA" (len 10) is not shorter than 6.
-**Contract:** remove D (not needed), O (not needed), B (still valid because window[B]=2 > need[B]=1), E (not needed); removing C would drop `cnt` to 2 → stop at `l=6`. Window "CODEBA" (len 6), not shorter than `mi=6`.
+**Contract:** remove D (not needed), O (not needed), B (still valid because window[B]=2 > need[B]=1), E (not needed) → `l=5`, window "CODEBA" (indices 5-10, len 6), not shorter than `mi=6`; removing C drops `cnt` to 2 → stop at `l=6`.
 **Expand to r=12 ('C')** and contract: the smallest valid window is **"BANC" (indices 9-12, len 4)** → `mi=4, k=9`. Return `s[9:13] = "BANC"`.
 (AlgoMonster: https://algo.monster/liteproblems/76; AlgoMap's prose walkthrough lands on the same "BANC" (https://algomap.io/question-bank/minimum-window-substring); StudyAlgorithms traces a different string, `"AEBDECBCBA"` / `"ABCC"` (https://studyalgorithms.com/strings/minimum-window-substring/).)
 
