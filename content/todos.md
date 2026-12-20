@@ -336,7 +336,7 @@ Status: ✅ Done · 🟡 In progress · ⬜ Todo
 | 328 | 09 Large Language Models | Architecture & Model Families | The converged decoder block | ⬜ Todo |
 | 329 | 09 Large Language Models | Architecture & Model Families | Family lineages | ⬜ Todo |
 | 330 | 09 Large Language Models | Architecture & Model Families | Landscape and choosing a model | ⬜ Todo |
-| 331 | 09 Large Language Models | Architecture & Model Families | Small language models | ⬜ Todo |
+| 331 | 09 Large Language Models | Architecture & Model Families | Small language models | ✅ Done |
 | 332 | 09 Large Language Models | Embeddings — LLMs as Representation Models | Static → contextual → sentence embeddings | ⬜ Todo |
 | 333 | 09 Large Language Models | Embeddings — LLMs as Representation Models | Training embedding models | ⬜ Todo |
 | 334 | 09 Large Language Models | Post-Training — From Base Model to Aligned Assistant | Supervised finetuning and instruction tuning | ⬜ Todo |
