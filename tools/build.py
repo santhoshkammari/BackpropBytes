@@ -20,6 +20,22 @@ import time
 # Version tag added to our CSS/JS links so browsers fetch new files after each deploy.
 V = (os.environ.get('GITHUB_SHA') or str(int(time.time())))[:10]
 
+# Comments: one GitHub Discussions thread per page, through giscus (https://giscus.app).
+# site.js injects the widget only when the reader scrolls to the bottom of the page.
+# To turn comments off, set COMMENTS = False (or empty GISCUS) and rebuild; see README.md.
+COMMENTS = True
+GISCUS = {
+    "repo": "santhoshkammari/BackpropBytes",
+    "repo_id": "R_kgDOWW639w",
+    "category": "Q&A",
+    "category_id": "DIC_kwDOWW63984DN8LJ",
+    "mapping": "url",   # one discussion per page, keyed by its URL
+    "strict": "0",      # 0: trailing slash and query differences still map to the same thread
+    "reactions": "1",
+    "input_position": "top",
+    "lang": "en",
+}
+
 SRC, OUT = sys.argv[1], sys.argv[2]
 esc = html.escape
 
@@ -330,6 +346,11 @@ article svg,article .dg{max-width:100%}
 .glegend b{display:block;font:400 26px/1.1 var(--serif);color:var(--fg);margin-bottom:6px}
 footer{margin-top:64px;color:var(--mut);font-size:13px;border-top:1px solid var(--faint);padding-top:14px}
 main.home footer{margin:64px var(--gutter) 0}
+/* comments (giscus): the widget is injected at the bottom of the page, on scroll */
+.comments{margin-top:56px;border-top:1px solid var(--faint);padding-top:6px}
+.comments h2{font-size:clamp(22px,2.2vw,30px)}
+.comments .giscus{margin-top:8px;min-height:1px}
+.comments .giscus iframe{width:100%!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:1ms!important;animation-delay:0ms!important;transition-duration:1ms!important;scroll-behavior:auto!important}}
 """
 
@@ -418,6 +439,29 @@ if(cx0&&window.GRAPH){var cx=cx0,W,H,dpr=window.devicePixelRatio||1,P=[],L=[];
   P.forEach(function(p){cx.globalAlpha=p.k<2?.95:.7;cx.fillStyle=p.k<2?col:fgc;cx.beginPath();cx.arc(p.x,p.y,p.k===0?5:p.k===1?3.6:p.k===2?2.2:1.7,0,7);cx.fill()});cx.globalAlpha=1;
   if(!still)requestAnimationFrame(step)}
  var still=matchMedia('(prefers-reduced-motion: reduce)').matches;if(still){for(var s=0;s<300;s++)step()}else step()}
+/* ---- comments: giscus loads only when the reader reaches the bottom ---- */
+var giscusBox=document.querySelector('.giscus[data-repo]');
+function bbGiscus(){
+ if(!giscusBox||giscusBox.querySelector('script'))return;
+ var s=document.createElement('script');
+ s.src='https://giscus.app/client.js';s.async=true;s.crossOrigin='anonymous';
+ Object.keys(giscusBox.dataset).forEach(function(k){
+  s.setAttribute('data-'+k.replace(/[A-Z]/g,function(c){return '-'+c.toLowerCase()}),giscusBox.dataset[k])});
+ s.setAttribute('data-theme',th()==='dark'?'dark_dimmed':'light');
+ giscusBox.appendChild(s);
+}
+if(giscusBox){
+ if('IntersectionObserver' in window){
+  var gio=new IntersectionObserver(function(es){
+   if(es.some(function(x){return x.isIntersecting})){gio.disconnect();bbGiscus()}
+  },{rootMargin:'300px 0px'});
+  gio.observe(giscusBox);
+ }else addEventListener('load',bbGiscus);
+ document.addEventListener('bb-theme',function(){
+  var f=document.querySelector('iframe.giscus-frame');if(!f)return;
+  f.contentWindow.postMessage({giscus:{setConfig:{theme:th()==='dark'?'dark_dimmed':'light'}}},'https://giscus.app');
+ });
+}
 })();
 """
 
@@ -466,7 +510,24 @@ def size_svgs(h):
     return re.sub(r'<svg\s[^>]*?viewBox="0 0 ([0-9.]+) [0-9.]+"[^>]*>', fix, h)
 
 
-def page(title, body, depth, crumbs=None, toc=True, wide=False, home=False):
+def comments_block():
+    """The giscus placeholder: site.js fills it with the widget when it scrolls into view."""
+    if not (COMMENTS and GISCUS):
+        return ""
+    g = GISCUS
+    attrs = {"repo": g["repo"], "repo-id": g["repo_id"], "category": g["category"],
+             "category-id": g["category_id"], "mapping": g["mapping"], "strict": g["strict"],
+             "reactions-enabled": g["reactions"], "emit-metadata": "0",
+             "input-position": g["input_position"], "lang": g["lang"]}
+    da = "".join(f' data-{k}="{esc(v)}"' for k, v in attrs.items())
+    return ('<section class="comments" id="comments" aria-label="Comments"><h2>Discussion</h2>'
+            '<p class="muted">Ask a question or leave a note about this page. The thread lives in '
+            f'<a href="https://github.com/{esc(g["repo"])}/discussions">GitHub Discussions</a> '
+            'and loads when you reach this point.</p>'
+            f'<div class="giscus"{da}></div></section>')
+
+
+def page(title, body, depth, crumbs=None, toc=True, wide=False, home=False, comments=True):
     up = "../" * depth
     body = size_svgs(body)
     cls = ' class="home"' if home else ""
@@ -474,8 +535,9 @@ def page(title, body, depth, crumbs=None, toc=True, wide=False, home=False):
     if crumbs:
         cr = '<div class="crumb">' + " › ".join(
             '<a href="%s%s">%s</a>' % (up, u, esc(n)) if u else esc(n) for n, u in crumbs) + "</div>"
-    main = f'<main id="main" style="max-width:none;padding:0">{body}</main>' if wide else \
-        f'<main id="main"{cls}>{cr}{body}<footer>backpropbytes · ai from zero to hero, one topic at a time.</footer></main>'
+    tail = comments_block() if comments else ""
+    main = f'<main id="main" style="max-width:none;padding:0">{body}{tail}</main>' if wide else \
+        f'<main id="main"{cls}>{cr}{body}{tail}<footer>backpropbytes · ai from zero to hero, one topic at a time.</footer></main>'
     return f"""<!doctype html><html lang="en" data-root="{up}"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230c0e12'/%3E%3Ctext x='16' y='22' font-family='monospace' font-size='15' text-anchor='middle' fill='%23f87f4a'%3Ebb%3C/text%3E%3C/svg%3E">
@@ -677,13 +739,13 @@ if done_pages:
                 "<a href='graph.html'>open the graph ↗</a></div>")
 home.append("<section class='hsec' id='parts'><p class='lab'>01 / parts</p><div><h2>Twelve parts, <em>from Python to production.</em></h2>"
             f"<div class='grid'>{''.join(cards)}</div></div></section>")
-write("index.html", page("Home", "".join(home), 0, toc=False, home=True))
+write("index.html", page("Home", "".join(home), 0, toc=False, home=True, comments=False))
 
 # ---------------- graph ----------------
 gbody = ("<div class='gwrap'><div class='glegend'><b>Knowledge graph</b><br>Every part, section and topic. Bright dots are done, grey are upcoming. "
          "Scroll to zoom, drag to move, click a dot to open it.</div><div id='graph'></div></div>"
          "<script src='assets/force-graph.min.js'></script><script src='graph.js?v="+V+"'></script>")
-write("graph.html", page("Knowledge graph", gbody, 0, wide=True))
+write("graph.html", page("Knowledge graph", gbody, 0, wide=True, comments=False))
 
 # ---------------- library ----------------
 lib = ["<h1>Deep dives</h1><p class='muted'>The full study notes behind the short topic pages.</p>"]
@@ -704,7 +766,7 @@ base = re.sub(r"^https?://[^/]+", "", json.load(open(os.path.join(SRC, "tree.jso
 nf = page("Page not found", "<h1>Page not found</h1><p class='muted'>This address is not on the site. It may have moved when the "
           "curriculum was reorganised.</p><p>Try the search box at the top, or go to the <a href='index.html'>home page</a>, the "
           "<a href='index.html#parts'>twelve parts</a> or the <a href='library.html'>deep dives</a>.</p>",
-          0, [("Home", "index.html"), ("Not found", None)], toc=False)
+          0, [("Home", "index.html"), ("Not found", None)], toc=False, comments=False)
 nf = nf.replace('<a class="skip" href="#main">skip to content</a>', "")  # "#main" would point at the home page under <base>
 write("404.html", nf.replace('<meta charset="utf-8">', f'<meta charset="utf-8"><base href="{base}"><meta name="robots" content="noindex">', 1))
 

@@ -40,6 +40,23 @@ Every part also has a full syllabus page that lists every subtopic.
 - **Previous / Next** at the bottom of every page follow one reading order through the whole site.
 - **Theme:** dark by default, with a light toggle in the top right.
 
+## Comments
+
+Content pages end with a **Discussion** box powered by [giscus](https://giscus.app) and GitHub Discussions
+(Discussions must be enabled on the repository). The widget is not loaded with the page: `site.js` injects it
+only when you scroll down to it. Each page maps to one discussion by its URL (`data-mapping="url"`), so a page
+keeps the same thread even when its title changes.
+
+To turn comments off:
+
+- **Everywhere:** set `COMMENTS = False` (or empty `GISCUS`) near the top of `tools/build.py` and rebuild.
+- **On one page:** pass `comments=False` to `page()` where that page is written.
+- **The threads:** they are ordinary discussions in `santhoshkammari/BackpropBytes`; delete, lock or convert
+  them there. Removing the giscus app from the repository also stops new comments from posting.
+
+The setup lives in `GISCUS` in `tools/build.py` (repository id, category `Q&A` and its id). If the repository
+or category changes, copy the new values from https://giscus.app.
+
 ## How the repo is organised
 
 ```
