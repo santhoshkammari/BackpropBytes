@@ -414,7 +414,7 @@ Status: ✅ Done · 🟡 In progress · ⬜ Todo
 | 406 | 11 Retrieval, Search & Generative Models | Vector Indexes & Databases | Tooling & production | ⬜ Todo |
 | 407 | 11 Retrieval, Search & Generative Models | Question Answering & RAG | From QA to RAG | ⬜ Todo |
 | 408 | 11 Retrieval, Search & Generative Models | Question Answering & RAG | The basic pipeline | ⬜ Todo |
-| 409 | 11 Retrieval, Search & Generative Models | Question Answering & RAG | Evaluating RAG | ⬜ Todo |
+| 409 | 11 Retrieval, Search & Generative Models | Question Answering & RAG | Evaluating RAG | ✅ Done |
 | 410 | 11 Retrieval, Search & Generative Models | Question Answering & RAG | RAG lineage: naive → advanced → corrective → graph / agentic | ⬜ Todo |
 | 411 | 11 Retrieval, Search & Generative Models | Question Answering & RAG | Shipping it | ⬜ Todo |
 | 412 | 11 Retrieval, Search & Generative Models | Ranking & Recommender Systems | Learning to rank | ⬜ Todo |
