@@ -4382,10 +4382,16 @@
        "kind": "topic",
        "id": "t250",
        "title": "Model merging and editing",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/250-model-merging-and-editing.html",
+       "source": "content/pages/250.md",
+       "deep_dives": [
+        {
+         "title": "250 — Model merging and editing",
+         "url": "topics/250-model-merging-and-editing.html",
+         "source": "content/topics/250-model-merging-and-editing/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7670,6 +7676,7 @@
   "notes/bert-gpt-the-two-paradigms.html",
   "notes/state-space-models-mamba.html",
   "notes/interpretability-efficient-architectures.html",
+  "learn/250-model-merging-and-editing.html",
   "notes/sequence-models-attention-nice-to-know-the-transformer-variant-zoo.html",
   "notes/cnn-building-blocks.html",
   "notes/architecture-evolution.html",
