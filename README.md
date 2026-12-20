@@ -90,6 +90,13 @@ This is the default for every page, and `AGENTS.md` requires it.
 
 When `TEMPLATE.md` changes, agents follow `AGENTS.md` to bring every topic page to the new shape.
 
+## Contributing
+
+Found a wrong fact, a broken page or a missing topic? Open an issue with one of the templates in
+`.github/ISSUE_TEMPLATE/` (wrong fact, broken page, topic request), or send a pull request.
+`CONTRIBUTING.md` has the steps: how to fix a fact, add a topic and run the build and checks.
+The site footer links to it too.
+
 ## Build and deploy
 
 Every push to `main` rebuilds the site and deploys it to GitHub Pages

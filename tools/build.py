@@ -475,7 +475,7 @@ def page(title, body, depth, crumbs=None, toc=True, wide=False, home=False):
         cr = '<div class="crumb">' + " › ".join(
             '<a href="%s%s">%s</a>' % (up, u, esc(n)) if u else esc(n) for n, u in crumbs) + "</div>"
     main = f'<main id="main" style="max-width:none;padding:0">{body}</main>' if wide else \
-        f'<main id="main"{cls}>{cr}{body}<footer>backpropbytes · ai from zero to hero, one topic at a time.</footer></main>'
+        f'<main id="main"{cls}>{cr}{body}<footer>backpropbytes · ai from zero to hero, one topic at a time. · <a href="https://github.com/santhoshkammari/BackpropBytes/blob/main/CONTRIBUTING.md">contributing</a></footer></main>'
     return f"""<!doctype html><html lang="en" data-root="{up}"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230c0e12'/%3E%3Ctext x='16' y='22' font-family='monospace' font-size='15' text-anchor='middle' fill='%23f87f4a'%3Ebb%3C/text%3E%3C/svg%3E">

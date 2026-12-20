@@ -1,0 +1,30 @@
+name: Broken page
+description: A page does not load, looks broken, or a link goes nowhere.
+title: "[broken page] "
+labels: ["broken page"]
+body:
+  - type: input
+    id: page
+    attributes:
+      label: Page URL
+      description: The address that is broken.
+      placeholder: https://santhoshkammari.github.io/BackpropBytes/...
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you expected and what you got (404, blank page, layout broken, a link that goes nowhere, ...).
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and device (optional)
+      placeholder: Chrome on Android, Safari on iPhone, Firefox on Linux...
+  - type: textarea
+    id: screenshot
+    attributes:
+      label: Screenshot (optional)
+      description: Drag an image here if it helps.

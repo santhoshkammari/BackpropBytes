@@ -1,0 +1,45 @@
+name: Topic request
+description: Ask for a topic, a long read or a guide that is missing.
+title: "[topic request] "
+labels: ["topic request"]
+body:
+  - type: input
+    id: topic
+    attributes:
+      label: Topic
+      description: One line naming the topic you want.
+      placeholder: e.g. KV cache and paged attention
+    validations:
+      required: true
+  - type: dropdown
+    id: part
+    attributes:
+      label: Which part does it belong to?
+      options:
+        - "01 Python & Scientific Computing"
+        - "02 Data Structures & Algorithms"
+        - "03 Mathematical Foundations"
+        - "04 Classical Machine Learning"
+        - "05 Deep Learning"
+        - "06 Sequence Models & Transformers"
+        - "07 Computer Vision"
+        - "08 NLP & Applications"
+        - "09 Large Language Models"
+        - "10 Agents"
+        - "11 Retrieval, Search & Generative Models"
+        - "12 MLOps"
+        - "Not sure"
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why it is worth adding
+      description: What question should the page answer, and who is it for?
+    validations:
+      required: true
+  - type: textarea
+    id: sources
+    attributes:
+      label: Sources (optional)
+      description: Docs, papers or repos that would back the page.

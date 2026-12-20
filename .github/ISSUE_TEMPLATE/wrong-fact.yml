@@ -1,0 +1,37 @@
+name: Wrong fact
+description: A page says something that is wrong, outdated or misleading.
+title: "[wrong fact] "
+labels: ["wrong fact"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for checking. Please give the page and the exact claim so it can be fixed quickly.
+        See [CONTRIBUTING.md](https://github.com/santhoshkammari/BackpropBytes/blob/main/CONTRIBUTING.md) if you want to fix it yourself.
+  - type: input
+    id: page
+    attributes:
+      label: Page URL
+      description: The address of the page on the site (or the file in content/).
+      placeholder: https://santhoshkammari.github.io/BackpropBytes/learn/01-...
+    validations:
+      required: true
+  - type: textarea
+    id: wrong
+    attributes:
+      label: What is wrong
+      description: Quote the sentence or show the code that is incorrect.
+    validations:
+      required: true
+  - type: textarea
+    id: correct
+    attributes:
+      label: What it should say
+      description: The correct fact, with a source if you have one.
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Source (optional)
+      description: A link to docs, a paper or a runnable snippet that shows the correct behaviour.
