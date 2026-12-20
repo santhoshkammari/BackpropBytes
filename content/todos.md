@@ -375,7 +375,7 @@ Status: ✅ Done · 🟡 In progress · ⬜ Todo
 | 367 | 10 Agents | What an Agent Is — the LLM Core | LLMs as the reasoning core | ⬜ Todo |
 | 368 | 10 Agents | Tool Use — Function Calling & Protocols | Tool Use | ⬜ Todo |
 | 369 | 10 Agents | Tool Use — Function Calling & Protocols | Function Calling Basics | ⬜ Todo |
-| 370 | 10 Agents | Tool Use — Function Calling & Protocols | Call patterns | ⬜ Todo |
+| 370 | 10 Agents | Tool Use — Function Calling & Protocols | Call patterns | ✅ Done |
 | 371 | 10 Agents | Tool Use — Function Calling & Protocols | Provider formats | ⬜ Todo |
 | 372 | 10 Agents | Tool Use — Function Calling & Protocols | Protocol lineage: ad-hoc functions → shared standards | ⬜ Todo |
 | 373 | 10 Agents | The Agent Loop — Reason, Act, Observe | The Perceive-Reason-Act Loop | ⬜ Todo |
