@@ -152,7 +152,7 @@ Status: ✅ Done · 🟡 In progress · ⬜ Todo
 | 144 | 04 Classical Machine Learning | Model Selection, Hyperparameter Tuning & Experiment Tracking | Experiment tracking & reproducibility | ⬜ Todo |
 | 145 | 04 Classical Machine Learning | Linear, Probabilistic, Neighbor & Kernel Models | Linear regression | ⬜ Todo |
 | 146 | 04 Classical Machine Learning | Linear, Probabilistic, Neighbor & Kernel Models | Regularized linear models (OLS → Ridge → Lasso → ElasticNet) | ⬜ Todo |
-| 147 | 04 Classical Machine Learning | Linear, Probabilistic, Neighbor & Kernel Models | Logistic regression | ⬜ Todo |
+| 147 | 04 Classical Machine Learning | Linear, Probabilistic, Neighbor & Kernel Models | Logistic regression | ✅ Done |
 | 148 | 04 Classical Machine Learning | Linear, Probabilistic, Neighbor & Kernel Models | Generalized linear models | ⬜ Todo |
 | 149 | 04 Classical Machine Learning | Linear, Probabilistic, Neighbor & Kernel Models | Beyond the mean: specialized targets | ⬜ Todo |
 | 150 | 04 Classical Machine Learning | Linear, Probabilistic, Neighbor & Kernel Models | Naive Bayes | ⬜ Todo |

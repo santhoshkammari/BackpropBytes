@@ -3064,10 +3064,16 @@
        "kind": "topic",
        "id": "t147",
        "title": "Logistic regression",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/147-logistic-regression.html",
+       "source": "content/pages/147.md",
+       "deep_dives": [
+        {
+         "title": "147 — Logistic regression",
+         "url": "topics/t147-logistic-regression.html",
+         "source": "content/topics/t147-logistic-regression/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7640,6 +7646,7 @@
   "notes/data-fundamentals-nice-to-know-data-fundamentals.html",
   "notes/model-selection.html",
   "notes/ml-fundamentals-core-concepts-nice-to-know-ml-fundamentals-core-concepts.html",
+  "learn/147-logistic-regression.html",
   "notes/linear-models.html",
   "notes/simple-classifiers.html",
   "notes/support-vector-machines.html",
