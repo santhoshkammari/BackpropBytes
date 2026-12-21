@@ -3634,10 +3634,16 @@
        "kind": "topic",
        "id": "t188",
        "title": "Tensors & devices",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/188-tensors-devices.html",
+       "source": "content/pages/188.md",
+       "deep_dives": [
+        {
+         "title": "188 — Tensors & devices",
+         "url": "topics/t188-tensors-and-devices.html",
+         "source": "content/topics/t188-tensors-and-devices/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7657,6 +7663,7 @@
   "notes/loss-functions.html",
   "notes/training-stability.html",
   "notes/backpropagation.html",
+  "learn/188-tensors-devices.html",
   "notes/pytorch-training.html",
   "notes/frameworks-tensorflow-keras-jax.html",
   "notes/optimization-algorithms-schedules.html",
