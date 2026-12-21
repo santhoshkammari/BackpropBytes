@@ -2887,10 +2887,16 @@
        "kind": "topic",
        "id": "t136",
        "title": "Text features (bag-of-words baseline)",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/136-text-features-bag-of-words-baseline.html",
+       "source": "content/pages/136.md",
+       "deep_dives": [
+        {
+         "title": "136 — Text features (bag-of-words baseline)",
+         "url": "topics/t136-text-features-bag-of-words.html",
+         "source": "content/topics/t136-text-features-bag-of-words/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7632,6 +7638,7 @@
   "notes/ml-optimization.html",
   "notes/cross-validation.html",
   "notes/evaluation-metrics.html",
+  "learn/136-text-features-bag-of-words-baseline.html",
   "notes/data-exploration.html",
   "notes/data-cleaning-feature-engineering.html",
   "notes/feature-selection-data-splitting.html",
