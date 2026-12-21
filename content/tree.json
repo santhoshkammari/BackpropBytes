@@ -1791,10 +1791,16 @@
        "kind": "topic",
        "id": "t47",
        "title": "Monotonic stack",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/47-monotonic-stack.html",
+       "source": "content/pages/47.md",
+       "deep_dives": [
+        {
+         "title": "t047 — Monotonic stack",
+         "url": "topics/t047-monotonic-stack.html",
+         "source": "content/topics/t047-monotonic-stack/report.md"
+        }
+       ]
       }
      ]
     },
@@ -7614,6 +7620,7 @@
   "learn/44-stacks-queues.html",
   "learn/45-two-pointers.html",
   "learn/46-sliding-window.html",
+  "learn/47-monotonic-stack.html",
   "notes/mathematical-notation.html",
   "notes/linear-algebra.html",
   "notes/calculus.html",
