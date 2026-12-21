@@ -1952,10 +1952,16 @@
        "kind": "topic",
        "id": "t61",
        "title": "GCD and LCM",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/61-gcd-and-lcm.html",
+       "source": "content/pages/61.md",
+       "deep_dives": [
+        {
+         "title": "61 — GCD and LCM",
+         "url": "topics/t061-gcd-and-lcm.html",
+         "source": "content/topics/t061-gcd-and-lcm/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7614,6 +7620,7 @@
   "learn/44-stacks-queues.html",
   "learn/45-two-pointers.html",
   "learn/46-sliding-window.html",
+  "learn/61-gcd-and-lcm.html",
   "notes/mathematical-notation.html",
   "notes/linear-algebra.html",
   "notes/calculus.html",
