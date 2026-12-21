@@ -2373,10 +2373,16 @@
        "kind": "topic",
        "id": "t96",
        "title": "Bayes' theorem",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/96-bayes-theorem.html",
+       "source": "content/pages/96.md",
+       "deep_dives": [
+        {
+         "title": "096 — Bayes' theorem",
+         "url": "topics/096-bayes-theorem.html",
+         "source": "content/topics/096-bayes-theorem/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7620,6 +7626,7 @@
   "notes/optimization.html",
   "notes/probability-statistics.html",
   "notes/information-theory.html",
+  "learn/96-bayes-theorem.html",
   "notes/bayesian-fundamentals.html",
   "notes/probabilistic-models-inference.html",
   "notes/sequential-models-probabilistic-programming-languages.html",
