@@ -3825,10 +3825,16 @@
        "kind": "topic",
        "id": "t205",
        "title": "Hyperparameter tuning",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/205-hyperparameter-tuning.html",
+       "source": "content/pages/205.md",
+       "deep_dives": [
+        {
+         "title": "205 — Hyperparameter tuning",
+         "url": "topics/t205-hyperparameter-tuning.html",
+         "source": "content/topics/t205-hyperparameter-tuning/report.md"
+        }
+       ]
       },
       {
        "kind": "read",
@@ -7660,6 +7666,7 @@
   "notes/pytorch-training.html",
   "notes/frameworks-tensorflow-keras-jax.html",
   "notes/optimization-algorithms-schedules.html",
+  "learn/205-hyperparameter-tuning.html",
   "notes/training-techniques-normalization-regularization-gradients.html",
   "notes/training-debugging-stability.html",
   "notes/scaling-efficiency.html",
