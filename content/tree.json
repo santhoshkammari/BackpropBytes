@@ -4554,10 +4554,16 @@
        "kind": "topic",
        "id": "t264",
        "title": "CNN lineage (depth → width → shortcuts → efficiency → modernised)",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/264-cnn-lineage-depth-width-shortcuts-efficiency-modernised.html",
+       "source": "content/pages/264.md",
+       "deep_dives": [
+        {
+         "title": "CNN lineage (depth → width → shortcuts → efficiency → modernised)",
+         "url": "topics/t264-cnn-lineage.html",
+         "source": "content/topics/t264-cnn-lineage/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7672,6 +7678,7 @@
   "notes/interpretability-efficient-architectures.html",
   "notes/sequence-models-attention-nice-to-know-the-transformer-variant-zoo.html",
   "notes/cnn-building-blocks.html",
+  "learn/264-cnn-lineage-depth-width-shortcuts-efficiency-modernised.html",
   "notes/architecture-evolution.html",
   "notes/transfer-learning.html",
   "notes/image-augmentation.html",
