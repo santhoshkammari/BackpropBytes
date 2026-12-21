@@ -21,6 +21,7 @@ import time
 V = (os.environ.get('GITHUB_SHA') or str(int(time.time())))[:10]
 
 SRC, OUT = sys.argv[1], sys.argv[2]
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # repo root: notebooks/ lives here
 esc = html.escape
 
 
@@ -275,6 +276,9 @@ ul.rows li>a:hover{background:var(--band);color:var(--ink)}ul.rows li.up>span{co
 .btn,.chips a.pri{display:inline-flex;align-items:center;gap:.5em;font:500 14px/1 var(--mono);padding:11px 16px 12px;border-radius:999px;border:1px solid var(--accent);background:var(--accent);color:var(--on-accent);text-decoration:none;transition:background-color .2s,color .2s,border-color .2s}
 .btn:hover,.chips a.pri:hover{background:var(--fg);border-color:var(--fg);color:var(--bg)}
 .note{border:1px solid var(--faint);border-left:3px solid var(--rule);border-radius:6px;padding:12px 16px;background:var(--band);font-size:13px}
+.sechead{display:flex;gap:18px;align-items:center;flex-wrap:wrap;margin:1.6em 0 .5em}.sechead h2{margin:0}
+.colab{display:inline-flex;align-items:center;gap:7px;font-size:11px;line-height:1;text-transform:uppercase;letter-spacing:.07em;border:1px solid var(--rule);border-radius:999px;padding:7px 12px;color:var(--ink);background:var(--accbg);text-decoration:none;white-space:nowrap}
+.colab:hover{background:var(--rule);color:var(--on-accent)}
 /* article */
 article{font-size:15px;line-height:1.7;overflow-wrap:break-word}
 article pre{background:var(--band);border:1px solid var(--faint);border-radius:6px;padding:14px 16px;overflow-x:auto;font-size:13px;line-height:1.5}
@@ -504,6 +508,22 @@ def crumbs_for(p, s, *more):
     return [("Home", "index.html"), (p, part_url[p]), (s, sec_url(p, s))] + list(more)
 
 
+def notebook_for(p, s):
+    """A section's runnable practice notebook: notebooks/<part>/<section slug>.ipynb, if it exists."""
+    rel = "notebooks/%s/%s.ipynb" % (p[:2], slug(s))
+    return rel if os.path.isfile(os.path.join(ROOT, rel)) else None
+
+
+def notebook_badge(p, s):
+    """'Open in Colab' badge for a section notebook, or nothing when the section has none."""
+    nb = notebook_for(p, s)
+    if not nb:
+        return ""
+    url = "https://colab.research.google.com/github/santhoshkammari/BackpropBytes/blob/main/" + nb
+    return (f"<a class='colab' href='{url}' target='_blank' rel='noopener' "
+            "title=\"Open this section's practice notebook in Colab\">&#9654; Open in Colab</a>")
+
+
 def section_box(p, s, here, depth=1):
     """'In this section' list on topic, long-read and guide pages: the other pages that sit beside this one."""
     up = "../" * depth
@@ -622,7 +642,11 @@ for pi, p in enumerate(parts):
          + (f" · <a href='../{syllabus[p]['url']}'>full syllabus ({syllabus[p]['count']} subtopics)</a>" if p in syllabus else "")
          + f"</p><div class='bar'><i style='width:{pct}%'></i></div>"]
     for s in sections_of[p]:
-        b.append(f"<h2 id='{slug(s)}'>{esc(s)}</h2><ul class='rows'>")
+        badge = notebook_badge(p, s)
+        head = f"<h2 id='{slug(s)}'>{esc(s)}</h2>"
+        if badge:
+            head = f"<div class='sechead'>{head}{badge}</div>"
+        b.append(head + "<ul class='rows'>")
         for t in [x for x in ts if x["section"] == s]:
             lab = {"done": "Done", "wip": "In progress", "up": "Upcoming"}[t["status"]]
             inner = f"<span class='n'>{t['id']}</span><span>{esc(t['task'])}</span><span class='b {t['status']}'>{lab}</span>"
