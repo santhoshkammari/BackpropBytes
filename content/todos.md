@@ -81,7 +81,7 @@ Status: ✅ Done · 🟡 In progress · ⬜ Todo
 | 73 | 03 Mathematical Foundations | Linear Algebra: Vectors, Matrices & Structure | The Hadamard product | ⬜ Todo |
 | 74 | 03 Mathematical Foundations | Linear Algebra: Vectors, Matrices & Structure | Structure: subspaces, rank, determinant, definiteness | ⬜ Todo |
 | 75 | 03 Mathematical Foundations | Linear Algebra: Vectors, Matrices & Structure | Linear systems & least squares | ⬜ Todo |
-| 76 | 03 Mathematical Foundations | Decompositions & Calculus: Eigen → SVD → PCA → Gradients → Autodiff | Factorizations for solving | ⬜ Todo |
+| 76 | 03 Mathematical Foundations | Decompositions & Calculus: Eigen → SVD → PCA → Gradients → Autodiff | Factorizations for solving | ✅ Done |
 | 77 | 03 Mathematical Foundations | Decompositions & Calculus: Eigen → SVD → PCA → Gradients → Autodiff | Eigendecomposition | ⬜ Todo |
 | 78 | 03 Mathematical Foundations | Decompositions & Calculus: Eigen → SVD → PCA → Gradients → Autodiff | SVD | ⬜ Todo |
 | 79 | 03 Mathematical Foundations | Decompositions & Calculus: Eigen → SVD → PCA → Gradients → Autodiff | PCA & relatives | ⬜ Todo |
