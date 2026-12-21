@@ -115,6 +115,10 @@ done_pages = [t for t in topics if t["page"]]
 reads_in = lambda p, s: [r for r in reads if r["part"] == p and r["section"] == s]
 guides_in = lambda p, s: [g for g in guides if g["part"] == p and g["section"] == s]
 pos = {u: i for i, (_, u) in enumerate(order)}
+# Practice notebooks (notebooks.json): section -> notebook path, linked from the part page.
+nb_file = os.path.join(SRC, "notebooks.json")
+NBS = json.load(open(nb_file, encoding="utf-8")) if os.path.isfile(nb_file) else {}
+nbs_of = lambda p: NBS.get("parts", {}).get(p[:2], {})
 
 
 def prev_next(url):
@@ -275,6 +279,10 @@ ul.rows li>a:hover{background:var(--band);color:var(--ink)}ul.rows li.up>span{co
 .btn,.chips a.pri{display:inline-flex;align-items:center;gap:.5em;font:500 14px/1 var(--mono);padding:11px 16px 12px;border-radius:999px;border:1px solid var(--accent);background:var(--accent);color:var(--on-accent);text-decoration:none;transition:background-color .2s,color .2s,border-color .2s}
 .btn:hover,.chips a.pri:hover{background:var(--fg);border-color:var(--fg);color:var(--bg)}
 .note{border:1px solid var(--faint);border-left:3px solid var(--rule);border-radius:6px;padding:12px 16px;background:var(--band);font-size:13px}
+.nbrow{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:6px 0 12px;font-size:12.5px;color:var(--mut)}
+.nbrow a.nb{display:inline-flex;align-items:center;gap:.55em;border:1px solid var(--rule);border-radius:999px;padding:5px 13px 6px;color:var(--ink);background:var(--accbg);text-decoration:none;font-size:12.5px}
+.nbrow a.nb::before{content:"▶";font-size:8px;line-height:1}
+.nbrow a.nb:hover{background:var(--rule);color:var(--on-accent)}
 /* article */
 article{font-size:15px;line-height:1.7;overflow-wrap:break-word}
 article pre{background:var(--band);border:1px solid var(--faint);border-radius:6px;padding:14px 16px;overflow-x:auto;font-size:13px;line-height:1.5}
@@ -622,7 +630,11 @@ for pi, p in enumerate(parts):
          + (f" · <a href='../{syllabus[p]['url']}'>full syllabus ({syllabus[p]['count']} subtopics)</a>" if p in syllabus else "")
          + f"</p><div class='bar'><i style='width:{pct}%'></i></div>"]
     for s in sections_of[p]:
-        b.append(f"<h2 id='{slug(s)}'>{esc(s)}</h2><ul class='rows'>")
+        b.append(f"<h2 id='{slug(s)}'>{esc(s)}</h2>")
+        if s in nbs_of(p):
+            b.append(f"<p class='nbrow'><a class='nb' href='{esc(NBS['colab'] + nbs_of(p)[s])}' target='_blank' rel='noopener'>Open in Colab</a>"
+                     "<span>runnable notebook · exercises with checked answers</span></p>")
+        b.append("<ul class='rows'>")
         for t in [x for x in ts if x["section"] == s]:
             lab = {"done": "Done", "wip": "In progress", "up": "Upcoming"}[t["status"]]
             inner = f"<span class='n'>{t['id']}</span><span>{esc(t['task'])}</span><span class='b {t['status']}'>{lab}</span>"

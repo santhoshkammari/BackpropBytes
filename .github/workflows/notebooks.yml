@@ -1,0 +1,32 @@
+name: Notebooks
+on:
+  push:
+    paths:
+      - "notebooks/**"
+      - ".github/workflows/notebooks.yml"
+  pull_request:
+    paths:
+      - "notebooks/**"
+      - ".github/workflows/notebooks.yml"
+  workflow_dispatch:
+
+jobs:
+  execute:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: pip install -r notebooks/11/requirements.txt
+      - name: Execute every notebook top to bottom
+        run: |
+          mkdir -p /tmp/nb-out
+          for nb in notebooks/11/*.ipynb; do
+            echo "::group::$nb"
+            jupyter nbconvert --to notebook --execute "$nb" \
+              --output-dir /tmp/nb-out \
+              --ExecutePreprocessor.timeout=600
+            echo "::endgroup::"
+          done
