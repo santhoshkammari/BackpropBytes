@@ -1875,10 +1875,16 @@
        "kind": "topic",
        "id": "t54",
        "title": "Representation & traversal",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/54-representation-traversal.html",
+       "source": "content/pages/54.md",
+       "deep_dives": [
+        {
+         "title": "054 — Representation & traversal",
+         "url": "topics/t054-representation-and-traversal.html",
+         "source": "content/topics/t054-representation-and-traversal/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7614,6 +7620,7 @@
   "learn/44-stacks-queues.html",
   "learn/45-two-pointers.html",
   "learn/46-sliding-window.html",
+  "learn/54-representation-traversal.html",
   "notes/mathematical-notation.html",
   "notes/linear-algebra.html",
   "notes/calculus.html",
