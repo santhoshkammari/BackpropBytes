@@ -1884,10 +1884,16 @@
        "kind": "topic",
        "id": "t55",
        "title": "Ordering & connectivity",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/55-ordering-connectivity.html",
+       "source": "content/pages/55.md",
+       "deep_dives": [
+        {
+         "title": "055 — Ordering & Connectivity",
+         "url": "topics/t055-ordering-connectivity.html",
+         "source": "content/topics/t055-ordering-connectivity/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7614,6 +7620,7 @@
   "learn/44-stacks-queues.html",
   "learn/45-two-pointers.html",
   "learn/46-sliding-window.html",
+  "learn/55-ordering-connectivity.html",
   "notes/mathematical-notation.html",
   "notes/linear-algebra.html",
   "notes/calculus.html",
