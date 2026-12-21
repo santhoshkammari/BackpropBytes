@@ -2038,10 +2038,16 @@
        "kind": "topic",
        "id": "t68",
        "title": "Reading mathematical notation",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/68-reading-mathematical-notation.html",
+       "source": "content/pages/68.md",
+       "deep_dives": [
+        {
+         "title": "68 — Reading mathematical notation",
+         "url": "topics/t068-reading-mathematical-notation.html",
+         "source": "content/topics/t068-reading-mathematical-notation/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7614,6 +7620,7 @@
   "learn/44-stacks-queues.html",
   "learn/45-two-pointers.html",
   "learn/46-sliding-window.html",
+  "learn/68-reading-mathematical-notation.html",
   "notes/mathematical-notation.html",
   "notes/linear-algebra.html",
   "notes/calculus.html",
