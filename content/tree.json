@@ -4494,10 +4494,16 @@
        "kind": "topic",
        "id": "t259",
        "title": "Shape arithmetic",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/259-shape-arithmetic.html",
+       "source": "content/pages/259.md",
+       "deep_dives": [
+        {
+         "title": "259 — Shape arithmetic",
+         "url": "topics/259-shape-arithmetic.html",
+         "source": "content/topics/259-shape-arithmetic/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7671,6 +7677,7 @@
   "notes/state-space-models-mamba.html",
   "notes/interpretability-efficient-architectures.html",
   "notes/sequence-models-attention-nice-to-know-the-transformer-variant-zoo.html",
+  "learn/259-shape-arithmetic.html",
   "notes/cnn-building-blocks.html",
   "notes/architecture-evolution.html",
   "notes/transfer-learning.html",
