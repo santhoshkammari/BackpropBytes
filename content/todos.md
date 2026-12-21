@@ -216,7 +216,7 @@ Status: ✅ Done · 🟡 In progress · ⬜ Todo
 | 208 | 05 Deep Learning | Training at Scale — Memory, Precision, Parallelism, Scaling Laws | Batch size & gradient accumulation | ⬜ Todo |
 | 209 | 05 Deep Learning | Training at Scale — Memory, Precision, Parallelism, Scaling Laws | Parallelism lineage: DP → DDP → ZeRO/FSDP → tensor/pipeline → 3D/4D | ⬜ Todo |
 | 210 | 05 Deep Learning | Training at Scale — Memory, Precision, Parallelism, Scaling Laws | Clusters & scheduling | ⬜ Todo |
-| 211 | 05 Deep Learning | Training at Scale — Memory, Precision, Parallelism, Scaling Laws | Scaling laws | ⬜ Todo |
+| 211 | 05 Deep Learning | Training at Scale — Memory, Precision, Parallelism, Scaling Laws | Scaling laws | ✅ Done |
 | 212 | 05 Deep Learning | Training at Scale — Memory, Precision, Parallelism, Scaling Laws | Pretraining recipes | ⬜ Todo |
 | 213 | 05 Deep Learning | Training at Scale — Memory, Precision, Parallelism, Scaling Laws | Putting scale together | ⬜ Todo |
 | 214 | 05 Deep Learning | Training Lifecycle & Reuse — Checkpoints, Curricula, Transfer, PEFT, Distillation | Checkpointing infrastructure | ⬜ Todo |
