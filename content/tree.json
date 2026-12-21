@@ -3402,7 +3402,13 @@
    "title": "05 Deep Learning",
    "url": "parts/05-deep-learning.html",
    "syllabus": "syllabus/05-deep-learning.html",
-   "deep_dives": [],
+   "deep_dives": [
+    {
+     "title": "Capstone 05: FitCheck - train, tune, compress and ship a clothing classifier",
+     "url": "topics/05-capstone-deep-learning.html",
+     "source": "content/topics/05-capstone-deep-learning/report.md"
+    }
+   ],
    "sections": [
     {
      "id": "s5_0",
