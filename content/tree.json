@@ -3490,10 +3490,16 @@
        "kind": "topic",
        "id": "t177",
        "title": "The Landscape Metaphor",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/177-the-landscape-metaphor.html",
+       "source": "content/pages/177.md",
+       "deep_dives": [
+        {
+         "title": "177 — The Landscape Metaphor",
+         "url": "topics/177-the-landscape-metaphor.html",
+         "source": "content/topics/177-the-landscape-metaphor/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7654,6 +7660,7 @@
   "notes/unsupervised-learning-nice-to-know-unsupervised-learning.html",
   "notes/neural-network-basics.html",
   "notes/deep-learning-foundations-nice-to-know-deep-learning-foundations.html",
+  "learn/177-the-landscape-metaphor.html",
   "notes/loss-functions.html",
   "notes/training-stability.html",
   "notes/backpropagation.html",
