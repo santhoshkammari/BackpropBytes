@@ -68,7 +68,7 @@ Status: ✅ Done · 🟡 In progress · ⬜ Todo
 | 60 | 02 Data Structures & Algorithms (Coding Interviews) | Bit Manipulation & Math | Bitwise operators | ⬜ Todo |
 | 61 | 02 Data Structures & Algorithms (Coding Interviews) | Bit Manipulation & Math | GCD and LCM | ⬜ Todo |
 | 62 | 02 Data Structures & Algorithms (Coding Interviews) | Bit Manipulation & Math | Modular arithmetic | ⬜ Todo |
-| 63 | 02 Data Structures & Algorithms (Coding Interviews) | Bit Manipulation & Math | Prime sieve | ⬜ Todo |
+| 63 | 02 Data Structures & Algorithms (Coding Interviews) | Bit Manipulation & Math | Prime sieve | ✅ Done |
 | 64 | 02 Data Structures & Algorithms (Coding Interviews) | Bit Manipulation & Math | Reservoir sampling | ⬜ Todo |
 | 65 | 02 Data Structures & Algorithms (Coding Interviews) | Interview Patterns & Practice | Problem lists (lineage) | ⬜ Todo |
 | 66 | 02 Data Structures & Algorithms (Coding Interviews) | Interview Patterns & Practice | Recognition & execution | ⬜ Todo |
