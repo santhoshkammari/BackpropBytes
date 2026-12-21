@@ -2932,10 +2932,16 @@
        "kind": "topic",
        "id": "t141",
        "title": "Labels, validation & drift",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/141-labels-validation-drift.html",
+       "source": "content/pages/141.md",
+       "deep_dives": [
+        {
+         "title": "141 — Labels, validation & drift",
+         "url": "topics/t141-labels-validation-and-drift.html",
+         "source": "content/topics/t141-labels-validation-and-drift/report.md"
+        }
+       ]
       },
       {
        "kind": "read",
@@ -7632,6 +7638,7 @@
   "notes/ml-optimization.html",
   "notes/cross-validation.html",
   "notes/evaluation-metrics.html",
+  "learn/141-labels-validation-drift.html",
   "notes/data-exploration.html",
   "notes/data-cleaning-feature-engineering.html",
   "notes/feature-selection-data-splitting.html",
