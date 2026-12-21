@@ -10,7 +10,7 @@ Most training failures are bugs, not bad hyperparameters. Follow a system (data,
 flowchart TD
   A["Training goes bad"] --> B["Single-batch overfit test"]
   B -->|"fails"| C["Step 1: inspect data pipeline"]
-  C --> D["Step 2: initial loss = log(C)?"]
+  C --> D["Step 2: initial loss = ln(C)?"]
   D --> E["Step 3: LR finder"]
   E --> F["Step 4: gradient health checks"]
   F --> G["Step 5: architecture bugs<br/>double softmax"]
@@ -245,7 +245,7 @@ For our sentiment classifier, this check caught: tokenizer using wrong vocabular
 
 Before training, weights are random, so predictions should be roughly uniform over classes. For classification with *C* classes, expected initial loss under CrossEntropyLoss is:
 
-`expected_initial_loss = -log(1/C) = log(C)`
+`expected_initial_loss = -ln(1/C) = ln(C)` (natural log: 2.303 for 10 classes, not log₁₀ = 1)
 
 | **Number of Classes (C)** | **Expected Initial Loss** |
 |---|---|

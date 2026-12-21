@@ -86,7 +86,7 @@ Train/eval split causes many production bugs. Forget `model.eval()` before infer
 
 BatchNorm statistics only as good as batch. Batch size 2 gives mean from two numbers. Terrible estimator. Training gets noisy, erratic. If GPU memory forces small batches, common in detection, segmentation, 3D, skip BatchNorm. Use GroupNorm or LayerNorm. Alternative: `nn.SyncBatchNorm` aggregates statistics across GPUs for larger effective batch.
 
-For convolutional networks, BN normalizes across (B, H, W) for each channel — all spatial positions in all samples share one mean and variance per channel. PyTorch calls this `nn.BatchNorm2d`. Reason: spatial locations inside one channel represent same feature at different positions, so joint normalization makes sense.
+For convolutional networks, BN normalizes across (batch, height, width) for each channel — all spatial positions in all samples share one mean and variance per channel. PyTorch calls this `nn.BatchNorm2d`. Reason: spatial locations inside one channel represent same feature at different positions, so joint normalization makes sense.
 
 BatchNorm changed field. Before 2015, training deeper than ~20 layers meant careful initialization, tiny learning rates, frustration. After BatchNorm, people trained 50-, 100-, 152-layer ResNets routinely. Cost remains: batch dependency, train/eval split, stored running statistics. Those limits pushed search for alternatives.
 

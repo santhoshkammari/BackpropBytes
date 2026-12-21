@@ -15,7 +15,7 @@ flowchart TD
   E --> F["Multi-head: concat heads, times WO"]
   F --> G["Residual add, Pre-Norm"]
   G --> H["Position-wise FFN"]
-  H --> I["Stack N blocks"]
+  H --> I["Stack L blocks"]
   I --> J["Encoder-only, decoder-only, or both"]
 ```
 
@@ -400,7 +400,7 @@ In practice, don't create eight separate weight matrices. Use one big (512, 512)
 <text class="mono s" x="296" y="240">(B,N,512) out</text>
 <text class="s m" x="20" y="282">8 heads × 64 dims ≈ cost of one 512-dim head</text>
 </svg>
-<figcaption>One 512-wide projection is reshaped into 8 heads of 64; each head attends on its own slice, then the slices are joined and mixed by W_O.</figcaption>
+<figcaption>One 512-wide projection is reshaped into 8 heads of 64; each head attends on its own slice, then the slices are joined and mixed by W_O. Shapes read (batch, heads, tokens, head width): B = batch, N = tokens.</figcaption>
 </figure>
 
 ## The Order Problem: Positional Encoding
@@ -616,7 +616,7 @@ x₂ = x₁ + FFN(LayerNorm(x₁))
 
 River analogy: water (token representations) flows past attention station — reaches in, reads water, pours processed result back. Continues to FFN station, same pattern. Main channel (residual stream) keeps flowing, accumulating contributions of each station.
 
-Stack N blocks. Original paper: N = 6. Each block refines representations further — early layers capture syntactic relationships, later layers more abstract semantic ones. Output of final block = **contextualized representations**: every token's vector encodes that token plus its relationship to every other token, refined through six rounds of attention and processing.
+Stack L blocks. Original paper: L = 6. Each block refines representations further — early layers capture syntactic relationships, later layers more abstract semantic ones. Output of final block = **contextualized representations**: every token's vector encodes that token plus its relationship to every other token, refined through six rounds of attention and processing.
 
 ## The Decoder Block and Causal Masking
 
@@ -707,7 +707,7 @@ Filing cabinet analogy applies, but now person with question (decoder) searches 
 
 ## The Full Architecture
 
-Stack N encoder blocks + N decoder blocks. Original: N = 6 each. Complete flow:
+Stack L encoder blocks + L decoder blocks. Original: L = 6 each. Complete flow:
 
 ```text
 INPUT TOKENS
@@ -715,7 +715,7 @@ INPUT TOKENS
   → Encoder Block 1 (self-attention → FFN)
   → Encoder Block 2
   → ...
-  → Encoder Block N
+  → Encoder Block L
   → [Encoder output: contextualized representations]
          ↓ (keys & values flow to every decoder cross-attention layer)
 OUTPUT TOKENS (shifted right by one)
@@ -723,7 +723,7 @@ OUTPUT TOKENS (shifted right by one)
   → Decoder Block 1 (masked self-attn → cross-attn → FFN)
   → Decoder Block 2
   → ...
-  → Decoder Block N
+  → Decoder Block L
   → Linear projection to vocabulary size
   → Softmax
   → Next-token probabilities

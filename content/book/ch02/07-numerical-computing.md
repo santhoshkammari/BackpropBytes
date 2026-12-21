@@ -186,7 +186,7 @@ Trick looks simple. Factor out maximum value:
 
 log(Σ e^aᵢ) = max(a) + log(Σ e^(aᵢ - max(a)))
 
-Why does this work? Because Σ e^aᵢ = e^max(a) · Σ e^(aᵢ - max(a)), and taking log separates it into max(a) + log(Σ e^(aᵢ - max(a))). Now largest exponent in sum is e^(max(a) - max(a)) = e⁰ = 1. Nothing overflows. And at least one term in sum is 1, so argument to log is always at least 1, so we never take log of zero. Answer is mathematically identical to original expression. Numerics are completely different.
+Why does this work? Because Σ e^aᵢ = e^max(a) · Σ e^(aᵢ - max(a)), and taking log separates it into max(a) + log(Σ e^(aᵢ - max(a))). Now largest exponent in sum is e^(max(a) - max(a)) = e⁰ = 1. Nothing overflows. And at least one term in sum is 1, so argument to log is always at least 1, so we never take log of zero. Answer is mathematically identical to original expression. Numerics are completely different. Every log on this page is the natural log (`np.log`), which is what makes e the base of the exponent.
 
 <figure class="dg">
 <svg viewBox="0 0 480 338" role="img" aria-label="Worked example for logits 1000, 1001, 1002. Naive: e to the 1000 overflows to inf. Stable: subtract the max 1002 to get minus 2, minus 1, 0; exponentials 0.135, 0.368, 1; sum 1.503; log 0.408; add back 1002 to get 1002.408. Dividing by the sum gives softmax 0.090, 0.245, 0.665.">

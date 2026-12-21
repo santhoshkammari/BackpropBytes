@@ -490,6 +490,8 @@ When you see `𝒟 = {(x⁽ⁱ⁾, y⁽ⁱ⁾)}ᵢ₌₁ⁿ`, meaning is dataset
 
 **Natural logarithm** `ln(x)` is inverse of exponential `eˣ`. Key ML trick: `ln(a · b) = ln(a) + ln(b)`. Products become sums.
 
+Python and PyTorch spell this function `log`: `np.log` and `torch.log` are the natural log, and `np.log2` is the base-2 log. Papers often write `log` for the natural log too; entropy in bits is the one place that means log₂, and it is written `log₂`.
+
 Remember likelihood `P(data) = ΠᵢP(xᵢ)` that underflows to zero? Take log: `ln P(data) = Σᵢ ln P(xᵢ)`. Now you have sum of manageable negative numbers. This is **log-likelihood**. Maximizing it is same as maximizing likelihood because log is monotonically increasing. Then negate it — optimizers minimize, not maximize — and you get **negative log-likelihood**, which for classification is **cross-entropy loss**:
 
 ```text

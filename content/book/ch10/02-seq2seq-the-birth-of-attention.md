@@ -315,11 +315,11 @@ import torch.nn as nn
 import torch.nn.functional as F
 
 class BahdanauAttention(nn.Module):
-    def __init__(self, encoder_dim, decoder_dim, attention_dim):
+    def __init__(self, encoder_dim, decoder_dim, attn_dim):
         super().__init__()
-        self.W1 = nn.Linear(decoder_dim, attention_dim, bias=False)
-        self.W2 = nn.Linear(encoder_dim, attention_dim, bias=False)
-        self.v = nn.Linear(attention_dim, 1, bias=False)
+        self.W1 = nn.Linear(decoder_dim, attn_dim, bias=False)
+        self.W2 = nn.Linear(encoder_dim, attn_dim, bias=False)
+        self.v = nn.Linear(attn_dim, 1, bias=False)
 
     def forward(self, decoder_state, encoder_outputs):
         # decoder_state:   (batch, decoder_dim)
@@ -337,7 +337,7 @@ class BahdanauAttention(nn.Module):
         # weighted sum of encoder states
         context = torch.bmm(
             weights.unsqueeze(1), encoder_outputs
-        ).squeeze(1)                                  # (batch, enc_dim)
+        ).squeeze(1)                                  # (batch, encoder_dim)
 
         return context, weights
 ```
@@ -357,8 +357,8 @@ class BahdanauAttention(nn.Module):
 <path class="ln" d="M275,74 V90 H395 V74 M335,90 V106" marker-end="url(#b1002ea)"/>
 <rect class="bxa" x="50" y="108" width="80" height="32" rx="5"/><text x="90" y="129" text-anchor="middle">× W₁</text>
 <rect class="bx" x="295" y="108" width="80" height="32" rx="5"/><text x="335" y="129" text-anchor="middle">× W₂</text>
-<text class="mono s m" x="90" y="158" text-anchor="middle">(batch,1,attn)</text>
-<text class="mono s m" x="335" y="158" text-anchor="middle">(batch,src_len,attn)</text>
+<text class="mono s m" x="90" y="158" text-anchor="middle">(batch,1,attn_dim)</text>
+<text class="mono s m" x="335" y="158" text-anchor="middle">(batch,src_len,attn_dim)</text>
 <path class="la" d="M90,164 V190 H199" marker-end="url(#b1002eb)"/>
 <path class="ln" d="M335,164 V190 H231" marker-end="url(#b1002ea)"/>
 <circle class="bxa" cx="215" cy="190" r="14"/><text x="215" y="195" text-anchor="middle">+</text>

@@ -93,7 +93,7 @@ Base picks unit. Log base 2 gives bits, log base e (natural log) gives **nats**,
 
 ### Differential Entropy
 
-When random variable is continuous, replace sum with integral: `h(X) = -∫ p(x) log p(x) dx`. Gaussian with variance σ² has differential entropy `½ log(2πeσ²)`. Wider Gaussians have higher entropy because more spread means more uncertainty about where sample lands.
+When random variable is continuous, replace sum with integral: `h(X) = -∫ p(x) log p(x) dx` (here and below, the natural log, so the unit is nats). Gaussian with variance σ² has differential entropy `½ log(2πeσ²)`. Wider Gaussians have higher entropy because more spread means more uncertainty about where sample lands.
 
 Oddity: unlike discrete entropy, differential entropy can be **negative**. Very peaked distribution packs so much probability into tiny region that average surprise drops below zero. Strange first time you compute it, but practical trouble is rare. Quirk of continuous formulation, not sign of failure.
 
@@ -141,11 +141,13 @@ Imagine weather app predicts sunny 90%, rainy 8%, cloudy 2%. Real weather is sun
 
 `H(P, Q) = -Σ p(x) log q(x)`
 
-Think of it this way. Entropy H(P) gives minimum average bits needed to encode weather with perfect model. Cross-entropy H(P, Q) gives bits you actually need when using imperfect model Q. Difference is waste: bits spent on being wrong.
+From here to the end of the page, `log` is the natural log and every number is in **nats**, the unit `nn.CrossEntropyLoss` reports. The entropy section above used log₂ and bits; 1 nat ≈ 1.4427 bits.
+
+Think of it this way. Entropy H(P) gives minimum average cost needed to encode weather with perfect model. Cross-entropy H(P, Q) gives cost you actually need when using imperfect model Q. Difference is waste: nats spent on being wrong.
 
 If Q matches P perfectly, cross-entropy equals entropy. Encoding is optimal. If Q is poor approximation, cross-entropy rises. Like tourist using phrasebook for wrong country. Some communication happens, but effort is much higher than for local speaker.
 
-Key connection: when you call `nn.CrossEntropyLoss()` in PyTorch, you compute exactly this. One-hot label is P (truth), softmax output is Q (model belief). Loss measures extra bits wasted because model does not match reality. For binary classification, it reduces to `-[y log(q) + (1-y) log(1-q)]`. That formula is pure information theory.
+Key connection: when you call `nn.CrossEntropyLoss()` in PyTorch, you compute exactly this. One-hot label is P (truth), softmax output is Q (model belief). Loss measures extra nats wasted because model does not match reality. For binary classification, it reduces to `-[y log(q) + (1-y) log(1-q)]`. That formula is pure information theory.
 
 Another key connection: minimizing cross-entropy loss is equivalent to maximum likelihood estimation. Both ask: make Q match P as closely as possible. One comes from information theory, one from statistics. Both land on same optimization problem.
 
@@ -265,7 +267,7 @@ KL divergence asymmetry can be problem. **Jensen-Shannon divergence** (JSD) fixe
 
 `JSD(P ‖ Q) = ½ D_KL(P ‖ M) + ½ D_KL(Q ‖ M)`
 
-JSD is symmetric, bounded between 0 and 1 with log base 2, and its square root is proper metric. Original GAN discriminator loss implicitly estimates JSD between real and generated data. Elegant, but practical problem appears early in training: if real and generated distributions do not overlap, JSD saturates and gives no useful gradient. Wasserstein GANs were built for this. Wasserstein distance still gives meaningful gradients when distributions are disjoint.
+JSD is symmetric, bounded between 0 and ln 2 ≈ 0.693 in nats (0 to 1 bit with log₂), and its square root is a proper metric. Original GAN discriminator loss implicitly estimates JSD between real and generated data. Elegant, but practical problem appears early in training: if real and generated distributions do not overlap, JSD saturates and gives no useful gradient. Wasserstein GANs were built for this. Wasserstein distance still gives meaningful gradients when distributions are disjoint.
 
 Phrasebook analogy extends here. KL divergence asks how much harder it is for you, speaking model-Q-language, to communicate in country-P. JSD seats both speakers at one table and measures total miscommunication in both directions. Wasserstein distance asks different question: how much physical effort does it take to rearrange one language into other?
 
