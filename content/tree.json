@@ -1816,10 +1816,16 @@
        "kind": "topic",
        "id": "t49",
        "title": "Binary search",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/49-binary-search.html",
+       "source": "content/pages/49.md",
+       "deep_dives": [
+        {
+         "title": "049 — Binary search",
+         "url": "topics/t049-binary-search.html",
+         "source": "content/topics/t049-binary-search/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7614,6 +7620,7 @@
   "learn/44-stacks-queues.html",
   "learn/45-two-pointers.html",
   "learn/46-sliding-window.html",
+  "learn/49-binary-search.html",
   "notes/mathematical-notation.html",
   "notes/linear-algebra.html",
   "notes/calculus.html",
