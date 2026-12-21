@@ -3911,10 +3911,16 @@
        "kind": "topic",
        "id": "t212",
        "title": "Pretraining recipes",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/212-pretraining-recipes.html",
+       "source": "content/pages/212.md",
+       "deep_dives": [
+        {
+         "title": "212 — Pretraining recipes",
+         "url": "topics/212-pretraining-recipes.html",
+         "source": "content/topics/212-pretraining-recipes/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7662,6 +7668,7 @@
   "notes/optimization-algorithms-schedules.html",
   "notes/training-techniques-normalization-regularization-gradients.html",
   "notes/training-debugging-stability.html",
+  "learn/212-pretraining-recipes.html",
   "notes/scaling-efficiency.html",
   "notes/training-deep-networks-nice-to-know-training-deep-networks.html",
   "notes/recurrent-models-rnn-lstm-gru.html",
