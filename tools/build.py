@@ -116,6 +116,16 @@ reads_in = lambda p, s: [r for r in reads if r["part"] == p and r["section"] == 
 guides_in = lambda p, s: [g for g in guides if g["part"] == p and g["section"] == s]
 pos = {u: i for i, (_, u) in enumerate(order)}
 
+# Runnable notebooks live in notebooks/<part number>/<section slug>.ipynb (repo root, not under content/).
+# A section with a notebook gets an "Open in Colab" badge on its part page.
+NB_DIR = os.path.join(os.path.dirname(os.path.abspath(SRC)), "notebooks")
+NB_COLAB = "https://colab.research.google.com/github/santhoshkammari/BackpropBytes/blob/main/notebooks"
+
+
+def notebook_href(part, section):
+    rel = "%s/%s.ipynb" % (part[:2], slug(section))
+    return "%s/%s" % (NB_COLAB, rel) if os.path.isfile(os.path.join(NB_DIR, rel)) else None
+
 
 def prev_next(url):
     i = pos.get(url)
@@ -274,6 +284,10 @@ ul.rows li>a:hover{background:var(--band);color:var(--ink)}ul.rows li.up>span{co
 .chips a{color:var(--fg)}
 .btn,.chips a.pri{display:inline-flex;align-items:center;gap:.5em;font:500 14px/1 var(--mono);padding:11px 16px 12px;border-radius:999px;border:1px solid var(--accent);background:var(--accent);color:var(--on-accent);text-decoration:none;transition:background-color .2s,color .2s,border-color .2s}
 .btn:hover,.chips a.pri:hover{background:var(--fg);border-color:var(--fg);color:var(--bg)}
+.nbrun{margin:-2px 0 12px}
+.colab{display:inline-flex;align-items:center;gap:8px;font:500 12.5px/1 var(--mono);padding:7px 13px;border:1px solid var(--mark);border-radius:999px;background:var(--band);color:var(--fg);text-decoration:none}
+.colab:hover{border-color:var(--rule);color:var(--ink)}
+.colab svg{width:13px;height:13px;fill:currentColor;flex:0 0 auto}
 .note{border:1px solid var(--faint);border-left:3px solid var(--rule);border-radius:6px;padding:12px 16px;background:var(--band);font-size:13px}
 /* article */
 article{font-size:15px;line-height:1.7;overflow-wrap:break-word}
@@ -622,7 +636,12 @@ for pi, p in enumerate(parts):
          + (f" · <a href='../{syllabus[p]['url']}'>full syllabus ({syllabus[p]['count']} subtopics)</a>" if p in syllabus else "")
          + f"</p><div class='bar'><i style='width:{pct}%'></i></div>"]
     for s in sections_of[p]:
-        b.append(f"<h2 id='{slug(s)}'>{esc(s)}</h2><ul class='rows'>")
+        b.append(f"<h2 id='{slug(s)}'>{esc(s)}</h2>")
+        nb = notebook_href(p, s)
+        if nb:
+            b.append(f"<p class='nbrun'><a class='colab' href='{esc(nb)}' target='_blank' rel='noopener'>"
+                     "<svg viewBox='0 0 16 16' aria-hidden='true'><path d='M5 3.2v9.6L13 8z'/></svg>Open in Colab</a></p>")
+        b.append("<ul class='rows'>")
         for t in [x for x in ts if x["section"] == s]:
             lab = {"done": "Done", "wip": "In progress", "up": "Upcoming"}[t["status"]]
             inner = f"<span class='n'>{t['id']}</span><span>{esc(t['task'])}</span><span class='b {t['status']}'>{lab}</span>"
