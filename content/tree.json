@@ -2613,10 +2613,16 @@
        "kind": "topic",
        "id": "t115",
        "title": "Causal inference: correlation → graphs → quasi-experiments → ML estimators",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/115-causal-inference-correlation-graphs-quasi-experiments-ml-estimators.html",
+       "source": "content/pages/115.md",
+       "deep_dives": [
+        {
+         "title": "115 — Causal inference: correlation → graphs → quasi-experiments → ML estimators",
+         "url": "topics/115-causal-inference.html",
+         "source": "content/topics/115-causal-inference/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7626,6 +7632,7 @@
   "notes/gaussian-processes-bayesian-optimization.html",
   "notes/probabilistic-bayesian-ml-nice-to-know-probabilistic-bayesian-ml.html",
   "notes/mathematical-foundations-nice-to-know-mathematical-foundations.html",
+  "learn/115-causal-inference-correlation-graphs-quasi-experiments-ml-estimators.html",
   "notes/ml-overview-workflow.html",
   "notes/scikit-learn.html",
   "notes/bias-variance-overfitting.html",
