@@ -3920,10 +3920,16 @@
        "kind": "topic",
        "id": "t213",
        "title": "Putting scale together",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/213-putting-scale-together.html",
+       "source": "content/pages/213.md",
+       "deep_dives": [
+        {
+         "title": "213 — Putting scale together",
+         "url": "topics/t213-putting-scale-together.html",
+         "source": "content/topics/t213-putting-scale-together/report.md"
+        }
+       ]
       },
       {
        "kind": "read",
@@ -7662,6 +7668,7 @@
   "notes/optimization-algorithms-schedules.html",
   "notes/training-techniques-normalization-regularization-gradients.html",
   "notes/training-debugging-stability.html",
+  "learn/213-putting-scale-together.html",
   "notes/scaling-efficiency.html",
   "notes/training-deep-networks-nice-to-know-training-deep-networks.html",
   "notes/recurrent-models-rnn-lstm-gru.html",

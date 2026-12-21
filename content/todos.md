@@ -218,7 +218,7 @@ Status: ✅ Done · 🟡 In progress · ⬜ Todo
 | 210 | 05 Deep Learning | Training at Scale — Memory, Precision, Parallelism, Scaling Laws | Clusters & scheduling | ⬜ Todo |
 | 211 | 05 Deep Learning | Training at Scale — Memory, Precision, Parallelism, Scaling Laws | Scaling laws | ⬜ Todo |
 | 212 | 05 Deep Learning | Training at Scale — Memory, Precision, Parallelism, Scaling Laws | Pretraining recipes | ⬜ Todo |
-| 213 | 05 Deep Learning | Training at Scale — Memory, Precision, Parallelism, Scaling Laws | Putting scale together | ⬜ Todo |
+| 213 | 05 Deep Learning | Training at Scale — Memory, Precision, Parallelism, Scaling Laws | Putting scale together | ✅ Done |
 | 214 | 05 Deep Learning | Training Lifecycle & Reuse — Checkpoints, Curricula, Transfer, PEFT, Distillation | Checkpointing infrastructure | ⬜ Todo |
 | 215 | 05 Deep Learning | Training Lifecycle & Reuse — Checkpoints, Curricula, Transfer, PEFT, Distillation | Curriculum learning & data ordering | ⬜ Todo |
 | 216 | 05 Deep Learning | Training Lifecycle & Reuse — Checkpoints, Curricula, Transfer, PEFT, Distillation | Transfer learning | ⬜ Todo |
