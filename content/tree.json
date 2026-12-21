@@ -4896,10 +4896,16 @@
        "kind": "topic",
        "id": "t292",
        "title": "Attributing a prediction to pixels",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/292-attributing-a-prediction-to-pixels.html",
+       "source": "content/pages/292.md",
+       "deep_dives": [
+        {
+         "title": "292 — Attributing a prediction to pixels",
+         "url": "topics/292-attributing-a-prediction-to-pixels.html",
+         "source": "content/topics/292-attributing-a-prediction-to-pixels/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7678,6 +7684,7 @@
   "notes/detection-segmentation.html",
   "notes/modern-vision.html",
   "notes/cnns-computer-vision-nice-to-know-cnns-computer-vision.html",
+  "learn/292-attributing-a-prediction-to-pixels.html",
   "notes/interpretability-visualization.html",
   "notes/text-pipeline-from-raw-text-to-features.html",
   "notes/embeddings-tokenization.html",
