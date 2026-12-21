@@ -4938,10 +4938,16 @@
        "kind": "topic",
        "id": "t295",
        "title": "Production systems",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/295-production-systems.html",
+       "source": "content/pages/295.md",
+       "deep_dives": [
+        {
+         "title": "295 — Production systems",
+         "url": "topics/295-production-systems.html",
+         "source": "content/topics/295-production-systems/report.md"
+        }
+       ]
       }
      ]
     }
@@ -7679,6 +7685,7 @@
   "notes/modern-vision.html",
   "notes/cnns-computer-vision-nice-to-know-cnns-computer-vision.html",
   "notes/interpretability-visualization.html",
+  "learn/295-production-systems.html",
   "notes/text-pipeline-from-raw-text-to-features.html",
   "notes/embeddings-tokenization.html",
   "notes/the-nlp-task-landscape.html",
