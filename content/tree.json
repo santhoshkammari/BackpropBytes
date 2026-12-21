@@ -2313,10 +2313,16 @@
        "kind": "topic",
        "id": "t91",
        "title": "Cross-entropy & KL divergence",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/91-cross-entropy-kl-divergence.html",
+       "source": "content/pages/91.md",
+       "deep_dives": [
+        {
+         "title": "091 — Cross-entropy & KL divergence",
+         "url": "topics/091-cross-entropy-and-kl-divergence.html",
+         "source": "content/topics/091-cross-entropy-and-kl-divergence/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7619,6 +7625,7 @@
   "notes/calculus.html",
   "notes/optimization.html",
   "notes/probability-statistics.html",
+  "learn/91-cross-entropy-kl-divergence.html",
   "notes/information-theory.html",
   "notes/bayesian-fundamentals.html",
   "notes/probabilistic-models-inference.html",

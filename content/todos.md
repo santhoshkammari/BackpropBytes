@@ -96,7 +96,7 @@ Status: ✅ Done · 🟡 In progress · ⬜ Todo
 | 88 | 03 Mathematical Foundations | Probability: Axioms → Random Variables → Expectation → Limit Theorems | Limit theorems & concentration | ⬜ Todo |
 | 89 | 03 Mathematical Foundations | Information Theory: Entropy → Cross-Entropy → KL → Mutual Information | The Bigger Picture: Why ML Speaks Information Theory | ⬜ Todo |
 | 90 | 03 Mathematical Foundations | Information Theory: Entropy → Cross-Entropy → KL → Mutual Information | Entropy | ⬜ Todo |
-| 91 | 03 Mathematical Foundations | Information Theory: Entropy → Cross-Entropy → KL → Mutual Information | Cross-entropy & KL divergence | ⬜ Todo |
+| 91 | 03 Mathematical Foundations | Information Theory: Entropy → Cross-Entropy → KL → Mutual Information | Cross-entropy & KL divergence | ✅ Done |
 | 92 | 03 Mathematical Foundations | Information Theory: Entropy → Cross-Entropy → KL → Mutual Information | Mutual information | ⬜ Todo |
 | 93 | 03 Mathematical Foundations | Information Theory: Entropy → Cross-Entropy → KL → Mutual Information | Coding & channels | ⬜ Todo |
 | 94 | 03 Mathematical Foundations | Estimation & Bayesian Inference: MLE → MAP → Full Posterior | Maximum likelihood | ⬜ Todo |
