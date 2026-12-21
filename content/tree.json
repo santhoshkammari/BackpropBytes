@@ -2645,7 +2645,13 @@
    "title": "04 Classical Machine Learning",
    "url": "parts/04-classical-machine-learning.html",
    "syllabus": "syllabus/04-classical-machine-learning.html",
-   "deep_dives": [],
+   "deep_dives": [
+    {
+     "title": "Part 04 capstone: who should the bank call?",
+     "url": "topics/part04-capstone.html",
+     "source": "content/topics/part04-capstone/report.md"
+    }
+   ],
    "sections": [
     {
      "id": "s4_0",
