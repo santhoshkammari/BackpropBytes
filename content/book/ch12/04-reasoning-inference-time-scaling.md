@@ -305,6 +305,8 @@ But what if model itself learned reasoning? What if, instead of being told to "t
 
 That paradigm shift sits behind OpenAI's o1 (September 2024) and o3 (December 2024), and behind what people call **thinking tokens**. These models generate long reasoning chains — sometimes hundreds or thousands of tokens — in internal "thinking" phase before visible response. User gets summary of thinking, not raw chain.
 
+**Update (December 2026):** thinking is now built into flagship models rather than a separate o-series. OpenAI's current lineup is the GPT-6 family, Claude is at Fable 5.2 and Opus 5.5, and DeepSeek at V4.1 Flash 1214 ([OpenAI models](https://platform.openai.com/docs/models), [Claude models](https://platform.claude.com/docs/en/models/overview), [DeepSeek](https://api-docs.deepseek.com/quick_start/pricing)).
+
 Back to chess. Standard CoT is giving blitz player paper during game; player can jot calculations but still plays blitz with existing skill. Thinking tokens differ. Player has been *trained* to think deeply. Player practices analyzing positions, considering counterarguments, revising evaluations. Player takes more time on hard positions, less on easy ones. Deliberation becomes internal.
 
 Results clear. On 2024 AIME (American Invitational Mathematics Examination), o1 scored 83%. GPT-4o scored 13%. Same underlying transformer architecture. Same rough parameter scale. Difference is mostly inference-time computation — and fact that o1 was *trained* to use that computation well.
@@ -704,6 +706,8 @@ How know any of this works? Field converged on standard benchmarks. Watching sco
 **GSM8K** (Grade School Math 8K) contains 8,500 grade-school math word problems, each needing 2–8 reasoning steps. At release, state of art scored about 50–60%. Chain-of-thought pushed that above 80%. Self-consistency pushed into 90s. By 2024, best models reached 96–97%, and benchmark is widely seen as saturated — too easy for frontier models. Saturation itself shows how far reasoning techniques advanced.
 
 **MATH** contains 12,500 competition-level math problems — high school contests through early undergraduate. Much harder. Best models reach about 70–72% as of 2024. Gap between GSM8K (near-perfect) and MATH (still 30% wrong) shows huge progress on multi-step arithmetic, but genuine mathematical reasoning — creative decomposition, novel proof strategies, abstract thought — remains frontier.
+
+**Update (December 2026):** MATH is no longer the hard ceiling. Frontier evaluation now leans on Humanity's Last Exam (2,500 questions, published in Nature 649:1139–1146) and FrontierMath ([HLE](https://lastexam.ai/), [FrontierMath](https://epoch.ai/frontiermath)).
 
 **AIME** is benchmark behind o1 result: 83% versus GPT-4o's 13%. These competition problems challenge top math students. Pattern matching alone not enough. Genuine creative problem-solving required.
 

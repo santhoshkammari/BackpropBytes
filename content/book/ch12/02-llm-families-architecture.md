@@ -82,6 +82,8 @@ GPT-3 training cost: ~$4.6M. 96 layers, 96 heads, 12,288-dim hidden. Created API
 
 **GPT-4** (2023) and **GPT-4o** (2024) added multimodal inputs (images, audio, text) and improved reasoning. GPT-4 passes bar exam, writes production code. Architecture undisclosed, widely rumored **Mixture-of-Experts**. GPT-4o: native audio + vision, omni-modal, 2× faster, half cost of GPT-4 Turbo.
 
+**Update (December 2026):** the lineage continued into the GPT-6 family. OpenAI's current flagship is GPT-6.3 Astra, with GPT-6.2 Sol, GPT-6.1 Terra and GPT-6 Luna below it ([OpenAI models](https://platform.openai.com/docs/models)).
+
 Throughline: architecture barely changed across six years. Each generation removed a constraint via scale or training signal. GPT-1: pre-training transfers. GPT-2: skip fine-tuning. GPT-3: use few-shot prompting. InstructGPT: align models. GPT-4: add modalities. OpenAI core thesis: good enough architecture, scaled far enough, beats any amount of architectural cleverness at small scale.
 
 <figure class="dg">
@@ -145,6 +147,8 @@ LLaMA-1 introduced component combination that became modern standard: **RoPE** (
 LLaMA moment was pivotal. Before LLaMA: pay OpenAI API costs forever, or spend millions training own model. After LLaMA: download 7B model, fine-tune on restaurant data for few hundred dollars of GPU time, deploy on own servers. No API dependency. No per-token costs. Full behavior control. AI economics changed overnight.
 
 7B model runs on gaming laptop, carries coherent restaurant conversation. In 2020 that required 175B params and data center. Engine got smaller. Fuel got better.
+
+**Update (December 2026):** Meta's lineup has moved past the LLaMA name: it now ships the Muse family (Muse Spark Open, Muse Glimmer 1.5) ([llama.com/models](https://www.llama.com/models/)).
 
 ## Inside the Modern LLM Block — RMSNorm and SwiGLU
 
@@ -446,7 +450,7 @@ Real models use 128-dim head vectors. RoPE pairs up dimensions: (dim 1, dim 2), 
 #   Both together           = full position information
 ```
 
-RoPE's superpower: **context length extension**. Positions encoded as rotation frequencies — scale them for longer sequences. **Linear interpolation**: divide all position indices by factor (4K→16K: divide by 4). **NTK-aware scaling**: adjust base frequency. **YaRN**: scaling + attention temperature adjustments per dimension. LLaMA-3 trains at 8K, extends to 128K — RoPE structure supports graceful stretching.
+RoPE's superpower: **context length extension**. Positions encoded as rotation frequencies — scale them for longer sequences. **Linear interpolation**: divide all position indices by factor (4K→16K: divide by 4). **NTK-aware scaling**: adjust base frequency. **YaRN**: scaling + attention temperature adjustments per dimension. LLaMA-3 trains at 8K, extends to 128K — RoPE structure supports graceful stretching. By December 2026 the leading models advertise 1M-token context: Gemini 4, Claude's current models and DeepSeek V4 ([Gemini models](https://ai.google.dev/gemini-api/docs/models), [Claude models](https://platform.claude.com/docs/en/models/overview), [DeepSeek models](https://api-docs.deepseek.com/quick_start/pricing)).
 
 Alternative: **ALiBi** (Attention with Linear Biases), used in Falcon and MPT. Adds linear penalty to attention scores by distance — farther tokens get bigger score reduction. Simpler, extrapolates well. Less expressive than RoPE. By 2024, RoPE won: LLaMA, Mistral, Qwen, Phi all use it. ALiBi fades from new architectures.
 
@@ -941,6 +945,8 @@ Main engineering challenge: **load balancing**. Without intervention, router col
 
 MoE deal: Mixtral 8×7B gives GPT-3.5-class quality, fraction of GPU compute cost — only 13B params active per token. Catch: full 47B params still need to fit in memory — saving compute, not memory. Quantization (covered later) makes that manageable.
 
+**Update (December 2026):** Mistral's current lineup is Mistral 5 Nano/Flash, Mistral Large 4, Mistral Small 4 and Ministral 3 ([Mistral models](https://docs.mistral.ai/getting-started/models/models_overview/)). MoE is now the default shape at the frontier — Qwen4-35B-A3B, for example, is a 57B MoE ([Qwen](https://huggingface.co/Qwen)).
+
 ## The Broader Landscape — Claude, Gemini, DeepSeek, Phi
 
 GPT, LLaMA, Mistral not alone. Other families introduced distinctive ideas worth knowing — interviews, production decisions, field evolution.
@@ -954,6 +960,8 @@ GPT, LLaMA, Mistral not alone. Other families introduced distinctive ideas worth
 **Phi** (Microsoft) challenged "scale is all you need." Phi-1 (1.3B) trained on textbook-quality data + synthetic examples from larger models. Matched models 10× its size on coding benchmarks. Phi-2 (2.7B), Phi-3 (3.8B) continued thesis: *data quality > data quantity*. Phone, laptop, edge deployment — small, well-trained model is surprisingly capable.
 
 **Qwen** (Alibaba) and **Yi** (01.AI): leading Chinese open-weight families. Strong multilingual + coding. Qwen-2 ships 0.5B–72B, competes with LLaMA-3 class on many benchmarks.
+
+**Update (December 2026):** every family above has moved several generations. Claude's current models are Fable 5.2, Opus 5.5, Sonnet 5.5 and Haiku 5.5, all with 1M context ([Claude models](https://platform.claude.com/docs/en/models/overview)); Gemini 4 comes as Carbon, Neon and Helium ([Gemini models](https://ai.google.dev/gemini-api/docs/models)); DeepSeek's current API models are V4.1 Flash 1214 and V4 Pro 0813 ([DeepSeek](https://api-docs.deepseek.com/quick_start/pricing)); Qwen ships Qwen4-35B-A3B and Qwen3.8 models ([Qwen](https://huggingface.co/Qwen)).
 
 Strip away names and marketing: Claude, Gemini, LLaMA, Mistral, Qwen, DeepSeek all share same engine block — decoder-only transformer, pre-norm + RMSNorm, SwiGLU FFN, RoPE. Differ in fuel (training data), tuning (alignment), turbochargers (MoE, MLA), paint job (API vs. open weights). Same engine.
 
@@ -969,6 +977,8 @@ Capability gap between closed and open shrinking fast. LLaMA-3 405B approaches G
 
 Prototyping: use GPT-4 API. Fastest path to working demo. Production at scale: own open-weight model — dramatically cheaper, more controllable. No universal right answer. Right answer for specific constraints.
 
+**Update (December 2026):** API prices now span roughly 80×: GPT-6 Luna is $0.10/$0.50 per million tokens, GPT-6.3 Astra $8/$40, Claude Opus 5.5 $4/$20 and Fable 5.2 $8/$40 ([OpenAI pricing](https://platform.openai.com/docs/pricing), [Claude models](https://platform.claude.com/docs/en/models/overview)).
+
 No clean framework for this decision. Every project: spreadsheet weighing latency, cost, privacy, quality — answer always "it depends." Honest ambiguity. Anyone saying always use open or always use closed APIs is selling something.
 
 ## Model Cards and Responsible Release
@@ -982,6 +992,8 @@ Good model card includes: training data composition, benchmark results with meth
 Deploy model without understanding limitations → chatbot confidently tells peanut-allergy customer pad thai is nut-free (it isn't). Model cards won't prevent every failure — minimum baseline for responsible deployment. Checklist forces thinking about failures before they happen.
 
 Open-weight releases (LLaMA): detailed model cards. Closed models (GPT-4): "system card" substantially less detailed. Some releases — smaller labs racing to publish — minimal documentation. Trend toward more transparency. Not there yet.
+
+**Update (December 2026):** documentation is now partly regulation: under the EU AI Act, general-purpose model providers have technical-documentation duties since August 2025 ([EU AI Act timeline](https://artificialintelligenceact.eu/implementation-timeline/)).
 
 ## The Converged Recipe
 
@@ -1016,6 +1028,8 @@ This recipe: engine block. Same across almost every family — LLaMA, Mistral, Q
 **Efficiency innovations** — MoE (Mixtral, Gemini), sliding window attention (Mistral), MLA (DeepSeek). Turbochargers — don't change what engine does, change how fast and cheap it runs.
 
 Know this recipe → reading new model papers is fast. Scan for deviations. DeepSeek-V2 MLA replaces GQA — read that section. Mamba state-space layers replace entire attention — major departure. Jamba mixes Mamba and transformer — hybrid. Recipe is baseline. Deviations are signal.
+
+**Update (December 2026):** the recipe still holds, with two shifts: MoE is now standard at the frontier (Qwen4-35B-A3B, DeepSeek V4, Gemini 4) and context windows have reached 1M tokens ([Qwen](https://huggingface.co/Qwen), [Gemini models](https://ai.google.dev/gemini-api/docs/models)).
 
 ## Recall
 1. Give three reasons decoder-only models won over encoder-decoder models.

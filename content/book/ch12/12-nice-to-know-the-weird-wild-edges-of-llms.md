@@ -329,6 +329,8 @@ GPT-4 numbers are not officially published, but estimates based on likely cluste
 
 Surprising part: training is one-time cost. Inference is forever. Within months of deployment, total energy serving ChatGPT queries to millions of users exceeded energy spent training model. Single ChatGPT query uses roughly 10x energy of Google search. Multiply by hundreds of millions of queries per day, numbers get sobering.
 
+**Update (December 2026):** at fleet scale, the IEA puts data centres at about 1.5% of world electricity in 2024 (415 TWh), projected to reach ~945 TWh by 2030 ([IEA Energy and AI](https://www.iea.org/reports/energy-and-ai)).
+
 <figure class="dg">
 <svg viewBox="0 0 480 262" role="img" aria-label="Training energy: GPT-3 about 1,300 megawatt-hours, about 120 US homes for a year; GPT-4 estimated 5,000 to 10,000. Training carbon: GPT-3 about 550 tons of CO2; GPT-4 estimated 2,500 to 5,000 tons. One ChatGPT query uses about 10 times the energy of a Google search.">
 <text class="s m" x="20" y="20">training energy (MWh)</text>
@@ -386,6 +388,8 @@ If bitter lesson is right — scale matters most — then whoever controls hardw
 **Compute governance** is emerging field about who gets access to computational resources needed to train frontier AI models, and under what conditions. It spans chip export controls, datacenter regulations, “know your customer” requirements for cloud compute providers, and mandatory reporting when training runs pass certain thresholds.
 
 US has led with export controls restricting sale of advanced AI chips — especially Nvidia’s A100 and H100 — to China and other countries of concern. Logic is straightforward: if frontier AI capabilities need frontier hardware, restricting hardware is one of few real chokepoints. Unlike software or algorithms, which copy and spread easily, physical chips must be manufactured in specific facilities — mainly TSMC in Taiwan — and shipped through traceable supply chains.
+
+**Update (December 2026):** the chips in question are now several generations past the A100/H100: NVIDIA's current data-centre systems are Blackwell (GB200 NVL72) and Rubin (Vera Rubin NVL72) ([Vera Rubin NVL72](https://www.nvidia.com/en-us/data-center/vera-rubin-nvl72/)).
 
 In October 2023, Biden administration issued executive order requiring companies to notify government before starting training runs above certain compute threshold (roughly 10²⁶ floating-point operations, enough to train GPT-4-class model). EU’s AI Act imposes obligations on providers of “general-purpose AI models” above similar thresholds, including mandatory risk assessments and incident reporting.
 

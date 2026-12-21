@@ -588,6 +588,8 @@ Chinchilla changed *how* labs allocate compute. It also exposed looming problem:
 
 A 1-trillion-parameter model, by Chinchilla rule, needs 20 trillion tokens. Entire publicly available internet — Common Crawl, books, code, Wikipedia, everything — is estimated at 5 to 15 trillion tokens of reasonable quality. We are already scraping edges.
 
+**Update (December 2026):** Epoch AI estimates the total stock of public human text at about 300 trillion tokens (90% CI 100T–1000T) and expects it to be fully used between 2026 and 2032 ([Epoch AI](https://epoch.ai/publications/will-we-run-out-of-data-limits-of-llm-scaling-based-on-human-generated-data)).
+
 This “data wall” drove several responses. Meta’s LLaMA deliberately over-trains: LLaMA-7B trained on 1 trillion tokens, roughly 7× Chinchilla-optimal amount. Reason is pragmatic. Chinchilla optimizes training compute, but inference cost depends on model *size*, not training duration. Smaller model trained longer is cheaper to deploy. When serving millions of users, few extra training weeks pay back many times in cheaper inference.
 
 Synthetic data — models generating training data for other models — is another escape route. It works surprisingly well for code and mathematics, where generated outputs can be verified for correctness. But risk is **model collapse**: distributional biases compound over generations, like photocopying photocopy until only darkest marks survive.
@@ -601,6 +603,8 @@ No one knows right path with certainty. Questions here stay wide open. That is p
 Put theory on hardware. Training 7B-parameter model requires multiple GPUs working in lockstep. Training 70B model requires hundreds. Physical infrastructure matters as much as algorithms.
 
 Modern training cluster is built from **nodes**, each with 8 high-end GPUs (typically NVIDIA H100s). Inside node, GPUs communicate through **NVLink**, proprietary interconnect providing up to 900 GB/s bidirectional bandwidth per GPU. Fast enough that GPUs inside node can share data almost like own memory.
+
+**Update (December 2026):** the frontier node has outgrown 8 GPUs. GB200 NVL72 packs 72 Blackwell GPUs with 13.4 TB of HBM3E and 130 TB/s of NVLink, and Vera Rubin NVL72 (72 Rubin GPUs, 288 GB HBM4 each, 3 TB/s per GPU) is available now ([GB200 NVL72](https://www.nvidia.com/en-us/data-center/gb200-nvl72/), [Vera Rubin NVL72](https://www.nvidia.com/en-us/data-center/vera-rubin-nvl72/)).
 
 Between nodes, interconnect is **InfiniBand**, providing 400 Gbps with latencies around 1–2 microseconds. Fast by networking standards, but roughly 18× slower than NVLink. This asymmetry shapes distributed training strategy.
 

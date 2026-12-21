@@ -260,6 +260,8 @@ Answer comes from activations. ~1% of weight channels consistently produce large
 
 AWQ produces slightly better quality than GPTQ at same bit width (~0.1–0.2 perplexity points closer to FP16 baseline), quantizes faster, integrates well with vLLM for production serving. Default choice for GPU deployment in 2024.
 
+**Update (December 2026):** AWQ and GPTQ remain supported, but on current GPUs the default has moved to FP8 and block-scaled 4-bit formats (NVFP4, MXFP4). vLLM supports them all, and NVIDIA's Model Optimizer (renamed from TensorRT Model Optimizer on 8 December 2025) is the toolkit that produces NVFP4 checkpoints ([vLLM](https://docs.vllm.ai/), [Model Optimizer](https://github.com/NVIDIA/Model-Optimizer)).
+
 ### GGUF: The Laptop Format
 
 GPTQ and AWQ are GPU-first formats. **GGUF** (GPT-Generated Unified Format) = completely different: format used by llama.cpp, designed for **CPU inference**. This lets you run 7B model on MacBook with no GPU.
@@ -336,6 +338,8 @@ Everything above happens *after* training. What if model could learn to be quant
 Downside: QAT requires training/fine-tuning model = expensive. For most practitioners, PTQ methods (GPTQ, AWQ) good enough. QAT worth it when pushing extreme compression (2-bit) or when every perplexity fraction matters.
 
 Recent work: EfficientQAT (2024) made this more accessible — 2-bit 70B model on single A100 in ~41 hours, &lt;3% accuracy degradation. On frontier, Microsoft demonstrated **BitNet** — models trained from scratch in 1-bit (ternary: -1, 0, +1) — would fundamentally change hardware requirements for inference. Whether 1-bit models become practical for mainstream use remains uncertain, but direction is fascinating.
+
+**Update (December 2026):** BitNet has shipped further: bitnet.cpp 1.0, the BitNet-b1.58-2B-4T model, a GPU kernel and, in 2026, embedding models ([BitNet](https://github.com/microsoft/BitNet)). EfficientQAT was published at ACL 2025 ([arXiv 2407.11062](https://arxiv.org/abs/2407.11062)).
 
 ## The Fine-Tuning Memory Wall
 

@@ -41,6 +41,8 @@ Make it concrete. Say 7-billion-parameter model in 16-bit precision. That is 14 
 
 Then **decode phase** starts. Model generates one token at time. Each forward pass for one new token must read all 14 GB of weights from GPU memory, but compute for one token is tiny. NVIDIA A100 has about 312 TFLOPS compute but only 2 TB/s memory bandwidth. In single-token decode, time mostly goes to moving weights from memory to compute cores. Arithmetic units wait.
 
+**Update (December 2026):** newer hardware doesn't change the conclusion: an H100 has 80 GB of HBM3 at 3.35 TB/s, still a small fraction of its compute capacity ([NVIDIA H100](https://www.nvidia.com/en-us/data-center/h100/)). Decode stays memory-bandwidth-bound.
+
 This is **memory-bandwidth-bound** regime. Defining trait of LLM serving. Back to restaurant: chef (compute) fast, but walk from pantry (memory) to stove (compute cores) takes forever compared with cooking. Chef spends course in hallway, not chopping vegetables.
 
 <figure class="dg">
@@ -363,6 +365,8 @@ With KV cache, continuous batching, PagedAttention, speculative decoding, tensor
 
 **vLLM** is most adopted open-source serving engine as of 2024. It pioneered PagedAttention, supports continuous batching, ships OpenAI-compatible API, and runs on NVIDIA and AMD GPUs. Written in Python with custom CUDA kernels on hot path. Setup takes about 10 minutes. No other constraints? Start here.
 
+**Update (December 2026):** the ranking holds by community size: vLLM has about 99k GitHub stars, SGLang 40k and TensorRT-LLM 15k, while llama.cpp, the local engine, has 140k ([vLLM](https://github.com/vllm-project/vllm), [SGLang](https://github.com/sgl-project/sglang), [llama.cpp](https://github.com/ggml-org/llama.cpp)).
+
 **TensorRT-LLM** is NVIDIA’s optimized inference engine. It compiles models into highly tuned CUDA kernels, supports aggressive quantization (FP8, INT4 natively), and gives highest raw throughput and lowest latency on NVIDIA hardware. Cost = complexity: setup needs model compilation that can take hours, and debugging is harder because runtime is C++. NVIDIA-only. For teams with NVIDIA hardware and dedicated ML infra engineers, this is performance ceiling.
 
 **Text Generation Inference (TGI)** from Hugging Face is built in Rust for reliability and easy deployment. It integrates natively with Hugging Face model hub, so deploying new model is often one-line command. Supports multi-GPU inference and AMD GPUs. Performance is good, not frontier. TGI shines on time-to-production: go from “I found a model on hub” to “it’s running behind an API” in minutes.
@@ -401,6 +405,8 @@ Eventually every LLM serving talk becomes money talk. Good. LLM inference econom
 Run numbers for two scenarios: API vs self-hosting.
 
 **API pricing** is simple. As of 2024, frontier model like GPT-4 Turbo costs about $10 per million input tokens and $30 per million output tokens. For chatbot with 10,000 conversations/day, average 500 input tokens and 300 output tokens, daily cost is:
+
+**Update (December 2026):** prices now span roughly 80×: GPT-6 Luna is $0.10/$0.50 per M tokens, GPT-6.2 Sol $2/$10, GPT-6.3 Astra $8/$40, and Claude Opus 5.5 $4/$20 ([OpenAI pricing](https://platform.openai.com/docs/pricing), [Claude models](https://platform.claude.com/docs/en/models/overview)). At Sol's prices the example below becomes $10 input + $30 output = $40/day ≈ $1,200/month.
 
 ```text
 Input:  10,000 × 500  = 5M tokens   × $10/M  = $50/day

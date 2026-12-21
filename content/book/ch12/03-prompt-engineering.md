@@ -251,6 +251,8 @@ Cooking analogy again. Standard prompting asks chef to hold whole recipe in head
 
 CoT has limits. For simple factual lookups — "What is the capital of France?" — it hurts. Model wastes tokens pretending to reason about known fact. CoT matters when task has multiple steps, intermediate calculations, or conditional logic. If task does not need reasoning, do not force it.
 
+**Update (December 2026):** on reasoning models the advice flips. OpenAI's reasoning guide says these models already think before answering, and adding "think step by step" can hinder them ([OpenAI reasoning best practices](https://platform.openai.com/docs/guides/reasoning-best-practices)).
+
 Problem: run same CoT prompt five times with some sampling randomness and you may get three correct answers and two wrong ones. Chain can start wrong — bad assumption in step one — and still reach wrong conclusion confidently. Single path through reasoning space. What if we explore multiple paths?
 
 ## Self-Consistency: Voting Across Reasoning Paths
@@ -459,7 +461,7 @@ This works most of time. Not all time. Model may still add commentary or produce
 
 ```python
 response = client.chat.completions.create(
-    model="gpt-4",
+    model="gpt-6-luna",
     messages=messages,
     response_format={"type": "json_object"}
 )
@@ -480,7 +482,7 @@ class SupportTicket(BaseModel):
     customer_summary: str
 
 response = client.beta.chat.completions.parse(
-    model="gpt-4",
+    model="gpt-6-luna",
     messages=messages,
     response_format=SupportTicket
 )
@@ -632,6 +634,8 @@ messages = [
 
 None of these are bulletproof. OWASP Top 10 for LLM Applications ranks prompt injection as number one risk for good reason. Right mental model is defense in depth: assume each layer fails, then stack enough layers that attacker must beat all of them. This is security engineering, not prompt trick.
 
+**Update (December 2026):** OWASP has since published a 2026 edition alongside the 2025 list ([OWASP](https://genai.owasp.org/llm-top-10/)).
+
 <figure class="dg">
 <svg viewBox="0 0 480 372" role="img" aria-label="System rules, user text and a stored review all flow into one context window. Defenses: an input filter on untrusted text, rules repeated at the end, an output check, and keeping secrets out of the context.">
 <defs><marker id="b1203m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b1203n" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker><marker id="b1203o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
@@ -711,6 +715,8 @@ Optimizer may discover four examples outperform five you would hand-pick. It may
 Interesting shift: prompt engineering moves from craft to optimization problem. Human still defines structure and evaluation criteria. Machine searches best parameters inside that structure. Same labor split as rest of ML — humans define architecture, machines find weights.
 
 DSPy is still maturing. It does not remove need to understand prompting basics. You need to know chain-of-thought before deciding whether to include one in DSPy program. But direction is clear: away from artisanal prompt crafting, toward systematic automated optimization.
+
+**Update (December 2026):** DSPy is now at 3.5.1, with GEPA as its current optimizer ([DSPy](https://dspy.ai/)).
 
 ## Evaluating Prompts
 

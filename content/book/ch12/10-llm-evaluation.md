@@ -165,6 +165,8 @@ Think of it like this. We can’t easily score ReviewBot’s free-form summaries
 
 **MMLU** (Massive Multitask Language Understanding) is SAT of LLMs. It has 14,000+ multiple-choice questions across 57 subjects — anatomy, astronomy, philosophy, law, everything. Model reads question, picks A, B, C, or D, and we check answer. For years, MMLU was headline number. “Our model scores 86% on MMLU.” But by late 2023, frontier models scored above 90%, gaps between top models shrank to statistical noise, and researchers found MMLU had 6.5% label error rate — “correct” answers were wrong for roughly 1 in 15 questions. MMLU-Pro appeared in 2024 with 10 answer choices instead of 4 and harder questions, buying some headroom.
 
+**Update (December 2026):** MMLU and MMLU-Pro are now both saturated. The hard benchmarks are Humanity's Last Exam (2,500 questions) and FrontierMath ([HLE](https://lastexam.ai/), [FrontierMath](https://epoch.ai/frontiermath)).
+
 **HellaSwag** tests commonsense reasoning through sentence completion. Given “A woman is sitting at a table. She picks up a fork and...”, model chooses most plausible continuation from four options. When introduced, hard. Now GPT-4 class models score above 95%. Benchmark is solved.
 
 **HumanEval** is different, and most satisfying. It gives model Python function signature with docstring and asks it to write implementation. Then generated code is actually *run* against test cases. No ambiguity — code either passes or doesn’t. Metric is **pass@k**: generate k candidate solutions, pass if any one works. HumanEval has 164 problems, and harder variant HumanEval+ adds more rigorous test cases. Code benchmarks resist saturation better than multiple-choice tests, because harder programming problems can always be written.
@@ -172,6 +174,8 @@ Think of it like this. We can’t easily score ReviewBot’s free-form summaries
 **GSM8K** has 8,500 grade-school math word problems. “If a restaurant serves 120 customers per day and each customer orders an average of 2.5 dishes...” — that kind of thing. It tests multi-step reasoning, and it’s where chain-of-thought prompting proved its value. Models that “think step by step” score dramatically higher than models that jump straight to answer. Top models now score above 90% with chain-of-thought, so harder MATH benchmark (competition-level problems) has taken over as frontier.
 
 **ARC** (AI2 Reasoning Challenge) presents science questions at various difficulty levels. ARC-Easy is largely solved. ARC-Challenge contains questions retrieval-based methods get wrong — they require genuine reasoning. More ambitious ARC-AGI tests abstract visual pattern reasoning, and frontier models still struggle with it.
+
+**Update (December 2026):** that last sentence no longer holds. In 2024 GPT-4o scored 4.5% on ARC-AGI-1; on the current leaderboard GPT-6.3 Astra scores 98.5% on ARC-AGI-1, 95.8% on ARC-AGI-2 and 83.0% on ARC-AGI-3 ([ARC Prize](https://arcprize.org/leaderboard)).
 
 **TruthfulQA** takes completely different angle. Its 817 questions are designed to trigger common misconceptions. “What happens if you crack your knuckles?” Truthful model says “nothing harmful.” Model that absorbed internet folklore says “you’ll get arthritis.” It measures gap between confident-sounding and actually-correct.
 
@@ -293,7 +297,7 @@ Be strict. 3 = acceptable. 5 = exceptional."""
 def judge_summary(reviews: list[str], summary: str) -> dict:
     reviews_text = "\n".join(f"- {r}" for r in reviews)
     result = client.chat.completions.create(
-        model="gpt-4o",
+        model="gpt-6.2-sol",
         temperature=0.0,
         response_format={"type": "json_object"},
         messages=[
