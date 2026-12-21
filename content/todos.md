@@ -276,7 +276,7 @@ Status: ✅ Done · 🟡 In progress · ⬜ Todo
 | 268 | 07 Computer Vision | Training With Limited Data — Augmentation & Transfer | Transfer learning | ⬜ Todo |
 | 269 | 07 Computer Vision | Object Detection | Object Detection | ⬜ Todo |
 | 270 | 07 Computer Vision | Object Detection | Shared vocabulary (every detector uses these) | ⬜ Todo |
-| 271 | 07 Computer Vision | Object Detection | Two-stage lineage: R-CNN → Fast → Faster → Mask | ⬜ Todo |
+| 271 | 07 Computer Vision | Object Detection | Two-stage lineage: R-CNN → Fast → Faster → Mask | ✅ Done |
 | 272 | 07 Computer Vision | Object Detection | One-stage lineage: YOLO, SSD, RetinaNet | ⬜ Todo |
 | 273 | 07 Computer Vision | Object Detection | Transformer lineage: DETR | ⬜ Todo |
 | 274 | 07 Computer Vision | Object Detection | Documents & OCR | ⬜ Todo |
