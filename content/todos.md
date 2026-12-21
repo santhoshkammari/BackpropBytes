@@ -321,7 +321,7 @@ Status: ✅ Done · 🟡 In progress · ⬜ Todo
 | 313 | 08 NLP & Applications | Generation and Machine Translation | Decoding | ⬜ Todo |
 | 314 | 08 NLP & Applications | Generation and Machine Translation | Machine translation lineage | ⬜ Todo |
 | 315 | 08 NLP & Applications | Generation and Machine Translation | Prompting as the new interface | ⬜ Todo |
-| 316 | 08 NLP & Applications | Classical Linguistics: Formal Language, Syntax, Semantics, Discourse | Formal and statistical foundations | ⬜ Todo |
+| 316 | 08 NLP & Applications | Classical Linguistics: Formal Language, Syntax, Semantics, Discourse | Formal and statistical foundations | ✅ Done |
 | 317 | 08 NLP & Applications | Classical Linguistics: Formal Language, Syntax, Semantics, Discourse | Syntax | ⬜ Todo |
 | 318 | 08 NLP & Applications | Classical Linguistics: Formal Language, Syntax, Semantics, Discourse | Semantics and discourse | ⬜ Todo |
 | 319 | 08 NLP & Applications | Beyond Plain Text: Speech, Layout, Vision | Multimodal NLP: Where Text Meets Vision | ⬜ Todo |
