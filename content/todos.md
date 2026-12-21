@@ -311,7 +311,7 @@ Status: ✅ Done · 🟡 In progress · ⬜ Todo
 | 303 | 08 NLP & Applications | Representation Lineage: How Text Becomes Numbers | Contextual embeddings | ⬜ Todo |
 | 304 | 08 NLP & Applications | The Task Map and How It Is Scored | Traditional NLP tasks | ⬜ Todo |
 | 305 | 08 NLP & Applications | Text Classification | Text Classification — Sorting Mail into Bins | ⬜ Todo |
-| 306 | 08 NLP & Applications | Text Classification | Approach lineage | ⬜ Todo |
+| 306 | 08 NLP & Applications | Text Classification | Approach lineage | ✅ Done |
 | 307 | 08 NLP & Applications | Text Classification | Shipping it | ⬜ Todo |
 | 308 | 08 NLP & Applications | Sequence Labeling and Information Extraction | Named Entity Recognition — Highlighting the Nouns That Matter | ⬜ Todo |
 | 309 | 08 NLP & Applications | Sequence Labeling and Information Extraction | NER approach lineage | ⬜ Todo |
