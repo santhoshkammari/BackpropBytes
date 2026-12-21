@@ -4563,10 +4563,16 @@
        "kind": "topic",
        "id": "t265",
        "title": "Plug-in modules",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/265-plug-in-modules.html",
+       "source": "content/pages/265.md",
+       "deep_dives": [
+        {
+         "title": "265 — Plug-in modules",
+         "url": "topics/t265-plug-in-modules.html",
+         "source": "content/topics/t265-plug-in-modules/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7672,6 +7678,7 @@
   "notes/interpretability-efficient-architectures.html",
   "notes/sequence-models-attention-nice-to-know-the-transformer-variant-zoo.html",
   "notes/cnn-building-blocks.html",
+  "learn/265-plug-in-modules.html",
   "notes/architecture-evolution.html",
   "notes/transfer-learning.html",
   "notes/image-augmentation.html",
