@@ -153,7 +153,7 @@ Status: ✅ Done · 🟡 In progress · ⬜ Todo
 | 145 | 04 Classical Machine Learning | Linear, Probabilistic, Neighbor & Kernel Models | Linear regression | ⬜ Todo |
 | 146 | 04 Classical Machine Learning | Linear, Probabilistic, Neighbor & Kernel Models | Regularized linear models (OLS → Ridge → Lasso → ElasticNet) | ⬜ Todo |
 | 147 | 04 Classical Machine Learning | Linear, Probabilistic, Neighbor & Kernel Models | Logistic regression | ⬜ Todo |
-| 148 | 04 Classical Machine Learning | Linear, Probabilistic, Neighbor & Kernel Models | Generalized linear models | ⬜ Todo |
+| 148 | 04 Classical Machine Learning | Linear, Probabilistic, Neighbor & Kernel Models | Generalized linear models | ✅ Done |
 | 149 | 04 Classical Machine Learning | Linear, Probabilistic, Neighbor & Kernel Models | Beyond the mean: specialized targets | ⬜ Todo |
 | 150 | 04 Classical Machine Learning | Linear, Probabilistic, Neighbor & Kernel Models | Naive Bayes | ⬜ Todo |
 | 151 | 04 Classical Machine Learning | Linear, Probabilistic, Neighbor & Kernel Models | k-nearest neighbors | ⬜ Todo |

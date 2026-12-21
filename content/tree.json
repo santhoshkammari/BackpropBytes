@@ -3073,10 +3073,16 @@
        "kind": "topic",
        "id": "t148",
        "title": "Generalized linear models",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/148-generalized-linear-models.html",
+       "source": "content/pages/148.md",
+       "deep_dives": [
+        {
+         "title": "148 — Generalized Linear Models",
+         "url": "topics/t148-generalized-linear-models.html",
+         "source": "content/topics/t148-generalized-linear-models/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7640,6 +7646,7 @@
   "notes/data-fundamentals-nice-to-know-data-fundamentals.html",
   "notes/model-selection.html",
   "notes/ml-fundamentals-core-concepts-nice-to-know-ml-fundamentals-core-concepts.html",
+  "learn/148-generalized-linear-models.html",
   "notes/linear-models.html",
   "notes/simple-classifiers.html",
   "notes/support-vector-machines.html",
