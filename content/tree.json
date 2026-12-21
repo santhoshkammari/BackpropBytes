@@ -4464,6 +4464,31 @@
        "url": null,
        "source": null,
        "deep_dives": []
+      },
+      {
+       "kind": "guide",
+       "id": "guide-capstone-06",
+       "title": "Capstone: Build and Serve a Tiny GPT",
+       "url": "capstone-06/index.html",
+       "source": "content/deepdives/capstone-06",
+       "pages": [
+        {
+         "title": "Milestones",
+         "url": "capstone-06/02-milestones.html"
+        },
+        {
+         "title": "Rubric",
+         "url": "capstone-06/03-rubric.html"
+        },
+        {
+         "title": "Reference solution",
+         "url": "capstone-06/04-reference-solution.html"
+        },
+        {
+         "title": "The whole guide on one page",
+         "url": "capstone-06/all.html"
+        }
+       ]
       }
      ]
     }
@@ -7671,6 +7696,10 @@
   "notes/state-space-models-mamba.html",
   "notes/interpretability-efficient-architectures.html",
   "notes/sequence-models-attention-nice-to-know-the-transformer-variant-zoo.html",
+  "capstone-06/index.html",
+  "capstone-06/02-milestones.html",
+  "capstone-06/03-rubric.html",
+  "capstone-06/04-reference-solution.html",
   "notes/cnn-building-blocks.html",
   "notes/architecture-evolution.html",
   "notes/transfer-learning.html",

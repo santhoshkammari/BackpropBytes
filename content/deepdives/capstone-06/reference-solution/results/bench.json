@@ -1,0 +1,53 @@
+{
+ "attention": [
+  {
+   "seq_len": 128,
+   "manual_ms": 0.872,
+   "sdpa_ms": 0.914,
+   "speedup": 0.95
+  },
+  {
+   "seq_len": 256,
+   "manual_ms": 2.866,
+   "sdpa_ms": 1.408,
+   "speedup": 2.04
+  },
+  {
+   "seq_len": 512,
+   "manual_ms": 15.071,
+   "sdpa_ms": 2.992,
+   "speedup": 5.04
+  },
+  {
+   "seq_len": 1024,
+   "manual_ms": 54.581,
+   "sdpa_ms": 8.612,
+   "speedup": 6.34
+  }
+ ],
+ "kv_cache": {
+  "measured_tokens": 1024,
+  "actual_bytes_fp32": 2097152,
+  "formula_bytes_fp32": 2097152,
+  "formula_matches": true,
+  "projected_MiB_12L_768d_2k_ctx_fp16": {
+   "MHA (12 kv heads)": 72.0,
+   "GQA (4 kv heads)": 24.0,
+   "MQA (1 kv head)": 6.0
+  }
+ },
+ "decode": [
+  {
+   "model": "tiny (4L, 128d, 4h, 2kv)",
+   "no_cache_s": 0.151,
+   "cached_s": 0.247,
+   "speedup": 0.61
+  },
+  {
+   "model": "medium (8L, 512d, 8h, 2kv)",
+   "no_cache_s": 0.542,
+   "cached_s": 0.315,
+   "speedup": 1.72
+  }
+ ]
+}

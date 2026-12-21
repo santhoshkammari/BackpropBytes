@@ -1,0 +1,50 @@
+{
+ "model": "rnn",
+ "params": 1999297,
+ "steps": 500,
+ "tokens_seen": 2048000,
+ "wall_s": 139.89,
+ "tokens_per_s": 14640,
+ "best_val_loss": 2.3298,
+ "best_ppl": 10.276,
+ "bits_per_char": 3.3612,
+ "final_val_loss": 2.3298,
+ "history": [
+  {
+   "step": 100,
+   "val_loss": 3.3397,
+   "ppl": 28.211
+  },
+  {
+   "step": 200,
+   "val_loss": 2.698,
+   "ppl": 14.85
+  },
+  {
+   "step": 300,
+   "val_loss": 2.4624,
+   "ppl": 11.733
+  },
+  {
+   "step": 400,
+   "val_loss": 2.361,
+   "ppl": 10.601
+  },
+  {
+   "step": 500,
+   "val_loss": 2.3298,
+   "ppl": 10.276
+  }
+ ],
+ "config": {
+  "d_model": 128,
+  "n_layers": 4,
+  "n_heads": 4,
+  "n_kv_heads": null,
+  "hidden": 256,
+  "block_size": 128,
+  "dropout": 0.0,
+  "pos_encoding": "rope",
+  "use_sdpa": true
+ }
+}

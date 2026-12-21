@@ -1,0 +1,11 @@
+{
+ "text_chars": 1115394,
+ "toy_chars": 20000,
+ "vocab_size": 1024,
+ "toy_merges": 768,
+ "toy_tokens": 6502,
+ "toy_chars_per_token": 3.076,
+ "fast_tokens": 460035,
+ "fast_chars_per_token": 2.425,
+ "roundtrip_ok": true
+}

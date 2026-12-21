@@ -1,0 +1,50 @@
+{
+ "model": "gpt",
+ "params": 798464,
+ "steps": 500,
+ "tokens_seen": 2048000,
+ "wall_s": 42.12,
+ "tokens_per_s": 48620,
+ "best_val_loss": 1.7561,
+ "best_ppl": 5.79,
+ "bits_per_char": 2.5335,
+ "final_val_loss": 1.7561,
+ "history": [
+  {
+   "step": 100,
+   "val_loss": 2.16,
+   "ppl": 8.671
+  },
+  {
+   "step": 200,
+   "val_loss": 2.008,
+   "ppl": 7.449
+  },
+  {
+   "step": 300,
+   "val_loss": 1.9243,
+   "ppl": 6.851
+  },
+  {
+   "step": 400,
+   "val_loss": 1.8263,
+   "ppl": 6.211
+  },
+  {
+   "step": 500,
+   "val_loss": 1.7561,
+   "ppl": 5.79
+  }
+ ],
+ "config": {
+  "d_model": 128,
+  "n_layers": 4,
+  "n_heads": 4,
+  "n_kv_heads": null,
+  "hidden": 256,
+  "block_size": 128,
+  "dropout": 0.0,
+  "pos_encoding": "rope",
+  "use_sdpa": true
+ }
+}
