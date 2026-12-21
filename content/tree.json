@@ -2703,6 +2703,79 @@
        "url": "notes/scikit-learn.html",
        "old_url": "book/ch04-07-scikit-learn.html",
        "source": "content/book/ch04/07-scikit-learn.md"
+      },
+      {
+       "kind": "guide",
+       "id": "guide-sklearn",
+       "title": "scikit-learn, the whole library: a deep dive from the code",
+       "url": "sklearn/index.html",
+       "source": "content/deepdives/sklearn",
+       "pages": [
+        {
+         "title": "01. The estimator object model",
+         "url": "sklearn/01-estimator-api.html"
+        },
+        {
+         "title": "02. Data validation and helpers",
+         "url": "sklearn/02-validation.html"
+        },
+        {
+         "title": "03. Pipelines and composite estimators",
+         "url": "sklearn/03-pipeline.html"
+        },
+        {
+         "title": "04. Preprocessing and transformers",
+         "url": "sklearn/04-preprocessing.html"
+        },
+        {
+         "title": "05. Model selection: splits, cross-validation and search",
+         "url": "sklearn/05-model-selection.html"
+        },
+        {
+         "title": "06. Linear models from source",
+         "url": "sklearn/06-linear-models.html"
+        },
+        {
+         "title": "07. Decision trees from source",
+         "url": "sklearn/07-trees.html"
+        },
+        {
+         "title": "08. Ensembles: forests, boosting and stacking",
+         "url": "sklearn/08-ensembles.html"
+        },
+        {
+         "title": "09. Neighbors and clustering",
+         "url": "sklearn/09-neighbors-cluster.html"
+        },
+        {
+         "title": "10. Decomposition and manifold learning",
+         "url": "sklearn/10-decomposition-manifold.html"
+        },
+        {
+         "title": "11. Support vector machines from source",
+         "url": "sklearn/11-svm.html"
+        },
+        {
+         "title": "12. Metrics and scoring",
+         "url": "sklearn/12-metrics.html"
+        },
+        {
+         "title": "13. Feature extraction, datasets, inspection and config",
+         "url": "sklearn/13-feature-extraction-datasets-inspection.html"
+        },
+        {
+         "title": "14. The rest of the estimator zoo",
+         "url": "sklearn/14-other-estimators.html"
+        },
+        {
+         "title": "15. The full scikit-learn source tree",
+         "url": "sklearn/15-source-tree.html"
+        },
+        {
+         "title": "The whole guide on one page",
+         "url": "sklearn/all.html"
+        }
+       ]
       }
      ]
     },
@@ -7628,6 +7701,22 @@
   "notes/mathematical-foundations-nice-to-know-mathematical-foundations.html",
   "notes/ml-overview-workflow.html",
   "notes/scikit-learn.html",
+  "sklearn/index.html",
+  "sklearn/01-estimator-api.html",
+  "sklearn/02-validation.html",
+  "sklearn/03-pipeline.html",
+  "sklearn/04-preprocessing.html",
+  "sklearn/05-model-selection.html",
+  "sklearn/06-linear-models.html",
+  "sklearn/07-trees.html",
+  "sklearn/08-ensembles.html",
+  "sklearn/09-neighbors-cluster.html",
+  "sklearn/10-decomposition-manifold.html",
+  "sklearn/11-svm.html",
+  "sklearn/12-metrics.html",
+  "sklearn/13-feature-extraction-datasets-inspection.html",
+  "sklearn/14-other-estimators.html",
+  "sklearn/15-source-tree.html",
   "notes/bias-variance-overfitting.html",
   "notes/ml-optimization.html",
   "notes/cross-validation.html",
