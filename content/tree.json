@@ -7145,6 +7145,21 @@
        "deep_dives": []
       },
       {
+       "kind": "topic",
+       "id": "t503",
+       "title": "GPU cost and capacity planning",
+       "status": "done",
+       "url": "learn/503-gpu-cost-and-capacity-planning.html",
+       "source": "content/pages/503.md",
+       "deep_dives": [
+        {
+         "title": "503 — GPU cost and capacity planning",
+         "url": "topics/503-gpu-cost-and-capacity-planning.html",
+         "source": "content/topics/503-gpu-cost-and-capacity-planning/report.md"
+        }
+       ]
+      },
+      {
        "kind": "read",
        "id": "read-ch15-07",
        "title": "Infrastructure & Cloud",
@@ -7727,6 +7742,7 @@
   "notes/model-development.html",
   "notes/version-control-with-git.html",
   "notes/mlops.html",
+  "learn/503-gpu-cost-and-capacity-planning.html",
   "notes/infrastructure-cloud.html",
   "notes/deployment-serving.html",
   "notes/monitoring-observability.html",
