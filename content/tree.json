@@ -2004,10 +2004,16 @@
        "kind": "topic",
        "id": "t66",
        "title": "Recognition & execution",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/66-recognition-execution.html",
+       "source": "content/pages/66.md",
+       "deep_dives": [
+        {
+         "title": "66 — Recognition & execution",
+         "url": "topics/066-recognition-and-execution.html",
+         "source": "content/topics/066-recognition-and-execution/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7614,6 +7620,7 @@
   "learn/44-stacks-queues.html",
   "learn/45-two-pointers.html",
   "learn/46-sliding-window.html",
+  "learn/66-recognition-execution.html",
   "notes/mathematical-notation.html",
   "notes/linear-algebra.html",
   "notes/calculus.html",
