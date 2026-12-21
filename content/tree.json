@@ -2322,10 +2322,16 @@
        "kind": "topic",
        "id": "t92",
        "title": "Mutual information",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/92-mutual-information.html",
+       "source": "content/pages/92.md",
+       "deep_dives": [
+        {
+         "title": "Mutual information: what do these variables share?",
+         "url": "topics/t092-mutual-information.html",
+         "source": "content/topics/t092-mutual-information/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7619,6 +7625,7 @@
   "notes/calculus.html",
   "notes/optimization.html",
   "notes/probability-statistics.html",
+  "learn/92-mutual-information.html",
   "notes/information-theory.html",
   "notes/bayesian-fundamentals.html",
   "notes/probabilistic-models-inference.html",
