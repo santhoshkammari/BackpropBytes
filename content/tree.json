@@ -2742,10 +2742,16 @@
        "kind": "topic",
        "id": "t125",
        "title": "Loss & gradient-based optimization",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/125-loss-gradient-based-optimization.html",
+       "source": "content/pages/125.md",
+       "deep_dives": [
+        {
+         "title": "125 — Loss & gradient-based optimization",
+         "url": "topics/t125-loss-gradient-based-optimization.html",
+         "source": "content/topics/t125-loss-gradient-based-optimization/report.md"
+        }
+       ]
       },
       {
        "kind": "read",
@@ -7628,6 +7634,7 @@
   "notes/mathematical-foundations-nice-to-know-mathematical-foundations.html",
   "notes/ml-overview-workflow.html",
   "notes/scikit-learn.html",
+  "learn/125-loss-gradient-based-optimization.html",
   "notes/bias-variance-overfitting.html",
   "notes/ml-optimization.html",
   "notes/cross-validation.html",
