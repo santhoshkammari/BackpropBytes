@@ -1943,10 +1943,16 @@
        "kind": "topic",
        "id": "t60",
        "title": "Bitwise operators",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/60-bitwise-operators.html",
+       "source": "content/pages/60.md",
+       "deep_dives": [
+        {
+         "title": "060 — Bitwise operators",
+         "url": "topics/060-bitwise-operators.html",
+         "source": "content/topics/060-bitwise-operators/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7614,6 +7620,7 @@
   "learn/44-stacks-queues.html",
   "learn/45-two-pointers.html",
   "learn/46-sliding-window.html",
+  "learn/60-bitwise-operators.html",
   "notes/mathematical-notation.html",
   "notes/linear-algebra.html",
   "notes/calculus.html",
