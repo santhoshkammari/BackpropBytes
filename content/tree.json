@@ -2304,10 +2304,16 @@
        "kind": "topic",
        "id": "t90",
        "title": "Entropy",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/90-entropy.html",
+       "source": "content/pages/90.md",
+       "deep_dives": [
+        {
+         "title": "Entropy",
+         "url": "topics/t090-entropy.html",
+         "source": "content/topics/t090-entropy/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7619,6 +7625,7 @@
   "notes/calculus.html",
   "notes/optimization.html",
   "notes/probability-statistics.html",
+  "learn/90-entropy.html",
   "notes/information-theory.html",
   "notes/bayesian-fundamentals.html",
   "notes/probabilistic-models-inference.html",
