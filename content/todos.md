@@ -223,7 +223,7 @@ Status: ✅ Done · 🟡 In progress · ⬜ Todo
 | 215 | 05 Deep Learning | Training Lifecycle & Reuse — Checkpoints, Curricula, Transfer, PEFT, Distillation | Curriculum learning & data ordering | ⬜ Todo |
 | 216 | 05 Deep Learning | Training Lifecycle & Reuse — Checkpoints, Curricula, Transfer, PEFT, Distillation | Transfer learning | ⬜ Todo |
 | 217 | 05 Deep Learning | Training Lifecycle & Reuse — Checkpoints, Curricula, Transfer, PEFT, Distillation | Continual learning (fighting catastrophic forgetting) | ⬜ Todo |
-| 218 | 05 Deep Learning | Training Lifecycle & Reuse — Checkpoints, Curricula, Transfer, PEFT, Distillation | PEFT lineage: adapters → prefix/prompt → LoRA → QLoRA → DoRA | ⬜ Todo |
+| 218 | 05 Deep Learning | Training Lifecycle & Reuse — Checkpoints, Curricula, Transfer, PEFT, Distillation | PEFT lineage: adapters → prefix/prompt → LoRA → QLoRA → DoRA | ✅ Done |
 | 219 | 05 Deep Learning | Training Lifecycle & Reuse — Checkpoints, Curricula, Transfer, PEFT, Distillation | Knowledge distillation | ⬜ Todo |
 | 220 | 06 Sequence Models & Transformers | Recurrent Models: Memory Through Time | The vanilla RNN | ⬜ Todo |
 | 221 | 06 Sequence Models & Transformers | Recurrent Models: Memory Through Time | The gated lineage: RNN → LSTM → GRU → xLSTM | ⬜ Todo |
