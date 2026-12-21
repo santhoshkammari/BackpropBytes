@@ -2415,10 +2415,16 @@
        "kind": "topic",
        "id": "t99",
        "title": "Sampling path: Monte Carlo → MCMC → HMC",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/99-sampling-path-monte-carlo-mcmc-hmc.html",
+       "source": "content/pages/99.md",
+       "deep_dives": [
+        {
+         "title": "099 — Sampling path: Monte Carlo → MCMC → HMC",
+         "url": "topics/099-sampling-monte-carlo-mcmc-hmc.html",
+         "source": "content/topics/099-sampling-monte-carlo-mcmc-hmc/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7621,6 +7627,7 @@
   "notes/probability-statistics.html",
   "notes/information-theory.html",
   "notes/bayesian-fundamentals.html",
+  "learn/99-sampling-path-monte-carlo-mcmc-hmc.html",
   "notes/probabilistic-models-inference.html",
   "notes/sequential-models-probabilistic-programming-languages.html",
   "notes/gaussian-processes-bayesian-optimization.html",
