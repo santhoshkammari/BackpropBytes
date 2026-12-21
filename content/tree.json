@@ -1825,10 +1825,16 @@
        "kind": "topic",
        "id": "t50",
        "title": "Intervals & sweep line",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/50-intervals-sweep-line.html",
+       "source": "content/pages/50.md",
+       "deep_dives": [
+        {
+         "title": "Intervals & sweep line",
+         "url": "topics/t050-intervals-and-sweep-line.html",
+         "source": "content/topics/t050-intervals-and-sweep-line/report.md"
+        }
+       ]
       }
      ]
     },
@@ -7614,6 +7620,7 @@
   "learn/44-stacks-queues.html",
   "learn/45-two-pointers.html",
   "learn/46-sliding-window.html",
+  "learn/50-intervals-sweep-line.html",
   "notes/mathematical-notation.html",
   "notes/linear-algebra.html",
   "notes/calculus.html",
