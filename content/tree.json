@@ -5613,6 +5613,79 @@
       },
       {
        "kind": "guide",
+       "id": "guide-sglang",
+       "title": "SGLang, the whole system: a deep dive from the code",
+       "url": "sglang/index.html",
+       "source": "content/deepdives/sglang",
+       "pages": [
+        {
+         "title": "01. Entrypoints and the HTTP server",
+         "url": "sglang/01-entrypoints-and-http.html"
+        },
+        {
+         "title": "02. Tokenizer manager and request IO",
+         "url": "sglang/02-tokenizer-manager-and-request-io.html"
+        },
+        {
+         "title": "03. The scheduler",
+         "url": "sglang/03-scheduler.html"
+        },
+        {
+         "title": "04. KV cache and RadixAttention",
+         "url": "sglang/04-kv-cache-and-radix-attention.html"
+        },
+        {
+         "title": "05. Model runner and CUDA graphs",
+         "url": "sglang/05-model-runner-and-cuda-graphs.html"
+        },
+        {
+         "title": "06. Attention backends",
+         "url": "sglang/06-attention-backends.html"
+        },
+        {
+         "title": "07. Models and weight loading",
+         "url": "sglang/07-models-and-weight-loading.html"
+        },
+        {
+         "title": "08. Sampling and constrained decoding",
+         "url": "sglang/08-sampling-and-constrained-decoding.html"
+        },
+        {
+         "title": "09. Speculative decoding",
+         "url": "sglang/09-speculative-decoding.html"
+        },
+        {
+         "title": "10. PD disaggregation",
+         "url": "sglang/10-pd-disaggregation.html"
+        },
+        {
+         "title": "11. Parallelism and EPLB",
+         "url": "sglang/11-parallelism-and-eplb.html"
+        },
+        {
+         "title": "12. Multimodal and LoRA",
+         "url": "sglang/12-multimodal-and-lora.html"
+        },
+        {
+         "title": "13. Structured output and reasoning parsers",
+         "url": "sglang/13-structured-output-and-parsers.html"
+        },
+        {
+         "title": "14. Observability and configuration",
+         "url": "sglang/14-observability-and-configuration.html"
+        },
+        {
+         "title": "15. Source tree",
+         "url": "sglang/15-source-tree.html"
+        },
+        {
+         "title": "The whole guide on one page",
+         "url": "sglang/all.html"
+        }
+       ]
+      },
+      {
+       "kind": "guide",
        "id": "guide-vllm",
        "title": "vLLM, the whole system: a deep dive from the code",
        "url": "vllm/index.html",
@@ -7689,6 +7762,22 @@
   "notes/alignment-safety.html",
   "notes/efficient-llms-quantization-peft.html",
   "notes/llm-production-serving-inference.html",
+  "sglang/index.html",
+  "sglang/01-entrypoints-and-http.html",
+  "sglang/02-tokenizer-manager-and-request-io.html",
+  "sglang/03-scheduler.html",
+  "sglang/04-kv-cache-and-radix-attention.html",
+  "sglang/05-model-runner-and-cuda-graphs.html",
+  "sglang/06-attention-backends.html",
+  "sglang/07-models-and-weight-loading.html",
+  "sglang/08-sampling-and-constrained-decoding.html",
+  "sglang/09-speculative-decoding.html",
+  "sglang/10-pd-disaggregation.html",
+  "sglang/11-parallelism-and-eplb.html",
+  "sglang/12-multimodal-and-lora.html",
+  "sglang/13-structured-output-and-parsers.html",
+  "sglang/14-observability-and-configuration.html",
+  "sglang/15-source-tree.html",
   "vllm/index.html",
   "vllm/01-entrypoints.html",
   "vllm/02-engine.html",
