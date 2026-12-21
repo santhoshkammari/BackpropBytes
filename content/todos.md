@@ -60,7 +60,7 @@ Status: ✅ Done · 🟡 In progress · ⬜ Todo
 | 52 | 02 Data Structures & Algorithms (Coding Interviews) | Trees → Tries → Heaps | Tries (prefix trees) | ⬜ Todo |
 | 53 | 02 Data Structures & Algorithms (Coding Interviews) | Trees → Tries → Heaps | Heaps & priority queues | ⬜ Todo |
 | 54 | 02 Data Structures & Algorithms (Coding Interviews) | Graphs | Representation & traversal | ⬜ Todo |
-| 55 | 02 Data Structures & Algorithms (Coding Interviews) | Graphs | Ordering & connectivity | ⬜ Todo |
+| 55 | 02 Data Structures & Algorithms (Coding Interviews) | Graphs | Ordering & connectivity | ✅ Done |
 | 56 | 02 Data Structures & Algorithms (Coding Interviews) | Graphs | Shortest paths | ⬜ Todo |
 | 57 | 02 Data Structures & Algorithms (Coding Interviews) | Recursion → Backtracking → Dynamic Programming → Greedy | Backtracking | ⬜ Todo |
 | 58 | 02 Data Structures & Algorithms (Coding Interviews) | Recursion → Backtracking → Dynamic Programming → Greedy | Dynamic programming | ⬜ Todo |
