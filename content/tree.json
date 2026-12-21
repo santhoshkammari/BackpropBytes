@@ -4942,6 +4942,35 @@
        "url": null,
        "source": null,
        "deep_dives": []
+      },
+      {
+       "kind": "guide",
+       "id": "guide-capstone-computer-vision",
+       "title": "Capstone Project: Build a Pet Photo Organizer",
+       "url": "capstone-computer-vision/index.html",
+       "source": "content/deepdives/capstone-computer-vision",
+       "pages": [
+        {
+         "title": "01. Dataset and setup",
+         "url": "capstone-computer-vision/01-dataset-and-setup.html"
+        },
+        {
+         "title": "02. Milestones",
+         "url": "capstone-computer-vision/02-milestones.html"
+        },
+        {
+         "title": "03. Rubric",
+         "url": "capstone-computer-vision/03-rubric.html"
+        },
+        {
+         "title": "04. Reference solution",
+         "url": "capstone-computer-vision/04-reference-solution.html"
+        },
+        {
+         "title": "The whole guide on one page",
+         "url": "capstone-computer-vision/all.html"
+        }
+       ]
       }
      ]
     }
@@ -7679,6 +7708,11 @@
   "notes/modern-vision.html",
   "notes/cnns-computer-vision-nice-to-know-cnns-computer-vision.html",
   "notes/interpretability-visualization.html",
+  "capstone-computer-vision/index.html",
+  "capstone-computer-vision/01-dataset-and-setup.html",
+  "capstone-computer-vision/02-milestones.html",
+  "capstone-computer-vision/03-rubric.html",
+  "capstone-computer-vision/04-reference-solution.html",
   "notes/text-pipeline-from-raw-text-to-features.html",
   "notes/embeddings-tokenization.html",
   "notes/the-nlp-task-landscape.html",
