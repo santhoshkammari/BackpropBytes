@@ -3729,10 +3729,16 @@
        "kind": "topic",
        "id": "t196",
        "title": "Stochastic gradient descent",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/196-stochastic-gradient-descent.html",
+       "source": "content/pages/196.md",
+       "deep_dives": [
+        {
+         "title": "196 — Stochastic gradient descent",
+         "url": "topics/t196-stochastic-gradient-descent.html",
+         "source": "content/topics/t196-stochastic-gradient-descent/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7659,6 +7665,7 @@
   "notes/backpropagation.html",
   "notes/pytorch-training.html",
   "notes/frameworks-tensorflow-keras-jax.html",
+  "learn/196-stochastic-gradient-descent.html",
   "notes/optimization-algorithms-schedules.html",
   "notes/training-techniques-normalization-regularization-gradients.html",
   "notes/training-debugging-stability.html",
