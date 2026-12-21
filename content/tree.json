@@ -2508,10 +2508,16 @@
        "kind": "topic",
        "id": "t105",
        "title": "Descriptive statistics & correlation",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/105-descriptive-statistics-correlation.html",
+       "source": "content/pages/105.md",
+       "deep_dives": [
+        {
+         "title": "105 — Descriptive Statistics & Correlation",
+         "url": "topics/105-descriptive-statistics-correlation.html",
+         "source": "content/topics/105-descriptive-statistics-correlation/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7625,6 +7631,7 @@
   "notes/sequential-models-probabilistic-programming-languages.html",
   "notes/gaussian-processes-bayesian-optimization.html",
   "notes/probabilistic-bayesian-ml-nice-to-know-probabilistic-bayesian-ml.html",
+  "learn/105-descriptive-statistics-correlation.html",
   "notes/mathematical-foundations-nice-to-know-mathematical-foundations.html",
   "notes/ml-overview-workflow.html",
   "notes/scikit-learn.html",
