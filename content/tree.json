@@ -3224,6 +3224,21 @@
       },
       {
        "kind": "topic",
+       "id": "t619",
+       "title": "Time-series foundation models",
+       "status": "done",
+       "url": "learn/619-time-series-foundation-models.html",
+       "source": "content/pages/619.md",
+       "deep_dives": [
+        {
+         "title": "619 — Time-Series Foundation Models",
+         "url": "topics/619-time-series-foundation-models.html",
+         "source": "content/topics/619-time-series-foundation-models/report.md"
+        }
+       ]
+      },
+      {
+       "kind": "topic",
        "id": "t159",
        "title": "Honest evaluation & production",
        "status": "up",
@@ -7645,6 +7660,7 @@
   "notes/support-vector-machines.html",
   "notes/decision-trees.html",
   "notes/ensemble-methods.html",
+  "learn/619-time-series-foundation-models.html",
   "notes/time-series-forecasting.html",
   "notes/supervised-learning-nice-to-know-supervised-learning.html",
   "notes/clustering.html",
