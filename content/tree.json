@@ -3720,10 +3720,16 @@
        "kind": "topic",
        "id": "t195",
        "title": "Optimization theory: landscapes & convexity",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/195-optimization-theory-landscapes-convexity.html",
+       "source": "content/pages/195.md",
+       "deep_dives": [
+        {
+         "title": "195 — Optimization theory: landscapes & convexity",
+         "url": "topics/195-optimization-theory-landscapes-convexity.html",
+         "source": "content/topics/195-optimization-theory-landscapes-convexity/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7659,6 +7665,7 @@
   "notes/backpropagation.html",
   "notes/pytorch-training.html",
   "notes/frameworks-tensorflow-keras-jax.html",
+  "learn/195-optimization-theory-landscapes-convexity.html",
   "notes/optimization-algorithms-schedules.html",
   "notes/training-techniques-normalization-regularization-gradients.html",
   "notes/training-debugging-stability.html",
