@@ -48,7 +48,7 @@ ax = fig.add_subplot(111)              # a picture frame on the canvas
 line, = ax.plot([1, 2, 3], [1, 4, 9]) # an Artist (Line2D) inside the frame
 
 print(type(fig))   # matplotlib.figure.Figure
-print(type(ax))    # matplotlib.axes._subplots.AxesSubplot
+print(type(ax))    # matplotlib.axes._axes.Axes
 print(type(line))  # matplotlib.lines.Line2D
 ```
 
@@ -426,7 +426,7 @@ When you map numbers to colors, equal data steps must look like equal color step
 
 Old default colormap in matplotlib was **jet** — rainbow spectrum from blue through green and yellow to red. Jet is perceptually non-uniform. Some bands make color change look faster (around yellow-green); others make it stall (around cyan). Think ruler with unevenly spaced markings. You can still measure things, but measurements get biased toward noticing some ranges and missing others.
 
-In 2015, matplotlib switched default to **viridis** — colormap designed so equal numerical steps produce equal perceptual steps in color. Change was not cosmetic. It corrected systematic source of visual error.
+In 2015, matplotlib introduced **viridis** — colormap designed so equal numerical steps produce equal perceptual steps in color. It became the default in matplotlib 2.0 (January 2017). Change was not cosmetic. It corrected systematic source of visual error.
 
 <figure class="dg">
 <svg viewBox="0 0 460 320" role="img" aria-label="Bars show how much the color seems to change for each equal data step. For jet the bars are uneven: small at cyan, large at yellow-green. For viridis all bars are equal.">
@@ -447,7 +447,7 @@ In 2015, matplotlib switched default to **viridis** — colormap designed so equ
 <text class="s m" x="280" y="136" text-anchor="middle">yellow</text>
 <text class="s m" x="380" y="136" text-anchor="middle">red</text>
 <path class="gr" d="M10,154 H450"/>
-<text class="h" x="20" y="180">viridis (default since 2015)</text>
+<text class="h" x="20" y="180">viridis (default since 2017)</text>
 <path class="ln" d="M50,270 H410"/>
 <rect class="bxo" x="60" y="240" width="40" height="30"/>
 <rect class="bxo" x="110" y="240" width="40" height="30"/>

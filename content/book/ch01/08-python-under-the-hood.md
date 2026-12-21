@@ -15,7 +15,7 @@ flowchart LR
   E --> H["pymalloc: arenas, pools, blocks"]
   D --> I["GIL: one thread runs bytecode"]
   I --> J["Threads for I/O, processes for CPU, asyncio for many I/O"]
-  I --> K["Free-threaded 3.13"]
+  I --> K["Free-threaded 3.14+"]
 ```
 
 CPython internals — memory management, GIL, concurrency — explain why code fast or slow, leaks memory or not, scales or chokes. Dive here.
@@ -48,18 +48,18 @@ dis.dis(count_errors)
 #      2 MAKE_FUNCTION     0
 #      4 LOAD_FAST         0 (logs)
 #      6 GET_ITER
-#      8 CALL_FUNCTION     1
+#      8 CALL              1
 #     10 STORE_FAST        1 (errors)
 #  3  12 LOAD_GLOBAL       0 (len)
 #     14 LOAD_FAST         1 (errors)
-#     16 CALL_FUNCTION     1
+#     16 CALL              1
 #     18 RETURN_VALUE
 ```
 
-Each line = one bytecode instruction. `LOAD_FAST` pushes local variable onto stack. `CALL_FUNCTION` pops arguments from stack, calls callable on top. `STORE_FAST` takes result, binds it to local name. VM does not know variable names at execution time — works with indices into arrays of names and constants, stored in **code object**.
+Each line = one bytecode instruction. `LOAD_FAST` pushes local variable onto stack. `CALL` pops arguments from stack, calls callable on top. `STORE_FAST` takes result, binds it to local name. VM does not know variable names at execution time — works with indices into arrays of names and constants, stored in **code object**. (Python 3.11 replaced `CALL_FUNCTION` with `CALL`, and 3.12 inlines comprehensions, so exact opcodes and offsets differ by version; the stack story is the same.)
 
 <figure class="dg">
-<svg viewBox="0 0 490 244" role="img" aria-label="Four steps for return len(errors): LOAD_GLOBAL pushes len, LOAD_FAST pushes errors, CALL_FUNCTION 1 pops both and pushes the result, RETURN_VALUE pops the result.">
+<svg viewBox="0 0 490 244" role="img" aria-label="Four steps for return len(errors): LOAD_GLOBAL pushes len, LOAD_FAST pushes errors, CALL 1 pops both and pushes the result, RETURN_VALUE pops the result.">
 <defs><marker id="b0108ba" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="10" y="20">return len(errors) as stack ops</text>
 <text class="s mono ac" x="65" y="48" text-anchor="middle">LOAD_GLOBAL</text>
@@ -76,7 +76,7 @@ Each line = one bytecode instruction. `LOAD_FAST` pushes local variable onto sta
 <text class="s mono" x="185" y="124.2" text-anchor="middle">errors</text>
 <path class="ln" d="M136,168 H234"/>
 <path class="la" d="M236,56 H254" marker-end="url(#b0108ba)"/>
-<text class="s mono ac" x="305" y="48" text-anchor="middle">CALL_FUNCTION</text>
+<text class="s mono ac" x="305" y="48" text-anchor="middle">CALL</text>
 <text class="s mono m" x="305" y="64" text-anchor="middle">1 arg</text>
 <rect class="bxo" x="262" y="136" width="86" height="28" rx="5"/>
 <text class="s mono" x="305" y="154.2" text-anchor="middle">result</text>
@@ -89,7 +89,7 @@ Each line = one bytecode instruction. `LOAD_FAST` pushes local variable onto sta
 <text class="s m" x="10" y="214">the VM uses indexes into the code object,</text>
 <text class="s m" x="10" y="232">not variable names</text>
 </svg>
-<figcaption>The VM works on a stack: loads push values, CALL_FUNCTION pops the function and its argument and pushes the result.</figcaption>
+<figcaption>The VM works on a stack: loads push values, CALL pops the function and its argument and pushes the result.</figcaption>
 </figure>
 
 That code object gets saved to `.pyc` file in `__pycache__/`. Next import of same module skips parsing and compiling, loads cached bytecode direct. Reason first import slower than later ones.
@@ -127,7 +127,7 @@ That code object gets saved to `.pyc` file in `__pycache__/`. Next import of sam
 <figcaption>Source becomes an AST, then bytecode in a code object, which the ceval.c loop runs; the .pyc cache skips the first two steps next time.</figcaption>
 </figure>
 
-Performance reason: each iteration of Python `for` loop is several bytecode instructions — load iterator, call `__next__`, check `StopIteration`, branch back. Call `np.sum(array)`, and one bytecode instruction (`CALL_FUNCTION`) drops into C code, rips through millions of elements without touching bytecode loop. Gap between "Python loop over million items" and "one C call over million items" not 2x. It is 100x. Now you know why.
+Performance reason: each iteration of Python `for` loop is several bytecode instructions — load iterator, call `__next__`, check `StopIteration`, branch back. Call `np.sum(array)`, and one bytecode instruction (`CALL`) drops into C code, rips through millions of elements without touching bytecode loop. Gap between "Python loop over million items" and "one C call over million items" not 2x. It is 100x. Now you know why.
 
 ## Everything Is a PyObject
 
@@ -631,7 +631,7 @@ def predict_sync(features: list[float]) -> float:
 
 @app.post("/predict")
 async def predict(features: list[float]):
-    loop = asyncio.get_event_loop()
+    loop = asyncio.get_running_loop()
     result = await loop.run_in_executor(executor, predict_sync, features)
     return {"prediction": result}
 
@@ -644,13 +644,13 @@ async def predict(features: list[float]):
 
 ## The Future: Free-Threaded Python
 
-Python 3.13, released in October 2024, ships with experimental **free-threaded** build — version of CPython where GIL can be disabled entirely. Result of PEP 703: years of work making reference counting thread-safe without global lock, using **biased reference counting**, where each object tracks its "owning" thread separately from other threads.
+Python 3.13, released in October 2024, shipped first experimental **free-threaded** build — version of CPython where GIL can be disabled entirely. Result of PEP 703: years of work making reference counting thread-safe without global lock, using **biased reference counting**, where each object tracks its "owning" thread separately from other threads. Since Python 3.14 (October 2025) the build is officially supported rather than experimental (PEP 779), though still optional; 3.15 added a stable ABI for it (PEP 803).
 
-Tradeoffs are real. Single-threaded code runs about 10% slower in free-threaded build, because more complex reference counting operations — atomic increments, deferred decrements — add overhead GIL previously avoided. Multi-threaded CPU-bound code, on other hand, can finally achieve true parallelism, with dramatic speedups on multi-core machines.
+Tradeoffs are real. Single-threaded code runs roughly 5-10% slower in free-threaded build as of 3.14, because more complex reference counting operations — atomic increments, deferred decrements — add overhead GIL previously avoided. Multi-threaded CPU-bound code, on other hand, can finally achieve true parallelism, with dramatic speedups on multi-core machines.
 
-As of mid-2025, ecosystem is catching up. NumPy and pandas are being updated. Many C extensions that relied on GIL for thread safety need auditing and modification. Build is opt-in, and if extension has not been updated, importing it silently re-enables GIL with warning.
+As of late 2026, ecosystem has largely caught up at the base layer: NumPy and pandas ship free-threaded wheels, but many C extensions that relied on GIL for thread safety still need auditing. Build is opt-in, and if extension has not been updated, importing it silently re-enables GIL with warning.
 
-Honest assessment: do not redesign production systems around it yet. Use multiprocessing for CPU-bound parallelism today — it works, battle-tested, and keeps working regardless of what happens with GIL. Watch ecosystem tracking pages. When libraries you depend on are certified free-threading-safe, then switch. Probably late 2025 earliest for adventurous teams, 2026 for most teams.
+Honest assessment: do not redesign production systems around it yet. Use multiprocessing for CPU-bound parallelism today — it works, battle-tested, and keeps working regardless of what happens with GIL. Watch ecosystem tracking pages. When libraries you depend on are certified free-threading-safe, then switch. Adventurous teams can use it now; most teams should wait until their whole stack is ready.
 
 ## Recall
 1. Which three steps turn `script.py` into running instructions?
@@ -664,7 +664,7 @@ Honest assessment: do not redesign production systems around it yet. Use multipr
 <details><summary>Answers</summary>
 
 1. The parser builds an AST, the compiler makes bytecode, the VM runs the bytecode in a C loop (`ceval.c`).
-2. Each loop iteration is several bytecode instructions. One `CALL_FUNCTION` into C runs through all elements without touching the bytecode loop.
+2. Each loop iteration is several bytecode instructions. One `CALL` into C runs through all elements without touching the bytecode loop.
 3. Reference cycles (A points to B, B points to A). The cyclic garbage collector, with three generations, finds and frees them.
 4. Memory goes back to pymalloc pools and arenas, and pymalloc keeps the arenas for future objects. It is an optimization, not a leak.
 5. Reference counts change all the time. Two threads changing the same `ob_refcnt` without coordination can free an object still in use. The GIL serializes bytecode execution; per-object locks would slow single-threaded code by 30-40%.

@@ -671,6 +671,8 @@ def first[T](items: list[T]) -> T: ...
 
 Same meaning. Less boilerplate. You will see this in newer libraries that dropped pre-3.12 support.
 
+Python kept moving after 3.12: 3.14 added template strings and deferred annotations (PEP 649/749), and 3.15 made UTF-8 the default encoding and added `frozendict` and lazy imports (PEP 810).
+
 ### The GIL — What It Actually Means
 
 Global Interpreter Lock is Python's most misunderstood feature. In CPython (standard interpreter), only one thread can execute Python bytecode at time, even on multi-core machine. This does not make threading useless — it means you must know when it helps and when it does not.

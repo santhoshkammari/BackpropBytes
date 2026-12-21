@@ -39,12 +39,12 @@ df = pd.DataFrame({
 print(df)
 ```
 
-You see table: three rows, three columns. Pandas sees internal layout. Under hood, DataFrame uses internal object called **BlockManager**. It does not store columns one by one. It groups same-dtype columns into contiguous memory blocks, each block a NumPy array. Tiny DataFrame above has two blocks: integer column `salary`, object columns `name` and `department`.
+You see table: three rows, three columns. Pandas sees internal layout. Under hood, DataFrame uses internal object called **BlockManager**. It does not store columns one by one. It groups same-dtype columns into contiguous memory blocks, each block a NumPy array (string blocks can be Arrow-backed in pandas 3.0). Tiny DataFrame above has two blocks: integer column `salary`, string columns `name` and `department` (pandas 3.0 gives strings the dedicated `str` dtype instead of `object`).
 
-Think filing cabinet. Financial docs in one drawer. Legal docs in another. **BlockManager** does same with dtypes. All `int64` columns sit in one contiguous NumPy array, all `float64` columns in another, all `object` columns in third. This grouping makes vectorized ops fast. Compute `df["salary"] * 1.1`. Pandas skips Python loop over integers. It hands whole block to NumPy, which works over contiguous C-level memory in one pass.
+Think filing cabinet. Financial docs in one drawer. Legal docs in another. **BlockManager** does same with dtypes. All `int64` columns sit in one contiguous NumPy array, all `float64` columns in another, all string columns in third. This grouping makes vectorized ops fast. Compute `df["salary"] * 1.1`. Pandas skips Python loop over integers. It hands whole block to NumPy, which works over contiguous C-level memory in one pass.
 
 <figure class="dg">
-<svg viewBox="0 0 480 290" role="img" aria-label="The df table with columns name, department and salary is stored as two blocks: an object block holding name and department, and an int64 block holding salary as one NumPy array.">
+<svg viewBox="0 0 480 290" role="img" aria-label="The df table with columns name, department and salary is stored as two blocks: a string block holding name and department, and an int64 block holding salary as one NumPy array.">
 <defs><marker id="b0104aa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b0104ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="s m" x="16" y="20">df as you see it</text>
 <rect class="bx" x="16" y="28" width="64" height="26"/>
@@ -74,7 +74,7 @@ Think filing cabinet. Financial docs in one drawer. Legal docs in another. **Blo
 <text class="s m" x="276" y="60">BlockManager groups</text>
 <text class="s m" x="276" y="78">columns by dtype</text>
 <rect class="bx" x="16" y="180" width="210" height="70" rx="5"/>
-<text class="s" x="121" y="199.2" text-anchor="middle">object block</text>
+<text class="s" x="121" y="199.2" text-anchor="middle">string block</text>
 <text class="s" x="121" y="219.2" text-anchor="middle">name · department</text>
 <text class="s" x="121" y="239.2" text-anchor="middle">(pointers to str)</text>
 <rect class="bxa" x="260" y="180" width="200" height="70" rx="5"/>
@@ -109,7 +109,7 @@ Every DataFrame has index, even if you never set one. Default is `0, 1, 2, ...`,
 
 ```python
 filtered = df[df["salary"] > 75000]
-print(filtered.index)  # Int64Index([0, 2]) — positions 0 and 2 from the original
+print(filtered.index)  # Index([0, 2], dtype='int64') — positions 0 and 2 from the original
 
 print(filtered.loc[2])   # row with LABEL 2 (Carol) — works
 print(filtered.iloc[1])  # row at POSITION 1 (also Carol) — works
@@ -616,12 +616,12 @@ For stacking rows — appending DataFrames with same columns — use `pd.concat(
 
 Remember filing cabinet analogy — **BlockManager** grouping columns by dtype? That architecture directly shapes memory use. DataFrame memory footprint equals sum of its blocks, and each block size depends on column dtypes inside it.
 
-Biggest memory waste in most Pandas code: string columns stored as `object`. Then each cell is full Python object — pointer to Python string on heap, string itself, plus Python object overhead. For column like `"department"` with 3 unique values across million rows, that means million separate Python string objects, mostly duplicates.
+Biggest memory waste in most Pandas code: string columns stored as `object`. Then each cell is full Python object — pointer to Python string on heap, string itself, plus Python object overhead. For column like `"department"` with 3 unique values across million rows, that means million separate Python string objects, mostly duplicates. (Pandas 3.0's default `str` dtype avoids most of this: it stores strings compactly, using PyArrow when it is installed.)
 
 **category** dtype fixes this. It stores dictionary of unique values — categories — plus array of integer codes pointing into dictionary. Three unique values means three stored strings plus million tiny integers. Often saves 90%+ memory:
 
 ```python
-print(df["department"].memory_usage(deep=True))  # e.g., 320 bytes as object
+print(df["department"].astype(object).memory_usage(deep=True))  # e.g., 320 bytes as object
 df["department"] = df["department"].astype("category")
 print(df["department"].memory_usage(deep=True))  # e.g., 179 bytes as category — small data, small savings
 # On 1M rows: object ~60MB → category ~2MB. That's where it matters.
@@ -697,7 +697,7 @@ print(df["department"].memory_usage(deep=True))  # e.g., 179 bytes as category �
 
 Numeric columns have same story. Pandas defaults to `int64` — 8 bytes per value. If column holds ages 0-120, `int8` — 1 byte — is enough. That cuts 87% per column. `pd.to_numeric(df["age"], downcast="integer")` picks smallest integer type that fits data range.
 
-For string-heavy DataFrames in pandas 2.0+, stronger option exists: **PyArrow backend**. Strings stop being Python objects. They use Apache Arrow native format — contiguous, immutable, operable from C++ without Python overhead. Memory drops 2-5x. String ops like `.str.contains()` can run 2-10x faster:
+For string-heavy DataFrames, stronger option exists: **PyArrow backend** (available since pandas 2.0; pandas 3.0's default `str` dtype is PyArrow-backed when PyArrow is installed). Strings stop being Python objects. They use Apache Arrow native format — contiguous, immutable, operable from C++ without Python overhead. Memory drops 2-5x. String ops like `.str.contains()` can run 2-10x faster:
 
 ```python
 df = pd.read_csv("data.csv", dtype_backend="pyarrow")  # all columns use Arrow types
@@ -760,7 +760,7 @@ When imputing missing values in machine learning pipeline, never compute fill st
 
 For years, nobody fully knew when Pandas returned view versus copy. Not just beginners. Experienced engineers too. Rules were inconsistent. Single-dtype slice might be view, so edits changed original. Multi-dtype slice might be copy, so edits changed nothing. Chained indexing like `df[mask]["col"] = value` might update DataFrame or silently do nothing, depending on internal details that could change across Pandas versions. `SettingWithCopyWarning` existed because library itself could not guarantee outcome.
 
-Starting in pandas 3.0, **Copy-on-Write** (CoW) becomes default. Rule gets clean. Write `df2 = df1`, both point to same underlying data. Modify either one, and only modified object gets its own private copy of affected data. Until write happens, memory is not wasted on duplication.
+Since pandas 3.0 (released January 2026), **Copy-on-Write** (CoW) is the only mode. Rule gets clean. Write `df2 = df1`, both point to same underlying data. Modify either one, and only modified object gets its own private copy of affected data. Until write happens, memory is not wasted on duplication.
 
 This kills whole class of view-vs-copy bugs. Chained assignment becomes predictable. Intermediate DataFrames in method chain share memory until mutation. Read-only ops — filtering, selecting, passing DataFrames between functions — become almost free in memory terms. First write pays copy cost, but you would pay that cost anyway.
 
@@ -797,7 +797,7 @@ This kills whole class of view-vs-copy bugs. Chained assignment becomes predicta
 <figcaption>With Copy-on-Write, sharing is free; the first write makes a private copy for the object that changed.</figcaption>
 </figure>
 
-If you're on pandas 2.x, opt in early with `pd.set_option("mode.copy_on_write", True)`. For new projects, no reason to skip it.
+pandas 3.0 removed the opt-in: CoW is always on and `SettingWithCopyWarning` is gone. On the older 2.x line you could opt in early with `pd.set_option("mode.copy_on_write", True)`.
 
 ## When Pandas Isn't Enough
 
