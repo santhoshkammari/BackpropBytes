@@ -4596,10 +4596,16 @@
        "kind": "topic",
        "id": "t267",
        "title": "Data augmentation",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/267-data-augmentation.html",
+       "source": "content/pages/267.md",
+       "deep_dives": [
+        {
+         "title": "267 — Data Augmentation",
+         "url": "topics/t267-data-augmentation.html",
+         "source": "content/topics/t267-data-augmentation/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7673,6 +7679,7 @@
   "notes/sequence-models-attention-nice-to-know-the-transformer-variant-zoo.html",
   "notes/cnn-building-blocks.html",
   "notes/architecture-evolution.html",
+  "learn/267-data-augmentation.html",
   "notes/transfer-learning.html",
   "notes/image-augmentation.html",
   "notes/detection-segmentation.html",
