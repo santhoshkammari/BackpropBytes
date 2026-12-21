@@ -2244,10 +2244,16 @@
        "kind": "topic",
        "id": "t85",
        "title": "Events, axioms & conditioning",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/85-events-axioms-conditioning.html",
+       "source": "content/pages/85.md",
+       "deep_dives": [
+        {
+         "title": "085 — Events, Axioms & Conditioning",
+         "url": "topics/085-events-axioms-conditioning.html",
+         "source": "content/topics/085-events-axioms-conditioning/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7618,6 +7624,7 @@
   "notes/linear-algebra.html",
   "notes/calculus.html",
   "notes/optimization.html",
+  "learn/85-events-axioms-conditioning.html",
   "notes/probability-statistics.html",
   "notes/information-theory.html",
   "notes/bayesian-fundamentals.html",
