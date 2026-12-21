@@ -2526,10 +2526,16 @@
        "kind": "topic",
        "id": "t107",
        "title": "Estimation & confidence intervals",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/107-estimation-confidence-intervals.html",
+       "source": "content/pages/107.md",
+       "deep_dives": [
+        {
+         "title": "107 — Estimation & confidence intervals",
+         "url": "topics/t107-estimation-confidence-intervals.html",
+         "source": "content/topics/t107-estimation-confidence-intervals/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7625,6 +7631,7 @@
   "notes/sequential-models-probabilistic-programming-languages.html",
   "notes/gaussian-processes-bayesian-optimization.html",
   "notes/probabilistic-bayesian-ml-nice-to-know-probabilistic-bayesian-ml.html",
+  "learn/107-estimation-confidence-intervals.html",
   "notes/mathematical-foundations-nice-to-know-mathematical-foundations.html",
   "notes/ml-overview-workflow.html",
   "notes/scikit-learn.html",
