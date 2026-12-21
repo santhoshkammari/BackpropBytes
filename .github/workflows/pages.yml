@@ -20,6 +20,10 @@ jobs:
           python-version: "3.12"
       - run: pip install markdown
       - run: python tools/build.py content _site
+        env:
+          # The one custom-domain setting: set the repository variable SITE_DOMAIN (e.g. backpropbytes.dev)
+          # and the build writes a CNAME file. Leave it unset to keep the github.io URL.
+          SITE_DOMAIN: ${{ vars.SITE_DOMAIN }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
