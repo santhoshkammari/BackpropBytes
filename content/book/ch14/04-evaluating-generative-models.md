@@ -173,7 +173,7 @@ That is FID: compromise metric. It captures quality and diversity in one number.
 
 #### ⚠️ FID's Practical Gotchas
 
-Gaussian assumption matters. Inception features are not truly Gaussian, so FID is approximation of approximation. You need roughly 50,000 generated images for stable estimate — with 1,000 images, score can swing by ±10 between runs. Preprocessing pipeline matters more than expected: bilinear vs. bicubic resize before Inception can shift FID by several points. `clean-fid` exists to standardize all this. Use it.
+Gaussian assumption matters. Inception features are not truly Gaussian, so FID is approximation of approximation. You need roughly 50,000 generated images for stable estimate — with 1,000 images, score can swing by ±10 between runs. Preprocessing pipeline matters more than expected: bilinear vs. bicubic resize before Inception can shift FID by several points. `clean-fid` exists to standardize all this. Use it. And since InceptionV3 is old and ImageNet-biased, newer alternatives exist: **CMMD** (2024) replaces the Gaussian comparison with maximum mean discrepancy on CLIP embeddings. They rank models differently from FID, so report more than one.
 
 ## Inception Score — The Metric That Came First and Aged Worst
 
@@ -231,6 +231,8 @@ Higher means better alignment. Above 0.30 usually means strong text-image corres
 Back to art gallery. You asked all three artists for "a stormy sea crashing against a red lighthouse." Artist A may make five identical but perfectly rendered lighthouses — high CLIP Score each time because images clearly match description. Artist B may make wildly varied scenes, but one is desert and another abstract splatter — low CLIP Scores for misses. Artist C may hit prompt reasonably well each time, with moderate CLIP Scores across board.
 
 Catch: CLIP Score measures semantic alignment but is blind to image quality. Blurry low-resolution blob vaguely resembling lighthouse in storm can outscore photorealistic painting with lighthouse slightly pink instead of red. CLIP was trained on internet data with all its biases — some demographics, cultures, visual styles may score differently. Worst part: if generation model used CLIP-guided optimization during sampling, as many early diffusion models did, CLIP Score becomes circular. Model was trained to maximize same metric now used for evaluation. Like grading student with practice test.
+
+Newer alignment metrics try to fix this. **VQAScore** (2024) asks a visual-question-answering model "Does this figure show '{text}'?" and uses the probability of "Yes", which judges composition and objects better than a global embedding. **GenEval** (2023) breaks the prompt into object-focused checks: co-occurrence, position, count, color. For anything you will ship, report one of these alongside CLIP Score.
 
 ## LPIPS — Measuring What Your Eyes Measure
 
@@ -377,7 +379,7 @@ Three main protocols exist. Each has different strength.
 
 **Two-Alternative Forced Choice (2AFC)** is what most serious evaluations use. Show two images side by side — one from model A, one from model B — and ask: "which is better?" Humans are much better at relative comparisons than absolute ratings. No need to agree on what "4" means; only which image is preferred. Randomize left/right positions, blind evaluators to model identity, get surprisingly consistent results.
 
-**Elo ratings** extend 2AFC to many models. Run many pairwise comparisons, then use Elo algorithm — same one chess uses — to compute rating for each model. Every comparison updates ratings: beat higher-rated opponent, gain more points. After few hundred comparisons per model, rankings stabilize. Chatbot Arena uses this for LLM evaluation. Image generation leaderboards increasingly do same.
+**Elo ratings** extend 2AFC to many models. Run many pairwise comparisons, then use Elo algorithm — same one chess uses — to compute rating for each model. Every comparison updates ratings: beat higher-rated opponent, gain more points. After few hundred comparisons per model, rankings stabilize. Chatbot Arena (later LMArena, now Arena) popularized this for LLMs, and image and video generation leaderboards increasingly do same.
 
 Practical guideline: 200 to 500 comparisons with 3 raters each is usually enough to detect statistically significant differences between two models. Always measure inter-rater agreement — Fleiss' kappa or Krippendorff's alpha — to find and remove unreliable annotators. Design prompt set carefully. Do not evaluate on random prompts. Target known failure modes: complex scenes, text rendering, human hands, unusual objects. Model doing well on "a photo of a dog" but failing on "a left hand holding a clock that reads 3:15" has not been evaluated hard enough.
 

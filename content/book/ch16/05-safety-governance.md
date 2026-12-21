@@ -94,16 +94,16 @@ Whole Act runs on one idea: higher risk to fundamental rights and safety means s
 
 First tier: **Unacceptable Risk**. Uses banned outright. Social scoring by governments — assigning citizens trustworthiness score from behavior, like China's social credit system — is prohibited. So is real-time biometric identification in public spaces, with narrow law-enforcement exceptions; AI using subliminal manipulation; and systems exploiting vulnerabilities of groups like children or disabled people. Deadline to stop: February 2025. If you do this, already illegal.
 
-Second tier: **High Risk**. Most compliance burden lives here. AI systems for hiring and recruitment, credit scoring, medical diagnosis, critical infrastructure management, law enforcement, immigration decisions, and education assessment fall here. Systems need risk management system, data governance procedures, technical documentation, logging and record-keeping, transparency provisions for users, human oversight mechanisms, plus accuracy, robustness, and cybersecurity requirements. They also need **conformity assessment** — formal review proving system meets requirements — before deployment. Full compliance deadline: August 2026.
+Second tier: **High Risk**. Most compliance burden lives here. AI systems for hiring and recruitment, credit scoring, medical diagnosis, critical infrastructure management, law enforcement, immigration decisions, and education assessment fall here. Systems need risk management system, data governance procedures, technical documentation, logging and record-keeping, transparency provisions for users, human oversight mechanisms, plus accuracy, robustness, and cybersecurity requirements. They also need **conformity assessment** — formal review proving system meets requirements — before deployment. Full compliance deadline was August 2026, but the EU's Digital Omnibus (November 2025 proposal, adopted as a 2026 amendment) postponed it: high-risk obligations under Annex III now apply from 2 December 2027, and for Annex I product-safety systems from 2 August 2028.
 
-Third tier: **Limited Risk**. Chatbots, emotion recognition systems, and deepfake generators land here. Main requirement: transparency. Users must know they interact with AI or view AI-generated content. If chatbot does not clearly identify as non-human, violation. Same deadline: August 2026.
+Third tier: **Limited Risk**. Chatbots, emotion recognition systems, and deepfake generators land here. Main requirement: transparency. Users must know they interact with AI or view AI-generated content. If chatbot does not clearly identify as non-human, violation. This one was not postponed: Article 50 transparency applied from 2 August 2026, and providers of systems already on the market had until 2 December 2026 to comply.
 
 Fourth tier: **Minimal Risk**. Spam filters. AI in video games. Inventory management systems. No specific legal obligations, though EU encourages voluntary codes of conduct.
 
 Back to MedScreen. Model A, tumor detector, is medical device — High Risk, full compliance required. Model B, patient chatbot, is Limited Risk — needs transparency disclosure. Model C, appointment predictor, is harder. If it makes predictions affecting patient access to care, and zip code correlation creates disparate impact, strong argument for High Risk. Legal counsel earns fee here.
 
 <figure class="dg">
-<svg viewBox="0 0 480 340" role="img" aria-label="EU AI Act risk pyramid: unacceptable (banned, February 2025), high (conformity assessment, August 2026), limited (transparency, August 2026), minimal (no specific duties). Model A is high risk, Model B limited, Model C maybe high.">
+<svg viewBox="0 0 480 340" role="img" aria-label="EU AI Act risk pyramid: unacceptable (banned, February 2025), high (conformity assessment, December 2027 after the Digital Omnibus delay), limited (transparency, August 2026), minimal (no specific duties). Model A is high risk, Model B limited, Model C maybe high.">
 <defs><marker id="b1605b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <polygon class="bxw" points="150,20 230,20 262.5,90 117.5,90"/>
 <polygon class="bxa" points="117.5,90 262.5,90 295,160 85,160"/>
@@ -113,7 +113,7 @@ Back to MedScreen. Model A, tumor detector, is medical device — High Risk, ful
 <text class="s wa" x="190" y="62" text-anchor="middle">banned</text>
 <text class="s m" x="190" y="80" text-anchor="middle">Feb 2025</text>
 <text class="h" x="190" y="118" text-anchor="middle">high</text>
-<text class="s m" x="190" y="138" text-anchor="middle">assessment, Aug 2026</text>
+<text class="s m" x="190" y="138" text-anchor="middle">assessment, Dec 2027</text>
 <text class="h" x="190" y="188" text-anchor="middle">limited</text>
 <text class="s m" x="190" y="208" text-anchor="middle">transparency, Aug 2026</text>
 <text class="h" x="190" y="258" text-anchor="middle">minimal</text>
@@ -199,7 +199,7 @@ Outside EU and US, regulatory landscape is patchwork of philosophies. Each refle
 
 **The UK** went opposite direction: principles-based, decentralized, deliberately light-touch. No single AI law. Existing regulators — ICO for data, FCA for finance, CMA for competition — govern AI inside their own domains. Government publishes guidance but avoids prescriptive rules, aiming to foster innovation. Whether this stays sustainable as AI systems get stronger remains open question.
 
-**Canada** sits in middle with proposed **Artificial Intelligence and Data Act (AIDA)**, risk-based approach partly inspired by EU AI Act but tailored to Canada's legal framework. It classifies systems by risk, adds transparency and testing obligations, and layers them on top of existing privacy law.
+**Canada** sat in the middle with proposed **Artificial Intelligence and Data Act (AIDA)**, risk-based approach partly inspired by EU AI Act but tailored to Canada's legal framework. It classified systems by risk, added transparency and testing obligations, and layered them on top of existing privacy law. It never became law: AIDA was bundled in Bill C-27, which died when Parliament was prorogued in January 2025, and no replacement has passed since.
 
 Same tension across all these systems: how do you govern technology evolving faster than legislation? EU chose prescriptive path and accepted overregulation risk. UK chose flexible path and accepted underregulation risk. US oscillates with administration. China optimizes for state interests. None solved problem fully.
 
@@ -340,7 +340,7 @@ Meta keeps releasing stronger models openly. OpenAI, Anthropic, and Google keep 
 
 Important insight: you can regulate AI by regulating hardware running it. Training frontier model requires thousands of most advanced GPUs running for months. Hardware comes from small set of companies — mainly NVIDIA, AMD, and to some extent Intel. Fabrication comes from small set of foundries — mainly TSMC in Taiwan. Supply chains are concentrated too. Concentration creates natural governance chokepoint.
 
-In January 2025, US Bureau of Industry and Security released **"Framework for Artificial Intelligence Diffusion"** — export control regime for advanced AI chips and, for first time, AI model weights. Rules work like this: exports of advanced computing chips are controlled globally, with licenses generally required for sales to any country except 18 designated "AI Authorization Countries" (close US allies). Model weights trained using controlled chips above threshold of 10^26 operations are also controlled. Open-weight models are currently exempt.
+In January 2025, US Bureau of Industry and Security released **"Framework for Artificial Intelligence Diffusion"** — export control regime for advanced AI chips and, for first time, AI model weights. Rules work like this: exports of advanced computing chips are controlled globally, with licenses generally required for sales to any country except 18 designated "AI Authorization Countries" (close US allies). Model weights trained using controlled chips above threshold of 10^26 operations are also controlled. Open-weight models were exempt under that framework. Treat this as a snapshot: AI export-control policy has kept changing since (BIS has issued further chip-export rules as recently as November 2026), so check the current Export Administration Regulations rather than this summary.
 
 Geopolitical implications are enormous. US is using dominance in semiconductor design as lever for AI governance, specifically targeting China's ability to develop frontier AI systems. China responded by accelerating domestic chip development, though still years behind on most advanced process nodes.
 

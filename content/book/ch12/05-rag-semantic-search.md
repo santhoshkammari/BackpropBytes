@@ -26,7 +26,7 @@ flowchart LR
 
 Naive RAG pipeline—chunk documents, embed them, search vectors, paste results into prompt—easy build. Making it work on messy real-world documents—internal wikis, engineering runbooks, product specs full of tables and acronyms—different problem. Here dive.
 
-**Retrieval-Augmented Generation (RAG)** came from Lewis et al. at Meta in 2020. Retrieval component plus sequence-to-sequence generator. Core idea: stop relying on LLM training memory; fetch relevant documents at inference time and feed them into prompt. By 2024, RAG became most deployed production architecture pattern for LLM systems, from customer support bots to internal search tools to coding assistants.
+**Retrieval-Augmented Generation (RAG)** came from Lewis et al. at Meta in 2020. Retrieval component plus sequence-to-sequence generator. Core idea: stop relying on LLM training memory; fetch relevant documents at inference time and feed them into prompt. By 2024, RAG became most deployed production architecture pattern for LLM systems, from customer support bots to internal search tools to coding assistants. As of 2026 it is still the default way to give a model private data, though agentic retrieval and million-token context windows have changed its shape.
 
 ## Why Parametric Memory Fails
 
@@ -54,7 +54,7 @@ If RAG’s big idea is “look up relevant documents before answering,” we nee
 
 An **embedding** is vector—list of numbers—representing meaning of text. Not words themselves, but what words *mean*. Sentence “What is our parental leave policy?” and “How many weeks of leave do new parents get?” use different words, but embedding model maps them to nearly identical vectors because *intent* is same.
 
-Think of embeddings as **GPS coordinates in meaning-space**. Every text gets location. Similar meanings land nearby. Unrelated topics land far apart. Spatial metaphor, yes. Also literal math. Embedding models like `text-embedding-3-small` from OpenAI or `all-MiniLM-L6-v2` from sentence-transformers produce vectors with hundreds of dimensions (768 or 1536 common). Each dimension captures some facet of meaning, and distance between two vectors tells semantic similarity.
+Think of embeddings as **GPS coordinates in meaning-space**. Every text gets location. Similar meanings land nearby. Unrelated topics land far apart. Spatial metaphor, yes. Also literal math. Embedding models like `text-embedding-3-small` from OpenAI or `all-MiniLM-L6-v2` from sentence-transformers produce vectors with hundreds of dimensions (768 or 1536 common). Those two are still fine cheap baselines, but the leaders turn over every few months; check MTEB (below) instead of trusting a list in a book. Each dimension captures some facet of meaning, and distance between two vectors tells semantic similarity.
 
 Make this concrete with AskIntern example. Suppose company knowledge base has three documents:
 
@@ -353,7 +353,7 @@ top_chunks = reranked[:5]  # feed these to the LLM
 <figcaption>A cheap search narrows the pool; the slow, accurate cross-encoder only scores the 30 survivors.</figcaption>
 </figure>
 
-Popular cross-encoder rerankers include Cohere Rerank, `cross-encoder/ms-marco-MiniLM-L-6-v2` from sentence-transformers, and Jina Reranker. Adding reranker is consistently cheapest accuracy improvement you can make to RAG pipeline. Typical cost: 50–100ms latency, no infrastructure changes. For AskIntern, difference is dramatic: user asking “Can I split my parental leave?” now gets correct chunk about leave splitting ranked first instead of vaguely related chunk about flexible schedules.
+Popular cross-encoder rerankers include Cohere Rerank, `cross-encoder/ms-marco-MiniLM-L-6-v2` from sentence-transformers, Jina Reranker, and open models like `BAAI/bge-reranker-v2-m3`. Adding reranker is consistently cheapest accuracy improvement you can make to RAG pipeline. Typical cost: 50–100ms latency, no infrastructure changes. For AskIntern, difference is dramatic: user asking “Can I split my parental leave?” now gets correct chunk about leave splitting ranked first instead of vaguely related chunk about flexible schedules.
 
 Still spectrum between fast-but-shallow bi-encoders and accurate-but-slow cross-encoders. What if we could find middle ground?
 
@@ -361,7 +361,7 @@ Still spectrum between fast-but-shallow bi-encoders and accurate-but-slow cross-
 
 ColBERT looked unnecessary at first. We had bi-encoders for speed and cross-encoders for accuracy. Gap remained. Big gap at scale.
 
-**ColBERT** (Contextualized Late Interaction over BERT) came from Omar Khattab in 2020. It occupies interesting middle ground. Instead of compressing whole document into single vector (like bi-encoder) or processing query and document together (like cross-encoder), ColBERT keeps **per-token embeddings** for both.
+**ColBERT** (Contextualized Late Interaction over BERT) came from Omar Khattab in 2020. It occupies interesting middle ground. Instead of compressing whole document into single vector (like bi-encoder) or processing query and document together (like cross-encoder), ColBERT keeps **per-token embeddings** for both. Later versions filled the gap further: ColBERTv2 (2021) added residual compression to cut index size, and ColPali (2024) applies late interaction to page images from a vision-language model, skipping OCR entirely for visually rich documents.
 
 <figure class="dg">
 <svg viewBox="0 0 480 310" role="img" aria-label="Three ways to score relevance. Bi-encoder encodes query and doc apart and compares two vectors with cosine. Cross-encoder reads query and doc together in one transformer. ColBERT keeps 8 query token vectors and 200 doc token vectors and scores them with MaxSim.">
@@ -474,7 +474,7 @@ In **agentic RAG**, LLM acts as orchestrator. Given query, it decides: Should I 
 
 Back to librarian analogy: naive RAG librarian always walks to same shelf and pulls top 5 books. Agentic RAG librarian thinks first. “This is question about recent policy changes—I should check latest policy updates section. Since it mentions contractors, I should also check contractor classification guide. User mentioned ‘London office’—I should verify whether UK-specific policies override global ones.” Agent decides retrieval strategy on fly.
 
-Related pattern is **self-corrective RAG** (sometimes called CRAG). After generating answer, system reflects: “Is this answer fully supported by retrieved context? Did I actually address user’s question?” If self-check fails, it automatically triggers new retrieval with reformulated query and regenerates. This loop catches cases where initial retrieval missed right chunks—system notices its own failure and corrects it.
+Related pattern is **self-corrective RAG**. Two papers define it, and they are often confused. **Self-RAG** (2023) trains the model to critique its own retrieval and generation with special reflection tokens: is retrieval needed, is a passage relevant, is the answer supported? **CRAG** (Corrective RAG, 2024) adds a lightweight retrieval evaluator that grades retrieved documents and triggers one of three actions: use them, discard them and fall back to web search, or blend. Either way, the loop catches cases where initial retrieval missed right chunks—system notices its own failure and corrects it.
 
 Frameworks that make this practical include **LangChain** (with agent executors and tool-calling), **LlamaIndex** (with query engine abstractions), and raw function-calling APIs from OpenAI, Anthropic, and Google. ReAct pattern (Reason + Act) is most common architecture: LLM alternates between reasoning (“I need to find information about X”) and acting (calling retrieval tool) in loop.
 
@@ -482,7 +482,7 @@ Tradeoff: agentic RAG is more flexible and handles wider range of queries, but i
 
 ## Long-Context Windows vs RAG
 
-Common question. Answer keeps shifting. Gemini 1.5 Pro supports 1 million tokens. Claude supports 200K. GPT-4 Turbo supports 128K. If entire knowledge base fits into context window, why bother with RAG at all?
+Common question. Answer keeps shifting. Gemini 2.5 Pro handles 1 million tokens, and other frontier models now range from hundreds of thousands to about a million. If entire knowledge base fits into context window, why bother with RAG at all?
 
 Appeal is obvious. No chunking, no embeddings, no vector databases, no retrieval pipeline. Paste everything in and ask question. For small knowledge bases—say under 50 pages of text—this can work well, and simplicity is hard to argue with.
 
@@ -555,7 +555,7 @@ Hardest part isn’t training—it’s creating training data. You need (query, 
 
 For parameter-efficient fine-tuning, **LoRA** (Low-Rank Adaptation) works well here too—you can adapt embedding model to your domain without retraining all parameters. Practical even with limited GPU resources.
 
-Practical guideline: start with off-the-shelf embeddings. Measure retrieval quality. If retrieval is bottleneck (not chunking or ranking), fine-tune. Check **MTEB leaderboard** (Massive Text Embedding Benchmark) for current best general-purpose models before investing in fine-tuning—sometimes better base model beats fine-tuned weaker one.
+Practical guideline: start with off-the-shelf embeddings. Measure retrieval quality. If retrieval is bottleneck (not chunking or ranking), fine-tune. Check the **MTEB leaderboard** (Massive Text Embedding Benchmark, now hosted by the embeddings-benchmark project on Hugging Face) for current best general-purpose models before investing in fine-tuning—sometimes better base model beats fine-tuned weaker one.
 
 ## Evaluating RAG — The RAGAS Framework
 
@@ -631,7 +631,7 @@ Building demo RAG system takes day. Making it production-ready takes months. Her
 
 **Feedback loops** are how RAG system gets better over time. Track which answers users accept, which they report as incorrect, which they follow up on. Use this data to identify retrieval failures, create fine-tuning pairs for embedding model, and surface documents that need updating. Best production RAG systems have flywheel: user feedback improves retrieval, which improves answers, which increases trust, which increases usage.
 
-**The tooling landscape** in 2024–2025 centers on two frameworks. **LangChain** is Swiss Army knife—it supports every retriever, every vector store, every LLM, and every chain pattern you can imagine. It’s flexible but can feel over-abstracted. **LlamaIndex** is more opinionated and focused on data indexing and retrieval, with excellent support for hierarchical indexing, knowledge graphs, and structured data. Both are maturing rapidly. For quick prototyping, either works. For production, evaluate based on specific needs: LlamaIndex if challenge is data indexing complexity, LangChain if challenge is orchestration complexity.
+**The tooling landscape** has fragmented since this chapter was written. **LangChain** (now centered on **LangGraph**, a low-level framework for stateful agents) is Swiss Army knife—it supports every retriever, every vector store, every LLM, and every chain pattern you can imagine. It’s flexible but can feel over-abstracted. **LlamaIndex** is more opinionated and focused on data indexing and retrieval, with excellent support for hierarchical indexing, knowledge graphs, and structured data. **DSPy** is the other one worth knowing: instead of hand-writing prompts, you declare inputs and outputs and let an optimizer compile the pipeline. For quick prototyping, any of them works. For production, evaluate based on specific needs: LlamaIndex if challenge is data indexing complexity, LangGraph if challenge is orchestration complexity, DSPy if you want prompt quality measured and optimized rather than hand-tuned.
 
 **Debug retrieval before generation.** When AskIntern gives bad answer, 80% of time problem is retrieval, not generation. Before tweaking prompt or switching models, print retrieved chunks. Read them yourself. Ask: “Could *I* answer this question from these chunks alone?” If not, LLM cannot either. Fix retrieval first. Always.
 

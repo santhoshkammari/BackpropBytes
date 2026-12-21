@@ -21,7 +21,7 @@ flowchart TD
 
 Generative models feel like magic: neural networks *create*, not classify. Terms like "latent spaces," "adversarial training," and "evidence lower bound" sound separate. Not separate. Different math attacks on same problem: learn data distribution well enough to sample new data. Next: unpack.
 
-Generative models learn training-data distribution, then sample new examples from it. Idea existed in earlier forms since 1980s. Modern wave started around 2013–2014 with Variational Autoencoders and Generative Adversarial Networks. Then came normalizing flows, energy-based models, and diffusion models. Same problem. Different math angle.
+Generative models learn training-data distribution, then sample new examples from it. Idea existed in earlier forms since 1980s. Modern wave started around 2013–2014 with Variational Autoencoders and Generative Adversarial Networks. Then came normalizing flows, energy-based models, and diffusion models. Since 2022 a fourth thread took over: flow matching and rectified flows, which power the current Stable Diffusion 3.x, FLUX and video generation lines. Same problem. Different math angle.
 
 ## The compression game
 
@@ -461,7 +461,7 @@ Jacobian here is *triangular*, so determinant is product of diagonal elements �
 
 **Glow** (Kingma and Dhariwal, 2018) added **invertible 1×1 convolutions** between coupling layers — learnable permutations mixing information across channels before each coupling step. This boosted expressiveness and produced first flow-based model with genuinely convincing face images.
 
-Flows have real tradeoffs. Invertibility constrains architecture. No bottleneck allowed, because that breaks invertibility, so no dimensionality reduction. Models tend to be large. Sample quality improved a lot, but historically trails GANs and later diffusion models on hardest image-generation tasks. But when exact likelihoods matter — anomaly detection, density estimation, lossless compression — flows are hard to beat.
+Flows have real tradeoffs. Invertibility constrains architecture. No bottleneck allowed, because that breaks invertibility, so no dimensionality reduction. Models tend to be large. Sample quality improved a lot, but exact-likelihood normalizing flows historically trail GANs and later diffusion models on hardest image-generation tasks. But when exact likelihoods matter — anomaly detection, density estimation, lossless compression — flows are hard to beat. There is an irony here: *continuous* normalizing flows, trained by flow matching rather than maximum likelihood, are now the backbone of frontier image and video generators (SD3, FLUX), even though the classic discrete-flow family in this section is still the niche tool.
 
 ## Energy-based models: the landscape view
 

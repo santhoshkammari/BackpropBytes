@@ -178,7 +178,7 @@ Catch: adoption. C2PA works only if cameras, editing software, social media plat
 <figcaption>Detection chases each new generator; provenance verifies a signed chain, but one stripping link breaks it.</figcaption>
 </figure>
 
-Regulatory side: EU AI Act requires AI-generated content labeling — transparency obligation starting within one year of entry into force. Several US states passed or proposed deepfake-specific laws, especially around elections and non-consensual intimate imagery. But legislation is not enforcement. Generating deepfake in one jurisdiction and distributing from another remains easy. Hard part: governance outrunning globally distributed, near-zero-cost technology. No one has solved that.
+Regulatory side: EU AI Act requires AI-generated content labeling (Article 50) — that transparency obligation has applied since 2 August 2026, with marking duties for older systems by 2 December 2026. Several US states passed or proposed deepfake-specific laws, especially around elections and non-consensual intimate imagery. But legislation is not enforcement. Generating deepfake in one jurisdiction and distributing from another remains easy. Hard part: governance outrunning globally distributed, near-zero-cost technology. No one has solved that.
 
 ## Algorithmic Accountability
 

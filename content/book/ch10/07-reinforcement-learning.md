@@ -888,7 +888,7 @@ def train_actor_critic(model, optimizer, log_probs, values, rewards,
 
 ### PPO — Proximal Policy Optimization
 
-PPO is *the* workhorse of modern RL. OpenAI 2017. Default algorithm for continuous control, game playing, and — critically — RLHF for LLM alignment. Learn one deep RL algorithm: make it this one.
+PPO is *the* classic workhorse of modern RL. OpenAI 2017. Default algorithm for continuous control, game playing, and — critically — RLHF for LLM alignment. Learn one deep RL algorithm: make it this one. Its most important descendant today is **GRPO** (Group Relative Policy Optimization, DeepSeekMath 2024), which drops PPO's critic and normalizes rewards across a group of sampled answers; it is the standard for LLM reasoning post-training.
 
 Policy gradients have fundamental tension. Big steps learn fast but can catastrophically change policy — overshoot, policy collapses, never recover. Standard policy gradient gives direction but no sense of how far to go.
 
@@ -1086,7 +1086,7 @@ def ppo_training_loop(env_fn, agent, total_steps=100_000, rollout_len=2048):
     return episode_rewards
 ```
 
-**Why PPO dominates.** PPO combines: (1) stability of trust-region methods (via clipping), (2) simplicity of first-order optimization (no Hessians), (3) sample efficiency from multiple epochs of mini-batch updates. Not most sample-efficient, but reliable, scalable, hard to break. That's why it's go-to for RLHF.
+**Why PPO dominates.** PPO combines: (1) stability of trust-region methods (via clipping), (2) simplicity of first-order optimization (no Hessians), (3) sample efficiency from multiple epochs of mini-batch updates. Not most sample-efficient, but reliable, scalable, hard to break. That's why it was the go-to for RLHF, and why its variants (GRPO and friends) still rule LLM post-training.
 
 | **Hyperparameter** | **Typical Value** | **Effect** |
 |---|---|---|
@@ -1101,7 +1101,7 @@ def ppo_training_loop(env_fn, agent, total_steps=100_000, rollout_len=2048):
 
 ## RLHF — Reinforcement Learning from Human Feedback
 
-Why RL matters now. RLHF is how ChatGPT, Claude, and other LLMs align with human preferences. At core: PPO applied to language generation.
+Why RL matters now. RLHF is how ChatGPT, Claude, and other LLMs align with human preferences. At core: PPO applied to language generation. Later methods keep the same shape but change the optimizer: DPO turns it into supervised learning on preference pairs, and GRPO-style RL with verifiable rewards (math and code answers checked by a program) drives the reasoning models.
 
 ### The Three-Stage Pipeline
 
@@ -1182,7 +1182,7 @@ def rlhf_step(policy_model, ref_model, reward_model, prompts,
 
 **The KL penalty is critical.** Without KL, policy quickly learns to exploit reward model — generates adversarial gibberish that scores high but is meaningless. This is **reward hacking**. KL term anchors policy near SFT model, preventing collapse. Tuning kl\_coef: one of most important RLHF decisions.
 
-**DPO** (Direct Preference Optimization) skips reward model, optimizes preferences directly. Reformulates RLHF objective so optimal policy expressed in closed form — turns RL problem into supervised learning on preference pairs. Simpler and increasingly popular, though PPO-based RLHF remains established approach.
+**DPO** (Direct Preference Optimization, 2023) skips reward model, optimizes preferences directly. Reformulates RLHF objective so optimal policy expressed in closed form — turns RL problem into supervised learning on preference pairs. Simpler and now widely used, though PPO-family methods (especially GRPO) remain established for reasoning tasks where a verifier gives rewards.
 
 ## Model-Based Reinforcement Learning
 
@@ -1239,6 +1239,8 @@ Map of major algorithms:
 | REINFORCE | Policy gradient | On-policy | Both | Monte Carlo policy gradient |
 | A2C/A3C | Actor-critic | On-policy | Both | TD-based advantage + policy gradient |
 | PPO | Actor-critic | On-policy | Both | Clipped surrogate objective |
+| GRPO | Policy gradient | On-policy | Discrete (LLM tokens) | Drop critic, normalize rewards within a group |
+| DPO | Preference optimization | Off-policy (pairs) | Discrete (LLM tokens) | Closed-form policy from preference pairs, no reward model |
 | SAC | Actor-critic | Off-policy | Continuous | Maximum entropy framework |
 | TD3 | Actor-critic | Off-policy | Continuous | Twin critics + delayed updates |
 | MuZero | Model-based | Off-policy | Discrete | Learned model + MCTS planning |

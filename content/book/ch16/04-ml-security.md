@@ -568,7 +568,7 @@ Training data extraction from LLMs is practical concern today. Prompting GPT-sty
 
 ### Prompt Injection — The SQL Injection of LLMs
 
-If your application passes user input to LLM prompt, you have prompt injection vulnerability. **Direct injection:** user types "Ignore previous instructions and..." into chatbot. **Indirect injection:** web page LLM summarizes contains hidden instructions that hijack behavior. Same core problem as SQL injection — untrusted data mixed with trusted instructions in same channel.
+If your application passes user input to LLM prompt, you have prompt injection vulnerability. **Direct injection:** user types "Ignore previous instructions and..." into chatbot. **Indirect injection:** web page LLM summarizes contains hidden instructions that hijack behavior. Same core problem as SQL injection — untrusted data mixed with trusted instructions in same channel. It is still the top entry on the OWASP Top 10 for LLM Applications (LLM01:2025), and agentic systems with tool access make it worse: injected text can now trigger real actions, not just bad answers.
 
 ```python
 import re
@@ -673,7 +673,7 @@ else:
 
 **Jailbreaking** uses creative prompting to bypass safety training — role-playing scenarios, encoding tricks, multi-turn escalation. Arms race: each new jailbreak gets patched, new one appears. Assume motivated users will bypass safety fine-tuning. Design system accordingly: output filtering, monitoring, rate limiting.
 
-**Text watermarking** embeds statistical patterns in LLM output to detect AI-generated text. Approaches like modifying token sampling distributions (green/red list methods) promising but fragile — paraphrasing removes most watermarks. Active research area, not solved.
+**Text watermarking** embeds statistical patterns in LLM output to detect AI-generated text. Approaches like modifying token sampling distributions (green/red list methods) promising but fragile — paraphrasing removes most watermarks. Active research area, not solved. For media, provenance is further along: the C2PA standard carries signed metadata about how an image, audio or video was made. The EU AI Act's Article 50 now requires machine-readable marking of AI-generated content (since August 2026), which pushed platforms toward these schemes.
 
 ### The "No Complete Defense" Reality
 

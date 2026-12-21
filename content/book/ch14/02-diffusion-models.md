@@ -17,7 +17,7 @@ flowchart LR
   J["Consistency models and flow matching: 1 to 4 steps"] --> C
 ```
 
-GANs felt intuitive: two networks fighting. Diffusion models looked bizarre: add noise thousand times, then learn reverse. That weird loop works. Core idea: destroy data with noise, train neural network to undo damage. This powers Stable Diffusion, DALL·E, Midjourney, Imagen, and most state-of-the-art image generators as of 2024.
+GANs felt intuitive: two networks fighting. Diffusion models looked bizarre: add noise thousand times, then learn reverse. That weird loop works. Core idea: destroy data with noise, train neural network to undo damage. This powers Stable Diffusion, DALL·E, Midjourney, Imagen, and most state-of-the-art image generators as of 2026. The frontier names change every few months — FLUX (Black Forest Labs), GPT Image (OpenAI), Midjourney, and Google's Gemini image models are the current leaders at the end of 2026 — but the machinery under them is still this one: a denoiser trained on noise, run with a good sampler.
 
 ## Kicking Over the Sand Castle
 
@@ -318,7 +318,7 @@ At inference, run model twice per denoising step:
 ε_guided = ε_uncond + w · (ε_cond − ε_uncond)
 ```
 
-Term (ε_cond − ε_uncond) isolates signal coming only from text conditioning — features separating "cat astronaut" from "generic image." Guidance scale **w** amplifies that signal. Think of w as volume dial. At w = 1, prompt influence is standard. At w = 7.5, Stable Diffusion default, prompt features get boosted. Past w = 20, distortion shows up: oversaturation, artifacts, model trying too hard.
+Term (ε_cond − ε_uncond) isolates signal coming only from text conditioning — features separating "cat astronaut" from "generic image." Guidance scale **w** amplifies that signal. Think of w as volume dial. At w = 1, prompt influence is standard. At w = 7.5, the Stable Diffusion 1.x default, prompt features get boosted. Later models tune it differently: FLUX.1-dev's model card uses 3.5, because guidance distillation baked much of the effect into the weights. Past w = 20, distortion shows up: oversaturation, artifacts, model trying too hard.
 
 <figure class="dg">
 <svg viewBox="0 0 480 240" role="img" aria-label="Classifier-free guidance as vectors: start at the unconditional noise prediction, the conditional prediction is one unit along the prompt direction, the guided prediction at w = 7.5 goes 7.5 times as far along that line, and going past w = 20 gives artifacts.">
@@ -420,7 +420,7 @@ Three components. Each does one job well. **CLIP text encoder** turns text into 
 <figcaption>Only the U-Net is trained; it works on a 64×64×4 latent, so every step touches 48× fewer numbers than pixel space.</figcaption>
 </figure>
 
-Compute savings are transformational, not incremental. Stable Diffusion v1.5, with 860M U-Net parameters, runs on consumer GPU with 8GB VRAM. SDXL (2023) scales to dual text encoders, 2.6B U-Net, and 1024×1024 outputs. Stable Diffusion 3 (2024) goes further: it replaces U-Net with **Diffusion Transformer (DiT)** — plain Vision Transformer on patchified latent tokens — and uses flow matching instead of traditional diffusion. More on that at end.
+Compute savings are transformational, not incremental. Stable Diffusion v1.5, with 860M U-Net parameters, runs on consumer GPU with 8GB VRAM. SDXL (2023) scales to dual text encoders, 2.6B U-Net, and 1024×1024 outputs. Stable Diffusion 3 (2024) goes further: it replaces U-Net with **Diffusion Transformer (DiT)** — plain Vision Transformer on patchified latent tokens — and uses flow matching instead of traditional diffusion. SD3.5 (October 2024) was Stability's last open release in this line, and Black Forest Labs' FLUX (August 2024), a 12-billion-parameter rectified-flow transformer, carried the same recipe to the frontier; its FLUX.3 family (2026) is the current version. More on that at end.
 
 ## ControlNet — Giving the Model a Skeleton
 
@@ -527,7 +527,7 @@ Mountain analogy again. Diffusion follows winding downhill trail shaped by noise
 
 **Rectified flows** (Liu et al. 2023) push this further. After training flow-matching model, they "straighten" learned trajectories through distillation: sample pairs (noise, generated image) from trained model, then retrain on those pairs to make paths straighter. Straighter paths need fewer ODE steps, because numerical solver covers straight line in fewer steps than curved one. After one or two rectification rounds, 1–4 step generation becomes possible.
 
-Stable Diffusion 3 uses this under hood. Instead of classic DDPM forward-reverse setup, SD3 uses flow-matching objective. Result: simpler training, faster sampling, and, by Stability AI benchmarks, better image quality. Field is moving this way. "Diffusion model" may become historical label, replaced by "flow model," though predictions like this can miss.
+Stable Diffusion 3 uses this under hood. Instead of classic DDPM forward-reverse setup, SD3 uses flow-matching objective. Result: simpler training, faster sampling, and, by Stability AI benchmarks, better image quality. The field did move this way. FLUX (2024) is explicitly a rectified-flow transformer, and by 2026 flow matching with a DiT backbone is the default recipe for new image and video generators. "Diffusion model" is becoming a historical label, kept mostly for the family name, though predictions like this can miss.
 
 ## Recall
 1. Why is the forward process scaled by √(1 − βₜ) and not only noise added?

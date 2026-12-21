@@ -21,7 +21,7 @@ flowchart TD
 
 Ignored explainability-as-a-governance problem too long. Knew SHAP. Knew LIME. Could make feature importance plots in sleep. Then legal asked if applicant could understand *why* denial happened, regulator asked if model could be proven non-discriminatory, SHAP waterfall chart felt like calculator in courtroom. Technical XAI tools one thing. *Obligation* to explain — to real people, under real laws, with real consequences — different beast. Here dive.
 
-**Explainability for Responsible AI** sits where technical interpretability (Chapter 16, Section 2 covered tools) meets legal, ethical, and social demands around deployed AI systems. Here you stop asking "what did model attend to?" and start asking "can person harmed by decision understand it well enough to challenge it?" GDPR put version of this question into law in 2018. EU AI Act, finalized in 2024, raised stakes hard.
+**Explainability for Responsible AI** sits where technical interpretability (Chapter 16, Section 2 covered tools) meets legal, ethical, and social demands around deployed AI systems. Here you stop asking "what did model attend to?" and start asking "can person harmed by decision understand it well enough to challenge it?" GDPR put version of this question into law in 2018. EU AI Act, in force since August 2024, raised stakes hard.
 
 ## A Loan Application and the Question It Raises
 
@@ -43,7 +43,7 @@ Now messy part. Actual text of Article 22 does not say "right to explanation." P
 
 What is not debatable: practical reality. If you deploy automated decision system in EU that affects lives — loan approvals, hiring decisions, insurance pricing — you need explanation of what happened and why. Question is not whether explanation needed. Question: what kind, for whom, and how good.
 
-**EU AI Act**, finalized in 2024, pushed bar higher. It classifies AI systems by risk tier. Systems used in credit scoring, hiring, criminal justice, and healthcare are "high-risk" and face strict transparency requirements under Article 13: they must be designed so deployers can "reasonably understand system's functioning." Technical documentation mandatory. Penalties for non-compliance run up to €15 million or 3% of global annual turnover. Not typo. Three percent.
+**EU AI Act**, in force since August 2024, pushed bar higher. It classifies AI systems by risk tier. Systems used in credit scoring, hiring, criminal justice, and healthcare are "high-risk" and face strict transparency requirements under Article 13: they must be designed so deployers can "reasonably understand system's functioning." Technical documentation mandatory. Penalties for non-compliance run up to €15 million or 3% of global annual turnover. Not typo. Three percent. The high-risk obligations were postponed in 2026 to December 2027 (Annex III) and August 2028 (Annex I), but the transparency duties already apply.
 
 Think building code for house. GDPR is foundation — says you need walls and roof (basic transparency). AI Act is inspection checklist — wall thickness, fire exits, load-bearing requirements. Skip inspection, penalty can bankrupt you.
 
@@ -183,7 +183,7 @@ Second layer is **external audit** — independent third party examines system. 
 
 Third layer is **regulatory audit** — government authority examines system for compliance with specific laws. Under EU AI Act, high-risk AI systems face conformity assessments before they can be placed on market. Organization must maintain technical documentation, logging, and incident reports that auditors can access.
 
-**NIST AI Risk Management Framework** (AI RMF), released in 2023, gives structured approach: identify risks, measure them, mitigate them, document everything. It is not prescriptive about specific techniques — it is meta-framework telling you what questions to ask and what evidence to produce. **ISO/IEC 42001:2023** goes further, providing certifiable management system standard for organizations using AI.
+**NIST AI Risk Management Framework** (AI RMF), released in 2023, gives structured approach: identify risks, measure them, mitigate them, document everything. It is not prescriptive about specific techniques — it is meta-framework telling you what questions to ask and what evidence to produce. A Generative AI Profile (NIST AI 600-1) followed in July 2024 for LLM-specific risks. **ISO/IEC 42001:2023** goes further, providing certifiable management system standard for organizations using AI.
 
 **Algorithmic Impact Assessments** (AIAs) flip audit timeline. Instead of auditing *after* deployment, AIA evaluates likely societal impacts *before* deployment. What populations will be affected? What harms might happen? What mitigation measures exist? Canada's government has required AIAs for federal automated decision systems since 2019 — one of earliest mandated pre-deployment assessment frameworks in world.
 
@@ -303,7 +303,7 @@ Think what that means. Person's freedom is influenced by score nobody outside co
 
 In healthcare, explainability challenge takes different shape. AI system recommending treatment or flagging diagnosis must produce explanation clinician can *integrate into existing clinical reasoning* — not replace it.
 
-Deep learning model that reads chest X-rays and says "pneumonia, 0.87 confidence" is useful. Same model saying "pneumonia, 0.87 confidence — here's GradCAM heatmap highlighting lower left lobe" is more useful, because clinician can check whether model is looking at right part of image. But heatmap has limits: it shows *where* model looked, not *why* it concluded pneumonia instead of, say, pleural effusion.
+Deep learning model that reads chest X-rays and says "pneumonia, 0.87 confidence" is useful. Same model saying "pneumonia, 0.87 confidence — here's GradCAM heatmap highlighting lower left lobe" is more useful, because clinician can check whether model is looking at right part of image. But heatmap has limits: it shows *where* model looked, not *why* it concluded pneumonia instead of, say, pleural effusion. Newer interpretability work attacks that gap directly: sparse autoencoders (2024) decompose a model's activations into sparse, human-readable features, so you can see which feature fired instead of only which pixels lit up.
 
 Deeper issue in healthcare: explanation has dual function. Doctor must understand model — and *patient* must understand decision too. Patient told "our AI system recommends this treatment" is in very different position from patient told "based on your imaging results and similar cases, this treatment has 73% success rate — here's what alternative options look like." Second explanation enables *informed consent*. First does not.
 
