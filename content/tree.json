@@ -2683,10 +2683,16 @@
        "kind": "topic",
        "id": "t121",
        "title": "Learning theory: what learning can promise",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/121-learning-theory-what-learning-can-promise.html",
+       "source": "content/pages/121.md",
+       "deep_dives": [
+        {
+         "title": "121 — Learning theory: what learning can promise",
+         "url": "topics/t121-learning-theory-what-learning-can-promise.html",
+         "source": "content/topics/t121-learning-theory-what-learning-can-promise/report.md"
+        }
+       ]
       },
       {
        "kind": "read",
@@ -7626,6 +7632,7 @@
   "notes/gaussian-processes-bayesian-optimization.html",
   "notes/probabilistic-bayesian-ml-nice-to-know-probabilistic-bayesian-ml.html",
   "notes/mathematical-foundations-nice-to-know-mathematical-foundations.html",
+  "learn/121-learning-theory-what-learning-can-promise.html",
   "notes/ml-overview-workflow.html",
   "notes/scikit-learn.html",
   "notes/bias-variance-overfitting.html",
