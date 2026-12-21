@@ -134,13 +134,13 @@ We scan upper triangle of correlation matrix to avoid self-comparisons and doubl
 
 Pantry version: notice three bottles of olive oil — regular, extra virgin, "premium" that tastes same as extra virgin. Keep one. Toss duplicates.
 
-But Pearson fails here. Pearson measures only *linear* relationships. If feature X and target Y relate in curved, U-shaped, or other nonlinear way, Pearson can return near zero — as if no relationship exists. For "distance from city center" predicting house prices, prices may be high in city core and wealthy suburbs but low between. Pearson shrugs: "no correlation." Omission lie.
+But Pearson fails here. Pearson measures only *linear* relationships. Feature X and target Y may relate in a curved, U-shaped, or other nonlinear way. Then Pearson can return near zero, as if no relationship exists. Take "distance from city center" predicting house prices. Prices may be high in the city core and in wealthy suburbs, but low between them. Pearson shrugs: "no correlation." Omission lie.
 
 ## Mutual Information — The Nonlinear Detective
 
-**Mutual information** does not care about relationship shape. It asks more basic question: how much does knowing one variable reduce uncertainty about other? If knowing customer's "average transaction amount" strongly helps predict fraud — linear, quadratic, weird staircase, anything — mutual information catches it.
+**Mutual information** does not care about relationship shape. It asks a more basic question: how much does knowing one variable reduce uncertainty about the other? Suppose knowing a customer's "average transaction amount" strongly helps predict fraud. The shape may be linear, quadratic, a weird staircase, anything. Mutual information catches it.
 
-Value ranges from 0 (complete independence — knowing one tells you nothing about other) upward toward infinity (knowing one perfectly determines other). Unlike Pearson's tidy −1 to +1, MI values are not directly comparable across datasets. Good for ranking features inside one dataset.
+The value ranges from 0 to infinity. At 0 there is complete independence: knowing one tells you nothing about the other. At infinity, knowing one perfectly determines the other. Unlike Pearson's tidy −1 to +1, MI values are not directly comparable across datasets. Good for ranking features inside one dataset.
 
 ```python
 from sklearn.feature_selection import mutual_info_classif
@@ -152,15 +152,15 @@ for i in ranking[:10]:
     print(f"Feature {i}: MI = {mi_scores[i]:.3f}")
 ```
 
-I am still building intuition for MI estimation under hood — it partitions feature space and estimates probability densities, which gets computationally hairy with many features. But as ranking tool, it is remarkably reliable. Think metal detector that finds only iron (Pearson) versus one that finds any metal (MI).
+I am still building intuition for MI estimation under the hood. It partitions feature space and estimates probability densities, which gets computationally hairy with many features. But as ranking tool, it is remarkably reliable. Think metal detector that finds only iron (Pearson) versus one that finds any metal (MI).
 
 These three techniques — variance threshold, correlation filtering, mutual information ranking — are **filter methods**. Name fits: they filter with statistics alone, without training model. Fast. Model-agnostic. Good first pass. But they judge each feature alone, or in pairs for correlation. They can miss features weak alone but strong together. For that, need different approach.
 
 ## Wrapper Methods — Search with Feedback
 
-What if, instead of scoring features with statistics, we train model, check performance, then ask: "What happens if I remove this feature?" Core wrapper idea. Wrap model inside search loop — try subsets, measure performance, converge on best set.
+What if, instead of scoring features with statistics, we train a model and check performance? Then ask: "What happens if I remove this feature?" That is the core wrapper idea. Wrap the model inside a search loop: try subsets, measure performance, converge on the best set.
 
-**Recursive Feature Elimination (RFE)** is most common wrapper. It trains model on all features, ranks them by importance — coefficients for linear models, impurity reduction for trees — removes least important one, repeats. Cooking competition version: each round, weakest ingredient goes home.
+**Recursive Feature Elimination (RFE)** is most common wrapper. It trains the model on all features and ranks them by importance: coefficients for linear models, impurity reduction for trees. Then it removes the least important one and repeats. Cooking competition version: each round, weakest ingredient goes home.
 
 ```python
 from sklearn.feature_selection import RFECV
@@ -180,7 +180,7 @@ Cost is real. With 200 features and 5-fold CV, you train about 1,000 models. If 
 
 Subtle instability too. RFE can produce different feature sets from slightly different data samples, especially when features are correlated. If features A and B carry similar information, one run may keep A and drop B, another may do opposite. **Stability selection** helps: run selection on many random subsamples, keep only features that survive consistently. Compute cost grows again.
 
-Pantry version: instead of eyeballing ingredients, cook 1,000 versions of dish, each time leaving one ingredient out, then see which removals change nothing. Thorough. Exhausting.
+Pantry version: instead of eyeballing the ingredients, cook 1,000 versions of the dish. Each time leave one ingredient out. Then see which removals change nothing. Thorough. Exhausting.
 
 ## Embedded Methods — Selection Baked Into Training
 
@@ -345,13 +345,13 @@ Analogy: crime scene. Detectives seal scene, wear gloves, log evidence. If inves
 
 Several common sources cause this. Sneaky ones.
 
-**Preprocessing leakage** is most common one in practice. You compute feature mean and standard deviation across *entire* dataset, then split. Now scaler carries test-set information into training. Fix is rigid: split first, then fit all preprocessors — scalers, imputers, encoders — on training set only, and apply fitted transformers to validation and test. Scikit-learn `Pipeline` enforces this automatically. Good practitioners do not scale outside pipeline.
+**Preprocessing leakage** is most common one in practice. You compute feature mean and standard deviation across the *entire* dataset. Then you split. Now the scaler carries test-set information into training. The fix is rigid: split first. Then fit all preprocessors (scalers, imputers, encoders) on the training set only. Apply the fitted transformers to validation and test. Scikit-learn `Pipeline` enforces this automatically. Good practitioners do not scale outside pipeline.
 
 **Target leakage** is subtler. Feature derived from target — or available only *after* target is known — hands model answer directly. In loan default model, "total\_payments\_made" is answer in disguise: if customer defaulted, payments stopped. At prediction time, when loan is issued, that number does not exist yet. Hospital mortality model using "total blood transfused" has same problem — total is finalized only after patient outcome is known.
 
 **Temporal leakage** happens when time-ordered data gets shuffled randomly. Stock price model that sees tomorrow's data during training will look spectacular in validation and useless in practice. Fix comes below: time-based splitting.
 
-**Group leakage** happens when same entity appears in both training and test. If patient has 20 medical records and 15 go to training while 5 go to test, model can learn patient-specific patterns — it recognizes patient, not general medicine.
+**Group leakage** happens when same entity appears in both training and test. A patient has 20 medical records. 15 go to training while 5 go to test. The model can learn patient-specific patterns. It recognizes the patient, not general medicine.
 
 Telltale sign of leakage is always same: performance looks too good. If model hits 99.8% accuracy on problem where domain experts expect 85%, do not celebrate. Investigate. Suspiciously good results come from leakage far more often than algorithmic brilliance.
 
@@ -990,17 +990,17 @@ scores = cross_val_score(model, X, y, cv=5, scoring="f1")
 print(f"F1: {scores.mean():.3f} ± {scores.std():.3f}")
 ```
 
-5-fold is standard default. 10-fold is slightly more stable but costs twice as much. Leave-one-out, where K equals sample count, is elegant in theory but painfully slow beyond few hundred rows and still gives high-variance estimates.
+5-fold is standard default. 10-fold is slightly more stable but costs twice as much. Leave-one-out, where K equals the sample count, is elegant in theory. But it is painfully slow beyond a few hundred rows. It still gives high-variance estimates.
 
-Real power of cross-validation: it lets you use all data for both training and evaluation, which matters when data is scarce. But it does not replace test set. Cross-validation is for model development and hyperparameter tuning. Test set stays sealed envelope for final evaluation.
+The real power of cross-validation: it lets you use all data for both training and evaluation. That matters when data is scarce. But it does not replace test set. Cross-validation is for model development and hyperparameter tuning. Test set stays sealed envelope for final evaluation.
 
 ## Handling Class Imbalance
 
-When 99% of transactions are legitimate and 1% are fraud, model that always predicts "legitimate" gets 99% accuracy and catches zero fraud. Accuracy is meaningless. Model is useless. This is class imbalance. It touches feature selection — some features matter only for minority class — and splitting — you need stratification so minority class stays represented.
+Suppose 99% of transactions are legitimate and 1% are fraud. A model that always predicts "legitimate" gets 99% accuracy and catches zero fraud. Accuracy is meaningless. The model is useless. This is class imbalance. It touches feature selection: some features matter only for the minority class. It also touches splitting: you need stratification so the minority class stays represented.
 
 Three approaches handle this. In practice, you often combine them.
 
-**Resampling** changes what model sees during training. SMOTE (Synthetic Minority Over-sampling Technique) creates synthetic minority examples by interpolating between real ones — pick two fraud cases and generate new point between them in feature space. Better than duplicating existing minority examples, which causes overfitting. Critical rule: resample training set only. Never validation or test. Resampled evaluation sets inflate metrics.
+**Resampling** changes what model sees during training. SMOTE (Synthetic Minority Over-sampling Technique) creates synthetic minority examples by interpolating between real ones. Pick two fraud cases and generate a new point between them in feature space. Better than duplicating existing minority examples, which causes overfitting. Critical rule: resample training set only. Never validation or test. Resampled evaluation sets inflate metrics.
 
 ```python
 from imblearn.over_sampling import SMOTE
@@ -1030,9 +1030,9 @@ rf.fit(X_train, y_train)
 
 <details><summary>Answers</summary>
 
-1. More features make the feature space volume explode. Points become isolated and 'nearest' and 'farthest' neighbors end up almost equally far, so past some point more features hurt the model.
+1. More features make the feature space volume explode. Points become isolated. The 'nearest' and 'farthest' neighbors end up almost equally far. So past some point, more features hurt the model.
 2. Pearson sees only linear relationships; a U-shaped relation can give near zero. Mutual information catches a relationship of any shape.
-3. The L1 constraint region is a diamond with corners on the axes, and loss contours usually touch a corner first, where one coefficient is zero. The L2 circle is smooth, so the touch point is almost never on an axis.
+3. The L1 constraint region is a diamond with corners on the axes. Loss contours usually touch a corner first, where one coefficient is zero. The L2 circle is smooth, so the touch point is almost never on an axis.
 4. The test set is the sealed envelope and must be removed before anything else. 17.6% of the remaining 85% is about 15% of the total.
 5. Stratified: classification, to keep class ratios in every split. Time-based: time-ordered data, train on past and test on future. Group-based: when one entity (patient, user) has many records, keep them in one partition.
 6. Only to the training set. Never to validation or test sets, because resampled evaluation sets inflate metrics.
