@@ -169,7 +169,7 @@ Status: ✅ Done · 🟡 In progress · ⬜ Todo
 | 161 | 04 Classical Machine Learning | Unsupervised & Representation Learning | Clustering foundations & k-means | ⬜ Todo |
 | 162 | 04 Classical Machine Learning | Unsupervised & Representation Learning | Density-based lineage (DBSCAN → OPTICS → HDBSCAN) | ⬜ Todo |
 | 163 | 04 Classical Machine Learning | Unsupervised & Representation Learning | Hierarchical, spectral & other clusterers | ⬜ Todo |
-| 164 | 04 Classical Machine Learning | Unsupervised & Representation Learning | Evaluating clusters | ⬜ Todo |
+| 164 | 04 Classical Machine Learning | Unsupervised & Representation Learning | Evaluating clusters | ✅ Done |
 | 165 | 04 Classical Machine Learning | Unsupervised & Representation Learning | Clustering at scale | ⬜ Todo |
 | 166 | 04 Classical Machine Learning | Unsupervised & Representation Learning | EM & Gaussian mixtures | ⬜ Todo |
 | 167 | 04 Classical Machine Learning | Unsupervised & Representation Learning | Dimensionality reduction (PCA → manifold learning → t-SNE → UMAP) | ⬜ Todo |
