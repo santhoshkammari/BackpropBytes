@@ -2674,10 +2674,16 @@
        "kind": "topic",
        "id": "t120",
        "title": "The scikit-learn estimator API",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/120-the-scikit-learn-estimator-api.html",
+       "source": "content/pages/120.md",
+       "deep_dives": [
+        {
+         "title": "The scikit-learn estimator API",
+         "url": "topics/t120-scikit-learn-estimator-api.html",
+         "source": "content/topics/t120-scikit-learn-estimator-api/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7626,6 +7632,7 @@
   "notes/gaussian-processes-bayesian-optimization.html",
   "notes/probabilistic-bayesian-ml-nice-to-know-probabilistic-bayesian-ml.html",
   "notes/mathematical-foundations-nice-to-know-mathematical-foundations.html",
+  "learn/120-the-scikit-learn-estimator-api.html",
   "notes/ml-overview-workflow.html",
   "notes/scikit-learn.html",
   "notes/bias-variance-overfitting.html",
