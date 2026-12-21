@@ -157,7 +157,7 @@ Status: ✅ Done · 🟡 In progress · ⬜ Todo
 | 149 | 04 Classical Machine Learning | Linear, Probabilistic, Neighbor & Kernel Models | Beyond the mean: specialized targets | ⬜ Todo |
 | 150 | 04 Classical Machine Learning | Linear, Probabilistic, Neighbor & Kernel Models | Naive Bayes | ⬜ Todo |
 | 151 | 04 Classical Machine Learning | Linear, Probabilistic, Neighbor & Kernel Models | k-nearest neighbors | ⬜ Todo |
-| 152 | 04 Classical Machine Learning | Linear, Probabilistic, Neighbor & Kernel Models | Support vector machines | ⬜ Todo |
+| 152 | 04 Classical Machine Learning | Linear, Probabilistic, Neighbor & Kernel Models | Support vector machines | ✅ Done |
 | 153 | 04 Classical Machine Learning | Trees & Ensembles | Decision trees | ⬜ Todo |
 | 154 | 04 Classical Machine Learning | Trees & Ensembles | Bagging → random forest | ⬜ Todo |
 | 155 | 04 Classical Machine Learning | Trees & Ensembles | Boosting lineage (AdaBoost → GBM → XGBoost → LightGBM → CatBoost → tabular FMs) | ⬜ Todo |
