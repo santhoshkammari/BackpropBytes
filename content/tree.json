@@ -2851,10 +2851,16 @@
        "kind": "topic",
        "id": "t132",
        "title": "Exploration & distributions",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/132-exploration-distributions.html",
+       "source": "content/pages/132.md",
+       "deep_dives": [
+        {
+         "title": "132 — Exploration & distributions",
+         "url": "topics/132-exploration-distributions.html",
+         "source": "content/topics/132-exploration-distributions/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7632,6 +7638,7 @@
   "notes/ml-optimization.html",
   "notes/cross-validation.html",
   "notes/evaluation-metrics.html",
+  "learn/132-exploration-distributions.html",
   "notes/data-exploration.html",
   "notes/data-cleaning-feature-engineering.html",
   "notes/feature-selection-data-splitting.html",
