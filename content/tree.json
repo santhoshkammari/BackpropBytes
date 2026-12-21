@@ -2595,10 +2595,16 @@
        "kind": "topic",
        "id": "t113",
        "title": "Linear regression (statistical view)",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/113-linear-regression-statistical-view.html",
+       "source": "content/pages/113.md",
+       "deep_dives": [
+        {
+         "title": "113 — Linear regression (statistical view)",
+         "url": "topics/113-linear-regression-statistical-view.html",
+         "source": "content/topics/113-linear-regression-statistical-view/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7626,6 +7632,7 @@
   "notes/gaussian-processes-bayesian-optimization.html",
   "notes/probabilistic-bayesian-ml-nice-to-know-probabilistic-bayesian-ml.html",
   "notes/mathematical-foundations-nice-to-know-mathematical-foundations.html",
+  "learn/113-linear-regression-statistical-view.html",
   "notes/ml-overview-workflow.html",
   "notes/scikit-learn.html",
   "notes/bias-variance-overfitting.html",

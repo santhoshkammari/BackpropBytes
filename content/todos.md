@@ -118,7 +118,7 @@ Status: ✅ Done · 🟡 In progress · ⬜ Todo
 | 110 | 03 Mathematical Foundations | Statistical Inference & Experimentation | Tests by data type: ANOVA, categorical, non-parametric | ⬜ Todo |
 | 111 | 03 Mathematical Foundations | Statistical Inference & Experimentation | Power, effect size & multiple testing | ⬜ Todo |
 | 112 | 03 Mathematical Foundations | Statistical Inference & Experimentation | Experimental design & A/B testing | ⬜ Todo |
-| 113 | 03 Mathematical Foundations | Regression, Causality & Time Series | Linear regression (statistical view) | ⬜ Todo |
+| 113 | 03 Mathematical Foundations | Regression, Causality & Time Series | Linear regression (statistical view) | ✅ Done |
 | 114 | 03 Mathematical Foundations | Regression, Causality & Time Series | Generalized linear models | ⬜ Todo |
 | 115 | 03 Mathematical Foundations | Regression, Causality & Time Series | Causal inference: correlation → graphs → quasi-experiments → ML estimators | ⬜ Todo |
 | 116 | 03 Mathematical Foundations | Regression, Causality & Time Series | Time series statistics | ⬜ Todo |
