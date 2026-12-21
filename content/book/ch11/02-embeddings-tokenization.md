@@ -651,7 +651,7 @@ Now ("lov", "e") appears 90 times. Merge it.
 
 After three merges, "love" is single token. "Loved" becomes "love" + "d" + "\_." Algorithm discovered that "loved" contains "love" from character frequency alone. No linguistics rules. No hand-coded verb tense logic.
 
-Number of merges is hyperparameter that controls vocabulary size. Start with ~256 base characters, add one token per merge. GPT-2 uses about 50,257 tokens. GPT-4 uses around 100,000. LLaMA 3 uses 128,000. More tokens mean shorter sequences but larger embedding table.
+Number of merges is hyperparameter that controls vocabulary size. Start with ~256 base characters, add one token per merge. Sizes vary widely: GPT-2 uses 50,257. OpenAI's cl100k_base (the GPT-4-era tokenizer) has 100,256 entries and o200k_base (GPT-4o era) has 199,998. LLaMA 3 uses 128,256, Gemma 2 uses 256,000, and Qwen3-8B uses 151,936 (tokenizer files and model configs, checked 2026). More tokens mean shorter sequences but larger embedding table.
 
 Critical inference detail: BPE replays merge rules in *exact order* learned during training. It does not simply grab longest match. Merge priority list is tokenizer memory. Model must use exact tokenizer it trained with. Different merge table gives different token IDs, and embedding layer stops meaning same thing.
 
@@ -699,7 +699,7 @@ Result: no unknown token. Ever. Any byte sequence is representable because base 
 
 Tradeoff is cross-script efficiency. Common English word like "the" is 3 bytes in UTF-8, and merge table usually learns it as one token. Chinese character is also 3 bytes, rare emoji can be 4. If merge table has not learned that character well, one character may cost 3 to 4 tokens. In practice, byte-level BPE often uses about 1.3 to 1.5 times more tokens for non-Latin scripts than dedicated tokenizers for those languages.
 
-Consequence is real. If tokenizer needs 1.5 times more tokens for Hindi than English, Hindi users get 1.5 times less context window and pay 1.5 times more per API call. Real equity issue in LLM deployment. Newer models like LLaMA 3 and Gemma use larger vocabularies — 128,000 to 256,000 tokens — partly to improve efficiency across languages.
+Consequence is real. If tokenizer needs 1.5 times more tokens for Hindi than English, Hindi users get 1.5 times less context window and pay 1.5 times more per API call. Real equity issue in LLM deployment. Newer models use larger vocabularies partly to improve efficiency across languages: LLaMA 3 uses 128,256 tokens, Gemma 2 uses 256,000, and Qwen3-8B uses 151,936.
 
 ## Vocabulary Size and Embedding Dimension
 
@@ -709,13 +709,13 @@ Two hyperparameters shape many downstream choices: vocabulary size and embedding
 
 If vocabulary is too small — say 4,000 tokens — common words get shredded. "Understanding" might become five tokens. Sequences grow, context window gets wasted on fragments, training slows. If vocabulary is too large — say 500,000 tokens — embedding table explodes. Each token needs dense vector, often 768 to 4,096 dimensions, so embedding layer alone can hold hundreds of millions of parameters. Rare tokens also get few training examples, so embeddings stay noisy.
 
-English-centric models often land around 30,000 to 50,000 tokens. Multilingual models go higher, around 100,000 to 256,000, because they must cover multiple scripts efficiently. Trend in 2023–2024 moved toward larger vocabularies as models grew. When rest of model has 70 billion parameters, bigger embedding table hurts less.
+English-centric models often land around 30,000 to 50,000 tokens. Multilingual models go higher, around 100,000 to 256,000, because they must cover multiple scripts efficiently. The trend from 2023 onward moved toward larger vocabularies as models grew, and by 2026 open models commonly sit between 128,000 and 256,000. When rest of model has tens of billions of parameters, bigger embedding table hurts less.
 
 ### Embedding Dimension
 
 For classic static embeddings like Word2Vec and GloVe, common dimensions are 50, 100, 200, or 300. Smaller dimensions train faster and use less memory but may miss fine-grained distinctions. Larger dimensions can capture richer relations but may overfit on small datasets and usually show diminishing returns past 300.
 
-For Transformer models, embedding dimension usually matches model hidden dimension. BERT-base uses 768, BERT-large 1,024, GPT-3 12,288, LLaMA-70B 8,192. Embedding width and model width should scale together. Little point in 4,096- dimensional embeddings feeding 768-dimensional Transformer.
+For Transformer models, embedding dimension usually matches model hidden dimension. BERT-base uses 768, BERT-large 1,024, GPT-3 12,288, LLaMA-70B 8,192. Recent open models: Llama 3 8B and Qwen3-8B both use 4,096, while Qwen2.5-7B and Gemma 2 9B use 3,584 (model configs, checked 2026). Embedding width and model width should scale together. Little point in 4,096- dimensional embeddings feeding 768-dimensional Transformer.
 
 Rough heuristic: make embedding dimension large enough that extra dimensions still help downstream performance, no larger. In practice, match pretrained model. If training from scratch, start with community defaults for your model scale, then adjust from validation results.
 
@@ -741,9 +741,9 @@ Words become vectors. Order problem remains. Transformers process tokens in para
 
 Sinusoidal encodings are fixed, not learned. Nice property: relative positions can be computed from them. PE(pos + k) can be written as linear function of PE(pos), which in theory lets model learn relative position behavior.
 
-Most modern models use **learned positional embeddings** instead: separate embedding table where each position from 0 to max\_length − 1 gets trainable vector. BERT and GPT-2 use this approach. Model learns whatever positional patterns help, without sinusoid constraint.
+Encoder models of the BERT and GPT-2 era used **learned positional embeddings**: separate embedding table where each position from 0 to max\_length − 1 gets trainable vector. Model learns whatever positional patterns help, without sinusoid constraint. BERT and GPT-2 still use this approach.
 
-More recent models often use **Rotary Position Embeddings** (RoPE), including LLaMA. RoPE does not add positional vector. It rotates query and key vectors in attention by angle proportional to position. That naturally encodes *relative* position because angle between tokens depends on distance, not absolute index. RoPE handles long sequences better than fixed position tables and became dominant in modern LLMs.
+More recent models mostly use **Rotary Position Embeddings** (RoPE), introduced in 2021 and now standard in open LLMs including LLaMA, Qwen and Gemma (their 2024-2025 configs all set `rope_theta`). RoPE does not add positional vector. It rotates query and key vectors in attention by angle proportional to position. That naturally encodes *relative* position because angle between tokens depends on distance, not absolute index. RoPE handles long sequences better than fixed position tables and became dominant in modern LLMs.
 
 Regardless of method, final model input combines token embedding and positional embedding. Token embedding says *what* token is. Positional embedding says *where* token sits. Need both.
 

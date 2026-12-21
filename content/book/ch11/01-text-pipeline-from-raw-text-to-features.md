@@ -243,7 +243,7 @@ Everything above assumes spaces between words. Chinese, Japanese, and Thai do no
 
 Back to spam filter. After tokenization, many tokens are words like "the", "at", "you", "can" — words common in English and weak for spam detection. These are **stop words**: very frequent words with little discriminating power on their own.
 
-NLTK ships about 179 English stop words. spaCy has about 326. Reason to remove them: they dominate counts without adding topical signal. For TF-IDF spam filter, removing "the", "at", "you" lets model focus on words like "buy", "free", "pills", "discount".
+NLTK ships about 198 English stop words. spaCy has about 305 (counts from the 2026 library data files; both lists change between versions, so check your own install). Reason to remove them: they dominate counts without adding topical signal. For TF-IDF spam filter, removing "the", "at", "you" lets model focus on words like "buy", "free", "pills", "discount".
 
 For years, I removed stop words from every pipeline. Then sentiment classifier labeled "this movie is not good" as positive. Problem: "not" was on stop word list. Remove it, "not good" becomes "good". Meaning flips.
 
@@ -862,7 +862,7 @@ Decisions stack fast. Keep hashtags as-is or segment them ("MachineLearning" →
 
 ### Medical Text
 
-Clinical notes are minefield of abbreviations, shorthand, and jargon. "Pt" means "patient." "q.d." means "once daily" (from Latin *quaque die*). "PRN" means "as needed." Standard NLP tools miss this. Tokenizer that splits on periods destroys "q.d." and "b.i.d." Lowercasing loses distinction between "AIDS" and "aids." Medical NLP often needs specialized tokenizers and abbreviation dictionaries, such as scispaCy, spaCy model trained on biomedical text.
+Clinical notes are minefield of abbreviations, shorthand, and jargon. "Pt" means "patient." "q.d." means "once daily" (from Latin *quaque die*). "PRN" means "as needed." Standard NLP tools miss this. Tokenizer that splits on periods destroys "q.d." and "b.i.d." Lowercasing loses distinction between "AIDS" and "aids." Medical NLP often needs specialized tokenizers and abbreviation dictionaries, such as scispaCy (spaCy models trained on biomedical text), and domain-pretrained encoders such as PubMedBERT (Gu et al., 2021), released on Hugging Face as BiomedBERT.
 
 ### Legal Text
 

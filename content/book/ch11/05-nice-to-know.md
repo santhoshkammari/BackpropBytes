@@ -88,7 +88,7 @@ Better way exists. **Multilingual BERT** (mBERT) trained on Wikipedia dumps from
 
 Reason this works without parallel data: shared subword vocabulary. Byte-pair encoding finds common character sequences across all 104 languages. Many languages share roots, borrowed words, numbers, and punctuation. Word "internet" appears in many languages with near-identical spelling. Overlapping tokens act as anchor points, pulling representations toward shared space. Not perfect space. Close enough for transfer.
 
-**XLM-RoBERTa** (XLM-R) pushed further. It trained on CommonCrawl data across 100+ languages, using RoBERTa improvements like dynamic masking, larger batches, and longer training. XLM-R is current cross-lingual workhorse. Pattern is simple: fine-tune on English labeled data, deploy on any supported language. Name: **zero-shot cross-lingual transfer**.
+**XLM-RoBERTa** (XLM-R) pushed further. It trained on CommonCrawl data across 100+ languages, using RoBERTa improvements like dynamic masking, larger batches, and longer training. XLM-R was long the cross-lingual workhorse for encoder tasks. Pattern is simple: fine-tune on English labeled data, deploy on any supported language. Name: **zero-shot cross-lingual transfer**. Since 2024, instruction-tuned multilingual LLMs (Cohere's Aya family, Qwen, Gemma) cover even more languages, but XLM-R remains a common small encoder choice.
 
 <figure class="dg">
 <svg viewBox="0 0 480 304" role="img" aria-label="English labeled data fine-tunes XLM-R. The same model then runs on German, Spanish and Japanese with no labels in those languages. German works well, Spanish works, Japanese is weaker.">
@@ -197,7 +197,7 @@ Training is key move. Take batch of 32,768 image-text pairs scraped from interne
 
 **Flamingo**, from DeepMind, took different route. Instead of two separate encoders, Flamingo injects visual information into frozen language model through cross-attention layers called **Perceiver Resampler** blocks. Feed sequence of images mixed with text — like conversation with screenshots — and model reasons over both together. Flamingo showed strong few-shot multimodal learning: give two "image → description" examples, then generalize to new images without fine-tuning.
 
-Limitation of current multimodal models: compositionality. CLIP understands "a red car" and "a blue house" but struggles with "a blue car in front of a red house." Model learns concept-image associations, but spatial relationships and composed scenes stay hard.
+Limitation of multimodal models: compositionality. CLIP understands "a red car" and "a blue house" but struggles with "a blue car in front of a red house." Model learns concept-image associations, but spatial relationships and composed scenes stay hard. The encoder itself moved on: **SigLIP** (Zhai et al., ICCV 2023) replaced CLIP's softmax contrastive loss with a pairwise sigmoid loss, which works better at small batch sizes, and SigLIP 2 followed in 2025. The compositionality gap did not close: **Winoground** (Thrush et al., CVPR 2022) showed models scoring barely above chance when the same words are swapped between image and caption.
 
 ## Document Understanding: Reading the Layout
 
@@ -239,7 +239,7 @@ So model knows more than "Apple" and "$1" appearing in same document. It knows t
 
 Like adding office locations to org chart. Knowing two employees sit next to each other tells you something about working relationship, even when formal reporting lines do not connect them. Spatial signal is that strong.
 
-LayoutLMv2 extended this with visual features from document image like font size, bolding, and color. LayoutLMv3 unified text, layout, and image in one pretraining framework. These models dominate benchmarks for form understanding (FUNSD), receipt extraction (SROIE), and document classification — boring-looking but highly valuable paperwork automation.
+LayoutLMv2 extended this with visual features from document image like font size, bolding, and color. LayoutLMv3 unified text, layout, and image in one pretraining framework. These models dominate benchmarks for form understanding (FUNSD), receipt extraction (SROIE), and document classification — boring-looking but highly valuable paperwork automation. Later work split two ways: OCR-free document models like **Donut** (Kim et al., ECCV 2022) read the page image directly, and general vision-language models such as **Qwen2.5-VL** (2025) now handle documents, forms and receipts without a layout-specific architecture.
 
 ## Speech-Text Integration: Hearing Words
 
@@ -330,11 +330,11 @@ Decoder is autoregressive, generating text one token at time. At each step, it a
 <figcaption>Whisper turns sound into a spectrogram, encodes it, and decodes text one token at a time.</figcaption>
 </figure>
 
-What made Whisper remarkable was not architecture; encoder-decoder Transformers for ASR already existed. Real difference was training data: 680,000 hours of labeled audio scraped from internet across 99 languages. Scale of weakly supervised data gave Whisper robustness earlier models lacked. It handles accents, background noise, multiple speakers, and even translates speech directly into English text without intermediate transcription.
+What made Whisper remarkable was not architecture; encoder-decoder Transformers for ASR already existed. Real difference was training data: 680,000 hours of labeled audio scraped from internet (Whisper paper, 2022). Scale of weakly supervised data gave Whisper robustness earlier models lacked. It handles accents, background noise, multiple speakers, and even translates speech directly into English text without intermediate transcription. The current large-v3 checkpoint (Nov 2023) covers 99 language codes.
 
 For support bot, Whisper turns phone call into text transcript that can enter same NLP pipeline used for text messages. CLIP text encoder, document layout model, and dependency parser all work on text. Whisper is bridge that brings spoken language into that world.
 
-Limitation: latency. Whisper processes audio in 30-second chunks, and autoregressive decoder is sequential by nature. Real-time applications like live captioning and simultaneous interpretation need streaming architectures that emit partial transcripts as audio arrives. Whisper was not built for that. Adapting it is still active work.
+Limitation: latency. Whisper processes audio in 30-second chunks, and autoregressive decoder is sequential by nature. Real-time applications like live captioning and simultaneous interpretation need streaming architectures that emit partial transcripts as audio arrives. Whisper was not built for that. Streaming speech models have since appeared: Kyutai's **Moshi** (2024) does full-duplex speech-to-speech with about 200 ms practical latency, and NVIDIA's **Parakeet-unified** (2026) runs streaming ASR with a 160 ms minimum latency. Adapting Whisper itself for streaming is still active work.
 
 ## Prompt Engineering Taxonomy
 
@@ -346,7 +346,7 @@ Here is landscape, organized by how much structure you impose on model behavior.
 
 **Few-shot prompting** adds handful of input-output examples before real query. "English: The cat sleeps → French: Le chat dort. English: The dog runs → French: Le chien court. English: The battery is dead → French: \_\_\_." Examples set pattern. Usually two to five is enough. More often does not help, and noisy examples can hurt.
 
-**Instruction-based prompting** adds explicit constraints: "Summarize in three sentences," "Respond as a JSON object," "Do not include personal opinions." These prompts shape output format and scope. Models fine-tuned on instruction-following data — InstructGPT, FLAN-T5, ChatGPT — follow these much better than base models.
+**Instruction-based prompting** adds explicit constraints: "Summarize in three sentences," "Respond as a JSON object," "Do not include personal opinions." These prompts shape output format and scope. Models fine-tuned on instruction-following data follow these much better than base models. The idea took off in 2022 with InstructGPT, FLAN-T5 and ChatGPT, and by 2026 every chat model is instruction-tuned.
 
 **Role-based prompting** assigns persona: "You are a senior electronics repair technician. A customer describes the following problem..." This primes model toward specific knowledge register and communication style. Sounds gimmicky. Still shifts output quality reliably on domain tasks.
 
@@ -358,7 +358,7 @@ Limitation of prompting strategies: they do not change model capabilities. They 
 
 ## Chain-of-Thought Reasoning
 
-**Chain-of-thought** (CoT) prompting, introduced by Wei et al. in 2022, tells model to show work — generate intermediate reasoning steps before final answer.
+**Chain-of-thought** (CoT) prompting, introduced by Wei et al. in 2022, tells model to show work — generate intermediate reasoning steps before final answer. Since 2024, **reasoning models** such as OpenAI's o1 and DeepSeek-R1 (January 2025) are trained to produce long chains of thought internally, so they reason without needing an explicit CoT prompt.
 
 Example from support bot. Customer asks: "I bought 3 items at $12 each but used a $10 coupon. Then I returned 1 item. What's my refund?" Without chain-of-thought, model might guess "$12" or "$26." With chain-of-thought, prompt includes worked examples showing step-by-step reasoning:
 
@@ -504,6 +504,8 @@ Model does not execute anything itself. It only generates structured request. Ex
 Key insight: modern LLMs, after fine-tuning on function-call conversations, learn to emit well-formed JSON with correct argument types and values. They learn meta-skill: "when knowledge runs out, call backup." Model can chain tool calls — look up order, query shipping carrier API, calculate delivery date — then combine results into coherent response.
 
 Limitation: reliability. Models sometimes hallucinate function calls, invoking nonexistent tools or sending malformed arguments. Sometimes they call tools when they should not, because answer was already in prompt. Sometimes they fail to call tools when they should, guessing order status instead of looking it up. Robust tool use needs validation layers, retry logic, and careful prompts that define when to call versus when to answer directly.
+
+Since late 2024, tool plumbing is standardizing. The **Model Context Protocol** (MCP), released in November 2024, defines how a server exposes tools, resources and prompts to any AI application. It is now an open standard supported by Claude, ChatGPT, VS Code and Cursor, so one MCP server can serve many hosts instead of every app writing its own JSON tool schema.
 
 ## Recall
 

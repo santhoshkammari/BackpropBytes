@@ -305,7 +305,7 @@ Why smarter than top-k. Different step where model very confident:
 
 With p=0.90, nucleus is single token: cat. Almost certainly pick cat — model was confident. But top-k=50 would still consider four other tokens unnecessarily. Opposite scenario: model uncertain, 200 tokens each at 0.005 probability — top-p includes 180 of them, top-k=50 chops off 150 valid options.
 
-Top-p=0.95 is common default, works well across many tasks. Can combine top-p with temperature — apply temperature first to reshape distribution, then top-p to trim tails.
+Top-p=0.95 is common default, works well across many tasks. Since 2024, **min-p** sampling (Nguyen et al., 2024) is often used instead: it keeps tokens whose probability is at least a fraction of the top token's probability, so the cutoff adapts to how confident the model is. Inference servers such as vLLM expose both `top_p` and `min_p`. Can combine top-p with temperature — apply temperature first to reshape distribution, then top-p to trim tails.
 
 Neither temperature nor top-p addresses specific maddening failure mode: repetition.
 
@@ -537,9 +537,9 @@ BLEU's virtue: fast, cheap, reproducible. Flaw: only captures surface-level word
 
 **chrF** (character n-gram F-score) — different approach: works at character level instead of word level. Computes F-score over character n-grams. Handles morphologically rich languages far better than BLEU. In German, Finnish, Turkish — single word takes dozens of inflected forms. "Translated" and "translating" share zero word-level n-grams but many character n-grams ("translat", "ranslati", "anslatin"...). chrF captures that overlap. Also works for languages without clear word boundaries (Chinese) where tokenization itself is contentious.
 
-**COMET** (Crosslingual Optimized Metric for Evaluation of Translation) — newest generation: learned metric. Feeds source sentence, machine translation, reference into multilingual neural encoder, predicts quality score. Trained on human quality judgments, captures meaning — paraphrases score well without word overlap. Correlates significantly better with human evaluation than BLEU, chrF, METEOR. Cost: needs GPU, black box.
+**COMET** (Crosslingual Optimized Metric for Evaluation of Translation) — learned metric family, started 2020. Feeds source sentence, machine translation, reference into multilingual neural encoder, predicts quality score. Trained on human quality judgments, captures meaning — paraphrases score well without word overlap. Correlates significantly better with human evaluation than BLEU, chrF, METEOR. Cost: needs GPU, black box. The family kept growing: COMET-22 and reference-free CometKiwi (2022), xCOMET (TACL 2024) which flags fine-grained error spans, MetricX-24 (Google, WMT 2024), and LLM-based judges such as GEMBA-MQM (WMT 2023), which asks a large model to mark error spans.
 
-Recommendation: report BLEU for comparability with literature (lingua franca of MT evaluation). Add chrF for morphologically rich target languages. Use COMET for most accurate automatic quality assessment. For high-stakes: include human evaluation — no automatic metric perfectly proxies whether translation communicates right meaning.
+Recommendation: report BLEU for comparability with literature (lingua franca of MT evaluation). Add chrF for morphologically rich target languages. Use a COMET-family metric for most accurate automatic quality assessment; WMT's metrics shared task now ranks neural and LLM-based metrics, not BLEU. For high-stakes: include human evaluation — no automatic metric perfectly proxies whether translation communicates right meaning.
 
 ## Multilingual Models: One Model, Many Languages
 
@@ -549,7 +549,7 @@ Breakthrough: languages share deep structure. Agent-action-object exists across 
 
 **mBART** (multilingual BART) extended this — pretrained single encoder-decoder transformer with **denoising objective** across 25 languages: corrupt text in any language, reconstruct it. Forced model to learn internal structure of each language. Fine-tuning for translation then needed far fewer parallel pairs — model already understood each language. Target-language tag (special token like `<2fr>`) told decoder which language to generate.
 
-**NLLB** (No Language Left Behind), Meta 2022, scaled to 200+ languages — including low-resource languages previous systems ignored. Uses **sparse mixture-of-experts**: different expert sub-networks activate for different language families. Adding Zulu doesn't degrade French — they use different experts. For many low-resource pairs, NLLB improved BLEU by 44%+ vs previous SOTA. Not incremental — paradigm shift for communities whose languages were invisible to translation technology.
+**NLLB** (No Language Left Behind), Meta 2022, scaled to 200 languages — including low-resource languages previous systems ignored. Its flagship MoE model uses **sparse mixture-of-experts**: different expert sub-networks activate for different tokens. Adding Zulu doesn't degrade French — they use different experts. On the Flores-200 benchmark, NLLB reported a 44% BLEU improvement over the previous state of the art for many low-resource pairs. Not incremental — paradigm shift for communities whose languages were invisible to translation technology.
 
 Surprising capability: **zero-shot translation** — translating between language pair model never explicitly trained on. Model learned English↔French and English↔German, can it do French→German directly? Often yes. Shared internal representation acts as universal meaning space — **interlingua** — bridging languages without explicit bridge data. Quality typically lower than trained directions. Model sometimes produces **off-target translation**: output in wrong language, usually defaulting to English (dominated training data).
 
@@ -561,7 +561,7 @@ So far, generation treated as open-ended: give model prompt, let it produce what
 
 **Constrained decoding** enforces structure at token level. Each generation step, before sampling, check which tokens valid according to grammar — formal specification of allowed sequences. Generating JSON and produced `{"name": "`: only valid next tokens are string-value characters. Closing brace syntactically invalid here, probability set to zero. Model forced to follow grammar.
 
-Libraries like **Outlines** and **Microsoft Guidance** implement this by compiling grammar (CFG, regex, or JSON schema) into finite state machine. Each step, FSM says which tokens valid, only those get nonzero probability. Output guaranteed valid — not "usually valid" or "valid if you ask nicely in prompt," but mathematically guaranteed.
+Structured-output libraries implement this by compiling grammar (CFG, regex, or JSON schema) into finite state machine. Each step, FSM says which tokens valid, only those get nonzero probability. Output guaranteed valid — not "usually valid" or "valid if you ask nicely in prompt," but mathematically guaranteed. Early tools were **Guidance** (2022) and **Outlines** (2023); **XGrammar** (2024) is a fast engine now used as a backend by vLLM, which supports structured outputs through xgrammar or guidance (vLLM docs, 2026).
 
 Different philosophy from prompt engineering ("Please return valid JSON" and hope for best). Constrained decoding doesn't hope — enforces. OpenAI's function calling and structured outputs use similar ideas under hood — model output constrained to match specified schema.
 
@@ -579,7 +579,7 @@ Elegant idea. Robustness: minor edits (typos, few word changes) don't destroy wa
 
 ## The Unsolved Problem: Evaluating Open-Ended Generation
 
-For translation: BLEU, chrF, COMET — imperfect but useful. For open-ended generation — stories, dialogue, essays, brainstorming — almost nothing works well automatically. Genuinely hard unsolved problem in NLP. Anyone claiming good solution is overselling.
+For translation: BLEU, chrF, COMET — imperfect but useful. For open-ended generation — stories, dialogue, essays, brainstorming — no automatic metric is fully trusted. Genuinely hard unsolved problem in NLP. The best current option is an LLM judge: since 2023, **LLM-as-a-judge** (Zheng et al., MT-Bench) and rubric-based judges such as **G-Eval** (Liu et al., 2023) score open-ended output far more cheaply than humans. They are useful but biased: known failure modes are position bias (favoring the first answer), verbosity bias (favoring longer answers), and self-enhancement (favoring their own outputs). Anyone claiming a solved automatic metric is overselling.
 
 Fundamental challenge: no reference to compare against. Ask model "write short story about lonely astronaut" — infinitely many good stories possible. What counts as "good"? Fluency? Coherence? Creativity? Emotional resonance? Factual accuracy? Different dimensions, often conflicting — most creative response may sacrifice coherence, most coherent may be boring.
 

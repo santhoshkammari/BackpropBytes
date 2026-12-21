@@ -217,7 +217,7 @@ Why need B tag? Why not tag everything I-LOC? Because consecutive same-type enti
 
 Classical NER: **Conditional Random Fields (CRFs)** with hand-crafted features — word capitalized? In gazetteer of city names? Surrounding words? CRFs model transition probabilities between tags. Learn constraints like "I-PER cannot follow B-LOC" — person tag can't continue location tag. At inference, **Viterbi algorithm** finds globally optimal tag sequence respecting all constraints.
 
-Neural breakthrough: **BiLSTM-CRF** — bidirectional LSTM reads sentence both directions, builds context-aware representations per token, CRF layer enforces valid tag transitions. Dominant NER architecture ~2015–2018. Modern NER: fine-tune BERT, take each token's hidden state, classify through linear layer. Some add CRF on top of BERT; others find BERT's contextual representations rich enough to enforce valid transitions alone.
+Neural breakthrough: **BiLSTM-CRF** — bidirectional LSTM reads sentence both directions, builds context-aware representations per token, CRF layer enforces valid tag transitions. Dominant NER architecture ~2015–2018. Then fine-tuned BERT: take each token's hidden state, classify through linear layer. Some add CRF on top of BERT; others find BERT's contextual representations rich enough to enforce valid transitions alone. More recently NER went zero-shot: **GLiNER** (Zaratiana et al., 2023) takes entity types as prompts and extracts them with a bidirectional transformer, and LLMs do NER from instructions alone. GLiNER's authors reported it beating fine-tuned LLMs and ChatGPT on zero-shot NER while being far smaller.
 
 But BIO tagging has blind spot.
 
@@ -378,7 +378,7 @@ Naive approach: compute word embedding (Word2Vec, GloVe) per word, average into 
 
 Think: SBERT gives every sentence address in high-dimensional space. Similar meanings = nearby addresses. Different meanings = far apart. Finding similar documents = nearest-neighbor lookup — same operation powering image similarity search, but for text.
 
-**STS Benchmark** = standard evaluation: sentence pairs from captions, news headlines, forum posts, scored by human annotators. Models evaluated by correlation between predicted and human scores (Spearman or Pearson). SOTA achieves correlations above 0.90 — sounds good, but real-world performance often falls behind benchmarks, especially on domain-specific text unlike training data. Always benchmark on own data.
+**STS Benchmark** = standard evaluation: sentence pairs from captions, news headlines, forum posts, scored by human annotators. Models evaluated by correlation between predicted and human scores (Spearman or Pearson). Top models reach correlations around 0.90 — sounds good, but real-world performance often falls behind benchmarks, especially on domain-specific text unlike training data. Since 2022, **MTEB** (Massive Text Embedding Benchmark, Muennighoff et al.) is the broader standard: it covers retrieval, classification, clustering, reranking, and more across many languages, so embedding models are compared on its leaderboard rather than on STS alone. Always benchmark on own data.
 
 Measuring sentence similarity useful. But sometimes question isn't "how similar?" but "does one follow from other?" Fundamentally different question with own task.
 
