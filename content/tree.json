@@ -2331,10 +2331,16 @@
        "kind": "topic",
        "id": "t93",
        "title": "Coding & channels",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/93-coding-channels.html",
+       "source": "content/pages/93.md",
+       "deep_dives": [
+        {
+         "title": "093 — Coding & Channels",
+         "url": "topics/t093-coding-and-channels.html",
+         "source": "content/topics/t093-coding-and-channels/report.md"
+        }
+       ]
       },
       {
        "kind": "read",
@@ -7619,6 +7625,7 @@
   "notes/calculus.html",
   "notes/optimization.html",
   "notes/probability-statistics.html",
+  "learn/93-coding-channels.html",
   "notes/information-theory.html",
   "notes/bayesian-fundamentals.html",
   "notes/probabilistic-models-inference.html",
