@@ -4887,10 +4887,16 @@
        "kind": "topic",
        "id": "t291",
        "title": "Looking inside the network",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/291-looking-inside-the-network.html",
+       "source": "content/pages/291.md",
+       "deep_dives": [
+        {
+         "title": "291 — Looking inside the network",
+         "url": "topics/t291-looking-inside-the-network.html",
+         "source": "content/topics/t291-looking-inside-the-network/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7678,6 +7684,7 @@
   "notes/detection-segmentation.html",
   "notes/modern-vision.html",
   "notes/cnns-computer-vision-nice-to-know-cnns-computer-vision.html",
+  "learn/291-looking-inside-the-network.html",
   "notes/interpretability-visualization.html",
   "notes/text-pipeline-from-raw-text-to-features.html",
   "notes/embeddings-tokenization.html",
