@@ -1,0 +1,22 @@
+name: Run notebooks
+on:
+  push:
+    branches: [main]
+    paths: ["notebooks/**", "tools/run_notebooks.py", ".github/workflows/notebooks.yml"]
+  pull_request:
+    paths: ["notebooks/**", "tools/run_notebooks.py", ".github/workflows/notebooks.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  execute:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install the notebook runner
+        run: pip install nbconvert nbformat ipykernel
+      - name: Execute every notebook top to bottom
+        run: python tools/run_notebooks.py notebooks
