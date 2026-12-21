@@ -5182,10 +5182,16 @@
        "kind": "topic",
        "id": "t313",
        "title": "Decoding",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/313-decoding.html",
+       "source": "content/pages/313.md",
+       "deep_dives": [
+        {
+         "title": "313 — Decoding",
+         "url": "topics/313-decoding.html",
+         "source": "content/topics/313-decoding/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7682,6 +7688,7 @@
   "notes/text-pipeline-from-raw-text-to-features.html",
   "notes/embeddings-tokenization.html",
   "notes/the-nlp-task-landscape.html",
+  "learn/313-decoding.html",
   "notes/text-generation-and-translation.html",
   "notes/natural-language-processing-nice-to-know-natural-language-processing.html",
   "notes/llm-training-pretraining-scaling-fundamentals.html",
