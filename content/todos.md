@@ -134,7 +134,7 @@ Status: ✅ Done · 🟡 In progress · ⬜ Todo
 | 126 | 04 Classical Machine Learning | Honest Evaluation: Splits, Cross-Validation, Leakage & Metrics | Splitting the data | ⬜ Todo |
 | 127 | 04 Classical Machine Learning | Honest Evaluation: Splits, Cross-Validation, Leakage & Metrics | Cross-validation | ⬜ Todo |
 | 128 | 04 Classical Machine Learning | Honest Evaluation: Splits, Cross-Validation, Leakage & Metrics | Data leakage | ⬜ Todo |
-| 129 | 04 Classical Machine Learning | Honest Evaluation: Splits, Cross-Validation, Leakage & Metrics | Classification metrics | ⬜ Todo |
+| 129 | 04 Classical Machine Learning | Honest Evaluation: Splits, Cross-Validation, Leakage & Metrics | Classification metrics | ✅ Done |
 | 130 | 04 Classical Machine Learning | Honest Evaluation: Splits, Cross-Validation, Leakage & Metrics | Regression & ranking metrics | ⬜ Todo |
 | 131 | 04 Classical Machine Learning | Honest Evaluation: Splits, Cross-Validation, Leakage & Metrics | Choosing metrics & honest uncertainty | ⬜ Todo |
 | 132 | 04 Classical Machine Learning | Data Preparation & Feature Engineering | Exploration & distributions | ⬜ Todo |
