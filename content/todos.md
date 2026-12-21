@@ -144,7 +144,7 @@ Status: ✅ Done · 🟡 In progress · ⬜ Todo
 | 136 | 04 Classical Machine Learning | Data Preparation & Feature Engineering | Text features (bag-of-words baseline) | ⬜ Todo |
 | 137 | 04 Classical Machine Learning | Data Preparation & Feature Engineering | Creating features | ⬜ Todo |
 | 138 | 04 Classical Machine Learning | Data Preparation & Feature Engineering | Feature selection | ⬜ Todo |
-| 139 | 04 Classical Machine Learning | Data Preparation & Feature Engineering | Preprocessing pipelines | ⬜ Todo |
+| 139 | 04 Classical Machine Learning | Data Preparation & Feature Engineering | Preprocessing pipelines | ✅ Done |
 | 140 | 04 Classical Machine Learning | Data Preparation & Feature Engineering | Class imbalance | ⬜ Todo |
 | 141 | 04 Classical Machine Learning | Data Preparation & Feature Engineering | Labels, validation & drift | ⬜ Todo |
 | 142 | 04 Classical Machine Learning | Model Selection, Hyperparameter Tuning & Experiment Tracking | Baselines and earning complexity | ⬜ Todo |
