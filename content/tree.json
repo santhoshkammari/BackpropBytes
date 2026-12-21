@@ -2098,10 +2098,16 @@
        "kind": "topic",
        "id": "t73",
        "title": "The Hadamard product",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/73-the-hadamard-product.html",
+       "source": "content/pages/73.md",
+       "deep_dives": [
+        {
+         "title": "073 — Hadamard product",
+         "url": "topics/073-hadamard-product.html",
+         "source": "content/topics/073-hadamard-product/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7615,6 +7621,7 @@
   "learn/45-two-pointers.html",
   "learn/46-sliding-window.html",
   "notes/mathematical-notation.html",
+  "learn/73-the-hadamard-product.html",
   "notes/linear-algebra.html",
   "notes/calculus.html",
   "notes/optimization.html",
