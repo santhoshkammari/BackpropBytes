@@ -4845,10 +4845,16 @@
        "kind": "topic",
        "id": "t288",
        "title": "3D vision",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/288-3d-vision.html",
+       "source": "content/pages/288.md",
+       "deep_dives": [
+        {
+         "title": "3D vision",
+         "url": "topics/t288-3d-vision.html",
+         "source": "content/topics/t288-3d-vision/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7677,6 +7683,7 @@
   "notes/image-augmentation.html",
   "notes/detection-segmentation.html",
   "notes/modern-vision.html",
+  "learn/288-3d-vision.html",
   "notes/cnns-computer-vision-nice-to-know-cnns-computer-vision.html",
   "notes/interpretability-visualization.html",
   "notes/text-pipeline-from-raw-text-to-features.html",
