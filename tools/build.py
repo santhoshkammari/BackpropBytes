@@ -19,6 +19,9 @@ import markdown
 import time
 # Version tag added to our CSS/JS links so browsers fetch new files after each deploy.
 V = (os.environ.get('GITHUB_SHA') or str(int(time.time())))[:10]
+# Custom domain: the one setting. Set SITE_DOMAIN (e.g. backpropbytes.dev) and the build writes
+# a CNAME file for GitHub Pages; leave it unset and no CNAME is written.
+DOMAIN = re.sub(r"^https?://", "", os.environ.get("SITE_DOMAIN", "").strip()).strip("/")
 
 SRC, OUT = sys.argv[1], sys.argv[2]
 esc = html.escape
@@ -700,7 +703,8 @@ write("library.html", page("Deep dives", "".join(lib), 0, [("Home", "index.html"
 write("reports.html", "<!doctype html><meta http-equiv='refresh' content='0;url=library.html'>")
 
 # 404 page: GitHub Pages serves it at any missing address, so every link is pinned to the site root with <base>.
-base = re.sub(r"^https?://[^/]+", "", json.load(open(os.path.join(SRC, "tree.json")))["site"]) or "/"
+# On a custom domain the site lives at the root, so the base is "/" instead of the github.io project path.
+base = "/" if DOMAIN else re.sub(r"^https?://[^/]+", "", json.load(open(os.path.join(SRC, "tree.json")))["site"]) or "/"
 nf = page("Page not found", "<h1>Page not found</h1><p class='muted'>This address is not on the site. It may have moved when the "
           "curriculum was reorganised.</p><p>Try the search box at the top, or go to the <a href='index.html'>home page</a>, the "
           "<a href='index.html#parts'>twelve parts</a> or the <a href='library.html'>deep dives</a>.</p>",
@@ -715,6 +719,8 @@ write("data.js", "var NAV=%s;var IDX=%s;var GRAPH=%s;" % tuple(
     json.dumps(x, ensure_ascii=False, separators=(",", ":")) for x in (nav, idx, dict(nodes=gn, links=gl))))
 write("tree.json", json.dumps(T["tree"], ensure_ascii=False, indent=1))
 write(".nojekyll", "")
+if DOMAIN:
+    write("CNAME", DOMAIN + "\n")  # GitHub Pages reads this from the deployed artifact
 import shutil
 adir = os.path.join(os.path.dirname(os.path.abspath(SRC)), "assets")
 if os.path.isdir(adir):

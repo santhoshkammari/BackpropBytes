@@ -105,3 +105,37 @@ python -m http.server -d _site 8000
 ```
 
 Then open http://localhost:8000/.
+
+## Custom domain
+
+The site can be served from a custom domain (for example `backpropbytes.dev`) instead of the
+`github.io` address. The domain is bought and managed outside this repo; nothing here registers one.
+
+There is **one setting**: `SITE_DOMAIN`.
+
+- When it is set, `tools/build.py` writes a `CNAME` file with that domain into the built site
+  (and the 404 page is pinned to `/`, since the site then lives at the domain root).
+- When it is empty or unset, no `CNAME` is written and the `github.io` URL stays as it is.
+
+Set it locally:
+
+```
+SITE_DOMAIN=backpropbytes.dev python tools/build.py content _site
+cat _site/CNAME        # backpropbytes.dev
+```
+
+Set it for deploys: in the repository, go to **Settings → Secrets and variables → Actions →
+Variables** and add a variable named `SITE_DOMAIN` with the domain as its value. The deploy
+workflow passes it to the build.
+
+Then point the domain at GitHub Pages:
+
+1. In the repository: **Settings → Pages → Custom domain**, enter the domain and save.
+2. At the DNS provider, for an apex domain such as `backpropbytes.dev`:
+   - `A` records for `@`: `185.199.108.153`, `185.199.109.153`, `185.199.110.153`, `185.199.111.153`
+   - `AAAA` records for `@`: `2606:50c0:8000::153`, `2606:50c0:8001::153`, `2606:50c0:8002::153`, `2606:50c0:8003::153`
+   - or one `ALIAS`/`ANAME` record for `@` pointing at `santhoshkammari.github.io`
+   - a `CNAME` record for `www` pointing at `santhoshkammari.github.io`
+3. Wait for DNS to propagate (up to 24 hours), then tick **Enforce HTTPS** in Settings → Pages.
+
+GitHub's full instructions: https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site/managing-a-custom-domain-for-your-github-pages-site
