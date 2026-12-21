@@ -1859,10 +1859,16 @@
        "kind": "topic",
        "id": "t53",
        "title": "Heaps & priority queues",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/53-heaps-priority-queues.html",
+       "source": "content/pages/53.md",
+       "deep_dives": [
+        {
+         "title": "53 — Heaps & priority queues",
+         "url": "topics/t053-heaps-and-priority-queues.html",
+         "source": "content/topics/t053-heaps-and-priority-queues/report.md"
+        }
+       ]
       }
      ]
     },
@@ -7614,6 +7620,7 @@
   "learn/44-stacks-queues.html",
   "learn/45-two-pointers.html",
   "learn/46-sliding-window.html",
+  "learn/53-heaps-priority-queues.html",
   "notes/mathematical-notation.html",
   "notes/linear-algebra.html",
   "notes/calculus.html",
