@@ -1,0 +1,47 @@
+name: Notebooks
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "notebooks/**"
+      - ".github/workflows/notebooks.yml"
+  pull_request:
+    paths:
+      - "notebooks/**"
+      - ".github/workflows/notebooks.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  execute:
+    name: Execute notebooks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install notebook dependencies
+        run: |
+          pip install "numpy<3" "pandas<4" "scipy<2" "scikit-learn<2" "matplotlib<4" \
+                      nbconvert nbformat ipykernel
+      - name: Run every notebook top to bottom
+        shell: bash
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          nbs=(notebooks/04/*.ipynb)
+          if [ ${#nbs[@]} -eq 0 ]; then
+            echo "no notebooks yet"
+            exit 0
+          fi
+          for nb in "${nbs[@]}"; do
+            echo "::group::$nb"
+            python -m nbconvert --to notebook --execute "$nb" \
+              --output-dir /tmp/notebooks-out \
+              --ExecutePreprocessor.timeout=900
+            echo "::endgroup::"
+          done

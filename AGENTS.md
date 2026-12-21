@@ -34,6 +34,10 @@ its topics (`kind: "topic"`), long reads (`kind: "read"`) and guides (`kind: "gu
 - `content/placement.json`: the only hand-edited map. `"reads": {"chNN/MM-slug": "<part number> | <start of section title>"}`,
   `"guides": {"<name>": "<part number> | <start of section title>"}`. The section text must match the start of exactly one section in that part.
 - `content/tree.json`: generated, see above.
+- `notebooks/NN/<section number>-<slug>.ipynb`: one runnable notebook per section of part NN, numbered in the part's section order.
+  They are not site pages (so not in `tree.json`), but each section on the part page gets an "Open in Colab" badge from `tools/build.py`.
+  They must run top to bottom on free Colab CPU with only numpy, pandas, matplotlib, scipy and scikit-learn, and every exercise checks its own answer.
+  `.github/workflows/notebooks.yml` executes all of them with nbconvert on every push and PR that touches `notebooks/`.
 - Mermaid is bundled in `assets/mermaid.min.js` (MIT); a page loads it only when it has a ```mermaid block.
 - Markdown quirks the build fixes for you (`lift_fences`, `list_breaks` in `tools/build.py`): a ``` fence indented under a list item
   is moved to the left edge, and a blank line is added before a list that sits right under a line of text. Still, write

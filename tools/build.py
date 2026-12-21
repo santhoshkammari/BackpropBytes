@@ -14,7 +14,7 @@ Inputs (all under content/):
 The map of every page (parts > sections > topics, long reads, guides; reading order; redirects)
 comes from tools/tree.py and is written to content/tree.json and to the site as tree.json.
 """
-import html, json, os, re, sys
+import glob, html, json, os, re, sys
 import markdown
 import time
 # Version tag added to our CSS/JS links so browsers fetch new files after each deploy.
@@ -22,6 +22,8 @@ V = (os.environ.get('GITHUB_SHA') or str(int(time.time())))[:10]
 
 SRC, OUT = sys.argv[1], sys.argv[2]
 esc = html.escape
+GH_REPO = "santhoshkammari/BackpropBytes"   # where the notebooks live, for the Colab links
+NB_DIR = os.path.join(os.path.dirname(os.path.abspath(SRC)), "notebooks")
 
 
 def slug(s):
@@ -275,6 +277,9 @@ ul.rows li>a:hover{background:var(--band);color:var(--ink)}ul.rows li.up>span{co
 .btn,.chips a.pri{display:inline-flex;align-items:center;gap:.5em;font:500 14px/1 var(--mono);padding:11px 16px 12px;border-radius:999px;border:1px solid var(--accent);background:var(--accent);color:var(--on-accent);text-decoration:none;transition:background-color .2s,color .2s,border-color .2s}
 .btn:hover,.chips a.pri:hover{background:var(--fg);border-color:var(--fg);color:var(--bg)}
 .note{border:1px solid var(--faint);border-left:3px solid var(--rule);border-radius:6px;padding:12px 16px;background:var(--band);font-size:13px}
+.colab{display:inline-flex;align-items:center;gap:8px;margin:0 0 12px;padding:4px 12px;border:1px solid var(--mark);border-radius:999px;background:var(--band);color:var(--fg);font-size:12px;letter-spacing:.02em;text-decoration:none}
+.colab::before{content:"▸";color:var(--rule)}
+.colab:hover{border-color:var(--rule);color:var(--ink);text-decoration:none}
 /* article */
 article{font-size:15px;line-height:1.7;overflow-wrap:break-word}
 article pre{background:var(--band);border:1px solid var(--faint);border-radius:6px;padding:14px 16px;overflow-x:auto;font-size:13px;line-height:1.5}
@@ -522,6 +527,18 @@ def pn_for(url, depth=1):
     return pn(pv, nx, depth)
 
 
+def notebook_for(p, s):
+    """The section's notebook, if one is checked in: notebooks/<part>/<NN>-<slug>.ipynb (NN = section order)."""
+    n = sections_of[p].index(s) + 1
+    hits = sorted(glob.glob(os.path.join(NB_DIR, p[:2], "%02d-*.ipynb" % n)))
+    return "notebooks/%s/%s" % (p[:2], os.path.basename(hits[0])) if hits else None
+
+
+def colab_badge(nb):
+    url = "https://colab.research.google.com/github/%s/blob/main/%s" % (GH_REPO, nb)
+    return f"<a class='colab' href='{url}' title='Run {esc(nb)} on Colab' target='_blank' rel='noopener'>Open in Colab</a>"
+
+
 # ---------------- topic pages ----------------
 for t in done_pages:
     body_md = re.sub(r"^#\s+.+\n", "", t["page"], count=1)
@@ -622,7 +639,8 @@ for pi, p in enumerate(parts):
          + (f" · <a href='../{syllabus[p]['url']}'>full syllabus ({syllabus[p]['count']} subtopics)</a>" if p in syllabus else "")
          + f"</p><div class='bar'><i style='width:{pct}%'></i></div>"]
     for s in sections_of[p]:
-        b.append(f"<h2 id='{slug(s)}'>{esc(s)}</h2><ul class='rows'>")
+        nb = notebook_for(p, s)
+        b.append(f"<h2 id='{slug(s)}'>{esc(s)}</h2>" + (colab_badge(nb) if nb else "") + "<ul class='rows'>")
         for t in [x for x in ts if x["section"] == s]:
             lab = {"done": "Done", "wip": "In progress", "up": "Upcoming"}[t["status"]]
             inner = f"<span class='n'>{t['id']}</span><span>{esc(t['task'])}</span><span class='b {t['status']}'>{lab}</span>"
