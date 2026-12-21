@@ -2810,10 +2810,16 @@
        "kind": "topic",
        "id": "t130",
        "title": "Regression & ranking metrics",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/130-regression-ranking-metrics.html",
+       "source": "content/pages/130.md",
+       "deep_dives": [
+        {
+         "title": "Regression & Ranking Metrics",
+         "url": "topics/130-regression-ranking-metrics.html",
+         "source": "content/topics/130-regression-ranking-metrics/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7630,6 +7636,7 @@
   "notes/scikit-learn.html",
   "notes/bias-variance-overfitting.html",
   "notes/ml-optimization.html",
+  "learn/130-regression-ranking-metrics.html",
   "notes/cross-validation.html",
   "notes/evaluation-metrics.html",
   "notes/data-exploration.html",
