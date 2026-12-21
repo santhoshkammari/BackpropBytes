@@ -2996,10 +2996,16 @@
        "kind": "topic",
        "id": "t142",
        "title": "Baselines and earning complexity",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/142-baselines-and-earning-complexity.html",
+       "source": "content/pages/142.md",
+       "deep_dives": [
+        {
+         "title": "142 — Baselines and earning complexity",
+         "url": "topics/t142-baselines-and-earning-complexity.html",
+         "source": "content/topics/t142-baselines-and-earning-complexity/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7638,6 +7644,7 @@
   "notes/preprocessing-pipelines.html",
   "notes/data-quality-preparation.html",
   "notes/data-fundamentals-nice-to-know-data-fundamentals.html",
+  "learn/142-baselines-and-earning-complexity.html",
   "notes/model-selection.html",
   "notes/ml-fundamentals-core-concepts-nice-to-know-ml-fundamentals-core-concepts.html",
   "notes/linear-models.html",
