@@ -262,21 +262,11 @@ Neural-network losses are not convex. Loss landscape has countless saddle points
 
 **Lagrange multipliers** handle optimization with constraints. When you want to minimize f(x) subject to g(x) = 0, introduce new variable λ and find points where ∇f = λ × ∇g. Geometric picture: at optimum, gradient of objective is parallel to gradient of constraint. If not parallel, you could slide along constraint and still improve objective. In ML, Lagrange multipliers are backbone of support vector machine derivation — whole SVM dual formulation falls out of this framework. Extension to inequality constraints gives **Karush-Kuhn-Tucker (KKT) conditions**, adding rule: either constraint is active and multiplier is positive, or constraint is slack and multiplier is zero.
 
-## Backpropagation: The Chain Rule, Industrialized
+## Backpropagation and Autograd (Recap)
 
-### Chain Rule Through Layers
+Backpropagation is the chain rule applied layer by layer: the forward pass records each operation, and the backward pass walks that record in reverse, multiplying local derivatives to get the gradient of the loss with respect to every parameter in one sweep. Reverse-mode automatic differentiation is exactly that, and it is why one `loss.backward()` costs a small multiple of a forward pass instead of one pass per parameter. Frameworks build the record as a dynamic computational graph, so ordinary Python control flow still works.
 
-**Backpropagation** is algorithm for computing gradient of loss with respect to every parameter in neural network. Despite mystique, it is chain rule applied systematically — nothing more. Consider network with L layers. Forward pass computes chain: z₁ = W₁x + b₁, a₁ = activation(z₁), z₂ = W₂a₁ + b₂, a₂ = activation(z₂), and so on up to loss. Each layer is function whose output feeds next.
-
-Backward pass starts at loss and works in reverse. At each layer, compute two things: local gradient with respect to layer's parameters (store for update step), and local gradient with respect to layer's input (pass backward to previous layer). Incoming gradient from above gets multiplied by each local gradient — chain rule doing its job. When you reach bottom, every parameter has gradient.
-
-Remarkable part is cost. One forward pass computes loss, one backward pass computes all gradients. Backward pass costs roughly twice forward pass — regardless of parameter count. For network with 100 million parameters, that gives 100 million gradients in one shot. Compare with nudge test, which would require 100 million separate forward passes.
-
-### Computational Graphs
-
-Modern frameworks do not think of networks only as layer sequences. They treat forward pass as **computational graph**: directed acyclic graph where each node is elementary operation (add, multiply, exp, matrix multiply) and edges carry tensors. During forward pass, framework records every operation in this graph. During backward pass, it traverses graph in reverse, applying chain rule at each node.
-
-Original TensorFlow built graph once and reused it — **static graph**. You had to define entire computation upfront, which made debugging painful. PyTorch took different approach: **dynamic graphs**, rebuilt from scratch on every forward pass. That means you can use normal Python if-statements and for-loops, and graph adapts. You can print intermediate values. You can set breakpoints. Dynamic graphs made prototyping much easier, so they became standard — even TensorFlow later added eager execution mode. Flexibility of dynamic graphs is one reason PyTorch dominates research.
+The full walkthrough - chain rule through layers, computational graphs, symbolic vs numerical vs automatic differentiation, forward vs reverse mode, and PyTorch autograd - is in [Backpropagation](../notes/backpropagation.html). Here the calculus is the point; there the machine is.
 
 ## When Gradients Go Wrong: Vanishing and Exploding
 
@@ -319,125 +309,6 @@ When network has many layers, gradient at each layer is product of local derivat
 Fixes are well-established. **ReLU activations** pass gradients through at full strength (multiplied by 1) when active. **Residual connections** add shortcut that lets gradients skip layers entirely — highway for gradient signal. **Careful initialization** (He initialization for ReLU, Xavier for tanh) sets initial weights so activation variance stays roughly constant across layers, preventing gradients from shrinking or growing from start.
 
 Mirror-image problem is **exploding gradients**: if local derivatives exceed 1, product grows exponentially. Weights get enormous updates, loss spikes, training collapses. Standard fix is **gradient clipping**: if gradient norm exceeds threshold, scale it down proportionally before update. This matters especially in recurrent neural networks, where **backpropagation through time (BPTT)** unrolls network across every timestep. Sequence of length 100 means gradient passes through 100 copies of same weight matrix — 100 matrix multiplications. If largest eigenvalue of that weight matrix exceeds 1, gradient explodes. If it is less than 1, gradient vanishes. That razor-thin balance is why vanilla RNNs struggle with long sequences, and why LSTMs and GRUs were invented — their gating mechanisms explicitly control gradient flow, opening and closing gates to let information and gradients through selectively.
-
-## Automatic Differentiation: How the Machine Actually Does It
-
-For years, PyTorch looked like symbolic math under hood — rewrite loss formula, differentiate on paper. Wrong. Truth is more clever.
-
-Computer can compute derivatives three ways. **Symbolic differentiation** manipulates expressions using rules (power rule, chain rule) to produce new derivative expression. SymPy and Mathematica do this. Result is exact, but expressions can explode in size — derivative may be far more complex than original function. Approach breaks down for functions defined by programs with loops and conditionals.
-
-**Numerical differentiation** uses finite differences: f'(x) ≈ [f(x+h) − f(x−h)] / (2h). Dead simple. Works for any function you can evaluate. Needs no special implementation. But for n parameters, you need 2n function evaluations — two per parameter. For model with million parameters, that is two million forward passes. Unacceptable for training. Excellent for testing, though: numerical gradients can verify analytical gradients, a technique called **gradient checking**.
-
-```python
-import numpy as np
-
-def gradient_check(f, analytical_grad, x, h=1e-5):
-    """Verify analytical gradients against numerical approximation."""
-    numerical = np.zeros_like(x)
-    for i in range(len(x)):
-        x_plus, x_minus = x.copy(), x.copy()
-        x_plus[i] += h; x_minus[i] -= h
-        numerical[i] = (f(x_plus) - f(x_minus)) / (2 * h)
-
-    analytical = analytical_grad(x)
-    diff = np.linalg.norm(numerical - analytical) / (np.linalg.norm(numerical) + np.linalg.norm(analytical) + 1e-8)
-    print(f"Relative difference: {diff:.2e}")  # Should be < 1e-5
-    return diff
-
-# Verify: f(x,y) = x^2 + 3xy. Gradient: [2x+3y, 3x]
-f = lambda x: x[0]**2 + 3*x[0]*x[1]
-grad_f = lambda x: np.array([2*x[0] + 3*x[1], 3*x[0]])
-gradient_check(f, grad_f, np.array([1.0, 2.0]))
-```
-
-### Forward-Mode vs Reverse-Mode
-
-**Automatic differentiation** (AD) is third approach, and one that powers deep learning. It does not manipulate expressions and does not use finite differences. Instead, it decomposes function into sequence of elementary operations — add, multiply, exp, log — each with known derivative. Then it applies chain rule through sequence. Result is exact (up to floating-point precision) and efficient.
-
-**Forward-mode AD** propagates derivatives from inputs to outputs. For each input, you track value and derivative through every operation. To get derivative with respect to all n inputs, you need n forward passes. Efficient when you have few inputs and many outputs.
-
-**Reverse-mode AD** propagates derivatives backward from outputs to inputs. One backward pass gives derivative of output with respect to every input — all of them, in one shot. If you have many inputs and one output — exactly ML situation, with millions of parameters and one scalar loss — reverse mode is spectacularly efficient.
-
-This asymmetry is why deep learning works at current scale. One forward pass computes loss. One backward pass computes every gradient. Backward pass costs roughly 2–4× forward pass, regardless of parameter count. Network with billion parameters gets full gradient in one backward pass. This is reverse-mode AD. This is what `loss.backward()` does in PyTorch. And this is why backpropagation is identical to reverse-mode AD applied to computational graph.
-
-```python
-import torch
-
-x = torch.tensor([1.0, 2.0], requires_grad=True)
-
-# Forward pass — PyTorch silently builds the computational graph
-loss = x[0]**2 + 3*x[0]*x[1]
-
-# Backward pass — reverse-mode AD through the recorded graph
-loss.backward()
-
-print(f"Gradient: {x.grad}")  # tensor([8., 3.]) — both gradients in one pass
-# Analytical: ∂L/∂x₁ = 2(1) + 3(2) = 8, ∂L/∂x₂ = 3(1) = 3
-
-import torch
-import torch.nn as nn
-
-# Back to our running example, now as a proper neural network
-model = nn.Sequential(
-    nn.Linear(2, 8),    # 2 features → 8 hidden units
-    nn.ReLU(),
-    nn.Linear(8, 1)     # 8 hidden → 1 output (price)
-)
-
-# Fake batch: 4 houses, 2 features each (sq_ft normalized, bedrooms)
-x = torch.randn(4, 2)
-y = torch.randn(4, 1)
-
-pred = model(x)
-loss = ((pred - y)**2).mean()
-loss.backward()
-
-# Every parameter now has a .grad — computed via reverse-mode AD
-for name, param in model.named_parameters():
-    print(f"{name}: shape={param.shape}, grad_norm={param.grad.norm():.4f}")
-```
-
-<figure class="dg">
-<svg viewBox="0 0 480 310" role="img" aria-label="Graph for L = x0 squared + 3 x0 x1 at x0 = 1, x1 = 2. Forward values: x0 squared = 1, x0 x1 = 2, times 3 = 6, L = 7. Backward: x0 gets 2 from the square path and 6 from the product path, total 8; x1 gets 3.">
-<defs><marker id="b0203fa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
-<rect class="bxa" x="20" y="54" width="80" height="44" rx="5"/>
-<text class="mono" x="60" y="71.9" text-anchor="middle">x₀</text>
-<text class="mono" x="60" y="89.9" text-anchor="middle">= 1</text>
-<rect class="bxa" x="20" y="204" width="80" height="44" rx="5"/>
-<text class="mono" x="60" y="221.9" text-anchor="middle">x₁</text>
-<text class="mono" x="60" y="239.9" text-anchor="middle">= 2</text>
-<rect class="bx" x="150" y="24" width="100" height="44" rx="5"/>
-<text class="mono" x="200" y="41.9" text-anchor="middle">x₀²</text>
-<text class="mono" x="200" y="59.9" text-anchor="middle">= 1</text>
-<rect class="bx" x="150" y="184" width="100" height="44" rx="5"/>
-<text class="mono" x="200" y="201.9" text-anchor="middle">x₀·x₁</text>
-<text class="mono" x="200" y="219.9" text-anchor="middle">= 2</text>
-<rect class="bx" x="290" y="184" width="80" height="44" rx="5"/>
-<text class="mono" x="330" y="201.9" text-anchor="middle">× 3</text>
-<text class="mono" x="330" y="219.9" text-anchor="middle">= 6</text>
-<rect class="bxo" x="390" y="104" width="80" height="44" rx="5"/>
-<text class="mono" x="430" y="121.9" text-anchor="middle">+</text>
-<text class="mono" x="430" y="139.9" text-anchor="middle">L = 7</text>
-<path class="la" d="M100,70 L148,48" marker-end="url(#b0203fa)"/>
-<path class="la" d="M100,84 L148,194" marker-end="url(#b0203fa)"/>
-<path class="la" d="M100,226 H148" marker-end="url(#b0203fa)"/>
-<path class="la" d="M250,46 L388,118" marker-end="url(#b0203fa)"/>
-<path class="la" d="M250,206 H288" marker-end="url(#b0203fa)"/>
-<path class="la" d="M340,184 L404,150" marker-end="url(#b0203fa)"/>
-<text class="s ok" x="124" y="48" text-anchor="middle">2</text>
-<text class="s ok" x="110" y="140" text-anchor="middle">6</text>
-<text class="s ok" x="124" y="218" text-anchor="middle">3</text>
-<text class="s ok" x="320" y="74" text-anchor="middle">1</text>
-<text class="s ok" x="269" y="198" text-anchor="middle">3</text>
-<text class="s ok" x="378" y="158" text-anchor="middle">1</text>
-<text class="s ok" x="20" y="16">∂L/∂x₀ = 2 + 6 = 8</text>
-<text class="s ok" x="20" y="266">∂L/∂x₁ = 3</text>
-<line class="gr" x1="20" y1="280" x2="460" y2="280"/>
-<text class="s ac" x="20" y="300">boxes: forward values</text>
-<text class="s ok" x="260" y="300">green: backward slopes</text>
-</svg>
-<figcaption>One backward pass sends a slope down every edge; x₀ adds its two paths (2 + 6 = 8), matching x.grad = [8, 3].</figcaption>
-</figure>
 
 ## The Softmax + Cross-Entropy Miracle
 

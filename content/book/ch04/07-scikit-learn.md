@@ -362,55 +362,15 @@ I still occasionally get tripped up on when to use `FunctionTransformer` versus 
 
 If you want to verify custom estimator works with full scikit-learn ecosystem, use `check_estimator()`. It runs battery of tests—does `fit` return `self`? Does `clone()` work? Does it handle sparse input?—and tells you exactly where contract broke.
 
-## Cross-Validation and the Leakage Trap
+## Cross-Validation and the Leakage Trap (Recap)
 
-Caused data leakage for months before pipelines clicked. I fit `StandardScaler` on whole dataset, transformed everything, then split into train and test. Test scores looked fantastic. Test scores lied.
-
-Why. When you fit scaler on entire dataset, scaler computes mean and standard deviation using *all* data—including test set. Later, when you evaluate on that test set, model has already seen test set's statistical fingerprint baked into scaled features. Test set is no longer unseen data. Accuracy estimate becomes optimistic, sometimes dramatically.
-
-Fix: fit transformers on training data only and apply them to test data. Easy to say. Easy to mess up by hand across multiple preprocessing steps. Pipelines make it automatic.
-
-When you pass pipeline to `cross_val_score`, this happens inside each fold: pipeline gets cloned (fresh copy, same hyperparameters, no learned state), then `fit` runs on that fold's training split. Every transformer inside pipeline fits on only training-split data. Then `predict` runs on validation split—transformers `transform` using what they learned from training, and model predicts. No leakage. Automatic.
-
-<figure class="dg">
-<svg viewBox="0 0 480 254" role="img" aria-label="Leaky way: the scaler is fit on all rows, including the test rows, before the split. Pipeline in cross-validation: in each fold the fresh clone fits only on the training folds, then transforms and predicts on the validation fold.">
-<text class="h wa" x="20" y="22">Leaky: fit scaler, then split</text>
-<text class="s wa" x="240" y="42" text-anchor="middle">mean and std from ALL rows</text>
-<path class="lw" d="M40,58 V50 H440 V58"/>
-<rect class="bx" x="40" y="60" width="80" height="28"/><text class="s" x="80" y="79" text-anchor="middle">train</text>
-<rect class="bx" x="120" y="60" width="80" height="28"/><text class="s" x="160" y="79" text-anchor="middle">train</text>
-<rect class="bx" x="200" y="60" width="80" height="28"/><text class="s" x="240" y="79" text-anchor="middle">train</text>
-<rect class="bx" x="280" y="60" width="80" height="28"/><text class="s" x="320" y="79" text-anchor="middle">train</text>
-<rect class="bxw" x="360" y="60" width="80" height="28"/><text class="s" x="400" y="79" text-anchor="middle">test</text>
-<text class="s wa" x="40" y="108">test stats leak into training: scores lie</text>
-<line class="gr" x1="20" y1="122" x2="460" y2="122"/>
-<text class="h ok" x="20" y="146">Pipeline in cross_val_score</text>
-<text class="s ok" x="120" y="164" text-anchor="middle">fit</text>
-<text class="s ok" x="360" y="164" text-anchor="middle">fit</text>
-<path class="lo" d="M40,178 V170 H200 V178 M280,178 V170 H440 V178"/>
-<rect class="bx" x="40" y="180" width="80" height="28"/><text class="s" x="80" y="199" text-anchor="middle">train</text>
-<rect class="bx" x="120" y="180" width="80" height="28"/><text class="s" x="160" y="199" text-anchor="middle">train</text>
-<rect class="bxo" x="200" y="180" width="80" height="28"/><text class="s" x="240" y="199" text-anchor="middle">val</text>
-<rect class="bx" x="280" y="180" width="80" height="28"/><text class="s" x="320" y="199" text-anchor="middle">train</text>
-<rect class="bx" x="360" y="180" width="80" height="28"/><text class="s" x="400" y="199" text-anchor="middle">train</text>
-<text class="s ok" x="240" y="226" text-anchor="middle">transform, predict</text>
-<text class="s m" x="20" y="248">Repeated on a fresh clone for each of the 5 folds.</text>
-</svg>
-<figcaption>Fitting the scaler before the split lets test rows shape the features; a pipeline inside CV fits only on each fold's training part.</figcaption>
-</figure>
+Fitting any transformer before the split bakes the test set's statistics into the features, and the score becomes a self-fulfilling estimate. Passing a `Pipeline` to `cross_val_score` fixes it structurally: each fold gets a fresh clone, `fit` sees only that fold's training rows, and `transform` applies those numbers to the validation rows.
 
 ```python
-from sklearn.model_selection import cross_val_score
-
 scores = cross_val_score(pipe, X_train, y_train, cv=5, scoring='neg_mean_absolute_error')
-print(f"MAE: {-scores.mean():.0f} ± {scores.std():.0f}")
 ```
 
-Always pass pipeline—not bare model—to `cross_val_score`. Pass bare model and do preprocessing outside, and leakage comes back through back door.
-
-Subtler leakage catches even experienced practitioners: feature selection. Select features on full dataset (say, top 10 by correlation with target) and then cross-validate, and feature selection already saw validation folds. Fix is same—put feature selection inside pipeline so it gets redone on each fold's training data.
-
-For time-series data, standard `KFold` cross-validation is dangerous. It shuffles data, which means future observations can leak into training set. Use `TimeSeriesSplit` instead—it respects temporal order, always training on past and validating on future.
+Put feature selection inside the pipeline too - selecting features on all rows leaks the validation folds - and use `TimeSeriesSplit` for time-ordered data. The four leakage types and the audit checklist are in [ML Overview & Workflow](../notes/ml-overview-workflow.html).
 
 ## Grid Search — What Happens Under the Hood
 

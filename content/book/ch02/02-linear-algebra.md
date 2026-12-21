@@ -585,108 +585,11 @@ Matrix with n linearly independent eigenvectors can be **diagonalized**: `A = PD
 
 Eigendecomposition needs square matrices. Ratings matrix is often rectangular. We need decomposition that works for *any* shape. That is SVD. First: use eigendecomposition where it shines — PCA.
 
-## PCA: Finding the Best Angle
+## PCA (Recap)
 
-### The Telescope, Calibrated
+PCA rotates the coordinate system until the axes line up with the directions of maximum variance, then keeps the first few. Concretely: center the data, eigendecompose the covariance matrix - or, what scikit-learn does, take the SVD of the centered matrix, whose right singular vectors are the principal components - and project onto the top eigenvectors. Each eigenvalue is the variance captured, so a scree plot and the 95%-variance rule choose k; maximizing projected variance and minimizing reconstruction error give the same subspace. Variants swap the linear subspace for a kernel, process data in batches, add L1 for interpretable components, or treat PCA as a latent-variable model.
 
-Remember telescope? PCA calibrates it. Data is scattered across many dimensions, and many axes are noise. PCA rotates coordinate system until axes align with directions of maximum variance — where data spreads. Then it drops axes that do not matter.
-
-Walk through PCA step by step with movie recommender. Familiar data makes mechanics click.
-
-### Step-by-Step with the Movie Recommender
-
-**Step 1: Center the data.** Subtract mean of each feature (movie) so data sits at origin. PCA covariance formula assumes centered data.
-
-**Step 2: Compute the covariance matrix.** This shows how each movie pair co-varies across users. Large positive entry means one movie gets rated high when other gets rated high.
-
-**Step 3: Eigendecompose the covariance matrix.** Eigenvectors are principal components — telescope angles. Eigenvalues tell how much variance each direction captures.
-
-**Step 4: Project the data onto the top eigenvectors.** This is dimensionality reduction — keep informative directions, drop rest.
-
-```python
-import numpy as np
-
-# Our running example: 3 users × 3 movies
-R = np.array([
-    [5, 2, 4],  # Alice
-    [4, 1, 5],  # Bob
-    [1, 5, 2],  # Carol
-], dtype=float)
-
-# Step 1: Center (subtract column means)
-means = R.mean(axis=0)
-R_centered = R - means
-print(f"Means: {means.round(2)}")
-print(f"Centered:\n{R_centered.round(2)}")
-
-# Step 2: Covariance matrix (3×3, one entry per movie pair)
-cov = (R_centered.T @ R_centered) / (R.shape[0] - 1)
-print(f"Covariance matrix:\n{cov.round(2)}")
-
-# Step 3: Eigendecomposition
-eigenvalues, eigenvectors = np.linalg.eigh(cov)
-# eigh returns sorted ascending; we want descending
-idx = np.argsort(eigenvalues)[::-1]
-eigenvalues = eigenvalues[idx]
-eigenvectors = eigenvectors[:, idx]
-
-print(f"Eigenvalues: {eigenvalues.round(3)}")
-print(f"Explained variance ratio: {(eigenvalues / eigenvalues.sum()).round(3)}")
-
-# Step 4: Project onto top 2 components
-k = 2
-W = eigenvectors[:, :k]  # top-k eigenvectors
-R_projected = R_centered @ W
-print(f"Projected data (3 users in 2D):\n{R_projected.round(3)}")
-```
-
-First eigenvalue captures most variance — taste axis separating sci-fi lovers from romance lovers. Second captures what remains. Third is tiny. We compressed three dimensions into two with little loss. In production, same logic takes 768 dimensions to 50.
-
-### Scree Plot and Choosing k
-
-**scree plot** graphs eigenvalues from largest to smallest. Look for elbow — point where values drop hard. Components before elbow carry signal; after elbow carry noise. **explained variance ratio** of each component is its eigenvalue divided by total eigenvalue sum. Common rule: keep enough components to explain 95% of variance.
-
-PCA has two equivalent views. **variance maximization**: find direction that maximizes projected variance. That gives first eigenvector. **reconstruction error**: find k-dimensional subspace minimizing average squared distance between points and projections. Same answer. Good sign math is consistent.
-
-### PCA Variants
-
-**Kernel PCA** uses kernel trick to capture nonlinear structure — PCA in implicit high-dimensional feature space without explicit coordinates. **Incremental PCA** processes batches for data too large for memory. **Sparse PCA** adds L1 regularization so each component loads on few features, improving interpretability. **Probabilistic PCA** treats PCA as latent variable model, enabling likelihood computation and handling missing data.
-
-```python
-import numpy as np
-from sklearn.decomposition import PCA
-from sklearn.preprocessing import StandardScaler
-
-# Larger example: 500 samples, 10 features with injected correlations
-np.random.seed(42)
-X = np.random.randn(500, 10)
-X[:, 1] = X[:, 0] * 0.8 + np.random.randn(500) * 0.3
-X[:, 2] = X[:, 0] * 0.6 + np.random.randn(500) * 0.5
-
-scaler = StandardScaler()
-X_scaled = scaler.fit_transform(X)
-
-pca = PCA()
-pca.fit(X_scaled)
-print("Explained variance ratio:", pca.explained_variance_ratio_.round(3))
-print("Cumulative:", np.cumsum(pca.explained_variance_ratio_).round(3))
-
-# Keep 95% of variance
-pca_95 = PCA(n_components=0.95, svd_solver='full')
-X_reduced = pca_95.fit_transform(X_scaled)
-print(f"Reduced: {X_scaled.shape[1]}D → {X_reduced.shape[1]}D")
-
-# Reconstruction error
-X_recon = pca_95.inverse_transform(X_reduced)
-error = np.mean((X_scaled - X_recon) ** 2)
-print(f"Reconstruction error: {error:.4f}")
-```
-
-PCA works elegantly: directions of maximum variance also minimize reconstruction error. Proof is not hard once set up. Still feels like small miracle.
-
-#### PCA Under the Hood: SVD, Not Eigendecomposition
-
-Scikit-learn's PCA does not compute covariance matrix then eigenvalues. It computes SVD of centered data matrix directly. More numerically stable — no squaring data matrix. Also handles features > samples. Right singular vectors are principal components. Connection: if `X = UΣVᵀ`, then `XᵀX = VΣ²Vᵀ`, so eigenvectors of `XᵀX` are right singular vectors of X.
+The full walk-through, with the movie-recommender example, code and production notes, is in [Dimensionality Reduction](../notes/dimensionality-reduction.html).
 
 ## SVD: The Swiss Army Knife
 

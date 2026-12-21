@@ -560,110 +560,7 @@ Then Transformer people arrived.
 
 Vision Transformer paper (Dosovitskiy et al., 2020) asked question that sounded absurd two years earlier: take standard Transformer — same architecture behind BERT and GPT — and apply it directly to images. No convolutions. No pooling. No built-in spatial-locality bias. Whole machine.
 
-### The Core Idea
-
-Take 224×224 image. Split into 16×16 patches. Result: 14 × 14 = 196 patches. Flatten each patch into vector (16 × 16 × 3 = 768 for RGB). Project linearly into **patch embedding**. Add learnable position embedding so model knows source location.
-
-Prepend learnable [CLS] token from BERT. Feed full sequence — 197 tokens, each 768-dimensional — into standard Transformer encoder. Read class from final [CLS] token.
-
-That is whole trick. Image becomes sequence of patch tokens. Transformer processes sequence. Same architecture that translates English to French now classifies photos.
-
-```python
-import torch
-import torch.nn as nn
-
-class PatchEmbedding(nn.Module):
-    def __init__(self, img_size=224, patch_size=16, in_ch=3, embed_dim=768):
-        super().__init__()
-        self.num_patches = (img_size // patch_size) ** 2
-        # A single Conv2d with kernel=stride=patch_size splits + projects in one op
-        self.proj = nn.Conv2d(in_ch, embed_dim,
-                              kernel_size=patch_size, stride=patch_size)
-
-    def forward(self, x):
-        # (B, 3, 224, 224) → (B, 768, 14, 14) → (B, 768, 196) → (B, 196, 768)
-        return self.proj(x).flatten(2).transpose(1, 2)
-
-class ViT(nn.Module):
-    def __init__(self, img_size=224, patch_size=16, in_ch=3,
-                 embed_dim=768, depth=12, num_heads=12, num_classes=1000):
-        super().__init__()
-        self.patch_embed = PatchEmbedding(img_size, patch_size, in_ch, embed_dim)
-        n = (img_size // patch_size) ** 2
-
-        self.cls_token = nn.Parameter(torch.zeros(1, 1, embed_dim))
-        self.pos_embed = nn.Parameter(torch.zeros(1, n + 1, embed_dim))
-
-        layer = nn.TransformerEncoderLayer(
-            d_model=embed_dim, nhead=num_heads,
-            dim_feedforward=embed_dim * 4, activation='gelu',
-            batch_first=True, norm_first=True)
-        self.encoder = nn.TransformerEncoder(layer, num_layers=depth)
-        self.norm = nn.LayerNorm(embed_dim)
-        self.head = nn.Linear(embed_dim, num_classes)
-
-    def forward(self, x):
-        B = x.shape[0]
-        tokens = self.patch_embed(x)                        # (B, 196, 768)
-        cls = self.cls_token.expand(B, -1, -1)              # (B, 1, 768)
-        tokens = torch.cat([cls, tokens], dim=1)            # (B, 197, 768)
-        tokens = tokens + self.pos_embed                    # add position info
-        tokens = self.norm(self.encoder(tokens))
-        return self.head(tokens[:, 0])                      # classify from [CLS]
-```
-
-<figure class="dg">
-<svg viewBox="0 0 480 304" role="img" aria-label="A 224 by 224 image cut into a 14 by 14 grid of 16 by 16 patches. Shapes: B,3,224,224 to B,768,14,14 to B,196,768, plus CLS to B,197,768, through 12 encoder layers, CLS row B,768, head to B,1000.">
-<defs><marker id="b0902im" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
-<rect class="bx" x="20" y="30" width="140" height="140"/>
-<path class="gr" d="M20,30 h140 M20,40 h140 M20,50 h140 M20,60 h140 M20,70 h140 M20,80 h140 M20,90 h140 M20,100 h140 M20,110 h140 M20,120 h140 M20,130 h140 M20,140 h140 M20,150 h140 M20,160 h140 M20,170 h140 M20,30 v140 M30,30 v140 M40,30 v140 M50,30 v140 M60,30 v140 M70,30 v140 M80,30 v140 M90,30 v140 M100,30 v140 M110,30 v140 M120,30 v140 M130,30 v140 M140,30 v140 M150,30 v140 M160,30 v140"/>
-<rect class="bxa" x="20" y="30" width="10" height="10"/>
-<text class="s" x="90" y="192" text-anchor="middle">14×14 = 196</text>
-<text class="s m" x="90" y="210" text-anchor="middle">patches, 16×16 px</text>
-<text class="s m" x="90" y="228" text-anchor="middle">16·16·3 = 768</text>
-<rect class="bx" x="290" y="14" width="170" height="24" rx="4"/>
-<text class="mono s" x="375" y="31" text-anchor="middle">(B,3,224,224)</text>
-<path class="ln" d="M375,38 V60" marker-end="url(#b0902im)"/>
-<text class="s m" x="366" y="54" text-anchor="end">conv 16×16, stride 16</text>
-<rect class="bx" x="290" y="62" width="170" height="24" rx="4"/>
-<text class="mono s" x="375" y="79" text-anchor="middle">(B,768,14,14)</text>
-<path class="ln" d="M375,86 V108" marker-end="url(#b0902im)"/>
-<text class="s m" x="366" y="102" text-anchor="end">flatten + transpose</text>
-<rect class="bx" x="290" y="110" width="170" height="24" rx="4"/>
-<text class="mono s" x="375" y="127" text-anchor="middle">(B,196,768)</text>
-<path class="ln" d="M375,134 V156" marker-end="url(#b0902im)"/>
-<text class="s m" x="366" y="150" text-anchor="end">prepend [CLS]</text>
-<rect class="bxa" x="290" y="158" width="170" height="24" rx="4"/>
-<text class="mono s" x="375" y="175" text-anchor="middle">(B,197,768)</text>
-<path class="ln" d="M375,182 V204" marker-end="url(#b0902im)"/>
-<text class="s m" x="366" y="198" text-anchor="end">+ pos_embed, 12 layers</text>
-<rect class="bxa" x="290" y="206" width="170" height="24" rx="4"/>
-<text class="mono s" x="375" y="223" text-anchor="middle">[CLS] row (B,768)</text>
-<path class="ln" d="M375,230 V252" marker-end="url(#b0902im)"/>
-<text class="s m" x="366" y="246" text-anchor="end">head: Linear 768→1000</text>
-<rect class="bxo" x="290" y="254" width="170" height="24" rx="4"/>
-<text class="mono s" x="375" y="271" text-anchor="middle">(B,1000)</text>
-</svg>
-<figcaption>The image becomes 196 patch tokens plus one [CLS] token; the class is read from the [CLS] row after the encoder.</figcaption>
-</figure>
-
-### Why Self-Attention Works for Vision
-
-In CNN, receptive field starts small — layer-1 neuron sees 3×3 region — and grows slowly with depth. Many layers pass before any neuron sees whole image. Self-attention flips this. **Every patch attends to every other patch from layer 1.** Top-left patch can relate to bottom-right patch immediately. Receptive field is global from first layer.
-
-This helps when long-range relationships matter — steering wheel and tires belonging to same car, even far apart in image. CNNs need many layers to move that information. Transformers get it immediately.
-
-Cost is quadratic: self-attention is O(n²) in sequence length. For 196 patches, fine. For dense prediction with thousands of tokens, expensive. That limitation created whole subfield of efficient attention methods.
-
-### The Data Hunger Problem
-
-ViT gets theoretically interesting here. Trained on ImageNet alone (1.2 million images), ViT performed *worse* than ResNet. CNNs bake in assumptions about images — local connectivity processes nearby pixels together, weight sharing across positions gives translation equivariance. These **inductive biases** act like head start. Network does not need to *learn* that nearby pixels relate. Architecture already enforces it.
-
-Transformers have almost none of these priors. Architecture treats patches almost like unordered set; position embeddings add some spatial signal, but learned signal, not structural bias. So network must learn from scratch what CNNs get free. Needs much more data.
-
-ViT only beat CNNs after pre-training on huge datasets: **JFT-300M** or **ImageNet-21k**. With enough data, lack of inductive bias becomes *advantage* — model is not boxed in by locality assumptions and can learn whatever patterns data actually contains.
-
-Facebook's **DeiT** (2021) later showed architecture was not problem. Training recipe was. Heavy augmentation (RandAugment, random erasing), regularization (stochastic depth), and distillation token learning from CNN teacher let ViT match CNNs using only ImageNet. No JFT-300M needed. Transformers need different regularization than CNNs. Once recipe is right, they train well on standard datasets.
+The mechanics are short: cut the image into patches (14 × 14 = 196 for a 224 image with 16×16 patches), flatten and project each patch to a token, add position embeddings and a [CLS] token, and run a plain Transformer encoder. Attention is global from layer one, and the model has almost no image-specific priors, so it needs ImageNet-21k or JFT-300M scale data - or DeiT's heavy augmentation recipe - before it beats a ResNet. The [patch embedding code, attention cost and training recipe](../notes/modern-vision.html) are in Modern Vision.
 
 ### Why ViT Changed the Entire Field
 
@@ -675,13 +572,9 @@ For photo organizer, ViT — especially DeiT or pre-trained variant — gives st
 
 **ViT-B/16** means ViT-Base (12 layers, 768-dim, ~86M params) with 16×16 patches. **ViT-L/14** means ViT-Large with 14×14 patches. Smaller patches mean more tokens, more compute, finer-grained features. Size names run from Tiny (Ti) to Small (S), Base (B), Large (L), Huge (H).
 
-## Swin Transformer (2021) — Bringing Hierarchy Back
+## Swin Transformer (2021) (Recap)
 
-ViT keeps all patches at one resolution through every layer. Fine for classification. Awkward for dense prediction — detection and segmentation need multi-scale feature maps, not one-resolution sequence.
-
-Swin Transformer (Liu et al., 2021) introduced **shifted window attention**. Instead of global attention across all patches, each layer attends within local windows, usually 7×7 patches. Windows shift by half window size between layers, so information crosses boundaries without full global attention. Complexity becomes linear in image size, not quadratic.
-
-Architecture also brings back hierarchy CNNs naturally have. **Patch merging** layers, similar to pooling, produce feature maps at 4×, 8×, 16×, and 32× downsampling — exact multi-scale pyramid detection heads like FPN expect. Swin became default Transformer backbone for detection and segmentation, taking role ResNet held for years.
+Swin fixes ViT's two practical problems - quadratic attention and a single-resolution feature map - with shifted local windows and patch-merging stages that rebuild a CNN-style pyramid. [Modern Vision](../notes/modern-vision.html) has the diagrams, the window-shift explanation and Swin v2.
 
 ## ConvNeXt (2022) — The CNN Strikes Back
 

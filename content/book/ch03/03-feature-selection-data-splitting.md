@@ -927,72 +927,11 @@ for train_idx, val_idx in gkf.split(X, y, groups=df["patient_id"]):
 
 This goes far beyond medicine. Multiple reviews from same user. Multiple images from same camera. Multiple transactions from same account. Whenever data has grouping structure, random splitting breaks independence and inflates metrics. Group splits preserve evaluation integrity.
 
-## Cross-Validation — When One Split Isn't Enough
+## Cross-Validation (Recap)
 
-With small dataset, any single train/validation split is noisy. Move few examples and accuracy swings 5%. That does not tell you about model. It tells you about luck of draw.
+One train/validation split gives a score that depends on the luck of the draw. K-fold repeats the split K times, each chunk serving as validation exactly once, and reports mean ± spread; stratified K-fold keeps class ratios, `TimeSeriesSplit` uses an expanding past-only window, and `GroupKFold` keeps one entity on one side. Five folds is the usual default, ten is slightly more stable and twice as expensive, and leave-one-out is slow with a high-variance estimate. Cross-validation is for development and tuning - the test set stays sealed.
 
-**K-fold cross-validation** fixes this by making K different splits, each time using different chunk as validation set and averaging results. Every example serves as validation exactly once. Estimate variance drops. Performance picture gets much more stable.
-
-<figure class="dg">
-<svg viewBox="0 0 480 264" role="img" aria-label="Five rows, one per fold. Each row holds five chunks; a different chunk is the validation set each time, giving scores s1 to s5 that are averaged.">
-<text class="h" x="20" y="22">5-fold cross-validation</text>
-<text class="s m" x="20" y="57">fold 1</text>
-<rect class="bxo" x="90" y="40" width="68" height="20" rx="2"/>
-<text class="s ok" x="124" y="55" text-anchor="middle">val</text>
-<rect class="bxa" x="162" y="40" width="68" height="20" rx="2"/>
-<rect class="bxa" x="234" y="40" width="68" height="20" rx="2"/>
-<rect class="bxa" x="306" y="40" width="68" height="20" rx="2"/>
-<rect class="bxa" x="378" y="40" width="68" height="20" rx="2"/>
-<text class="s m" x="454" y="55">s1</text>
-<text class="s m" x="20" y="87">fold 2</text>
-<rect class="bxa" x="90" y="70" width="68" height="20" rx="2"/>
-<rect class="bxo" x="162" y="70" width="68" height="20" rx="2"/>
-<text class="s ok" x="196" y="85" text-anchor="middle">val</text>
-<rect class="bxa" x="234" y="70" width="68" height="20" rx="2"/>
-<rect class="bxa" x="306" y="70" width="68" height="20" rx="2"/>
-<rect class="bxa" x="378" y="70" width="68" height="20" rx="2"/>
-<text class="s m" x="454" y="85">s2</text>
-<text class="s m" x="20" y="117">fold 3</text>
-<rect class="bxa" x="90" y="100" width="68" height="20" rx="2"/>
-<rect class="bxa" x="162" y="100" width="68" height="20" rx="2"/>
-<rect class="bxo" x="234" y="100" width="68" height="20" rx="2"/>
-<text class="s ok" x="268" y="115" text-anchor="middle">val</text>
-<rect class="bxa" x="306" y="100" width="68" height="20" rx="2"/>
-<rect class="bxa" x="378" y="100" width="68" height="20" rx="2"/>
-<text class="s m" x="454" y="115">s3</text>
-<text class="s m" x="20" y="147">fold 4</text>
-<rect class="bxa" x="90" y="130" width="68" height="20" rx="2"/>
-<rect class="bxa" x="162" y="130" width="68" height="20" rx="2"/>
-<rect class="bxa" x="234" y="130" width="68" height="20" rx="2"/>
-<rect class="bxo" x="306" y="130" width="68" height="20" rx="2"/>
-<text class="s ok" x="340" y="145" text-anchor="middle">val</text>
-<rect class="bxa" x="378" y="130" width="68" height="20" rx="2"/>
-<text class="s m" x="454" y="145">s4</text>
-<text class="s m" x="20" y="177">fold 5</text>
-<rect class="bxa" x="90" y="160" width="68" height="20" rx="2"/>
-<rect class="bxa" x="162" y="160" width="68" height="20" rx="2"/>
-<rect class="bxa" x="234" y="160" width="68" height="20" rx="2"/>
-<rect class="bxa" x="306" y="160" width="68" height="20" rx="2"/>
-<rect class="bxo" x="378" y="160" width="68" height="20" rx="2"/>
-<text class="s ok" x="412" y="175" text-anchor="middle">val</text>
-<text class="s m" x="454" y="175">s5</text>
-<text class="s m" x="20" y="212">every row is val exactly once</text>
-<text class="s ac" x="20" y="232">report: mean ± std of s1..s5</text>
-<text class="s wa" x="20" y="252">test set stays sealed outside</text>
-</svg>
-<figcaption>Each chunk takes one turn as validation; the five scores give a mean and a spread.</figcaption>
-</figure>
-
-```python
-from sklearn.model_selection import cross_val_score
-
-scores = cross_val_score(model, X, y, cv=5, scoring="f1")
-print(f"F1: {scores.mean():.3f} ± {scores.std():.3f}")
-```
-
-5-fold is standard default. 10-fold is slightly more stable but costs twice as much. Leave-one-out, where K equals sample count, is elegant in theory but painfully slow beyond few hundred rows and still gives high-variance estimates.
-
-Real power of cross-validation: it lets you use all data for both training and evaluation, which matters when data is scarce. But it does not replace test set. Cross-validation is for model development and hyperparameter tuning. Test set stays sealed envelope for final evaluation.
+The full treatment, including choosing k, nested CV and reading fold scores, is in [Cross-Validation](../notes/cross-validation.html).
 
 ## Handling Class Imbalance
 

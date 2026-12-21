@@ -47,7 +47,7 @@ Walk landscape.
 
 Tiny model with two learnable weights, `w1` and `w2`, classifies images into cat, dog, or bird. **Loss function** — number telling you how wrong predictions are — forms surface above `(w1, w2)` plane. Every point on plane is different weight pair. Height is loss. Training means finding low point.
 
-For two-parameter toy, you can plot surface directly. Looks like terrain — hills, valleys, saddle points, plateaus. **Saddle point** looks like minimum in one direction, maximum if you turn 90 degrees, like middle of horse saddle. Real networks have millions of parameters and absurdly high-dimensional terrain, but intuition transfers: optimizer is hiker navigating landscape, using different strategy to find low ground.
+For a two-parameter toy the surface is literally terrain over `(w1, w2)`. In high dimensions the same picture holds, with one twist: almost every zero-gradient point is a **saddle point**, not a local minimum, because a point must curve upward in every one of a million directions to be a true minimum. [Optimization](../notes/optimization.html) works through convexity, local vs global minima and saddle points; here we only need the hiking picture.
 
 Key insight: **flat minima generalize better than sharp ones.** Flat minimum is wide valley — nudge weights slightly, like when evaluating on new data, and loss barely changes. Sharp minimum is narrow spike — perturb weights and loss shoots up. Much of optimizer and schedule design steers model toward wide, flat valleys. Momentum, mini-batch noise, and learning rate schedules help make this happen.
 

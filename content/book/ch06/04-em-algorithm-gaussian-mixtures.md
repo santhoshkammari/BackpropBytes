@@ -199,24 +199,7 @@ One iteration done. Detective has refined profiles. Back to E-step with updated 
 
 ## Why It Always Gets Better: The ELBO
 
-Goal: maximize log-likelihood of observed data, log p(X|θ). Problem: sum over hidden variables trapped inside log — direct optimization intractable.
-
-EM constructs lower bound on log-likelihood. Can't climb mountain directly through fog — build visible floor underneath, push floor upward. Every time floor rises, you're at least as high as before.
-
-Floor is **Evidence Lower Bound**, ELBO. Derivation: start with log-likelihood, introduce any distribution q(Z) over hidden variables:
-
-```text
-log p(X|θ) = log ∫ p(X, Z|θ) dZ
-           = log ∫ q(Z) · [p(X, Z|θ) / q(Z)] dZ
-```
-
-Apply **Jensen's inequality** — for concave function like log, log of average ≥ average of logs. Pulling log inside integral flips inequality:
-
-```text
-log p(X|θ) ≥ ∫ q(Z) · log[p(X, Z|θ) / q(Z)] dZ = ELBO(q, θ)
-```
-
-ELBO ≤ true log-likelihood. That's "lower bound." E-step sets q(Z) to exact posterior p(Z|X, θ\_old) — makes bound *tight*, ELBO touches true log-likelihood at current parameters. M-step maximizes tightened bound w.r.t. θ. Bound touched true likelihood, then pushed upward — true likelihood went up too (or stayed same).
+EM is coordinate ascent on a lower bound. The gap between the log-likelihood and that floor is KL(q(Z) ∥ p(Z|X, θ)): the E-step sets q to the exact posterior, closing the gap to zero, and the M-step raises θ to the top of the floor. Changing θ can reopen the gap slightly, but the net effect on log p(X|θ) is never negative. Can't climb the mountain through fog directly - build a visible floor underneath and push it upward.
 
 <figure class="dg">
 <svg viewBox="0 0 480 310" role="img" aria-label="Log-likelihood curve over theta and the ELBO curve below it. At theta old the E-step makes the ELBO touch the log-likelihood. The M-step moves to theta new, the top of the ELBO, where the log-likelihood is higher. The gap between the curves is KL, never negative.">
@@ -243,13 +226,7 @@ ELBO ≤ true log-likelihood. That's "lower bound." E-step sets q(Z) to exact po
 <figcaption>E-step lifts the floor to touch the curve; M-step climbs to the top of the floor, so the true log-likelihood can only go up.</figcaption>
 </figure>
 
-EM's convergence guarantee: coordinate ascent on ELBO. Optimize q in E-step, optimize θ in M-step. Each step never decreases objective. Floor keeps rising until it can't.
-
-KL divergence view: gap between log-likelihood and ELBO = KL(q || p(Z|X,θ)). E-step closes gap to zero. M-step may reopen slightly (changing θ changes true posterior), but net effect on log-likelihood is always non-negative.
-
-#### 💡 The ELBO connects to everything
-
-Variational autoencoders, variational inference, Bayesian deep learning — ELBO appears in all of them. Difference: true posterior too complex to compute exactly, so E-step uses *approximate* q from restricted family. EM is special case where q is unconstrained, set to exact posterior. Variational inference is generalization where q is approximate. Same objective, different constraint level.
+Variational autoencoders, variational inference, Bayesian deep learning all optimize the same ELBO. EM is the special case where q is unconstrained and set to the exact posterior; variational inference generalizes it by restricting q to a tractable family. That generalization, with the derivation and mean-field approximation, is in [Probabilistic Models & Inference](../notes/probabilistic-models-inference.html).
 
 ## K-Means Was EM All Along
 
