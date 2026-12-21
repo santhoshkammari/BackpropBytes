@@ -4361,6 +4361,75 @@
        "url": "notes/interpretability-efficient-architectures.html",
        "old_url": "book/ch10-06-interpretability-efficient-architectures.html",
        "source": "content/book/ch10/06-interpretability-efficient-architectures.md"
+      },
+      {
+       "kind": "guide",
+       "id": "guide-flash-attention",
+       "title": "FlashAttention from its source code",
+       "url": "flash-attention/index.html",
+       "source": "content/deepdives/flash-attention",
+       "pages": [
+        {
+         "title": "01. The front door: API, dispatch and autograd",
+         "url": "flash-attention/01-api-and-dispatch.html"
+        },
+        {
+         "title": "02. FA4 forward on Blackwell: the SM100 kernel",
+         "url": "flash-attention/02-fa4-forward-sm100.html"
+        },
+        {
+         "title": "03. The backward pass: five GEMMs, three kernels",
+         "url": "flash-attention/03-fa4-backward-sm100.html"
+        },
+        {
+         "title": "04. Softmax, masks and block bounds",
+         "url": "flash-attention/04-softmax-and-mask.html"
+        },
+        {
+         "title": "05. Pipelines and the tile scheduler",
+         "url": "flash-attention/05-pipeline-and-scheduler.html"
+        },
+        {
+         "title": "06. Blackwell hardware: TMEM, tcgen05, TMA and block scaling",
+         "url": "flash-attention/06-blackwell-hardware.html"
+        },
+        {
+         "title": "07. Paged KV, decode and pack GQA",
+         "url": "flash-attention/07-paged-kv-decode-gqa.html"
+        },
+        {
+         "title": "08. MLA: latent attention, absorbed",
+         "url": "flash-attention/08-mla.html"
+        },
+        {
+         "title": "09. The original CUDA kernel: FA2 on Ampere",
+         "url": "flash-attention/09-fa2-cuda.html"
+        },
+        {
+         "title": "10. FA3 on Hopper: warp-specialized WGMMA",
+         "url": "flash-attention/10-fa3-hopper.html"
+        },
+        {
+         "title": "11. Triton and the legacy Python",
+         "url": "flash-attention/11-triton-and-legacy.html"
+        },
+        {
+         "title": "12. Block sparsity: turning a mask function into block lists",
+         "url": "flash-attention/12-block-sparsity.html"
+        },
+        {
+         "title": "13. Above the kernel: ops, layers, modules and models",
+         "url": "flash-attention/13-layers-and-models.html"
+        },
+        {
+         "title": "14. The whole source tree",
+         "url": "flash-attention/14-source-tree.html"
+        },
+        {
+         "title": "The whole guide on one page",
+         "url": "flash-attention/all.html"
+        }
+       ]
       }
      ]
     },
@@ -7670,6 +7739,21 @@
   "notes/bert-gpt-the-two-paradigms.html",
   "notes/state-space-models-mamba.html",
   "notes/interpretability-efficient-architectures.html",
+  "flash-attention/index.html",
+  "flash-attention/01-api-and-dispatch.html",
+  "flash-attention/02-fa4-forward-sm100.html",
+  "flash-attention/03-fa4-backward-sm100.html",
+  "flash-attention/04-softmax-and-mask.html",
+  "flash-attention/05-pipeline-and-scheduler.html",
+  "flash-attention/06-blackwell-hardware.html",
+  "flash-attention/07-paged-kv-decode-gqa.html",
+  "flash-attention/08-mla.html",
+  "flash-attention/09-fa2-cuda.html",
+  "flash-attention/10-fa3-hopper.html",
+  "flash-attention/11-triton-and-legacy.html",
+  "flash-attention/12-block-sparsity.html",
+  "flash-attention/13-layers-and-models.html",
+  "flash-attention/14-source-tree.html",
   "notes/sequence-models-attention-nice-to-know-the-transformer-variant-zoo.html",
   "notes/cnn-building-blocks.html",
   "notes/architecture-evolution.html",
