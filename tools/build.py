@@ -701,11 +701,54 @@ write("reports.html", "<!doctype html><meta http-equiv='refresh' content='0;url=
 
 # 404 page: GitHub Pages serves it at any missing address, so every link is pinned to the site root with <base>.
 base = re.sub(r"^https?://[^/]+", "", json.load(open(os.path.join(SRC, "tree.json")))["site"]) or "/"
+# Take the words of the wrong URL, run them against the search index (IDX from data.js) and show the top 5 pages.
+NF_JS = r"""
+(function(){
+ var box=document.getElementById('nf');if(!box||typeof IDX==='undefined')return;
+ var b=document.querySelector('base'),bp=(b?new URL(b.href).pathname:'/').replace(/\/$/,'');
+ var p=location.pathname+location.hash;
+ if(bp&&p.toLowerCase().indexOf(bp.toLowerCase())===0)p=p.slice(bp.length);
+ try{p=decodeURIComponent(p)}catch(e){}
+ var stop={html:1,htm:1,index:1,php:1,asp:1,aspx:1,jsp:1,main:1,assets:1,static:1,www:1,learn:1,notes:1,topics:1,parts:1,pages:1,book:1,deepdives:1,syllabus:1,report:1,
+  the:1,and:1,for:1,with:1,from:1,that:1,this:1,these:1,those:1,are:1,was:1,were:1,has:1,have:1,had:1,not:1,you:1,your:1,our:1,its:1,it:1,is:1,be:1,been:1,of:1,to:1,in:1,on:1,at:1,by:1,or:1,as:1,an:1,all:1,any:1,can:1,how:1,what:1,when:1,where:1,which:1,who:1,why:1,will:1,would:1,should:1,could:1,into:1,over:1,under:1,about:1,via:1,vs:1};
+ var w=p.toLowerCase().split(/[^a-z0-9]+/).filter(function(x){return x.length>1&&!stop[x]});
+ w=w.filter(function(x,i){return w.indexOf(x)===i});
+ if(!w.length)return;
+ var hay=function(x){return (x[0]+' '+x[1]+' '+x[2]).toLowerCase()};
+ var norm=function(s){return ' '+s.replace(/[^a-z0-9]+/g,' ')+' '};
+ var has=function(h,y){return /^[0-9]+$/.test(y)?norm(h).indexOf(' '+y+' ')>=0:h.indexOf(y)>=0};
+ var match=function(ws){return IDX.filter(function(x){var h=hay(x);return ws.every(function(y){return has(h,y)})})};
+ var allNum=function(ws){return ws.every(function(y){return /^[0-9]+$/.test(y)})};
+ /* Site search: every word must match. If nothing matches them all, drop the word whose removal finds the most pages. */
+ var words=w.slice(),found=match(words);
+ while(!found.length&&words.length>1){
+  var best=null;
+  for(var i=0;i<words.length;i++){
+   var ws=words.slice(0,i).concat(words.slice(i+1)),f=match(ws),sc=f.length-(allNum(ws)?1000:0);
+   if(f.length&&(!best||sc>best.sc||(sc===best.sc&&i>best.i)))best={i:i,f:f,ws:ws,sc:sc};
+  }
+  if(best){words=best.ws;found=best.f;break}
+  words.pop();found=match(words);
+ }
+ if(!found.length){for(var j=0;j<w.length&&!found.length;j++){words=[w[j]];found=match(words)}}
+ var th=function(x){var t=x[0].toLowerCase();return words.filter(function(y){return has(t,y)}).length};
+ found.sort(function(a,b){return th(b)-th(a)||((a[3]?1:0)-(b[3]?1:0))||a[0].length-b[0].length});
+ var top=found.slice(0,5),e=function(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;')};
+ var lab=function(x){return '<b>'+e(x)+'</b>'};
+ var head=words.length===w.length?'Searched the site for '+w.map(lab).join(' · ')+'.'
+  :'Nothing matched all of '+w.map(lab).join(' · ')+'. Closest pages for '+words.map(lab).join(' · ')+'.';
+ box.innerHTML='<h2 id="suggestions">Did you mean</h2><p class="muted">'+head+'</p>'+
+  (top.length?'<ul class="rows">'+top.map(function(x){return '<li><a href="'+e(x[2])+'"><span>'+e(x[0])+'</span><span class="b up">'+e(x[1])+'</span></a></li>'}).join('')+'</ul>'
+  :'<p class="muted">No page matches those words. Try the search box at the top.</p>');
+})();
+"""
 nf = page("Page not found", "<h1>Page not found</h1><p class='muted'>This address is not on the site. It may have moved when the "
-          "curriculum was reorganised.</p><p>Try the search box at the top, or go to the <a href='index.html'>home page</a>, the "
-          "<a href='index.html#parts'>twelve parts</a> or the <a href='library.html'>deep dives</a>.</p>",
+          "curriculum was reorganised.</p><div id='nf'></div><p>Try the search box at the top, or go to the "
+          "<a href='index.html'>home page</a>, the <a href='index.html#parts'>twelve parts</a> or the "
+          "<a href='library.html'>deep dives</a>.</p>",
           0, [("Home", "index.html"), ("Not found", None)], toc=False)
 nf = nf.replace('<a class="skip" href="#main">skip to content</a>', "")  # "#main" would point at the home page under <base>
+nf = nf.replace("</body>", "<script>" + NF_JS + "</script></body>")
 write("404.html", nf.replace('<meta charset="utf-8">', f'<meta charset="utf-8"><base href="{base}"><meta name="robots" content="noindex">', 1))
 
 write("style.css", CSS)
