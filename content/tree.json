@@ -3807,10 +3807,16 @@
        "kind": "topic",
        "id": "t203",
        "title": "Monitoring & evaluation during training",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/203-monitoring-evaluation-during-training.html",
+       "source": "content/pages/203.md",
+       "deep_dives": [
+        {
+         "title": "203 — Monitoring & evaluation during training",
+         "url": "topics/t203-monitoring-and-evaluation-during-training.html",
+         "source": "content/topics/t203-monitoring-and-evaluation-during-training/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7660,6 +7666,7 @@
   "notes/pytorch-training.html",
   "notes/frameworks-tensorflow-keras-jax.html",
   "notes/optimization-algorithms-schedules.html",
+  "learn/203-monitoring-evaluation-during-training.html",
   "notes/training-techniques-normalization-regularization-gradients.html",
   "notes/training-debugging-stability.html",
   "notes/scaling-efficiency.html",

@@ -208,7 +208,7 @@ Status: ✅ Done · 🟡 In progress · ⬜ Todo
 | 200 | 05 Deep Learning | Making Training Work — Regularization, Debugging, Monitoring, Tuning | Regularization | ⬜ Todo |
 | 201 | 05 Deep Learning | Making Training Work — Regularization, Debugging, Monitoring, Tuning | Generalization phenomena | ⬜ Todo |
 | 202 | 05 Deep Learning | Making Training Work — Regularization, Debugging, Monitoring, Tuning | Debugging & stability | ⬜ Todo |
-| 203 | 05 Deep Learning | Making Training Work — Regularization, Debugging, Monitoring, Tuning | Monitoring & evaluation during training | ⬜ Todo |
+| 203 | 05 Deep Learning | Making Training Work — Regularization, Debugging, Monitoring, Tuning | Monitoring & evaluation during training | ✅ Done |
 | 204 | 05 Deep Learning | Making Training Work — Regularization, Debugging, Monitoring, Tuning | Reproducibility | ⬜ Todo |
 | 205 | 05 Deep Learning | Making Training Work — Regularization, Debugging, Monitoring, Tuning | Hyperparameter tuning | ⬜ Todo |
 | 206 | 05 Deep Learning | Training at Scale — Memory, Precision, Parallelism, Scaling Laws | GPU & memory fundamentals | ⬜ Todo |
