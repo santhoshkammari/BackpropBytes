@@ -180,14 +180,17 @@ CSS = r"""
 @font-face{font-family:"IBM Plex Mono";src:url(assets/fonts/ibm-plex-mono-latin-400-italic.woff2) format("woff2");font-weight:400;font-style:italic;font-display:swap}
 @font-face{font-family:"IBM Plex Mono";src:url(assets/fonts/ibm-plex-mono-latin-500-normal.woff2) format("woff2");font-weight:500 600;font-style:normal;font-display:swap}
 :root{--serif:"Instrument Serif","Iowan Old Style","Palatino Linotype",Georgia,serif;--mono:"IBM Plex Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace;
- --gutter:clamp(16px,3.5vw,48px);--measure:118ch;--rule:#f87f4a;--accent:#fe8719;--on-accent:#140504;
+ --gutter:clamp(16px,3.5vw,48px);--measure:118ch;--fs:1;--rule:#f87f4a;--accent:#fe8719;--on-accent:#140504;
  --bg:#0c0e12;--fg:#ebdbb2;--mut:#928374;--faint:#1a1e24;--band:#13161c;--mark:#2c323c;--ink:#f87f4a;--ok:#b8bb26;
  --selection:rgba(196,111,230,.28);--dots:rgba(255,255,255,.04);--glow1:rgba(254,135,25,.06);--glow2:rgba(69,133,136,.05);
  --line:var(--faint);--card:var(--band);--side:var(--bg);--acc:var(--ink);--accbg:rgba(248,127,74,.08);--up:var(--mut);--code:var(--band);color-scheme:dark}
 :root[data-theme="light"]{--bg:#f4eee2;--fg:#282828;--mut:#665c54;--faint:#e3dbc9;--band:#ded5c2;--mark:#bdae93;--ink:#9d3c13;--ok:#5f5c0b;
  --selection:rgba(120,90,255,.28);--dots:rgba(0,0,0,.05);--glow1:rgba(254,135,25,.04);--glow2:rgba(69,133,136,.04);--accbg:rgba(248,127,74,.12);color-scheme:light}
+/* reader settings: text size and line width, set from the top bar and remembered in localStorage */
+:root[data-size="1"]{--fs:.9}:root[data-size="3"]{--fs:1.14}
+:root[data-width="narrow"]{--measure:72ch}:root[data-width="wide"]{--measure:170ch}
 *,*::before,*::after{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:76px}
-body{margin:0;background:var(--bg);color:var(--fg);font:400 15px/1.6 var(--mono);-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%;transition:background-color .3s,color .3s}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--mono);font-weight:400;font-size:calc(15px*var(--fs));line-height:1.6;-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%;transition:background-color .3s,color .3s}
 body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
  background:radial-gradient(900px circle at 75% 25%,var(--glow1),transparent 70%),radial-gradient(800px circle at 25% 75%,var(--glow2),transparent 70%),radial-gradient(var(--dots) 1px,transparent 1px) 0 0/24px 24px}
 ::selection{background:var(--selection);color:var(--fg)}
@@ -210,6 +213,19 @@ header.top .in{height:60px;padding:0 var(--gutter);display:flex;gap:20px;align-i
 .theme{flex:0 0 34px;width:34px;height:34px;border-radius:50%;border:1px solid var(--fg);background:none;cursor:pointer;display:grid;place-items:center;padding:0}
 .theme i{width:14px;height:14px;border-radius:50%;border:1px solid var(--fg);background:linear-gradient(90deg,var(--fg) 50%,transparent 50%);transition:transform .5s cubic-bezier(.6,0,.2,1)}
 :root[data-theme="dark"] .theme i{transform:rotate(180deg)}
+/* reader settings popover in the top bar */
+.setwrap{position:relative;flex:0 0 auto}
+.set{flex:0 0 34px;height:34px;min-width:34px;padding:0 9px;border-radius:999px;border:1px solid var(--fg);background:none;color:var(--fg);cursor:pointer;font:500 13px/1 var(--mono)}
+.set:hover{border-color:var(--rule);color:var(--ink)}
+.setpop{position:absolute;right:0;top:42px;z-index:40;width:240px;max-width:calc(100vw - 32px);background:var(--bg);border:1px solid var(--mark);border-radius:10px;padding:12px;box-shadow:0 12px 36px rgba(0,0,0,.45);display:grid;gap:12px}
+.setpop[hidden]{display:none}
+.setrow{display:grid;gap:6px}
+.setrow .lab2{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)}
+.seg{display:flex;border:1px solid var(--mark);border-radius:999px;overflow:hidden}
+.seg button{flex:1;border:0;background:none;color:var(--fg);font:400 12px/1 var(--mono);padding:7px 4px;cursor:pointer;text-align:center}
+.seg button+button{border-left:1px solid var(--mark)}
+.seg button:hover{color:var(--ink)}
+.seg button[aria-pressed="true"]{background:var(--accbg);color:var(--ink)}
 /* layout */
 .layout{display:grid;grid-template-columns:290px minmax(0,1fr) 240px;min-height:calc(100vh - 60px)}
 #side{position:sticky;top:60px;height:calc(100vh - 60px);overflow:auto;border-right:1px solid var(--faint);padding:16px 10px 48px 14px;font-size:13px}
@@ -244,7 +260,7 @@ main.home{max-width:none;padding:0 0 88px}
 @media (max-width:860px){.layout{display:block}.menu{display:block}.tlinks{display:none}.sbox{max-width:none;flex:1}
  #side{position:fixed;left:0;top:60px;width:86vw;max-width:330px;z-index:25;background:var(--bg);transform:translateX(-105%);transition:transform .2s;box-shadow:0 0 40px rgba(0,0,0,.45)}
  body.navopen #side{transform:none}main{padding:20px 16px 72px}}
-@media (max-width:520px){header.top .in{height:54px;gap:12px}.brand{font-size:22px}.theme{flex-basis:30px;width:30px;height:30px}}
+@media (max-width:520px){header.top .in{height:54px;gap:12px}.brand{font-size:22px}.theme,.set{flex-basis:30px;width:30px;min-width:30px;height:30px}.set{padding:0;font-size:12px}}
 /* type */
 .crumb{font-size:12px;color:var(--mut);margin-bottom:10px;text-transform:lowercase}.crumb a{color:var(--mut)}
 h1{font:400 clamp(36px,4.4vw,58px)/1.05 var(--serif);letter-spacing:-.025em;margin:.1em 0 .35em;overflow-wrap:anywhere}
@@ -276,10 +292,10 @@ ul.rows li>a:hover{background:var(--band);color:var(--ink)}ul.rows li.up>span{co
 .btn:hover,.chips a.pri:hover{background:var(--fg);border-color:var(--fg);color:var(--bg)}
 .note{border:1px solid var(--faint);border-left:3px solid var(--rule);border-radius:6px;padding:12px 16px;background:var(--band);font-size:13px}
 /* article */
-article{font-size:15px;line-height:1.7;overflow-wrap:break-word}
-article pre{background:var(--band);border:1px solid var(--faint);border-radius:6px;padding:14px 16px;overflow-x:auto;font-size:13px;line-height:1.5}
+article{font-size:calc(15px*var(--fs));line-height:1.7;overflow-wrap:break-word}
+article pre{background:var(--band);border:1px solid var(--faint);border-radius:6px;padding:14px 16px;overflow-x:auto;font-size:calc(13px*var(--fs));line-height:1.5}
 article code{font-family:var(--mono);font-size:.92em}article :not(pre)>code{background:var(--faint);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
-article table{border-collapse:collapse;display:block;overflow-x:auto;font-size:13px}article th,article td{border:1px solid var(--faint);padding:7px 11px;text-align:left}
+article table{border-collapse:collapse;display:block;overflow-x:auto;font-size:calc(13px*var(--fs))}article th,article td{border:1px solid var(--faint);padding:7px 11px;text-align:left}
 article th{background:var(--band);font-weight:500;color:var(--ink);text-transform:uppercase;font-size:11.5px;letter-spacing:.05em}
 article blockquote{border-left:3px solid var(--rule);margin:0;padding:2px 16px;color:var(--mut)}article img{max-width:100%;border-radius:6px}
 article.syl ul{padding-left:20px}article.syl li{margin:2px 0}
@@ -349,6 +365,28 @@ window.BBMERMAID=function(){var d=th()==='dark';return {startOnLoad:false,securi
  secondaryColor:d?'#1a1e24':'#e3dbc9',tertiaryColor:d?'#13161c':'#ece4d4',lineColor:d?'#928374':'#665c54',textColor:d?'#ebdbb2':'#282828',
  mainBkg:d?'#13161c':'#ded5c2',nodeBorder:d?'#2c323c':'#bdae93',clusterBkg:d?'#101318':'#ece4d4',clusterBorder:d?'#2c323c':'#bdae93',
  edgeLabelBackground:d?'#0c0e12':'#f4eee2',actorBkg:d?'#13161c':'#ded5c2',actorBorder:'#f87f4a',noteBkgColor:d?'#1a1e24':'#e3dbc9',noteTextColor:d?'#ebdbb2':'#282828'}}};
+/* ---- reader settings ---- */
+var sb=document.getElementById('set'),sp=document.getElementById('setpop');
+function closeSet(){if(sp){sp.hidden=true;if(sb)sb.setAttribute('aria-expanded','false')}}
+if(sb&&sp){
+ var rsz=document.documentElement.getAttribute('data-size')||'2',
+     rwd=document.documentElement.getAttribute('data-width')||'normal';
+ function markSet(){
+  [].forEach.call(sp.querySelectorAll('[data-size]'),function(b){b.setAttribute('aria-pressed',b.getAttribute('data-size')===rsz?'true':'false')});
+  [].forEach.call(sp.querySelectorAll('[data-width]'),function(b){b.setAttribute('aria-pressed',b.getAttribute('data-width')===rwd?'true':'false')});
+ }
+ markSet();
+ sb.addEventListener('click',function(ev){ev.stopPropagation();var open=sp.hidden;sp.hidden=!open;sb.setAttribute('aria-expanded',open?'true':'false')});
+ sp.addEventListener('click',function(ev){
+  var b=ev.target.closest('button');if(!b)return;
+  var s=b.getAttribute('data-size'),w=b.getAttribute('data-width');
+  if(s){rsz=s;document.documentElement.setAttribute('data-size',s);try{localStorage.setItem('bb-size',s)}catch(e){}}
+  if(w){rwd=w;document.documentElement.setAttribute('data-width',w);try{localStorage.setItem('bb-width',w)}catch(e){}}
+  markSet();
+ });
+ document.addEventListener('click',function(ev){if(!ev.target.closest('.setwrap'))closeSet()});
+ document.addEventListener('keydown',function(ev){if(ev.key==='Escape')closeSet()});
+}
 var here=location.pathname.replace(/\/index\.html$/,'/');
 function abs(u){var a=document.createElement('a');a.href=root+u;return a.pathname.replace(/\/index\.html$/,'/')}
 function e(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;')}
@@ -480,7 +518,7 @@ def page(title, body, depth, crumbs=None, toc=True, wide=False, home=False):
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230c0e12'/%3E%3Ctext x='16' y='22' font-family='monospace' font-size='15' text-anchor='middle' fill='%23f87f4a'%3Ebb%3C/text%3E%3C/svg%3E">
 <title>{esc(title)} · BackpropBytes</title>
-<script>(function(){{var t='dark';try{{if(localStorage.getItem('bb-theme')==='light')t='light'}}catch(e){{}}document.documentElement.setAttribute('data-theme',t)}})();</script>
+<script>(function(){{var r=document.documentElement,t='dark';try{{if(localStorage.getItem('bb-theme')==='light')t='light';var s=localStorage.getItem('bb-size');if(s)r.setAttribute('data-size',s);var w=localStorage.getItem('bb-width');if(w)r.setAttribute('data-width',w)}}catch(e){{}}r.setAttribute('data-theme',t)}})();</script>
 <link rel="preload" href="{up}assets/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="{up}assets/fonts/instrument-serif-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{up}style.css?v={V}"><link rel="stylesheet" href="{up}assets/diagrams.css?v={V}"></head>
@@ -488,6 +526,11 @@ def page(title, body, depth, crumbs=None, toc=True, wide=False, home=False):
 <a class="brand" href="{up}index.html">backprop<span>bytes</span></a>
 <span class="tlinks"><a href="{up}index.html#parts">Parts</a><a href="{up}graph.html">Graph</a><a href="{up}library.html">Deep dives</a></span>
 <div class="sbox"><input id="q" placeholder="search 500+ topics  ( / )" aria-label="Search" autocomplete="off"><div class="sres" id="sres"></div></div>
+<div class="setwrap"><button class="set" id="set" aria-label="Reader settings" aria-expanded="false" aria-controls="setpop">Aa</button>
+<div class="setpop" id="setpop" hidden>
+<div class="setrow"><span class="lab2">Text size</span><div class="seg" role="group" aria-label="Text size"><button type="button" data-size="1" aria-pressed="false" aria-label="Small text">A−</button><button type="button" data-size="2" aria-pressed="true" aria-label="Normal text">A</button><button type="button" data-size="3" aria-pressed="false" aria-label="Large text">A+</button></div></div>
+<div class="setrow"><span class="lab2">Line width</span><div class="seg" role="group" aria-label="Line width"><button type="button" data-width="narrow" aria-pressed="false">narrow</button><button type="button" data-width="normal" aria-pressed="true">normal</button><button type="button" data-width="wide" aria-pressed="false">wide</button></div></div>
+</div></div>
 <button class="theme" id="theme" aria-label="Switch to light theme"><i></i></button></div></header>
 <div class="layout{' notoc' if wide or not toc else ''}"><aside id="side"></aside>{main}{'' if wide or not toc else '<aside id="toc"></aside>'}</div>
 <script src="{up}data.js?v={V}"></script><script src="{up}site.js?v={V}"></script>{MERMAID.format(up=up) if 'class="mermaid"' in body else ''}</body></html>"""
