@@ -54,7 +54,7 @@ Status: ✅ Done · 🟡 In progress · ⬜ Todo
 | 46 | 02 Data Structures & Algorithms (Coding Interviews) | Linear Patterns: Two Pointers, Sliding Window, Monotonic Stack | Sliding window | ✅ Done |
 | 47 | 02 Data Structures & Algorithms (Coding Interviews) | Linear Patterns: Two Pointers, Sliding Window, Monotonic Stack | Monotonic stack | ⬜ Todo |
 | 48 | 02 Data Structures & Algorithms (Coding Interviews) | Sorting, Binary Search & Intervals | Sorting | ⬜ Todo |
-| 49 | 02 Data Structures & Algorithms (Coding Interviews) | Sorting, Binary Search & Intervals | Binary search | ⬜ Todo |
+| 49 | 02 Data Structures & Algorithms (Coding Interviews) | Sorting, Binary Search & Intervals | Binary search | ✅ Done |
 | 50 | 02 Data Structures & Algorithms (Coding Interviews) | Sorting, Binary Search & Intervals | Intervals & sweep line | ⬜ Todo |
 | 51 | 02 Data Structures & Algorithms (Coding Interviews) | Trees → Tries → Heaps | Binary trees & BSTs | ⬜ Todo |
 | 52 | 02 Data Structures & Algorithms (Coding Interviews) | Trees → Tries → Heaps | Tries (prefix trees) | ⬜ Todo |
