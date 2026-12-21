@@ -3082,10 +3082,16 @@
        "kind": "topic",
        "id": "t149",
        "title": "Beyond the mean: specialized targets",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/149-beyond-the-mean-specialized-targets.html",
+       "source": "content/pages/149.md",
+       "deep_dives": [
+        {
+         "title": "149 — Beyond the mean: specialized targets",
+         "url": "topics/149-beyond-the-mean-specialized-targets.html",
+         "source": "content/topics/149-beyond-the-mean-specialized-targets/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7640,6 +7646,7 @@
   "notes/data-fundamentals-nice-to-know-data-fundamentals.html",
   "notes/model-selection.html",
   "notes/ml-fundamentals-core-concepts-nice-to-know-ml-fundamentals-core-concepts.html",
+  "learn/149-beyond-the-mean-specialized-targets.html",
   "notes/linear-models.html",
   "notes/simple-classifiers.html",
   "notes/support-vector-machines.html",
