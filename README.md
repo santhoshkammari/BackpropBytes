@@ -61,6 +61,8 @@ tools/
 TEMPLATE.md           shape of every short topic page (changes over time)
 DEEPDIVE.md           how to write a guide like the vLLM one
 AGENTS.md             rules for agents that add or update pages
+LICENSE               MIT: the code (build tools, site CSS/JS, scripts)
+LICENSE-CONTENT       CC BY-SA 4.0: the text and diagrams
 ```
 
 ## The mapping tree
@@ -105,3 +107,15 @@ python -m http.server -d _site 8000
 ```
 
 Then open http://localhost:8000/.
+
+## License
+
+Two licenses, one for each kind of material:
+
+- **Content** (the text and diagrams in `content/`, and the site pages built from them):
+  [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) - see `LICENSE-CONTENT`.
+  Share and adapt freely, with attribution and under the same license.
+- **Code** (the build tools, the site's CSS/JS and the scripts): [MIT](https://opensource.org/license/mit) - see `LICENSE`.
+
+Third-party assets keep their own licenses: Mermaid and force-graph are MIT (`assets/*.LICENSE`),
+and the bundled fonts are under the SIL Open Font License 1.1 (`assets/fonts/*-OFL.txt`).
