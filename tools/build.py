@@ -275,6 +275,11 @@ ul.rows li>a:hover{background:var(--band);color:var(--ink)}ul.rows li.up>span{co
 .btn,.chips a.pri{display:inline-flex;align-items:center;gap:.5em;font:500 14px/1 var(--mono);padding:11px 16px 12px;border-radius:999px;border:1px solid var(--accent);background:var(--accent);color:var(--on-accent);text-decoration:none;transition:background-color .2s,color .2s,border-color .2s}
 .btn:hover,.chips a.pri:hover{background:var(--fg);border-color:var(--fg);color:var(--bg)}
 .note{border:1px solid var(--faint);border-left:3px solid var(--rule);border-radius:6px;padding:12px 16px;background:var(--band);font-size:13px}
+.nbrow{margin:-6px 0 14px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.nbbadge{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--mark);border-radius:999px;padding:5px 12px 6px;font-size:12px;text-decoration:none;color:var(--fg);background:var(--band)}
+.nbbadge svg{width:15px;height:15px;color:var(--ink)}
+.nbbadge:hover{border-color:var(--rule);color:var(--ink)}
+.nbnote{font-size:12px;color:var(--mut)}
 /* article */
 article{font-size:15px;line-height:1.7;overflow-wrap:break-word}
 article pre{background:var(--band);border:1px solid var(--faint);border-radius:6px;padding:14px 16px;overflow-x:auto;font-size:13px;line-height:1.5}
@@ -522,6 +527,32 @@ def pn_for(url, depth=1):
     return pn(pv, nx, depth)
 
 
+# ---------------- notebooks (outside content/: one per section) ----------------
+# Convention: notebooks/<part number>/<section number>-<slug>.ipynb, where the section number is
+# the 1-based position of the section in its part (the order in content/todos.md). The site does
+# not copy them; the badge opens the notebook in Colab straight from the GitHub repo.
+GH_REPO, GH_BRANCH = "santhoshkammari/BackpropBytes", "main"
+NB_ROOT = os.path.join(os.path.dirname(os.path.abspath(SRC)), "notebooks")
+
+
+def notebook_for(part, section_index):
+    folder = os.path.join(NB_ROOT, part[:2])
+    if not os.path.isdir(folder):
+        return None
+    hits = sorted(f for f in os.listdir(folder)
+                  if f.startswith("%02d-" % section_index) and f.endswith(".ipynb"))
+    return "notebooks/%s/%s" % (part[:2], hits[0]) if hits else None
+
+
+def colab_badge(nb):
+    href = "https://colab.research.google.com/github/%s/blob/%s/%s" % (GH_REPO, GH_BRANCH, nb)
+    icon = ("<svg viewBox='0 0 24 24' aria-hidden='true'><rect x='3' y='3' width='18' height='18' rx='3' "
+            "fill='none' stroke='currentColor' stroke-width='1.5'/><path d='M7.5 8h9M7.5 12h9M7.5 16h5' "
+            "stroke='currentColor' stroke-width='1.5' stroke-linecap='round'/></svg>")
+    return (f"<p class='nbrow'><a class='nbbadge' href='{href}' target='_blank' rel='noopener'>{icon}"
+            "Open in Colab</a><span class='nbnote'>runnable notebook · free CPU runtime</span></p>")
+
+
 # ---------------- topic pages ----------------
 for t in done_pages:
     body_md = re.sub(r"^#\s+.+\n", "", t["page"], count=1)
@@ -621,8 +652,12 @@ for pi, p in enumerate(parts):
     b = [f"<h1>{esc(p)}</h1><p class='muted'>{dn} of {len(ts)} topics done"
          + (f" · <a href='../{syllabus[p]['url']}'>full syllabus ({syllabus[p]['count']} subtopics)</a>" if p in syllabus else "")
          + f"</p><div class='bar'><i style='width:{pct}%'></i></div>"]
-    for s in sections_of[p]:
-        b.append(f"<h2 id='{slug(s)}'>{esc(s)}</h2><ul class='rows'>")
+    for si, s in enumerate(sections_of[p], 1):
+        nb = notebook_for(p, si)
+        b.append(f"<h2 id='{slug(s)}'>{esc(s)}</h2>")
+        if nb:
+            b.append(colab_badge(nb))
+        b.append("<ul class='rows'>")
         for t in [x for x in ts if x["section"] == s]:
             lab = {"done": "Done", "wip": "In progress", "up": "Upcoming"}[t["status"]]
             inner = f"<span class='n'>{t['id']}</span><span>{esc(t['task'])}</span><span class='b {t['status']}'>{lab}</span>"
