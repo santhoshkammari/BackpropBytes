@@ -2923,10 +2923,16 @@
        "kind": "topic",
        "id": "t140",
        "title": "Class imbalance",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/140-class-imbalance.html",
+       "source": "content/pages/140.md",
+       "deep_dives": [
+        {
+         "title": "140 — Class imbalance",
+         "url": "topics/140-class-imbalance.html",
+         "source": "content/topics/140-class-imbalance/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7632,6 +7638,7 @@
   "notes/ml-optimization.html",
   "notes/cross-validation.html",
   "notes/evaluation-metrics.html",
+  "learn/140-class-imbalance.html",
   "notes/data-exploration.html",
   "notes/data-cleaning-feature-engineering.html",
   "notes/feature-selection-data-splitting.html",
