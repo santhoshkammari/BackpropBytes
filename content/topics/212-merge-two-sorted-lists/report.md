@@ -162,7 +162,7 @@ Complexity: Time **O(n+m)**; Space **O(1)** (the dummy is a constant). (Medium: 
 
 ## Pitfalls
 
-1. **Stack overflow on very long lists** (recursive): "the recursion depth equals the total number of nodes ... Python has a default recursion limit (usually around 1000)." Fix: iterative dummy. (AlgoMonster.)
+1. **Stack overflow on very long lists** (recursive): "the recursion depth equals the total number of nodes ... Python has a default recursion limit (usually around 1000)." Fix: iterative dummy. (AlgoMonster.) *Freshness check (2026-12-21):* the default is still 1000 in Python 3.15 (`sys.getrecursionlimit()`); since 3.12 the limit counts Python frames only and the C stack is guarded separately (https://docs.python.org/3/library/sys.html#sys.getrecursionlimit, https://docs.python.org/3/whatsnew/3.12.html).
 2. **Destroying the input lists:** the recursive method "modifies the original linked lists by changing their `next` pointers. After merging, the original lists are destroyed and cannot be used independently." If the caller must keep them, build new nodes instead of reusing. (AlgoMonster.)
 3. **Stability on equal values** — the subtle one. "The solution uses `<=`, so when two heads have equal values the node from list1 is taken first. Writing `<` instead still produces a correctly sorted list ... The difference is stability: with `<`, equal nodes from list2 come before those from list1. For plain integers the result looks identical, but if nodes carry extra data (records sorted by a key), a stable merge keeps equal keys in their original list order. Merge sort relies on this property. Best Practice: Use `<=`." (AlgoMonster.)
 

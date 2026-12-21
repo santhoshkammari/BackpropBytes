@@ -106,6 +106,7 @@ The **trade-off** dimension: time and space are not independent. The canonical o
 - Table: linearithmic time `n log n` = "Fastest possible comparison sort. Fast Fourier Transform."; polynomial time (P) = "Karmarkar's algorithm for linear programming. AKS primality test."
 - "Simulating an NP-algorithm on a deterministic computer usually takes 'exponential time'."
 - "As of 2017 it is generally conjectured that P ≠ NP, with the practical implication that the worst cases of NP problems are intrinsically difficult to solve."
+- *Freshness check (2026-12-21):* still open, not proved. The Clay Mathematics Institute still lists P vs NP among its unsolved Millennium Prize Problems (https://www.claymath.org/millennium/p-vs-np/), so the 2017 conjecture quoted above remains a conjecture.
 
 ### Source 2: Wikipedia — Space complexity
 **URL:** https://en.wikipedia.org/wiki/Space_complexity
