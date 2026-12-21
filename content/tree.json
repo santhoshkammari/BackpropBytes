@@ -4760,10 +4760,16 @@
        "kind": "topic",
        "id": "t281",
        "title": "Losses & metrics",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/281-losses-metrics.html",
+       "source": "content/pages/281.md",
+       "deep_dives": [
+        {
+         "title": "281 — Losses & metrics",
+         "url": "topics/t281-segmentation-losses-and-metrics.html",
+         "source": "content/topics/t281-segmentation-losses-and-metrics/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7676,6 +7682,7 @@
   "notes/transfer-learning.html",
   "notes/image-augmentation.html",
   "notes/detection-segmentation.html",
+  "learn/281-losses-metrics.html",
   "notes/modern-vision.html",
   "notes/cnns-computer-vision-nice-to-know-cnns-computer-vision.html",
   "notes/interpretability-visualization.html",
