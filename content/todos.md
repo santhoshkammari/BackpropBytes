@@ -291,7 +291,7 @@ Status: ✅ Done · 🟡 In progress · ⬜ Todo
 | 283 | 07 Computer Vision | Representation Learning & Foundation Models | Self-supervised: contrastive → non-contrastive → masked → self-distillation | ⬜ Todo |
 | 284 | 07 Computer Vision | Representation Learning & Foundation Models | Language-supervised: CLIP family | ⬜ Todo |
 | 285 | 07 Computer Vision | Representation Learning & Foundation Models | The foundation-model paradigm | ⬜ Todo |
-| 286 | 07 Computer Vision | Beyond the Single Image — Motion, Video & 3D | Motion, tracking & pose | ⬜ Todo |
+| 286 | 07 Computer Vision | Beyond the Single Image — Motion, Video & 3D | Motion, tracking & pose | ✅ Done |
 | 287 | 07 Computer Vision | Beyond the Single Image — Motion, Video & 3D | Video understanding | ⬜ Todo |
 | 288 | 07 Computer Vision | Beyond the Single Image — Motion, Video & 3D | 3D vision | ⬜ Todo |
 | 289 | 07 Computer Vision | Beyond the Single Image — Motion, Video & 3D | Other image tasks | ⬜ Todo |
