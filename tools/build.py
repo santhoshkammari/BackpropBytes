@@ -106,6 +106,7 @@ def write(rel, content):
 # ---------------- load data (one tree: see tools/tree.py and content/tree.json) ----------------
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import tree as treemod
+import related
 T = treemod.load(SRC)
 treemod.dump(T, SRC)  # keep content/tree.json in step with what is built
 topics, by_id, parts, part_slug, part_url = T["topics"], T["by_id"], T["parts"], T["part_slug"], T["part_url"]
@@ -115,6 +116,7 @@ done_pages = [t for t in topics if t["page"]]
 reads_in = lambda p, s: [r for r in reads if r["part"] == p and r["section"] == s]
 guides_in = lambda p, s: [g for g in guides if g["part"] == p and g["section"] == s]
 pos = {u: i for i, (_, u) in enumerate(order)}
+REL = related.Related(T)
 
 
 def prev_next(url):
@@ -525,6 +527,7 @@ def pn_for(url, depth=1):
 # ---------------- topic pages ----------------
 for t in done_pages:
     body_md = re.sub(r"^#\s+.+\n", "", t["page"], count=1)
+    body_md, rel_refs = REL.pull(body_md)
     p, s = t["part"], t["section"]
     b = [f"<h1>{esc(t['task'])}</h1><p class='muted'>Topic {t['id']} · {esc(s)}</p>",
          "<article>" + md_html(body_md) + "</article>"]
@@ -534,6 +537,7 @@ for t in done_pages:
         b += [f"<li><a href='../{d['url']}'>{esc(d['title'])}</a></li>" for d in ds]
         b.append("</ul>")
     b.append(section_box(p, s, t["url"]))
+    b.append(related.html(REL.get(t["url"], rel_refs), esc))
     b.append(pn_for(t["url"]))
     write(t["url"], page(t["task"], "".join(b), 1, crumbs_for(p, s)))
 
@@ -642,7 +646,8 @@ for pi, p in enumerate(parts):
     nxt = (parts[pi + 1], part_url[parts[pi + 1]]) if pi + 1 < len(parts) else None
     b.append(pn(prev, nxt, 1))
     write(part_url[p], page(p, "".join(b), 1, [("Home", "index.html"), (p, None)]))
-    cards.append(f"<a class='card' href='{part_url[p]}'><span class='ix'>part {pi + 1:02d}</span><h3>{esc(re.sub(r'^\d+\s+', '', p))}</h3>"
+    pname = re.sub(r'^\d+\s+', '', p)
+    cards.append(f"<a class='card' href='{part_url[p]}'><span class='ix'>part {pi + 1:02d}</span><h3>{esc(pname)}</h3>"
                  f"<div class='muted'>{dn}/{len(ts)} done · {len(sections_of[p])} sections</div><div class='bar'><i style='width:{pct}%'></i></div></a>")
 
 # ---------------- home ----------------
