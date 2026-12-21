@@ -3176,10 +3176,16 @@
        "kind": "topic",
        "id": "t156",
        "title": "Stacking & ensembles in production",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/156-stacking-ensembles-in-production.html",
+       "source": "content/pages/156.md",
+       "deep_dives": [
+        {
+         "title": "156 — Stacking & ensembles in production",
+         "url": "topics/t156-stacking-ensembles-in-production.html",
+         "source": "content/topics/t156-stacking-ensembles-in-production/report.md"
+        }
+       ]
       },
       {
        "kind": "read",
@@ -7643,6 +7649,7 @@
   "notes/linear-models.html",
   "notes/simple-classifiers.html",
   "notes/support-vector-machines.html",
+  "learn/156-stacking-ensembles-in-production.html",
   "notes/decision-trees.html",
   "notes/ensemble-methods.html",
   "notes/time-series-forecasting.html",
