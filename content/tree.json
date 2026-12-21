@@ -2914,10 +2914,16 @@
        "kind": "topic",
        "id": "t139",
        "title": "Preprocessing pipelines",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/139-preprocessing-pipelines.html",
+       "source": "content/pages/139.md",
+       "deep_dives": [
+        {
+         "title": "139 — Preprocessing Pipelines",
+         "url": "topics/t139-preprocessing-pipelines.html",
+         "source": "content/topics/t139-preprocessing-pipelines/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7632,6 +7638,7 @@
   "notes/ml-optimization.html",
   "notes/cross-validation.html",
   "notes/evaluation-metrics.html",
+  "learn/139-preprocessing-pipelines.html",
   "notes/data-exploration.html",
   "notes/data-cleaning-feature-engineering.html",
   "notes/feature-selection-data-splitting.html",
