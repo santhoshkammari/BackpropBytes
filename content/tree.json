@@ -3109,10 +3109,16 @@
        "kind": "topic",
        "id": "t152",
        "title": "Support vector machines",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/152-support-vector-machines.html",
+       "source": "content/pages/152.md",
+       "deep_dives": [
+        {
+         "title": "152 — Support vector machines",
+         "url": "topics/t152-support-vector-machines.html",
+         "source": "content/topics/t152-support-vector-machines/report.md"
+        }
+       ]
       },
       {
        "kind": "read",
@@ -7640,6 +7646,7 @@
   "notes/data-fundamentals-nice-to-know-data-fundamentals.html",
   "notes/model-selection.html",
   "notes/ml-fundamentals-core-concepts-nice-to-know-ml-fundamentals-core-concepts.html",
+  "learn/152-support-vector-machines.html",
   "notes/linear-models.html",
   "notes/simple-classifiers.html",
   "notes/support-vector-machines.html",
