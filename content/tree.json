@@ -2562,10 +2562,16 @@
        "kind": "topic",
        "id": "t111",
        "title": "Power, effect size & multiple testing",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/111-power-effect-size-multiple-testing.html",
+       "source": "content/pages/111.md",
+       "deep_dives": [
+        {
+         "title": "111 — Power, Effect Size & Multiple Testing",
+         "url": "topics/t111-power-effect-size-multiple-testing.html",
+         "source": "content/topics/t111-power-effect-size-multiple-testing/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7625,6 +7631,7 @@
   "notes/sequential-models-probabilistic-programming-languages.html",
   "notes/gaussian-processes-bayesian-optimization.html",
   "notes/probabilistic-bayesian-ml-nice-to-know-probabilistic-bayesian-ml.html",
+  "learn/111-power-effect-size-multiple-testing.html",
   "notes/mathematical-foundations-nice-to-know-mathematical-foundations.html",
   "notes/ml-overview-workflow.html",
   "notes/scikit-learn.html",
