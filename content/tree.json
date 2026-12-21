@@ -3014,10 +3014,16 @@
        "kind": "topic",
        "id": "t144",
        "title": "Experiment tracking & reproducibility",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/144-experiment-tracking-reproducibility.html",
+       "source": "content/pages/144.md",
+       "deep_dives": [
+        {
+         "title": "144 — Experiment tracking & reproducibility",
+         "url": "topics/233-experiment-tracking-reproducibility.html",
+         "source": "content/topics/233-experiment-tracking-reproducibility/report.md"
+        }
+       ]
       },
       {
        "kind": "read",
@@ -7638,6 +7644,7 @@
   "notes/preprocessing-pipelines.html",
   "notes/data-quality-preparation.html",
   "notes/data-fundamentals-nice-to-know-data-fundamentals.html",
+  "learn/144-experiment-tracking-reproducibility.html",
   "notes/model-selection.html",
   "notes/ml-fundamentals-core-concepts-nice-to-know-ml-fundamentals-core-concepts.html",
   "notes/linear-models.html",
