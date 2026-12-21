@@ -2733,10 +2733,16 @@
        "kind": "topic",
        "id": "t124",
        "title": "Beyond the classical U-curve",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/124-beyond-the-classical-u-curve.html",
+       "source": "content/pages/124.md",
+       "deep_dives": [
+        {
+         "title": "124 — Beyond the classical U-curve",
+         "url": "topics/t124-beyond-the-classical-u-curve.html",
+         "source": "content/topics/t124-beyond-the-classical-u-curve/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7628,6 +7634,7 @@
   "notes/mathematical-foundations-nice-to-know-mathematical-foundations.html",
   "notes/ml-overview-workflow.html",
   "notes/scikit-learn.html",
+  "learn/124-beyond-the-classical-u-curve.html",
   "notes/bias-variance-overfitting.html",
   "notes/ml-optimization.html",
   "notes/cross-validation.html",

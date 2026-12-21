@@ -1,348 +1,351 @@
 {
- "1": [
-  "001-strings-file-io-exceptions"
- ],
- "2": [
-  "002-gotchas-bite-first"
- ],
- "3": [
-  "003-modern-python-worth-knowing"
- ],
- "4": [
-  "004-utf-8-how-text-becomes-bytes",
-  "005-bytes-and-characters",
-  "006-ascii-and-unicode",
-  "007-encoding-and-decoding",
-  "008-utf-8-bit-level-representation",
-  "009-bom-and-byte-order-marks",
-  "010-surrogates-and-utf-16",
-  "011-python-str-and-bytes",
-  "012-codec-errors",
-  "013-nlp-and-tokenization",
-  "014-end-to-end-pipeline-walkthrough"
- ],
- "5": [
-  "005-what-is-an-object-really",
-  "006-reference-counting-first-line-defense",
-  "007-garbage-collector-catching-what-refcounting-misses",
-  "008-cpython-secret-weapon-memory-allocator",
-  "016-everything-is-a-pyobject"
- ],
- "6": [
-  "009-data-structures-whats-actually-happening-inside-the-four-containers",
-  "010-prereq-dsa-arrays-hash-tables",
-  "021-lists-dynamic-arrays-amortized-o1-when-they-hurt",
-  "022-tuples-and-named-records",
-  "023-dict-from-first-principles",
-  "024-hashing-collisions-and-resizing",
-  "025-insertion-order-preservation",
-  "026-sets-and-hash-tables",
-  "027-collections-defaultdict-counter-deque",
-  "028-memory-trade-offs-and-performance",
-  "029-prereq-02-dsa-arrays-hash-tables"
- ],
- "7": [
-  "011-functions-are-objects",
-  "030-functions-are-objects",
-  "031-functions-as-values",
-  "032-passing-functions-into-functions",
-  "033-lambda-and-anonymous-functions",
-  "034-map-filter-reduce",
-  "035-functools.partial-for-parameterization",
-  "036-functools.lru_cache",
-  "037-higher-order-functions-in-ml",
-  "038-loss-functions-callbacks-transforms-data-pipelines"
- ],
- "8": [
-  "012-closures-captured-state",
-  "039-closures-captured-state",
-  "040-legb-name-resolution",
-  "041-closures-and-free-variables"
- ],
- "9": [
-  "013-decorators-under-the-hood",
-  "042-decorators-under-the-hood",
-  "043-functools-wraps-and-metadata"
- ],
- "10": [
-  "014-context-managers-cleanup-you-cant-forget",
-  "045-context-managers-pytorchs-train-eval-and-no-grad"
- ],
- "11": [
-  "015-the-spaghetti-script",
-  "046-the-spaghetti-script",
-  "047-the-first-class-encapsulation-as-self-defense",
-  "048-what-is-class-in-oop",
-  "049-class-basics-and-init",
-  "050-self-as-explicit-receiver",
-  "051-instance-and-class-attributes",
-  "052-name-mangling-and-privacy"
- ],
- "12": [
-  "016-the-contract-why-interfaces-matter",
-  "017-inheritance-when-the-framework-says-so",
-  "018-composition-when-youre-building-your-own-thing",
-  "054-inheritance-when-the-framework-says-so",
-  "055-composition-when-your-building-your-own-thing"
- ],
- "13": [
-  "019-the-dunder-methods-that-earn-their-keep",
-  "020-at-property-classmethod-staticmethod",
-  "021-descriptors-the-machinery-behind-property",
-  "022-slots-and-memory-cost",
-  "023-metaclasses-the-nuclear-option",
-  "056-the-dunder-methods-that-earn-their-keep",
-  "057-operator-overloading-teaching-objects-new-tricks",
-  "058-property-classmethod-staticmethod",
-  "059-properties-for-computed-fields",
-  "061-slots-and-memory-cost",
-  "062-metaclasses-the-nuclear-option"
- ],
- "14": [
-  "024-the-modern-toolkit-dataclasses-and-protocols",
-  "025-The-Patterns-Youll-Actually-See-in-Production",
-  "026-The-Anti-Patterns-That-Kill-Codebases",
-  "027-Evolution-to-production-code",
-  "065-ml-class-design-patterns",
-  "067-evolution-to-production-code"
- ],
- "15": [
-  "028-Concurrency-vs-parallelism",
-  "068-concurrency-vs-parallelism"
- ],
- "16": [
-  "029-The-GIL--One-Chef-One-Kitchen",
-  "030-Where-the-GIL-Doesnt-Matter-and-Where-It-Bites",
-  "070-the-gil-and-why-it-exists",
-  "071-when-gil-is-released"
- ],
- "17": [
-  "031-Threading-Multiprocessing-and-Picking-the-Right-Tool",
-  "032-Asyncio--Cooperative-Multitasking-from-Scratch",
-  "073-threading-multiprocessing-and-picking-the-right-tool",
-  "074-threading-for-io-bound-work",
-  "075-locks-and-coordination-queues-producer-consumer",
-  "076-multiprocessing-and-separate-gils",
-  "077-process-pool-and-shared-memory-costs",
-  "078-concurrent-futures-and-choosing-a-model",
-  "080-asyncio-and-event-loops",
-  "081-coroutines-with-async-await",
-  "082-aiohttp-for-concurrent-requests"
- ],
- "18": [
-  "033-the-future-free-threaded-python",
-  "084-free-threading-in-python-3-13",
-  "085-free-threaded-build-officially-supported-python-3-14",
-  "086-subinterpreters-in-stdlib-python-3-14"
- ],
- "19": [
-  "034-pytorch-dataloader",
-  "087-pytorch-dataloader-how-your-training-loop-actually-loads-data",
-  "088-data-loading-and-training-coordination"
- ],
- "20": [
-  "035-why-arrays-exist-at-all",
-  "036-why-numpy-is-fast-the-assembly-line-under-the-hood",
-  "090-slow-distance-calculation-vectorization-vs-loops-speed-and-memory",
-  "092-universal-functions-ufuncs-simd-and-cpu-lanes"
- ],
- "21": [
-  "037-the-four-ingredients-of-an-ndarray",
-  "038-Strides-The-Trick-That-Makes-Everything-Work",
-  "039-Views-and-Copies-The-Consequence-of-Strides",
-  "094-ndarray-data-buffer",
-  "095-shape-strides-dtype-and-byte-interpretation",
-  "097-c-fortran-order-and-cache-efficiency"
- ],
- "22": [
-  "040-Reshaping-and-the-Stride-Connection",
-  "041-integer-array-indexing",
-  "042-boolean-masking",
-  "043-np-where-and-np-select",
-  "100-reshape-and-transpose-without-copying",
-  "101-transpose-and-stride-changes-reshape-with-1-flatten-vs-ravel-batches-and-images",
-  "102-stride-tricks-for-windows",
-  "103-sliding-window-pipeline"
- ],
- "23": [
-  "044-broadcasting-from-scratch",
-  "108-broadcasting-rules-scalars-and-failures",
-  "109-broadcasting-in-practice-pairwise-distances-batch-norm"
- ],
- "24": [
-  "045-einsum-the-universal-tensor-language",
-  "111-einsum-notation-and-tensordot",
-  "112-attention-with-einsum"
- ],
- "25": [
-  "046-production-patterns-and-the-gotchas-that-bite",
-  "114-debugging-shape-problems-and-common-mistakes"
- ],
- "26": [
-  "048-computers-lie-about-numbers",
-  "049-when-small-errors-become-catastrophes",
-  "050-the-log-sum-exp-trick",
-  "051-gradient-checking",
-  "052-training-loop-stability",
-  "116-computers-lie-about-numbers",
-  "117-the-number-line-has-holes",
-  "118-when-small-errors-become-catastrophes",
-  "119-catastrophic-cancellation-fixes-kahan-summation-welford-variance",
-  "121-softmax-overflow-problem-stabilizing",
-  "123-epsilon-selection",
-  "124-training-loop-stability"
- ],
- "27": [
-  "053-half-precision-formats-range-mantissa-and-error",
-  "126-fp16-mixed-precision-loss-scaling",
-  "127-bf16-fp32-range-8-bit-exponent-no-loss-scaling",
-  "128-fp8-e4m3-e5m2-mxfp8",
-  "129-nvfp4-4-bit-block-scaled-pretraining"
- ],
- "28": [
-  "047-linear-algebra-prereq",
-  "054-solving-systems-without-inverting-matrices",
-  "055-when-matrices-get-too-big",
-  "056-the-gpu-a-factory-floor-not-an-office",
-  "057-the-deeper-waters",
-  "058-interview-gotchas",
-  "131-when-matrices-get-too-big",
-  "133-the-deeper-waters"
- ],
- "29": [
-  "059-standing-on-fortran-shoulders",
-  "060-sparse-matrices-when-your-data-is-mostly-nothing",
-  "061-optimization-navigating-a-landscape-blindfolded",
-  "062-statistical-testing-is-your-model-improvement-real",
-  "063-spatial-search-finding-neighbors-and-knowing-when-to-stop",
-  "064-signal-processing-the-toolbox-and-where-scipy-stops",
-  "137-inside-csr-how-three-arrays-replace-a-giant-matrix",
-  "138-truncated-svd-extracting-signal-from-sparse-chaos",
-  "141-spatial-search-finding-neighbors-and-knowing-when-to-stop",
-  "142-signal-processing-the-toolbox-and-where-scipy-stops",
-  "143-prereq-optimization-probability-statistics"
- ],
- "30": [
-  "144-what-a-dataframe-actually-is",
-  "145-dataframe-structure-and-blockmanager-layout",
-  "146-the-index-trap-loc-iloc-and-alignment"
- ],
- "31": [
-  "147-method-chaining-as-an-assembly-line",
-  "148-groupby-split-apply-combine-from-scratch",
-  "149-transform-vs-agg-the-distinction-that-matters",
-  "150-merge-hash-joins-row-explosions-and-defensive-coding",
-  "151-data-cleanup-patterns"
- ],
- "32": [
-  "152-the-silent-nan-factory",
-  "153-missing-data-the-kind-that-looks-like-data"
- ],
- "33": [
-  "154-memory-where-the-bytes-go",
-  "155-categorical-string-columns-memory-profiling",
-  "156-performance-why-apply-is-a-python-loop-in-disguise",
-  "157-iterating-rows-efficiently"
- ],
- "34": [
-  "158-copy-on-write-and-the-future",
-  "159-pandas-2-0-optional-pyarrow-backed-dtypes",
-  "160-arrow-backed-columns",
-  "161-pandas-3-0-cow-string-dtype",
-  "162-copy-on-write-semantics",
-  "163-when-pandas-isnt-enough",
-  "164-polars-rust-arrow-lazy",
-  "165-duckdb-in-process-sql"
- ],
- "35": [
-  "166-why-we-visualize",
-  "167-anatomy-of-a-plot-figure-axes-and-artists",
-  "168-the-state-machine-trap",
-  "169-our-running-example-predicting-house-prices",
-  "170-choosing-the-right-chart",
-  "171-seaborn-statistical-visualization-without-the-suffering",
-  "172-the-color-problem-nobody-talks-about",
-  "173-interactive-visualization-plotly-and-when-you-actually-need-it",
-  "174-production-patterns-viz-that-doesnt-break-at-3am",
-  "175-visualization-as-communication-and-deception",
-  "176-testing-usign-matplotlib-and-numpy-plot-the-ftpo-loss"
- ],
- "36": [
-  "177-tables-and-relational-shape",
-  "178-joins-as-stitching-data",
-  "179-join-algorithms-subqueries-vs-joins-self-joins",
-  "180-with-clauses-and-ctes",
-  "181-window-functions",
-  "182-row-number-for-deduplication",
-  "183-rank-and-dense-rank-lag-lead-running-aggregates",
-  "184-ntile-for-segmentation",
-  "185-case-when-patterns",
-  "186-feature-engineering-in-sql",
-  "187-date-and-time-features",
-  "188-point-in-time-feature-extraction",
-  "189-query-optimization-and-indexes",
-  "190-postgres-for-ml-pgvector-jsonb-explain"
- ],
- "37": [
-  "191-big-o-theta-omega-notation",
-  "192-complexity-classes-time-space-tradeoffs",
-  "193-amortized-analysis"
- ],
- "38": [
-  "194-recursion-call-stack-iterative-vs-recursive"
- ],
- "39": [
-  "195-reading-constraints-to-guess-complexity"
- ],
- "40": [
-  "196-brute-force-to-optimal-and-talking-it-through"
- ],
- "41": [
-  "197-python-containers-prereq",
-  "198-dynamic-arrays-amortized-appends",
-  "199-prefix-sums-difference-arrays",
-  "200-fenwick-segment-tree",
-  "201-running-scan-array-tricks-kadane-product-except-self",
-  "202-matrix-traversal-patterns"
- ],
- "42": [
-  "203-hash-maps-and-hash-sets",
-  "204-frequency-counting-grouping-anagrams",
-  "205-two-sum-family",
-  "206-encode-decode-design-problems"
- ],
- "43": [
-  "207-singly-vs-doubly-linked-lists",
-  "208-reverse-a-linked-list",
-  "209-remove-nth-node-from-end",
-  "210-reorder-and-partition-lists",
-  "211-copy-list-with-random-pointer",
-  "212-merge-two-sorted-lists",
-  "213-lru-cache-design"
- ],
- "44": [
-  "214-stack-fundamentals",
-  "215-valid-parentheses",
-  "216-min-stack-design",
-  "217-evaluate-rpn",
-  "218-queue-and-deque",
-  "219-queue-via-two-stacks"
- ],
- "45": [
-  "220-opposite-end-two-pointers",
-  "221-sorted-array-pair-search",
-  "222-container-with-most-water",
-  "223-trapping-rain-water",
-  "224-fast-and-slow-pointers",
-  "225-cycle-detection-floyds",
-  "226-find-cycle-start"
- ],
- "46": [
-  "227-fixed-size-sliding-window",
-  "228-variable-size-sliding-window",
-  "229-longest-substring-without-repeats",
-  "230-minimum-window-substring",
-  "231-window-with-at-most-k-distinct",
-  "232-sliding-window-maximum-deque"
- ]
+  "1": [
+    "001-strings-file-io-exceptions"
+  ],
+  "2": [
+    "002-gotchas-bite-first"
+  ],
+  "3": [
+    "003-modern-python-worth-knowing"
+  ],
+  "4": [
+    "004-utf-8-how-text-becomes-bytes",
+    "005-bytes-and-characters",
+    "006-ascii-and-unicode",
+    "007-encoding-and-decoding",
+    "008-utf-8-bit-level-representation",
+    "009-bom-and-byte-order-marks",
+    "010-surrogates-and-utf-16",
+    "011-python-str-and-bytes",
+    "012-codec-errors",
+    "013-nlp-and-tokenization",
+    "014-end-to-end-pipeline-walkthrough"
+  ],
+  "5": [
+    "005-what-is-an-object-really",
+    "006-reference-counting-first-line-defense",
+    "007-garbage-collector-catching-what-refcounting-misses",
+    "008-cpython-secret-weapon-memory-allocator",
+    "016-everything-is-a-pyobject"
+  ],
+  "6": [
+    "009-data-structures-whats-actually-happening-inside-the-four-containers",
+    "010-prereq-dsa-arrays-hash-tables",
+    "021-lists-dynamic-arrays-amortized-o1-when-they-hurt",
+    "022-tuples-and-named-records",
+    "023-dict-from-first-principles",
+    "024-hashing-collisions-and-resizing",
+    "025-insertion-order-preservation",
+    "026-sets-and-hash-tables",
+    "027-collections-defaultdict-counter-deque",
+    "028-memory-trade-offs-and-performance",
+    "029-prereq-02-dsa-arrays-hash-tables"
+  ],
+  "7": [
+    "011-functions-are-objects",
+    "030-functions-are-objects",
+    "031-functions-as-values",
+    "032-passing-functions-into-functions",
+    "033-lambda-and-anonymous-functions",
+    "034-map-filter-reduce",
+    "035-functools.partial-for-parameterization",
+    "036-functools.lru_cache",
+    "037-higher-order-functions-in-ml",
+    "038-loss-functions-callbacks-transforms-data-pipelines"
+  ],
+  "8": [
+    "012-closures-captured-state",
+    "039-closures-captured-state",
+    "040-legb-name-resolution",
+    "041-closures-and-free-variables"
+  ],
+  "9": [
+    "013-decorators-under-the-hood",
+    "042-decorators-under-the-hood",
+    "043-functools-wraps-and-metadata"
+  ],
+  "10": [
+    "014-context-managers-cleanup-you-cant-forget",
+    "045-context-managers-pytorchs-train-eval-and-no-grad"
+  ],
+  "11": [
+    "015-the-spaghetti-script",
+    "046-the-spaghetti-script",
+    "047-the-first-class-encapsulation-as-self-defense",
+    "048-what-is-class-in-oop",
+    "049-class-basics-and-init",
+    "050-self-as-explicit-receiver",
+    "051-instance-and-class-attributes",
+    "052-name-mangling-and-privacy"
+  ],
+  "12": [
+    "016-the-contract-why-interfaces-matter",
+    "017-inheritance-when-the-framework-says-so",
+    "018-composition-when-youre-building-your-own-thing",
+    "054-inheritance-when-the-framework-says-so",
+    "055-composition-when-your-building-your-own-thing"
+  ],
+  "13": [
+    "019-the-dunder-methods-that-earn-their-keep",
+    "020-at-property-classmethod-staticmethod",
+    "021-descriptors-the-machinery-behind-property",
+    "022-slots-and-memory-cost",
+    "023-metaclasses-the-nuclear-option",
+    "056-the-dunder-methods-that-earn-their-keep",
+    "057-operator-overloading-teaching-objects-new-tricks",
+    "058-property-classmethod-staticmethod",
+    "059-properties-for-computed-fields",
+    "061-slots-and-memory-cost",
+    "062-metaclasses-the-nuclear-option"
+  ],
+  "14": [
+    "024-the-modern-toolkit-dataclasses-and-protocols",
+    "025-The-Patterns-Youll-Actually-See-in-Production",
+    "026-The-Anti-Patterns-That-Kill-Codebases",
+    "027-Evolution-to-production-code",
+    "065-ml-class-design-patterns",
+    "067-evolution-to-production-code"
+  ],
+  "15": [
+    "028-Concurrency-vs-parallelism",
+    "068-concurrency-vs-parallelism"
+  ],
+  "16": [
+    "029-The-GIL--One-Chef-One-Kitchen",
+    "030-Where-the-GIL-Doesnt-Matter-and-Where-It-Bites",
+    "070-the-gil-and-why-it-exists",
+    "071-when-gil-is-released"
+  ],
+  "17": [
+    "031-Threading-Multiprocessing-and-Picking-the-Right-Tool",
+    "032-Asyncio--Cooperative-Multitasking-from-Scratch",
+    "073-threading-multiprocessing-and-picking-the-right-tool",
+    "074-threading-for-io-bound-work",
+    "075-locks-and-coordination-queues-producer-consumer",
+    "076-multiprocessing-and-separate-gils",
+    "077-process-pool-and-shared-memory-costs",
+    "078-concurrent-futures-and-choosing-a-model",
+    "080-asyncio-and-event-loops",
+    "081-coroutines-with-async-await",
+    "082-aiohttp-for-concurrent-requests"
+  ],
+  "18": [
+    "033-the-future-free-threaded-python",
+    "084-free-threading-in-python-3-13",
+    "085-free-threaded-build-officially-supported-python-3-14",
+    "086-subinterpreters-in-stdlib-python-3-14"
+  ],
+  "19": [
+    "034-pytorch-dataloader",
+    "087-pytorch-dataloader-how-your-training-loop-actually-loads-data",
+    "088-data-loading-and-training-coordination"
+  ],
+  "20": [
+    "035-why-arrays-exist-at-all",
+    "036-why-numpy-is-fast-the-assembly-line-under-the-hood",
+    "090-slow-distance-calculation-vectorization-vs-loops-speed-and-memory",
+    "092-universal-functions-ufuncs-simd-and-cpu-lanes"
+  ],
+  "21": [
+    "037-the-four-ingredients-of-an-ndarray",
+    "038-Strides-The-Trick-That-Makes-Everything-Work",
+    "039-Views-and-Copies-The-Consequence-of-Strides",
+    "094-ndarray-data-buffer",
+    "095-shape-strides-dtype-and-byte-interpretation",
+    "097-c-fortran-order-and-cache-efficiency"
+  ],
+  "22": [
+    "040-Reshaping-and-the-Stride-Connection",
+    "041-integer-array-indexing",
+    "042-boolean-masking",
+    "043-np-where-and-np-select",
+    "100-reshape-and-transpose-without-copying",
+    "101-transpose-and-stride-changes-reshape-with-1-flatten-vs-ravel-batches-and-images",
+    "102-stride-tricks-for-windows",
+    "103-sliding-window-pipeline"
+  ],
+  "23": [
+    "044-broadcasting-from-scratch",
+    "108-broadcasting-rules-scalars-and-failures",
+    "109-broadcasting-in-practice-pairwise-distances-batch-norm"
+  ],
+  "24": [
+    "045-einsum-the-universal-tensor-language",
+    "111-einsum-notation-and-tensordot",
+    "112-attention-with-einsum"
+  ],
+  "25": [
+    "046-production-patterns-and-the-gotchas-that-bite",
+    "114-debugging-shape-problems-and-common-mistakes"
+  ],
+  "26": [
+    "048-computers-lie-about-numbers",
+    "049-when-small-errors-become-catastrophes",
+    "050-the-log-sum-exp-trick",
+    "051-gradient-checking",
+    "052-training-loop-stability",
+    "116-computers-lie-about-numbers",
+    "117-the-number-line-has-holes",
+    "118-when-small-errors-become-catastrophes",
+    "119-catastrophic-cancellation-fixes-kahan-summation-welford-variance",
+    "121-softmax-overflow-problem-stabilizing",
+    "123-epsilon-selection",
+    "124-training-loop-stability"
+  ],
+  "27": [
+    "053-half-precision-formats-range-mantissa-and-error",
+    "126-fp16-mixed-precision-loss-scaling",
+    "127-bf16-fp32-range-8-bit-exponent-no-loss-scaling",
+    "128-fp8-e4m3-e5m2-mxfp8",
+    "129-nvfp4-4-bit-block-scaled-pretraining"
+  ],
+  "28": [
+    "047-linear-algebra-prereq",
+    "054-solving-systems-without-inverting-matrices",
+    "055-when-matrices-get-too-big",
+    "056-the-gpu-a-factory-floor-not-an-office",
+    "057-the-deeper-waters",
+    "058-interview-gotchas",
+    "131-when-matrices-get-too-big",
+    "133-the-deeper-waters"
+  ],
+  "29": [
+    "059-standing-on-fortran-shoulders",
+    "060-sparse-matrices-when-your-data-is-mostly-nothing",
+    "061-optimization-navigating-a-landscape-blindfolded",
+    "062-statistical-testing-is-your-model-improvement-real",
+    "063-spatial-search-finding-neighbors-and-knowing-when-to-stop",
+    "064-signal-processing-the-toolbox-and-where-scipy-stops",
+    "137-inside-csr-how-three-arrays-replace-a-giant-matrix",
+    "138-truncated-svd-extracting-signal-from-sparse-chaos",
+    "141-spatial-search-finding-neighbors-and-knowing-when-to-stop",
+    "142-signal-processing-the-toolbox-and-where-scipy-stops",
+    "143-prereq-optimization-probability-statistics"
+  ],
+  "30": [
+    "144-what-a-dataframe-actually-is",
+    "145-dataframe-structure-and-blockmanager-layout",
+    "146-the-index-trap-loc-iloc-and-alignment"
+  ],
+  "31": [
+    "147-method-chaining-as-an-assembly-line",
+    "148-groupby-split-apply-combine-from-scratch",
+    "149-transform-vs-agg-the-distinction-that-matters",
+    "150-merge-hash-joins-row-explosions-and-defensive-coding",
+    "151-data-cleanup-patterns"
+  ],
+  "32": [
+    "152-the-silent-nan-factory",
+    "153-missing-data-the-kind-that-looks-like-data"
+  ],
+  "33": [
+    "154-memory-where-the-bytes-go",
+    "155-categorical-string-columns-memory-profiling",
+    "156-performance-why-apply-is-a-python-loop-in-disguise",
+    "157-iterating-rows-efficiently"
+  ],
+  "34": [
+    "158-copy-on-write-and-the-future",
+    "159-pandas-2-0-optional-pyarrow-backed-dtypes",
+    "160-arrow-backed-columns",
+    "161-pandas-3-0-cow-string-dtype",
+    "162-copy-on-write-semantics",
+    "163-when-pandas-isnt-enough",
+    "164-polars-rust-arrow-lazy",
+    "165-duckdb-in-process-sql"
+  ],
+  "35": [
+    "166-why-we-visualize",
+    "167-anatomy-of-a-plot-figure-axes-and-artists",
+    "168-the-state-machine-trap",
+    "169-our-running-example-predicting-house-prices",
+    "170-choosing-the-right-chart",
+    "171-seaborn-statistical-visualization-without-the-suffering",
+    "172-the-color-problem-nobody-talks-about",
+    "173-interactive-visualization-plotly-and-when-you-actually-need-it",
+    "174-production-patterns-viz-that-doesnt-break-at-3am",
+    "175-visualization-as-communication-and-deception",
+    "176-testing-usign-matplotlib-and-numpy-plot-the-ftpo-loss"
+  ],
+  "36": [
+    "177-tables-and-relational-shape",
+    "178-joins-as-stitching-data",
+    "179-join-algorithms-subqueries-vs-joins-self-joins",
+    "180-with-clauses-and-ctes",
+    "181-window-functions",
+    "182-row-number-for-deduplication",
+    "183-rank-and-dense-rank-lag-lead-running-aggregates",
+    "184-ntile-for-segmentation",
+    "185-case-when-patterns",
+    "186-feature-engineering-in-sql",
+    "187-date-and-time-features",
+    "188-point-in-time-feature-extraction",
+    "189-query-optimization-and-indexes",
+    "190-postgres-for-ml-pgvector-jsonb-explain"
+  ],
+  "37": [
+    "191-big-o-theta-omega-notation",
+    "192-complexity-classes-time-space-tradeoffs",
+    "193-amortized-analysis"
+  ],
+  "38": [
+    "194-recursion-call-stack-iterative-vs-recursive"
+  ],
+  "39": [
+    "195-reading-constraints-to-guess-complexity"
+  ],
+  "40": [
+    "196-brute-force-to-optimal-and-talking-it-through"
+  ],
+  "41": [
+    "197-python-containers-prereq",
+    "198-dynamic-arrays-amortized-appends",
+    "199-prefix-sums-difference-arrays",
+    "200-fenwick-segment-tree",
+    "201-running-scan-array-tricks-kadane-product-except-self",
+    "202-matrix-traversal-patterns"
+  ],
+  "42": [
+    "203-hash-maps-and-hash-sets",
+    "204-frequency-counting-grouping-anagrams",
+    "205-two-sum-family",
+    "206-encode-decode-design-problems"
+  ],
+  "43": [
+    "207-singly-vs-doubly-linked-lists",
+    "208-reverse-a-linked-list",
+    "209-remove-nth-node-from-end",
+    "210-reorder-and-partition-lists",
+    "211-copy-list-with-random-pointer",
+    "212-merge-two-sorted-lists",
+    "213-lru-cache-design"
+  ],
+  "44": [
+    "214-stack-fundamentals",
+    "215-valid-parentheses",
+    "216-min-stack-design",
+    "217-evaluate-rpn",
+    "218-queue-and-deque",
+    "219-queue-via-two-stacks"
+  ],
+  "45": [
+    "220-opposite-end-two-pointers",
+    "221-sorted-array-pair-search",
+    "222-container-with-most-water",
+    "223-trapping-rain-water",
+    "224-fast-and-slow-pointers",
+    "225-cycle-detection-floyds",
+    "226-find-cycle-start"
+  ],
+  "46": [
+    "227-fixed-size-sliding-window",
+    "228-variable-size-sliding-window",
+    "229-longest-substring-without-repeats",
+    "230-minimum-window-substring",
+    "231-window-with-at-most-k-distinct",
+    "232-sliding-window-maximum-deque"
+  ],
+  "124": [
+    "t124-beyond-the-classical-u-curve"
+  ]
 }
