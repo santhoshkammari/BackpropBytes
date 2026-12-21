@@ -2235,10 +2235,16 @@
        "kind": "topic",
        "id": "t84",
        "title": "The Topic I Kept Putting Off",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/84-the-topic-i-kept-putting-off.html",
+       "source": "content/pages/84.md",
+       "deep_dives": [
+        {
+         "title": "084 — The Topic I Kept Putting Off",
+         "url": "topics/t084-the-topic-i-kept-putting-off.html",
+         "source": "content/topics/t084-the-topic-i-kept-putting-off/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7618,6 +7624,7 @@
   "notes/linear-algebra.html",
   "notes/calculus.html",
   "notes/optimization.html",
+  "learn/84-the-topic-i-kept-putting-off.html",
   "notes/probability-statistics.html",
   "notes/information-theory.html",
   "notes/bayesian-fundamentals.html",
