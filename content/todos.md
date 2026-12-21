@@ -125,7 +125,7 @@ Status: ✅ Done · 🟡 In progress · ⬜ Todo
 | 117 | 03 Mathematical Foundations | Regression, Causality & Time Series | Statistics interview playbook | ⬜ Todo |
 | 118 | 04 Classical Machine Learning | Foundations & the End-to-End Workflow | What ML is | ⬜ Todo |
 | 119 | 04 Classical Machine Learning | Foundations & the End-to-End Workflow | The end-to-end workflow | ⬜ Todo |
-| 120 | 04 Classical Machine Learning | Foundations & the End-to-End Workflow | The scikit-learn estimator API | ⬜ Todo |
+| 120 | 04 Classical Machine Learning | Foundations & the End-to-End Workflow | The scikit-learn estimator API | ✅ Done |
 | 121 | 04 Classical Machine Learning | Foundations & the End-to-End Workflow | Learning theory: what learning can promise | ⬜ Todo |
 | 122 | 04 Classical Machine Learning | Generalization: Bias–Variance, Regularization & Optimization | Bias–variance tradeoff | ⬜ Todo |
 | 123 | 04 Classical Machine Learning | Generalization: Bias–Variance, Regularization & Optimization | Regularization toolkit | ⬜ Todo |
