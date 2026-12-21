@@ -2535,10 +2535,16 @@
        "kind": "topic",
        "id": "t108",
        "title": "Resampling",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/108-resampling.html",
+       "source": "content/pages/108.md",
+       "deep_dives": [
+        {
+         "title": "108 — Resampling",
+         "url": "topics/108-resampling.html",
+         "source": "content/topics/108-resampling/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7625,6 +7631,7 @@
   "notes/sequential-models-probabilistic-programming-languages.html",
   "notes/gaussian-processes-bayesian-optimization.html",
   "notes/probabilistic-bayesian-ml-nice-to-know-probabilistic-bayesian-ml.html",
+  "learn/108-resampling.html",
   "notes/mathematical-foundations-nice-to-know-mathematical-foundations.html",
   "notes/ml-overview-workflow.html",
   "notes/scikit-learn.html",
