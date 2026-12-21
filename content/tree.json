@@ -6159,6 +6159,83 @@
        "url": null,
        "source": null,
        "deep_dives": []
+      },
+      {
+       "kind": "guide",
+       "id": "guide-langgraph",
+       "title": "LangGraph from its source code",
+       "url": "langgraph/index.html",
+       "source": "content/deepdives/langgraph",
+       "pages": [
+        {
+         "title": "01. The public surface: packages, types and errors",
+         "url": "langgraph/01-public-api.html"
+        },
+        {
+         "title": "02. The graph builder: StateGraph, nodes, edges and branches",
+         "url": "langgraph/02-graph-builder.html"
+        },
+        {
+         "title": "03. Channels: the state cells a superstep reads and writes",
+         "url": "langgraph/03-channels.html"
+        },
+        {
+         "title": "04. Compiling a graph into Pregel",
+         "url": "langgraph/04-compile-pregel.html"
+        },
+        {
+         "title": "05. The execution loop: supersteps, tick and after_tick",
+         "url": "langgraph/05-execution-loop.html"
+        },
+        {
+         "title": "06. Tasks and the runner: who runs, and where",
+         "url": "langgraph/06-tasks-runner.html"
+        },
+        {
+         "title": "07. Retry, timeout, cache and the `Call` primitive",
+         "url": "langgraph/07-retry-cache-call.html"
+        },
+        {
+         "title": "08. Checkpoints: state, versions and the saver interface",
+         "url": "langgraph/08-checkpoints.html"
+        },
+        {
+         "title": "09. Interrupts and resuming: pausing inside a node",
+         "url": "langgraph/09-interrupts.html"
+        },
+        {
+         "title": "10. Streaming: from `stream()` to the v3 transformer pipeline",
+         "url": "langgraph/10-streaming.html"
+        },
+        {
+         "title": "11. The functional API: `@entrypoint` and `@task`",
+         "url": "langgraph/11-functional-api.html"
+        },
+        {
+         "title": "12. Prebuilt agents: `create_react_agent` and `ToolNode`",
+         "url": "langgraph/12-prebuilt.html"
+        },
+        {
+         "title": "13. RemoteGraph and the Python SDK",
+         "url": "langgraph/13-remote-sdk.html"
+        },
+        {
+         "title": "14. Persistence backends: SQLite, Postgres, stores and conformance",
+         "url": "langgraph/14-persistence-backends.html"
+        },
+        {
+         "title": "15. The CLI: `langgraph.json`, dev, build, dockerfile",
+         "url": "langgraph/15-cli.html"
+        },
+        {
+         "title": "16. The source tree: a map of the monorepo",
+         "url": "langgraph/16-source-tree.html"
+        },
+        {
+         "title": "The whole guide on one page",
+         "url": "langgraph/all.html"
+        }
+       ]
       }
      ]
     },
@@ -7710,6 +7787,23 @@
   "notes/emerging-patterns-the-frontier-is-shifting-under-our-feet.html",
   "notes/large-language-models-nice-to-know-the-weird-wild-edges-of-llms.html",
   "notes/agentic-ai.html",
+  "langgraph/index.html",
+  "langgraph/01-public-api.html",
+  "langgraph/02-graph-builder.html",
+  "langgraph/03-channels.html",
+  "langgraph/04-compile-pregel.html",
+  "langgraph/05-execution-loop.html",
+  "langgraph/06-tasks-runner.html",
+  "langgraph/07-retry-cache-call.html",
+  "langgraph/08-checkpoints.html",
+  "langgraph/09-interrupts.html",
+  "langgraph/10-streaming.html",
+  "langgraph/11-functional-api.html",
+  "langgraph/12-prebuilt.html",
+  "langgraph/13-remote-sdk.html",
+  "langgraph/14-persistence-backends.html",
+  "langgraph/15-cli.html",
+  "langgraph/16-source-tree.html",
   "notes/rag-semantic-search.html",
   "notes/reinforcement-learning.html",
   "notes/classic-generative-models.html",
