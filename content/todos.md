@@ -269,7 +269,7 @@ Status: ✅ Done · 🟡 In progress · ⬜ Todo
 | 261 | 07 Computer Vision | Image as Tensor → Convolution → Building Blocks | What the stack learns | ⬜ Todo |
 | 262 | 07 Computer Vision | Backbones — the Architecture Lineage | The Running Thread: Building a Photo Organizer | ⬜ Todo |
 | 263 | 07 Computer Vision | Backbones — the Architecture Lineage | The Full Timeline | ⬜ Todo |
-| 264 | 07 Computer Vision | Backbones — the Architecture Lineage | CNN lineage (depth → width → shortcuts → efficiency → modernised) | ⬜ Todo |
+| 264 | 07 Computer Vision | Backbones — the Architecture Lineage | CNN lineage (depth → width → shortcuts → efficiency → modernised) | ✅ Done |
 | 265 | 07 Computer Vision | Backbones — the Architecture Lineage | Plug-in modules | ⬜ Todo |
 | 266 | 07 Computer Vision | Backbones — the Architecture Lineage | Transformers enter vision | ⬜ Todo |
 | 267 | 07 Computer Vision | Training With Limited Data — Augmentation & Transfer | Data augmentation | ⬜ Todo |
