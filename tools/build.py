@@ -275,6 +275,11 @@ ul.rows li>a:hover{background:var(--band);color:var(--ink)}ul.rows li.up>span{co
 .btn,.chips a.pri{display:inline-flex;align-items:center;gap:.5em;font:500 14px/1 var(--mono);padding:11px 16px 12px;border-radius:999px;border:1px solid var(--accent);background:var(--accent);color:var(--on-accent);text-decoration:none;transition:background-color .2s,color .2s,border-color .2s}
 .btn:hover,.chips a.pri:hover{background:var(--fg);border-color:var(--fg);color:var(--bg)}
 .note{border:1px solid var(--faint);border-left:3px solid var(--rule);border-radius:6px;padding:12px 16px;background:var(--band);font-size:13px}
+/* practice-notebook badge on a section heading */
+.nbb{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:-4px 0 10px;max-width:none}
+.nbb a.nb{display:inline-flex;align-items:center;gap:.4em;border:1px solid var(--mark);border-radius:999px;padding:3px 12px 4px;font-size:11.5px;line-height:1.4;color:var(--mut);text-decoration:none;text-transform:lowercase;letter-spacing:.02em;transition:border-color .2s,color .2s}
+.nbb a.nb.pri{border-color:var(--rule);color:var(--ink)}
+.nbb a.nb:hover{border-color:var(--fg);color:var(--fg)}
 /* article */
 article{font-size:15px;line-height:1.7;overflow-wrap:break-word}
 article pre{background:var(--band);border:1px solid var(--faint);border-radius:6px;padding:14px 16px;overflow-x:auto;font-size:13px;line-height:1.5}
@@ -504,6 +509,22 @@ def crumbs_for(p, s, *more):
     return [("Home", "index.html"), (p, part_url[p]), (s, sec_url(p, s))] + list(more)
 
 
+NOTEBOOK_REPO = "https://colab.research.google.com/github/santhoshkammari/BackpropBytes/blob/main/"
+
+
+def notebook_badge(p, s):
+    """'Open in Colab' badge for the section's practice notebook.
+
+    Notebooks live beside content/ as notebooks/<part number>/<section slug>.ipynb, so a
+    section page links to one only when the file really exists.
+    """
+    rel = "notebooks/%s/%s.ipynb" % (p[:2], slug(s))
+    if not os.path.isfile(os.path.join(os.path.dirname(os.path.abspath(SRC)), rel)):
+        return ""
+    return (f"<p class='nbb'><a class='nb' href='../{rel}' target='_blank' rel='noopener'>notebook</a>"
+            f"<a class='nb pri' href='{NOTEBOOK_REPO}{rel}' target='_blank' rel='noopener'>Open in Colab ↗</a></p>")
+
+
 def section_box(p, s, here, depth=1):
     """'In this section' list on topic, long-read and guide pages: the other pages that sit beside this one."""
     up = "../" * depth
@@ -622,7 +643,7 @@ for pi, p in enumerate(parts):
          + (f" · <a href='../{syllabus[p]['url']}'>full syllabus ({syllabus[p]['count']} subtopics)</a>" if p in syllabus else "")
          + f"</p><div class='bar'><i style='width:{pct}%'></i></div>"]
     for s in sections_of[p]:
-        b.append(f"<h2 id='{slug(s)}'>{esc(s)}</h2><ul class='rows'>")
+        b.append(f"<h2 id='{slug(s)}'>{esc(s)}</h2>{notebook_badge(p, s)}<ul class='rows'>")
         for t in [x for x in ts if x["section"] == s]:
             lab = {"done": "Done", "wip": "In progress", "up": "Upcoming"}[t["status"]]
             inner = f"<span class='n'>{t['id']}</span><span>{esc(t['task'])}</span><span class='b {t['status']}'>{lab}</span>"

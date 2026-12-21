@@ -1,0 +1,51 @@
+name: Notebooks
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "notebooks/**"
+      - ".github/workflows/notebooks.yml"
+  pull_request:
+    paths:
+      - "notebooks/**"
+      - ".github/workflows/notebooks.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  execute:
+    name: Execute notebooks
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install nbconvert nbclient ipykernel numpy
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
+      - name: Execute every notebook top to bottom
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/executed
+          for nb in $(find notebooks -name '*.ipynb' | sort); do
+            echo "::group::Executing $nb"
+            jupyter nbconvert --to notebook --execute "$nb" \
+              --output-dir /tmp/executed \
+              --ExecutePreprocessor.kernel_name=python3 \
+              --ExecutePreprocessor.timeout=600
+            echo "::endgroup::"
+          done
+      - name: Upload executed notebooks
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: executed-notebooks
+          path: /tmp/executed
+          if-no-files-found: ignore
