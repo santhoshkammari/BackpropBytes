@@ -103,7 +103,7 @@ Status: ✅ Done · 🟡 In progress · ⬜ Todo
 | 95 | 03 Mathematical Foundations | Estimation & Bayesian Inference: MLE → MAP → Full Posterior | Fisher information & efficiency | ⬜ Todo |
 | 96 | 03 Mathematical Foundations | Estimation & Bayesian Inference: MLE → MAP → Full Posterior | Bayes' theorem | ⬜ Todo |
 | 97 | 03 Mathematical Foundations | Estimation & Bayesian Inference: MLE → MAP → Full Posterior | Bayesian inference in practice | ⬜ Todo |
-| 98 | 03 Mathematical Foundations | Probabilistic Models & Approximate Inference | Graphical models | ⬜ Todo |
+| 98 | 03 Mathematical Foundations | Probabilistic Models & Approximate Inference | Graphical models | ✅ Done |
 | 99 | 03 Mathematical Foundations | Probabilistic Models & Approximate Inference | Sampling path: Monte Carlo → MCMC → HMC | ⬜ Todo |
 | 100 | 03 Mathematical Foundations | Probabilistic Models & Approximate Inference | Optimization path: variational inference | ⬜ Todo |
 | 101 | 03 Mathematical Foundations | Probabilistic Models & Approximate Inference | Latent-variable & sequential models | ⬜ Todo |

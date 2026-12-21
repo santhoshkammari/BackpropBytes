@@ -2406,10 +2406,16 @@
        "kind": "topic",
        "id": "t98",
        "title": "Graphical models",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/98-graphical-models.html",
+       "source": "content/pages/98.md",
+       "deep_dives": [
+        {
+         "title": "098 — Graphical models",
+         "url": "topics/t098-graphical-models.html",
+         "source": "content/topics/t098-graphical-models/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7621,6 +7627,7 @@
   "notes/probability-statistics.html",
   "notes/information-theory.html",
   "notes/bayesian-fundamentals.html",
+  "learn/98-graphical-models.html",
   "notes/probabilistic-models-inference.html",
   "notes/sequential-models-probabilistic-programming-languages.html",
   "notes/gaussian-processes-bayesian-optimization.html",
