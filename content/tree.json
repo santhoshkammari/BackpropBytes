@@ -3816,10 +3816,16 @@
        "kind": "topic",
        "id": "t204",
        "title": "Reproducibility",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/204-reproducibility.html",
+       "source": "content/pages/204.md",
+       "deep_dives": [
+        {
+         "title": "204 — Reproducibility: Fighting Nondeterminism",
+         "url": "topics/t204-reproducibility.html",
+         "source": "content/topics/t204-reproducibility/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7660,6 +7666,7 @@
   "notes/pytorch-training.html",
   "notes/frameworks-tensorflow-keras-jax.html",
   "notes/optimization-algorithms-schedules.html",
+  "learn/204-reproducibility.html",
   "notes/training-techniques-normalization-regularization-gradients.html",
   "notes/training-debugging-stability.html",
   "notes/scaling-efficiency.html",
