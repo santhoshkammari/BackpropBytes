@@ -1918,10 +1918,16 @@
        "kind": "topic",
        "id": "t58",
        "title": "Dynamic programming",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/58-dynamic-programming.html",
+       "source": "content/pages/58.md",
+       "deep_dives": [
+        {
+         "title": "058 — Dynamic Programming",
+         "url": "topics/t058-dynamic-programming.html",
+         "source": "content/topics/t058-dynamic-programming/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7614,6 +7620,7 @@
   "learn/44-stacks-queues.html",
   "learn/45-two-pointers.html",
   "learn/46-sliding-window.html",
+  "learn/58-dynamic-programming.html",
   "notes/mathematical-notation.html",
   "notes/linear-algebra.html",
   "notes/calculus.html",
