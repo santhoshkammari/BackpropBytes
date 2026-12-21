@@ -4673,10 +4673,16 @@
        "kind": "topic",
        "id": "t273",
        "title": "Transformer lineage: DETR",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/273-transformer-lineage-detr.html",
+       "source": "content/pages/273.md",
+       "deep_dives": [
+        {
+         "title": "273 — Transformer lineage: DETR",
+         "url": "topics/273-transformer-lineage-detr.html",
+         "source": "content/topics/273-transformer-lineage-detr/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7675,6 +7681,7 @@
   "notes/architecture-evolution.html",
   "notes/transfer-learning.html",
   "notes/image-augmentation.html",
+  "learn/273-transformer-lineage-detr.html",
   "notes/detection-segmentation.html",
   "notes/modern-vision.html",
   "notes/cnns-computer-vision-nice-to-know-cnns-computer-vision.html",
