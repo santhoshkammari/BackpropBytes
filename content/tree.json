@@ -1995,10 +1995,16 @@
        "kind": "topic",
        "id": "t65",
        "title": "Problem lists (lineage)",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/65-problem-lists-lineage.html",
+       "source": "content/pages/65.md",
+       "deep_dives": [
+        {
+         "title": "065 — Problem lists (lineage)",
+         "url": "topics/t065-problem-lists-lineage.html",
+         "source": "content/topics/t065-problem-lists-lineage/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7614,6 +7620,7 @@
   "learn/44-stacks-queues.html",
   "learn/45-two-pointers.html",
   "learn/46-sliding-window.html",
+  "learn/65-problem-lists-lineage.html",
   "notes/mathematical-notation.html",
   "notes/linear-algebra.html",
   "notes/calculus.html",
