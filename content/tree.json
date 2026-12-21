@@ -4572,10 +4572,16 @@
        "kind": "topic",
        "id": "t266",
        "title": "Transformers enter vision",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/266-transformers-enter-vision.html",
+       "source": "content/pages/266.md",
+       "deep_dives": [
+        {
+         "title": "266 — Transformers enter vision",
+         "url": "topics/t266-transformers-enter-vision.html",
+         "source": "content/topics/t266-transformers-enter-vision/report.md"
+        }
+       ]
       },
       {
        "kind": "read",
@@ -7672,6 +7678,7 @@
   "notes/interpretability-efficient-architectures.html",
   "notes/sequence-models-attention-nice-to-know-the-transformer-variant-zoo.html",
   "notes/cnn-building-blocks.html",
+  "learn/266-transformers-enter-vision.html",
   "notes/architecture-evolution.html",
   "notes/transfer-learning.html",
   "notes/image-augmentation.html",
