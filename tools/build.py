@@ -21,7 +21,10 @@ import time
 V = (os.environ.get('GITHUB_SHA') or str(int(time.time())))[:10]
 
 SRC, OUT = sys.argv[1], sys.argv[2]
+ROOT = os.path.dirname(os.path.abspath(SRC))
 esc = html.escape
+# Notebooks live in the repo (notebooks/<part number>/<section slug>.ipynb) and run on Colab from main.
+REPO = "santhoshkammari/BackpropBytes"
 
 
 def slug(s):
@@ -275,6 +278,7 @@ ul.rows li>a:hover{background:var(--band);color:var(--ink)}ul.rows li.up>span{co
 .btn,.chips a.pri{display:inline-flex;align-items:center;gap:.5em;font:500 14px/1 var(--mono);padding:11px 16px 12px;border-radius:999px;border:1px solid var(--accent);background:var(--accent);color:var(--on-accent);text-decoration:none;transition:background-color .2s,color .2s,border-color .2s}
 .btn:hover,.chips a.pri:hover{background:var(--fg);border-color:var(--fg);color:var(--bg)}
 .note{border:1px solid var(--faint);border-left:3px solid var(--rule);border-radius:6px;padding:12px 16px;background:var(--band);font-size:13px}
+.nb{margin:-4px 0 14px}.colab{display:inline-flex;align-items:center;gap:8px;padding:4px 12px 5px;border:1px solid var(--mark);border-radius:999px;background:var(--band);color:var(--fg);font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;text-decoration:none}.colab:hover{border-color:var(--rule);color:var(--ink)}.colab .cb{color:var(--rule);font-size:10px}
 /* article */
 article{font-size:15px;line-height:1.7;overflow-wrap:break-word}
 article pre{background:var(--band);border:1px solid var(--faint);border-radius:6px;padding:14px 16px;overflow-x:auto;font-size:13px;line-height:1.5}
@@ -504,6 +508,17 @@ def crumbs_for(p, s, *more):
     return [("Home", "index.html"), (p, part_url[p]), (s, sec_url(p, s))] + list(more)
 
 
+def notebook_for(p, s):
+    """Repo path of this section's notebook, if one exists (notebooks/<part number>/<section slug>.ipynb)."""
+    rel = "notebooks/%s/%s.ipynb" % (p[:2], slug(s))
+    return rel if os.path.isfile(os.path.join(ROOT, rel)) else None
+
+
+def colab_badge(rel):
+    return (f"<p class='nb'><a class='colab' href='https://colab.research.google.com/github/{REPO}/blob/main/{rel}'"
+            " target='_blank' rel='noopener'><span class='cb'>▶</span> Open in Colab <span aria-hidden='true'>↗</span></a></p>")
+
+
 def section_box(p, s, here, depth=1):
     """'In this section' list on topic, long-read and guide pages: the other pages that sit beside this one."""
     up = "../" * depth
@@ -622,7 +637,11 @@ for pi, p in enumerate(parts):
          + (f" · <a href='../{syllabus[p]['url']}'>full syllabus ({syllabus[p]['count']} subtopics)</a>" if p in syllabus else "")
          + f"</p><div class='bar'><i style='width:{pct}%'></i></div>"]
     for s in sections_of[p]:
-        b.append(f"<h2 id='{slug(s)}'>{esc(s)}</h2><ul class='rows'>")
+        b.append(f"<h2 id='{slug(s)}'>{esc(s)}</h2>")
+        nb = notebook_for(p, s)
+        if nb:
+            b.append(colab_badge(nb))
+        b.append("<ul class='rows'>")
         for t in [x for x in ts if x["section"] == s]:
             lab = {"done": "Done", "wip": "In progress", "up": "Upcoming"}[t["status"]]
             inner = f"<span class='n'>{t['id']}</span><span>{esc(t['task'])}</span><span class='b {t['status']}'>{lab}</span>"

@@ -1,0 +1,35 @@
+name: Notebooks
+on:
+  push:
+    paths: ["notebooks/**", ".github/workflows/notebooks.yml"]
+  pull_request:
+    paths: ["notebooks/**", ".github/workflows/notebooks.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: notebooks-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  execute:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install nbconvert nbclient ipykernel
+      - name: Execute every notebook top to bottom
+        run: |
+          set -euo pipefail
+          shopt -s globstar nullglob
+          files=(notebooks/**/*.ipynb)
+          echo "Executing ${#files[@]} notebook(s)"
+          for nb in "${files[@]}"; do
+            echo "::group::$nb"
+            jupyter nbconvert --to notebook --execute --stdout \
+              --ExecutePreprocessor.kernel_name=python3 \
+              --ExecutePreprocessor.timeout=600 "$nb" > /dev/null
+            echo "::endgroup::"
+          done
