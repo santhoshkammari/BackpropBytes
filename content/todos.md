@@ -167,7 +167,7 @@ Status: ✅ Done · 🟡 In progress · ⬜ Todo
 | 159 | 04 Classical Machine Learning | Time Series & Survival | Honest evaluation & production | ⬜ Todo |
 | 160 | 04 Classical Machine Learning | Time Series & Survival | Survival analysis | ⬜ Todo |
 | 161 | 04 Classical Machine Learning | Unsupervised & Representation Learning | Clustering foundations & k-means | ⬜ Todo |
-| 162 | 04 Classical Machine Learning | Unsupervised & Representation Learning | Density-based lineage (DBSCAN → OPTICS → HDBSCAN) | ⬜ Todo |
+| 162 | 04 Classical Machine Learning | Unsupervised & Representation Learning | Density-based lineage (DBSCAN → OPTICS → HDBSCAN) | ✅ Done |
 | 163 | 04 Classical Machine Learning | Unsupervised & Representation Learning | Hierarchical, spectral & other clusterers | ⬜ Todo |
 | 164 | 04 Classical Machine Learning | Unsupervised & Representation Learning | Evaluating clusters | ⬜ Todo |
 | 165 | 04 Classical Machine Learning | Unsupervised & Representation Learning | Clustering at scale | ⬜ Todo |
