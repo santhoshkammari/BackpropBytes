@@ -3592,10 +3592,16 @@
        "kind": "topic",
        "id": "t185",
        "title": "Backpropagation & autograd",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/185-backpropagation-autograd.html",
+       "source": "content/pages/185.md",
+       "deep_dives": [
+        {
+         "title": "185 — Backpropagation & autograd",
+         "url": "topics/185-backpropagation-autograd.html",
+         "source": "content/topics/185-backpropagation-autograd/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7656,6 +7662,7 @@
   "notes/deep-learning-foundations-nice-to-know-deep-learning-foundations.html",
   "notes/loss-functions.html",
   "notes/training-stability.html",
+  "learn/185-backpropagation-autograd.html",
   "notes/backpropagation.html",
   "notes/pytorch-training.html",
   "notes/frameworks-tensorflow-keras-jax.html",
