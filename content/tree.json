@@ -2080,10 +2080,16 @@
        "kind": "topic",
        "id": "t71",
        "title": "Matrices as transformations",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/71-matrices-as-transformations.html",
+       "source": "content/pages/71.md",
+       "deep_dives": [
+        {
+         "title": "071 — Matrices as transformations",
+         "url": "topics/071-matrices-as-transformations.html",
+         "source": "content/topics/071-matrices-as-transformations/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7615,6 +7621,7 @@
   "learn/45-two-pointers.html",
   "learn/46-sliding-window.html",
   "notes/mathematical-notation.html",
+  "learn/71-matrices-as-transformations.html",
   "notes/linear-algebra.html",
   "notes/calculus.html",
   "notes/optimization.html",

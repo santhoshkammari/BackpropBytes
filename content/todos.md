@@ -76,7 +76,7 @@ Status: ✅ Done · 🟡 In progress · ⬜ Todo
 | 68 | 03 Mathematical Foundations | Notation & Functions | Reading mathematical notation | ⬜ Todo |
 | 69 | 03 Mathematical Foundations | Notation & Functions | Functions | ⬜ Todo |
 | 70 | 03 Mathematical Foundations | Linear Algebra: Vectors, Matrices & Structure | Vectors | ⬜ Todo |
-| 71 | 03 Mathematical Foundations | Linear Algebra: Vectors, Matrices & Structure | Matrices as transformations | ⬜ Todo |
+| 71 | 03 Mathematical Foundations | Linear Algebra: Vectors, Matrices & Structure | Matrices as transformations | ✅ Done |
 | 72 | 03 Mathematical Foundations | Linear Algebra: Vectors, Matrices & Structure | Matrix multiplication: mechanics and compute | ⬜ Todo |
 | 73 | 03 Mathematical Foundations | Linear Algebra: Vectors, Matrices & Structure | The Hadamard product | ⬜ Todo |
 | 74 | 03 Mathematical Foundations | Linear Algebra: Vectors, Matrices & Structure | Structure: subspaces, rank, determinant, definiteness | ⬜ Todo |
