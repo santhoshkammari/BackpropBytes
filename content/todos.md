@@ -299,7 +299,7 @@ Status: ✅ Done · 🟡 In progress · ⬜ Todo
 | 291 | 07 Computer Vision | Interpretability & Robustness | Looking inside the network | ⬜ Todo |
 | 292 | 07 Computer Vision | Interpretability & Robustness | Attributing a prediction to pixels | ⬜ Todo |
 | 293 | 07 Computer Vision | Interpretability & Robustness | Trusting the explanations | ⬜ Todo |
-| 294 | 07 Computer Vision | Shipping Vision Models | Efficient inference | ⬜ Todo |
+| 294 | 07 Computer Vision | Shipping Vision Models | Efficient inference | ✅ Done |
 | 295 | 07 Computer Vision | Shipping Vision Models | Production systems | ⬜ Todo |
 | 296 | 08 NLP & Applications | Text Pipeline: Raw Text to Tokens | Why Computers Can't Read | ⬜ Todo |
 | 297 | 08 NLP & Applications | Text Pipeline: Raw Text to Tokens | Text preprocessing | ⬜ Todo |
