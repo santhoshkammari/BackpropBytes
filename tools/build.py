@@ -16,9 +16,9 @@ comes from tools/tree.py and is written to content/tree.json and to the site as 
 """
 import html, json, os, re, sys
 import markdown
-import time
 # Version tag added to our CSS/JS links so browsers fetch new files after each deploy.
-V = (os.environ.get('GITHUB_SHA') or str(int(time.time())))[:10]
+# In CI it is the commit SHA; locally a constant, so two builds of the same content are byte-identical.
+V = (os.environ.get('GITHUB_SHA') or 'dev')[:10]
 
 SRC, OUT = sys.argv[1], sys.argv[2]
 esc = html.escape
