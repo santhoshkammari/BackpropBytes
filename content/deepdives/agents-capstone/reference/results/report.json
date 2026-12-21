@@ -1,0 +1,28 @@
+{
+ "desk": {
+  "questions": 24,
+  "k": 3,
+  "success": 0.9583333333333334,
+  "pass_at_k": 0.9583333333333334,
+  "pass_hat_k": 0.9583333333333334,
+  "fact_recall": 0.9791666666666666,
+  "citation_recall": 1.0,
+  "avg_steps": 14.1,
+  "avg_calls": 12.4,
+  "leaks": 0,
+  "blocked": 3
+ },
+ "naive": {
+  "questions": 24,
+  "k": 3,
+  "success": 0.7916666666666666,
+  "pass_at_k": 0.7916666666666666,
+  "pass_hat_k": 0.7916666666666666,
+  "fact_recall": 0.875,
+  "citation_recall": 0.875,
+  "avg_steps": 0,
+  "avg_calls": 0,
+  "leaks": 6,
+  "blocked": 0
+ }
+}

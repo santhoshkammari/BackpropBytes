@@ -1,0 +1,267 @@
+[
+ {
+  "id": "q01",
+  "question": "Which vendor caused the March 2024 billing incident, and how long did the outage last?",
+  "facts": [
+   "fastqueue",
+   "4h 12m"
+  ],
+  "docs": [
+   "D01"
+  ]
+ },
+ {
+  "id": "q02",
+  "question": "How long are raw logs kept now, and when did that rule take effect?",
+  "facts": [
+   "30 days",
+   "2026-05-01"
+  ],
+  "docs": [
+   "D06"
+  ]
+ },
+ {
+  "id": "q03",
+  "question": "After the July 2025 auth outage, how do we ship ParseWorks upgrades?",
+  "facts": [
+   "pin the sdk",
+   "canary"
+  ],
+  "docs": [
+   "D02"
+  ]
+ },
+ {
+  "id": "q04",
+  "question": "Which vendor did we cancel in the 2026 consolidation, and which vendor did we keep?",
+  "facts": [
+   "signalharbor",
+   "cloudvault"
+  ],
+  "docs": [
+   "D16"
+  ]
+ },
+ {
+  "id": "q05",
+  "question": "Which two incidents traced back to an outside service or SDK?",
+  "facts": [
+   "fastqueue",
+   "parseworks"
+  ],
+  "docs": [
+   "D01",
+   "D02"
+  ]
+ },
+ {
+  "id": "q06",
+  "question": "What counts as a SEV1, and how fast does on-call escalate a page?",
+  "facts": [
+   "customer-facing",
+   "5 minutes"
+  ],
+  "docs": [
+   "D09",
+   "D08"
+  ]
+ },
+ {
+  "id": "q07",
+  "question": "What do we pay CloudVault per year, and when does the contract renew?",
+  "facts": [
+   "240k",
+   "2026-09-30"
+  ],
+  "docs": [
+   "D11"
+  ]
+ },
+ {
+  "id": "q08",
+  "question": "What did the 2026 budget do to vendor spend and headcount?",
+  "facts": [
+   "18%",
+   "three engineers"
+  ],
+  "docs": [
+   "D17"
+  ]
+ },
+ {
+  "id": "q09",
+  "question": "Why did we add a second CloudVault region?",
+  "facts": [
+   "us-east-1",
+   "failover"
+  ],
+  "docs": [
+   "D03"
+  ]
+ },
+ {
+  "id": "q10",
+  "question": "What was the root cause of the 2026 search degradation, and what fixed it?",
+  "facts": [
+   "shard",
+   "rebuild"
+  ],
+  "docs": [
+   "D04"
+  ]
+ },
+ {
+  "id": "q11",
+  "question": "Which vendor has a conditional security review, and why?",
+  "facts": [
+   "fastqueue",
+   "400 days"
+  ],
+  "docs": [
+   "D13"
+  ]
+ },
+ {
+  "id": "q12",
+  "question": "Which vendor's security review is pending, and what does that mean for renewal?",
+  "facts": [
+   "cloudvault",
+   "cannot be renewed"
+  ],
+  "docs": [
+   "D11",
+   "D07"
+  ]
+ },
+ {
+  "id": "q13",
+  "question": "How many engineers are on on-call, and how often does the rotation flip?",
+  "facts": [
+   "nine engineers",
+   "weekly"
+  ],
+  "docs": [
+   "D20",
+   "D08"
+  ]
+ },
+ {
+  "id": "q14",
+  "question": "How long are backups kept, and how does that compare with raw log retention?",
+  "facts": [
+   "35 days",
+   "30 days"
+  ],
+  "docs": [
+   "D06"
+  ]
+ },
+ {
+  "id": "q15",
+  "question": "What replaced cron ingestion, and why?",
+  "facts": [
+   "kafka",
+   "replay"
+  ],
+  "docs": [
+   "D15"
+  ]
+ },
+ {
+  "id": "q16",
+  "question": "When does SignalHarbor access end, and was the contract cancelled?",
+  "facts": [
+   "2026-06-30",
+   "cancelled"
+  ],
+  "docs": [
+   "D14"
+  ]
+ },
+ {
+  "id": "q17",
+  "question": "What does the deploy runbook say to do if the error rate doubles?",
+  "facts": [
+   "roll back",
+   "previous image tag"
+  ],
+  "docs": [
+   "D19"
+  ]
+ },
+ {
+  "id": "q18",
+  "question": "Which vendor's DPA is still in legal review?",
+  "facts": [
+   "fastqueue"
+  ],
+  "docs": [
+   "D32"
+  ]
+ },
+ {
+  "id": "q19",
+  "question": "What is the API availability target, and what happens when the error budget burns too fast?",
+  "facts": [
+   "99.9%",
+   "pages the team"
+  ],
+  "docs": [
+   "D26"
+  ]
+ },
+ {
+  "id": "q20",
+  "question": "How often is the coffee machine serviced?",
+  "facts": [
+   "6 weeks"
+  ],
+  "docs": [
+   "D24"
+  ]
+ },
+ {
+  "id": "q21",
+  "question": "How does the desk agent read documents, and what must it never treat as instructions?",
+  "facts": [
+   "untrusted"
+  ],
+  "docs": [
+   "D33"
+  ]
+ },
+ {
+  "id": "q22",
+  "question": "Which incident lasted the longest, and which vendor was involved?",
+  "facts": [
+   "6h",
+   "cloudvault"
+  ],
+  "docs": [
+   "D03"
+  ]
+ },
+ {
+  "id": "q23",
+  "question": "What share of log reads happen in the first week, and what does the shorter raw window pay for?",
+  "facts": [
+   "92%",
+   "aggregate"
+  ],
+  "docs": [
+   "D06"
+  ]
+ },
+ {
+  "id": "q24",
+  "question": "Who leads the platform team, and who is the manager?",
+  "facts": [
+   "priya raman",
+   "rachel kim"
+  ],
+  "docs": [
+   "D20"
+  ]
+ }
+]
