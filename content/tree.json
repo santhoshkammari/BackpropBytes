@@ -5191,10 +5191,16 @@
        "kind": "topic",
        "id": "t314",
        "title": "Machine translation lineage",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/314-machine-translation-lineage.html",
+       "source": "content/pages/314.md",
+       "deep_dives": [
+        {
+         "title": "314 — Machine translation lineage",
+         "url": "topics/t314-machine-translation-lineage.html",
+         "source": "content/topics/t314-machine-translation-lineage/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7682,6 +7688,7 @@
   "notes/text-pipeline-from-raw-text-to-features.html",
   "notes/embeddings-tokenization.html",
   "notes/the-nlp-task-landscape.html",
+  "learn/314-machine-translation-lineage.html",
   "notes/text-generation-and-translation.html",
   "notes/natural-language-processing-nice-to-know-natural-language-processing.html",
   "notes/llm-training-pretraining-scaling-fundamentals.html",
