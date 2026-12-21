@@ -4751,10 +4751,16 @@
        "kind": "topic",
        "id": "t280",
        "title": "Promptable foundation lineage: SAM",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/280-promptable-foundation-lineage-sam.html",
+       "source": "content/pages/280.md",
+       "deep_dives": [
+        {
+         "title": "280 — Promptable foundation lineage: SAM",
+         "url": "topics/t280-promptable-foundation-sam.html",
+         "source": "content/topics/t280-promptable-foundation-sam/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7676,6 +7682,7 @@
   "notes/transfer-learning.html",
   "notes/image-augmentation.html",
   "notes/detection-segmentation.html",
+  "learn/280-promptable-foundation-lineage-sam.html",
   "notes/modern-vision.html",
   "notes/cnns-computer-vision-nice-to-know-cnns-computer-vision.html",
   "notes/interpretability-visualization.html",
