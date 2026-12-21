@@ -2656,10 +2656,16 @@
        "kind": "topic",
        "id": "t118",
        "title": "What ML is",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/118-what-ml-is.html",
+       "source": "content/pages/118.md",
+       "deep_dives": [
+        {
+         "title": "118 — What ML is",
+         "url": "topics/t118-what-ml-is.html",
+         "source": "content/topics/t118-what-ml-is/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7626,6 +7632,7 @@
   "notes/gaussian-processes-bayesian-optimization.html",
   "notes/probabilistic-bayesian-ml-nice-to-know-probabilistic-bayesian-ml.html",
   "notes/mathematical-foundations-nice-to-know-mathematical-foundations.html",
+  "learn/118-what-ml-is.html",
   "notes/ml-overview-workflow.html",
   "notes/scikit-learn.html",
   "notes/bias-variance-overfitting.html",

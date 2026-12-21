@@ -123,7 +123,7 @@ Status: ✅ Done · 🟡 In progress · ⬜ Todo
 | 115 | 03 Mathematical Foundations | Regression, Causality & Time Series | Causal inference: correlation → graphs → quasi-experiments → ML estimators | ⬜ Todo |
 | 116 | 03 Mathematical Foundations | Regression, Causality & Time Series | Time series statistics | ⬜ Todo |
 | 117 | 03 Mathematical Foundations | Regression, Causality & Time Series | Statistics interview playbook | ⬜ Todo |
-| 118 | 04 Classical Machine Learning | Foundations & the End-to-End Workflow | What ML is | ⬜ Todo |
+| 118 | 04 Classical Machine Learning | Foundations & the End-to-End Workflow | What ML is | ✅ Done |
 | 119 | 04 Classical Machine Learning | Foundations & the End-to-End Workflow | The end-to-end workflow | ⬜ Todo |
 | 120 | 04 Classical Machine Learning | Foundations & the End-to-End Workflow | The scikit-learn estimator API | ⬜ Todo |
 | 121 | 04 Classical Machine Learning | Foundations & the End-to-End Workflow | Learning theory: what learning can promise | ⬜ Todo |
