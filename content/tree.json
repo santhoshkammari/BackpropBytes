@@ -2295,10 +2295,16 @@
        "kind": "topic",
        "id": "t89",
        "title": "The Bigger Picture: Why ML Speaks Information Theory",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/89-the-bigger-picture-why-ml-speaks-information-theory.html",
+       "source": "content/pages/89.md",
+       "deep_dives": [
+        {
+         "title": "089 — The Bigger Picture: Why ML Speaks Information Theory",
+         "url": "topics/089-the-bigger-picture-why-ml-speaks-information-theory.html",
+         "source": "content/topics/089-the-bigger-picture-why-ml-speaks-information-theory/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7619,6 +7625,7 @@
   "notes/calculus.html",
   "notes/optimization.html",
   "notes/probability-statistics.html",
+  "learn/89-the-bigger-picture-why-ml-speaks-information-theory.html",
   "notes/information-theory.html",
   "notes/bayesian-fundamentals.html",
   "notes/probabilistic-models-inference.html",

@@ -94,7 +94,7 @@ Status: ✅ Done · 🟡 In progress · ⬜ Todo
 | 86 | 03 Mathematical Foundations | Probability: Axioms → Random Variables → Expectation → Limit Theorems | Random variables & the distribution toolkit | ⬜ Todo |
 | 87 | 03 Mathematical Foundations | Probability: Axioms → Random Variables → Expectation → Limit Theorems | Expectation, variance & covariance | ⬜ Todo |
 | 88 | 03 Mathematical Foundations | Probability: Axioms → Random Variables → Expectation → Limit Theorems | Limit theorems & concentration | ⬜ Todo |
-| 89 | 03 Mathematical Foundations | Information Theory: Entropy → Cross-Entropy → KL → Mutual Information | The Bigger Picture: Why ML Speaks Information Theory | ⬜ Todo |
+| 89 | 03 Mathematical Foundations | Information Theory: Entropy → Cross-Entropy → KL → Mutual Information | The Bigger Picture: Why ML Speaks Information Theory | ✅ Done |
 | 90 | 03 Mathematical Foundations | Information Theory: Entropy → Cross-Entropy → KL → Mutual Information | Entropy | ⬜ Todo |
 | 91 | 03 Mathematical Foundations | Information Theory: Entropy → Cross-Entropy → KL → Mutual Information | Cross-entropy & KL divergence | ⬜ Todo |
 | 92 | 03 Mathematical Foundations | Information Theory: Entropy → Cross-Entropy → KL → Mutual Information | Mutual information | ⬜ Todo |
