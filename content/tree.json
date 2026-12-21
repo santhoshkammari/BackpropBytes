@@ -2089,10 +2089,16 @@
        "kind": "topic",
        "id": "t72",
        "title": "Matrix multiplication: mechanics and compute",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/72-matrix-multiplication-mechanics-and-compute.html",
+       "source": "content/pages/72.md",
+       "deep_dives": [
+        {
+         "title": "072 — Matrix multiplication: mechanics and compute",
+         "url": "topics/072-matrix-multiplication-mechanics-and-compute.html",
+         "source": "content/topics/072-matrix-multiplication-mechanics-and-compute/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7615,6 +7621,7 @@
   "learn/45-two-pointers.html",
   "learn/46-sliding-window.html",
   "notes/mathematical-notation.html",
+  "learn/72-matrix-multiplication-mechanics-and-compute.html",
   "notes/linear-algebra.html",
   "notes/calculus.html",
   "notes/optimization.html",
