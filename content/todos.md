@@ -88,7 +88,7 @@ Status: ✅ Done · 🟡 In progress · ⬜ Todo
 | 80 | 03 Mathematical Foundations | Decompositions & Calculus: Eigen → SVD → PCA → Gradients → Autodiff | Derivatives (one variable) | ⬜ Todo |
 | 81 | 03 Mathematical Foundations | Decompositions & Calculus: Eigen → SVD → PCA → Gradients → Autodiff | Gradients, Jacobians, Hessians | ⬜ Todo |
 | 82 | 03 Mathematical Foundations | Decompositions & Calculus: Eigen → SVD → PCA → Gradients → Autodiff | From Taylor series to optimizers (second-order lineage) | ⬜ Todo |
-| 83 | 03 Mathematical Foundations | Decompositions & Calculus: Eigen → SVD → PCA → Gradients → Autodiff | Backpropagation & automatic differentiation | ⬜ Todo |
+| 83 | 03 Mathematical Foundations | Decompositions & Calculus: Eigen → SVD → PCA → Gradients → Autodiff | Backpropagation & automatic differentiation | ✅ Done |
 | 84 | 03 Mathematical Foundations | Probability: Axioms → Random Variables → Expectation → Limit Theorems | The Topic I Kept Putting Off | ⬜ Todo |
 | 85 | 03 Mathematical Foundations | Probability: Axioms → Random Variables → Expectation → Limit Theorems | Events, axioms & conditioning | ⬜ Todo |
 | 86 | 03 Mathematical Foundations | Probability: Axioms → Random Variables → Expectation → Limit Theorems | Random variables & the distribution toolkit | ⬜ Todo |
