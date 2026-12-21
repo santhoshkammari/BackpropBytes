@@ -2116,10 +2116,16 @@
        "kind": "topic",
        "id": "t75",
        "title": "Linear systems & least squares",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/75-linear-systems-least-squares.html",
+       "source": "content/pages/75.md",
+       "deep_dives": [
+        {
+         "title": "075 — 03 Math › Linear Algebra › Linear systems & least squares",
+         "url": "topics/t075-linear-systems-least-squares.html",
+         "source": "content/topics/t075-linear-systems-least-squares/report.md"
+        }
+       ]
       },
       {
        "kind": "read",
@@ -7615,6 +7621,7 @@
   "learn/45-two-pointers.html",
   "learn/46-sliding-window.html",
   "notes/mathematical-notation.html",
+  "learn/75-linear-systems-least-squares.html",
   "notes/linear-algebra.html",
   "notes/calculus.html",
   "notes/optimization.html",
