@@ -3267,10 +3267,16 @@
        "kind": "topic",
        "id": "t161",
        "title": "Clustering foundations & k-means",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/161-clustering-foundations-k-means.html",
+       "source": "content/pages/161.md",
+       "deep_dives": [
+        {
+         "title": "161 — Clustering foundations & k-means",
+         "url": "topics/t161-clustering-foundations-k-means.html",
+         "source": "content/topics/t161-clustering-foundations-k-means/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7647,6 +7653,7 @@
   "notes/ensemble-methods.html",
   "notes/time-series-forecasting.html",
   "notes/supervised-learning-nice-to-know-supervised-learning.html",
+  "learn/161-clustering-foundations-k-means.html",
   "notes/clustering.html",
   "notes/dimensionality-reduction.html",
   "notes/anomaly-detection.html",
