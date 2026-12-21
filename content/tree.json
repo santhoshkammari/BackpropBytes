@@ -4854,10 +4854,16 @@
        "kind": "topic",
        "id": "t289",
        "title": "Other image tasks",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/289-other-image-tasks.html",
+       "source": "content/pages/289.md",
+       "deep_dives": [
+        {
+         "title": "289 — Other image tasks",
+         "url": "topics/289-visual-search-super-resolution.html",
+         "source": "content/topics/289-visual-search-super-resolution/report.md"
+        }
+       ]
       },
       {
        "kind": "read",
@@ -7677,6 +7683,7 @@
   "notes/image-augmentation.html",
   "notes/detection-segmentation.html",
   "notes/modern-vision.html",
+  "learn/289-other-image-tasks.html",
   "notes/cnns-computer-vision-nice-to-know-cnns-computer-vision.html",
   "notes/interpretability-visualization.html",
   "notes/text-pipeline-from-raw-text-to-features.html",
