@@ -140,7 +140,7 @@ Status: ✅ Done · 🟡 In progress · ⬜ Todo
 | 132 | 04 Classical Machine Learning | Data Preparation & Feature Engineering | Exploration & distributions | ⬜ Todo |
 | 133 | 04 Classical Machine Learning | Data Preparation & Feature Engineering | Missing data | ⬜ Todo |
 | 134 | 04 Classical Machine Learning | Data Preparation & Feature Engineering | Outliers, scaling & skew | ⬜ Todo |
-| 135 | 04 Classical Machine Learning | Data Preparation & Feature Engineering | Categorical encoding | ⬜ Todo |
+| 135 | 04 Classical Machine Learning | Data Preparation & Feature Engineering | Categorical encoding | ✅ Done |
 | 136 | 04 Classical Machine Learning | Data Preparation & Feature Engineering | Text features (bag-of-words baseline) | ⬜ Todo |
 | 137 | 04 Classical Machine Learning | Data Preparation & Feature Engineering | Creating features | ⬜ Todo |
 | 138 | 04 Classical Machine Learning | Data Preparation & Feature Engineering | Feature selection | ⬜ Todo |
