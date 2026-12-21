@@ -405,3 +405,6 @@ For MedScreen, practical implication is clear: if you operate across borders, co
 ## Related on BackpropBytes
 - [12 MLOps](../parts/12-mlops.html)
 - [09 Large Language Models](../parts/09-large-language-models.html)
+- [Privacy-Preserving ML](../notes/privacy-preserving-ml.html)
+- [ML Security](../notes/ml-security.html)
+- [Explainability & Interpretability for Responsible AI](../notes/explainability-interpretability-for-responsible-ai.html)

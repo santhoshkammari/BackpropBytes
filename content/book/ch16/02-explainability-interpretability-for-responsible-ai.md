@@ -387,3 +387,6 @@ Hope for next time legal or compliance asks "can we explain this model's decisio
 ## Related on BackpropBytes
 - [04 Classical Machine Learning](../parts/04-classical-machine-learning.html)
 - [12 MLOps](../parts/12-mlops.html)
+- [Fairness & Bias Detection](../notes/fairness-bias-detection.html)
+- [ML Security](../notes/ml-security.html)
+- [Safety & Governance](../notes/safety-governance.html)

@@ -322,3 +322,6 @@ Next time someone dismisses ethics as "soft stuff," recognize what it is: hardes
 ## Related on BackpropBytes
 - [09 Large Language Models](../parts/09-large-language-models.html)
 - [10 Agents](../parts/10-agents.html)
+- [Fairness & Bias Detection](../notes/fairness-bias-detection.html)
+- [Safety & Governance](../notes/safety-governance.html)
+- [Privacy-Preserving ML](../notes/privacy-preserving-ml.html)
