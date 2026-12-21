@@ -2,7 +2,7 @@
 
 ## Idea
 
-Probability is the language ML models think in. With one spam filter example, this section shows how a few probability rules give loss functions (MLE), regularization (MAP), Bayesian updates and honest model comparison.
+Probability is the language ML models think in. This section uses one spam filter example. It shows how a few probability rules give loss functions (MLE), regularization (MAP), Bayesian updates and honest model comparison.
 
 ## Picture
 
@@ -24,7 +24,7 @@ flowchart TD
 
 ## The Topic I Kept Putting Off
 
-I dodged probability long time. Could train models and tune hyperparameters, but when someone asked me to derive loss from first principles or explain why L2 regularization matches Gaussian prior, I changed subject. Worked until colleague asked why fraud detector's 99.5% accuracy meant nothing — and I had no answer.
+I dodged probability for a long time. I could train models and tune hyperparameters. But someone once asked me to derive loss from first principles, or to explain why L2 regularization matches a Gaussian prior. I changed the subject. That worked until a colleague asked why the fraud detector's 99.5% accuracy meant nothing. I had no answer.
 
 So I learned like practitioners learn: hit wall, find math explaining wall, move forward. Same plan here.
 
@@ -62,7 +62,7 @@ Suppose email contains "free." Does belief about spam change? Yes. Emails with "
 
 Definition: P(A|B) = P(A ∩ B) / P(B). Read it like this: among cases where B happened, what fraction also had A? Denominator P(B) shrinks universe to outcomes where B is true. Simple ratio. Core tool of probabilistic reasoning.
 
-For spam filter: P(spam | "free") = P(spam AND "free") / P("free"). If 40% of all emails are spam-with-"free" and 50% contain "free," then P(spam | "free") = 0.40 / 0.50 = 0.80. Knowing "free" pushes spam belief from 0.45 to 0.80. Conditioning.
+For spam filter: P(spam | "free") = P(spam AND "free") / P("free"). Suppose 40% of all emails are spam with "free", and 50% contain "free". Then P(spam | "free") = 0.40 / 0.50 = 0.80. Knowing "free" pushes spam belief from 0.45 to 0.80. Conditioning.
 
 <figure class="dg">
 <svg viewBox="0 0 480 300" role="img" aria-label="A unit square of all emails split into contains free (half) and no free (half). Spam and free is 0.40, not spam and free 0.10, spam and no free 0.05, not spam and no free 0.45. Inside the free column, spam is 0.40 of 0.50, so 0.80.">
@@ -97,7 +97,7 @@ For spam filter: P(spam | "free") = P(spam AND "free") / P("free"). If 40% of al
 
 I mixed up P(A|B) and P(B|A) for years. Not definition problem. Gut-swap problem. Common trap. Name: **prosecutor's fallacy**. It has sent innocent people to prison.
 
-P(contains "free" | spam) is high — spammers love "free." But P(spam | contains "free") asks different question. Legitimate emails use it too — free trials, free shipping, "feel free to reach out." Probability of feature given class = **likelihood**. Probability of class given feature = **posterior**. Not same. Bayes' theorem converts between them.
+P(contains "free" | spam) is high — spammers love "free." But P(spam | contains "free") asks different question. Legitimate emails use it too: free trials, free shipping, "feel free to reach out". Probability of feature given class = **likelihood**. Probability of class given feature = **posterior**. Not same. Bayes' theorem converts between them.
 
 In ML terms: P(data | model) = likelihood — easy from model. P(model | data) = posterior — what you want. Every training run wrestles with this split.
 
@@ -105,11 +105,11 @@ In ML terms: P(data | model) = likelihood — easy from model. P(model | data) =
 
 ### Independence and Conditional Independence
 
-Events A and B are **independent** if knowing one tells nothing about other: P(A|B) = P(A), equivalently P(A ∩ B) = P(A) · P(B). Two coin flips are independent. First flip landing heads tells nothing about second.
+Events A and B are **independent** if knowing one tells you nothing about the other. Then P(A|B) = P(A), or equivalently P(A ∩ B) = P(A) · P(B). Two coin flips are independent. First flip landing heads tells nothing about second.
 
-ML uses independence assumptions hard. Naive Bayes — engine behind many early spam filters — assumes features are **conditionally independent** given class label. That means: P(has "free", has attachment, not in contacts | spam) = P(has "free" | spam) · P(has attachment | spam) · P(not in contacts | spam). Wild assumption. "free" and attachments are clearly correlated in spam. Naive Bayes still works surprisingly well because classification boundary can be decent even when probability estimates are garbage.
+ML uses independence assumptions hard. Naive Bayes — engine behind many early spam filters — assumes features are **conditionally independent** given class label. That means: P(has "free", has attachment, not in contacts | spam) = P(has "free" | spam) · P(has attachment | spam) · P(not in contacts | spam). Wild assumption. "free" and attachments are clearly correlated in spam. Naive Bayes still works surprisingly well. The classification boundary can be decent even when the probability estimates are garbage.
 
-**Conditional independence** is subtler: A and B are conditionally independent given C if P(A, B | C) = P(A|C) · P(B|C). Two symptoms may be correlated overall but conditionally independent given disease. Bayesian networks are built on this — factor huge joint distributions into small tractable pieces.
+**Conditional independence** is subtler: A and B are conditionally independent given C if P(A, B | C) = P(A|C) · P(B|C). Two symptoms may be correlated overall but conditionally independent given disease. Bayesian networks are built on this. They factor huge joint distributions into small, tractable pieces.
 
 ### The Chain Rule and Autoregressive Models
 
@@ -220,12 +220,12 @@ print(f"  Chance you're actually sick:      {true_positives/(true_positives+fals
 <text class="s ok" x="20" y="282">truly sick: 99 (thin green part)</text>
 <text class="mono ok" x="20" y="306">P(sick | +) = 99 / 5,094 ≈ 1.9%</text>
 </svg>
-<figcaption>The rare sick group gives 99 true alarms; the huge healthy group gives 4,995 false ones, so a positive test means sick only about 2% of the time.</figcaption>
+<figcaption>The rare sick group gives 99 true alarms. The huge healthy group gives 4,995 false ones. So a positive test means sick only about 2% of the time.</figcaption>
 </figure>
 
-Intuition: disease is so rare that 5% false-positive rate on huge healthy population creates far more positive tests than 99% true-positive rate on tiny sick population. False alarms swamp real cases. **Base rate** matters enormously. Ignoring it is **base rate fallacy**.
+Intuition: the disease is so rare that the healthy group is huge. A 5% false-positive rate on that group creates many false alarms. A 99% true-positive rate on the tiny sick group creates few true alarms. The false alarms win. **Base rate** matters enormously. Ignoring it is **base rate fallacy**.
 
-Back to spam filter. If only 0.1% of emails are spam in some corporate inbox, even filter with 99% precision can generate mountain of false positives. That is why class imbalance wrecks naive accuracy metrics. Model predicting "not spam" always hits 99.9% accuracy. Precision and recall exist to fight this — Bayesian reasoning applied to classifier evaluation.
+Back to spam filter. Suppose only 0.1% of emails are spam in a corporate inbox. Even a filter with 99% precision can generate a mountain of false positives. That is why class imbalance wrecks naive accuracy metrics. Model predicting "not spam" always hits 99.9% accuracy. Precision and recall exist to fight this — Bayesian reasoning applied to classifier evaluation.
 
 ### The Law of Total Probability
 
@@ -241,7 +241,7 @@ Spam filter currently thinks in events: "this email is spam." But computation �
 
 ### Discrete vs. Continuous
 
-**Discrete** random variables take countable values: number of spam emails in batch, number of heads in 10 coin flips. **Continuous** random variables take uncountably many values in interval: spam probability from logistic regression (any number in [0, 1]), or loss on one training example (any non-negative real number).
+**Discrete** random variables take countable values: number of spam emails in batch, number of heads in 10 coin flips. **Continuous** random variables take uncountably many values in an interval. Examples: spam probability from logistic regression (any number in [0, 1]). Another example: loss on one training example (any non-negative real number).
 
 ### PMF, PDF, CDF
 
@@ -255,7 +255,7 @@ Continuous random variable is described by **probability density function** (PDF
 
 With two random variables X and Y, **joint distribution** P(X, Y) describes every (x, y) pair. **Marginal** P(X) sums out Y: P(X=x) = Σ\_y P(X=x, Y=y). **Conditional** P(Y|X) gives Y's distribution for specific X.
 
-This maps straight to ML's basic split. **Discriminative models** learn P(Y|X) — given features, predict label. Logistic regression, neural networks, SVMs. **Generative models** learn joint P(X, Y), so they model how data is generated. Naive Bayes, GANs, VAEs, diffusion models. Generative path lets you sample new data and detect outliers, but it requires modeling P(X) — whole input distribution — which is harder.
+This maps straight to ML's basic split. **Discriminative models** learn P(Y|X) — given features, predict label. Logistic regression, neural networks, SVMs. **Generative models** learn joint P(X, Y), so they model how data is generated. Naive Bayes, GANs, VAEs, diffusion models. The generative path lets you sample new data and detect outliers. But it requires modeling P(X), the whole input distribution, which is harder.
 
 ## The Distribution Toolkit
 
@@ -285,7 +285,7 @@ Every ML model either assumes distribution or implicitly defines one. Gaussian n
 
 **Gaussian (normal) distribution** is parameterized by mean μ and variance σ²: f(x) = (1/√(2πσ²)) · exp(-(x-μ)²/(2σ²)). Symmetric. Bell-shaped. Everywhere. Not coincidence — Central Limit Theorem says sums of many independent effects converge to Gaussian no matter original distribution.
 
-ML uses Gaussians constantly. Neural network weights often start from N(0, σ²) with carefully chosen σ (He initialization uses σ² = 2/n\_in). Assume Gaussian noise on regression targets, you get MSE loss — not design taste, mathematical derivation we see in MLE section. VAEs force latent space Gaussian so sampling stays smooth. Batch normalization pushes activations toward N(0, 1). Gaussian processes place Gaussian prior over whole functions.
+ML uses Gaussians constantly. Neural network weights often start from N(0, σ²) with carefully chosen σ (He initialization uses σ² = 2/n\_in). Assume Gaussian noise on regression targets, and you get MSE loss. That is not a design taste. It is a mathematical derivation, and we see it in the MLE section. VAEs force latent space Gaussian so sampling stays smooth. Batch normalization pushes activations toward N(0, 1). Gaussian processes place Gaussian prior over whole functions.
 
 **68-95-99.7 rule**: ~68% within 1σ of mean, ~95% within 2σ, ~99.7% within 3σ. Quick outlier check: beyond 3σ is suspicious. Beyond 5σ is almost certainly bad data or different distribution.
 
@@ -319,7 +319,7 @@ Now good part. Take negative log: -[y·log(p) + (1-y)·log(1-p)]. Familiar? That
 
 ### The Rest of the Family
 
-**Exponential** models time between events — memoryless, used in survival analysis. **Gamma** generalizes it and serves as conjugate prior for Poisson rate. **Chi-squared** is Gamma special case — sum of squared standard normals — behind goodness-of-fit tests. **Student-t** looks like Gaussian with heavier tails; it approaches Gaussian as degrees of freedom grow and is standard for small-sample hypothesis tests. **Uniform** is maximum-entropy when range is all you know.
+**Exponential** models time between events — memoryless, used in survival analysis. **Gamma** generalizes it and serves as conjugate prior for Poisson rate. **Chi-squared** is Gamma special case — sum of squared standard normals — behind goodness-of-fit tests. **Student-t** looks like a Gaussian with heavier tails. It approaches a Gaussian as the degrees of freedom grow. It is standard for small-sample hypothesis tests. **Uniform** is maximum-entropy when range is all you know.
 
 ### Code: Sampling and Inspecting Distributions
 
@@ -362,7 +362,7 @@ for name, data in samples.items():
 
 **Correlation** normalizes to [-1, 1]: ρ(X,Y) = Cov(X,Y)/(σ\_X·σ\_Y). Scale-invariant measure of linear association.
 
-For random vector X = [X₁,...,Xd], **covariance matrix** Σ has entry (i,j) = Cov(Xᵢ, Xⱼ). Symmetric. Positive semi-definite. Diagonal entries are variances. PCA decomposes this matrix: eigenvectors give principal components, eigenvalues give variance explained. When you whiten data by multiplying by Σ^(-½), dimensions become uncorrelated with unit variance — common preprocessing that helps optimization converge faster.
+For random vector X = [X₁,...,Xd], **covariance matrix** Σ has entry (i,j) = Cov(Xᵢ, Xⱼ). Symmetric. Positive semi-definite. Diagonal entries are variances. PCA decomposes this matrix: eigenvectors give principal components, eigenvalues give variance explained. Whitening the data means multiplying by Σ^(-½). Then the dimensions become uncorrelated with unit variance. This is common preprocessing, and it helps optimization converge faster.
 
 ## The Two Theorems That Make ML Work
 
@@ -374,9 +374,9 @@ This justifies using averages as estimators. Also why more training data helps: 
 
 ### Central Limit Theorem → Why SGD Works
 
-**Central Limit Theorem (CLT)** goes deeper. Take n i.i.d. samples from *any* distribution with mean μ and finite variance σ². Distribution of sample mean is approximately Gaussian with mean μ and variance σ²/n, no matter original distribution. As n grows, approximation tightens.
+**Central Limit Theorem (CLT)** goes deeper. Take n i.i.d. samples from *any* distribution with mean μ and finite variance σ². Distribution of the sample mean is close to Gaussian with mean μ and variance σ²/n, no matter the original distribution. As n grows, approximation tightens.
 
-CLT explains why Gaussians appear everywhere — heights, measurement errors, test scores are sums of many small independent effects. ML consequence is direct: gradients in mini-batch SGD are averages over `batch_size` samples. By CLT, stochastic gradient is approximately Gaussian around true gradient. Noise variance drops as 1/`batch_size`. Double batch size, halve gradient-noise variance. Returns diminish. Some noise even helps escape sharp minima.
+CLT explains why Gaussians appear everywhere — heights, measurement errors, test scores are sums of many small independent effects. ML consequence is direct: gradients in mini-batch SGD are averages over `batch_size` samples. By CLT, the stochastic gradient is close to Gaussian around the true gradient. Noise variance drops as 1/`batch_size`. Double batch size, halve gradient-noise variance. Returns diminish. Some noise even helps escape sharp minima.
 
 ```python
 import numpy as np
@@ -430,7 +430,7 @@ for batch_size in [1, 5, 30, 100]:
 <text class="s mono ok" x="300" y="194">n=100</text>
 <text class="s mono ok" x="360" y="194">0.05</text>
 </svg>
-<figcaption>Averages of skewed data turn into a bell centred on the true mean, and the bell narrows as std = 0.5 / √batch_size.</figcaption>
+<figcaption>Averages of skewed data turn into a bell centred on the true mean. The bell narrows as std = 0.5 / √batch_size.</figcaption>
 </figure>
 
 ## MLE and MAP — Where Loss Functions Come From
@@ -496,7 +496,7 @@ Famous connections come from here:
 | Gaussian: P(w) ∝ exp(-w²/(2σ²)) | -Σ wᵢ² / (2σ²) | **L2 (weight decay)** |
 | Laplace: P(w) ∝ exp(-\|w\|/b) | -Σ \|wᵢ\| / b | **L1 (sparsity)** |
 
-Gaussian prior says "weights are probably small" and penalizes large values quadratically — that is L2 regularization. Laplace prior penalizes linearly, pushing many weights to exactly zero — that is L1 regularization and why LASSO gives sparse solutions. Every time you add `weight_decay=0.01` to optimizer, you make Bayesian statement: "weights have Gaussian prior with this variance." Regularization strength λ is inversely proportional to prior variance σ².
+Gaussian prior says "weights are probably small" and penalizes large values quadratically — that is L2 regularization. A Laplace prior penalizes linearly, which pushes many weights to exactly zero. That is L1 regularization, and it is why LASSO gives sparse solutions. You add `weight_decay=0.01` to the optimizer. That is a Bayesian statement: "weights have a Gaussian prior with this variance." The regularization strength λ is inversely proportional to the prior variance σ².
 
 <figure class="dg">
 <svg viewBox="0 0 480 330" role="img" aria-label="Top: Gaussian prior is a smooth bell; Laplace prior has a sharp peak at zero. Bottom: their negative logs are the penalties, w squared (L2) and absolute w (L1).">
@@ -528,7 +528,7 @@ Gaussian prior says "weights are probably small" and penalizes large values quad
 <text class="s wa" x="355" y="292" text-anchor="middle">penalty |w| → L1</text>
 <text class="s ok" x="20" y="318">weight_decay = L2 = Gaussian prior</text>
 </svg>
-<figcaption>Take −log of the prior and you get the penalty: a smooth bell gives w² (L2), a sharp peak gives |w| (L1).</figcaption>
+<figcaption>Take −log of the prior and you get the penalty. A smooth bell gives w² (L2). A sharp peak gives |w| (L1).</figcaption>
 </figure>
 
 ### MLE vs. MAP vs. Full Bayesian
@@ -624,7 +624,7 @@ print("The credible interval tightens as evidence accumulates.")
 
 ### MCMC: When Conjugacy Isn't Available
 
-Most real models lack conjugate priors. Posterior becomes complicated unnormalized density you cannot integrate analytically. **Markov Chain Monte Carlo (MCMC)** handles this: build Markov chain whose stationary distribution is posterior, run long enough, collected samples approximate posterior.
+Most real models lack conjugate priors. The posterior becomes a complicated unnormalized density that you cannot integrate analytically. **Markov Chain Monte Carlo (MCMC)** handles this. Build a Markov chain whose stationary distribution is the posterior. Run it long enough, and the collected samples approximate the posterior.
 
 **Metropolis-Hastings** is simplest MCMC. Each step: propose new parameter value, compute acceptance ratio (ratio of posterior densities), accept or reject probabilistically. Higher posterior probability? Always accept. Lower? Accept sometimes — keeps chain from getting stuck. Accepted samples form approximate posterior.
 
@@ -634,7 +634,7 @@ Most real models lack conjugate priors. Posterior becomes complicated unnormaliz
 
 Variational inference took me three tries to understand. Version that finally clicked:
 
-**Variational Inference (VI)** takes different path from MCMC: instead of sampling from posterior, approximate it with simpler distribution q(θ; φ) and optimize φ so q is as close as possible to true posterior.
+**Variational Inference (VI)** takes a different path from MCMC. Instead of sampling from the posterior, it approximates it with a simpler distribution q(θ; φ). Then it optimizes φ so that q is as close as possible to the true posterior.
 
 "Close" is measured by **KL divergence**: KL(q || p). Minimizing it directly needs true posterior — exact thing we want to find. Trick: maximize **Evidence Lower Bound (ELBO)** instead:
 
@@ -695,7 +695,7 @@ p-value is P(data | H₀), not P(H₀ | data). Mixing these repeats conditional-
 <text class="s ok" x="321.529" y="163.143" text-anchor="middle">1 − β</text>
 <text class="s m" x="20" y="290">x: test statistic</text>
 </svg>
-<figcaption>Move the threshold right and α (false alarms) shrinks but β (missed effects) grows; more data pulls the curves apart and raises power.</figcaption>
+<figcaption>Move the threshold right, and α (false alarms) shrinks but β (missed effects) grows. More data pulls the curves apart and raises power.</figcaption>
 </figure>
 
 ### Paired t-Tests for Model Comparison
@@ -892,7 +892,7 @@ print(f"\nWe're 95% confident the true accuracy is between {ci_low:.1%} and {ci_
 <text class="s ok" x="338" y="310" text-anchor="middle">97.5%</text>
 <text class="s ok" x="240" y="328" text-anchor="middle">95% interval</text>
 </svg>
-<figcaption>Resample the same 500 results many times; the spread of the 10,000 accuracies is the uncertainty, and its middle 95% is the interval.</figcaption>
+<figcaption>Resample the same 500 results many times. The spread of the 10,000 accuracies is the uncertainty. Its middle 95% is the interval.</figcaption>
 </figure>
 
 ### Permutation Tests
@@ -901,13 +901,13 @@ print(f"\nWe're 95% confident the true accuracy is between {ci_low:.1%} and {ci_
 
 ## Concentration Inequalities
 
-These bounds tell how far random variable can stray from expected value. They are theoretical backbone of generalization in learning theory — and they show up in ML interviews when talk turns to "why does model generalize?"
+These bounds tell how far a random variable can stray from its expected value. They are the theoretical backbone of generalization in learning theory. They also show up in ML interviews when talk turns to "why does a model generalize?"
 
 **Markov's inequality:** For non-negative X, P(X ≥ a) ≤ E[X]/a. Very loose. Needs almost nothing. **Chebyshev's inequality:** P(|X - μ| ≥ kσ) ≤ 1/k². Uses variance for tighter bound. Still distribution-free.
 
 **Hoeffding's inequality** is workhorse. For n independent bounded random variables in [a, b]: P(|X̄ - μ| ≥ t) ≤ 2·exp(-2nt²/(b-a)²). Probability that sample mean deviates from true mean drops *exponentially* with n.
 
-This gives **PAC (Probably Approximately Correct)** learning bounds directly: with high probability — "probably" — empirical risk stays close to true risk — "approximately correct." Hoeffding tells exactly how many samples you need for chosen confidence. Sub-Gaussian random variables extend exponential tail bounds to unbounded distributions — and many ML quantities (bounded losses, Gaussian noise) are sub-Gaussian.
+This gives **PAC (Probably Approximately Correct)** learning bounds directly. With high probability ("probably"), empirical risk stays close to true risk ("approximately correct"). Hoeffding tells you exactly how many samples you need for a chosen confidence. Sub-Gaussian random variables extend exponential tail bounds to unbounded distributions. Many ML quantities (bounded losses, Gaussian noise) are sub-Gaussian.
 
 ## Gaussian Mixture Models
 
@@ -915,37 +915,37 @@ This gives **PAC (Probably Approximately Correct)** learning bounds directly: wi
 
 GMMs are fit with **Expectation-Maximization (EM)**. Two alternating steps:
 
-**E-step:** For each data point, compute posterior probability — responsibility — that it belongs to each component: rᵢk = πk·N(xᵢ|μk, Σk) / Σⱼ πⱼ·N(xᵢ|μⱼ, Σⱼ). Bayes' theorem here: prior is mixing weight, likelihood is Gaussian density, posterior is responsibility.
+**E-step:** For each data point, compute the posterior probability that it belongs to each component. This is the responsibility: rᵢk = πk·N(xᵢ|μk, Σk) / Σⱼ πⱼ·N(xᵢ|μⱼ, Σⱼ). Bayes' theorem is at work here. The prior is the mixing weight. The likelihood is the Gaussian density. The posterior is the responsibility.
 
-**M-step:** Update each component's parameters using responsibilities as soft weights: μk = (Σᵢ rᵢk·xᵢ) / (Σᵢ rᵢk), and similarly for Σk and πk.
+**M-step:** Update each component's parameters, using the responsibilities as soft weights: μk = (Σᵢ rᵢk·xᵢ) / (Σᵢ rᵢk), and similarly for Σk and πk.
 
 EM is guaranteed to increase or preserve log-likelihood each iteration — it never gets worse. But it can land in local optima, so run it multiple times with different initializations.
 
-GMMs give **soft clustering**: each point gets membership probability for each cluster. K-means is special case of GMM where all covariances are equal and isotropic, then you take hard assignments — argmax instead of soft responsibilities. If you need non-spherical clusters or assignment uncertainty, use GMMs.
+GMMs give **soft clustering**: each point gets membership probability for each cluster. K-means is a special case of GMM where all covariances are equal and isotropic. Then you take hard assignments: argmax instead of soft responsibilities. If you need non-spherical clusters or assignment uncertainty, use GMMs.
 
 ## Causal Inference
 
-**Correlation does not imply causation.** Heard it thousand times. Still traps people. Ice cream sales correlate with drowning deaths — hot weather is **confounder** causing both. Spam filter might learn emails from certain domain correlate with spam, but blocking that domain may kill legitimate emails because some third factor drives correlation.
+**Correlation does not imply causation.** Heard it thousand times. Still traps people. Ice cream sales correlate with drowning deaths — hot weather is **confounder** causing both. A spam filter might learn that emails from a certain domain correlate with spam. But blocking that domain may kill legitimate emails, because some third factor drives the correlation.
 
 **Simpson's paradox** is sharp example: trend inside subgroups reverses when you combine them. Treatment can look better overall but worse in every subgroup because group sizes and baselines differ. Confounding in action. Fix: condition on confounder, not blindly aggregate.
 
-**Directed Acyclic Graphs (DAGs)** formalize causal relationships. Judea Pearl's **do-calculus** separates observing from intervening: P(Y | do(X=x)) ≠ P(Y | X=x) because "doing" cuts confounder's influence on X. Models trained on observational data learn correlations, not causal effects. Model that learns "lighter → lung cancer" will make terrible interventions. As ML moves into healthcare, policy, and other high-stakes domains, causal reasoning becomes essential.
+**Directed Acyclic Graphs (DAGs)** formalize causal relationships. Judea Pearl's **do-calculus** separates observing from intervening: P(Y | do(X=x)) ≠ P(Y | X=x). The reason: "doing" cuts the confounder's influence on X. Models trained on observational data learn correlations, not causal effects. A model that learns "lighter → lung cancer" will make terrible interventions. As ML moves into healthcare, policy, and other high-stakes domains, causal reasoning becomes essential.
 
 ## Wrap-Up
 
 We started with three emails and confession about dodging probability. We end with toolkit touching almost everything in modern ML.
 
-What we built: Probability gives language of uncertainty. Conditional probability and Bayes' theorem update beliefs — and mixing up P(A|B) with P(B|A) can send innocent people to prison or ruin spam filter. Distributions are assumptions models make whether you notice or not — Bernoulli gives cross-entropy, Gaussian gives MSE, Beta gives conjugate prior. MLE derives loss functions. MAP derives regularization. CLT explains why SGD noise is Gaussian and how batch size changes it. Bayesian inference gives uncertainty quantification. Variational inference powers VAEs. Hypothesis testing keeps you honest about whether improvements are real.
+What we built: Probability gives the language of uncertainty. Conditional probability and Bayes' theorem update beliefs. Mixing up P(A|B) with P(B|A) can send innocent people to prison, or ruin a spam filter. Distributions are assumptions models make, whether you notice or not. Bernoulli gives cross-entropy, Gaussian gives MSE, Beta gives a conjugate prior. MLE derives loss functions. MAP derives regularization. CLT explains why SGD noise is Gaussian and how batch size changes it. Bayesian inference gives uncertainty quantification. Variational inference powers VAEs. Hypothesis testing keeps you honest about whether improvements are real.
 
-Probability was math I resisted longest. It turned out to be math I use most. If some section felt dense, return after you meet concept again in later chapter — concrete use case makes it click differently.
+Probability was math I resisted longest. It turned out to be math I use most. If some section felt dense, return after you meet the concept again in a later chapter. A concrete use case makes it click differently.
 
-Spam filter in this section was toy. Principles underneath — updating beliefs with evidence, choosing right distributional assumption, testing whether differences are real — are same ones used in production systems at scale. Math does not change. Parameter count does.
+Spam filter in this section was toy. The principles underneath are the same ones used in production systems at scale. They are: updating beliefs with evidence, choosing the right distributional assumption, and testing whether differences are real. The math does not change. The parameter count does.
 
-Next: Optimization — machinery that actually finds parameters after you define probabilistic meaning of "good." Everything derived here — loss functions, regularization, ELBO — becomes objective that optimization minimizes. Two sections are meant to be read together.
+Next: Optimization. It is the machinery that actually finds the parameters, after you define the probabilistic meaning of "good". Everything derived here (loss functions, regularization, ELBO) becomes an objective that optimization minimizes. Two sections are meant to be read together.
 
 ## Recall
 
-1. In the medical test example (1 in 1,000 prevalence, 99% sensitivity, 95% specificity), what is P(disease | positive), and why so low?
+1. In the medical test example (1 in 1,000 prevalence, 99% sensitivity, 95% specificity), what is P(disease | positive)? Why is it so low?
 2. Which distribution assumption gives MSE, and which gives binary cross-entropy?
 3. How does MAP connect to L2 and L1 regularization?
 4. What does the CLT say about mini-batch gradients?
@@ -953,11 +953,11 @@ Next: Optimization — machinery that actually finds parameters after you define
 
 <details><summary>Answers</summary>
 
-1. About 2%. The disease is rare, so the 5% false-positive rate on the huge healthy group gives far more positive tests than the 99% true-positive rate on the tiny sick group. This is the base rate fallacy.
+1. About 2%. The disease is rare. So the 5% false-positive rate on the huge healthy group gives many false alarms. The 99% true-positive rate on the tiny sick group gives few true alarms. The false alarms win. This is the base rate fallacy.
 2. Gaussian noise on targets gives MSE. Bernoulli outputs give binary cross-entropy. Both are negative log-likelihoods.
 3. MAP adds a log-prior to the log-likelihood. A Gaussian prior on weights gives the L2 penalty (weight decay). A Laplace prior gives the L1 penalty (sparsity).
-4. The stochastic gradient is an average over batch_size samples, so it is approximately Gaussian around the true gradient. Its noise variance drops as 1/batch_size.
-5. It is the probability of data at least as extreme as observed, assuming H₀ is true: P(data | H₀). It is NOT the probability that H₀ is true, NOT the probability the result happened by chance, and NOT a measure of effect size.
+4. The stochastic gradient is an average over batch_size samples, so it is close to Gaussian around the true gradient. Its noise variance drops as 1/batch_size.
+5. It is the probability of data at least as extreme as observed, assuming H₀ is true: P(data | H₀). It is NOT the probability that H₀ is true. It is NOT the probability the result happened by chance. It is NOT a measure of effect size.
 
 </details>
 

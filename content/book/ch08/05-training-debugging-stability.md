@@ -20,7 +20,7 @@ flowchart TD
   I --> K["NaN: epsilon guards, GradScaler, clipping"]
 ```
 
-Deep network training = 10% architecture, 90% debugging insane loss. Section covers toolkit for training failures: loss landscape geometry for *why* optimization hurts, single-batch overfit test catching 80% of bugs, debugging flow from data to gradients, NaN fights, reading loss curves like EKGs, reproducibility rituals, monitoring, silent bugs that throw no errors but wreck model, gradient clipping, and weight initialization. We use sentiment classifier on movie reviews, break it many ways, then fix it.
+Deep network training is 10% architecture and 90% debugging insane loss. This section covers the toolkit for training failures. First: loss landscape geometry (for *why* optimization hurts) and the single-batch overfit test (catches 80% of bugs). Then: a debugging flow from data to gradients, NaN fights, reading loss curves like EKGs, and reproducibility rituals. Finally: monitoring, silent bugs that throw no errors but wreck the model, gradient clipping, and weight initialization. We use a sentiment classifier on movie reviews. We break it in many ways, then fix it.
 
 ## The Landscape You're Navigating
 
@@ -40,7 +40,7 @@ Good news. SGD rarely gets "trapped" in local minima like early neural-net fear 
 
 Low-loss regions do not generalize equally. Keskar et al. (2017) showed **sharp minima** — regions where loss changes fast when weights move — usually generalize poorly. **Flat minima** — regions where weights can wiggle and loss barely moves — usually generalize well. Intuition: sharp minimum is fragile. Training data lines up in one specific way, then small distribution shift throws solution out of valley. Flat minimum is robust. Small perturbations do little, so solution captures something more fundamental in data.
 
-Batch size connects here. Small-batch SGD adds noise to gradient estimates. Noise acts like implicit regularizer: pushes optimizer away from sharp minima, because noisy updates overshoot and escape, and toward flat minima, because noise cannot kick model out. Large-batch training gives more precise gradients, so optimizer settles into narrow valley it finds. Reason naive large-batch scaling often hurts generalization: gradient-noise regularization disappears.
+Batch size connects here. Small-batch SGD adds noise to gradient estimates. Noise acts like an implicit regularizer. It pushes the optimizer away from sharp minima, because noisy updates overshoot and escape. It pushes the optimizer toward flat minima, because noise cannot kick the model out. Large-batch training gives more precise gradients, so the optimizer settles into the narrow valley it finds. That is why naive large-batch scaling often hurts generalization: the gradient-noise regularization disappears.
 
 <figure class="dg">
 <svg viewBox="0 0 480 262" role="img" aria-label="A loss curve with a narrow sharp valley and a wide flat valley. The test loss curve is the same curve shifted a little. At the sharp minimum the test loss is high; at the flat minimum it barely changes.">
@@ -57,7 +57,7 @@ Batch size connects here. Small-batch SGD adds noise to gradient estimates. Nois
 <path class="la" d="M40,246 H70"/><text class="s" x="76" y="250">train loss</text>
 <path class="ln dash" d="M200,246 H230"/><text class="s" x="236" y="250">test loss (shifted data)</text>
 </svg>
-<figcaption>The same small shift in the data moves the sharp minimum far up the wall but leaves the flat minimum low.</figcaption>
+<figcaption>The same small shift in the data moves the sharp minimum far up the wall. The flat minimum stays low.</figcaption>
 </figure>
 
 ### Skip Connections Reshape the Landscape
@@ -68,11 +68,11 @@ Reason ResNets train easier than similar-depth VGGs. Skip connections not merely
 
 ### Mode Connectivity
 
-Wild result. Garipov et al. (2018) showed independently trained neural networks — same architecture, same data, different random seeds — reach solutions connected by simple low-loss paths in parameter space. Train model A and model B from different initializations, then find smooth curve connecting them while loss stays low. Good solutions are not isolated pockets. More like connected manifold. Debugging takeaway: many good solutions exist, and optimizer can find them from many starts.
+Wild result. Garipov et al. (2018) showed that independently trained neural networks reach solutions connected by simple low-loss paths in parameter space. The networks had the same architecture and the same data, but different random seeds. Train model A and model B from different initializations. Then find a smooth curve connecting them while loss stays low. Good solutions are not isolated pockets. They are more like a connected manifold. Debugging takeaway: many good solutions exist, and the optimizer can find them from many starts.
 
 ### SAM: Explicitly Seeking Flat Minima
 
-If flat minima generalize better, optimize flatness directly. **Sharpness-Aware Minimization** (SAM), from Foret et al. (2021), does that. Instead of minimizing loss at current point, SAM minimizes worst-case loss in small neighborhood around current point. Two steps: compute gradient, step in direction that *maximizes* loss to find worst neighbor, then compute gradient *at worst neighbor* and step to minimize it. Effect: SAM avoids parameters with low loss at exact point but high loss nearby — definition of sharp minimum.
+If flat minima generalize better, optimize flatness directly. **Sharpness-Aware Minimization** (SAM), from Foret et al. (2021), does that. Instead of minimizing loss at the current point, SAM minimizes worst-case loss in a small neighborhood around the current point. It takes two steps. First, compute the gradient, and step in the direction that *maximizes* loss to find the worst neighbor. Then compute the gradient *at the worst neighbor* and step to minimize it. The effect: SAM avoids parameters with low loss at the exact point but high loss nearby. That is the definition of a sharp minimum.
 
 ```python
 # SAM optimizer — simplified core logic
@@ -126,7 +126,7 @@ At initialization, weights are random. Loss landscape at random point is chaotic
 
 #### 💡 Key Insight
 
-Loss landscape not fixed fate. Architecture choices like skip connections, optimizer choices like SAM or momentum, and hyperparameters like small batch or warmup all reshape effective landscape. Debugging stubborn network often means making landscape easier, not searching bad landscape harder.
+Loss landscape not fixed fate. Architecture choices like skip connections reshape the effective landscape. So do optimizer choices like SAM or momentum, and hyperparameters like small batch or warmup. Debugging a stubborn network often means making the landscape easier, not searching a bad landscape harder.
 
 ## The Single-Batch Overfit Test: Your First Debugging Move
 
@@ -180,7 +180,7 @@ for step in range(500):
 
 Failure mode tells much:
 
-**Loss stuck at initial value (e.g., 0.693 for binary classification).** Model learns nothing. Common causes: gradients not flowing, maybe detached tensors, wrong dtype, or frozen parameters; optimizer not connected to model parameters; or loss function mismatched with model output format.
+**Loss stuck at initial value (e.g., 0.693 for binary classification).** Model learns nothing. Common causes: gradients not flowing, maybe from detached tensors, wrong dtype, or frozen parameters. Another cause: the optimizer is not connected to the model parameters. Another: the loss function does not match the model output format.
 
 **Loss decreases but plateaus well above zero.** Model gets some gradient signal but cannot fit batch. Maybe capacity is too low for 32 examples, though that is uncommon unless architecture is tiny. More often reason is data preprocessing bug — labels shuffled against inputs, or tokenization destroys information.
 
@@ -202,7 +202,7 @@ Failure mode tells much:
 <text class="s" x="250" y="302">Any other shape is a bug:</text>
 <text class="s" x="250" y="322">fix it before tuning.</text>
 </svg>
-<figcaption>Read the shape of the one-batch loss curve: only the first shape passes, each other shape points to a kind of bug.</figcaption>
+<figcaption>Read the shape of the one-batch loss curve. Only the first shape passes. Each other shape points to a kind of bug.</figcaption>
 </figure>
 
 #### 🔥 Hard-Won Lesson
@@ -239,7 +239,7 @@ for i in range(3):
     # Does the sentiment match the label? You'd be surprised how often it doesn't.
 ```
 
-For our sentiment classifier, this check caught: tokenizer using wrong vocabulary so every word became UNK; padding token not ignored in LSTM, polluting hidden state; labels starting at 1 instead of 0, which makes CrossEntropyLoss throw index error with 2 classes or silently go off by one with 3+ classes; and sequences truncated to 10 tokens when average review had 200.
+For our sentiment classifier, this check caught four bugs. The tokenizer used the wrong vocabulary, so every word became UNK. The padding token was not ignored in the LSTM, which polluted the hidden state. Labels started at 1 instead of 0. With 2 classes, that makes CrossEntropyLoss throw an index error. With 3+ classes, it silently goes off by one. And sequences were truncated to 10 tokens when the average review had 200.
 
 ### Step 2: Verify the Expected Initial Loss
 
@@ -326,7 +326,7 @@ def lr_finder(model, train_loader, criterion, start_lr=1e-7, end_lr=1.0, num_ste
     # Pick LR about 10x below the minimum loss point
 ```
 
-For our sentiment classifier with Adam, learning rate finder usually shows loss falling around 1e-5, bottoming near 1e-3 to 3e-3, then blowing up above 1e-2. So pick around 1e-3 to 3e-4. Not final word — optimal LR still depends on batch size, model size, and warmup — but this gets you near right range fast instead of wasting runs on LR=0.1 or LR=1e-6.
+For our sentiment classifier with Adam, the learning rate finder usually shows loss falling around 1e-5. It bottoms near 1e-3 to 3e-3, then blows up above 1e-2. So pick around 1e-3 to 3e-4. That is not the final word: the optimal LR still depends on batch size, model size, and warmup. But this gets you near the right range fast, instead of wasting runs on LR=0.1 or LR=1e-6.
 
 <figure class="dg">
 <svg viewBox="0 0 480 266" role="img" aria-label="LR finder curve: loss is flat at tiny learning rates, falls from about 1e-5, is lowest near 1e-3 to 3e-3, and blows up above 1e-2. The picked range 3e-4 to 1e-3 is highlighted.">
@@ -346,7 +346,7 @@ For our sentiment classifier with Adam, learning rate finder usually shows loss 
 
 ### Step 4: Gradient Health Checks
 
-If model trains but something feels wrong — stagnant loss, painfully slow convergence, or missing feature learning — inspect gradients directly.
+The model trains, but something feels wrong: stagnant loss, painfully slow convergence, or missing feature learning. Then inspect gradients directly.
 
 ```python
 def check_gradient_health(model):
@@ -367,7 +367,7 @@ check_gradient_health(model)
 optimizer.step()
 ```
 
-Watch for this: **NO GRADIENT** on any parameter means that parameter is disconnected from loss. Maybe frozen with `requires_grad=False`, or graph broke because you called `.detach()`, `.item()`, or `.numpy()` on intermediate tensor. **Gradient norms near zero** in early layers but healthy later means vanishing gradients — signal dies on backprop path. **Wildly different gradient norms** across layers, like 1e-8 early and 1e+3 late, suggest need for better initialization, normalization, or gradient clipping.
+Watch for this: **NO GRADIENT** on any parameter means that parameter is disconnected from the loss. Maybe it is frozen with `requires_grad=False`. Maybe the graph broke because you called `.detach()`, `.item()`, or `.numpy()` on an intermediate tensor. **Gradient norms near zero** in early layers, but healthy later, means vanishing gradients. The signal dies on the backprop path. **Wildly different gradient norms** across layers, like 1e-8 early and 1e+3 late, suggest you need better initialization, normalization, or gradient clipping.
 
 ### Step 5: Architecture Bugs — The Double Softmax Trap
 
@@ -416,7 +416,7 @@ class FixedModel(nn.Module):
 <text class="s wa" x="240" y="316" text-anchor="middle">Bug cap: even logits [100, 0] give p ≤ 0.73, loss ≥ 0.31</text>
 <text class="s m" x="240" y="336" text-anchor="middle">(p = probability of the true class, the first one)</text>
 </svg>
-<figcaption>A second softmax squashes the scores, so the true class can never get a high probability and the loss can never get low.</figcaption>
+<figcaption>A second softmax squashes the scores. So the true class can never get a high probability, and the loss can never get low.</figcaption>
 </figure>
 
 Sneaky bug. No crash. No NaN. Model still learns, sort of. Maybe stops around 70% accuracy on task that should reach 90%. Easy mistake: blame model size or hyperparameters and waste days. Real problem is wrong loss setup.
@@ -482,7 +482,7 @@ print(torch.exp(logits_fp32))  # tensor([162755., 442413., 1202604.]) — fine i
 
 **exp(large):** `exp(x)` overflows above about 88 in float32, or 11 in float16. Common places: softmax, Gaussian mixture models, probability calculations. Standard fix is log-sum-exp trick: instead of `exp(x_i) / sum(exp(x_j))`, compute `exp(x_i - max(x)) / sum(exp(x_j - max(x)))`. PyTorch's built-in softmax already does this.
 
-**Division by zero:** Common in custom normalization, attention with zero denominator, or any division by computed quantity that might hit zero. Add epsilon to denominators. Always.
+**Division by zero:** Common in custom normalization, attention with a zero denominator, or any division by a computed quantity that might hit zero. Add epsilon to denominators. Always.
 
 ```python
 # Common epsilon guards for numerical stability
@@ -513,7 +513,7 @@ attn_weights = torch.softmax(scores, dim=-1)
 
 ### GradScaler for Mixed Precision
 
-PyTorch's `GradScaler` is front-line defense against NaN in mixed-precision training. Core idea: float16 has limited dynamic range, so small gradients underflow to zero and large gradients overflow to inf. GradScaler scales loss *up* before backward pass, which scales gradients into float16's representable range. Before optimizer step, it scales gradients back *down*. If any gradient is inf or NaN, meaning overflow still happened, GradScaler skips optimizer step and lowers scale factor for next iteration.
+PyTorch's `GradScaler` is front-line defense against NaN in mixed-precision training. Core idea: float16 has limited dynamic range. Small gradients underflow to zero, and large gradients overflow to inf. GradScaler scales the loss *up* before the backward pass, which scales gradients into float16's representable range. Before the optimizer step, it scales gradients back *down*. If any gradient is inf or NaN, overflow still happened. Then GradScaler skips the optimizer step and lowers the scale factor for the next iteration.
 
 ```python
 from torch.amp import autocast, GradScaler
@@ -579,7 +579,7 @@ for epoch in range(num_epochs):
 <rect class="bxo" x="270" y="262" width="200" height="40" rx="6"/><text class="s" x="370" y="286" text-anchor="middle">optimizer step, scale ↑</text>
 <text class="s m" x="20" y="324">scaler.update() moves the scale after every step</text>
 </svg>
-<figcaption>Scaling the loss lifts tiny gradients into the range FP16 can hold; any step that still overflows is skipped and the scale goes down.</figcaption>
+<figcaption>Scaling the loss lifts tiny gradients into the range FP16 can hold. Any step that still overflows is skipped, and the scale goes down.</figcaption>
 </figure>
 
 ### Using detect\_anomaly() to Find the Source
@@ -628,7 +628,7 @@ Healthy curve for our sentiment classifier looks like this: training loss drops 
 
 Classic overfitting pattern is clear. Training loss keeps falling smoothly. At some epoch — crossover point — validation loss stops falling and starts rising. Model used up generalizable patterns and now memorizes noise in training set. Each extra epoch after crossover hurts unseen data.
 
-Fix depends on severity. Mild overfitting, where validation loss rises slowly: add dropout, more weight decay, or early stopping. Severe overfitting, where validation loss climbs fast while train loss nears zero: get more data, add data augmentation, or shrink model. For our sentiment classifier, changing 3-layer LSTM to 1-layer LSTM, or adding dropout=0.5 between layers, often helps without killing too much capacity.
+Fix depends on severity. For mild overfitting, where validation loss rises slowly: add dropout, more weight decay, or early stopping. Severe overfitting is when validation loss climbs fast while train loss nears zero. Then get more data, add data augmentation, or shrink the model. For our sentiment classifier, try changing the 3-layer LSTM to a 1-layer LSTM, or adding dropout=0.5 between layers. That often helps without killing too much capacity.
 
 ### Underfitting: Both Curves High and Flat
 
@@ -636,7 +636,7 @@ If both training and validation loss stay high and barely move, model is underfi
 
 ### Double Descent: When More Capacity Gets Worse, Then Better
 
-This phenomenon is deeply counterintuitive and breaks classical bias-variance story many ML students learned. **Double descent** works like this: as model capacity grows, test error first follows classical U-curve — down in underfitting region, then up in overfitting region. But keep increasing capacity *past interpolation threshold*, where model can fit training data perfectly, and test error starts falling *again*. Classical view says overparameterized models should be terrible. Practice says they are often best.
+This phenomenon is deeply counterintuitive. It breaks the classical bias-variance story many ML students learned. **Double descent** works like this. As model capacity grows, test error first follows the classical U-curve. It goes down in the underfitting region, then up in the overfitting region. But keep increasing capacity *past the interpolation threshold*, where the model can fit training data perfectly. Then test error starts falling *again*. Classical view says overparameterized models should be terrible. Practice says they are often best.
 
 Interpolation threshold is point where model has enough parameters for zero training loss. There, model gets forced into one specific and often brittle solution — effectively *only* weight configuration that fits perfectly. Add more parameters and many zero-training-loss solutions appear. SGD, with implicit regularization from noise, tends to find smooth and generalizable ones. Polynomial analogy helps: with exactly as many coefficients as data points, fit is forced and wild. With many more coefficients, infinitely many perfect fits exist, and regularization can pick smooth one.
 
@@ -667,20 +667,20 @@ Double descent also appears across epochs. For fixed-size model, test error may 
 <path class="la" d="M60,326 H90"/><text class="s" x="96" y="330">train</text>
 <path class="ln dash" d="M180,326 H210"/><text class="s" x="216" y="330">validation / test</text>
 </svg>
-<figcaption>Each problem leaves its own shape: watch where validation turns up, whether both curves stay high, and the second drop past the threshold.</figcaption>
+<figcaption>Each problem leaves its own shape. Watch where validation turns up, whether both curves stay high, and the second drop past the threshold.</figcaption>
 </figure>
 
 ### Grokking: The Surprise Generalization
 
 Power et al. (2022) described stranger thing: **grokking**, or delayed generalization. Model memorizes training set fast — training loss hits zero, training accuracy hits 100%. Validation stays near random. Then nothing happens for thousands of extra steps. Then validation accuracy suddenly jumps from chance to near-perfect. Model generalizes long after it memorizes.
 
-Grokking shows strongest on small algorithmic tasks like modular arithmetic, but similar behavior appears elsewhere. Mechanism seems tied to weight decay. During memorization phase, model uses large weights to encode specific input-output mappings. As training continues, weight decay slowly shrinks weights until model "discovers" simpler, more generalizable solution with same training loss and smaller weights. Then phase transition happens: memorization solution becomes generalization solution.
+Grokking shows strongest on small algorithmic tasks like modular arithmetic, but similar behavior appears elsewhere. The mechanism seems tied to weight decay. During the memorization phase, the model uses large weights to encode specific input-output mappings. As training continues, weight decay slowly shrinks the weights. At some point the model "discovers" a simpler, more generalizable solution with the same training loss and smaller weights. Then a phase transition happens: the memorization solution becomes the generalization solution.
 
 Practical lesson is uncomfortable. Early stopping is not always trustworthy. Sometimes model needs much longer training to reach generalizable solution. If curves look like grokking — perfect training, flat validation — try more weight decay and more patience.
 
 ### Loss Spikes
 
-Watch loss curve and sudden sharp spike appears — from 0.3 to 2.5 in one step — then maybe recovers. Common causes: bad batch with outliers, corrupted samples, or wrong labels causing unusually large loss; or sudden effective learning-rate change, maybe from scheduler with warmup restarts.
+Watch loss curve and sudden sharp spike appears — from 0.3 to 2.5 in one step — then maybe recovers. Common causes: a bad batch with outliers, corrupted samples, or wrong labels causing unusually large loss. Another cause: a sudden effective learning-rate change, maybe from a scheduler with warmup restarts.
 
 With gradient clipping, spike often recovers because clipping limits damage from anomalous gradient. Without clipping, one spike can poison optimizer momentum and recovery takes many steps — or never comes. Reason gradient clipping is near-mandatory for long training runs.
 
@@ -751,7 +751,7 @@ train_loader = torch.utils.data.DataLoader(
 )
 ```
 
-`generator` seeds RNG used for shuffling. Without it, shuffle order depends on global PyTorch RNG state, which model initialization or other ops may have changed between global seeding and DataLoader shuffle start.
+`generator` seeds RNG used for shuffling. Without it, shuffle order depends on the global PyTorch RNG state. Model initialization or other ops may have changed that state between global seeding and the start of the DataLoader shuffle.
 
 ### The Strictest Mode
 
@@ -769,7 +769,7 @@ os.environ['CUBLAS_WORKSPACE_CONFIG'] = ':4096:8'
 
 ### The Uncomfortable Truth
 
-Even after seeding everything, enabling deterministic flags, and initializing workers carefully, results can still differ across PyTorch versions, CUDA versions, GPU architectures — V100 vs A100 — and even different physical GPUs of same model because floating-point units vary slightly. If conclusions depend on exact 4th decimal place across machines, experiment is fragile. Document exact software and hardware stack. Report confidence intervals across multiple seeds. Accept that bitwise reproducibility across environments is losing battle.
+You seed everything, enable deterministic flags, and initialize workers carefully. Even then, results can differ across PyTorch versions, CUDA versions, and GPU architectures (V100 vs A100). They can even differ on different physical GPUs of the same model, because floating-point units vary slightly. If conclusions depend on the exact 4th decimal place across machines, the experiment is fragile. Document the exact software and hardware stack. Report confidence intervals across multiple seeds. Accept that bitwise reproducibility across environments is a losing battle.
 
 #### 🔥 Hard-Won Lesson
 
@@ -844,7 +844,7 @@ writer.close()
 
 ### The Memory Leak Trap: loss vs loss.item()
 
-Common and nasty bug. Compute `loss = criterion(logits, labels)`, and `loss` tensor carries entire computation graph — every intermediate tensor, weight reference, everything needed for `.backward()`. Store `loss` in list like `losses.append(loss)`, and you keep whole graph alive. After 10,000 batches, you keep 10,000 graphs. GPU runs out of memory. Error says CUDA out of memory, but not why.
+Common and nasty bug. You compute `loss = criterion(logits, labels)`. The `loss` tensor carries the entire computation graph: every intermediate tensor, every weight reference, everything needed for `.backward()`. Now store `loss` in a list like `losses.append(loss)`. You keep the whole graph alive. After 10,000 batches, you keep 10,000 graphs. The GPU runs out of memory. The error says CUDA out of memory, but not why.
 
 ```python
 # BUG: This stores the entire computation graph for every batch
@@ -870,7 +870,7 @@ Same trap hits logging. `writer.add_scalar('loss', loss, step)` is fine because 
 
 ### Per-Layer Gradient Monitoring
 
-Global gradient norm shows overall health. Per-layer norms show *where* trouble lives. In our sentiment classifier, healthy profile looks like: classifier head has largest gradients, LSTM layers have medium gradients, embedding layer has smallest. If embedding gradients are zero while rest look healthy, embeddings are frozen — maybe on purpose, maybe bug. If LSTM gradients are orders of magnitude larger than classifier gradients, recurrent computation likely has instability.
+Global gradient norm shows overall health. Per-layer norms show *where* trouble lives. In our sentiment classifier, a healthy profile looks like this. The classifier head has the largest gradients. The LSTM layers have medium gradients. The embedding layer has the smallest. If embedding gradients are zero while the rest look healthy, the embeddings are frozen. Maybe that is on purpose. Maybe it is a bug. If LSTM gradients are orders of magnitude larger than classifier gradients, the recurrent computation likely has instability.
 
 ```python
 # Periodic detailed gradient check — run every N steps
@@ -903,7 +903,7 @@ These bugs are worst. No crash. No NaN. No warning. They sit quietly and make mo
 
 Probably most common silent bug in PyTorch training code. During training, `model.train()` enables dropout and makes BatchNorm use batch statistics. During validation, `model.eval()` disables dropout and makes BatchNorm use running statistics from training.
 
-Forget `model.eval()` during validation and two things break. First, dropout still zeros neurons during inference, so validation predictions get noisier and worse. Second, BatchNorm uses current validation batch mean and variance instead of stable running stats. Small validation batches make those stats noisy and performance worse. Result: validation loss looks artificially high and noisy, model appears to generalize worse than it does, and you may add more regularization and make model *even* worse.
+Forget `model.eval()` during validation and two things break. First, dropout still zeros neurons during inference, so validation predictions get noisier and worse. Second, BatchNorm uses the current validation batch mean and variance instead of the stable running stats. Small validation batches make those stats noisy, and performance worse. Result: validation loss looks artificially high and noisy. The model appears to generalize worse than it does. You may add more regularization and make the model *even* worse.
 
 ```python
 # THE BUG: No model.eval() during validation
@@ -974,11 +974,11 @@ for step, (inputs, labels) in enumerate(train_loader):
         scheduler.step()  # Only step when the optimizer steps
 ```
 
-If cosine annealing scheduler expects 1000 optimizer steps but steps 4000 times, it finishes full cycle in first quarter of training and spends remaining 75% at minimum LR. Effective learning-rate schedule is completely wrong.
+Suppose the cosine annealing scheduler expects 1000 optimizer steps, but you step 4000 times. It finishes the full cycle in the first quarter of training. Then it spends the remaining 75% at minimum LR. Effective learning-rate schedule is completely wrong.
 
 ### Wrong Dtype: Integer Inputs to Floating-Point Operations
 
-If you pass `torch.int64` where `torch.float32` is expected, PyTorch often handles it silently — but gradients do not flow through integer ops. For our sentiment classifier, token IDs should be `torch.long` for embedding lookup, but if you cast embedding output or another intermediate value to int, gradients die silently.
+You pass `torch.int64` where `torch.float32` is expected. PyTorch often handles it silently. But gradients do not flow through integer ops. For our sentiment classifier, token IDs should be `torch.long` for embedding lookup. But if you cast the embedding output, or another intermediate value, to int, gradients die silently.
 
 ```python
 # Subtle dtype bug example
@@ -1016,7 +1016,7 @@ Computing normalization statistics — mean and standard deviation — on whole 
 
 ### Frozen Pretrained Layers You Forgot About
 
-When fine-tuning pretrained model, like BERT for our sentiment classifier, common pattern is freezing pretrained layers first and training only classifier head. Bug comes later: forgetting to unfreeze pretrained layers when full fine-tuning should start.
+You fine-tune a pretrained model, like BERT for our sentiment classifier. A common pattern is to freeze the pretrained layers first and train only the classifier head. The bug comes later: you forget to unfreeze the pretrained layers when full fine-tuning should start.
 
 ```python
 # Phase 1: Freeze BERT, train only the classifier head
@@ -1036,7 +1036,7 @@ optimizer = torch.optim.AdamW([
 ])
 ```
 
-Forget to unfreeze and model gets only whatever accuracy randomly initialized head can squeeze from fixed BERT features — maybe 85% instead of 93%. Easy wrong conclusion: BERT is not helping. Real problem: fine-tuning stayed frozen.
+Forget to unfreeze, and the model gets only the accuracy a randomly initialized head can squeeze from fixed BERT features. Maybe 85% instead of 93%. Easy wrong conclusion: BERT is not helping. Real problem: fine-tuning stayed frozen.
 
 #### 🔥 Hard-Won Lesson
 
@@ -1063,7 +1063,7 @@ print(f"Frozen parameters: {total_params - trainable_params:,}")
 
 ## Gradient Clipping: The Safety Net
 
-Gradient clipping is technique you almost always want. Real question is not "should I clip?" but "what threshold?" Idea is simple: if one batch produces unusually large gradient — outlier input, numerical edge case, or unlucky sample mix — cap gradient magnitude before applying update. Direction stays same. Step size gets limited.
+Gradient clipping is technique you almost always want. Real question is not "should I clip?" but "what threshold?" The idea is simple. One batch produces an unusually large gradient: an outlier input, a numerical edge case, or an unlucky sample mix. Cap the gradient magnitude before applying the update. Direction stays the same. Step size gets limited.
 
 ### How clip\_grad\_norm\_ Works
 
@@ -1075,7 +1075,7 @@ If `||g|| > max_norm`: scale every gradient by `max_norm / ||g||`
 
 If `||g|| <= max_norm`: do nothing
 
-This is global operation — all parameters together, not each parameter alone. Important reason: relative gradient magnitudes across layers stay preserved. If layer A has norm 5 and layer B has norm 3, total norm is 5.83, and you clip to 1.0, both get scaled by 1.0/5.83 ≈ 0.17. Layer A becomes 0.86, layer B 0.51 — same ratio as before. Per-parameter clipping would distort those ratios.
+This is global operation — all parameters together, not each parameter alone. Important reason: relative gradient magnitudes across layers stay preserved. Suppose layer A has norm 5 and layer B has norm 3. The total norm is 5.83. If you clip to 1.0, both get scaled by 1.0/5.83 ≈ 0.17. Layer A becomes 0.86, and layer B becomes 0.51. That is the same ratio as before. Per-parameter clipping would distort those ratios.
 
 <figure class="dg">
 <svg viewBox="0 0 480 282" role="img" aria-label="A gradient vector g equal to 5 and 3, length 5.83, drawn from the origin. A dashed circle of radius 1 marks max_norm. The clipped vector 0.86 and 0.51 points the same way but ends on the circle.">
@@ -1097,7 +1097,7 @@ This is global operation — all parameters together, not each parameter alone. 
 <text class="s ok" x="326" y="238">A: 5 → 0.86</text>
 <text class="s ok" x="326" y="256">B: 3 → 0.51</text>
 </svg>
-<figcaption>Clipping shrinks the whole gradient to length 1 along the same direction, so layer A and layer B keep their 5 to 3 ratio.</figcaption>
+<figcaption>Clipping shrinks the whole gradient to length 1 along the same direction. So layer A and layer B keep their 5 to 3 ratio.</figcaption>
 </figure>
 
 ```python
@@ -1121,7 +1121,7 @@ writer.add_scalar('train/grad_norm_preclip', grad_norm.item(), global_step)
 
 No universal best value, but good defaults and tuning method exist. HuggingFace Transformers uses `max_norm=1.0` for BERT-style models, and that works for most transformers. RNNs and LSTMs often use 0.5 to 5.0. CNNs with BatchNorm may not need clipping because BatchNorm already stabilizes gradient magnitudes.
 
-Practical method: start without clipping, log gradient norms for first hundred steps, inspect distribution, then set threshold around 90th or 95th percentile. That clips truly anomalous batches while leaving normal training alone.
+Practical method: start without clipping. Log gradient norms for the first hundred steps. Inspect the distribution. Then set the threshold around the 90th or 95th percentile. That clips truly anomalous batches while leaving normal training alone.
 
 | **Architecture** | **Typical max\_norm** | **Notes** |
 |---|---|---|
@@ -1168,7 +1168,7 @@ Initial weight values choose optimizer's starting point. Get them wrong and mode
 
 ### The Core Problem
 
-Consider layer `y = Wx` where `x` has *n* inputs and `W` is weight matrix. Each element of `y` is sum of *n* terms: `y_j = sum(W_ji * x_i)`. If each weight `W_ji` has variance `Var(w)` and each input `x_i` has variance `Var(x)`, with independence, then variance of `y_j` is:
+Consider layer `y = Wx` where `x` has *n* inputs and `W` is weight matrix. Each element of `y` is a sum of *n* terms: `y_j = sum(W_ji * x_i)`. Each weight `W_ji` has variance `Var(w)`. Each input `x_i` has variance `Var(x)`. With independence, the variance of `y_j` is:
 
 `Var(y) = n × Var(w) × Var(x)`
 
@@ -1200,12 +1200,12 @@ Goal: choose `Var(w)` so `n × Var(w) ≈ 1`, meaning `Var(w) = 1/n`. Then activ
 <text class="s m" x="400" y="280" text-anchor="end">layer →</text>
 <text class="s m" x="66" y="24">activation variance (log scale)</text>
 </svg>
-<figcaption>Each layer multiplies the signal size by n·Var(w), so after 10 layers a factor of 2 or 0.5 becomes 1024× or 0.001×.</figcaption>
+<figcaption>Each layer multiplies the signal size by n·Var(w). So after 10 layers, a factor of 2 or 0.5 becomes 1024× or 0.001×.</figcaption>
 </figure>
 
 ### Xavier / Glorot Initialization (2010)
 
-Xavier Glorot and Yoshua Bengio proposed initializing weights with variance `2 / (fan_in + fan_out)`, where `fan_in` is number of input neurons and `fan_out` is number of output neurons. Averaging fan\_in and fan\_out keeps both forward-pass activations and backward-pass gradients at stable variance. Derivation assumes linear activations or tanh, which is near-linear around zero.
+Xavier Glorot and Yoshua Bengio proposed initializing weights with variance `2 / (fan_in + fan_out)`. Here `fan_in` is the number of input neurons, and `fan_out` is the number of output neurons. Averaging fan\_in and fan\_out keeps both forward-pass activations and backward-pass gradients at stable variance. The derivation assumes linear activations or tanh, which is near-linear around zero.
 
 ```python
 # Xavier/Glorot initialization — designed for tanh or sigmoid
@@ -1247,7 +1247,7 @@ init.kaiming_normal_(linear.weight, a=0.01, nonlinearity='leaky_relu')
 
 ### PyTorch Defaults
 
-PyTorch defaults: `nn.Linear` uses Kaiming Uniform, He variant. Good default for ReLU networks. `nn.Conv2d` also uses Kaiming Uniform. `nn.Embedding` initializes from N(0, 1). `nn.LSTM` initializes weights from U(-1/sqrt(hidden\_size), 1/sqrt(hidden\_size)). In practice these defaults work for most architectures. Manual initialization is usually needed only when symptoms appear, like vanishing activations in deep nets or instability in first few steps.
+PyTorch defaults: `nn.Linear` uses Kaiming Uniform, He variant. Good default for ReLU networks. `nn.Conv2d` also uses Kaiming Uniform. `nn.Embedding` initializes from N(0, 1). `nn.LSTM` initializes weights from U(-1/sqrt(hidden\_size), 1/sqrt(hidden\_size)). In practice these defaults work for most architectures. You usually need manual initialization only when symptoms appear. Examples: vanishing activations in deep nets, or instability in the first few steps.
 
 ### BatchNorm Makes Initialization Matter Less
 
@@ -1441,7 +1441,7 @@ Debugging deep learning training is not about memorizing every failure mode. It 
 
 ## Recall
 1. What is the single-batch overfit test, and what result should you expect?
-2. What initial loss do you expect for a 10-class classifier, and what does it mean if the loss is far from it?
+2. What initial loss do you expect for a 10-class classifier? What does it mean if the loss is far from it?
 3. Why does the double softmax bug not crash, and how do you fix it?
 4. Name four sources of nondeterminism in a PyTorch training pipeline.
 5. How does `clip_grad_norm_` scale gradients, and why is it a global operation?
@@ -1449,8 +1449,8 @@ Debugging deep learning training is not about memorizing every failure mode. It 
 <details><summary>Answers</summary>
 
 1. Train on one fixed batch for 500-1000 steps. Loss should drop near zero (for the 2-class example, below 0.01 after 500 steps) and accuracy should reach 1.0. If not, you have a bug.
-2. `-log(1/10) = log(10) ≈ 2.303`. Much lower means class bias before training (maybe a leak or bad last-layer bias); much higher means the loss computes something unexpected, such as a double softmax.
-3. `nn.CrossEntropyLoss` already applies log-softmax, so the loss is still valid and gradients still flow; only the landscape is distorted and accuracy drops. Return raw logits from the model.
+2. `-log(1/10) = log(10) ≈ 2.303`. Much lower means class bias before training (maybe a leak or bad last-layer bias). Much higher means the loss computes something unexpected, such as a double softmax.
+3. `nn.CrossEntropyLoss` already applies log-softmax. So the loss is still valid and gradients still flow. Only the landscape is distorted and accuracy drops. Return raw logits from the model.
 4. Any four of: separate Python, NumPy and PyTorch RNGs; CUDA atomic ops; cuDNN benchmark mode and non-deterministic algorithms; DataLoader worker random states; Python hash randomization.
 5. If total norm `||g||` is above `max_norm`, every gradient is scaled by `max_norm / ||g||`; otherwise nothing changes. It uses all parameters together so relative gradient sizes across layers stay the same.
 
