@@ -3321,10 +3321,16 @@
        "kind": "topic",
        "id": "t167",
        "title": "Dimensionality reduction (PCA → manifold learning → t-SNE → UMAP)",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/167-dimensionality-reduction-pca-manifold-learning-t-sne-umap.html",
+       "source": "content/pages/167.md",
+       "deep_dives": [
+        {
+         "title": "167 — Dimensionality reduction (PCA → manifold learning → t-SNE → UMAP)",
+         "url": "topics/t167-dimensionality-reduction.html",
+         "source": "content/topics/t167-dimensionality-reduction/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7647,6 +7653,7 @@
   "notes/ensemble-methods.html",
   "notes/time-series-forecasting.html",
   "notes/supervised-learning-nice-to-know-supervised-learning.html",
+  "learn/167-dimensionality-reduction-pca-manifold-learning-t-sne-umap.html",
   "notes/clustering.html",
   "notes/dimensionality-reduction.html",
   "notes/anomaly-detection.html",
