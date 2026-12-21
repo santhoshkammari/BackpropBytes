@@ -267,6 +267,12 @@ hr{border:0;height:1px;background:var(--faint);margin:40px 0}
 ul.rows{list-style:none;padding:0;margin:0;border-top:1px solid var(--faint)}ul.rows li{border-bottom:1px solid var(--faint);max-width:none}
 ul.rows li>a,ul.rows li>span{display:flex;gap:12px;align-items:baseline;padding:10px 4px;color:var(--fg);text-decoration:none;font-size:14px}
 ul.rows li>a:hover{background:var(--band);color:var(--ink)}ul.rows li.up>span{color:var(--mut)}
+.further{margin:8px 0 30px;font-size:13px}
+.further>b{display:block;font-size:11px;font-weight:500;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);margin-bottom:6px}
+.further>b::before{content:"";display:inline-block;width:18px;height:3px;background:var(--rule);vertical-align:middle;margin-right:10px}
+.further ul{list-style:none;margin:0;padding:0 0 0 2px;border-left:1px solid var(--faint)}
+.further li{padding:3px 0 3px 14px;color:var(--mut);max-width:var(--measure);line-height:1.55}
+.further li a{color:var(--fg)}
 .n{color:var(--ink);font-variant-numeric:tabular-nums;min-width:2.4em;font-size:12px}
 .b{font-size:10px;padding:2px 7px;border-radius:2px;border:1px solid var(--mark);white-space:nowrap;margin-left:auto;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)}
 .b.done{color:var(--ok);border-color:var(--ok)}.b.up{background:var(--faint);border-color:var(--faint)}.b.wip{color:var(--ink);border-color:var(--rule)}
@@ -504,6 +510,30 @@ def crumbs_for(p, s, *more):
     return [("Home", "index.html"), (p, part_url[p]), (s, sec_url(p, s))] + list(more)
 
 
+FR_ITEM = re.compile(r"^- \[(.+?)\]\((\S+)\)\s*[—–-]\s*(.+)$")
+
+
+def norm_key(s):
+    return re.sub(r"[\u2010-\u2015]", "-", s).strip()
+
+
+def further_by_section(text):
+    """Section title -> [(title, url, why)] from the '**Further reading**' blocks in a syllabus file."""
+    out, sec, cur = {}, None, None
+    for ln in text.split("\n"):
+        if ln.startswith("## "):
+            sec, cur = re.sub(r"\s*\(\d+\)\s*$", "", ln[3:].strip()), None
+        elif ln.strip() == "**Further reading**":
+            cur = out.setdefault(sec, [])
+        elif cur is not None:
+            m = FR_ITEM.match(ln.strip())
+            if m:
+                cur.append(m.groups())
+            elif ln.strip():
+                cur = None
+    return out
+
+
 def section_box(p, s, here, depth=1):
     """'In this section' list on topic, long-read and guide pages: the other pages that sit beside this one."""
     up = "../" * depth
@@ -621,6 +651,7 @@ for pi, p in enumerate(parts):
     b = [f"<h1>{esc(p)}</h1><p class='muted'>{dn} of {len(ts)} topics done"
          + (f" · <a href='../{syllabus[p]['url']}'>full syllabus ({syllabus[p]['count']} subtopics)</a>" if p in syllabus else "")
          + f"</p><div class='bar'><i style='width:{pct}%'></i></div>"]
+    fr = {norm_key(k): v for k, v in further_by_section(syllabus[p]["text"]).items()} if p in syllabus else {}
     for s in sections_of[p]:
         b.append(f"<h2 id='{slug(s)}'>{esc(s)}</h2><ul class='rows'>")
         for t in [x for x in ts if x["section"] == s]:
@@ -633,6 +664,10 @@ for pi, p in enumerate(parts):
         for g in guides_in(p, s):
             b.append(f"<li id='{g['id']}'><a href='../{g['url']}'><span class='n'>guide</span><span>{esc(g['title'])}</span><span class='b wip'>{len(g['sections'])} sections</span></a></li>")
         b.append("</ul>")
+        if fr.get(norm_key(s)):
+            b.append("<div class='further'><b>Further reading</b><ul>")
+            b += [f"<li><a href='{esc(u)}'>{esc(t)}</a> · {esc(w)}</li>" for t, u, w in fr[norm_key(s)]]
+            b.append("</ul></div>")
     ex = [d for d in dives if d["part"] == p and not d["topic"]]
     if ex:
         b.append("<h2 id='deep-dives'>Deep dives</h2><ul class='rows'>")
