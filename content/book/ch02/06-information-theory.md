@@ -338,7 +338,7 @@ Estimation is hard part. Exact mutual information needs true joint distribution,
 
 ### Contrastive Learning and InfoNCE
 
-Modern contrastive learning (SimCLR, CPC, CLIP) has clean information-theoretic interpretation. **InfoNCE loss**, introduced by van den Oord et al. in 2018, is lower bound on mutual information between two views of same data point. When CLIP aligns image and text embeddings, it maximizes mutual information between visual and linguistic representations of same concept.
+Modern contrastive learning (SimCLR, CPC, CLIP, and SigLIP since 2023) has clean information-theoretic interpretation. **InfoNCE loss**, introduced by van den Oord et al. in 2018, is lower bound on mutual information between two views of same data point. When CLIP aligns image and text embeddings, it maximizes mutual information between visual and linguistic representations of same concept.
 
 In **InfoGAN**, generator maximizes mutual information between subset of latent codes and generated output. Result: those latent codes learn to control interpretable, disentangled factors like rotation, thickness, and style. High mutual information means code actually *determines* variation.
 
