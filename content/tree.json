@@ -4503,10 +4503,16 @@
        "kind": "topic",
        "id": "t260",
        "title": "The blocks",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/260-the-blocks.html",
+       "source": "content/pages/260.md",
+       "deep_dives": [
+        {
+         "title": "260 — The blocks",
+         "url": "topics/t260-the-blocks.html",
+         "source": "content/topics/t260-the-blocks/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7671,6 +7677,7 @@
   "notes/state-space-models-mamba.html",
   "notes/interpretability-efficient-architectures.html",
   "notes/sequence-models-attention-nice-to-know-the-transformer-variant-zoo.html",
+  "learn/260-the-blocks.html",
   "notes/cnn-building-blocks.html",
   "notes/architecture-evolution.html",
   "notes/transfer-learning.html",
