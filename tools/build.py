@@ -105,6 +105,7 @@ def write(rel, content):
 
 # ---------------- load data (one tree: see tools/tree.py and content/tree.json) ----------------
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import icons
 import tree as treemod
 T = treemod.load(SRC)
 treemod.dump(T, SRC)  # keep content/tree.json in step with what is built
@@ -251,6 +252,8 @@ h1{font:400 clamp(36px,4.4vw,58px)/1.05 var(--serif);letter-spacing:-.025em;marg
 h2{font:400 clamp(26px,2.8vw,36px)/1.1 var(--serif);letter-spacing:-.02em;margin:1.6em 0 .5em;overflow-wrap:anywhere}
 h2::before{content:"";display:block;width:18px;height:3px;background:var(--rule);margin-bottom:14px}
 h3{font:500 13px/1.4 var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--ink);margin:1.9em 0 .6em}
+h2 .secicon{display:inline-block;line-height:0;margin-right:.35em;vertical-align:-.16em}
+h2 .secicon svg{display:inline-block;height:auto}
 h4,h5,h6{font:500 14px/1.4 var(--mono);margin:1.5em 0 .5em}
 h1 em,h2 em{color:var(--mut)}
 p,li,dd,blockquote{max-width:var(--measure)}
@@ -622,7 +625,7 @@ for pi, p in enumerate(parts):
          + (f" · <a href='../{syllabus[p]['url']}'>full syllabus ({syllabus[p]['count']} subtopics)</a>" if p in syllabus else "")
          + f"</p><div class='bar'><i style='width:{pct}%'></i></div>"]
     for s in sections_of[p]:
-        b.append(f"<h2 id='{slug(s)}'>{esc(s)}</h2><ul class='rows'>")
+        b.append(f"<h2 id='{slug(s)}'>{icons.section_icon(p, s)}{esc(s)}</h2><ul class='rows'>")
         for t in [x for x in ts if x["section"] == s]:
             lab = {"done": "Done", "wip": "In progress", "up": "Upcoming"}[t["status"]]
             inner = f"<span class='n'>{t['id']}</span><span>{esc(t['task'])}</span><span class='b {t['status']}'>{lab}</span>"
