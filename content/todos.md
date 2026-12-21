@@ -287,7 +287,7 @@ Status: ✅ Done · 🟡 In progress · ⬜ Todo
 | 279 | 07 Computer Vision | Segmentation | Dense-prediction lineage: FCN → U-Net → DeepLab → universal | ⬜ Todo |
 | 280 | 07 Computer Vision | Segmentation | Promptable foundation lineage: SAM | ⬜ Todo |
 | 281 | 07 Computer Vision | Segmentation | Losses & metrics | ⬜ Todo |
-| 282 | 07 Computer Vision | Segmentation | Medical imaging | ⬜ Todo |
+| 282 | 07 Computer Vision | Segmentation | Medical imaging | ✅ Done |
 | 283 | 07 Computer Vision | Representation Learning & Foundation Models | Self-supervised: contrastive → non-contrastive → masked → self-distillation | ⬜ Todo |
 | 284 | 07 Computer Vision | Representation Learning & Foundation Models | Language-supervised: CLIP family | ⬜ Todo |
 | 285 | 07 Computer Vision | Representation Learning & Foundation Models | The foundation-model paradigm | ⬜ Todo |

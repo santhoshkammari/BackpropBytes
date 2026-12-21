@@ -4769,10 +4769,16 @@
        "kind": "topic",
        "id": "t282",
        "title": "Medical imaging",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/282-medical-imaging.html",
+       "source": "content/pages/282.md",
+       "deep_dives": [
+        {
+         "title": "282 — Medical imaging",
+         "url": "topics/t282-medical-imaging.html",
+         "source": "content/topics/t282-medical-imaging/report.md"
+        }
+       ]
       }
      ]
     },
@@ -7676,6 +7682,7 @@
   "notes/transfer-learning.html",
   "notes/image-augmentation.html",
   "notes/detection-segmentation.html",
+  "learn/282-medical-imaging.html",
   "notes/modern-vision.html",
   "notes/cnns-computer-vision-nice-to-know-cnns-computer-vision.html",
   "notes/interpretability-visualization.html",
