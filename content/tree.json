@@ -6297,6 +6297,39 @@
        "url": null,
        "source": null,
        "deep_dives": []
+      },
+      {
+       "kind": "guide",
+       "id": "guide-agents-capstone",
+       "title": "Capstone: The Research Desk",
+       "url": "agents-capstone/index.html",
+       "source": "content/deepdives/agents-capstone",
+       "pages": [
+        {
+         "title": "The brief",
+         "url": "agents-capstone/01-the-brief.html"
+        },
+        {
+         "title": "The corpus and the starter kit",
+         "url": "agents-capstone/02-corpus-and-starter.html"
+        },
+        {
+         "title": "Milestones",
+         "url": "agents-capstone/03-milestones.html"
+        },
+        {
+         "title": "Rubric",
+         "url": "agents-capstone/04-rubric.html"
+        },
+        {
+         "title": "The reference solution",
+         "url": "agents-capstone/05-reference-solution.html"
+        },
+        {
+         "title": "The whole guide on one page",
+         "url": "agents-capstone/all.html"
+        }
+       ]
       }
      ]
     }
@@ -7710,6 +7743,12 @@
   "notes/emerging-patterns-the-frontier-is-shifting-under-our-feet.html",
   "notes/large-language-models-nice-to-know-the-weird-wild-edges-of-llms.html",
   "notes/agentic-ai.html",
+  "agents-capstone/index.html",
+  "agents-capstone/01-the-brief.html",
+  "agents-capstone/02-corpus-and-starter.html",
+  "agents-capstone/03-milestones.html",
+  "agents-capstone/04-rubric.html",
+  "agents-capstone/05-reference-solution.html",
   "notes/rag-semantic-search.html",
   "notes/reinforcement-learning.html",
   "notes/classic-generative-models.html",
