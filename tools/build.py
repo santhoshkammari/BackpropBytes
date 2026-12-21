@@ -116,6 +116,22 @@ reads_in = lambda p, s: [r for r in reads if r["part"] == p and r["section"] == 
 guides_in = lambda p, s: [g for g in guides if g["part"] == p and g["section"] == s]
 pos = {u: i for i, (_, u) in enumerate(order)}
 
+# Runnable notebooks: notebooks/<part number>/<section slug>.ipynb, opened in Colab from the part page.
+NBROOT = os.path.join(os.path.dirname(os.path.abspath(SRC)), "notebooks")
+COLAB = "https://colab.research.google.com/github/santhoshkammari/BackpropBytes/blob/main/"
+notebooks = {}
+for p in parts:
+    nd = os.path.join(NBROOT, p[:2])
+    if os.path.isdir(nd):
+        for f in sorted(os.listdir(nd)):
+            if f.endswith(".ipynb"):
+                notebooks[(p, f[:-6])] = "notebooks/%s/%s" % (p[:2], f)
+
+
+def colab_badge(nb):
+    return (f"<p class='nbl'><a class='colab' href='{COLAB}{nb}' target='_blank' rel='noopener'>"
+            "<span class='ci' aria-hidden='true'></span>Open in Colab<span class='cm'>notebook</span></a></p>")
+
 
 def prev_next(url):
     i = pos.get(url)
@@ -270,6 +286,11 @@ ul.rows li>a:hover{background:var(--band);color:var(--ink)}ul.rows li.up>span{co
 .n{color:var(--ink);font-variant-numeric:tabular-nums;min-width:2.4em;font-size:12px}
 .b{font-size:10px;padding:2px 7px;border-radius:2px;border:1px solid var(--mark);white-space:nowrap;margin-left:auto;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)}
 .b.done{color:var(--ok);border-color:var(--ok)}.b.up{background:var(--faint);border-color:var(--faint)}.b.wip{color:var(--ink);border-color:var(--rule)}
+.nbl{margin:-4px 0 14px}
+.colab{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--mark);border-radius:999px;padding:4px 12px;font-size:12px;text-decoration:none;color:var(--fg);text-transform:lowercase}
+.colab:hover{border-color:var(--rule);color:var(--ink)}
+.colab .ci{width:0;height:0;border-left:7px solid var(--rule);border-top:5px solid transparent;border-bottom:5px solid transparent}
+.colab .cm{color:var(--mut);font-size:10px;letter-spacing:.06em;text-transform:uppercase}
 .chips{display:flex;gap:10px 20px;flex-wrap:wrap;align-items:center;margin:18px 0 4px;font-size:14px}
 .chips a{color:var(--fg)}
 .btn,.chips a.pri{display:inline-flex;align-items:center;gap:.5em;font:500 14px/1 var(--mono);padding:11px 16px 12px;border-radius:999px;border:1px solid var(--accent);background:var(--accent);color:var(--on-accent);text-decoration:none;transition:background-color .2s,color .2s,border-color .2s}
@@ -621,8 +642,14 @@ for pi, p in enumerate(parts):
     b = [f"<h1>{esc(p)}</h1><p class='muted'>{dn} of {len(ts)} topics done"
          + (f" · <a href='../{syllabus[p]['url']}'>full syllabus ({syllabus[p]['count']} subtopics)</a>" if p in syllabus else "")
          + f"</p><div class='bar'><i style='width:{pct}%'></i></div>"]
+    if any(k[0] == p for k in notebooks):
+        b.append("<p class='muted'>Every section has a runnable notebook: open it in Colab and work through the exercises.</p>")
     for s in sections_of[p]:
-        b.append(f"<h2 id='{slug(s)}'>{esc(s)}</h2><ul class='rows'>")
+        b.append(f"<h2 id='{slug(s)}'>{esc(s)}</h2>")
+        nb = notebooks.get((p, slug(s)))
+        if nb:
+            b.append(colab_badge(nb))
+        b.append("<ul class='rows'>")
         for t in [x for x in ts if x["section"] == s]:
             lab = {"done": "Done", "wip": "In progress", "up": "Upcoming"}[t["status"]]
             inner = f"<span class='n'>{t['id']}</span><span>{esc(t['task'])}</span><span class='b {t['status']}'>{lab}</span>"
