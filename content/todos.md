@@ -145,7 +145,7 @@ Status: ✅ Done · 🟡 In progress · ⬜ Todo
 | 137 | 04 Classical Machine Learning | Data Preparation & Feature Engineering | Creating features | ⬜ Todo |
 | 138 | 04 Classical Machine Learning | Data Preparation & Feature Engineering | Feature selection | ⬜ Todo |
 | 139 | 04 Classical Machine Learning | Data Preparation & Feature Engineering | Preprocessing pipelines | ⬜ Todo |
-| 140 | 04 Classical Machine Learning | Data Preparation & Feature Engineering | Class imbalance | ⬜ Todo |
+| 140 | 04 Classical Machine Learning | Data Preparation & Feature Engineering | Class imbalance | ✅ Done |
 | 141 | 04 Classical Machine Learning | Data Preparation & Feature Engineering | Labels, validation & drift | ⬜ Todo |
 | 142 | 04 Classical Machine Learning | Model Selection, Hyperparameter Tuning & Experiment Tracking | Baselines and earning complexity | ⬜ Todo |
 | 143 | 04 Classical Machine Learning | Model Selection, Hyperparameter Tuning & Experiment Tracking | Hyperparameter search lineage | ⬜ Todo |
