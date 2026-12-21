@@ -3276,10 +3276,16 @@
        "kind": "topic",
        "id": "t162",
        "title": "Density-based lineage (DBSCAN → OPTICS → HDBSCAN)",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/162-density-based-lineage-dbscan-optics-hdbscan.html",
+       "source": "content/pages/162.md",
+       "deep_dives": [
+        {
+         "title": "162 — Density-based lineage (DBSCAN → OPTICS → HDBSCAN)",
+         "url": "topics/t162-density-based-lineage.html",
+         "source": "content/topics/t162-density-based-lineage/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7647,6 +7653,7 @@
   "notes/ensemble-methods.html",
   "notes/time-series-forecasting.html",
   "notes/supervised-learning-nice-to-know-supervised-learning.html",
+  "learn/162-density-based-lineage-dbscan-optics-hdbscan.html",
   "notes/clustering.html",
   "notes/dimensionality-reduction.html",
   "notes/anomaly-detection.html",
