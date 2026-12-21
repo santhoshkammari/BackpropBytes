@@ -193,7 +193,7 @@ Status: ✅ Done · 🟡 In progress · ⬜ Todo
 | 185 | 05 Deep Learning | Backpropagation, Gradient Flow & Normalization | Backpropagation & autograd | ⬜ Todo |
 | 186 | 05 Deep Learning | Backpropagation, Gradient Flow & Normalization | Vanishing & exploding gradients — and the fixes | ⬜ Todo |
 | 187 | 05 Deep Learning | Backpropagation, Gradient Flow & Normalization | Normalization lineage: BatchNorm → LayerNorm → RMSNorm | ⬜ Todo |
-| 188 | 05 Deep Learning | PyTorch & the Training Loop | Tensors & devices | ⬜ Todo |
+| 188 | 05 Deep Learning | PyTorch & the Training Loop | Tensors & devices | ✅ Done |
 | 189 | 05 Deep Learning | PyTorch & the Training Loop | Autograd in PyTorch | ⬜ Todo |
 | 190 | 05 Deep Learning | PyTorch & the Training Loop | nn.Module | ⬜ Todo |
 | 191 | 05 Deep Learning | PyTorch & the Training Loop | Data pipeline | ⬜ Todo |
