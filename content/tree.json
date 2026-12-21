@@ -5423,6 +5423,79 @@
        "url": "notes/llm-families-architecture.html",
        "old_url": "book/ch12-02-llm-families-architecture.html",
        "source": "content/book/ch12/02-llm-families-architecture.md"
+      },
+      {
+       "kind": "guide",
+       "id": "guide-transformers",
+       "title": "Hugging Face Transformers, the whole system: a deep dive from the code",
+       "url": "transformers/index.html",
+       "source": "content/deepdives/transformers",
+       "pages": [
+        {
+         "title": "01. Entrypoints, lazy imports and configuration",
+         "url": "transformers/01-entrypoints-and-configuration.html"
+        },
+        {
+         "title": "02. PreTrainedModel and the modeling core",
+         "url": "transformers/02-pre-trained-model-and-the-modeling-core.html"
+        },
+        {
+         "title": "03. Loading a checkpoint: from_pretrained to weights",
+         "url": "transformers/03-loading-a-checkpoint.html"
+        },
+        {
+         "title": "04. Auto classes and the model registry",
+         "url": "transformers/04-auto-classes.html"
+        },
+        {
+         "title": "05. Attention: the interface, the backends and the masks",
+         "url": "transformers/05-attention-and-masks.html"
+        },
+        {
+         "title": "06. One model family end to end: Qwen3 and Qwen3-MoE",
+         "url": "transformers/06-one-model-family.html"
+        },
+        {
+         "title": "07. Tokenizers: slow, fast and everything around them",
+         "url": "transformers/07-tokenizers.html"
+        },
+        {
+         "title": "08. Processors and multimodal inputs",
+         "url": "transformers/08-processors-and-multimodal-inputs.html"
+        },
+        {
+         "title": "09. Generation: the generate() loop",
+         "url": "transformers/09-generation.html"
+        },
+        {
+         "title": "10. Decoding strategies, logits processors and continuous batching",
+         "url": "transformers/10-decoding-strategies.html"
+        },
+        {
+         "title": "11. KV caches",
+         "url": "transformers/11-kv-caches.html"
+        },
+        {
+         "title": "12. Training: Trainer, TrainingArguments and optimization",
+         "url": "transformers/12-training.html"
+        },
+        {
+         "title": "13. Quantization and hardware integrations",
+         "url": "transformers/13-quantization-and-integrations.html"
+        },
+        {
+         "title": "14. Pipelines, CLI, distributed, exporters and the remaining edges",
+         "url": "transformers/14-pipelines-cli-distributed-exporters.html"
+        },
+        {
+         "title": "15. The full Transformers source tree",
+         "url": "transformers/15-source-tree.html"
+        },
+        {
+         "title": "The whole guide on one page",
+         "url": "transformers/all.html"
+        }
+       ]
       }
      ]
     },
@@ -7686,6 +7759,22 @@
   "notes/natural-language-processing-nice-to-know-natural-language-processing.html",
   "notes/llm-training-pretraining-scaling-fundamentals.html",
   "notes/llm-families-architecture.html",
+  "transformers/index.html",
+  "transformers/01-entrypoints-and-configuration.html",
+  "transformers/02-pre-trained-model-and-the-modeling-core.html",
+  "transformers/03-loading-a-checkpoint.html",
+  "transformers/04-auto-classes.html",
+  "transformers/05-attention-and-masks.html",
+  "transformers/06-one-model-family.html",
+  "transformers/07-tokenizers.html",
+  "transformers/08-processors-and-multimodal-inputs.html",
+  "transformers/09-generation.html",
+  "transformers/10-decoding-strategies.html",
+  "transformers/11-kv-caches.html",
+  "transformers/12-training.html",
+  "transformers/13-quantization-and-integrations.html",
+  "transformers/14-pipelines-cli-distributed-exporters.html",
+  "transformers/15-source-tree.html",
   "notes/alignment-safety.html",
   "notes/efficient-llms-quantization-peft.html",
   "notes/llm-production-serving-inference.html",
