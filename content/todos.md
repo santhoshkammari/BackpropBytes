@@ -128,7 +128,7 @@ Status: ✅ Done · 🟡 In progress · ⬜ Todo
 | 120 | 04 Classical Machine Learning | Foundations & the End-to-End Workflow | The scikit-learn estimator API | ⬜ Todo |
 | 121 | 04 Classical Machine Learning | Foundations & the End-to-End Workflow | Learning theory: what learning can promise | ⬜ Todo |
 | 122 | 04 Classical Machine Learning | Generalization: Bias–Variance, Regularization & Optimization | Bias–variance tradeoff | ⬜ Todo |
-| 123 | 04 Classical Machine Learning | Generalization: Bias–Variance, Regularization & Optimization | Regularization toolkit | ⬜ Todo |
+| 123 | 04 Classical Machine Learning | Generalization: Bias–Variance, Regularization & Optimization | Regularization toolkit | ✅ Done |
 | 124 | 04 Classical Machine Learning | Generalization: Bias–Variance, Regularization & Optimization | Beyond the classical U-curve | ⬜ Todo |
 | 125 | 04 Classical Machine Learning | Generalization: Bias–Variance, Regularization & Optimization | Loss & gradient-based optimization | ⬜ Todo |
 | 126 | 04 Classical Machine Learning | Honest Evaluation: Splits, Cross-Validation, Leakage & Metrics | Splitting the data | ⬜ Todo |
