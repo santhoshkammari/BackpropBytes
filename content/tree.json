@@ -5282,6 +5282,21 @@
        "deep_dives": []
       },
       {
+       "kind": "topic",
+       "id": "t617",
+       "title": "Speech: ASR and TTS",
+       "status": "done",
+       "url": "learn/617-speech-asr-and-tts.html",
+       "source": "content/pages/617.md",
+       "deep_dives": [
+        {
+         "title": "617 — Speech: ASR and TTS",
+         "url": "topics/617-speech-asr-and-tts.html",
+         "source": "content/topics/617-speech-asr-and-tts/report.md"
+        }
+       ]
+      },
+      {
        "kind": "read",
        "id": "read-ch11-05",
        "title": "Nice to know: Natural Language Processing",
@@ -7683,6 +7698,7 @@
   "notes/embeddings-tokenization.html",
   "notes/the-nlp-task-landscape.html",
   "notes/text-generation-and-translation.html",
+  "learn/617-speech-asr-and-tts.html",
   "notes/natural-language-processing-nice-to-know-natural-language-processing.html",
   "notes/llm-training-pretraining-scaling-fundamentals.html",
   "notes/llm-families-architecture.html",
