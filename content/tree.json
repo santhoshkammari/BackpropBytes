@@ -2819,10 +2819,16 @@
        "kind": "topic",
        "id": "t131",
        "title": "Choosing metrics & honest uncertainty",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/131-choosing-metrics-honest-uncertainty.html",
+       "source": "content/pages/131.md",
+       "deep_dives": [
+        {
+         "title": "131 — Choosing metrics & honest uncertainty",
+         "url": "topics/131-choosing-metrics-honest-uncertainty.html",
+         "source": "content/topics/131-choosing-metrics-honest-uncertainty/report.md"
+        }
+       ]
       },
       {
        "kind": "read",
@@ -7630,6 +7636,7 @@
   "notes/scikit-learn.html",
   "notes/bias-variance-overfitting.html",
   "notes/ml-optimization.html",
+  "learn/131-choosing-metrics-honest-uncertainty.html",
   "notes/cross-validation.html",
   "notes/evaluation-metrics.html",
   "notes/data-exploration.html",
