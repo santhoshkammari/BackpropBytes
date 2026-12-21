@@ -6005,6 +6005,75 @@
        "url": null,
        "source": null,
        "deep_dives": []
+      },
+      {
+       "kind": "guide",
+       "id": "guide-mcp-python-sdk",
+       "title": "00. Overview: the MCP Python SDK at 159edd3",
+       "url": "mcp-python-sdk/index.html",
+       "source": "content/deepdives/mcp-python-sdk",
+       "pages": [
+        {
+         "title": "01. Entrypoints, packaging and the CLI",
+         "url": "mcp-python-sdk/01-entrypoints-and-cli.html"
+        },
+        {
+         "title": "02. Wire types and protocol versions",
+         "url": "mcp-python-sdk/02-wire-types-and-versions.html"
+        },
+        {
+         "title": "03. The dispatch engine",
+         "url": "mcp-python-sdk/03-dispatch-engine.html"
+        },
+        {
+         "title": "04. Shared utilities",
+         "url": "mcp-python-sdk/04-shared-utilities.html"
+        },
+        {
+         "title": "05. The client and the client session",
+         "url": "mcp-python-sdk/05-client-and-session.html"
+        },
+        {
+         "title": "06. Client transports: stdio, SSE and Streamable HTTP",
+         "url": "mcp-python-sdk/06-client-transports.html"
+        },
+        {
+         "title": "07. OAuth on the client: discovery, registration, tokens and stores",
+         "url": "mcp-python-sdk/07-client-oauth.html"
+        },
+        {
+         "title": "08. The low-level server: Server, ServerRunner, Connection and ServerSession",
+         "url": "mcp-python-sdk/08-server-lowlevel.html"
+        },
+        {
+         "title": "09. MCPServer: the high-level server over functions",
+         "url": "mcp-python-sdk/09-mcpserver.html"
+        },
+        {
+         "title": "10. Server transports: stdio, SSE and Streamable HTTP",
+         "url": "mcp-python-sdk/10-server-transports.html"
+        },
+        {
+         "title": "11. Server runtime: middleware, extensions, subscriptions and sealed state",
+         "url": "mcp-python-sdk/11-server-runtime.html"
+        },
+        {
+         "title": "12. Server auth: OAuth provider, routes and bearer middleware",
+         "url": "mcp-python-sdk/12-server-auth.html"
+        },
+        {
+         "title": "13. Extensions and Skills: packaging new behaviour on both sides",
+         "url": "mcp-python-sdk/13-extensions-and-skills.html"
+        },
+        {
+         "title": "14. Source tree: where everything lives",
+         "url": "mcp-python-sdk/14-source-tree.html"
+        },
+        {
+         "title": "The whole guide on one page",
+         "url": "mcp-python-sdk/all.html"
+        }
+       ]
       }
      ]
     },
@@ -7710,6 +7779,21 @@
   "notes/emerging-patterns-the-frontier-is-shifting-under-our-feet.html",
   "notes/large-language-models-nice-to-know-the-weird-wild-edges-of-llms.html",
   "notes/agentic-ai.html",
+  "mcp-python-sdk/index.html",
+  "mcp-python-sdk/01-entrypoints-and-cli.html",
+  "mcp-python-sdk/02-wire-types-and-versions.html",
+  "mcp-python-sdk/03-dispatch-engine.html",
+  "mcp-python-sdk/04-shared-utilities.html",
+  "mcp-python-sdk/05-client-and-session.html",
+  "mcp-python-sdk/06-client-transports.html",
+  "mcp-python-sdk/07-client-oauth.html",
+  "mcp-python-sdk/08-server-lowlevel.html",
+  "mcp-python-sdk/09-mcpserver.html",
+  "mcp-python-sdk/10-server-transports.html",
+  "mcp-python-sdk/11-server-runtime.html",
+  "mcp-python-sdk/12-server-auth.html",
+  "mcp-python-sdk/13-extensions-and-skills.html",
+  "mcp-python-sdk/14-source-tree.html",
   "notes/rag-semantic-search.html",
   "notes/reinforcement-learning.html",
   "notes/classic-generative-models.html",
