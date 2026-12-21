@@ -5014,10 +5014,16 @@
        "kind": "topic",
        "id": "t300",
        "title": "Sparse counts",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/300-sparse-counts.html",
+       "source": "content/pages/300.md",
+       "deep_dives": [
+        {
+         "title": "300 — Sparse counts",
+         "url": "topics/t300-sparse-counts.html",
+         "source": "content/topics/t300-sparse-counts/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7680,6 +7686,7 @@
   "notes/cnns-computer-vision-nice-to-know-cnns-computer-vision.html",
   "notes/interpretability-visualization.html",
   "notes/text-pipeline-from-raw-text-to-features.html",
+  "learn/300-sparse-counts.html",
   "notes/embeddings-tokenization.html",
   "notes/the-nlp-task-landscape.html",
   "notes/text-generation-and-translation.html",
