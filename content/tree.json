@@ -4682,10 +4682,16 @@
        "kind": "topic",
        "id": "t274",
        "title": "Documents & OCR",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/274-documents-ocr.html",
+       "source": "content/pages/274.md",
+       "deep_dives": [
+        {
+         "title": "274 — Documents & OCR",
+         "url": "topics/t274-documents-ocr.html",
+         "source": "content/topics/t274-documents-ocr/report.md"
+        }
+       ]
       },
       {
        "kind": "read",
@@ -7675,6 +7681,7 @@
   "notes/architecture-evolution.html",
   "notes/transfer-learning.html",
   "notes/image-augmentation.html",
+  "learn/274-documents-ocr.html",
   "notes/detection-segmentation.html",
   "notes/modern-vision.html",
   "notes/cnns-computer-vision-nice-to-know-cnns-computer-vision.html",
