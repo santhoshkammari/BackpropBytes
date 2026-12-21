@@ -5041,10 +5041,16 @@
        "kind": "topic",
        "id": "t303",
        "title": "Contextual embeddings",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/303-contextual-embeddings.html",
+       "source": "content/pages/303.md",
+       "deep_dives": [
+        {
+         "title": "303 — Contextual embeddings",
+         "url": "topics/303-contextual-embeddings.html",
+         "source": "content/topics/303-contextual-embeddings/report.md"
+        }
+       ]
       },
       {
        "kind": "read",
@@ -7680,6 +7686,7 @@
   "notes/cnns-computer-vision-nice-to-know-cnns-computer-vision.html",
   "notes/interpretability-visualization.html",
   "notes/text-pipeline-from-raw-text-to-features.html",
+  "learn/303-contextual-embeddings.html",
   "notes/embeddings-tokenization.html",
   "notes/the-nlp-task-landscape.html",
   "notes/text-generation-and-translation.html",
