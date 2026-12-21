@@ -3953,10 +3953,16 @@
        "kind": "topic",
        "id": "t215",
        "title": "Curriculum learning & data ordering",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/215-curriculum-learning-data-ordering.html",
+       "source": "content/pages/215.md",
+       "deep_dives": [
+        {
+         "title": "215 — Curriculum learning & data ordering",
+         "url": "topics/t215-curriculum-learning-data-ordering.html",
+         "source": "content/topics/t215-curriculum-learning-data-ordering/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7663,6 +7669,7 @@
   "notes/training-techniques-normalization-regularization-gradients.html",
   "notes/training-debugging-stability.html",
   "notes/scaling-efficiency.html",
+  "learn/215-curriculum-learning-data-ordering.html",
   "notes/training-deep-networks-nice-to-know-training-deep-networks.html",
   "notes/recurrent-models-rnn-lstm-gru.html",
   "notes/seq2seq-the-birth-of-attention.html",
