@@ -5490,6 +5490,83 @@
        "url": "notes/alignment-safety.html",
        "old_url": "book/ch12-06-alignment-safety.html",
        "source": "content/book/ch12/06-alignment-safety.md"
+      },
+      {
+       "kind": "guide",
+       "id": "guide-trl",
+       "title": "TRL, the whole system: a deep dive from the code",
+       "url": "trl/index.html",
+       "source": "content/deepdives/trl",
+       "pages": [
+        {
+         "title": "01. Entry points, CLI and training scripts",
+         "url": "trl/01-entrypoints.html"
+        },
+        {
+         "title": "02. The trainer core: base classes, configs, callbacks and shared utilities",
+         "url": "trl/02-trainer-core.html"
+        },
+        {
+         "title": "03. The data pipeline: chat templates, tokenization and packing",
+         "url": "trl/03-data.html"
+        },
+        {
+         "title": "04. SFT: supervised fine-tuning",
+         "url": "trl/04-sft.html"
+        },
+        {
+         "title": "05. DPO: direct preference optimization",
+         "url": "trl/05-dpo.html"
+        },
+        {
+         "title": "06. KTO: Kahneman-Tversky optimization",
+         "url": "trl/06-kto.html"
+        },
+        {
+         "title": "07. GRPO: group relative policy optimization",
+         "url": "trl/07-grpo.html"
+        },
+        {
+         "title": "08. RLOO: REINFORCE leave-one-out",
+         "url": "trl/08-rloo.html"
+        },
+        {
+         "title": "09. Rewards: reward functions and the reward model",
+         "url": "trl/09-reward.html"
+        },
+        {
+         "title": "10. Generation: vLLM, the client and the weight transfer",
+         "url": "trl/10-generation.html"
+        },
+        {
+         "title": "11. Async GRPO: rollout workers, tree packing and environments",
+         "url": "trl/11-async-grpo.html"
+        },
+        {
+         "title": "12. Distillation: on-policy JSD, GKD and the async variants",
+         "url": "trl/12-distillation.html"
+        },
+        {
+         "title": "13. Self-distillation: SDPO, SDFT and IW-OPD",
+         "url": "trl/13-self-distillation.html"
+        },
+        {
+         "title": "14. Experimental trainers: CPO, ORPO, Online DPO, GMPO, GOLD, BEMA",
+         "url": "trl/14-experimental.html"
+        },
+        {
+         "title": "15. Kernels, models and memory: the low-level layer",
+         "url": "trl/15-kernels-models.html"
+        },
+        {
+         "title": "16. The full TRL source tree",
+         "url": "trl/16-source-tree.html"
+        },
+        {
+         "title": "The whole guide on one page",
+         "url": "trl/all.html"
+        }
+       ]
       }
      ]
     },
@@ -7687,6 +7764,23 @@
   "notes/llm-training-pretraining-scaling-fundamentals.html",
   "notes/llm-families-architecture.html",
   "notes/alignment-safety.html",
+  "trl/index.html",
+  "trl/01-entrypoints.html",
+  "trl/02-trainer-core.html",
+  "trl/03-data.html",
+  "trl/04-sft.html",
+  "trl/05-dpo.html",
+  "trl/06-kto.html",
+  "trl/07-grpo.html",
+  "trl/08-rloo.html",
+  "trl/09-reward.html",
+  "trl/10-generation.html",
+  "trl/11-async-grpo.html",
+  "trl/12-distillation.html",
+  "trl/13-self-distillation.html",
+  "trl/14-experimental.html",
+  "trl/15-kernels-models.html",
+  "trl/16-source-tree.html",
   "notes/efficient-llms-quantization-peft.html",
   "notes/llm-production-serving-inference.html",
   "vllm/index.html",
