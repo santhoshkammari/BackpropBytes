@@ -5089,10 +5089,16 @@
        "kind": "topic",
        "id": "t305",
        "title": "Text Classification — Sorting Mail into Bins",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/305-text-classification-sorting-mail-into-bins.html",
+       "source": "content/pages/305.md",
+       "deep_dives": [
+        {
+         "title": "305 — Text Classification: Sorting Mail into Bins",
+         "url": "topics/305-text-classification.html",
+         "source": "content/topics/305-text-classification/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7682,6 +7688,7 @@
   "notes/text-pipeline-from-raw-text-to-features.html",
   "notes/embeddings-tokenization.html",
   "notes/the-nlp-task-landscape.html",
+  "learn/305-text-classification-sorting-mail-into-bins.html",
   "notes/text-generation-and-translation.html",
   "notes/natural-language-processing-nice-to-know-natural-language-processing.html",
   "notes/llm-training-pretraining-scaling-fundamentals.html",
