@@ -5023,10 +5023,16 @@
        "kind": "topic",
        "id": "t301",
        "title": "Static dense embeddings",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/301-static-dense-embeddings.html",
+       "source": "content/pages/301.md",
+       "deep_dives": [
+        {
+         "title": "301 — Static dense embeddings",
+         "url": "topics/t301-static-dense-embeddings.html",
+         "source": "content/topics/t301-static-dense-embeddings/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7680,6 +7686,7 @@
   "notes/cnns-computer-vision-nice-to-know-cnns-computer-vision.html",
   "notes/interpretability-visualization.html",
   "notes/text-pipeline-from-raw-text-to-features.html",
+  "learn/301-static-dense-embeddings.html",
   "notes/embeddings-tokenization.html",
   "notes/the-nlp-task-landscape.html",
   "notes/text-generation-and-translation.html",

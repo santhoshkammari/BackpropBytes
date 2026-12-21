@@ -306,7 +306,7 @@ Status: ✅ Done · 🟡 In progress · ⬜ Todo
 | 298 | 08 NLP & Applications | Text Pipeline: Raw Text to Tokens | Tooling | ⬜ Todo |
 | 299 | 08 NLP & Applications | Representation Lineage: How Text Becomes Numbers | Word2Vec to transformers | ⬜ Todo |
 | 300 | 08 NLP & Applications | Representation Lineage: How Text Becomes Numbers | Sparse counts | ⬜ Todo |
-| 301 | 08 NLP & Applications | Representation Lineage: How Text Becomes Numbers | Static dense embeddings | ⬜ Todo |
+| 301 | 08 NLP & Applications | Representation Lineage: How Text Becomes Numbers | Static dense embeddings | ✅ Done |
 | 302 | 08 NLP & Applications | Representation Lineage: How Text Becomes Numbers | Subword vocabularies | ⬜ Todo |
 | 303 | 08 NLP & Applications | Representation Lineage: How Text Becomes Numbers | Contextual embeddings | ⬜ Todo |
 | 304 | 08 NLP & Applications | The Task Map and How It Is Scored | Traditional NLP tasks | ⬜ Todo |
