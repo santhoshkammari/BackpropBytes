@@ -84,7 +84,7 @@ Status: ✅ Done · 🟡 In progress · ⬜ Todo
 | 76 | 03 Mathematical Foundations | Decompositions & Calculus: Eigen → SVD → PCA → Gradients → Autodiff | Factorizations for solving | ⬜ Todo |
 | 77 | 03 Mathematical Foundations | Decompositions & Calculus: Eigen → SVD → PCA → Gradients → Autodiff | Eigendecomposition | ⬜ Todo |
 | 78 | 03 Mathematical Foundations | Decompositions & Calculus: Eigen → SVD → PCA → Gradients → Autodiff | SVD | ⬜ Todo |
-| 79 | 03 Mathematical Foundations | Decompositions & Calculus: Eigen → SVD → PCA → Gradients → Autodiff | PCA & relatives | ⬜ Todo |
+| 79 | 03 Mathematical Foundations | Decompositions & Calculus: Eigen → SVD → PCA → Gradients → Autodiff | PCA & relatives | ✅ Done |
 | 80 | 03 Mathematical Foundations | Decompositions & Calculus: Eigen → SVD → PCA → Gradients → Autodiff | Derivatives (one variable) | ⬜ Todo |
 | 81 | 03 Mathematical Foundations | Decompositions & Calculus: Eigen → SVD → PCA → Gradients → Autodiff | Gradients, Jacobians, Hessians | ⬜ Todo |
 | 82 | 03 Mathematical Foundations | Decompositions & Calculus: Eigen → SVD → PCA → Gradients → Autodiff | From Taylor series to optimizers (second-order lineage) | ⬜ Todo |
