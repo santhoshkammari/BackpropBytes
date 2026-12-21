@@ -2194,10 +2194,16 @@
        "kind": "topic",
        "id": "t82",
        "title": "From Taylor series to optimizers (second-order lineage)",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/82-from-taylor-series-to-optimizers-second-order-lineage.html",
+       "source": "content/pages/82.md",
+       "deep_dives": [
+        {
+         "title": "082 — From Taylor series to optimizers (second-order lineage)",
+         "url": "topics/t082-taylor-series-to-optimizers.html",
+         "source": "content/topics/t082-taylor-series-to-optimizers/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7616,6 +7622,7 @@
   "learn/46-sliding-window.html",
   "notes/mathematical-notation.html",
   "notes/linear-algebra.html",
+  "learn/82-from-taylor-series-to-optimizers-second-order-lineage.html",
   "notes/calculus.html",
   "notes/optimization.html",
   "notes/probability-statistics.html",
