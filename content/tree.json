@@ -5065,10 +5065,16 @@
        "kind": "topic",
        "id": "t304",
        "title": "Traditional NLP tasks",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/304-traditional-nlp-tasks.html",
+       "source": "content/pages/304.md",
+       "deep_dives": [
+        {
+         "title": "Traditional NLP tasks: the task map and how it is scored",
+         "url": "topics/t304-traditional-nlp-tasks.html",
+         "source": "content/topics/t304-traditional-nlp-tasks/report.md"
+        }
+       ]
       },
       {
        "kind": "read",
@@ -7681,6 +7687,7 @@
   "notes/interpretability-visualization.html",
   "notes/text-pipeline-from-raw-text-to-features.html",
   "notes/embeddings-tokenization.html",
+  "learn/304-traditional-nlp-tasks.html",
   "notes/the-nlp-task-landscape.html",
   "notes/text-generation-and-translation.html",
   "notes/natural-language-processing-nice-to-know-natural-language-processing.html",
