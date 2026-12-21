@@ -116,6 +116,7 @@
   "ch16/06-nice-to-know": "11 | Trustworthy ML"
  },
  "guides": {
+  "dspy": "09 | Building With LLMs",
   "vllm": "09 | Inference & Serving"
  }
 }
