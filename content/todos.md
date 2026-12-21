@@ -132,7 +132,7 @@ Status: ✅ Done · 🟡 In progress · ⬜ Todo
 | 124 | 04 Classical Machine Learning | Generalization: Bias–Variance, Regularization & Optimization | Beyond the classical U-curve | ⬜ Todo |
 | 125 | 04 Classical Machine Learning | Generalization: Bias–Variance, Regularization & Optimization | Loss & gradient-based optimization | ⬜ Todo |
 | 126 | 04 Classical Machine Learning | Honest Evaluation: Splits, Cross-Validation, Leakage & Metrics | Splitting the data | ⬜ Todo |
-| 127 | 04 Classical Machine Learning | Honest Evaluation: Splits, Cross-Validation, Leakage & Metrics | Cross-validation | ⬜ Todo |
+| 127 | 04 Classical Machine Learning | Honest Evaluation: Splits, Cross-Validation, Leakage & Metrics | Cross-validation | ✅ Done |
 | 128 | 04 Classical Machine Learning | Honest Evaluation: Splits, Cross-Validation, Leakage & Metrics | Data leakage | ⬜ Todo |
 | 129 | 04 Classical Machine Learning | Honest Evaluation: Splits, Cross-Validation, Leakage & Metrics | Classification metrics | ⬜ Todo |
 | 130 | 04 Classical Machine Learning | Honest Evaluation: Splits, Cross-Validation, Leakage & Metrics | Regression & ranking metrics | ⬜ Todo |
