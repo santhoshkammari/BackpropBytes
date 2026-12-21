@@ -25,7 +25,7 @@ flowchart LR
 
 Knew names — LeNet, AlexNet, ResNet — like capital cities. Enough for trivia. Not enough to explain *why* each exists. Motivation behind each jump separates timeline memorization from architecture design.
 
-Story spans 1998 to 2022 — about 25 years. Field went from 60,000-parameter network reading handwritten digits to hundreds-of-millions-parameter systems that understand photos, generate images, and power multimodal AI. Each architecture fixed one frustration previous generation hit.
+Story spans 1998 to 2022 for the classic architectures below — about 25 years. Field went from 60,000-parameter network reading handwritten digits to hundreds-of-millions-parameter systems that understand photos, generate images, and power multimodal AI. Each architecture fixed one frustration previous generation hit.
 
 ## The Running Thread: Building a Photo Organizer
 
@@ -715,6 +715,8 @@ Post-ConvNeXt answer is simple: Transformer or CNN backbone depends more on depl
 | **ConvNeXt-B** | 2022 | Modernized CNN matching Transformer accuracy | 83.8% | 89M | CNN simplicity + modern accuracy |
 
 \*ViT-B/16 accuracy shown uses ImageNet-only training. With JFT-300M pre-training, ViT-L/16 reaches 87.8%.
+
+**After 2022**, the frontier moved away from pure classification architectures. MaxViT (2022) mixed convolution and attention, ConvNeXt V2 (2023) added masked-autoencoder pre-training, and SigLIP (2023) replaced CLIP's softmax contrastive loss with a pairwise sigmoid loss. The largest recent gains come from foundation-model pre-training more than new block designs — DINOv3 (2025) scales self-distillation to a 7B-parameter ViT. Read the table for the ideas, not as a ranking of today's best models.
 
 ## Recall
 1. What were the four ingredients that made AlexNet work?

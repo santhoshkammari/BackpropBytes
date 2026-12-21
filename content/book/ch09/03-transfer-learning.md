@@ -569,7 +569,7 @@ None of this is practical without easy access to pretrained models. Model hub ec
 
 ### timm
 
-`timm` (PyTorch Image Models) is Ross Wightman's library. Workhorse for serious vision work. Over 700 pretrained models. Consistent API. Critically, it handles preprocessing automatically. Each model knows its own input size, normalization stats, and interpolation mode. No need to memorize ImageNet statistics.
+`timm` (PyTorch Image Models) is Ross Wightman's library. Workhorse for serious vision work. One of the largest collections of pretrained vision models, still growing every release. Consistent API. Critically, it handles preprocessing automatically. Each model knows its own input size, normalization stats, and interpolation mode. No need to memorize ImageNet statistics.
 
 ```python
 import timm
@@ -615,9 +615,9 @@ processor = AutoImageProcessor.from_pretrained("google/vit-base-patch16-224")
 
 | **Hub** | **Best for** | **Models** |
 |---|---|---|
-| **timm** | Pure vision, maximum selection, auto-preprocessing | 700+ |
-| **torchvision** | Standard architectures, stability, no extra dependency | ~50 |
-| **Hugging Face** | ViTs, CLIP, multimodal, research models | 1000+ |
+| **timm** | Pure vision, maximum selection, auto-preprocessing | Largest vision collection |
+| **torchvision** | Standard architectures, stability, no extra dependency | Dozens |
+| **Hugging Face** | ViTs, CLIP, multimodal, research models | Massive, all modalities |
 
 ## Putting It All Together
 

@@ -16,7 +16,7 @@ flowchart TD
   C --> C3["Set prediction<br/>DETR, no anchors, no NMS"]
   D --> D1["Semantic<br/>FCN, U-Net, DeepLab"]
   D --> D2["Instance<br/>Mask R-CNN"]
-  D --> D3["Promptable<br/>SAM, SAM 2"]
+  D --> D3["Promptable<br/>SAM, SAM 2, SAM 3"]
   C1 --> E["Evaluate: mAP at IoU thresholds"]
   D1 --> F["Evaluate: mIoU, Dice"]
 ```
@@ -285,7 +285,7 @@ YOLO family changed dramatically across versions. Evolution shows what matters i
 
 **YOLOv8** (2023) made major shift: anchor-free detection. Instead of template offsets, it predicts object centers and dimensions directly. Decoupled head separates classification and box regression, letting each task use features tuned for its own goal. YOLOv8 supports detection, instance segmentation, and pose estimation in one architecture.
 
-**YOLO11** (2024) is latest version, with better backbone efficiency and better accuracy across tasks.
+**YOLO11** (2024) improved backbone efficiency and accuracy across tasks. **YOLO26** (2026, Ultralytics) is the current release, adding an NMS-free inference path; Ultralytics' docs also show a YOLO27 preview. Treat any "latest YOLO" number as a moving target — the trend below is what stays useful.
 
 Trend across versions is clear: stronger backbones, better feature fusion, fewer hand-crafted parts, more general tasks. YOLO started as speed hack. Now it is production-grade family that rivals two-stage detectors on accuracy while keeping real-time performance.
 
@@ -431,7 +431,7 @@ COCO also reports size breakdown: **APS** (small, area &lt; 32²), **APM** (medi
 | **Detector** | **Type** | **Speed** | **Accuracy** | **Best For** |
 |---|---|---|---|---|
 | **Faster R-CNN** | Two-stage | ~5–15 FPS | High | Offline processing, accuracy-critical tasks |
-| **YOLOv8 / YOLO11** | One-stage, anchor-free | ~80–160 FPS | High | Real-time video, edge deployment |
+| **YOLO11 / YOLO26** | One-stage, anchor-free | ~80–160 FPS | High | Real-time video, edge deployment |
 | **RetinaNet** | One-stage | ~10–20 FPS | High | One-stage speed, two-stage accuracy |
 | **DETR / DINO** | Transformer | ~10–20 FPS | Very high | NMS-free pipelines, clean architectures |
 | **RT-DETR** | Transformer | ~30–70 FPS | High | Real-time transformer detection |
@@ -493,7 +493,7 @@ Panoptic segmentation unifies both flavors. Scene splits into **stuff** (amorpho
 <figcaption>Semantic labels classes but merges touching workers; instance splits W1 and W2 but skips the floor; panoptic does both.</figcaption>
 </figure>
 
-Recent **Mask2Former** deserves mention. It treats all three segmentation tasks as one problem — predict set of binary masks with class labels — using Transformer decoder with learned mask embeddings. One architecture. Three tasks. State-of-the-art results on COCO, ADE20K, and Cityscapes. Strong sign field is converging toward unified models.
+Recent **Mask2Former** deserves mention. It treats all three segmentation tasks as one problem — predict set of binary masks with class labels — using Transformer decoder with learned mask embeddings. One architecture. Three tasks. It set state-of-the-art results on COCO, ADE20K, and Cityscapes when it appeared (2021); it is still a strong general baseline, but check current leaderboards before quoting it as SOTA. Strong sign field is converging toward unified models.
 
 ### FCN — The Starting Point
 
@@ -641,7 +641,7 @@ Global avg pool captures image-level context.
 Concatenation fuses everything.
 ```
 
-**DeepLabv3+** combines ASPP with lightweight decoder and modified backbone (Xception or ResNet with atrous convolutions in later stages). Result: multi-scale context awareness plus sharp boundary recovery. It remains top choice for semantic segmentation in driving scenes and outdoor environments.
+**DeepLabv3+** combines ASPP with lightweight decoder and modified backbone (Xception or ResNet with atrous convolutions in later stages). Result: multi-scale context awareness plus sharp boundary recovery. It remains a strong, simple baseline for semantic segmentation in driving scenes and outdoor environments.
 
 ### Mask R-CNN — Detection Meets Pixel Masks
 
@@ -693,7 +693,7 @@ SAM Architecture:
 
 Architecture is intentionally split. Image encoder — huge Vision Transformer (ViT-Huge) — is expensive but runs once per image and produces reusable embeddings. Prompt encoder and mask decoder are light, so you can try many prompts interactively in real time. Click worker helmet, get helmet mask. Click torso, get full-body mask. Draw box around pallet stack, get pixel-accurate stack boundary.
 
-This design makes SAM transformative for data annotation. Hand-drawing masks takes minutes per object. SAM can produce usable mask from one click in milliseconds. Teams can annotate segmentation datasets 10× to 50× faster. SAM masks also feed downstream pipelines — classifiers, trackers, 3D reconstruction — where SAM handles "where" and other models handle "what." **SAM 2** (2024) extends idea to video, keeping segmentation masks consistent across frames with memory mechanism. Prompt object in one frame, and SAM 2 tracks mask through full video. Move from "segment anything in image" to "segment anything in video" is natural and opens video annotation, editing, and temporal analysis at scale.
+This design makes SAM transformative for data annotation. Hand-drawing masks takes minutes per object. SAM can produce usable mask from one click in milliseconds. Teams can annotate segmentation datasets 10× to 50× faster. SAM masks also feed downstream pipelines — classifiers, trackers, 3D reconstruction — where SAM handles "where" and other models handle "what." **SAM 2** (2024) extends idea to video, keeping segmentation masks consistent across frames with memory mechanism. Prompt object in one frame, and SAM 2 tracks mask through full video. Move from "segment anything in image" to "segment anything in video" is natural and opens video annotation, editing, and temporal analysis at scale. The line kept moving: **SAM 3** (2025) added text prompts and concept-level detection ("find every instance of this object"), and **SAM 3.1** (2026) sped up multi-object segmentation with a shared-memory design Meta calls Object Multiplex. Check the SAM release notes for the current model before pinning a version.
 
 Zero-shot ability still has limits. Highly specialized domains — some medical imaging modalities, unusual industrial inspection cases — may need fine-tuning. But broad pattern is clear: segmentation foundation models work remarkably well out of box, and they are changing how field thinks about task-specific training.
 
@@ -744,7 +744,7 @@ IoU and Dice are related: `Dice = 2 × IoU / (1 + IoU)`. Dice is always ≥ IoU 
 | Semantic | DeepLabv3+, U-Net, FCN | Class label per pixel | Driving, satellite, scene parsing |
 | Instance | Mask R-CNN, Mask2Former | Per-object binary mask + class | Counting, robotics, manipulation |
 | Panoptic | Mask2Former, Panoptic FPN | Stuff labels + thing instance masks | Full scene understanding |
-| Promptable | SAM, SAM 2 | Binary mask for prompted region | Annotation, zero-shot, interactive |
+| Promptable | SAM, SAM 2, SAM 3 | Binary mask for prompted region | Annotation, zero-shot, interactive |
 
 ## Recall
 1. What is IoU, and why did GIoU, DIoU and CIoU appear?

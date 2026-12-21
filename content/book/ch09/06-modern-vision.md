@@ -496,13 +496,13 @@ Model converges because teacher slow updates create stable learning signal — s
 
 ### Why DINOv2 Matters
 
-DINOv2 features are remarkably general. Freeze backbone, add linear layer on top, and you get strong performance on image classification, semantic segmentation, depth estimation, and instance retrieval — all without fine-tuning backbone. Closest thing we have to universal vision feature extractor.
+DINOv2 features are remarkably general. Freeze backbone, add linear layer on top, and you get strong performance on image classification, semantic segmentation, depth estimation, and instance retrieval — all without fine-tuning backbone. It was the closest thing we had to a universal vision feature extractor. **DINOv3** (Meta, 2025) pushed the family further: models scaling up to a 7B-parameter ViT trained on 1.7 billion images, plus ConvNeXt variants, so check the current DINO release before picking a backbone.
 
 DINOv2 especially shines on **dense prediction tasks** — segmentation, depth, surface normal estimation. CLIP, trained on image-level alignment with text, produces features tuned for understanding what is in image. DINOv2, trained on view consistency across spatial crops, preserves fine-grained spatial information telling you where things are. They are complementary. With no labeled data, use CLIP for text-related tasks and DINOv2 for spatial tasks.
 
 ## SAM: Segment Anything
 
-SAM (Segment Anything Model, Kirillov et al., Meta, 2023) applies foundation-model philosophy directly to segmentation. Goal: one model that can segment any object in any image, prompted by point click, bounding box, or even text description.
+SAM (Segment Anything Model, Kirillov et al., Meta, 2023) applies foundation-model philosophy directly to segmentation. Goal: one model that can segment any object in any image, prompted by point click or bounding box (SAM 3, 2025, adds text prompts).
 
 Architecture has three pieces. Heavyweight **ViT image encoder** processes image once and produces dense feature map. Lightweight **prompt encoder** converts user prompts — points, boxes, masks — into embeddings. Lightweight **mask decoder** combines image features with prompt embeddings to predict segmentation masks. Image encoder runs once per image. Prompt encoder and mask decoder are fast enough for interactive use.
 
@@ -577,11 +577,11 @@ Practical engineer question is not "which architecture is theoretically best?" I
 | **Scenario** | **Reach For** | **Why** |
 |---|---|---|
 | Classify images, no labeled data | CLIP zero-shot | Describe classes in text, compare embeddings |
-| Classify images, some labeled data | DINOv2 or CLIP backbone + linear probe | Frozen foundation features + thin task head |
+| Classify images, some labeled data | DINOv2/DINOv3 or CLIP backbone + linear probe | Frozen foundation features + thin task head |
 | Object detection or segmentation backbone | Swin Transformer or ConvNeXt | Multi-scale features, plug into FPN/Mask R-CNN |
-| Interactive or zero-shot segmentation | SAM | Point/box prompts, works across domains |
+| Interactive or zero-shot segmentation | SAM 2 / SAM 3 | Point, box or text prompts, works across domains |
 | Visual search by text query | CLIP/SigLIP embeddings + vector DB | Images and text in the same embedding space |
-| Dense prediction (depth, normals) | DINOv2 backbone + task head | Best spatial features without labels |
+| Dense prediction (depth, normals) | DINOv2/DINOv3 backbone + task head | Best spatial features without labels |
 | Fast inference on edge/mobile | EfficientViT or MobileNetV3 | Designed for low latency and small memory |
 | Maximum accuracy, large dataset | ViT-Large or ViT-Giant, fine-tuned | Pure transformers scale best with data |
 | Limited data, need quick results | ConvNeXt or DeiT | CNN inductive bias or distillation helps |
