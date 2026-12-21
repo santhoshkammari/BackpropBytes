@@ -3875,10 +3875,16 @@
        "kind": "topic",
        "id": "t208",
        "title": "Batch size & gradient accumulation",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/208-batch-size-gradient-accumulation.html",
+       "source": "content/pages/208.md",
+       "deep_dives": [
+        {
+         "title": "208 — Batch size & gradient accumulation",
+         "url": "topics/208-batch-size-and-gradient-accumulation.html",
+         "source": "content/topics/208-batch-size-and-gradient-accumulation/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7662,6 +7668,7 @@
   "notes/optimization-algorithms-schedules.html",
   "notes/training-techniques-normalization-regularization-gradients.html",
   "notes/training-debugging-stability.html",
+  "learn/208-batch-size-gradient-accumulation.html",
   "notes/scaling-efficiency.html",
   "notes/training-deep-networks-nice-to-know-training-deep-networks.html",
   "notes/recurrent-models-rnn-lstm-gru.html",
