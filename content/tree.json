@@ -5107,10 +5107,16 @@
        "kind": "topic",
        "id": "t307",
        "title": "Shipping it",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/307-shipping-it.html",
+       "source": "content/pages/307.md",
+       "deep_dives": [
+        {
+         "title": "307 — Shipping it",
+         "url": "topics/307-production-pipelines.html",
+         "source": "content/topics/307-production-pipelines/report.md"
+        }
+       ]
       }
      ]
     },
@@ -7682,6 +7688,7 @@
   "notes/text-pipeline-from-raw-text-to-features.html",
   "notes/embeddings-tokenization.html",
   "notes/the-nlp-task-landscape.html",
+  "learn/307-shipping-it.html",
   "notes/text-generation-and-translation.html",
   "notes/natural-language-processing-nice-to-know-natural-language-processing.html",
   "notes/llm-training-pretraining-scaling-fundamentals.html",
