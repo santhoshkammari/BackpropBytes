@@ -3235,10 +3235,16 @@
        "kind": "topic",
        "id": "t160",
        "title": "Survival analysis",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/160-survival-analysis.html",
+       "source": "content/pages/160.md",
+       "deep_dives": [
+        {
+         "title": "160 — Survival analysis",
+         "url": "topics/t160-survival-analysis.html",
+         "source": "content/topics/t160-survival-analysis/report.md"
+        }
+       ]
       },
       {
        "kind": "read",
@@ -7645,6 +7651,7 @@
   "notes/support-vector-machines.html",
   "notes/decision-trees.html",
   "notes/ensemble-methods.html",
+  "learn/160-survival-analysis.html",
   "notes/time-series-forecasting.html",
   "notes/supervised-learning-nice-to-know-supervised-learning.html",
   "notes/clustering.html",
