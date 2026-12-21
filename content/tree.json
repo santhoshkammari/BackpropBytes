@@ -3055,10 +3055,16 @@
        "kind": "topic",
        "id": "t146",
        "title": "Regularized linear models (OLS → Ridge → Lasso → ElasticNet)",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/146-regularized-linear-models-ols-ridge-lasso-elasticnet.html",
+       "source": "content/pages/146.md",
+       "deep_dives": [
+        {
+         "title": "146 — Regularized linear models (OLS → Ridge → Lasso → ElasticNet)",
+         "url": "topics/t146-regularized-linear-models.html",
+         "source": "content/topics/t146-regularized-linear-models/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7640,6 +7646,7 @@
   "notes/data-fundamentals-nice-to-know-data-fundamentals.html",
   "notes/model-selection.html",
   "notes/ml-fundamentals-core-concepts-nice-to-know-ml-fundamentals-core-concepts.html",
+  "learn/146-regularized-linear-models-ols-ridge-lasso-elasticnet.html",
   "notes/linear-models.html",
   "notes/simple-classifiers.html",
   "notes/support-vector-machines.html",
