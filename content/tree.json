@@ -3989,10 +3989,16 @@
        "kind": "topic",
        "id": "t219",
        "title": "Knowledge distillation",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/219-knowledge-distillation.html",
+       "source": "content/pages/219.md",
+       "deep_dives": [
+        {
+         "title": "219 — Knowledge distillation",
+         "url": "topics/t219-knowledge-distillation.html",
+         "source": "content/topics/t219-knowledge-distillation/report.md"
+        }
+       ]
       },
       {
        "kind": "read",
@@ -7663,6 +7669,7 @@
   "notes/training-techniques-normalization-regularization-gradients.html",
   "notes/training-debugging-stability.html",
   "notes/scaling-efficiency.html",
+  "learn/219-knowledge-distillation.html",
   "notes/training-deep-networks-nice-to-know-training-deep-networks.html",
   "notes/recurrent-models-rnn-lstm-gru.html",
   "notes/seq2seq-the-birth-of-attention.html",
