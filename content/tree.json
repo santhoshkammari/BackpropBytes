@@ -2783,10 +2783,16 @@
        "kind": "topic",
        "id": "t127",
        "title": "Cross-validation",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/127-cross-validation.html",
+       "source": "content/pages/127.md",
+       "deep_dives": [
+        {
+         "title": "127 — Cross-Validation: When One Split Isn't Enough",
+         "url": "topics/t127-cross-validation.html",
+         "source": "content/topics/t127-cross-validation/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7630,6 +7636,7 @@
   "notes/scikit-learn.html",
   "notes/bias-variance-overfitting.html",
   "notes/ml-optimization.html",
+  "learn/127-cross-validation.html",
   "notes/cross-validation.html",
   "notes/evaluation-metrics.html",
   "notes/data-exploration.html",
