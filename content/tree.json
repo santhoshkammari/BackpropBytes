@@ -2896,10 +2896,16 @@
        "kind": "topic",
        "id": "t137",
        "title": "Creating features",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/137-creating-features.html",
+       "source": "content/pages/137.md",
+       "deep_dives": [
+        {
+         "title": "137 — Creating Features",
+         "url": "topics/137-creating-features.html",
+         "source": "content/topics/137-creating-features/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7632,6 +7638,7 @@
   "notes/ml-optimization.html",
   "notes/cross-validation.html",
   "notes/evaluation-metrics.html",
+  "learn/137-creating-features.html",
   "notes/data-exploration.html",
   "notes/data-cleaning-feature-engineering.html",
   "notes/feature-selection-data-splitting.html",
