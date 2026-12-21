@@ -4742,10 +4742,16 @@
        "kind": "topic",
        "id": "t279",
        "title": "Dense-prediction lineage: FCN → U-Net → DeepLab → universal",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/279-dense-prediction-lineage-fcn-u-net-deeplab-universal.html",
+       "source": "content/pages/279.md",
+       "deep_dives": [
+        {
+         "title": "279 — Dense-prediction lineage: FCN → U-Net → DeepLab → universal",
+         "url": "topics/t279-dense-prediction-lineage.html",
+         "source": "content/topics/t279-dense-prediction-lineage/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7676,6 +7682,7 @@
   "notes/transfer-learning.html",
   "notes/image-augmentation.html",
   "notes/detection-segmentation.html",
+  "learn/279-dense-prediction-lineage-fcn-u-net-deeplab-universal.html",
   "notes/modern-vision.html",
   "notes/cnns-computer-vision-nice-to-know-cnns-computer-vision.html",
   "notes/interpretability-visualization.html",

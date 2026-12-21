@@ -284,7 +284,7 @@ Status: ✅ Done · 🟡 In progress · ⬜ Todo
 | 276 | 07 Computer Vision | Segmentation | Semantic segmentation | ⬜ Todo |
 | 277 | 07 Computer Vision | Segmentation | Instance segmentation | ⬜ Todo |
 | 278 | 07 Computer Vision | Segmentation | Panoptic segmentation | ⬜ Todo |
-| 279 | 07 Computer Vision | Segmentation | Dense-prediction lineage: FCN → U-Net → DeepLab → universal | ⬜ Todo |
+| 279 | 07 Computer Vision | Segmentation | Dense-prediction lineage: FCN → U-Net → DeepLab → universal | ✅ Done |
 | 280 | 07 Computer Vision | Segmentation | Promptable foundation lineage: SAM | ⬜ Todo |
 | 281 | 07 Computer Vision | Segmentation | Losses & metrics | ⬜ Todo |
 | 282 | 07 Computer Vision | Segmentation | Medical imaging | ⬜ Todo |
