@@ -281,7 +281,7 @@ Status: ✅ Done · 🟡 In progress · ⬜ Todo
 | 273 | 07 Computer Vision | Object Detection | Transformer lineage: DETR | ⬜ Todo |
 | 274 | 07 Computer Vision | Object Detection | Documents & OCR | ⬜ Todo |
 | 275 | 07 Computer Vision | Segmentation | Segmentation | ⬜ Todo |
-| 276 | 07 Computer Vision | Segmentation | Semantic segmentation | ⬜ Todo |
+| 276 | 07 Computer Vision | Segmentation | Semantic segmentation | ✅ Done |
 | 277 | 07 Computer Vision | Segmentation | Instance segmentation | ⬜ Todo |
 | 278 | 07 Computer Vision | Segmentation | Panoptic segmentation | ⬜ Todo |
 | 279 | 07 Computer Vision | Segmentation | Dense-prediction lineage: FCN → U-Net → DeepLab → universal | ⬜ Todo |

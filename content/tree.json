@@ -4715,10 +4715,16 @@
        "kind": "topic",
        "id": "t276",
        "title": "Semantic segmentation",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/276-semantic-segmentation.html",
+       "source": "content/pages/276.md",
+       "deep_dives": [
+        {
+         "title": "276 — Semantic segmentation",
+         "url": "topics/276-semantic-segmentation.html",
+         "source": "content/topics/276-semantic-segmentation/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7676,6 +7682,7 @@
   "notes/transfer-learning.html",
   "notes/image-augmentation.html",
   "notes/detection-segmentation.html",
+  "learn/276-semantic-segmentation.html",
   "notes/modern-vision.html",
   "notes/cnns-computer-vision-nice-to-know-cnns-computer-vision.html",
   "notes/interpretability-visualization.html",
