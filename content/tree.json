@@ -2107,10 +2107,16 @@
        "kind": "topic",
        "id": "t74",
        "title": "Structure: subspaces, rank, determinant, definiteness",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/74-structure-subspaces-rank-determinant-definiteness.html",
+       "source": "content/pages/74.md",
+       "deep_dives": [
+        {
+         "title": "074 — Structure: Subspaces, Rank, Determinant, Definiteness",
+         "url": "topics/t074-structure-subspaces-rank-determinant-definiteness.html",
+         "source": "content/topics/t074-structure-subspaces-rank-determinant-definiteness/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7615,6 +7621,7 @@
   "learn/45-two-pointers.html",
   "learn/46-sliding-window.html",
   "notes/mathematical-notation.html",
+  "learn/74-structure-subspaces-rank-determinant-definiteness.html",
   "notes/linear-algebra.html",
   "notes/calculus.html",
   "notes/optimization.html",
