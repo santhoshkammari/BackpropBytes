@@ -2571,10 +2571,16 @@
        "kind": "topic",
        "id": "t112",
        "title": "Experimental design & A/B testing",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/112-experimental-design-a-b-testing.html",
+       "source": "content/pages/112.md",
+       "deep_dives": [
+        {
+         "title": "112 — Experimental design & A/B testing",
+         "url": "topics/112-experimental-design-and-ab-testing.html",
+         "source": "content/topics/112-experimental-design-and-ab-testing/report.md"
+        }
+       ]
       },
       {
        "kind": "read",
@@ -7625,6 +7631,7 @@
   "notes/sequential-models-probabilistic-programming-languages.html",
   "notes/gaussian-processes-bayesian-optimization.html",
   "notes/probabilistic-bayesian-ml-nice-to-know-probabilistic-bayesian-ml.html",
+  "learn/112-experimental-design-a-b-testing.html",
   "notes/mathematical-foundations-nice-to-know-mathematical-foundations.html",
   "notes/ml-overview-workflow.html",
   "notes/scikit-learn.html",
