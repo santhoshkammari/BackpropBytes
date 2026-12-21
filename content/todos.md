@@ -191,7 +191,7 @@ Status: ✅ Done · 🟡 In progress · ⬜ Todo
 | 183 | 05 Deep Learning | Activations & Initialization | Activation lineage: sigmoid/tanh → ReLU → GELU/SiLU → SwiGLU | ⬜ Todo |
 | 184 | 05 Deep Learning | Activations & Initialization | Weight initialization | ⬜ Todo |
 | 185 | 05 Deep Learning | Backpropagation, Gradient Flow & Normalization | Backpropagation & autograd | ⬜ Todo |
-| 186 | 05 Deep Learning | Backpropagation, Gradient Flow & Normalization | Vanishing & exploding gradients — and the fixes | ⬜ Todo |
+| 186 | 05 Deep Learning | Backpropagation, Gradient Flow & Normalization | Vanishing & exploding gradients — and the fixes | ✅ Done |
 | 187 | 05 Deep Learning | Backpropagation, Gradient Flow & Normalization | Normalization lineage: BatchNorm → LayerNorm → RMSNorm | ⬜ Todo |
 | 188 | 05 Deep Learning | PyTorch & the Training Loop | Tensors & devices | ⬜ Todo |
 | 189 | 05 Deep Learning | PyTorch & the Training Loop | Autograd in PyTorch | ⬜ Todo |
