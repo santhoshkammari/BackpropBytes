@@ -332,7 +332,7 @@ where R(T) is tree misclassification rate, |T| is number of leaves, and α is co
 
 Elegant part: α is not guessed. Scikit-learn's `cost_complexity_pruning_path` computes α values where tree structure changes. Each α gives different tree size. Cross-validation picks best validation performer.
 
-```python
+```{.python .run}
 from sklearn.tree import DecisionTreeClassifier
 from sklearn.model_selection import cross_val_score
 from sklearn.datasets import load_breast_cancer

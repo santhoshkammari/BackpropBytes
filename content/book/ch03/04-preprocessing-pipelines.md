@@ -99,7 +99,7 @@ Factory floor picture. Four workers at separate tables. Someone must carry half-
 
 Here is loan approval preprocessing as pipeline. Start with numeric columns only.
 
-```python
+```{.python .run}
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
 from sklearn.impute import SimpleImputer
@@ -286,7 +286,7 @@ Sklearn built-in transformers cover common cases — scaling, encoding, imputati
 
 Two ways. For quick stateless transformations — things that learn nothing from data — use `FunctionTransformer`.
 
-```python
+```{.python .run}
 from sklearn.preprocessing import FunctionTransformer, StandardScaler
 from sklearn.pipeline import Pipeline
 from sklearn.linear_model import LogisticRegression
@@ -305,7 +305,7 @@ pipe = Pipeline([
 
 But what if transformation must learn from training data? Say you clip outliers at 1st and 99th percentiles — percentiles computed from training data, then applied unchanged to test data. That is **stateful** transformation. `FunctionTransformer` cannot do that. Use custom class.
 
-```python
+```{.python .run}
 from sklearn.base import BaseEstimator, TransformerMixin
 
 class PercentileClipper(BaseEstimator, TransformerMixin):

@@ -120,7 +120,7 @@ Another view: each reasoning token upgrades chess player from three-second blitz
 
 Two CoT flavors matter. **Zero-shot CoT**: append instruction like "Let's think step by step" and let model infer what "showing work" means. **Few-shot CoT**: stronger. You provide worked examples with explicit reasoning traces, so model learns format and reasoning depth you want.
 
-```python
+```{.python .run}
 # Few-shot CoT for our bakery tutor
 # We provide one worked example, then the real question
 
@@ -373,7 +373,7 @@ Key deployment result: **inference-time compute can substitute for training-time
 
 Economics change. Old question: "What biggest model can I afford to run?" New question: "What optimal split between model size and thinking budget?"
 
-```python
+```{.python .run}
 # The tradeoff, illustrated
 
 # Option A: 70B model, direct answer
@@ -411,7 +411,7 @@ Two fundamentally different verifier designs.
 
 Trace bakery-tutor example. Difference becomes clear.
 
-```python
+```{.python .run}
 # A student asks: "What's the area of a circle with radius 5?"
 
 reasoning_chain = [
@@ -535,7 +535,7 @@ MCTS balances **exploration** — trying branches visited rarely — with **expl
 
 Tree search over text feels strange. Concrete example helps. Bakery tutor solving harder problem:
 
-```python
+```{.python .run}
 # Problem: "A baker uses 3/4 of the flour to make bread and
 # 1/3 of the remainder to make cookies. If 5 kg of flour is
 # left, how much did the baker start with?"

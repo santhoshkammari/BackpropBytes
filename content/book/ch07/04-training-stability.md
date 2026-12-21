@@ -61,7 +61,7 @@ Every layer uses sigmoid activation. Sigmoid squashes input to (0, 1), derivativ
 
 Trace backprop: gradient for layer 1's weights multiplied by sigmoid derivative at every layer. Best case — every neuron at zero input, every derivative at maximum 0.25 — gradient shrinks by 0.25 per layer.
 
-```python
+```{.python .run}
 # Best-case gradient magnitude with sigmoid across depth
 for depth in [10, 20, 50]:
     grad = 0.25 ** depth
@@ -88,7 +88,7 @@ Flat loss curve doesn't always mean convergence. Training deep network with sigm
 
 Same chain rule, opposite failure. Per-layer multipliers consistently >1 → product detonates. Happens when weight matrices have large eigenvalues amplifying gradient at each layer.
 
-```python
+```{.python .run}
 # Gradient amplification across layers
 for factor in [1.5, 2.0, 3.0]:
     result = factor ** 50
@@ -530,7 +530,7 @@ Detection straightforward: after forward pass, check fraction of activations exa
 
 Difference between someone who debugs broken training and someone who randomly tries hyperparameters: knowing what to measure. Function I keep in every project:
 
-```python
+```{.python .run}
 def gradient_health_check(model):
     """Print per-layer gradient norms after a backward pass."""
     norms = {}

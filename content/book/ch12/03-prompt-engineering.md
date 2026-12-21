@@ -28,7 +28,7 @@ Start concrete. Imagine small AI assistant for "Shelf & Page," fictional online 
 
 First attempt: most naive version. Give model customer message and instruction, no examples. This is **zero-shot prompting** — ask model to do task with no demonstrations.
 
-```python
+```{.python .run}
 prompt = """Classify this customer message into one of three categories:
 ORDER_ISSUE, RECOMMENDATION, or GENERAL_QUESTION.
 Output only the category label, nothing else.
@@ -97,7 +97,7 @@ Back at Shelf & Page, categories expanded. Now six: `ORDER_ISSUE`, `RECOMMENDATI
 
 Fix: show examples. Put handful of input-output pairs directly in prompt, and model picks up pattern. This is **few-shot prompting**.
 
-```python
+```{.python .run}
 prompt = """Classify each customer message into exactly one category:
 ORDER_ISSUE, RECOMMENDATION, GENERAL_QUESTION,
 RETURN_REQUEST, COMPLAINT, PRAISE.
@@ -174,7 +174,7 @@ In 2022, Jason Wei and colleagues at Google published simple result: make model 
 
 Bookstore example:
 
-```python
+```{.python .run}
 prompt = """A customer wrote: "I ordered the hardcover of Project Hail
 Mary for $24.99 with free shipping. My credit card was charged $52.47.
 I also had a $5 loyalty discount that wasn't applied. Can you explain
@@ -306,7 +306,7 @@ Three of five paths agree on $32.48 overcharge. Use that. Path 2 added tax not m
 
 Implementation is straightforward:
 
-```python
+```{.python .run}
 import collections
 
 def self_consistent_answer(prompt, model, n_samples=5, temperature=0.7):
@@ -440,7 +440,7 @@ Structured output has three reliability levels. Each level is more robust.
 
 **Level 1: Prompt-based.** Describe exact JSON schema in prompt and instruct model to output nothing else.
 
-```python
+```{.python .run}
 prompt = """Extract order information from this message.
 Output ONLY valid JSON matching this exact schema:
 {
@@ -720,7 +720,7 @@ Hardest part, and part people skip most: how do you know prompt is good?
 
 At Shelf & Page, build evaluation set — collection of customer messages with known correct outputs — then measure prompt against it.
 
-```python
+```{.python .run}
 eval_set = [
     {"input": "Order #1234 never arrived", "expected": "ORDER_ISSUE"},
     {"input": "What a fantastic bookstore!", "expected": "PRAISE"},

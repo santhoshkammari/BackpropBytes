@@ -353,7 +353,7 @@ Low C + low gamma: model tolerates errors and uses smooth, sweeping boundary. Th
 
 Sweet spot sits between extremes. Reliable way to find it: **grid search** over both parameters with cross-validation. Use logarithmic scales — optimal values can differ by orders of magnitude.
 
-```python
+```{.python .run}
 C_range = [0.01, 0.1, 1, 10, 100, 1000]
 gamma_range = [0.0001, 0.001, 0.01, 0.1, 1, 10]
 # 36 combinations. With 5-fold CV, that's 180 fits.

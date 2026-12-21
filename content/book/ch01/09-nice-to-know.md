@@ -28,7 +28,7 @@ Before build, see traps. These bugs throw no errors. They silently give wrong re
 
 Suppose experiment tracker has function that collects tags for run.
 
-```python
+```{.python .run}
 def log_run(name, tags=[]):
     tags.append("v1")
     return {"name": name, "tags": tags}
@@ -65,7 +65,7 @@ Second call inherits tags from first. Default list `[]` gets created *once* — 
 
 This burned me in production. Logging function accumulated metadata across requests, and bug showed only under load because sequential test calls hid it. Fix: use `None` as sentinel.
 
-```python
+```{.python .run}
 def log_run(name, tags=None):
     if tags is None:
         tags = []
@@ -79,7 +79,7 @@ Now each call gets own fresh list. `None` sentinel pattern appears everywhere in
 
 Say we want batch of callback functions — one for each metric tracker records.
 
-```python
+```{.python .run}
 metrics = ["loss", "accuracy", "f1"]
 callbacks = []
 for m in metrics:
@@ -149,7 +149,7 @@ callbacks[0]()  # Recording loss ✓
 
 One more trap. `==` checks equal values. `is` checks *same object in memory*. Most times, you want `==`. But CPython caches small integers (-5 to 256) and some strings, so `is` can seem right for wrong reason.
 
-```python
+```{.python .run}
 a = 256
 b = 256
 print(a is b)   # True — CPython caches this integer
@@ -166,7 +166,7 @@ Rule: use `is` for `None` checks (`if x is None`). Use `==` for everything else.
 
 Tracker stores nested config dicts. Copy config to tweak for new run. Last gotcha hits here.
 
-```python
+```{.python .run}
 import copy
 
 config = {"model": "resnet", "params": {"lr": 0.001, "layers": [64, 128]}}
@@ -245,7 +245,7 @@ train = timer(train)
 
 Here is decorator without it.
 
-```python
+```{.python .run}
 def timer(func):
     def wrapper(*args, **kwargs):
         import time
@@ -443,7 +443,7 @@ with ExitStack() as stack:
 
 When you put `@property` on method, it feels like special language feature. Not so. It is descriptor — object that implements `__get__`, `__set__`, or `__delete__`. Python calls these methods automatically on attribute access. Whole attribute access system runs on this protocol.
 
-```python
+```{.python .run}
 class Celsius:
     def __init__(self):
         self._temp = 0
@@ -543,7 +543,7 @@ You are not writing normal class. Metaclass `ModelBase` intercepts class definit
 
 But here is key point — you will read metaclass code far more often than you will write it. And for most cases where you *think* you need metaclass, Python 3.6+ has simpler alternative.
 
-```python
+```{.python .run}
 class Plugin:
     registry = {}
 
@@ -585,7 +585,7 @@ Best use: `while` loops and comprehension filters. Alternative is awkward repeat
 
 Python 3.10 added `match/case`. Much stronger than switch statement. It destructures data.
 
-```python
+```{.python .run}
 def handle_event(event):
     match event:
         case {"type": "metric", "name": name, "value": float(v)}:
@@ -620,7 +620,7 @@ Saves typing variable name twice while debugging. Small feature. Hard to give up
 
 Basic `@dataclass` gives `__init__`, `__repr__`, and `__eq__` for free. Advanced options make it far more powerful.
 
-```python
+```{.python .run}
 from dataclasses import dataclass, field
 
 @dataclass(frozen=True, slots=True)
@@ -644,7 +644,7 @@ Beyond basic `int` and `str` annotations, two typing features are genuinely usef
 
 **Protocol** is structural subtyping — compile-time duck typing. Instead of requiring inheritance, you define methods type must have, and any class with them qualifies.
 
-```python
+```{.python .run}
 from typing import Protocol
 
 class Trainable(Protocol):
@@ -660,7 +660,7 @@ Any class with `fit` and `predict` satisfies `Trainable`. No inheritance needed.
 
 New type parameter syntax in Python 3.12 cleans up generics a lot.
 
-```python
+```{.python .run}
 # old way — separate TypeVar declaration
 from typing import TypeVar
 T = TypeVar("T")

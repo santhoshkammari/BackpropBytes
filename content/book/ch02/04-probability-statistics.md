@@ -152,7 +152,7 @@ Disease affects 1 in 1,000 people. Test has 99% sensitivity (P(positive|disease)
 
 Most people — doctors too, studies show — guess 95% or 99%. Real answer: about 2%.
 
-```python
+```{.python .run}
 import numpy as np
 
 # Bayes' theorem: the medical test that humbles everyone
@@ -323,7 +323,7 @@ Now good part. Take negative log: -[y·log(p) + (1-y)·log(1-p)]. Familiar? That
 
 ### Code: Sampling and Inspecting Distributions
 
-```python
+```{.python .run}
 import numpy as np
 from scipy import stats
 
@@ -378,7 +378,7 @@ This justifies using averages as estimators. Also why more training data helps: 
 
 CLT explains why Gaussians appear everywhere — heights, measurement errors, test scores are sums of many small independent effects. ML consequence is direct: gradients in mini-batch SGD are averages over `batch_size` samples. By CLT, stochastic gradient is approximately Gaussian around true gradient. Noise variance drops as 1/`batch_size`. Double batch size, halve gradient-noise variance. Returns diminish. Some noise even helps escape sharp minima.
 
-```python
+```{.python .run}
 import numpy as np
 
 # CLT in action: averages of wildly non-Gaussian data become Gaussian
@@ -457,7 +457,7 @@ See it concretely with spam filter. Each email has true label y ∈ {0,1}; model
 
 ### Code: MLE Estimation
 
-```python
+```{.python .run}
 import numpy as np
 np.random.seed(42)
 
@@ -587,7 +587,7 @@ After P(θ|D), predict new data by integrating out parameter: P(x\_new|D) = ∫ 
 
 ### Code: Beta-Binomial Bayesian Updating
 
-```python
+```{.python .run}
 import numpy as np
 from scipy.stats import beta as beta_dist
 
@@ -712,7 +712,7 @@ Frequentist A/B testing: fix sample size, run experiment, compute p-value. Binar
 
 ### Code: Paired t-Test for Model Comparison
 
-```python
+```{.python .run}
 import numpy as np
 from scipy import stats
 
@@ -758,7 +758,7 @@ You know these: **mean** (average), **median** (middle value, robust to outliers
 
 **Bootstrap** is one of statistics' most direct tools. Want uncertainty for any statistic — any statistic — without distributional assumptions? Resample data with replacement many times. Compute statistic on each resample. Look at resulting distribution. 2.5th and 97.5th percentiles give 95% confidence interval. Works for means, medians, AUC, F1, any strange metric you can compute.
 
-```python
+```{.python .run}
 import numpy as np
 
 np.random.seed(42)

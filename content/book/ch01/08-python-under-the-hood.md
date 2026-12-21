@@ -26,7 +26,7 @@ CPython — interpreter you almost certainly use — is C program. Compiles Pyth
 
 Tiny script. Three lines. Goal: build log ingestion pipeline — read log files, count errors, report. First version tiny on purpose:
 
-```python
+```{.python .run}
 logs = ["ERROR: disk full", "INFO: started", "ERROR: timeout"]
 errors = [line for line in logs if line.startswith("ERROR")]
 print(len(errors))
@@ -36,7 +36,7 @@ Hit enter. CPython not run text direct. Pipeline time. First, **parser** reads s
 
 Can see bytecode. Python ships module `dis` — short for disassemble — that shows exact instructions VM executes:
 
-```python
+```{.python .run}
 import dis
 
 def count_errors(logs):
@@ -192,7 +192,7 @@ Back to `ob_refcnt`. Every `PyObject` carries integer tracking how many things p
 
 Trace log pipeline. Watch it happen:
 
-```python
+```{.python .run}
 import sys
 
 logs = ["ERROR: disk full", "INFO: started", "ERROR: timeout"]

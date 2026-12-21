@@ -69,7 +69,7 @@ Concrete example: building classifier that distinguishes three fruit types: appl
 
 With 30 images, ResNet memorizes training set in minutes, generalizes terribly. Learns "apple" = "red blob in center of white image" rather than anything about apple-ness. Job: break those shortcuts, one augmentation at a time.
 
-```python
+```{.python .run}
 # Our starting point — 30 images, no augmentation
 # The model memorizes exact pixel patterns
 # Training accuracy: 100%  |  Test accuracy: 42%
@@ -293,7 +293,7 @@ First reading MixUp paper, thought it was ridiculous. Translucent banana superim
 
 Key insight: MixUp doesn't create realistic images. Creates *training signals*. Presenting model with convex combinations of examples, asking it to produce convex combinations of labels → enforcing specific behavior: predictions should change *linearly* as you move between training examples in input space. Called **Vicinal Risk Minimization**. Instead of hard, overconfident predictions at each training point with sharp cliffs between classes, model develops smoother decision boundaries. Smoothness translates directly to better calibration (confidence reflects actual accuracy) and improved adversarial robustness.
 
-```python
+```{.python .run}
 # MixUp — λ sampled from Beta(α, α)
 def mixup(x_a, y_a, x_b, y_b, alpha=0.2):
     lam = np.random.beta(alpha, alpha)
@@ -334,7 +334,7 @@ MixUp limitation: blended images globally mixed — every pixel is weighted aver
 
 For fruit classifier, CutMix might paste 64×64 patch of banana texture onto apple image. Result locally coherent — apple region looks like real apple, banana patch looks like real banana. Label becomes 0.92 × apple + 0.08 × banana, reflecting most visible area is apple. Model must recognize both objects and their relative proportions.
 
-```python
+```{.python .run}
 # CutMix — cut a patch from one image, paste onto another
 def cutmix(x_a, y_a, x_b, y_b, alpha=1.0):
     lam = np.random.beta(alpha, alpha)
@@ -645,7 +645,7 @@ Same reason ensembles work. Different augmented views trigger slightly different
 <figcaption>TTA runs the same model on 5 views of one image and averages the outputs, at 5× the cost.</figcaption>
 </figure>
 
-```python
+```{.python .run}
 def predict_with_tta(model, image, n_augments=5):
     """Average predictions over augmented views for more stable output."""
     model.eval()

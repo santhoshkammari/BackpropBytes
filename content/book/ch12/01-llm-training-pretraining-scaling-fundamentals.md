@@ -565,7 +565,7 @@ GPT-3 (175B parameters, 300B tokens) trained on roughly 12× fewer tokens than C
 
 Quick Python function for budget planning:
 
-```python
+```{.python .run}
 import math
 
 def chinchilla_optimal(flops_budget):

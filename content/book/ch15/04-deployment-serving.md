@@ -672,7 +672,7 @@ Dynamic batcher solves this by holding incoming requests in queue for short wind
 <figcaption>A short wait lets many requests share one GPU pass, which is almost as fast as one request alone.</figcaption>
 </figure>
 
-```python
+```{.python .run}
 import asyncio
 from collections import deque
 
@@ -814,7 +814,7 @@ Important distinction teams still get wrong. Canary deployment tests whether new
 
 For A/B testing, split **users** (not requests) into control and treatment groups. Same user must always see same version, or experiment gets contaminated.
 
-```python
+```{.python .run}
 import hashlib
 
 def assign_group(user_id: str, experiment: str) -> str:

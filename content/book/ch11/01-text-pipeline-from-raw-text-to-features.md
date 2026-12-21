@@ -54,7 +54,7 @@ Two strings can look identical on screen and still fail equality check. Culprit:
 
 Character "é" can be stored two ways in Unicode. One code point — U+00E9, "latin small letter e with acute." Or two code points — U+0065 (plain "e") plus U+0301 (combining acute accent). Screen shows same pixels. Memory stores different byte sequences. String equality returns `False`.
 
-```python
+```{.python .run}
 import unicodedata
 
 s1 = "café"                      # é as single code point
@@ -136,7 +136,7 @@ Tokenize Email 3: "You won FREE tickets — claim NOW". After lowercasing: "you 
 
 Most naive approach: split on spaces.
 
-```python
+```{.python .run}
 text = "you won free tickets — claim now"
 tokens = text.split()
 print(tokens)
@@ -592,7 +592,7 @@ Whole algorithm: count words. Ignore word order, grammar, sentence structure, to
 
 "The dog bit the man" and "the man bit the dog" give identical BoW vectors. Serious flaw. Real flaw. Fix comes later.
 
-```python
+```{.python .run}
 from sklearn.feature_extraction.text import CountVectorizer
 
 emails = [
@@ -696,7 +696,7 @@ Word scores high when it is frequent in *this specific document* (high TF) but r
 
 See it on our emails:
 
-```python
+```{.python .run}
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
 import numpy as np
@@ -780,7 +780,7 @@ Bag-of-words assumption keeps hurting: word order does not matter. "The dog bit 
 
 **N-grams** partially fix this. Keep individual words (**unigrams**) and also consecutive pairs (**bigrams**) or triples (**trigrams**). Vocabulary now includes items like "buy cheap", "cheap pills", "not spam." Then "not spam" differs from "spam" alone.
 
-```python
+```{.python .run}
 from sklearn.feature_extraction.text import CountVectorizer
 
 emails = [
@@ -874,7 +874,7 @@ Meta-lesson: read real data before building pipeline. Inspect edge cases, abbrev
 
 Build complete spam-filter pipeline: raw text to trained classifier. All pieces meet here.
 
-```python
+```{.python .run}
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.linear_model import LogisticRegression
 from sklearn.pipeline import Pipeline

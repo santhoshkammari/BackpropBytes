@@ -234,7 +234,7 @@ All methods so far rely on gradients — peek inside model's computational graph
 
 Slide grey square across DermNet's input, one position at a time. Each position: run partially occluded image through network, record confidence for target class. Where confidence drops most = region carrying most important information. No hooks, no gradients, no assumptions about model internals.
 
-```python
+```{.python .run}
 import numpy as np
 
 def occlusion_map(model, img_tensor, target_class, patch=32, stride=8):

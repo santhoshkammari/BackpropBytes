@@ -38,7 +38,7 @@ That is **confusion matrix**. Most confusion in metrics comes from not knowing w
 
 Add numbers. Model catches 85 of 100 frauds, misses 15, and wrongly flags 50 legitimate transactions.
 
-```python
+```{.python .run}
 import numpy as np
 from sklearn.metrics import confusion_matrix
 
@@ -269,7 +269,7 @@ In fraud detector, model gives each transaction suspicion score between 0 and 1.
 
 Drop threshold to 0.2 — flag anything with 20%+ suspicion. You catch more fraud (recall up). You also trigger more false alarms (precision down). But total dollar cost may drop hard, because each caught fraud saves $5,000 while each extra false alarm costs $50. Right threshold is where total business cost is minimized. If you can price false positives and false negatives, compute it directly: `total_cost = cost_FN × FN + cost_FP × FP`. Sweep thresholds. Pick smallest `total_cost`. That is dial setting smoke detector actually needs.
 
-```python
+```{.python .run}
 from sklearn.metrics import precision_recall_curve
 import numpy as np
 # Example: model outputs suspicion scores for 500 transactions
@@ -420,7 +420,7 @@ Everything above was binary — two classes, one confusion matrix. With K classe
 
 Politics are real. Imagine wildlife camera classifying animals: 10,000 deer, 500 coyotes, 12 mountain lions. Macro says mountain lion class matters as much as deer class — miss all 12 mountain lions and macro F1 collapses even if deer and coyotes are perfect. Micro barely notices missing mountain lions. Weighted sits in middle. Right choice depends on who gets hurt when model is wrong.
 
-```python
+```{.python .run}
 from sklearn.metrics import f1_score
 
 y_true_mc = [0, 0, 0, 1, 1, 2, 2, 2, 2, 2]

@@ -156,7 +156,7 @@ For **training**, story gets harsher. Need memory for model weights, gradients, 
 <figcaption>Inference needs little more than the weights; training adds gradients and much larger Adam states, and no single 80 GB card holds it.</figcaption>
 </figure>
 
-```python
+```{.python .run}
 def estimate_vram_gb(params_billions, precision="fp16", mode="inference"):
     """The back-of-envelope VRAM calculation every ML engineer needs."""
     bytes_per_param = {"fp32": 4, "fp16": 2, "bf16": 2, "int8": 1, "int4": 0.5}

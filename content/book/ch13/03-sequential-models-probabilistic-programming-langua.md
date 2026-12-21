@@ -320,7 +320,7 @@ After update, uncertainty *shrinks*. Bell curve narrows. Then cycle repeats. Pre
 <figcaption>The update sits between prediction and measurement and is narrower than both.</figcaption>
 </figure>
 
-```python
+```{.python .run}
 import numpy as np
 
 class KalmanFilter1D:
@@ -595,7 +595,7 @@ Over time, particles converge on cat’s true location, even if multiple spots w
 
 Cost is computation. You need many particles — hundreds or thousands — and count scales badly with state dimensionality. In high dimensions, most particles land in low-probability regions, so you need exponentially more to cover space. This is **curse of dimensionality** for particle filters. Reason they are mostly used for low-dimensional problems: robot localization (2D or 3D position), tracking few objects, or estimating handful of parameters.
 
-```python
+```{.python .run}
 import numpy as np
 
 def particle_filter_1d(measurements, n_particles=1000,

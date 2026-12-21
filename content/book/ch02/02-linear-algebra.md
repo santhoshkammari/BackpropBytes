@@ -37,7 +37,7 @@ A **vector** is ordered list of scalars. Suppose three movies — *Alien*, *Tita
 
 A **matrix** is grid of numbers — stack vectors and get one. If Alice, Bob, and Carol each rate three movies, we get 3×3 matrix. Each row is user. Each column is movie. Whole dataset in one object. A **tensor** generalizes this to more dimensions. Color image is 3D tensor (height × width × 3 color channels). Batch of 32 images is 4D tensor. In code, all are NumPy arrays with different numbers of dimensions.
 
-```python
+```{.python .run}
 import numpy as np
 
 # Our running example: 3 users × 3 movies
@@ -321,7 +321,7 @@ Think of matrix as machine that deforms fabric of space. Some stretch space — 
 
 Concrete example. Matrix `[[2, 0], [0, 0.5]]` stretches x-axis by 2 and squishes y-axis to half. Apply it to unit circle, get ellipse — wide, not tall. Rotation matrix like `[[cos θ, -sin θ], [sin θ, cos θ]]` spins every point by angle θ without changing distances. Projection matrix collapses dimension completely.
 
-```python
+```{.python .run}
 import numpy as np
 # A stretching matrix
 S = np.array([[2, 0], [0, 0.5]])
@@ -462,7 +462,7 @@ Residual `b - Ax̂` is perpendicular to column space. That gives **normal equati
 <figcaption>Least squares drops b straight down onto the column space: the shadow is the prediction, the drop is the residual.</figcaption>
 </figure>
 
-```python
+```{.python .run}
 import numpy as np
 
 # 3 users rate a "sci-fi affinity" feature and "romance affinity" feature
@@ -528,7 +528,7 @@ Think **telescope**. From most angles galaxy looks blurry. From few special angl
 
 For covariance matrix, eigenvectors point along directions of maximum variance. Eigenvalues tell *how much* variance sits along each direction. Largest eigenvalue marks direction where data spreads most. That is PCA in one line: find covariance eigenvectors, keep biggest ones, project data onto them.
 
-```python
+```{.python .run}
 import numpy as np
 
 # Covariance-like symmetric matrix
@@ -603,7 +603,7 @@ Walk through PCA step by step with movie recommender. Familiar data makes mechan
 
 **Step 4: Project the data onto the top eigenvectors.** This is dimensionality reduction — keep informative directions, drop rest.
 
-```python
+```{.python .run}
 import numpy as np
 
 # Our running example: 3 users × 3 movies
@@ -652,7 +652,7 @@ PCA has two equivalent views. **variance maximization**: find direction that max
 
 **Kernel PCA** uses kernel trick to capture nonlinear structure — PCA in implicit high-dimensional feature space without explicit coordinates. **Incremental PCA** processes batches for data too large for memory. **Sparse PCA** adds L1 regularization so each component loads on few features, improving interpretability. **Probabilistic PCA** treats PCA as latent variable model, enabling likelihood computation and handling missing data.
 
-```python
+```{.python .run}
 import numpy as np
 from sklearn.decomposition import PCA
 from sklearn.preprocessing import StandardScaler
@@ -740,7 +740,7 @@ This powered Netflix Prize. In 2006, Netflix offered $1 million for 10% recommen
 
 SVD clicked for me when I saw it predict missing ratings. Here is running example.
 
-```python
+```{.python .run}
 import numpy as np
 
 # Our 3×3 ratings matrix. But now Carol hasn't rated Toy Story.
@@ -769,7 +769,7 @@ Rank-2 approximation fills missing entry with prediction. Carol's taste pattern 
 
 Full SVD costs O(mn × min(m,n)), too expensive for matrices with millions of rows and columns. **Randomized SVD** uses random projections to approximate top-k singular vectors in O(mn × k) time. Idea: multiply matrix by random skinny matrix to get sketch, compute SVD of much smaller sketch, project back. Scikit-learn uses it in `TruncatedSVD` and `PCA(svd_solver='randomized')`. For datasets with more than ~1000 features, it is usually what you want.
 
-```python
+```{.python .run}
 from sklearn.decomposition import TruncatedSVD
 import numpy as np
 
@@ -790,7 +790,7 @@ print(f"Explained variance: {svd.explained_variance_ratio_.sum():.3f}")
 
 **Cholesky decomposition** factors positive definite matrix as `A = LLᵀ`, where L is lower triangular. It is about twice as fast as general LU and acts like matrix square root. Main use: sampling from multivariate Gaussians. Given mean μ and covariance Σ, compute Cholesky factor L, sample standard normals z, then compute `x = μ + Lz`. That is how `np.random.multivariate_normal` works internally. Gaussian processes rely on Cholesky for marginal likelihood computation.
 
-```python
+```{.python .run}
 import numpy as np
 
 # Sampling from a multivariate Gaussian via Cholesky
@@ -813,7 +813,7 @@ print(f"Empirical cov:\n{np.cov(samples.T).round(2)}")
 
 **QR decomposition** factors A into orthogonal Q and upper triangular R: `A = QR`. Standard method uses Householder reflections, which are numerically stable. Main ML use: least squares. Instead of normal equation `AᵀAx = Aᵀb` — which squares condition number — decompose `A = QR` and solve `Rx = Qᵀb`. R is triangular, so back-substitution is fast. `np.linalg.lstsq` uses this under hood.
 
-```python
+```{.python .run}
 import numpy as np
 
 # Least squares via QR vs. normal equation
@@ -859,7 +859,7 @@ Once I spent two days chasing NaN in production model. Features looked right. La
 
 When features live on wildly different scales, matrices become ill-conditioned. Feature scaling (standardization, normalization) is not optional best practice — it is numerical necessity. Batch normalization in deep learning serves same purpose: keep activations well-conditioned so gradients do not explode or vanish.
 
-```python
+```{.python .run}
 import numpy as np
 
 # Ill-conditioned: one feature is huge, another tiny
@@ -900,7 +900,7 @@ Euclidean distance treats all dimensions equally. Wrong when features are correl
 
 This matters for anomaly detection. Point may be close in Euclidean distance but far in Mahalanobis distance once correlations are accounted for. Gaussian classifiers, outlier detection, and Gaussian mixture models rely on Mahalanobis distance.
 
-```python
+```{.python .run}
 import numpy as np
 
 # Two-feature data with strong correlation
@@ -940,7 +940,7 @@ Eigenvectors of Laplacian reveal cluster structure. Smallest eigenvalue is alway
 
 Why work? Laplacian eigenvectors minimize quantity called graph cut — they find splits with few edges crossing between groups. Same telescope idea, now on graphs: eigenvectors show angles where community structure is clearest.
 
-```python
+```{.python .run}
 import numpy as np
 from scipy.sparse.csgraph import laplacian
 
@@ -970,7 +970,7 @@ How find dominant eigenvector without computing all eigenvectors? **Power iterat
 
 Google's original PageRank is power iteration on transition matrix of web graph. Each iteration refines page importance scores. It converges because transition matrix has dominant eigenvalue 1 (Perron-Frobenius theorem for stochastic matrices). Web has billions of pages, so full eigendecomposition is impossible. Power iteration still scales with sparse matrix-vector products.
 
-```python
+```{.python .run}
 import numpy as np
 
 # Tiny web graph: 4 pages, links as edges
@@ -1006,7 +1006,7 @@ PCA and SVD can produce components with negative values. Mathematically fine. So
 
 In topic modeling, NMF on term-document matrix produces topics (columns of W) as non-negative mixtures of words, and document representations (rows of H) as non-negative mixtures of topics. It is popular alternative to LDA that is often faster and gives comparable results.
 
-```python
+```{.python .run}
 import numpy as np
 from sklearn.decomposition import NMF
 

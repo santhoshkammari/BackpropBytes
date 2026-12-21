@@ -28,7 +28,7 @@ Pandas handles tabular data in Python. Use it for rows, columns, cleaning, trans
 
 Start small. Track three employees at small company:
 
-```python
+```{.python .run}
 import pandas as pd
 
 df = pd.DataFrame({

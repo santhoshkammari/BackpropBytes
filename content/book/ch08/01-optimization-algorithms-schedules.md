@@ -545,7 +545,7 @@ That is AdamW + cosine annealing + linear warmup. It handles 90% of cases. For r
 
 Before committing to learning rate, find good starting point empirically. Leslie Smith’s LR finder (2017) works like this: start with tiny LR, train for one epoch while exponentially increasing LR each batch, and record loss at each step. Plot loss versus LR on log scale. Ideal LR is where loss is **decreasing fastest** — steepest downward slope — not where loss reaches minimum. Minimum usually means LR is already too high for stable long-term training. Steepest descent marks most efficient learning zone.
 
-```python
+```{.python .run}
 def lr_finder(model, train_loader, optimizer, criterion,
               lr_start=1e-7, lr_end=10, num_steps=100):
     lrs, losses = [], []

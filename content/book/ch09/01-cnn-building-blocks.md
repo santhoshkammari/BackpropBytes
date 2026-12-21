@@ -37,7 +37,7 @@ Need three image facts. Nearby pixels relate more than distant ones (**local con
 
 Here comes first security-camera image: 5×5 grayscale grid. Each cell stores brightness from 0 (black) to 1 (white). Rough vertical edge sits in middle: left dark, right light, like silhouette against bright wall.
 
-```python
+```{.python .run}
 # Our 5×5 "security camera" image
 # Left side dark, right side bright — a vertical edge
 image = [
@@ -51,7 +51,7 @@ image = [
 
 Now 3×3 **kernel** (or **filter**): tiny weight grid that detects patterns. This one hunts vertical edges: negative weights on left, positive weights on right.
 
-```python
+```{.python .run}
 # A vertical edge detection kernel
 kernel = [
     [-1, 0, 1],
@@ -62,7 +62,7 @@ kernel = [
 
 Convolution works like this. Place kernel on image with top-left corners aligned. Multiply each kernel weight by overlapping pixel, sum nine products, get one output number. Start with first position: kernel over top-left 3×3 patch.
 
-```python
+```{.python .run}
 # Position (0,0): kernel overlaps image rows 0-2, cols 0-2
 #
 # image patch:     kernel:
@@ -80,7 +80,7 @@ Convolution works like this. Place kernel on image with top-left corners aligned
 
 Value 3.0 is maximum for this kernel: three 1s times three +1 weights. Meaning: strong vertical edge here. Next step: slide kernel one pixel right and repeat.
 
-```python
+```{.python .run}
 # Position (0,1): kernel overlaps rows 0-2, cols 1-3
 #
 # image patch:     kernel:
@@ -110,7 +110,7 @@ Value 3.0 is maximum for this kernel: three 1s times three +1 weights. Meaning: 
 
 Keep sliding kernel across every valid position. With 5×5 image and 3×3 kernel, fit exists in 3 horizontal × 3 vertical positions, so output is 3×3 **feature map**. Feature map shows *where* vertical edge appeared and how strongly.
 
-```python
+```{.python .run}
 # Complete feature map (output of convolving our 5×5 image with the 3×3 kernel)
 output = [
     [3.0, 3.0, 0.0],
@@ -389,7 +389,7 @@ Break it apart instead of memorizing. Start with input width W. Kernel needs K p
 <figcaption>Padding adds one zero cell per side; stride 1 visits 5 start places and stride 2 visits every other one, so 3.</figcaption>
 </figure>
 
-```python
+```{.python .run}
 # Let's verify with our running example
 # Security camera image: W=224, 3×3 kernel, padding=1, stride=1
 # (224 - 3 + 2×1) / 1 + 1 = 224  ← same padding preserves size
@@ -614,7 +614,7 @@ For security camera, early layers find outlines and textures in frame. Middle la
 
 One 3×3 conv layer gives each output neuron 3×3 view of input. Stack second 3×3 layer: layer-2 neuron sees 3×3 region of layer-1 output, and each of those already saw 3×3 of input, so coverage becomes 5×5. Add third 3×3 layer and coverage becomes 7×7. Pattern: each 3×3 layer adds 2 to receptive field.
 
-```python
+```{.python .run}
 # Theoretical receptive field after L layers of K×K conv, stride 1:
 # RF = L × (K - 1) + 1
 #
@@ -890,7 +890,7 @@ print(f"Total parameters: {total:,}")  # ~1.15M — fits on almost any device
 
 Computing parameter counts in your head is practical skill. It shows where memory goes, which layers dominate training time, and whether model fits deployment device. Formula for one convolution layer:
 
-```python
+```{.python .run}
 # params = (K × K × C_in + bias) × C_out
 # with bias=True:  bias = 1
 # with bias=False: bias = 0

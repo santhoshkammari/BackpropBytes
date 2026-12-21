@@ -36,7 +36,7 @@ Start with two data points. In one dimension: 0 and 1. Distance = 1. Add second 
 
 Sounds harmless. Then intuition breaks. Generate thousand random points uniformly inside 100-dimensional unit hypercube and measure all pairwise distances. Average distance is large. More important: *spread* of distances is tiny relative to mean. Every point sits roughly same distance from every other point.
 
-```python
+```{.python .run}
 import numpy as np
 np.random.seed(42)
 for d in [2, 10, 100, 1000]:
@@ -148,7 +148,7 @@ Key insight: PCA does not warp, stretch, or distort data. It rotates data. New a
 
 Make it concrete. Suppose you build product recommendation system for small online store. You have 4 products. For each, you measure 3 user-behavior features: average time on product page in seconds, wishlist adds, and purchases.
 
-```python
+```{.python .run}
 import numpy as np
 
 # 4 products × 3 features: [page_time, wishlists, purchases]
@@ -432,7 +432,7 @@ Knowing PCA mechanics is one thing. Choosing how many components to keep is real
 
 **scree plot** shows explained variance ratios from largest to smallest. Look for **elbow** — point where curve drops and each extra component gives diminishing returns. Past elbow: mostly noise.
 
-```python
+```{.python .run}
 import numpy as np
 from sklearn.decomposition import PCA
 from sklearn.preprocessing import StandardScaler
@@ -566,7 +566,7 @@ Add nonlinear activations and you get something stronger — nonlinear autoencod
 
 Remember Swiss roll — 2D sheet curled into spiral in 3D? Watch PCA touch it.
 
-```python
+```{.python .run}
 from sklearn.datasets import make_swiss_roll
 from sklearn.decomposition import PCA
 
@@ -792,7 +792,7 @@ PCA chooses direction of maximum overall variance. That direction may have total
 
 Formally, LDA finds vector w that maximizes wᵀS\_Bw / wᵀS\_Ww. This is generalized eigenvalue problem. It yields at most **C − 1** components, where C is number of classes. Binary classification? One component. Ten digit classes? At most nine. Hard ceiling. Also LDA's strength: extreme compression. Also limitation.
 
-```python
+```{.python .run}
 from sklearn.discriminant_analysis import LinearDiscriminantAnalysis
 from sklearn.datasets import load_digits
 
@@ -822,7 +822,7 @@ Three people talk at party. Three microphones sit around room. Each records diff
 
 ICA says yes, under one key assumption: original sources must be **non-Gaussian**. Why? Central Limit Theorem. Mix independent signals, mixture moves toward Gaussian. So most non-Gaussian direction in mixed data corresponds to recovered source. ICA finds directions that maximize **non-Gaussianity**, measured by kurtosis or negentropy, and those directions recover original independent signals. **FastICA** does this efficiently with fixed-point iteration.
 
-```python
+```{.python .run}
 from sklearn.decomposition import FastICA
 import numpy as np
 
@@ -856,7 +856,7 @@ Problem with PCA: components can have negative values. Decompose face image with
 
 Instead of holistic eigenfaces mixing positive and negative regions, NMF discovers **parts**. On face images, components become eyes, noses, mouths, jawlines — recognizable pieces that add together to build face. On text data, word-frequency matrices, components become topics — word groups that co-occur because they describe same subject.
 
-```python
+```{.python .run}
 from sklearn.decomposition import NMF
 from sklearn.datasets import load_digits
 
@@ -886,7 +886,7 @@ Every method so far learns from data — PCA learns covariance structure, t-SNE 
 
 **Johnson-Lindenstrauss lemma** says something wild: project n points from high-D to O(log n / ε²) dimensions with *random* matrix, and all pairwise distances stay within factor (1 ± ε). No learning. No data dependence. Generate random matrix. Multiply. Done.
 
-```python
+```{.python .run}
 from sklearn.random_projection import GaussianRandomProjection
 from sklearn.datasets import load_digits
 import numpy as np

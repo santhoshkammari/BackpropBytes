@@ -110,7 +110,7 @@ response = openai.chat.completions.create(
 
 Model doesn’t return normal text answer. It returns **tool call**: structured JSON saying “I want `get_weather` with these arguments”:
 
-```python
+```{.python .run}
 # Step 3: The model's response contains a tool call, not text
 # response.choices[0].message.tool_calls[0] looks like:
 {
@@ -325,7 +325,7 @@ See rhythm. Thought, Action, Observation. Thought, Action, Observation. Each tho
 
 Here is code for loop. Shorter than expected:
 
-```python
+```{.python .run}
 def react_agent(user_query, tools, max_steps=10):
     messages = [
         {"role": "system", "content": """You are a trip planning assistant.
@@ -510,7 +510,7 @@ Intern has **desk** with limited space—**context window**. Only so many papers
 
 Intern has **notepad** for key findings and running calculations—**scratchpad** or **working memory**. Condensed summary: “Cheapest flight: $487 TAP. Weather: sunny 28°C. Remaining budget: $1513.” Instead of keeping raw tool outputs in context, summarize them into scratchpad that costs far fewer tokens.
 
-```python
+```{.python .run}
 # Working memory: a scratchpad maintained by the agent
 scratchpad = """
 ## Trip Planning Progress
@@ -526,7 +526,7 @@ scratchpad = """
 
 Intern has **filing cabinet** or shared drive for past projects—**long-term memory**, usually a **vector database**. When agent needs something from old conversation or large knowledge base, it runs similarity search. “What did user prefer on last trip?” triggers vector lookup and retrieves relevant past context.
 
-```python
+```{.python .run}
 # Long-term memory: vector DB retrieval
 def retrieve_user_preferences(user_id, query):
     # Embed the query
@@ -587,7 +587,7 @@ Art of memory design = knowing what goes where. Raw tool outputs live in short-t
 <figcaption>Raw tool output lands on the desk; key facts go to the notepad or the filing cabinet; stale noise is dropped.</figcaption>
 </figure>
 
-```python
+```{.python .run}
 # Memory management in practice
 def manage_memory(messages, scratchpad, step_count):
     if step_count % 5 == 0:
@@ -619,7 +619,7 @@ Three dominant patterns connect multiple agents. Each maps to real org structure
 
 One agent acts as manager. It receives user request, breaks it into subtasks, delegates each subtask to specialist agent. Specialists have their own tools and system prompts. They do work and report back. Supervisor synthesizes results.
 
-```python
+```{.python .run}
 # Supervisor pattern for our trip planner
 class TripPlannerSupervisor:
     def __init__(self):
@@ -971,7 +971,7 @@ Safety layers I now treat as essential:
 
 Every tool call should run in sandbox. Code executes in Docker container, not host machine. File access stays inside specific directory. Network access stays limited to approved domains. Agent cannot reach production database, cloud credentials, or email.
 
-```python
+```{.python .run}
 # Sandboxing tool execution
 def execute_tool_safely(func_name, func_args):
     # Allowlist of safe functions
@@ -1036,7 +1036,7 @@ def execute_tool_safely(func_name, func_args):
 
 For high-stakes actions, require human approval before execution. Agent proposes action, human reviews it, then execution happens. Difference between “tool-using assistant” and “fully autonomous” lives here. Most production agents stay in “tool-using assistant” column: agent proposes, human approves.
 
-```python
+```{.python .run}
 # Human-in-the-loop gate
 def act_with_approval(action, requires_approval=False):
     if requires_approval or action.cost > COST_THRESHOLD:
@@ -1067,7 +1067,7 @@ Start with math that haunts agent builders: **compounding errors**.
 
 Suppose agent is 95% reliable at each step. Sounds great. But 5-step task gives overall success 0.95 × 0.95 × 0.95 × 0.95 × 0.95 = 0.77. Ten steps drops to 0.60. Twenty steps drops to 0.36. Core challenge of agentic systems: each step looks reliable, but errors multiply across steps.
 
-```python
+```{.python .run}
 # Compounding error rates
 import numpy as np
 
@@ -1134,7 +1134,7 @@ Multi-model combinations and sophisticated architectures pushed GAIA scores abov
 
 Benchmarks help compare approaches, but final test is *your* task set. For trip planner, I built simple evaluation suite:
 
-```python
+```{.python .run}
 # Custom evaluation for the trip planner
 test_cases = [
     {

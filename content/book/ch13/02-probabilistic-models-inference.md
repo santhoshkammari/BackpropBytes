@@ -339,7 +339,7 @@ Acceptance probability: α = min(1, p(θ′|D) / p(θ|D)). Key part: this ratio 
 <figcaption>Uphill moves are always taken; a downhill move is taken with chance equal to the height ratio, so P(D) never needs computing.</figcaption>
 </figure>
 
-```python
+```{.python .run}
 import numpy as np
 
 def metropolis_hastings(log_target, initial, n_samples, proposal_std):

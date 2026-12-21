@@ -256,7 +256,7 @@ Why `[CLS]` works as summary: self-attention lets it attend to every other token
 
 Final BERT input is sum of three separate embeddings:
 
-```python
+```{.python .run}
 # Concrete example: classifying "The acting felt flat"
 # after tokenization and special token insertion
 

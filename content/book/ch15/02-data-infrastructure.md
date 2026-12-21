@@ -430,7 +430,7 @@ Deeper problem is cost. Labeling is expensive, and not all labels matter equally
 
 **Active learning** exploits this. Train model on labels you have, then ask: “which unlabeled examples help most?” Simplest strategy is **uncertainty sampling** — find examples where model’s predicted probability is closest to 50/50 for binary classification, and send *those* to annotators.
 
-```python
+```{.python .run}
 # BiteBridge: active learning for food photo quality
 import numpy as np
 from sklearn.linear_model import LogisticRegression
@@ -590,7 +590,7 @@ Two complementary techniques help: **differential privacy** protects data during
 
 Formal guarantee is controlled by **epsilon (ε)**, **privacy budget**. Smaller epsilon means more noise and stronger privacy. Larger epsilon means less noise and more accurate results. This is fundamental tradeoff. Practical epsilon choices are still hard. Apple uses ε values around 1-4 for on-device collection. U.S. Census Bureau used ε around 19 for 2020 census, and many privacy researchers argued that was too high.
 
-```python
+```{.python .run}
 # Differential privacy: adding noise to a simple aggregate
 import numpy as np
 

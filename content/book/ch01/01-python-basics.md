@@ -356,7 +356,7 @@ Computer memory: long flat array of bytes, each with numeric address. 4-byte `fl
 
 **Big-endian**: most significant byte first. **Little-endian**: least significant byte first. Most modern CPUs (x86, ARM) use little-endian. Network protocols use big-endian. Rarely matters in Python — until reading binary model weight files from different architecture or interfacing with CUDA memory directly.
 
-```python
+```{.python .run}
 import struct
 val = 6.5
 packed = struct.pack('f', val)    # pack as float32
@@ -401,7 +401,7 @@ Python integers have no size limit — stored as arrays of "digits" that grow. 4
 
 Here's how it all connects. When you write:
 
-```python
+```{.python .run}
 a = [1, 2, 3]
 ```
 
@@ -470,7 +470,7 @@ Not all objects allow content changes. Hard line: **mutable** types change in-pl
 
 Lists, dicts, sets: mutable. Integers, floats, strings, tuples: immutable. `x = 5; x = x + 1` — not modifying integer 5. Creating new integer 6, rebinding `x`. Old object 5 still exists (refcount drops by 1), freed when nothing points to it.
 
-```python
+```{.python .run}
 a = [1, 2, 3]
 print(id(a))       # 0x7f3... — address of the list object
 a.append(4)
@@ -712,7 +712,7 @@ typedef struct {
 
 Immutable → Python optimizes aggressively. Small tuples (length 0–1) cached and reused. `()` is singleton. Tuples of immutable elements are hashable → usable as dict keys or set elements. Useful for compound keys:
 
-```python
+```{.python .run}
 # Track which hyperparameter combos you've tried
 tried = set()
 tried.add((0.01, 10))      # (lr, epochs) as tuple — hashable ✓
@@ -919,7 +919,7 @@ Every `a + b` in Python is function call. Python translates to `a.__add__(b)`. `
 
 Concrete example — experiment results with comparison and arithmetic:
 
-```python
+```{.python .run}
 class ExperimentResult:
     def __init__(self, lr, epochs, accuracy):
         self.lr = lr
@@ -996,7 +996,7 @@ In Python, function is object — instance of `function` type, heap-allocated `P
 
 Property: **first-class citizen**. Foundation of closures, higher-order functions, callbacks.
 
-```python
+```{.python .run}
 def square(x):
     return x * x
 
@@ -1010,7 +1010,7 @@ Used this in `sorted(results, key=lambda r: r["accuracy"])`. `key` accepts funct
 
 `lambda` = shorthand for single-expression function. `lambda r: r["accuracy"]` exactly equivalent to:
 
-```python
+```{.python .run}
 def get_accuracy(r):
     return r["accuracy"]
 ```
@@ -1038,7 +1038,7 @@ print(is_good(results[1]))  # True (0.91 >= 0.85)
 
 Gotcha: closures capture *variable*, not *value*. Called **late binding**:
 
-```python
+```{.python .run}
 filters = []
 for threshold in [0.7, 0.8, 0.9]:
     filters.append(lambda r: r["accuracy"] >= threshold)
@@ -1049,7 +1049,7 @@ print(filters[0]({"accuracy": 0.75}))  # False — threshold is 0.9, not 0.7!
 
 All three lambdas close over *same variable* `threshold`, not value at each iteration. By call time: `threshold` = final loop value 0.9. Fix: capture current value as default argument:
 
-```python
+```{.python .run}
 filters = []
 for threshold in [0.7, 0.8, 0.9]:
     filters.append(lambda r, t=threshold: r["accuracy"] >= t)
@@ -1137,7 +1137,7 @@ model.eval()    # sets self.training = False on model and ALL submodules
 
 Common mistake: `model.eval()` without `torch.no_grad()`. Different things. `model.eval()`: changes layer behavior (dropout, batchnorm). `torch.no_grad()`: disables gradient computation. Almost always want both during validation:
 
-```python
+```{.python .run}
 def validate(model, val_loader, criterion):
     model.eval()                          # change layer behavior
     total_loss = 0.0
@@ -1158,7 +1158,7 @@ Context manager: any object implementing `__enter__` and `__exit__`. `with obj a
 
 `torch.no_grad()` simplified:
 
-```python
+```{.python .run}
 # Simplified from torch/autograd/grad_mode.py
 class no_grad:
     def __enter__(self):

@@ -220,7 +220,7 @@ Sweet spot sits between extremes. Kohavi's 1995 empirical study — still heavil
 
 In practice, I use 5-fold for exploratory work and early experiments. For final performance reporting — number that goes in paper or stakeholder presentation — I use 10, or Repeated K-Fold (more later).
 
-```python
+```{.python .run}
 from sklearn.model_selection import KFold, cross_val_score
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.datasets import load_breast_cancer
@@ -325,7 +325,7 @@ Back to chef analogy. Temporal leakage is like letting chef taste dish *after* j
 
 **Time Series Split** respects arrow of time. It uses expanding training window: Fold 1 trains on earliest data and tests on next chunk. Fold 2 trains on everything from Fold 1's training *and* test data, then tests on next chunk after that. Training set always comes before test set in time. Always.
 
-```python
+```{.python .run}
 from sklearn.model_selection import TimeSeriesSplit
 import numpy as np
 
@@ -458,7 +458,7 @@ This is **group leakage**. Model learned source, not pattern. Shows up everywher
 <figcaption>Group K-Fold keeps each user whole: all of Alice's emails sit on one side.</figcaption>
 </figure>
 
-```python
+```{.python .run}
 from sklearn.model_selection import GroupKFold
 import numpy as np
 
@@ -483,7 +483,7 @@ Experienced people make this mistake. I still almost make it sometimes.
 
 Scenario: before training model, you need to scale features — subtract mean, divide by standard deviation. Sensible. You do this:
 
-```python
+```{.python .run}
 # THE WRONG WAY — don't do this
 from sklearn.preprocessing import StandardScaler
 from sklearn.model_selection import cross_val_score
@@ -504,7 +504,7 @@ Leak size depends on dataset. Sometimes barely matters. Sometimes difference bet
 
 Fix is elegant: use **Pipeline**. It wraps preprocessing and modeling into one object. When cross-validation holds out fold, pipeline fits scaler only on training folds and transforms test fold with training-only statistics. No leakage.
 
-```python
+```{.python .run}
 # THE RIGHT WAY
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
@@ -535,7 +535,7 @@ Back to chef analogy. Like asking chef to cook five dishes, then reporting score
 
 **Nested cross-validation** fixes this with two loops. Outer loop splits data into train/test folds for unbiased evaluation. Inner loop runs inside each outer training set to tune hyperparameters. Outer test fold is never touched during tuning. So outer scores are honest — true out-of-sample performance, including cost of choosing hyperparameters.
 
-```python
+```{.python .run}
 from sklearn.model_selection import GridSearchCV, cross_val_score, StratifiedKFold
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.datasets import load_breast_cancer
@@ -611,7 +611,7 @@ Fix is simple: use same fold assignments for both models. Then difference betwee
 
 **Repeated K-Fold** makes comparison sharper. It runs full K-Fold procedure multiple times with different shuffles — 10 repeats of 5-fold gives 50 paired scores. More data points mean more statistical power to detect small differences.
 
-```python
+```{.python .run}
 from sklearn.model_selection import RepeatedStratifiedKFold, cross_val_score
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.linear_model import LogisticRegression

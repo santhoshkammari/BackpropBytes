@@ -230,7 +230,7 @@ Learning rate α controls how far we trust linear approximation. Too large, and 
 <figcaption>The tangent is only trusted near the current point: a small step lowers the loss, a big step overshoots and raises it.</figcaption>
 </figure>
 
-```python
+```{.python .run}
 import numpy as np
 
 def gradient_descent(grad_f, x0, lr=0.01, steps=100):
@@ -328,7 +328,7 @@ Computer can compute derivatives three ways. **Symbolic differentiation** manipu
 
 **Numerical differentiation** uses finite differences: f'(x) ≈ [f(x+h) − f(x−h)] / (2h). Dead simple. Works for any function you can evaluate. Needs no special implementation. But for n parameters, you need 2n function evaluations — two per parameter. For model with million parameters, that is two million forward passes. Unacceptable for training. Excellent for testing, though: numerical gradients can verify analytical gradients, a technique called **gradient checking**.
 
-```python
+```{.python .run}
 import numpy as np
 
 def gradient_check(f, analytical_grad, x, h=1e-5):

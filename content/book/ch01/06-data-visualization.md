@@ -40,7 +40,7 @@ Everything you see — every line, dot, text element, tick mark — is an **Arti
 
 Hierarchy in practice:
 
-```python
+```{.python .run}
 import matplotlib.pyplot as plt
 
 fig = plt.figure(figsize=(8, 5))      # the canvas
@@ -549,7 +549,7 @@ for epoch in range(1000):
 
 On headless servers — CI/CD pipeline, cloud training job, Docker container — there is no display for matplotlib to draw to. You need Agg backend, which renders to in-memory buffer without screen:
 
-```python
+```{.python .run}
 import matplotlib
 matplotlib.use("Agg")  # must be before importing pyplot
 import matplotlib.pyplot as plt

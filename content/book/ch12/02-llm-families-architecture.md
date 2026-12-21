@@ -54,7 +54,7 @@ OpenAI withheld GPT-2 full weights, worried about misuse. That debate: first ser
 
 **GPT-3** (2020, 175B params) leaped to **few-shot in-context learning**. Key discovery: give model few examples in prompt, it infers pattern and continues. No fine-tuning. No gradient updates. Task spec lives in prompt.
 
-```python
+```{.python .run}
 # The GPT-3 breakthrough: few-shot in-context learning
 # No training required — the examples ARE the task specification
 
@@ -237,7 +237,7 @@ Moving layer norm up by one line looks trivially cosmetic. Gradient math is unam
 
 Standard **LayerNorm**: compute mean and variance, subtract mean, divide by std dev. **RMSNorm** (Root Mean Square Norm): drop mean-centering entirely, normalize by root-mean-square alone:
 
-```python
+```{.python .run}
 # LayerNorm: center then scale
 #   mean = (x₁ + x₂ + x₃ + x₄) / 4
 #   variance = Σ(xᵢ - mean)² / 4
@@ -304,7 +304,7 @@ Original transformer FFN: two-layer MLP with ReLU. Project to wider dimension (4
 
 **SwiGLU** (Shazeer, 2020) adds **gating mechanism**. Network learns which dimensions to amplify, which to suppress, per token:
 
-```python
+```{.python .run}
 # Original FFN:
 #   FFN(x) = ReLU(x @ W₁) @ W₂
 #   Two weight matrices. Simple. Each dimension independent.
@@ -378,7 +378,7 @@ What's needed: attention that naturally understands *relative* positions. "Word 
 
 Core idea: imagine 2D vector — arrow on flat plane. Rotate it by some angle. Rotation in 2D: multiply by rotation matrix.
 
-```python
+```{.python .run}
 # A 2D vector [x₁, x₂] rotated by angle θ:
 #
 #   ┌ cos(θ)  -sin(θ) ┐   ┌ x₁ ┐     ┌ x₁·cos(θ) - x₂·sin(θ) ┐
@@ -428,7 +428,7 @@ Relative position encoding, free, from rotation.
 
 Real models use 128-dim head vectors. RoPE pairs up dimensions: (dim 1, dim 2), (dim 3, dim 4), etc. Each pair rotates at different frequency — like clock with fast second hand and slow hour hand. Different frequencies → distinguish positions at different scales: nearby tokens via high-frequency, distant via low-frequency.
 
-```python
+```{.python .run}
 # RoPE for a d-dimensional vector (d=128 in LLaMA):
 # Pair dimensions: (0,1), (2,3), (4,5), ..., (126,127)
 # Each pair i gets frequency: θᵢ = 10000^(-2i/d)
@@ -460,7 +460,7 @@ Culprit: not model weights. It's **KV cache**. During autoregressive generation,
 
 Real arithmetic. Standard **Multi-Head Attention (MHA)**: every head has own query, key, value projections. LLaMA-2 70B: 64 heads, head dim 128, 80 layers, 32K sequence length, float16:
 
-```python
+```{.python .run}
 # KV cache = 2 (keys + values) × num_heads × head_dim × seq_len × layers × bytes
 #
 # MHA (64 KV heads, the standard):
@@ -480,7 +480,7 @@ First fix: **Multi-Query Attention (MQA)** — 64 query heads share single KV pr
 
 **Grouped-Query Attention (GQA)** is the compromise that stuck. Instead of 64 KV heads (MHA) or 1 KV head (MQA), you use a small number of KV head **groups**. Each group serves multiple query heads:
 
-```python
+```{.python .run}
 # Think of it like a restaurant kitchen (our TinyChat theme):
 #
 # MHA = 64 chefs, each with their own pantry (64 pantries)
@@ -805,7 +805,7 @@ Mistral-7B: restrict each token to local window W = 4,096. Token 8,000 attends t
 
 Immediate objection: "model forgets everything beyond window?" Answer more subtle — depends on what happens across layers.
 
-```python
+```{.python .run}
 # Layer 1: Token 8000 attends to tokens [3904, 7999]
 #          Token 5000 attends to tokens [904, 4999]
 #
@@ -862,7 +862,7 @@ MoE appears everywhere — Mixtral, GPT-4 (rumored), Gemini. Key: how model has 
 
 Standard transformer: every token passes through same FFN each layer. FFN = biggest parameter hog (~2/3 of total params). MoE: replace single FFN with N parallel FFNs ("experts"), small **router network** selects which experts process each token:
 
-```python
+```{.python .run}
 # Standard FFN: Every token goes through the same kitchen.
 #   y = FFN(x)
 #

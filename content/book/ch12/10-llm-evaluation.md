@@ -187,7 +187,7 @@ Sounds circular. Using an LLM to evaluate an LLM feels like grading your own hom
 
 Walk through this with ReviewBot. We have three pizza reviews, ReviewBot’s summary, and need to know whether summary is good. Instead of writing reference summary and computing ROUGE, we send this to judge model:
 
-```python
+```{.python .run}
 # The prompt to our judge model:
 
 """Given the following restaurant reviews and a generated summary,
@@ -411,7 +411,7 @@ Here’s what happens. You give three annotators pizza reviews and ReviewBot’s
 
 This is why **inter-annotator agreement** matters so much. Standard measure is Cohen’s kappa (κ), which adjusts for chance agreement. If annotators agree 70% of time, but random chance would produce 50% agreement, kappa accounts for that.
 
-```python
+```{.python .run}
 # Cohen's Kappa measures agreement beyond chance
 #
 #   κ = (observed agreement - chance agreement) / (1 - chance agreement)
@@ -513,7 +513,7 @@ But here’s thing that took me too long to internalize: **public benchmarks eva
 
 Building custom evals for ReviewBot looks like this. We collect 50–200 real sets of restaurant reviews, spanning different cuisines, review lengths, sentiment distributions, and edge cases (contradictory reviews, reviews in broken English, restaurants with only one review). For each, we either write reference summary or define rubric: must mention food quality, must mention service if reviewers mention it, must not claim more than three stars if reviews are negative.
 
-```python
+```{.python .run}
 # A custom eval case for ReviewBot
 eval_case = {
     "id": "pizza-shop-contradictory",

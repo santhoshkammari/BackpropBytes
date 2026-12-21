@@ -35,7 +35,7 @@ Artificial neuron = smallest machine that takes those numbers, produces verdict.
 
 That's the entire unit. Every neural network ever built = made of these.
 
-```python
+```{.python .run}
 import numpy as np
 
 def neuron(x, w, b):
@@ -102,7 +102,7 @@ Perceptron says "not spam" but email is spam (+1) → update adds input features
 
 Rosenblatt proved something remarkable: **if data is linearly separable, perceptron guaranteed to converge to perfect classifier in finite steps.** That's the **Perceptron Convergence Theorem**. Not a heuristic — mathematical guarantee. Here it learns AND gate:
 
-```python
+```{.python .run}
 import numpy as np
 
 X = np.array([[0,0], [0,1], [1,0], [1,1]])
@@ -222,7 +222,7 @@ Problem wasn't imagining stacked layers. Problem was nobody knew how to *train* 
 
 Back to spam detector. One neuron + two features → one line through "word count vs. has-link" space. Hidden layer of four neurons → four lines. Each hidden neuron detects different pattern — one fires for short emails with links, another for long emails without links, third for specific word-count range. Output neuron combines four signals into final spam score. Hidden layer created new **representation** of email — richer than raw features, tailored to task.
 
-```python
+```{.python .run}
 import numpy as np
 
 def relu(z):

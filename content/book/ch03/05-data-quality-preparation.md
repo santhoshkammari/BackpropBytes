@@ -49,7 +49,7 @@ Raw agreement percentage tempts, but misleads. If 95% of emails are not-spam, tw
 
 Formula: κ = (p\_observed − p\_expected) / (1 − p\_expected). Numerator measures agreement above pure chance. Denominator normalizes so perfect agreement gives κ = 1. κ below 0.60 means task definition or guidelines need work — annotators make different judgment calls too often. Above 0.80 means strong agreement. Middle range means gray zone; better guidelines may still help.
 
-```python
+```{.python .run}
 from sklearn.metrics import cohen_kappa_score
 
 annotator_1 = ['spam','spam','ham','spam','ham','ham','spam','spam','ham','spam']
@@ -230,7 +230,7 @@ Different angle on label cost problem. You have million unlabeled emails and bud
 
 Simplest version is **uncertainty sampling**. Train initial model on whatever labels you have, run it on unlabeled pool, and pick examples where model confidence is lowest.
 
-```python
+```{.python .run}
 import numpy as np
 
 def uncertainty_sample(model, X_unlabeled, n=100):
@@ -573,7 +573,7 @@ In practice, data contracts are still maturing. Some teams implement them as Pro
 
 These tools work best when you treat data tests as first-class pipeline citizens — not afterthoughts, but hard gates that block training when data is broken.
 
-```python
+```{.python .run}
 def train_pipeline():
     df = load_data()
 

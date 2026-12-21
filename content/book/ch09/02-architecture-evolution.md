@@ -495,7 +495,7 @@ Tan and Le insight: depth, width, resolution are not independent. Make network d
 
 They formalized **compound scaling** with one coefficient φ that scales all three dimensions together:
 
-```python
+```{.python .run}
 # depth:      d = α^φ       (more layers)
 # width:      w = β^φ       (more channels)
 # resolution: r = γ^φ       (bigger images)

@@ -109,7 +109,7 @@ Here entropy becomes concrete. In decision trees, information gain at each split
 
 Entropy also acts as regularizer in reinforcement learning. In Soft Actor-Critic (SAC), entropy bonus is added to policy objective. Higher-entropy policy tries wider range of actions instead of collapsing early into one deterministic choice. Entropy term measures how much policy explores, and algorithm balances reward with exploration.
 
-```python
+```{.python .run}
 import numpy as np
 # Our weather app: three cities with different predictability
 # City A: almost always sunny
@@ -231,7 +231,7 @@ This is why variational inference often produces posteriors that are too narrow.
 
 Let's see this concretely with our weather app:
 
-```python
+```{.python .run}
 import numpy as np
 
 # True weather distribution (two distinct seasonal patterns blended)
@@ -305,7 +305,7 @@ Why mutual information matters in practical ML: Pearson correlation measures *li
 
 Scikit-learn's `mutual_info_classif` and `mutual_info_regression` use this directly. They estimate mutual information between each feature and target, giving feature-importance score that still works for nonlinear relationships where correlation fails silently.
 
-```python
+```{.python .run}
 import numpy as np
 from sklearn.feature_selection import mutual_info_classif
 
@@ -436,7 +436,7 @@ Recent theoretical work uses mutual information to bound generalization error. I
 
 Next time you see KL divergence term in loss function, hear "information gain" in decision tree, or wonder why cross-entropy loss plateaus above zero, do not just nod and move on. Recognize information-theoretic machinery underneath. Keep solid mental model of what it is doing and why.
 
-```python
+```{.python .run}
 import numpy as np
 from scipy.stats import entropy as sp_entropy
 

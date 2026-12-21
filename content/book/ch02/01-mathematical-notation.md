@@ -207,7 +207,7 @@ MSE = (1/n) Σᵢ₌₁ⁿ (yᵢ - ŷᵢ)²
 
 Read left to right: divide by n, loop from i=1 to i=n, compute squared difference between true value yᵢ and predicted value ŷᵢ, add all results. In Python:
 
-```python
+```{.python .run}
 import numpy as np
 
 y = np.array([3.0, 5.0, 2.5, 7.0])
@@ -300,7 +300,7 @@ Now optimization operators. **argmin** and **argmax** matter a lot in ML. They c
 
 This says: find value of θ that makes L(θ) as small as possible, call that value θ\*. `min` gives smallest value of L itself. `argmin` gives θ that achieves it. In Python terms, `min` returns value, `argmin` returns index. When paper says "we minimize cross-entropy loss," it means we seek argmin — parameters that produce minimum loss.
 
-```python
+```{.python .run}
 import numpy as np
 
 losses = np.array([0.9, 0.3, 0.7, 0.1, 0.5])
@@ -353,7 +353,7 @@ Double vertical bars around something — `‖w‖` — mean **norm**. Norm meas
 
 **Frobenius norm** `‖A‖_F` is L2 norm for matrices — square all elements, sum them, take square root. Shows up when regularizing neural-network weight matrices.
 
-```python
+```{.python .run}
 import numpy as np
 
 w = np.array([3.0, -4.0, 0.0, 2.0])
@@ -403,7 +403,7 @@ Consider matrix multiplication. Standard notation: `Cᵢₖ = Σⱼ AᵢⱼBⱼ�
 
 This gets powerful with NumPy and PyTorch `einsum`, which implements Einstein notation directly:
 
-```python
+```{.python .run}
 import numpy as np
 
 A = np.random.randn(3, 4)  # 3×4 matrix
@@ -537,7 +537,7 @@ Three names, same thing: minimize negative log-likelihood, minimize cross-entrop
 <figcaption>Product, then log, then negate, then average: the steps that turn a likelihood into the cross-entropy loss.</figcaption>
 </figure>
 
-```python
+```{.python .run}
 import numpy as np
 
 y = np.array([1, 0, 1, 1])               # true labels
