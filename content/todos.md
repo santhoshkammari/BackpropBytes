@@ -221,7 +221,7 @@ Status: ✅ Done · 🟡 In progress · ⬜ Todo
 | 213 | 05 Deep Learning | Training at Scale — Memory, Precision, Parallelism, Scaling Laws | Putting scale together | ⬜ Todo |
 | 214 | 05 Deep Learning | Training Lifecycle & Reuse — Checkpoints, Curricula, Transfer, PEFT, Distillation | Checkpointing infrastructure | ⬜ Todo |
 | 215 | 05 Deep Learning | Training Lifecycle & Reuse — Checkpoints, Curricula, Transfer, PEFT, Distillation | Curriculum learning & data ordering | ⬜ Todo |
-| 216 | 05 Deep Learning | Training Lifecycle & Reuse — Checkpoints, Curricula, Transfer, PEFT, Distillation | Transfer learning | ⬜ Todo |
+| 216 | 05 Deep Learning | Training Lifecycle & Reuse — Checkpoints, Curricula, Transfer, PEFT, Distillation | Transfer learning | ✅ Done |
 | 217 | 05 Deep Learning | Training Lifecycle & Reuse — Checkpoints, Curricula, Transfer, PEFT, Distillation | Continual learning (fighting catastrophic forgetting) | ⬜ Todo |
 | 218 | 05 Deep Learning | Training Lifecycle & Reuse — Checkpoints, Curricula, Transfer, PEFT, Distillation | PEFT lineage: adapters → prefix/prompt → LoRA → QLoRA → DoRA | ⬜ Todo |
 | 219 | 05 Deep Learning | Training Lifecycle & Reuse — Checkpoints, Curricula, Transfer, PEFT, Distillation | Knowledge distillation | ⬜ Todo |
