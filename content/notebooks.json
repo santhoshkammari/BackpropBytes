@@ -1,0 +1,17 @@
+{
+ "_about": "Section -> runnable notebook. tools/build.py puts an 'Open in Colab' badge on every section that has one here. The notebook must be on GitHub for Colab to open it, so the link is <colab><path-on-main>. Add a section by adding a line under the part number; the section title must match content/todos.md exactly.",
+ "colab": "https://colab.research.google.com/github/santhoshkammari/BackpropBytes/blob/main/",
+ "parts": {
+  "11": {
+   "Search & Retrieval: Lexical → Dense → Hybrid": "notebooks/11/01-search-retrieval-lexical-dense-hybrid.ipynb",
+   "Vector Indexes & Databases": "notebooks/11/02-vector-indexes-and-databases.ipynb",
+   "Question Answering & RAG": "notebooks/11/03-question-answering-and-rag.ipynb",
+   "Ranking & Recommender Systems": "notebooks/11/04-ranking-and-recommender-systems.ipynb",
+   "Reinforcement Learning, Simulation & Embodied AI": "notebooks/11/05-reinforcement-learning-simulation-embodied-ai.ipynb",
+   "Generative Model Families & Their Evaluation": "notebooks/11/06-generative-model-families-and-evaluation.ipynb",
+   "Diffusion → Flow Matching & Generative Applications": "notebooks/11/07-diffusion-flow-matching-and-applications.ipynb",
+   "Trustworthy ML: Fairness, Privacy, Explainability": "notebooks/11/08-trustworthy-ml-fairness-privacy-explainability.ipynb",
+   "Applied Domains": "notebooks/11/09-applied-domains.ipynb"
+  }
+ }
+}
