@@ -39,7 +39,23 @@ its topics (`kind: "topic"`), long reads (`kind: "read"`) and guides (`kind: "gu
   is moved to the left edge, and a blank line is added before a list that sits right under a line of text. Still, write
   fences at the left edge and leave a blank line before lists.
 - `404.html` is built for GitHub Pages and uses `<base>` so its links work at any missing address. Do not add `#` links to it.
-- Before pushing, run `python tools/build.py content /tmp/out` and `python tools/check_diagrams.py content`; both must pass.
+- Before pushing, run `python tools/build.py content /tmp/out`, `python tools/check_diagrams.py content` and
+  `python tools/check_code.py`; all must pass.
+
+## Code blocks (every page)
+
+A `python` fence is a teaching snippet. It is illustrative by default: shown, not executed.
+Mark a block runnable by putting `.run` in the fence attributes:
+
+    ```{.python .run}
+    print("this must actually work")
+    ```
+
+`python tools/check_code.py` (needs `pip install -r tools/requirements-code.txt`) runs every runnable
+block alone, in a fresh temp directory, with a clean environment and a 60 s timeout. A runnable block
+must stand alone: no repo files, no network, no names from the text around it, and only packages from
+`tools/requirements-code.txt`. A block that fails is either fixed or left unmarked (illustrative).
+
 
 ## Finishing a new topic
 1. Write the deep-dive notes in `content/topics/<NNN-name>/report.md`.

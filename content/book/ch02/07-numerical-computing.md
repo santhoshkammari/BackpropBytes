@@ -27,7 +27,7 @@ Numerical computing studies math on machines that cannot do math perfectly. Fiel
 
 Start with most famous lie in computing.
 
-```python
+```{.python .run}
 a = 0.1 + 0.2
 print(a == 0.3)        # False
 print(f"{a:.20f}")     # 0.30000000000000004441
@@ -92,7 +92,7 @@ Formats you'll see in practice: **float64** (double precision: 1 sign + 11 expon
 
 Number called **machine epsilon**, often written ε, tells you fundamental resolution of your floating-point format. Smallest number you can add to 1.0 and get something different from 1.0. For float32, machine epsilon is about 1.19 × 10⁻⁷. For float64, about 2.22 × 10⁻¹⁶. Anything smaller than that, relative to number you add it to, gets swallowed. Vanishes. Like it never existed.
 
-```python
+```{.python .run}
 import numpy as np
 
 print(np.finfo(np.float32).eps)   # 1.1920929e-07
@@ -145,7 +145,7 @@ Where does this ambush us in practice? Variance. Textbook one-pass formula says 
 
 Fix is **Welford's algorithm**, online method that accumulates variance without subtracting two large numbers. It keeps running mean and running sum of squared deviations from that mean, updating both as each data point arrives. Single pass through data. Numerically stable. Every serious library uses this under hood.
 
-```python
+```{.python .run}
 import numpy as np
 
 # The textbook formula self-destructs for large means with small variance
@@ -211,7 +211,7 @@ Why does this work? Because Σ e^aᵢ = e^max(a) · Σ e^(aᵢ - max(a)), and ta
 <figcaption>Subtract the max first: every exponent is at most 0, the sum is at least 1, and the answer is the same.</figcaption>
 </figure>
 
-```python
+```{.python .run}
 import numpy as np
 
 def naive_logsumexp(x):
@@ -329,7 +329,7 @@ If your matrix A is symmetric and positive definite — common in ML, think cova
 
 But how do you know if system is trustworthy? **Condition number** of matrix, written κ(A), measures how much input errors get amplified in output. If κ(A) = 10ᵏ, you lose roughly k digits of precision in solution. Condition number of 10¹⁶ means your float64 answer has essentially zero reliable digits — you have been rearranging noise. Practical rule is simple: check it with `np.linalg.cond(A)`, and if number is bigger than about 10¹⁰, treat solution with deep suspicion.
 
-```python
+```{.python .run}
 import numpy as np
 
 A = np.array([[4.0, 1.0], [1.0, 3.0]])

@@ -210,7 +210,7 @@ Start with prior variance k\*\* — how uncertain we were before data. Then subt
 
 Entire posterior — updated GP after data — is itself GP. That means we can predict at any number of new locations and get full multivariate Gaussian distribution over all of them. Predictions at nearby locations are correlated, so uncertainty band stays smooth and continuous, not jagged mess of independent error bars.
 
-```python
+```{.python .run}
 import numpy as np
 from sklearn.gaussian_process import GaussianProcessRegressor
 from sklearn.gaussian_process.kernels import Matern, WhiteKernel

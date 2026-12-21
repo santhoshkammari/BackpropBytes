@@ -110,7 +110,7 @@ Why discount? Two reasons. **Mathematical**: without discounting, sum of rewards
 <figcaption>The discount γ sets how far ahead the agent looks: γ = 0.99 still gives a reward 100 steps away about a third of its weight.</figcaption>
 </figure>
 
-```python
+```{.python .run}
 import numpy as np
 
 # A simple 4x4 grid world MDP
@@ -298,7 +298,7 @@ Know full MDP — all transition probabilities, all rewards — solve for optima
 
 Given fixed policy π, compute V^π(s) for all states by iteratively applying Bellman equation until convergence:
 
-```python
+```{.python .run}
 def policy_evaluation(env_size, policy, P, R, gamma=0.99, theta=1e-8):
     """Evaluate a policy by iteratively solving the Bellman equation.
 
@@ -356,7 +356,7 @@ Simplest idea: play out complete episodes, observe total return, average. Visit 
 
 **Cons:** High variance — one episode might give +50, next -30, just due to randomness. Must wait until episode ends — Monte Carlo doesn't work for continuing (non-episodic) tasks.
 
-```python
+```{.python .run}
 def monte_carlo_evaluation(env, policy_fn, n_episodes=5000, gamma=0.99):
     """First-visit Monte Carlo policy evaluation."""
     returns = {}  # state -> list of observed returns
@@ -739,7 +739,7 @@ Adjust θ to make actions with high Q-values more likely. Gradient of log-probab
 
 Simplest policy gradient. Replace Q^π(s, a) with actual sampled return G\_t from that point forward:
 
-```python
+```{.python .run}
 class REINFORCE:
     """Monte Carlo policy gradient (REINFORCE) with baseline."""
     def __init__(self, state_dim, action_dim, lr=1e-3, gamma=0.99):
@@ -1111,7 +1111,7 @@ Why RL matters now. RLHF is how ChatGPT, Claude, and other LLMs align with human
 
 **Stage 3: PPO Optimization.** Language model = RL *policy*. "State" = prompt + tokens so far. "Action" = next token. "Reward" = reward model score on complete response. PPO maximizes this reward while staying close to SFT policy (KL penalty).
 
-```python
+```{.python .run}
 # Simplified RLHF training loop (pseudocode)
 def rlhf_step(policy_model, ref_model, reward_model, prompts,
               kl_coef=0.1, clip_eps=0.2):

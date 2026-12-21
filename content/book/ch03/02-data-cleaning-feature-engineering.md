@@ -26,7 +26,7 @@ Data cleaning = fixing or removing incorrect, corrupted, duplicate, incomplete r
 
 Building model to predict monthly rent for apartments. Scraped listings from six neighborhoods. Here's what arrives:
 
-```python
+```{.python .run}
 import pandas as pd
 import numpy as np
 

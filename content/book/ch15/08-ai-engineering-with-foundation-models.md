@@ -74,7 +74,7 @@ AskAcme v0 hallucinates: no access to Acme’s actual knowledge. Could shove ent
 
 This is **Retrieval-Augmented Generation** (RAG). Before calling LLM, search knowledge base for relevant docs, inject into prompt as context. Model reads context, generates grounded answer instead of improvising.
 
-```python
+```{.python .run}
 def ask_acme_v1(question: str) -> str:
     # Retrieve relevant documents from our knowledge base
     relevant_docs = search_knowledge_base(question, top_k=3)
@@ -188,7 +188,7 @@ Prompt management stops being experiment, starts being software engineering. In 
 
 Pull prompts out of application code, store in versioned files:
 
-```python
+```{.python .run}
 # prompts/ask_acme.py
 ASK_ACME_PROMPT = {
     "version": "1.4.2",
@@ -213,7 +213,7 @@ Each prompt has version number, owner, date. Changes go through code review. Ver
 
 Version control isn’t enough. Need tests. Not five test cases — proper regression suite covering normal questions, edge cases, adversarial inputs.
 
-```python
+```{.python .run}
 REGRESSION_CASES = [
     # Normal: should answer from context
     {"question": "What is Acme's parental leave policy?",
@@ -312,7 +312,7 @@ Caching is first and most effective cost control. Core idea from web engineering
 
 Simplest form: **exact-match caching**. Hash entire prompt (model name, temperature, all messages). Seen this exact prompt before → return cached response. For AskAcme with 5,000 employees, many people ask same question. “What’s the holiday schedule?” hits cache every time after first.
 
-```python
+```{.python .run}
 import hashlib, json, time
 
 class ResponseCache:
@@ -381,7 +381,7 @@ AskAcme v1 talks to single model, single provider. In production: single point o
 
 **Router** lives inside gateway, makes routing decision: which model handles this request? Simplest: hard rules — classification tasks → small fast model; complex reasoning → large expensive model. Sophisticated: small classifier estimates query difficulty, routes accordingly.
 
-```python
+```{.python .run}
 class AskAcmeRouter:
     MODELS = {
         "fast":   {"provider": "openai",    "model": "gpt-4o-mini"},
@@ -546,7 +546,7 @@ MLOps: manage lifecycle of model you own. LLMOps: manage lifecycle of system you
 
 AskAcme started as five lines making single API call. Production version has every component discussed. Each one exists because we felt pain of not having it.
 
-```python
+```{.python .run}
 class AskAcmeProduction:
     def __init__(self):
         self.router = AskAcmeRouter()

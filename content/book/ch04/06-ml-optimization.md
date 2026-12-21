@@ -34,7 +34,7 @@ predicted_price = w * square_footage + b
 
 *w* and *b* random now. Model says 1,500 sqft house costs $47. Wrong. Question: *how* wrong? Need number capturing wrongness. That number is **loss** — single value measuring distance between predictions and reality. Common choice: **mean squared error**. Take difference between each prediction and actual price, square it (negative and positive errors no longer cancel), average across houses.
 
-```python
+```{.python .run}
 # Our tiny dataset: 3 houses
 actual_prices  = [300_000, 450_000, 200_000]
 predicted      = [47, 47, 47]       # random initial predictions
@@ -64,7 +64,7 @@ Those individual numbers are **partial derivatives**. Partial derivative of loss
 
 Gradient bundles partial derivatives into one uphill arrow. We want *downhill*, so we move opposite way — *negative* gradient.
 
-```python
+```{.python .run}
 # For our 2-parameter model:
 # gradient = [∂L/∂w, ∂L/∂b]
 #
@@ -94,7 +94,7 @@ That single line is gradient descent. Every optimizer — SGD, Adam, AdaGrad, al
 
 Watch it work on house-price model. Simplify to one parameter — weight *w* — and use toy loss where best value is *w* = 150.
 
-```python
+```{.python .run}
 import numpy as np
 
 # Toy: loss = (w - 150)^2, minimum at w = 150
@@ -222,7 +222,7 @@ Learning rate α controls step size for each update. Most consequential number i
 
 Set it too high, overshoot valley. Loss stops decreasing — oscillates wildly or explodes to infinity. Terminal fills with `NaN`. Set it too low, crawl forward so slowly training takes days instead of hours, and never escape mediocre valley because you lack energy to cross ridge to better one.
 
-```python
+```{.python .run}
 # Too high — the optimizer overshoots and diverges
 w = 5.0
 for step in range(5):

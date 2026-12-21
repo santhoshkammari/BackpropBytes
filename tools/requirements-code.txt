@@ -1,0 +1,8 @@
+# Packages available to runnable code blocks (```python run) in content/pages and content/book.
+# CI installs these before tools/check_code.py; see .github/workflows/checks.yml.
+# Python 3.12, like the site build.
+numpy==2.5.5
+pandas==3.1.2
+scipy==1.18.1
+matplotlib==3.11.2
+scikit-learn==1.10.0

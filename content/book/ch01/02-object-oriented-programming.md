@@ -29,7 +29,7 @@ Building tiny training framework from scratch. Adding concepts one at a time —
 
 Key: class creates **new type**, not just container.
 
-```python
+```{.python .run}
 class User:
     def __init__(self, name):
         self.name = name
@@ -46,7 +46,7 @@ Core idea: bind state + behavior → enforce rules + reuse + polymorphism.
 
 Where most ML projects start — single Python script. Building **minitrainer**: loads data, trains model, evaluates. Code most people write first:
 
-```python
+```{.python .run}
 import numpy as np
 
 # globals everywhere
@@ -83,7 +83,7 @@ Problem with spaghetti: all state — data, weights, history, learning rate — 
 
 **Class** = bundle related state + functions that operate on it into one unit. Each experiment gets own sealed envelope. Data, weights, history for experiment A live inside one envelope. Experiment B gets own. Can't accidentally reach into each other's pockets.
 
-```python
+```{.python .run}
 class MiniTrainer:
     def __init__(self, learning_rate=0.01):
         self.learning_rate = learning_rate
@@ -204,7 +204,7 @@ Pain isn't naming inconsistency — no agreement about what "model" should look 
 
 **Abstract Base Class** (ABC): "Want to be valid model? Must implement these methods. Forget one → Python refuses to create instance." Fails loudly at construction time — not silently two hours into training run.
 
-```python
+```{.python .run}
 from abc import ABC, abstractmethod
 
 class BaseModel(ABC):
@@ -229,7 +229,7 @@ class BrokenModel(BaseModel):
 
 **Protocol** (Python 3.8, PEP 544): same idea — "valid model must have `fit` and `predict`" — but no inheritance required. Works through **structural subtyping**. Class has right methods with right signatures → satisfies protocol. Type checker (`mypy`, `pyright`) verifies at analysis time, not runtime.
 
-```python
+```{.python .run}
 from typing import Protocol
 import numpy as np
 
@@ -293,7 +293,7 @@ Want minitrainer to work with sklearn's `Pipeline`, `GridSearchCV`, `cross_val_s
 
 Inheritance = framework architect built kitchen (gas, plumbing, ventilation). You bring recipe. Subclass `nn.Module` or `BaseEstimator` → you bring recipe. Framework already built kitchen — parameter registration, device movement, gradient tracking, hyperparameter introspection, grid search integration. Get all that by inheriting + filling blanks.
 
-```python
+```{.python .run}
 from sklearn.base import BaseEstimator, RegressorMixin
 from sklearn.utils.validation import check_is_fitted
 import numpy as np
@@ -389,7 +389,7 @@ Class inherits from multiple parents → which path does `super().__init__()` ta
 
 Key insight: `super()` ≠ "call my parent." It means "call next class in MRO chain."
 
-```python
+```{.python .run}
 class A:
     def __init__(self):
         print("A")
@@ -462,7 +462,7 @@ Every class appears once in MRO, always before its parents. `class SGDClassifier
 
 MRO works only if every class cooperates — accepting and forwarding args it doesn't recognize. Pattern: accept `**kwargs`, use what you need, forward rest.
 
-```python
+```{.python .run}
 class Loggable:
     def __init__(self, verbose=False, **kwargs):
         super().__init__(**kwargs)   # forward remaining kwargs
@@ -492,7 +492,7 @@ Optimization logic baked into `fit()`. Want different optimizers? Inheritance ap
 
 Composition = opposite. Instead of "trainer *is* kind of SGD trainer" → "trainer *has* optimizer." Optimizer is separate object, passed in from outside.
 
-```python
+```{.python .run}
 class SGDOptimizer:
     def __init__(self, lr=0.01):
         self.lr = lr
@@ -699,7 +699,7 @@ Python has 100+ dunder methods. Most never touched. Handful shows up in ML code 
 
 `__len__` **+** `__getitem__` — dataset pattern. PyTorch `DataLoader` needs `__len__` (how many samples) and `__getitem__` (fetch by index). Implement two methods → works with shuffling, batching, multi-worker loading.
 
-```python
+```{.python .run}
 class TextDataset:
     def __init__(self, texts, labels):
         self.texts = texts
@@ -717,7 +717,7 @@ class TextDataset:
 
 `__enter__` **+** `__exit__` — context managers. Every `with torch.no_grad():` or `with open(path) as f:`. `__enter__` sets up resource, `__exit__` tears down — even if exception fires. Anything needing guaranteed cleanup: timers, gradient disabling, DB connections.
 
-```python
+```{.python .run}
 import time
 
 class Timer:
@@ -739,7 +739,7 @@ class Timer:
 
 `__iter__` **+** `__next__` — makes objects iterable. Essential for streaming datasets that don't fit in memory.
 
-```python
+```{.python .run}
 class BatchIterator:
     def __init__(self, X, y, batch_size=32):
         self.X, self.y = X, y
@@ -765,7 +765,7 @@ class BatchIterator:
 
 Config class that's nothing but `__init__` storing dozen parameters? `@dataclass` kills boilerplate dead.
 
-```python
+```{.python .run}
 from dataclasses import dataclass, field
 
 @dataclass

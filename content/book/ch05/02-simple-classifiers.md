@@ -295,7 +295,7 @@ Three speedup paths. **Brute force**: compute all distances, sort, return top k.
 
 ### Code: KNN with Scaling
 
-```python
+```{.python .run}
 from sklearn.neighbors import KNeighborsClassifier
 from sklearn.preprocessing import StandardScaler
 from sklearn.pipeline import Pipeline

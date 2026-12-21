@@ -255,7 +255,7 @@ For StreamFlix, training pipeline might look like this: every night at midnight,
 
 Model registry matters. It is versioned catalog of every model artifact team has produced. Think of it as Git, but for trained models. Each entry records model version, training data version, hyperparameters, evaluation metrics, and who approved deployment. When production model starts behaving strangely, you can roll back to previous version in minutes because it sits in registry.
 
-```python
+```{.python .run}
 # A training pipeline in pseudocode
 
 def nightly_training_pipeline():
@@ -442,7 +442,7 @@ Cascade pattern extends retrieve→rank idea to any system with series of increa
 
 Content moderation is canonical example. Social media platform might process billions of posts per day. Running state-of-the-art transformer model on every post would require staggering compute. Instead:
 
-```python
+```{.python .run}
 # Content moderation as a cascade of sieves
 
 def moderate(content):

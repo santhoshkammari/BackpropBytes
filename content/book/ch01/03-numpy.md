@@ -25,7 +25,7 @@ NumPy (Numerical Python) — created by Travis Oliphant 2005, unifying two earli
 
 To see why NumPy exists, feel pain of not having it. Three users, four movies, ratings 1-5. Pure Python → list of lists:
 
-```python
+```{.python .run}
 ratings = [
     [5, 3, 1, 4],   # Alice
     [4, 5, 3, 2],   # Bob
@@ -39,7 +39,7 @@ Reason: architectural. Python list ≠ block of numbers. It's collection of poin
 
 NumPy: stores all numbers side by side in one continuous memory block — books spine-to-spine on shelf. No pointers. No wrapping. No type-checking per element. "Add 1 to every element" → single C function walks through memory, adds 1 to each raw number in place. No Python interpreter involved.
 
-```python
+```{.python .run}
 import numpy as np
 
 ratings = np.array([
@@ -408,7 +408,7 @@ Broadcasting rules: applied from rightmost dimension, working left. Compare shap
 
 Trace our example:
 
-```python
+```{.python .run}
 # ratings shape:     (3, 4)
 # user_means shape:  (3, 1)
 #

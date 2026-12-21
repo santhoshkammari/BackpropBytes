@@ -271,7 +271,7 @@ Key knob: `contamination`. In scikit-learn `IsolationForest`, it tells model wha
 
 Factory data goes through it now.
 
-```python
+```{.python .run}
 import numpy as np
 from sklearn.ensemble import IsolationForest
 

@@ -58,7 +58,7 @@ Imagine tiny network: one hidden layer, four features. Mini-batch of 8 samples p
 
 BatchNorm acts hard. For each of 4 features, it looks *across all 8 samples in batch*, computes mean and variance, normalizes to zero mean and unit variance. Then subtle part: learnable scale γ and shift β. Those parameters let network undo normalization if needed. Normalization gives clean optimization starting point; γ and β keep expressiveness.
 
-```python
+```{.python .run}
 def batch_norm(x, gamma, beta, eps=1e-5):
     # x: (batch_size, features) — say, (8, 4)
     mu = x.mean(dim=0)           # mean per feature across batch → (4,)
@@ -94,7 +94,7 @@ BatchNorm changed field. Before 2015, training deeper than ~20 layers meant care
 
 Layer Normalization, introduced by Ba, Kiros, and Hinton in 2016, flips normalization axis. Instead of statistics across batch for each feature, it computes statistics **across all features for each sample independently**. Each sample gets private mean and variance.
 
-```python
+```{.python .run}
 def layer_norm(x, gamma, beta, eps=1e-5):
     # x: (batch_size, features) — say, (8, 4)
     mu = x.mean(dim=-1, keepdim=True)   # mean per sample → (8, 1)
@@ -198,7 +198,7 @@ In 2019, Zhang and Sennrich asked hard question: does LayerNorm mean subtraction
 
 **RMSNorm** (Root Mean Square Normalization) follows that result. It drops mean subtraction and divides by root mean square of activations. No mean, no shift parameter β — only scale parameter γ.
 
-```python
+```{.python .run}
 def rms_norm(x, gamma, eps=1e-6):
     # x: (batch_size, features)
     rms = (x.pow(2).mean(dim=-1, keepdim=True) + eps).sqrt()

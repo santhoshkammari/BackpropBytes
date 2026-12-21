@@ -93,7 +93,7 @@ Back to coffee shop. Six customers on napkin. We suspect two groups — "quick e
 
 Entire algorithm, called **Lloyd's algorithm**. Pick two random points as starting centers — centroids. Then alternate two steps. First, assign each customer to nearest centroid. Customer A is closer to centroid 1, so goes there. Customer F is closer to centroid 2. Do this for all six customers. Second, move each centroid to average position of its assigned customers. If centroid 1 got customers A, B, and C, it slides to mean of their coordinates. Done. Assign, update, repeat.
 
-```python
+```{.python .run}
 import numpy as np
 
 customers = np.array([
@@ -225,7 +225,7 @@ Nobody tells you how many clusters exist. That number k is your job, and getting
 
 **Gap statistic** is more principled. It compares your inertia to what you would get from data with no structure at all — uniform random noise. k with largest gap between real and random wins. It requires generating reference datasets, so it runs slowly, but it is closest thing we have to statistically grounded answer.
 
-```python
+```{.python .run}
 from sklearn.cluster import KMeans
 from sklearn.metrics import silhouette_score
 import numpy as np
@@ -371,7 +371,7 @@ That recursive chain of core-to-core connections is **density reachability**. Po
 
 For min\_samples, rule of thumb is start at 2 × number of features, with floor of 5. Higher values make DBSCAN more conservative — it demands thicker crowds before calling something cluster. Lower values make it more aggressive, potentially chaining isolated points together.
 
-```python
+```{.python .run}
 from sklearn.cluster import DBSCAN
 from sklearn.preprocessing import StandardScaler
 from sklearn.neighbors import NearestNeighbors
@@ -471,7 +471,7 @@ Dendrogram is whole point. Its y-axis shows distance at which each merge happene
 
 **Ward linkage** measures increase in total within-cluster sum of squares caused by merge. It produces same kind of compact, spherical clusters that K-Means does, but without requiring you to pick k first. Ward is default for reason, and it is where I start unless I have specific reason not to. Catch: it requires Euclidean distance.
 
-```python
+```{.python .run}
 from scipy.cluster.hierarchy import linkage, fcluster
 from sklearn.metrics import silhouette_score
 from sklearn.datasets import make_blobs
@@ -572,7 +572,7 @@ From this graph, it computes **graph Laplacian**, L = D − W, where D is diagon
 <figcaption>Rings that no straight line can split become two easy blobs once each point is a row of the smallest Laplacian eigenvectors.</figcaption>
 </figure>
 
-```python
+```{.python .run}
 from sklearn.cluster import SpectralClustering, KMeans
 from sklearn.datasets import make_circles
 from sklearn.metrics import adjusted_rand_score
@@ -611,7 +611,7 @@ Start with `full` if you have enough data. If overfitting shows up — BIC start
 
 GMMs give something K-Means does not: **likelihood**. You can measure how probable data is under model. That opens door to information criteria. **Bayesian Information Criterion** balances fit against model complexity — it penalizes extra parameters so you do not keep adding components until likelihood stops improving. Lower BIC is better. Sweep k. Pick valley.
 
-```python
+```{.python .run}
 from sklearn.mixture import GaussianMixture
 from sklearn.datasets import make_blobs
 import numpy as np

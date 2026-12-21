@@ -67,7 +67,7 @@ FORTRAN routines bring hard constraint. Data must fit in RAM on one CPU. Keep th
 
 Build tiny movie recommendation engine. Four users. Five movies. Each user rated only few films. Rating matrix below — dash means "no rating."
 
-```python
+```{.python .run}
 import numpy as np
 
 #              Movie0  Movie1  Movie2  Movie3  Movie4
@@ -236,7 +236,7 @@ Tool here: **Singular Value Decomposition** — SVD. It breaks matrix into U, Σ
 
 This is where `scipy.sparse.linalg.svds` helps. It computes **truncated SVD** — only top k singular values and matching vectors. Under hood it calls ARPACK, that FORTRAN eigenvalue library. ARPACK uses iterative method (implicitly restarted Arnoldi iteration, if you want interview flex) and never forms full decomposition. It works directly on sparse matrix, so it can handle millions of rows and columns as long as non-zero entries fit in memory.
 
-```python
+```{.python .run}
 from scipy.sparse import csr_matrix
 from scipy.sparse.linalg import svds
 import numpy as np
@@ -410,7 +410,7 @@ Picture loss function as landscape — hills, valleys, ridges. Job: find lowest 
 
 `scipy.optimize.minimize` is SciPy's general-purpose tool for this. Give objective function, starting point, and method. It searches for minimum. Chosen method decides how search moves through landscape.
 
-```python
+```{.python .run}
 from scipy.optimize import minimize
 import numpy as np
 
@@ -456,7 +456,7 @@ Same algorithm powers scikit-learn's `LogisticRegression` when `solver='lbfgs'`.
 
 Another production pattern: **probability calibration**. Many classifiers (SVMs, random forests, even neural nets) output scores, not true probabilities. Platt scaling fixes this by fitting sigmoid curve that maps raw scores to calibrated probabilities. `scipy.optimize.curve_fit` can fit it.
 
-```python
+```{.python .run}
 from scipy.optimize import curve_fit
 import numpy as np
 
@@ -482,7 +482,7 @@ You retrained model. Accuracy moved from 82% to 84%. Manager asks: real gain or 
 
 Workhorse for comparing two number groups: **t-test**. It asks: given variation in measurements, is difference between means larger than random chance would explain?
 
-```python
+```{.python .run}
 from scipy import stats
 import numpy as np
 
@@ -582,7 +582,7 @@ This exact pattern shows up in production monitoring pipelines doing daily drift
 
 Back to recommendation engine. Truncated SVD gave each user short latent-factor vector. To find similar taste, measure distance between vectors. `scipy.spatial` gives tools.
 
-```python
+```{.python .run}
 from scipy.spatial.distance import cosine, cdist
 
 user_a = [0.8, 0.3, -0.1]  # latent factor representation

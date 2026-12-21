@@ -216,7 +216,7 @@ But teacher forcing creates subtle problem. Training = decoder always sees perfe
 
 **Scheduled sampling** (Bengio et al., 2015) starts with 100% teacher forcing — all ground truth. As training progresses, gradually *increases* probability of feeding model's own predictions back in. By end of training, model practiced recovering from own errors. In code — coin flip at each step:
 
-```python
+```{.python .run}
 import random
 
 def train_decoder_step(decoder, encoder_hidden, target_seq,
@@ -521,7 +521,7 @@ Every decoder output token produces attention weights — one per input position
 
 For "corta las cebollas" → "chop the onions," alignment matrix looks like:
 
-```python
+```{.python .run}
 import numpy as np
 
 # Rows = English output tokens, Columns = Spanish input tokens

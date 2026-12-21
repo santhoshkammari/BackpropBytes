@@ -149,7 +149,7 @@ Important point: expectations in this formula are over *randomness in training s
 
 Enough abstraction. Let's *measure* bias and variance. Generate data from known function — sine curve plus random noise — so ground truth is known. Then fit three polynomial models with increasing flexibility, repeating experiment 300 times with different random training sets. This gives retrainings math wants — not thousand, but close enough.
 
-```python
+```{.python .run}
 import numpy as np
 from sklearn.preprocessing import PolynomialFeatures
 from sklearn.linear_model import LinearRegression
@@ -412,7 +412,7 @@ Because loss contours are smooth ellipses and diamond has pointy corners, first 
 
 Diamond-versus-circle picture makes "L1 gives sparse solutions" obvious. It stops being memorized fact. It becomes something you can see.
 
-```python
+```{.python .run}
 from sklearn.linear_model import Ridge, Lasso, LinearRegression
 from sklearn.datasets import make_regression
 from sklearn.model_selection import train_test_split

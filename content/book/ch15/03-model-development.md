@@ -514,7 +514,7 @@ If performance stays stable across all five windows, confidence in generalizatio
 
 Another early trap: Model A scores 0.72 F1. Model B scores 0.74 F1. Is B better? Maybe. With test set of 2,000 examples, that 0.02 gap might be noise. **Paired bootstrap test** helps: resample test set thousands of times, compute metric difference each time, and check whether difference consistently favors B.
 
-```python
+```{.python .run}
 import numpy as np
 
 def paired_bootstrap(y_true, preds_a, preds_b, metric_fn, n_boot=10000):

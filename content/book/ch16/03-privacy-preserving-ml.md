@@ -109,7 +109,7 @@ Back to hospital average age, now with 10,000 patients. If ages range from 0 to 
 
 **Gaussian mechanism** adds normal noise instead. It gives slightly weaker (ε, δ)-DP, so tiny δ failure probability exists. People still use it because composition is much tighter across many queries. If you run hundreds of computations on same data — exactly what model training does — Gaussian mechanism usually needs less total noise.
 
-```python
+```{.python .run}
 import numpy as np
 
 def laplace_mechanism(true_answer, sensitivity, epsilon):
@@ -423,7 +423,7 @@ For three-hospital consortium, retraining federated model from scratch every tim
 
 Smartest engineering workaround is **SISA training** (Sharded, Isolated, Sliced, and Aggregated). Instead of one big model on all data, split data into, say, 10 shards and train separate sub-model on each shard. Prediction comes from ensemble of all 10 sub-models. When patient requests deletion, retrain only shard that held that data — one-tenth cost of full retrain.
 
-```python
+```{.python .run}
 class SISATrainer:
     def __init__(self, model_fn, num_shards=10):
         self.model_fn = model_fn

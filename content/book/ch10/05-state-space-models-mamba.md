@@ -432,7 +432,7 @@ Back to thermostat one last time. Monitoring building with 1,000 sensors over fu
 
 Jamba isn't only hybrid. Google DeepMind's **Griffin** and **Hawk** use recurrence-based layers competing with transformers on standard benchmarks. **RWKV** takes related approach with linear attention, scaling to 14B+. Trend clear: future isn't "transformers vs. SSMs." Future = architectures using each mechanism where strongest.
 
-```python
+```{.python .run}
 # Conceptual hybrid: Jamba-style interleaving
 class HybridModel:
     def __init__(self, d_model, n_layers, attn_every=8):

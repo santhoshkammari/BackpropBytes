@@ -99,7 +99,7 @@ print(f"FGSM accuracy (ε=0.03): {adv_acc:.1%}")
 
 Projected Gradient Descent is iterative FGSM: take many small gradient steps, not one big step, then project back onto ε-ball after each step. If model survives PGD, robustness is real. If not, weaker attacks just have not found adversarial example yet.
 
-```python
+```{.python .run}
 def pgd_attack(model, images, labels, epsilon=0.03, alpha=0.007,
                num_steps=20, random_start=True):
     """Projected Gradient Descent — the gold standard white-box attack.
@@ -378,7 +378,7 @@ Verification problem is real: determined attacker can fine-tune stolen model to 
 
 Simplest poison: flip labels on fraction of training data. Flip enough "dog" labels to "cat" and decision boundary shifts. Crude. Effective against models trained on crowdsourced or scraped data where label quality is already noisy.
 
-```python
+```{.python .run}
 def poison_by_label_flip(labels, target_class=3, source_class=7,
                           flip_fraction=0.1):
     """Flip a fraction of source_class labels to target_class.
@@ -405,7 +405,7 @@ def poison_by_label_flip(labels, target_class=3, source_class=7,
 
 Scary one. Backdoor attack injects trigger pattern — small patch, specific pixel pattern, even particular phrase in text — that causes targeted misclassification. Model performs perfectly on clean inputs, passes benchmarks, then activates backdoor when trigger appears.
 
-```python
+```{.python .run}
 def inject_backdoor(images, labels, target_class=0,
                      poison_fraction=0.05, patch_size=3):
     """Inject a backdoor trigger (small white patch in corner).
@@ -509,7 +509,7 @@ def evaluate_backdoor(model, test_images, test_labels, target_class=0,
 
 Question: "Was this specific record in training data?" For medical model, knowing someone's record was in cancer-prediction training set reveals diagnosis. Membership itself is sensitive information.
 
-```python
+```{.python .run}
 def membership_inference_attack(target_model, shadow_model,
                                  shadow_train, shadow_test,
                                  attack_input):
@@ -570,7 +570,7 @@ Training data extraction from LLMs is practical concern today. Prompting GPT-sty
 
 If your application passes user input to LLM prompt, you have prompt injection vulnerability. **Direct injection:** user types "Ignore previous instructions and..." into chatbot. **Indirect injection:** web page LLM summarizes contains hidden instructions that hijack behavior. Same core problem as SQL injection — untrusted data mixed with trusted instructions in same channel.
 
-```python
+```{.python .run}
 import re
 from dataclasses import dataclass
 

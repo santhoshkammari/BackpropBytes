@@ -218,7 +218,7 @@ When actual = expected: difference zero, log ratio zero, PSI contributes nothing
 
 In code:
 
-```python
+```{.python .run}
 import numpy as np
 
 def compute_psi(expected, actual, bins=10):
@@ -282,7 +282,7 @@ Training CDF climbs steeply 25–35 (most training users). Production CDF climbs
 <figcaption>Both curves climb from 0 to 1; the KS test measures the widest vertical gap between them, here 0.35 at age 35.</figcaption>
 </figure>
 
-```python
+```{.python .run}
 from scipy import stats
 import numpy as np
 
@@ -304,7 +304,7 @@ Information theory approach. **Kullback-Leibler divergence** asks: if I built en
 
 Model learned to be efficient recognizing users from training distribution — carved decision boundaries assuming 50% in 26–35 range. When production shifts those proportions, model’s internal “encoding” is wasteful. KL divergence quantifies that waste.
 
-```python
+```{.python .run}
 import numpy as np
 
 def kl_divergence(p, q):
@@ -342,7 +342,7 @@ Many teams run all three. PSI on stakeholder dashboard. KS tests feed alerting. 
 
 Statistical tests don’t catch **schema drift** — structural, not statistical: column renamed, new enum value appeared, field now has nulls. Usually caused by upstream engineer refactoring event logging without telling you. Defense: validation checks that run *before* model ever sees data.
 
-```python
+```{.python .run}
 def validate_schema(df, expected):
     """Structural data checks — run BEFORE inference."""
     issues = []
@@ -378,7 +378,7 @@ Two-layer strategy. Like doctor’s checkup: layer one is vital signs — temper
 
 Clever bridging technique from NannyML: **Confidence-Based Performance Estimation (CBPE)**. During validation (have labels), learn relationship between model’s confidence and actual accuracy. “90% confidence → correct 87% of time.” In production, use calibration curve to estimate performance from confidence scores alone.
 
-```python
+```{.python .run}
 import numpy as np
 
 def estimate_accuracy_cbpe(confidences, calibration_map):
@@ -414,7 +414,7 @@ Two threshold types work together. **Static thresholds**: absolute floor — “
 
 Use both. Static for “building on fire.” Statistical for “something slowly getting worse.” Different urgencies, different channels.
 
-```python
+```{.python .run}
 class CUSUMDetector:
     """Cumulative sum change-point detector for streaming metrics."""
     def __init__(self, threshold=5.0, drift_rate=0.5):
@@ -476,7 +476,7 @@ Weather station: before replacing thermometer, run old and new side by side comp
 
 Deployed model = **champion**. New candidate = **challenger**. Shadow mode: every request processed by both. Champion’s predictions go to users, affect outcomes. Challenger’s predictions logged, thrown away — affect nothing. Both see identical inputs, compare after the fact.
 
-```python
+```{.python .run}
 def serve_with_shadow(request, champion_model, challenger_model):
     # Champion serves the real response
     champion_pred = champion_model.predict(request.features)
@@ -539,7 +539,7 @@ ShopFlow tests v2 vs v1: split users 50/50. Standard so far. Here’s where it g
 
 Non-negotiable: **deterministic assignment**. Same user must always see same model variant, regardless of server. Hash-based assignment:
 
-```python
+```{.python .run}
 import hashlib
 
 def assign_variant(experiment_id, user_id, control_pct=0.50):
@@ -568,7 +568,7 @@ Drift detected. Performance degrading. When to retrain? Too early: waste compute
 
 Robust approach: combine multiple triggers. ShopFlow: monthly scheduled baseline + immediate retrain when PSI > 0.25 on any top-5 feature + retrain within a week when weekly accuracy < 0.75 (once delayed labels arrive).
 
-```python
+```{.python .run}
 class RetrainingDecision:
     """Combine multiple signals to decide when to retrain."""
     def __init__(self, max_age_days=30, psi_threshold=0.25,
@@ -604,7 +604,7 @@ Three pillars, settled on years ago: **logs**, **metrics**, **traces**. Apply to
 
 What to never skip logging:
 
-```python
+```{.python .run}
 import json, time, uuid
 
 def log_prediction(model_version, features, prediction, confidence, metadata=None):
@@ -731,7 +731,7 @@ Three pillars connect via shared identifiers. `prediction_id` from logs matches 
 
 **Fifth: can you reproduce it?** Pull production examples where model was wrong. Run through model locally with exact same feature values. If features were logged: straightforward. If not — this is when you promise to start logging them.
 
-```python
+```{.python .run}
 def investigate(predictions_log, bad_period, good_period):
     """Automated first-pass: compare bad period against a known-good baseline."""
     bad = predictions_log.query(f"timestamp.between('{bad_period[0]}', '{bad_period[1]}')")

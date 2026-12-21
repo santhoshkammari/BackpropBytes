@@ -273,7 +273,7 @@ with torch.no_grad():
 
 Leslie Smith (2017) proposed strong technique: stop guessing learning rate. Sweep wide range and let data answer. Start tiny, like 1e-7. Increase exponentially each batch until large value, like 1.0 or 10.0. Record loss each step. Plot loss vs learning rate on log scale. Good learning rate is roughly 10x below point where loss is lowest before divergence starts.
 
-```python
+```{.python .run}
 import math
 
 def lr_finder(model, train_loader, criterion, start_lr=1e-7, end_lr=1.0, num_steps=200):
@@ -872,7 +872,7 @@ Same trap hits logging. `writer.add_scalar('loss', loss, step)` is fine because 
 
 Global gradient norm shows overall health. Per-layer norms show *where* trouble lives. In our sentiment classifier, healthy profile looks like: classifier head has largest gradients, LSTM layers have medium gradients, embedding layer has smallest. If embedding gradients are zero while rest look healthy, embeddings are frozen — maybe on purpose, maybe bug. If LSTM gradients are orders of magnitude larger than classifier gradients, recurrent computation likely has instability.
 
-```python
+```{.python .run}
 # Periodic detailed gradient check — run every N steps
 def log_gradient_histogram(model, writer, step):
     """Log gradient histograms to TensorBoard for visual inspection."""

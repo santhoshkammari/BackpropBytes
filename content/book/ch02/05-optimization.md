@@ -255,7 +255,7 @@ Constrained optimization problems come in standard forms, each with specialized 
 
 **Interior point methods** are modern workhorse. Unlike simplex method (which walks along edges of feasible polytope), interior point methods move through interior, using barrier functions to stay away from constraint boundaries. They have polynomial-time complexity and scale well to large problems.
 
-```python
+```{.python .run}
 import numpy as np
 from scipy.optimize import linprog, minimize
 

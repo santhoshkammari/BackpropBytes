@@ -29,7 +29,7 @@ Imagine house-price predictor. Training data has three houses: 1,200 sq ft bunga
 
 In scikit-learn, every algorithm speaks same three verbs. First verb: `fit`. Fitting means learning from data—computing parameters algorithm needs. For linear regression, find slope and intercept. For scaler, compute mean and standard deviation. For random forest, grow trees. Different algorithms. Different internals. Same word.
 
-```python
+```{.python .run}
 from sklearn.linear_model import LinearRegression
 import numpy as np
 
@@ -245,7 +245,7 @@ House-price dataset grew. Now we have square footage (numeric), number of bedroo
 
 `ColumnTransformer` solves this. Think split assembly line into parallel tracks. Numeric features go down one track and get scaled. Categorical features go down another and get encoded. Outputs merge back together at end.
 
-```python
+```{.python .run}
 from sklearn.compose import ColumnTransformer
 from sklearn.preprocessing import StandardScaler, OneHotEncoder
 from sklearn.impute import SimpleImputer
@@ -327,7 +327,7 @@ Sooner or later you need transformation scikit-learn does not provide. Maybe tak
 
 Quick option: `FunctionTransformer`. It wraps any Python function into pipeline-compatible transformer:
 
-```python
+```{.python .run}
 from sklearn.preprocessing import FunctionTransformer
 import numpy as np
 
@@ -338,7 +338,7 @@ Now transformer. It has `fit` (does nothing—nothing to learn), `transform` (ap
 
 Serious option: custom class. Use this when transformation needs to learn something during `fit`. Inherit from `BaseEstimator` and `TransformerMixin`, and you get `get_params`, `set_params`, and `fit_transform` for free.
 
-```python
+```{.python .run}
 from sklearn.base import BaseEstimator, TransformerMixin
 
 class OutlierClipper(BaseEstimator, TransformerMixin):

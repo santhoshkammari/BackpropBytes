@@ -279,7 +279,7 @@ In frequentist statistics, adding new data usually means re-analyzing everything
 
 Bayesian updating has no such problem. Posterior stays valid no matter when or how often you inspect it. Check after 10 visitors, after 50, after 200. Each time, posterior reflects all evidence seen so far. No corrections needed.
 
-```python
+```{.python .run}
 from scipy import stats
 
 alpha, beta_param = 2, 2    # prior: Beta(2, 2)
@@ -494,7 +494,7 @@ When loss is symmetric (equal care about over- and under-estimating), optimal po
 <figcaption>One skewed posterior gives three different best guesses, one for each loss.</figcaption>
 </figure>
 
-```python
+```{.python .run}
 import numpy as np
 
 # A/B test decision with asymmetric costs

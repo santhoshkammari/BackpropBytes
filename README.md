@@ -58,6 +58,8 @@ tools/
   tree.py             builds content/tree.json from content/ and checks placement.json
   build.py            builds the whole site from the tree
   check_diagrams.py   checks the SVG diagrams in the markdown
+  check_code.py       runs the Python snippets marked runnable
+  requirements-code.txt  packages those snippets may use
 TEMPLATE.md           shape of every short topic page (changes over time)
 DEEPDIVE.md           how to write a guide like the vLLM one
 AGENTS.md             rules for agents that add or update pages
