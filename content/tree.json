@@ -2262,10 +2262,16 @@
        "kind": "topic",
        "id": "t87",
        "title": "Expectation, variance & covariance",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/87-expectation-variance-covariance.html",
+       "source": "content/pages/87.md",
+       "deep_dives": [
+        {
+         "title": "087 — Expectation, variance & covariance",
+         "url": "topics/t087-expectation-variance-covariance.html",
+         "source": "content/topics/t087-expectation-variance-covariance/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7618,6 +7624,7 @@
   "notes/linear-algebra.html",
   "notes/calculus.html",
   "notes/optimization.html",
+  "learn/87-expectation-variance-covariance.html",
   "notes/probability-statistics.html",
   "notes/information-theory.html",
   "notes/bayesian-fundamentals.html",
