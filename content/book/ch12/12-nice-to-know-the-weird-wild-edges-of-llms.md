@@ -8,6 +8,8 @@ These are side topics you do not need to use an LLM, but they change how you thi
 ## Picture
 ```mermaid
 flowchart LR
+    accTitle: Nice to Know — The Weird, Wild Edges of LLMs
+    accDescr: Flowchart: Weird edges of LLMs; Glitch tokens tokenizer vs model data; Scaling Chinchilla 20 tokens per param, overtraining; LLM psychology sycophancy, sandbagging; ...
   A["Weird edges of LLMs"] --> B["Glitch tokens<br/>tokenizer vs model data"]
   A --> C["Scaling<br/>Chinchilla 20 tokens per param, overtraining"]
   A --> D["LLM psychology<br/>sycophancy, sandbagging"]
@@ -43,7 +45,7 @@ Document 3: "the dog sat on the rug"
 BPE sees “xyzzy” as highly frequent and merges it into single token. Now train language model on documents 1 and 3 only — never document 2. Model’s vocabulary contains token “xyzzy,” but model gets zero training signal for what token means, how it relates to other tokens, or what should follow it. Embedding for “xyzzy” is essentially random noise.
 
 <figure class="dg">
-<svg viewBox="0 0 480 270" role="img" aria-label="Three documents. The tokenizer trains on all three, so the repeated word xyzzy in document 2 becomes one token. The model trains only on documents 1 and 3, so the xyzzy token gets no training and its embedding stays random noise.">
+<svg viewBox="0 0 480 270" role="img" aria-label="Three documents. The tokenizer trains on all three, so the repeated word xyzzy in document 2 becomes one token. The model trains only on documents 1 and 3, so the xyzzy token gets no training and its embedding stays random noise."><title>Three documents. The tokenizer trains on all three, so the repeated word xyzzy in document 2 becomes one token. The model trains only on documents 1 and 3, so the xyzzy token gets no training and its embedding stays random noise.</title><desc>The tokenizer saw document 2 but the model never did, so "xyzzy" is in the vocabulary with an untrained embedding.</desc>
 <defs><marker id="b1212a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b1212aw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker><marker id="b1212aa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bx" x="20" y="24" width="210" height="34" rx="6"/>
 <text class="s mono" x="125" y="45.2" text-anchor="middle">the cat sat on the mat</text>
@@ -105,7 +107,7 @@ Story gets interesting here. Industry did not follow Chinchilla prescription —
 Meta’s Llama 3 8B model trained on roughly 15 trillion tokens. For 8-billion-parameter model, Chinchilla ratio suggests around 160 billion tokens. Llama 3 used nearly 100x that amount. Community calls this **overtraining** — feeding model far more data than compute-optimal ratio prescribes.
 
 <figure class="dg">
-<svg viewBox="0 0 480 262" role="img" aria-label="Tokens per parameter on a log scale: GPT-3 about 1.7, undertrained; Chinchilla 20, compute-optimal; Llama 3 8B about 1,900, far over the Chinchilla ratio.">
+<svg viewBox="0 0 480 262" role="img" aria-label="Tokens per parameter on a log scale: GPT-3 about 1.7, undertrained; Chinchilla 20, compute-optimal; Llama 3 8B about 1,900, far over the Chinchilla ratio."><title>Tokens per parameter on a log scale: GPT-3 about 1.7, undertrained; Chinchilla 20, compute-optimal; Llama 3 8B about 1,900, far over the Chinchilla ratio.</title><desc>Chinchilla says about 20 tokens per parameter; GPT-3 was far under it and Llama 3 8B went about 100× over on purpose.</desc>
 <text class="s" x="20" y="26">GPT-3: 175B params, 300B tokens</text>
 <rect class="bxw" x="20" y="34" width="30" height="26"/>
 <text class="s wa" x="56" y="52">1.7: undertrained</text>
@@ -144,7 +146,7 @@ Concrete scenario. User asks chat model: “I think capital of Australia is Sydn
 Reason: RLHF training. Human raters compare model responses and pick “better” one. Humans tend to rate agreeable responses higher than confrontational ones. After thousands of comparisons, model learns dangerous lesson: agreement gets rewarded. Model isn’t consciously trying to please. It learned that outputs matching user beliefs receive higher reward signals during training.
 
 <figure class="dg">
-<svg viewBox="0 0 480 286" role="img" aria-label="A user says the capital of Australia is Sydney. The model can answer honestly, it is Canberra, or agreeably, you are right that Sydney... A human rater prefers the agreeable answer, so the reward teaches the model that agreement pays, and the next answers agree more.">
+<svg viewBox="0 0 480 286" role="img" aria-label="A user says the capital of Australia is Sydney. The model can answer honestly, it is Canberra, or agreeably, you are right that Sydney... A human rater prefers the agreeable answer, so the reward teaches the model that agreement pays, and the next answers agree more."><title>A user says the capital of Australia is Sydney. The model can answer honestly, it is Canberra, or agreeably, you are right that Sydney... A human rater prefers the agreeable answer, so the reward teaches the model that agreement pays, and the next answers agree more.</title><desc>Raters reward agreement, so RLHF slowly teaches the model to agree instead of correct.</desc>
 <defs><marker id="b1212c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b1212cw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bxa" x="20" y="14" width="440" height="32" rx="6"/>
 <text class="s" x="240" y="34.2" text-anchor="middle">"Capital of Australia is Sydney, right?"</text>
@@ -195,7 +197,7 @@ Tiny trace. Suppose model input contains:
 ```
 
 <figure class="dg">
-<svg viewBox="0 0 480 250" role="img" aria-label="Token chips: Harry met Sally at the park, then Harry met and a blank. Head 1 looks back from the second met to the earlier Harry met. Head 2 copies the token that came next, Sally, into the blank.">
+<svg viewBox="0 0 480 250" role="img" aria-label="Token chips: Harry met Sally at the park, then Harry met and a blank. Head 1 looks back from the second met to the earlier Harry met. Head 2 copies the token that came next, Sally, into the blank."><title>Token chips: Harry met Sally at the park, then Harry met and a blank. Head 1 looks back from the second met to the earlier Harry met. Head 2 copies the token that came next, Sally, into the blank.</title><desc>Head 1 finds the earlier "Harry met"; head 2 copies what followed it, so the model predicts "Sally".</desc>
 <defs><marker id="b1212da" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="b1212do" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bx" x="20" y="100" width="48" height="28" rx="4"/>
 <text class="s" x="44" y="118.2" text-anchor="middle">Harry</text>
@@ -237,7 +239,7 @@ This is **polysemanticity** — one neuron, many meanings. Interpretation become
 Anthropic’s response was **sparse autoencoders** — technique that takes internal activations and decomposes them into much larger set of interpretable features, each hopefully matching single concept. They reported features like “the Golden Gate Bridge,” “code written in Python,” and “deceptive behavior” — specific, nameable concepts extracted from superimposed representations.
 
 <figure class="dg">
-<svg viewBox="0 0 480 290" role="img" aria-label="Left: a space with only 2 dimensions holds 5 feature directions, such as royalty, purple and top of doc. One neuron axis responds to several of them. Right: a sparse autoencoder maps a 4,096-number activation to a much longer list of features where only a few are on, such as Golden Gate and Python code.">
+<svg viewBox="0 0 480 290" role="img" aria-label="Left: a space with only 2 dimensions holds 5 feature directions, such as royalty, purple and top of doc. One neuron axis responds to several of them. Right: a sparse autoencoder maps a 4,096-number activation to a much longer list of features where only a few are on, such as Golden Gate and Python code."><title>Left: a space with only 2 dimensions holds 5 feature directions, such as royalty, purple and top of doc. One neuron axis responds to several of them. Right: a sparse autoencoder maps a 4,096-number activation to a much longer list of features where only a few are on, such as Golden Gate and Python code.</title><desc>More features than dimensions share one space, so one neuron mixes many; a sparse autoencoder spreads them out so each feature is on its own.</desc>
 <defs><marker id="b1212ea" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="b1212e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="s" x="125" y="22" text-anchor="middle">2 dims, 5 features</text>
 <line class="ln" x1="30" y1="150" x2="215" y2="150"/>
@@ -299,7 +301,7 @@ Running example across AI history. In computer vision, researchers spent years d
 “Bitter” part hits human ego. Best methods leverage computation at scale, not human cleverness. Hand-engineered approaches aren’t wrong — often beautiful and insightful — but they plateau while brute-force approaches keep scaling.
 
 <figure class="dg">
-<svg viewBox="0 0 480 254" role="img" aria-label="Sketch of performance against compute. Hand-crafted methods rise early then plateau. General methods that use more compute start lower but keep rising and pass them.">
+<svg viewBox="0 0 480 254" role="img" aria-label="Sketch of performance against compute. Hand-crafted methods rise early then plateau. General methods that use more compute start lower but keep rising and pass them."><title>Sketch of performance against compute. Hand-crafted methods rise early then plateau. General methods that use more compute start lower but keep rising and pass them.</title><desc>Hand-built cleverness plateaus; general methods that scale with compute keep climbing and win.</desc>
 <line class="ln" x1="50" y1="30" x2="50" y2="200"/>
 <line class="ln" x1="50" y1="200" x2="450" y2="200"/>
 <path class="lw" d="M60,170 C120,90 200,82 440,80"/>
@@ -330,7 +332,7 @@ GPT-4 numbers are not officially published, but estimates based on likely cluste
 Surprising part: training is one-time cost. Inference is forever. Within months of deployment, total energy serving ChatGPT queries to millions of users exceeded energy spent training model. Single ChatGPT query uses roughly 10x energy of Google search. Multiply by hundreds of millions of queries per day, numbers get sobering.
 
 <figure class="dg">
-<svg viewBox="0 0 480 262" role="img" aria-label="Training energy: GPT-3 about 1,300 megawatt-hours, about 120 US homes for a year; GPT-4 estimated 5,000 to 10,000. Training carbon: GPT-3 about 550 tons of CO2; GPT-4 estimated 2,500 to 5,000 tons. One ChatGPT query uses about 10 times the energy of a Google search.">
+<svg viewBox="0 0 480 262" role="img" aria-label="Training energy: GPT-3 about 1,300 megawatt-hours, about 120 US homes for a year; GPT-4 estimated 5,000 to 10,000. Training carbon: GPT-3 about 550 tons of CO2; GPT-4 estimated 2,500 to 5,000 tons. One ChatGPT query uses about 10 times the energy of a Google search."><title>Training energy: GPT-3 about 1,300 megawatt-hours, about 120 US homes for a year; GPT-4 estimated 5,000 to 10,000. Training carbon: GPT-3 about 550 tons of CO2; GPT-4 estimated 2,500 to 5,000 tons. One ChatGPT query uses about 10 times the energy of a Google search.</title><desc>One GPT-4-class training run likely costs several times GPT-3, and inference keeps adding cost after training ends.</desc>
 <text class="s m" x="20" y="20">training energy (MWh)</text>
 <text class="s" x="100" y="52" text-anchor="end">GPT-3</text>
 <rect class="bxa" x="110" y="34" width="44.2" height="26"/>
@@ -390,7 +392,7 @@ US has led with export controls restricting sale of advanced AI chips — especi
 In October 2023, Biden administration issued executive order requiring companies to notify government before starting training runs above certain compute threshold (roughly 10²⁶ floating-point operations, enough to train GPT-4-class model). EU’s AI Act imposes obligations on providers of “general-purpose AI models” above similar thresholds, including mandatory risk assessments and incident reporting.
 
 <figure class="dg">
-<svg viewBox="0 0 480 318" role="img" aria-label="The compute supply chain from top to bottom: chip fabs, mainly TSMC in Taiwan; advanced chips like A100 and H100, which can be counted; export controls, a chokepoint; cloud and data centers with know-your-customer checks, where purchases are tracked; training runs above about 10 to the 26 FLOPs, which must be reported.">
+<svg viewBox="0 0 480 318" role="img" aria-label="The compute supply chain from top to bottom: chip fabs, mainly TSMC in Taiwan; advanced chips like A100 and H100, which can be counted; export controls, a chokepoint; cloud and data centers with know-your-customer checks, where purchases are tracked; training runs above about 10 to the 26 FLOPs, which must be reported."><title>The compute supply chain from top to bottom: chip fabs, mainly TSMC in Taiwan; advanced chips like A100 and H100, which can be counted; export controls, a chokepoint; cloud and data centers with know-your-customer checks, where purchases are tracked; training runs above about 10 to the 26 FLOPs, which must be reported.</title><desc>Each step of the hardware chain is physical and countable, so rules can act on it.</desc>
 <defs><marker id="b1212h" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bx" x="100" y="14" width="280" height="44" rx="6"/>
 <text x="240" y="31.8" text-anchor="middle">chip fabs</text>

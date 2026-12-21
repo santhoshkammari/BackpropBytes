@@ -10,7 +10,7 @@
 Every Python instance stores its attributes in a dynamic `__dict__`. `__slots__` replaces that dictionary with a fixed-size array of slots, one per declared attribute. The result is less memory per instance, faster attribute access, and the side effect of preventing accidental attribute addition. The cost is real: a two-attribute `Point` occupies 112 bytes with `__slots__` versus 504 without, and a slotted dataclass takes 248 bytes versus 440. The decision rule: reach for `__slots__` when you create thousands of instances and memory matters — for typical application classes, the complexity is usually not worth it.
 
 <figure class="dg">
-<svg viewBox="0 0 480 300" role="img" aria-label="Without __slots__, a Point object holds a pointer to a separate dict with keys x and y, 504 bytes in total. With __slots__, x and y sit inside the object itself, 112 bytes, and adding p.z raises AttributeError.">
+<svg viewBox="0 0 480 300" role="img" aria-label="Without __slots__, a Point object holds a pointer to a separate dict with keys x and y, 504 bytes in total. With __slots__, x and y sit inside the object itself, 112 bytes, and adding p.z raises AttributeError."><title>Without __slots__, a Point object holds a pointer to a separate dict with keys x and y, 504 bytes in total. With __slots__, x and y sit inside the object itself, 112 bytes, and adding p.z raises AttributeError.</title><desc>Without slots each object drags its own dict along; with slots the values sit at fixed spots inside the object, so there is no room for a new attribute.</desc>
 <defs><marker id="d089aam" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="120" y="22" text-anchor="middle">no __slots__</text>
 <text class="h" x="360" y="22" text-anchor="middle">with __slots__</text>
@@ -62,7 +62,7 @@ Every Python instance stores its attributes in a dynamic `__dict__`. `__slots__`
 - **When NOT to use slots:** few instances; pickling without `__getstate__`/`__setstate__`; subclasses need to add attributes; multiple inheritance; `dataclasses`/`attrs`/`Pydantic` (3.10+ `dataclasses(slots=True)` handles it).
 
 <figure class="dg">
-<svg viewBox="0 0 480 262" role="img" aria-label="Left: Base has no __slots__, Child declares __slots__ = ('x',), and a Child instance still has a __dict__. Right: Base declares __slots__ = () and Child declares __slots__ = ('x',), so a Child instance has no __dict__.">
+<svg viewBox="0 0 480 262" role="img" aria-label="Left: Base has no __slots__, Child declares __slots__ = ('x',), and a Child instance still has a __dict__. Right: Base declares __slots__ = () and Child declares __slots__ = ('x',), so a Child instance has no __dict__."><title>Left: Base has no __slots__, Child declares __slots__ = ('x',), and a Child instance still has a __dict__. Right: Base declares __slots__ = () and Child declares __slots__ = ('x',), so a Child instance has no __dict__.</title><desc>One class in the chain without __slots__ is enough to bring the per-instance dict back.</desc>
 <defs><marker id="d089bm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="d089bam" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bxw" x="20" y="24" width="200" height="50" rx="5"/>
 <text class="mono s" x="120" y="44.6" text-anchor="middle">class Base</text>
@@ -113,7 +113,7 @@ Every Python instance stores its attributes in a dynamic `__dict__`. `__slots__`
 - The 3.10+ shortcut: `@dataclass(frozen=True, slots=True)`.
 
 <figure class="dg">
-<svg viewBox="0 0 480 300" role="img" aria-label="Bars: Point 504 bytes without slots, 112 with. Dataclass 440 bytes without slots, 248 with. Reading .name takes 0.0921 seconds without slots and 0.0588 seconds with slots.">
+<svg viewBox="0 0 480 300" role="img" aria-label="Bars: Point 504 bytes without slots, 112 with. Dataclass 440 bytes without slots, 248 with. Reading .name takes 0.0921 seconds without slots and 0.0588 seconds with slots."><title>Bars: Point 504 bytes without slots, 112 with. Dataclass 440 bytes without slots, 248 with. Reading .name takes 0.0921 seconds without slots and 0.0588 seconds with slots.</title><desc>Slots cut memory a lot for a tiny two-field Point (4.5×) and less for the dataclass (248 is 56% of 440); attribute reads also get faster.</desc>
 <rect class="bxw" x="20" y="14" width="14" height="12"/>
 <text class="s" x="40" y="25">no slots</text>
 <rect class="bxo" x="140" y="14" width="14" height="12"/>

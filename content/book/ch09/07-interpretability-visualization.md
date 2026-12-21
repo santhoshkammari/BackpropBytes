@@ -8,6 +8,8 @@ A model can be right for the wrong reason (a ruler, not the lesion). Interpretab
 ## Picture
 ```mermaid
 flowchart TD
+    accTitle: Interpretability & Visualization
+    accDescr: Flowchart: Prediction: melanoma 0.94 but what did it look at?; Saliency map input gradient, noisy; SmoothGrad, Integrated Gradients cleaner pixel attribution; Grad-CAM weighted ...
   A["Prediction: melanoma 0.94<br/>but what did it look at?"] --> B["Saliency map<br/>input gradient, noisy"]
   B --> C["SmoothGrad, Integrated Gradients<br/>cleaner pixel attribution"]
   A --> D["Grad-CAM<br/>weighted last conv maps, regions"]
@@ -56,7 +58,7 @@ Gives us **saliency map** — pixel-level heat map of sensitivity. Term introduc
 Catch: raw saliency map is noisy. Speckled. Individual pixels light up like static on old TV. Map doesn't show clean regions — scattered bright dots everywhere. Hard to tell if model looks at lesion or at image sensor noise.
 
 <figure class="dg">
-<svg viewBox="0 0 480 240" role="img" aria-label="Forward pass: input image of shape 1 by 3 by 224 by 224 goes through DermNet to 7 class scores; pick the melanoma score. Backward pass gives a gradient of shape 3 by 224 by 224; take absolute value and max over RGB to get a 224 by 224 saliency map, which is noisy.">
+<svg viewBox="0 0 480 240" role="img" aria-label="Forward pass: input image of shape 1 by 3 by 224 by 224 goes through DermNet to 7 class scores; pick the melanoma score. Backward pass gives a gradient of shape 3 by 224 by 224; take absolute value and max over RGB to get a 224 by 224 saliency map, which is noisy."><title>Forward pass: input image of shape 1 by 3 by 224 by 224 goes through DermNet to 7 class scores; pick the melanoma score. Backward pass gives a gradient of shape 3 by 224 by 224; take absolute value and max over RGB to get a 224 by 224 saliency map, which is noisy.</title><desc>One forward and one backward pass give a gradient for every input value; collapsing RGB gives a 224×224 map, but it looks like static.</desc>
 <defs><marker id="b0907a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b0907b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="s m" x="20" y="22">forward</text>
 <rect class="bx" x="20" y="30" width="130" height="36" rx="4"/><text class="s" x="85" y="53" text-anchor="middle">input image</text>
@@ -112,7 +114,7 @@ Improvement dramatic. Where vanilla map was speckled static, SmoothGrad produces
 Why bother? Integrated Gradients satisfies two axioms raw gradients don't. **Sensitivity**: if feature matters to prediction, gets non-zero attribution. **Implementation invariance**: two networks with identical outputs always get identical attributions, regardless of internal architecture. These properties matter when you need to trust explanations, not approximate them.
 
 <figure class="dg">
-<svg viewBox="0 0 480 300" role="img" aria-label="Left, SmoothGrad: 50 noisy copies of the input give 50 gradient maps, and their mean is a clean map. Right, Integrated Gradients: images step from a baseline at alpha 0 to the input at alpha 1, a gradient is taken at each step, and the mean gradient times input minus baseline is the attribution.">
+<svg viewBox="0 0 480 300" role="img" aria-label="Left, SmoothGrad: 50 noisy copies of the input give 50 gradient maps, and their mean is a clean map. Right, Integrated Gradients: images step from a baseline at alpha 0 to the input at alpha 1, a gradient is taken at each step, and the mean gradient times input minus baseline is the attribution."><title>Left, SmoothGrad: 50 noisy copies of the input give 50 gradient maps, and their mean is a clean map. Right, Integrated Gradients: images step from a baseline at alpha 0 to the input at alpha 1, a gradient is taken at each step, and the mean gradient times input minus baseline is the attribution.</title><desc>SmoothGrad averages over noisy copies; Integrated Gradients averages gradients along a path from a baseline to the input.</desc>
 <defs><marker id="b0907c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b0907d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="24">SmoothGrad</text>
 <rect class="bx" x="42" y="54" width="50" height="50"/><rect class="bx" x="36" y="48" width="50" height="50"/><rect class="bx" x="30" y="42" width="50" height="50"/>
@@ -199,7 +201,7 @@ cam = (cam - cam.min()) / (cam.max() - cam.min() + 1e-8)
 ```
 
 <figure class="dg">
-<svg viewBox="0 0 480 300" role="img" aria-label="Grad-CAM shapes for ResNet-50. Activations and gradients from layer4 are both 2048 by 7 by 7. Mean of gradients over the 7 by 7 grid gives 2048 weights. Weighted sum over channels gives one 7 by 7 map, then ReLU, then upscale to 224 by 224.">
+<svg viewBox="0 0 480 300" role="img" aria-label="Grad-CAM shapes for ResNet-50. Activations and gradients from layer4 are both 2048 by 7 by 7. Mean of gradients over the 7 by 7 grid gives 2048 weights. Weighted sum over channels gives one 7 by 7 map, then ReLU, then upscale to 224 by 224."><title>Grad-CAM shapes for ResNet-50. Activations and gradients from layer4 are both 2048 by 7 by 7. Mean of gradients over the 7 by 7 grid gives 2048 weights. Weighted sum over channels gives one 7 by 7 map, then ReLU, then upscale to 224 by 224.</title><desc>Gradients say how much each of the 2,048 channels helps the class; the weighted sum of the 7×7 maps is the heatmap, then it is upscaled.</desc>
 <defs><marker id="b0907e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b0907f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="s m" x="20" y="22">hooks on model.layer4[-1]</text>
 <rect class="bx" x="20" y="34" width="200" height="40" rx="4"/><text class="s" x="120" y="52" text-anchor="middle">activations A</text><text class="mono s m" x="120" y="68" text-anchor="middle">(2048, 7, 7)</text>
@@ -258,7 +260,7 @@ Appeal: method is **model-agnostic**. Works on CNNs, transformers, even model be
 Cost: speed. 224×224 image with 32×32 patch, stride 8 → 625 forward passes per image. Fine for inspecting handful of suspicious predictions. Impractical for large-scale analysis — why Grad-CAM (one forward + one backward pass) remains default for routine work.
 
 <figure class="dg">
-<svg viewBox="0 0 480 300" role="img" aria-label="A grey 32 by 32 patch slides over the 224 by 224 image in steps of 8 pixels. At each position the model runs again and the drop in confidence is recorded. The map is high where covering hurts, over the lesion. Grad-CAM needs one forward and one backward pass; occlusion needs one forward pass per position, hundreds in all.">
+<svg viewBox="0 0 480 300" role="img" aria-label="A grey 32 by 32 patch slides over the 224 by 224 image in steps of 8 pixels. At each position the model runs again and the drop in confidence is recorded. The map is high where covering hurts, over the lesion. Grad-CAM needs one forward and one backward pass; occlusion needs one forward pass per position, hundreds in all."><title>A grey 32 by 32 patch slides over the 224 by 224 image in steps of 8 pixels. At each position the model runs again and the drop in confidence is recorded. The map is high where covering hurts, over the lesion. Grad-CAM needs one forward and one backward pass; occlusion needs one forward pass per position, hundreds in all.</title><desc>Occlusion needs no gradients: cover a spot, rerun, and see how much the score falls, at the cost of hundreds of forward passes.</desc>
 <defs><marker id="b0907g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="24">Slide a patch</text>
 <rect class="bx" x="20" y="40" width="140" height="140"/>
@@ -352,7 +354,7 @@ TCAV score answers: "For images model classifies as melanoma, what fraction get 
 TCAV's power: speaks language of domain experts. Instead of showing dermatologist heatmap asking "does this look right?", say: "Model's melanoma predictions 82% influenced by border irregularity, 74% by color variegation, 15% by ruler presence." Conversation clinician can engage with.
 
 <figure class="dg">
-<svg viewBox="0 0 480 310" role="img" aria-label="Top: in activation space, images with the concept and images without it are split by a linear boundary; the concept activation vector points across it toward the concept. Bottom: TCAV scores for melanoma: irregular border 0.82, color variegation 0.74, ruler present 0.15, against a random level of 0.5.">
+<svg viewBox="0 0 480 310" role="img" aria-label="Top: in activation space, images with the concept and images without it are split by a linear boundary; the concept activation vector points across it toward the concept. Bottom: TCAV scores for melanoma: irregular border 0.82, color variegation 0.74, ruler present 0.15, against a random level of 0.5."><title>Top: in activation space, images with the concept and images without it are split by a linear boundary; the concept activation vector points across it toward the concept. Bottom: TCAV scores for melanoma: irregular border 0.82, color variegation 0.74, ruler present 0.15, against a random level of 0.5.</title><desc>A CAV is the direction that separates concept images from others; the TCAV score says how often moving along it raises the class score.</desc>
 <defs><marker id="b0907h" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bx" x="20" y="30" width="200" height="166"/>
 <line class="ln dash" x1="50" y1="30" x2="216" y2="196"/>
@@ -398,7 +400,7 @@ attn_map = cls_attn.reshape(grid, grid) # spatial map
 ```
 
 <figure class="dg">
-<svg viewBox="0 0 480 290" role="img" aria-label="Last-layer attention has shape batch, heads, tokens, tokens; for a 224 image with 16 pixel patches there are 197 tokens. Take image 0, all heads, the CLS row, and patch columns 1 onward to get heads by 196. Average over heads to get 196 values, reshape to a 14 by 14 map.">
+<svg viewBox="0 0 480 290" role="img" aria-label="Last-layer attention has shape batch, heads, tokens, tokens; for a 224 image with 16 pixel patches there are 197 tokens. Take image 0, all heads, the CLS row, and patch columns 1 onward to get heads by 196. Average over heads to get 196 values, reshape to a 14 by 14 map."><title>Last-layer attention has shape batch, heads, tokens, tokens; for a 224 image with 16 pixel patches there are 197 tokens. Take image 0, all heads, the CLS row, and patch columns 1 onward to get heads by 196. Average over heads to get 196 values, reshape to a 14 by 14 map.</title><desc>The [CLS] row of the last attention layer, minus its self entry, averaged over heads and reshaped to 14×14, is the attention map.</desc>
 <defs><marker id="b0907i" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="s m" x="20" y="22">224 image, 16×16 patches: 1 CLS + 196 = 197 tokens</text>
 <rect class="bx" x="20" y="36" width="260" height="40" rx="4"/><text class="mono s" x="30" y="54">attentions[-1]</text><text class="mono s m" x="30" y="70">(B, heads, 197, 197)</text>
@@ -463,7 +465,7 @@ Several popular methods failed. **Guided Backpropagation** — produces visually
 Grad-CAM fared better but not perfectly. Changes when weights randomized (good), but some cases changes smaller than expected. Takeaway: Grad-CAM isn't useless, but **no single attribution method should be trusted in isolation**. Grad-CAM + occlusion agree → confident. Disagree → investigate further.
 
 <figure class="dg">
-<svg viewBox="0 0 480 270" role="img" aria-label="Sanity check: run the method on the trained model and on a copy with random weights. A trustworthy method gives a different map for the random model. Guided Backpropagation gives almost the same map, so it only shows edges of the input. Grad-CAM changes, but less than expected.">
+<svg viewBox="0 0 480 270" role="img" aria-label="Sanity check: run the method on the trained model and on a copy with random weights. A trustworthy method gives a different map for the random model. Guided Backpropagation gives almost the same map, so it only shows edges of the input. Grad-CAM changes, but less than expected."><title>Sanity check: run the method on the trained model and on a copy with random weights. A trustworthy method gives a different map for the random model. Guided Backpropagation gives almost the same map, so it only shows edges of the input. Grad-CAM changes, but less than expected.</title><desc>If randomizing the weights leaves a map unchanged, the map shows the input image, not the model's reasoning.</desc>
 <defs><marker id="b0907j" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="s m" x="150" y="24" text-anchor="middle">trained model</text>
 <text class="s m" x="330" y="24" text-anchor="middle">random weights</text>

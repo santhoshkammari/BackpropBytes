@@ -8,6 +8,8 @@ Linear algebra is the language for data. A vector is a data point, a matrix is a
 
 ```mermaid
 flowchart LR
+    accTitle: Linear Algebra
+    accDescr: Flowchart: Vectors dot product, norms; Matrices y = Wx + b; Geometry stretch, rotate, project; Least squares shadow on column space; Eigenvectors telescope angles; PCA keep max ...
   A["Vectors<br/>dot product, norms"] --> B["Matrices<br/>y = Wx + b"]
   B --> C["Geometry<br/>stretch, rotate, project"]
   C --> D["Least squares<br/>shadow on column space"]
@@ -74,7 +76,7 @@ print(f"Alice · Carol: {alice_carol}")  # 23 — less agreement
 Alice and Bob agree more than Alice and Carol. Dot product catches it. But problem: if Alice used 1-to-10 instead of 1-to-5, all dot products would double even though her preferences stay same. Vector magnitude contaminates similarity.
 
 <figure class="dg">
-<svg viewBox="0 0 480 300" role="img" aria-label="Ratings matrix: Alice 5 2 4, Bob 4 1 5, Carol 1 5 2. Alice dot Bob multiplies matching entries 20, 2, 20 and sums to 42. Alice dot Carol gives 5, 10, 8, sum 23.">
+<svg viewBox="0 0 480 300" role="img" aria-label="Ratings matrix: Alice 5 2 4, Bob 4 1 5, Carol 1 5 2. Alice dot Bob multiplies matching entries 20, 2, 20 and sums to 42. Alice dot Carol gives 5, 10, 8, sum 23."><title>Ratings matrix: Alice 5 2 4, Bob 4 1 5, Carol 1 5 2. Alice dot Bob multiplies matching entries 20, 2, 20 and sums to 42. Alice dot Carol gives 5, 10, 8, sum 23.</title><desc>Multiply matching ratings, then add: Alice and Bob agree more (42) than Alice and Carol (23).</desc>
 <defs><marker id="b0202a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="s m" x="135" y="26" text-anchor="middle">Alien</text>
 <text class="s m" x="211" y="26" text-anchor="middle">Titanic</text>
@@ -150,7 +152,7 @@ A **norm** measures vector size. The **L2 norm** (Euclidean norm) is straight-li
 Why norms matter? Regularization. Interview-relevant geometry. L2 regularization (Ridge) penalizes L2 norm of weight vector. Set of vectors with L2 norm ≤ 1 is smooth circle (2D) or sphere (higher dimensions). Optimizer slides smoothly, so weights shrink but rarely hit zero. L1 regularization (Lasso) penalizes L1 norm. L1 "ball" is diamond with sharp corners on axes. Hit corner and some weights become exactly zero. That gives sparsity — feature selection for free. L2 does not.
 
 <figure class="dg">
-<svg viewBox="0 0 480 306" role="img" aria-label="Left: L2 ball is a circle; the loss contour touches it at a point where both weights are non-zero. Right: L1 ball is a diamond; the contour touches it at a corner on the axis, so w1 is exactly zero.">
+<svg viewBox="0 0 480 306" role="img" aria-label="Left: L2 ball is a circle; the loss contour touches it at a point where both weights are non-zero. Right: L1 ball is a diamond; the contour touches it at a corner on the axis, so w1 is exactly zero."><title>Left: L2 ball is a circle; the loss contour touches it at a point where both weights are non-zero. Right: L1 ball is a diamond; the contour touches it at a corner on the axis, so w1 is exactly zero.</title><desc>The loss contour first touches the circle at a smooth spot, but touches the diamond at a corner, where one weight is exactly 0.</desc>
 <text class="h" x="110" y="24" text-anchor="middle">L2 (Ridge)</text>
 <path class="gr" d="M40,190 H180"/>
 <path class="gr" d="M110,240 V40"/>
@@ -244,7 +246,7 @@ print(f"Batch output shape: {Y.shape}")
 ```
 
 <figure class="dg">
-<svg viewBox="0 0 480 300" role="img" aria-label="y = Wx + b: W is 3 by 4, x has 4 entries, b and y have 3. Row 0 of W dotted with x gives y[0]. For a batch, X (100 by 4) times W transpose (4 by 3) gives Y (100 by 3).">
+<svg viewBox="0 0 480 300" role="img" aria-label="y = Wx + b: W is 3 by 4, x has 4 entries, b and y have 3. Row 0 of W dotted with x gives y[0]. For a batch, X (100 by 4) times W transpose (4 by 3) gives Y (100 by 3)."><title>y = Wx + b: W is 3 by 4, x has 4 entries, b and y have 3. Row 0 of W dotted with x gives y[0]. For a batch, X (100 by 4) times W transpose (4 by 3) gives Y (100 by 3).</title><desc>Each output is one row of W dotted with x; in a batch the inner sizes (4 and 4) must match.</desc>
 <defs><marker id="b0202co" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker><marker id="b0202c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="22">one layer: y = Wx + b</text>
 <rect class="bxa" x="20" y="56" width="22" height="22"/>
@@ -342,7 +344,7 @@ print(P @ v)  # [1, 0] — shadow on x-axis
 ```
 
 <figure class="dg">
-<svg viewBox="0 0 500 250" role="img" aria-label="Three matrices act on v = (1, 1): stretch S gives (2, 0.5), rotation by 45 degrees gives (0, 1.414), projection P gives the shadow (1, 0).">
+<svg viewBox="0 0 500 250" role="img" aria-label="Three matrices act on v = (1, 1): stretch S gives (2, 0.5), rotation by 45 degrees gives (0, 1.414), projection P gives the shadow (1, 0)."><title>Three matrices act on v = (1, 1): stretch S gives (2, 0.5), rotation by 45 degrees gives (0, 1.414), projection P gives the shadow (1, 0).</title><desc>Same input v = (1, 1), three machines: stretch it, turn it, or flatten it to its shadow.</desc>
 <defs><marker id="b0202d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b0202da" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="90" y="24" text-anchor="middle">stretch S</text>
 <path class="gr" d="M24,170 H160"/>
@@ -391,7 +393,7 @@ print(f"det(B) = {np.linalg.det(B):.1f}")  # 0.0 — squishes to a line
 ```
 
 <figure class="dg">
-<svg viewBox="0 0 480 270" role="img" aria-label="Left: A = [[3,1],[2,4]] sends the unit square to a parallelogram with sides (3,2) and (1,4), area 10. Right: B = [[1,2],[2,4]] has columns (1,2) and (2,4) on one line, so the area is 0.">
+<svg viewBox="0 0 480 270" role="img" aria-label="Left: A = [[3,1],[2,4]] sends the unit square to a parallelogram with sides (3,2) and (1,4), area 10. Right: B = [[1,2],[2,4]] has columns (1,2) and (2,4) on one line, so the area is 0."><title>Left: A = [[3,1],[2,4]] sends the unit square to a parallelogram with sides (3,2) and (1,4), area 10. Right: B = [[1,2],[2,4]] has columns (1,2) and (2,4) on one line, so the area is 0.</title><desc>The determinant is the area the unit square turns into: 10 for A, 0 for B, which flattens space onto a line.</desc>
 <text class="s mono" x="120" y="24" text-anchor="middle">A = [[3,1],[2,4]]</text>
 <path class="gr" d="M30,220 H170"/>
 <path class="gr" d="M40,230 V50"/>
@@ -442,7 +444,7 @@ If A is square and invertible, there is one exact solution. If equations outnumb
 Residual `b - Ax̂` is perpendicular to column space. That gives **normal equation**: `AᵀAx̂ = Aᵀb`. “Normal” means perpendicular. Equation guarantees error is orthogonal to every feature — model extracted everything it can from data.
 
 <figure class="dg">
-<svg viewBox="0 0 440 306" role="img" aria-label="b sits above the plane of the column space of A. Its shadow on the plane is A x-hat. The residual b minus A x-hat is perpendicular to the plane.">
+<svg viewBox="0 0 440 306" role="img" aria-label="b sits above the plane of the column space of A. Its shadow on the plane is A x-hat. The residual b minus A x-hat is perpendicular to the plane."><title>b sits above the plane of the column space of A. Its shadow on the plane is A x-hat. The residual b minus A x-hat is perpendicular to the plane.</title><desc>Least squares drops b straight down onto the column space: the shadow is the prediction, the drop is the residual.</desc>
 <defs><marker id="b0202fa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="b0202fo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
 <path class="bx" d="M30,200 L270,240 L410,160 L170,120 Z"/>
 <text class="s m" x="290" y="254">column space of A</text>
@@ -548,7 +550,7 @@ for i in range(len(eigenvalues)):
 ```
 
 <figure class="dg">
-<svg viewBox="0 0 480 280" role="img" aria-label="For A = [[4,2],[2,3]], eigenvector v1 is only stretched by 5.56 and v2 by 1.44, staying on their own lines. A plain vector u = (1,0) becomes (4,2) and turns.">
+<svg viewBox="0 0 480 280" role="img" aria-label="For A = [[4,2],[2,3]], eigenvector v1 is only stretched by 5.56 and v2 by 1.44, staying on their own lines. A plain vector u = (1,0) becomes (4,2) and turns."><title>For A = [[4,2],[2,3]], eigenvector v1 is only stretched by 5.56 and v2 by 1.44, staying on their own lines. A plain vector u = (1,0) becomes (4,2) and turns.</title><desc>Eigenvectors stay on their own line and only get longer or shorter; any other vector also turns.</desc>
 <defs><marker id="b0202ga" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="b0202g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b0202gw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker></defs>
 <path class="gr dash" d="M77.1,247.5 L254.0,109.4"/>
 <path class="gr dash" d="M153.5,256.9 L69.8,149.7"/>
@@ -703,7 +705,7 @@ Back to telescope: eigenvectors found best angles for square transformations. SV
 SVD earns “Swiss Army knife” name here. Keep top k singular values, zero rest, and you get matrix approximation. **Eckart-Young theorem** says this is best possible rank-k approximation — nothing else of rank k gets closer in Frobenius or spectral norm. If 1000×1000 matrix has 10 important singular values, you can store about 20,000 numbers instead of 1,000,000.
 
 <figure class="dg">
-<svg viewBox="0 0 480 250" role="img" aria-label="SVD: A (m by n) equals U times Sigma times V transpose. Keeping only the first k columns of U, the top k singular values and the first k rows of V transpose gives the best rank-k approximation.">
+<svg viewBox="0 0 480 250" role="img" aria-label="SVD: A (m by n) equals U times Sigma times V transpose. Keeping only the first k columns of U, the top k singular values and the first k rows of V transpose gives the best rank-k approximation."><title>SVD: A (m by n) equals U times Sigma times V transpose. Keeping only the first k columns of U, the top k singular values and the first k rows of V transpose gives the best rank-k approximation.</title><desc>Keep the first k columns of U, the top k singular values and the first k rows of Vᵀ; their product is the best rank-k copy of A.</desc>
 <text class="h" x="20" y="22">A = U Σ Vᵀ, then keep top k</text>
 <rect class="bx" x="20" y="44" width="70" height="100" rx="5"/>
 <text class="s mono" x="55" y="90.2" text-anchor="middle">A</text>

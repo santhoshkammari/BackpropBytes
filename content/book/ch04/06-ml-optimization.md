@@ -6,6 +6,8 @@ Training is walking downhill on a loss landscape in fog. This section builds the
 ## Picture
 ```mermaid
 flowchart LR
+    accTitle: ML Optimization
+    accDescr: Flowchart: Loss function; Gradient via backpropagation; Gradient descent step; Mini-batch SGD; Momentum and Nesterov; AdaGrad, RMSprop; ...
   L["Loss function"] --> G["Gradient via backpropagation"]
   G --> GD["Gradient descent step"]
   GD --> MB["Mini-batch SGD"]
@@ -123,7 +125,7 @@ for step in range(8):
 Each step, loss drops. Gradient says "you're too low, go up," and we go up. Closer to 150, gradient gets smaller (slope flattens), so steps shrink naturally. Rolling into valley. Slowing down.
 
 <figure class="dg">
-<svg viewBox="0 0 480 290" role="img" aria-label="Gradient descent on loss (w minus 150) squared with learning rate 0.1. Starting at w 0, the steps go to 30, 54, 73.2, 88.6 and 100.8, getting shorter as the slope flattens near the minimum at w 150.">
+<svg viewBox="0 0 480 290" role="img" aria-label="Gradient descent on loss (w minus 150) squared with learning rate 0.1. Starting at w 0, the steps go to 30, 54, 73.2, 88.6 and 100.8, getting shorter as the slope flattens near the minimum at w 150."><title>Gradient descent on loss (w minus 150) squared with learning rate 0.1. Starting at w 0, the steps go to 30, 54, 73.2, 88.6 and 100.8, getting shorter as the slope flattens near the minimum at w 150.</title><desc>Each step moves w downhill toward 150; steps get shorter on their own because the gradient shrinks.</desc>
 <defs><marker id="b0406a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="24">loss = (w − 150)², α = 0.1</text>
 <path class="ln" d="M50,40 V240 H460"/>
@@ -178,7 +180,7 @@ Surprising part: **noise helps**. Single-sample gradient is inaccurate, yes, but
 **Mini-batch gradient descent** is practical middle ground. Grab random batch of *B* examples (usually 32 to 512), compute gradient from that batch, take step. Estimate is much better than single sample, cost stays manageable, GPUs process batches efficiently. This is what people actually use. When paper or codebase says "SGD," it usually means mini-batch SGD with batch size 32 to 256.
 
 <figure class="dg">
-<svg viewBox="0 0 480 256" role="img" aria-label="Three paths to the lowest loss. Batch uses all N examples for 1 smooth step per pass. SGD uses 1 example, takes N noisy steps per pass. Mini-batch uses B examples, takes N over B fairly smooth steps per pass.">
+<svg viewBox="0 0 480 256" role="img" aria-label="Three paths to the lowest loss. Batch uses all N examples for 1 smooth step per pass. SGD uses 1 example, takes N noisy steps per pass. Mini-batch uses B examples, takes N over B fairly smooth steps per pass."><title>Three paths to the lowest loss. Batch uses all N examples for 1 smooth step per pass. SGD uses 1 example, takes N noisy steps per pass. Mini-batch uses B examples, takes N over B fairly smooth steps per pass.</title><desc>More examples per step give a cleaner path but fewer steps per pass; mini-batch sits in the middle.</desc>
 <defs><marker id="b0406b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="85" y="28" text-anchor="middle">Batch</text>
 <text class="h" x="240" y="28" text-anchor="middle">SGD</text>
@@ -246,7 +248,7 @@ for step in range(5):
 ```
 
 <figure class="dg">
-<svg viewBox="0 0 480 262" role="img" aria-label="Three runs from w equals 5 on loss w squared. Learning rate 1.1 flips sign and grows: 5, minus 6, 7.2, minus 8.6, 10.4. Learning rate 0.001 barely moves: 5 to 4.96. Learning rate 0.3 shrinks toward 0: 5, 2, 0.8, 0.32, 0.128.">
+<svg viewBox="0 0 480 262" role="img" aria-label="Three runs from w equals 5 on loss w squared. Learning rate 1.1 flips sign and grows: 5, minus 6, 7.2, minus 8.6, 10.4. Learning rate 0.001 barely moves: 5 to 4.96. Learning rate 0.3 shrinks toward 0: 5, 2, 0.8, 0.32, 0.128."><title>Three runs from w equals 5 on loss w squared. Learning rate 1.1 flips sign and grows: 5, minus 6, 7.2, minus 8.6, 10.4. Learning rate 0.001 barely moves: 5 to 4.96. Learning rate 0.3 shrinks toward 0: 5, 2, 0.8, 0.32, 0.128.</title><desc>Same start, three step sizes: too big flips past 0 and grows, too small barely moves, right size shrinks toward 0.</desc>
 <text class="h" x="100" y="24" text-anchor="middle">α = 1.1</text>
 <text class="h" x="250" y="24" text-anchor="middle">α = 0.001</text>
 <text class="h" x="400" y="24" text-anchor="middle">α = 0.3</text>
@@ -302,7 +304,7 @@ for batch_X, batch_y in batches:
 Coefficient β is usually 0.9, so velocity is roughly exponential moving average of last 10 gradients. Consistent gradients build speed. Oscillating gradients cancel. Same physics as low-pass filter — smooth noise, pass signal.
 
 <figure class="dg">
-<svg viewBox="0 0 480 326" role="img" aria-label="A long narrow valley seen from above. Plain SGD zigzags across the steep walls and moves slowly along the floor. SGD with momentum averages the gradients, so the side pushes cancel and it rolls along the floor to the minimum.">
+<svg viewBox="0 0 480 326" role="img" aria-label="A long narrow valley seen from above. Plain SGD zigzags across the steep walls and moves slowly along the floor. SGD with momentum averages the gradients, so the side pushes cancel and it rolls along the floor to the minimum."><title>A long narrow valley seen from above. Plain SGD zigzags across the steep walls and moves slowly along the floor. SGD with momentum averages the gradients, so the side pushes cancel and it rolls along the floor to the minimum.</title><desc>Seen from above: momentum keeps the steady downhill part of the gradient and cancels the back-and-forth part.</desc>
 <defs><marker id="b0406c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker><marker id="b0406d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="22">Plain SGD</text>
 <ellipse class="gr" cx="260" cy="86" rx="220" ry="48"/><ellipse class="gr" cx="260" cy="86" rx="150" ry="32"/><ellipse class="gr" cx="260" cy="86" rx="80" ry="16"/>
@@ -420,7 +422,7 @@ In 2019, Loshchilov and Hutter published "Decoupled Weight Decay Regularization.
 Result: consistent, predictable regularization matching plain SGD weight decay. Empirically, AdamW generalizes better than Adam with L2 regularization across many tasks. Default optimizer in Hugging Face, default in most transformer recipes, and choice you should use unless you have specific reason not to. PyTorch ships it as `torch.optim.AdamW`.
 
 <figure class="dg">
-<svg viewBox="0 0 480 334" role="img" aria-label="Adam with L2 adds lambda theta to the gradient before the adaptive scaling, so the decay is divided by the square root of v hat too. AdamW applies the adaptive scaling to the gradient only, then subtracts the weight decay directly.">
+<svg viewBox="0 0 480 334" role="img" aria-label="Adam with L2 adds lambda theta to the gradient before the adaptive scaling, so the decay is divided by the square root of v hat too. AdamW applies the adaptive scaling to the gradient only, then subtracts the weight decay directly."><title>Adam with L2 adds lambda theta to the gradient before the adaptive scaling, so the decay is divided by the square root of v hat too. AdamW applies the adaptive scaling to the gradient only, then subtracts the weight decay directly.</title><desc>In Adam + L2 the decay passes through the adaptive scaling; in AdamW it skips it and hits every parameter evenly.</desc>
 <defs><marker id="b0406e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b0406f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker><marker id="b0406g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="22">Adam + L2: decay inside the gradient</text>
 <rect class="bx" x="20" y="47" width="44" height="26" rx="4"/><text x="42" y="65" text-anchor="middle">g</text>
@@ -482,7 +484,7 @@ scheduler = SequentialLR(optimizer, [warmup, cosine], milestones=[1000])
 **One-cycle policy**, from Leslie Smith, takes different route: ramp learning rate *up* to high value, then anneal it below starting value, all inside one training run. Sounds backwards — why *increase* learning rate mid-training? Empirically, it matches or beats carefully tuned step schedules and removes manual scheduling choices. PyTorch ships it as `OneCycleLR`.
 
 <figure class="dg">
-<svg viewBox="0 0 480 270" role="img" aria-label="Learning rate over 10,000 steps: linear warmup from 0.01 times 3e-4 up to 3e-4 over the first 1000 steps, then cosine decay over 9000 steps down to 1e-6.">
+<svg viewBox="0 0 480 270" role="img" aria-label="Learning rate over 10,000 steps: linear warmup from 0.01 times 3e-4 up to 3e-4 over the first 1000 steps, then cosine decay over 9000 steps down to 1e-6."><title>Learning rate over 10,000 steps: linear warmup from 0.01 times 3e-4 up to 3e-4 over the first 1000 steps, then cosine decay over 9000 steps down to 1e-6.</title><desc>The rate climbs in a straight line for 1000 steps, then follows a cosine down to 1e-6 by step 10000.</desc>
 <text class="h" x="20" y="24">Warmup + cosine (code above)</text>
 <path class="ln" d="M70,50 V210 H460"/>
 <text class="s m" x="64" y="64" text-anchor="end">3e-4</text>
@@ -523,7 +525,7 @@ Not all valleys are equal. **Sharp minimum** sits at bottom of narrow, steep-wal
 Sharp minimum is fragile. Tiny parameter changes cause large loss changes. When training data and real-world data differ even slightly — and they always do — model in sharp minimum collapses. Flat minimum is robust. Small perturbations barely change loss, so predictions stay reliable on unseen data.
 
 <figure class="dg">
-<svg viewBox="0 0 480 270" role="img" aria-label="Two loss curves, each with a test curve shifted a little to the side. At a sharp minimum the shift makes test loss jump high. At a flat minimum the same shift barely changes the loss.">
+<svg viewBox="0 0 480 270" role="img" aria-label="Two loss curves, each with a test curve shifted a little to the side. At a sharp minimum the shift makes test loss jump high. At a flat minimum the same shift barely changes the loss."><title>Two loss curves, each with a test curve shifted a little to the side. At a sharp minimum the shift makes test loss jump high. At a flat minimum the same shift barely changes the loss.</title><desc>New data shifts the loss curve a little; in a narrow valley that shift costs a lot, in a wide basin it costs almost nothing.</desc>
 <text class="h" x="30" y="24">Sharp minimum</text><text class="h" x="260" y="24">Flat minimum</text>
 <path class="ln" d="M30,40 V200 H220"/>
 <path class="la" d="M30.0,55.0 L33.2,55.0 L36.3,55.0 L39.5,55.0 L42.7,55.0 L45.8,55.0 L49.0,55.0 L52.2,55.0 L55.3,55.0 L58.5,55.0 L61.7,55.0 L64.8,55.0 L68.0,55.0 L71.2,55.0 L74.3,55.0 L77.5,55.0 L80.7,55.1 L83.8,55.2 L87.0,55.5 L90.2,56.1 L93.3,57.6 L96.5,60.4 L99.7,65.6 L102.8,74.1 L106.0,86.7 L109.2,103.8 L112.3,124.5 L115.5,146.4 L118.7,166.1 L121.8,180.0 L125.0,185.0 L128.2,180.0 L131.3,166.1 L134.5,146.4 L137.7,124.5 L140.8,103.8 L144.0,86.7 L147.2,74.1 L150.3,65.6 L153.5,60.4 L156.7,57.6 L159.8,56.1 L163.0,55.5 L166.2,55.2 L169.3,55.1 L172.5,55.0 L175.7,55.0 L178.8,55.0 L182.0,55.0 L185.2,55.0 L188.3,55.0 L191.5,55.0 L194.7,55.0 L197.8,55.0 L201.0,55.0 L204.2,55.0 L207.3,55.0 L210.5,55.0 L213.7,55.0 L216.8,55.0 L220.0,55.0"/>
@@ -569,7 +571,7 @@ torch.nn.utils.clip_grad_norm_(model.parameters(), max_norm=1.0)
 Clip value of 1.0 is safe default. Used in almost every serious training codebase — GPT, BERT, LLaMA, all of them. Think of it as insurance: most steps have fine gradients and clipping does nothing, but rogue gradient triggers it and catastrophe stops. Cost is one norm computation per step. Basically free.
 
 <figure class="dg">
-<svg viewBox="0 0 480 280" role="img" aria-label="Before clipping, one bad batch gives a gradient with norm 10,000, far past the max norm circle of 1. After clipping, the gradient is scaled by 1 over 10,000: same direction, norm 1.">
+<svg viewBox="0 0 480 280" role="img" aria-label="Before clipping, one bad batch gives a gradient with norm 10,000, far past the max norm circle of 1. After clipping, the gradient is scaled by 1 over 10,000: same direction, norm 1."><title>Before clipping, one bad batch gives a gradient with norm 10,000, far past the max norm circle of 1. After clipping, the gradient is scaled by 1 over 10,000: same direction, norm 1.</title><desc>Clipping shrinks a huge gradient back to the max-norm circle without turning it; normal gradients inside the circle pass untouched.</desc>
 <defs><marker id="b0406h" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker><marker id="b0406i" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="30" y="28">One bad batch</text>
 <text class="h" x="270" y="28">After clipping</text>

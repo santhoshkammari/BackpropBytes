@@ -20,7 +20,7 @@ What Polars (2020–) *is*: an open-source DataFrame library written in Rust, ba
 - "Polars can lazily evaluate queries and apply query optimization... pandas only supports eager evaluation." The `scan_csv` example: "Polars optimizes this query by identifying that only the id1 and v1 columns are relevant and so will only read these columns."
 
 <figure class="dg">
-<svg viewBox="0 0 440 216" role="img" aria-label="Eager reading loads all six columns. Lazy scan_csv builds a plan first, sees only id1 and v1 are used, and reads only those two columns.">
+<svg viewBox="0 0 440 216" role="img" aria-label="Eager reading loads all six columns. Lazy scan_csv builds a plan first, sees only id1 and v1 are used, and reads only those two columns."><title>Eager reading loads all six columns. Lazy scan_csv builds a plan first, sees only id1 and v1 are used, and reads only those two columns.</title><desc>A lazy query knows the whole plan before it reads, so it skips columns the query never uses.</desc>
 <defs><marker id="d163a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="22">Eager: read all, then pick</text>
 <rect class="bxw" x="20" y="34" width="42" height="50" rx="3"/>
@@ -66,7 +66,7 @@ What Polars (2020–) *is*: an open-source DataFrame library written in Rust, ba
 - Missing data: pandas uses `NaN`/`None` depending on dtype; "In Polars missing data corresponds to a `null` value for all data types."
 
 <figure class="dg">
-<svg viewBox="0 0 460 216" role="img" aria-label="pandas: an int64 column with a gap becomes float64 with NaN, an object column keeps None. Polars: every type shows null, marked by a validity bit of 0.">
+<svg viewBox="0 0 460 216" role="img" aria-label="pandas: an int64 column with a gap becomes float64 with NaN, an object column keeps None. Polars: every type shows null, marked by a validity bit of 0."><title>pandas: an int64 column with a gap becomes float64 with NaN, an object column keeps None. Polars: every type shows null, marked by a validity bit of 0.</title><desc>pandas marks a gap differently per dtype; Polars uses one null with a validity bit for every type.</desc>
 <text class="h" x="115" y="22" text-anchor="middle">pandas</text>
 <text class="h" x="345" y="22" text-anchor="middle">Polars</text>
 <path class="gr" d="M230,10 V214"/>
@@ -120,7 +120,7 @@ What Polars (2020–) *is*: an open-source DataFrame library written in Rust, ba
 - Out-of-core (spill to disk) is now "enabled by default. It starts spilling at ~80% of RAM (this may need tuning). Operations that support out-of-core at this moment (sort, window functions, many expressions) can now start spilling to disk to finish a query. The default disk budget is 64GB."
 
 <figure class="dg">
-<svg viewBox="0 0 440 270" role="img" aria-label="Polars 2.0 starts spilling to disk at about 80 percent of RAM, with a default disk budget of 64 GB. Sort, window functions and many expressions can spill; join and group-by cannot yet.">
+<svg viewBox="0 0 440 270" role="img" aria-label="Polars 2.0 starts spilling to disk at about 80 percent of RAM, with a default disk budget of 64 GB. Sort, window functions and many expressions can spill; join and group-by cannot yet."><title>Polars 2.0 starts spilling to disk at about 80 percent of RAM, with a default disk budget of 64 GB. Sort, window functions and many expressions can spill; join and group-by cannot yet.</title><desc>When RAM is about 80% full, Polars 2.0 moves work to disk, but only for some operations.</desc>
 <defs><marker id="d163b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="22">Polars 2.0: spill to disk is on</text>
 <rect class="bx" x="20" y="52" width="320" height="28" rx="3"/>

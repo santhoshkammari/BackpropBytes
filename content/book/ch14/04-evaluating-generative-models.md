@@ -6,6 +6,8 @@ A generated image has no single right answer, so we judge quality, diversity and
 ## Picture
 ```mermaid
 flowchart TD
+    accTitle: Evaluating Generative Models
+    accDescr: Flowchart: Is this generator good?; Quality; Diversity; Faithfulness to prompt; Precision; Recall and coverage; ...
   A["Is this generator good?"] --> B["Quality"]
   A --> C["Diversity"]
   A --> D["Faithfulness to prompt"]
@@ -33,7 +35,7 @@ Generative models break this. Ask for "a watercolor painting of a lighthouse at 
 Tension lives here. Memorize ten beautiful lighthouse paintings, replay them: perfect quality, zero diversity. Output random noise: perfect diversity, zero quality. Make stunning photorealistic horse at dawn: high quality, strong diversity, zero faithfulness to lighthouse prompt. Any metric for "how good is this generator?" must balance all three forces. Hard problem.
 
 <figure class="dg">
-<svg viewBox="0 0 480 262" role="img" aria-label="A triangle with corners quality, diversity and faithfulness. Replaying ten memorized paintings sits away from diversity, random noise sits away from quality, and a perfect horse for a lighthouse prompt sits away from faithfulness. A good generator balances all three in the middle.">
+<svg viewBox="0 0 480 262" role="img" aria-label="A triangle with corners quality, diversity and faithfulness. Replaying ten memorized paintings sits away from diversity, random noise sits away from quality, and a perfect horse for a lighthouse prompt sits away from faithfulness. A good generator balances all three in the middle."><title>A triangle with corners quality, diversity and faithfulness. Replaying ten memorized paintings sits away from diversity, random noise sits away from quality, and a perfect horse for a lighthouse prompt sits away from faithfulness. A good generator balances all three in the middle.</title><desc>Each cheap trick wins two corners and loses the third; a good generator has to hold all three.</desc>
 <text class="h" x="240" y="40" text-anchor="middle">Quality</text>
 <text class="h" x="80" y="232" text-anchor="middle">Diversity</text>
 <text class="h" x="400" y="232" text-anchor="middle">Faithfulness</text>
@@ -75,7 +77,7 @@ Pretrained neural network helps here. Take InceptionV3, trained to classify Imag
 Now feed real images through Inception. Get cloud of 2,048-dimensional points. Feed generated images through. Get another cloud. Ask: how similar are these two clouds? Clear statistical question. FID answers it.
 
 <figure class="dg">
-<svg viewBox="0 0 480 214" role="img" aria-label="Real images and generated images go through InceptionV3 with the final layer removed. Each image becomes a 2048-dimensional vector. Each cloud of vectors is fitted with a Gaussian, mean and covariance, and FID compares the two Gaussians.">
+<svg viewBox="0 0 480 214" role="img" aria-label="Real images and generated images go through InceptionV3 with the final layer removed. Each image becomes a 2048-dimensional vector. Each cloud of vectors is fitted with a Gaussian, mean and covariance, and FID compares the two Gaussians."><title>Real images and generated images go through InceptionV3 with the final layer removed. Each image becomes a 2048-dimensional vector. Each cloud of vectors is fitted with a Gaussian, mean and covariance, and FID compares the two Gaussians.</title><desc>FID never compares pixels: both image sets become clouds of Inception features, and only the two fitted Gaussians are compared.</desc>
 <defs><marker id="b1404a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bxo" x="20" y="30" width="110" height="36" rx="5"/><text class="s" x="75" y="52" text-anchor="middle">real images</text>
 <rect class="bxa" x="20" y="104" width="110" height="36" rx="5"/><text class="s" x="75" y="126" text-anchor="middle">generated</text>
@@ -114,7 +116,7 @@ Two parts. Each tells different story. First part, `||μ_real - μ_gen||²`, is 
 Second part uses covariance matrices. Harder to picture, but intuition helps. Imagine both clouds as 2D ellipses, not 2,048-dimensional blobs. Covariance matrix describes size, shape, orientation of each ellipse. If generated ellipse matches real one, term goes to zero. If generated ellipse too small (mode collapse — generator explores narrow region), too big (generator sprays features everywhere), or tilted wrong (generator learned wrong feature correlations), term grows.
 
 <figure class="dg">
-<svg viewBox="0 0 480 216" role="img" aria-label="Four ways the generated cloud can differ from the real cloud: the centers are apart, which the mean term catches; the cloud is too small, as in mode collapse; it is too spread out; or it is tilted, meaning wrong feature correlations. The last three raise the covariance term.">
+<svg viewBox="0 0 480 216" role="img" aria-label="Four ways the generated cloud can differ from the real cloud: the centers are apart, which the mean term catches; the cloud is too small, as in mode collapse; it is too spread out; or it is tilted, meaning wrong feature correlations. The last three raise the covariance term."><title>Four ways the generated cloud can differ from the real cloud: the centers are apart, which the mean term catches; the cloud is too small, as in mode collapse; it is too spread out; or it is tilted, meaning wrong feature correlations. The last three raise the covariance term.</title><desc>The mean term catches clouds in the wrong place; the covariance term catches clouds of the wrong size, spread or tilt.</desc>
 <defs><marker id="b1404b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="s ac" x="65" y="26" text-anchor="middle">term 1: means</text>
 <text class="s ac" x="297" y="26" text-anchor="middle">term 2: covariance shape</text>
@@ -145,7 +147,7 @@ Lower FID is better. FID = 0 means two Gaussians are identical — generated dis
 Back to art gallery. Artist A — beautiful but identical paintings — would have low mean distance because paintings look "real" in feature space, but large covariance term because generated cloud is tiny versus real one. All five feature vectors cluster tight. Artist B — diverse but messy — might have large mean distance because blurry artifact-ridden images land in different feature regions than clean ones. Artist C — balanced — likely gets best FID. Not perfect on either axis. Best compromise.
 
 <figure class="dg">
-<svg viewBox="0 0 480 232" role="img" aria-label="Three panels in feature space, each with the real cloud and five real paintings. Artist A's five paintings sit in one tight spot inside the real cloud. Artist B's are spread out and mostly outside it. Artist C's spread like the real ones, which gives the best FID.">
+<svg viewBox="0 0 480 232" role="img" aria-label="Three panels in feature space, each with the real cloud and five real paintings. Artist A's five paintings sit in one tight spot inside the real cloud. Artist B's are spread out and mostly outside it. Artist C's spread like the real ones, which gives the best FID."><title>Three panels in feature space, each with the real cloud and five real paintings. Artist A's five paintings sit in one tight spot inside the real cloud. Artist B's are spread out and mostly outside it. Artist C's spread like the real ones, which gives the best FID.</title><desc>FID punishes A for a cloud that is too tight and B for a cloud in the wrong place; C wins by being close on both.</desc>
 <text class="h" x="85" y="24" text-anchor="middle">Artist A</text>
 <text class="h" x="240" y="24" text-anchor="middle">Artist B</text>
 <text class="h" x="395" y="24" text-anchor="middle">Artist C</text>
@@ -184,7 +186,7 @@ Idea has two halves. First, feed each generated image through InceptionV3. It ou
 Second, look at *marginal* distribution p(y) across all generated images — average of per-image predictions. If model generates diverse images, this marginal should spread across many classes. High entropy means variety. Diversity signal.
 
 <figure class="dg">
-<svg viewBox="0 0 480 236" role="img" aria-label="Left: for one clear generated image, the class probabilities p(y given x) have one tall bar, low entropy. Right: averaged over all generated images, p(y) is spread flat over many classes, high entropy. Inception Score is exp of the average KL divergence between the two.">
+<svg viewBox="0 0 480 236" role="img" aria-label="Left: for one clear generated image, the class probabilities p(y given x) have one tall bar, low entropy. Right: averaged over all generated images, p(y) is spread flat over many classes, high entropy. Inception Score is exp of the average KL divergence between the two."><title>Left: for one clear generated image, the class probabilities p(y given x) have one tall bar, low entropy. Right: averaged over all generated images, p(y) is spread flat over many classes, high entropy. Inception Score is exp of the average KL divergence between the two.</title><desc>IS rewards sharp per-image predictions and a spread-out average, but it never checks the images against real data.</desc>
 <text class="h" x="20" y="24">p(y | x): one image</text>
 <text class="h" x="260" y="24">p(y): all images</text>
 <path class="ln" d="M20,160 H220 M260,160 H460"/>
@@ -255,7 +257,7 @@ Ideas map cleanly onto art gallery. **Precision** asks: of generated paintings, 
 In practice, both are computed in Inception feature space with nearest-neighbor distances. Technical details build manifold estimate around each point set and measure overlap, but intuition matters most: precision catches quality failures, recall catches diversity failures. FID mixes both into one number; precision and recall separate them.
 
 <figure class="dg">
-<svg viewBox="0 0 480 266" role="img" aria-label="Two panels with the same real region and five real paintings. Artist A: five generated paintings sit inside the real region, precision 5 of 5, but their small neighbourhoods cover only 1 of 5 real paintings, low recall. Artist B: only 2 of 5 generated paintings fall inside, precision 0.4, but they cover 2 of 5 real paintings.">
+<svg viewBox="0 0 480 266" role="img" aria-label="Two panels with the same real region and five real paintings. Artist A: five generated paintings sit inside the real region, precision 5 of 5, but their small neighbourhoods cover only 1 of 5 real paintings, low recall. Artist B: only 2 of 5 generated paintings fall inside, precision 0.4, but they cover 2 of 5 real paintings."><title>Two panels with the same real region and five real paintings. Artist A: five generated paintings sit inside the real region, precision 5 of 5, but their small neighbourhoods cover only 1 of 5 real paintings, low recall. Artist B: only 2 of 5 generated paintings fall inside, precision 0.4, but they cover 2 of 5 real paintings.</title><desc>Precision counts generated samples that land in the real region; recall counts real samples that some generated sample covers.</desc>
 <text class="h" x="20" y="24">Artist A</text>
 <text class="h" x="260" y="24">Artist B</text>
 <ellipse class="ln dash" cx="120" cy="110" rx="90" ry="50"/>
@@ -291,7 +293,7 @@ Core problem: **high likelihood does not imply good samples, and good samples do
 Reverse case also happens. Model memorizing 100 training images and placing all probability on exact copies of those images will generate stunning samples — literal photographs — but assign near-zero likelihood to any test image outside memorized set.
 
 <figure class="dg">
-<svg viewBox="0 0 480 242" role="img" aria-label="Model 1 spreads a low, wide density over the whole space: real test images all get some probability, but samples are blurry. Model 2 puts sharp spikes on memorized training images: samples look perfect, but test images that fall between spikes get almost zero probability.">
+<svg viewBox="0 0 480 242" role="img" aria-label="Model 1 spreads a low, wide density over the whole space: real test images all get some probability, but samples are blurry. Model 2 puts sharp spikes on memorized training images: samples look perfect, but test images that fall between spikes get almost zero probability."><title>Model 1 spreads a low, wide density over the whole space: real test images all get some probability, but samples are blurry. Model 2 puts sharp spikes on memorized training images: samples look perfect, but test images that fall between spikes get almost zero probability.</title><desc>Likelihood and sample quality can point in opposite directions, so neither one stands in for the other.</desc>
 <text class="h" x="20" y="22">Model 1: spread thin</text>
 <text class="s ok" x="300" y="22">dots: real test images</text>
 <path class="ln" d="M40,100 H440"/>
@@ -344,7 +346,7 @@ This matters directly for evaluation. Plot FID against guidance scale and you ge
 Precision and recall make this tradeoff visible in way FID alone cannot. As guidance scale rises, precision goes up — each image looks better — and recall goes down — generator covers less of real distribution. Watching both numbers move while you turn knob says far more than watching one FID number bounce around.
 
 <figure class="dg">
-<svg viewBox="0 0 480 296" role="img" aria-label="Top: FID against guidance scale is U-shaped, high when guidance is too low (poor quality) and high when it is too high (diversity lost), with a sweet spot between. Bottom: as guidance rises, precision goes up and recall goes down. The Stable Diffusion default 7.5 and the distortion zone past 20 are marked.">
+<svg viewBox="0 0 480 296" role="img" aria-label="Top: FID against guidance scale is U-shaped, high when guidance is too low (poor quality) and high when it is too high (diversity lost), with a sweet spot between. Bottom: as guidance rises, precision goes up and recall goes down. The Stable Diffusion default 7.5 and the distortion zone past 20 are marked."><title>Top: FID against guidance scale is U-shaped, high when guidance is too low (poor quality) and high when it is too high (diversity lost), with a sweet spot between. Bottom: as guidance rises, precision goes up and recall goes down. The Stable Diffusion default 7.5 and the distortion zone past 20 are marked.</title><desc>One knob trades quality for diversity, so FID alone hides which way a model was pushed; report the guidance scale with it.</desc>
 <path class="gr dash" d="M170,30 V250 M363,30 V250"/>
 <text class="s m" x="62" y="44" text-anchor="end">FID</text>
 <path class="ln" d="M70,30 V125 H440"/>

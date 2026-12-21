@@ -25,7 +25,7 @@ The GIL is released in three ways: around blocking I/O (file reads, network sock
 - "Performing blocking I/O is the most common use case for detaching the thread state, but it is also useful to call it over long-running native code that doesn't need access to Python objects or Python's C API. For example, the standard `zlib` and `hashlib` modules detach the thread state when compressing or hashing data."
 
 <figure class="dg">
-<svg viewBox="0 0 500 236" role="img" aria-label="Thread 1 runs Python holding the GIL, then Py_BEGIN_ALLOW_THREADS releases it while thread 1 does blocking I/O or zlib compression; thread 2 takes the GIL and runs Python; at Py_END_ALLOW_THREADS thread 1 takes the GIL back.">
+<svg viewBox="0 0 500 236" role="img" aria-label="Thread 1 runs Python holding the GIL, then Py_BEGIN_ALLOW_THREADS releases it while thread 1 does blocking I/O or zlib compression; thread 2 takes the GIL and runs Python; at Py_END_ALLOW_THREADS thread 1 takes the GIL back."><title>Thread 1 runs Python holding the GIL, then Py_BEGIN_ALLOW_THREADS releases it while thread 1 does blocking I/O or zlib compression; thread 2 takes the GIL and runs Python; at Py_END_ALLOW_THREADS thread 1 takes the GIL back.</title><desc>Between the two macros thread 1 does I/O or compression without the GIL, so thread 2 can run Python.</desc>
 <text class="s mono ac" x="180" y="22" text-anchor="middle">Py_BEGIN_ALLOW_THREADS</text>
 <text class="s mono ac" x="380" y="42" text-anchor="middle">Py_END_ALLOW_THREADS</text>
 <path class="la dash" d="M180,28 V188 M380,48 V188"/>
@@ -58,7 +58,7 @@ The GIL is released in three ways: around blocking I/O (file reads, network sock
 - Warning: "the performance benefit is heavily dependent on how long the GIL is released - if your code is constantly dropping in/out of Python you won't see much of an improvement." Repeated ACQUIRE/RELEASE (e.g. `b = a + c; result = numpy.sqrt(b)`) costs round trips.
 
 <figure class="dg">
-<svg viewBox="0 0 480 246" role="img" aria-label="For b = a + c then numpy.sqrt(b), the GIL is released and taken back around each of the two short C loops, four switches in all. One long C loop needs only one release and one take.">
+<svg viewBox="0 0 480 246" role="img" aria-label="For b = a + c then numpy.sqrt(b), the GIL is released and taken back around each of the two short C loops, four switches in all. One long C loop needs only one release and one take."><title>For b = a + c then numpy.sqrt(b), the GIL is released and taken back around each of the two short C loops, four switches in all. One long C loop needs only one release and one take.</title><desc>Each numpy call releases and retakes the GIL; threads gain most when the C loop runs long.</desc>
 <text class="h mono" x="20" y="22">b = a + c; numpy.sqrt(b)</text>
 <rect class="bxa" x="20" y="36" width="60" height="32"/><text class="s" x="50" y="56" text-anchor="middle">Py</text>
 <rect class="bxw" x="80" y="36" width="6" height="32"/>
@@ -93,7 +93,7 @@ The GIL is released in three ways: around blocking I/O (file reads, network sock
 - "The GIL can be a problem and make threading useless in programs that are CPU intensive while running pure Python code, such as a simple program that calculates Fibonacci sequences on different threads."
 
 <figure class="dg">
-<svg viewBox="0 0 500 236" role="img" aria-label="What is the thread running? Pure Python holds the GIL and threads take turns, as in Fibonacci. Blocking I/O, zlib or hashlib, and numpy array ops release the GIL and run in parallel, except numpy object arrays, which keep it.">
+<svg viewBox="0 0 500 236" role="img" aria-label="What is the thread running? Pure Python holds the GIL and threads take turns, as in Fibonacci. Blocking I/O, zlib or hashlib, and numpy array ops release the GIL and run in parallel, except numpy object arrays, which keep it."><title>What is the thread running? Pure Python holds the GIL and threads take turns, as in Fibonacci. Blocking I/O, zlib or hashlib, and numpy array ops release the GIL and run in parallel, except numpy object arrays, which keep it.</title><desc>Only pure Python code (and numpy object arrays) holds the GIL; I/O, hashing, compressing and numpy array ops let it go.</desc>
 <defs><marker id="d096a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bx" x="150" y="14" width="200" height="34" rx="5"/><text x="250" y="36" text-anchor="middle">What runs now?</text>
 <path class="ln" d="M250,48 L76,84" marker-end="url(#d096a)"/><path class="ln" d="M250,48 L195,84" marker-end="url(#d096a)"/><path class="ln" d="M250,48 L305,84" marker-end="url(#d096a)"/><path class="ln" d="M250,48 L424,84" marker-end="url(#d096a)"/>

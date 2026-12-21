@@ -8,6 +8,8 @@ An SVM draws the widest possible road between two classes. Only the points on th
 ## Picture
 ```mermaid
 flowchart LR
+    accTitle: Support Vector Machines
+    accDescr: Flowchart: Labeled points; Find widest margin; Support vectors fix the boundary; Soft margin: slack plus C; Hinge loss plus L2 penalty; Dual form: data only as dot products; ...
   A["Labeled points"] --> B["Find widest margin"]
   B --> C["Support vectors fix the boundary"]
   B --> D["Soft margin: slack plus C"]
@@ -44,7 +46,7 @@ SVMs pick widest road possible. Whole idea.
 Data points on road edge — closest to boundary from each side — are **support vectors**. Key insight: only those edge points determine boundary. Other data points do not matter. Delete them, move them, add thousands more — if support vectors stay same, decision boundary stays same.
 
 <figure class="dg">
-<svg viewBox="0 0 480 330" role="img" aria-label="Spam squares and legit circles. The boundary w·x + b = 0 runs between two dashed margin lines w·x + b = +1 and −1. Three points sit on the margin lines and are ringed: the support vectors. The road width is 2 over the length of w.">
+<svg viewBox="0 0 480 330" role="img" aria-label="Spam squares and legit circles. The boundary w·x + b = 0 runs between two dashed margin lines w·x + b = +1 and −1. Three points sit on the margin lines and are ringed: the support vectors. The road width is 2 over the length of w."><title>Spam squares and legit circles. The boundary w·x + b = 0 runs between two dashed margin lines w·x + b = +1 and −1. Three points sit on the margin lines and are ringed: the support vectors. The road width is 2 over the length of w.</title><desc>Only the ringed points on the road edges (support vectors) fix the boundary; the road width is 2/‖w‖.</desc>
 <defs><marker id="b0505bo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bx" x="30" y="30" width="260" height="260" rx="0"/>
 <polygon class="bxa" points="30,134 186,290 290,290 290,264 56,30 30,30"/>
@@ -111,7 +113,7 @@ Fix: **soft margin SVM**. Introduce **slack variables** (ξ\_i) so some points c
 Crank C high, optimizer pays heavily for every violation. It will chase correct training classifications even if that means narrow road bending around outliers. High C means low bias, high variance — model memorizes training data. Push C toward zero, optimizer cares more about road width than correctness. It tolerates misclassifications to get wider, smoother road. Low C means high bias, low variance — model generalizes but can miss patterns.
 
 <figure class="dg">
-<svg viewBox="0 0 480 300" role="img" aria-label="Two panels with one spam outlier near the legit side. Low C: a wide road; the outlier sits on the wrong side with slack xi. High C: the road tilts and narrows to get the outlier right.">
+<svg viewBox="0 0 480 300" role="img" aria-label="Two panels with one spam outlier near the legit side. Low C: a wide road; the outlier sits on the wrong side with slack xi. High C: the road tilts and narrows to get the outlier right."><title>Two panels with one spam outlier near the legit side. Low C: a wide road; the outlier sits on the wrong side with slack xi. High C: the road tilts and narrows to get the outlier right.</title><desc>Low C buys a wide road and pays slack ξ for a few violations; high C squeezes the road to fit every point.</desc>
 <rect class="bx" x="20" y="50" width="200" height="200" rx="0"/>
 <text class="h" x="120" y="22" text-anchor="middle">Low C</text>
 <text class="s m" x="120" y="40" text-anchor="middle">wide road, some slack</text>
@@ -163,7 +165,7 @@ Another view of soft margin SVM connects it to rest of machine learning. Rewrite
 That max(0, 1 − y\_i f(x\_i)) term is **hinge loss**. It is zero when point is classified correctly with margin ≥ 1. It grows linearly as point drifts into margin or crosses wrong side. Name "hinge" comes from shape — flat at zero, then straight ramp, with sharp bend where they meet.
 
 <figure class="dg">
-<svg viewBox="0 0 480 270" role="img" aria-label="Loss against the margin y times f of x. Zero-one loss is a step at 0. Hinge loss is 1 minus the margin until the margin reaches 1, then exactly 0. Log-loss decays smoothly and never reaches 0.">
+<svg viewBox="0 0 480 270" role="img" aria-label="Loss against the margin y times f of x. Zero-one loss is a step at 0. Hinge loss is 1 minus the margin until the margin reaches 1, then exactly 0. Log-loss decays smoothly and never reaches 0."><title>Loss against the margin y times f of x. Zero-one loss is a step at 0. Hinge loss is 1 minus the margin until the margin reaches 1, then exactly 0. Log-loss decays smoothly and never reaches 0.</title><desc>Hinge loss is exactly 0 once a point is past the margin, so only points near the road shape the SVM.</desc>
 <defs><marker id="b0505en" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <path class="ln" d="M60,210 H450" marker-end="url(#b0505en)"/>
 <path class="ln" d="M60,210 V20" marker-end="url(#b0505en)"/>
@@ -201,7 +203,7 @@ Back to email classifier. Suppose spam pattern is not high frequency of "free" o
 Classic response: project data into higher-dimensional space where it *does* become linearly separable. Add third feature — say, z = x² + y² — and concentric clusters in 2D lift apart in 3D, where flat plane can separate them. Math guarantee helps: given enough dimensions, any finite dataset becomes linearly separable. This is Cover's theorem.
 
 <figure class="dg">
-<svg viewBox="0 0 480 290" role="img" aria-label="Left: spam points form a cluster in the middle, legit points a ring around it; no line separates them. Right: the same points plotted with x across and z equal x squared plus y squared up; the cluster sits low, the ring high, and a flat line separates them.">
+<svg viewBox="0 0 480 290" role="img" aria-label="Left: spam points form a cluster in the middle, legit points a ring around it; no line separates them. Right: the same points plotted with x across and z equal x squared plus y squared up; the cluster sits low, the ring high, and a flat line separates them."><title>Left: spam points form a cluster in the middle, legit points a ring around it; no line separates them. Right: the same points plotted with x across and z equal x squared plus y squared up; the cluster sits low, the ring high, and a flat line separates them.</title><desc>Adding z = x² + y² lifts the outer ring above the inner cluster, so a flat cut separates them.</desc>
 <defs><marker id="b0505fa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bx" x="30" y="50" width="190" height="190" rx="0"/>
 <text class="s" x="125" y="24" text-anchor="middle">original 2D</text>
@@ -262,7 +264,7 @@ Here comes trick. Look closely at SVM optimization problem, and one fact jumps o
 **Kernel function** K(x\_i, x\_j) computes that high-dimensional dot product directly from original low-dimensional coordinates, without performing mapping φ. You get result of high-dimensional work without paying full cost of going there.
 
 <figure class="dg">
-<svg viewBox="0 0 480 280" role="img" aria-label="Worked example with x equal (1, 2) and y equal (3, 1). Long way: map both to three numbers, phi of x is (1, 2.83, 4) and phi of y is (9, 4.24, 1), then dot product 9 plus 12 plus 4 equals 25. Short way: kernel (x·y) squared equals 5 squared equals 25. Same answer.">
+<svg viewBox="0 0 480 280" role="img" aria-label="Worked example with x equal (1, 2) and y equal (3, 1). Long way: map both to three numbers, phi of x is (1, 2.83, 4) and phi of y is (9, 4.24, 1), then dot product 9 plus 12 plus 4 equals 25. Short way: kernel (x·y) squared equals 5 squared equals 25. Same answer."><title>Worked example with x equal (1, 2) and y equal (3, 1). Long way: map both to three numbers, phi of x is (1, 2.83, 4) and phi of y is (9, 4.24, 1), then dot product 9 plus 12 plus 4 equals 25. Short way: kernel (x·y) squared equals 5 squared equals 25. Same answer.</title><desc>The kernel gets the high-dimensional dot product (25) straight from the original 2D points, without building φ(x).</desc>
 <defs><marker id="b0505go" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker><marker id="b0505gw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bxa" x="20" y="110" width="96" height="56" rx="5"/>
 <text class="s" x="68" y="134.2" text-anchor="middle">x = (1, 2)</text>
@@ -317,7 +319,7 @@ Low gamma means broad floodlight. Each support vector influences large area. Bou
 Mathematically, γ = 1/(2σ²), where σ is Gaussian bandwidth. High gamma means tight Gaussian — influence drops fast. Low gamma means wide Gaussian — influence reaches large radius. Default in scikit-learn (`gamma='scale'`) sets γ = 1/(n\_features × Var(X)), which is reasonable starting point that adapts to data spread.
 
 <figure class="dg">
-<svg viewBox="0 0 480 270" role="img" aria-label="RBF kernel value exp of minus gamma times distance squared, against distance. With gamma 10 it drops to near 0 within about 0.7: a spotlight. With gamma 1 it fades by about 2. With gamma 0.1 it still gives about 0.4 at distance 3: a floodlight.">
+<svg viewBox="0 0 480 270" role="img" aria-label="RBF kernel value exp of minus gamma times distance squared, against distance. With gamma 10 it drops to near 0 within about 0.7: a spotlight. With gamma 1 it fades by about 2. With gamma 0.1 it still gives about 0.4 at distance 3: a floodlight."><title>RBF kernel value exp of minus gamma times distance squared, against distance. With gamma 10 it drops to near 0 within about 0.7: a spotlight. With gamma 1 it fades by about 2. With gamma 0.1 it still gives about 0.4 at distance 3: a floodlight.</title><desc>High γ is a narrow spotlight (influence dies fast); low γ is a broad floodlight (influence reaches far).</desc>
 <defs><marker id="b0505hn" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <path class="ln" d="M54,214 H444" marker-end="url(#b0505hn)"/>
 <path class="ln" d="M54,214 V24" marker-end="url(#b0505hn)"/>
@@ -363,7 +365,7 @@ gamma_range = [0.0001, 0.001, 0.01, 0.1, 1, 10]
 Do not tune these by hand. Interaction is non-linear and non-intuitive. Trust grid search.
 
 <figure class="dg">
-<svg viewBox="0 0 480 320" role="img" aria-label="A 6 by 6 grid: C from 0.01 to 1000 down the side, gamma from 0.0001 to 10 across. The corner with high C and high gamma is overfitting; the corner with low C and low gamma is underfitting. Cross-validation scores every cell: 36 combinations times 5 folds is 180 fits.">
+<svg viewBox="0 0 480 320" role="img" aria-label="A 6 by 6 grid: C from 0.01 to 1000 down the side, gamma from 0.0001 to 10 across. The corner with high C and high gamma is overfitting; the corner with low C and low gamma is underfitting. Cross-validation scores every cell: 36 combinations times 5 folds is 180 fits."><title>A 6 by 6 grid: C from 0.01 to 1000 down the side, gamma from 0.0001 to 10 across. The corner with high C and high gamma is overfitting; the corner with low C and low gamma is underfitting. Cross-validation scores every cell: 36 combinations times 5 folds is 180 fits.</title><desc>Grid search scores all 36 (C, γ) pairs on log scales; the extremes overfit or underfit, the best cell lies between.</desc>
 <text class="s m" x="246" y="22" text-anchor="middle">γ (log scale) →</text>
 <text class="s" x="116" y="40" text-anchor="middle">1e-4</text>
 <text class="s" x="168" y="40" text-anchor="middle">1e-3</text>
@@ -451,7 +453,7 @@ Dual tells us one more thing. **KKT (Karush-Kuhn-Tucker) complementary slackness
 SVMs can do regression too. **Support Vector Regression (SVR)** uses **epsilon-insensitive loss**: errors smaller than ε contribute zero loss. Model fits tube of width 2ε around data, and only points outside tube — support vectors — shape regression function. Points inside tube are "close enough" and ignored.
 
 <figure class="dg">
-<svg viewBox="0 0 480 260" role="img" aria-label="Support vector regression: a fitted line with a tube of width 2 epsilon around it. Points inside the tube add zero loss; points outside it are support vectors and shape the fit.">
+<svg viewBox="0 0 480 260" role="img" aria-label="Support vector regression: a fitted line with a tube of width 2 epsilon around it. Points inside the tube add zero loss; points outside it are support vectors and shape the fit."><title>Support vector regression: a fitted line with a tube of width 2 epsilon around it. Points inside the tube add zero loss; points outside it are support vectors and shape the fit.</title><desc>Errors smaller than ε cost nothing; only points outside the tube (support vectors) shape the line.</desc>
 <defs><marker id="b0505kn" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <path class="ln" d="M50,210 H440" marker-end="url(#b0505kn)"/>
 <path class="ln" d="M50,210 V20" marker-end="url(#b0505kn)"/>

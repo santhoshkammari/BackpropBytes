@@ -10,6 +10,8 @@ NLP is many tasks, and each task needs a different output shape: one label for t
 
 ```mermaid
 flowchart TD
+    accTitle: The NLP Task Landscape
+    accDescr: Flowchart: NLP task; Sequence classification one label: sorting; Token classification label per token: coloring; Seq2seq new text: rewriting; Text classification and sentiment; ...
   A["NLP task"] --> B["Sequence classification<br/>one label: sorting"]
   A --> C["Token classification<br/>label per token: coloring"]
   A --> D["Seq2seq<br/>new text: rewriting"]
@@ -38,7 +40,7 @@ Nearly every NLP task falls into one of three shapes. Shape determines architect
 **Sequence-to-sequence (seq2seq)** takes input sequence, generates completely new output sequence. Output can be shorter, longer, or same length. Translation, summarization, abstractive QA all live here. Encoder reads input; decoder writes output, one token at time. That's rewriting.
 
 <figure class="dg">
-<svg viewBox="0 0 480 330" role="img" aria-label="Three task shapes. Sorting: the CLS token feeds a head that outputs one label, billing. Coloring: each token gets its own tag, such as B-PROD, I-PROD, O, B-LOC. Rewriting: an encoder reads a long thread and a decoder writes a summary one token at a time.">
+<svg viewBox="0 0 480 330" role="img" aria-label="Three task shapes. Sorting: the CLS token feeds a head that outputs one label, billing. Coloring: each token gets its own tag, such as B-PROD, I-PROD, O, B-LOC. Rewriting: an encoder reads a long thread and a decoder writes a summary one token at a time."><title>Three task shapes. Sorting: the CLS token feeds a head that outputs one label, billing. Coloring: each token gets its own tag, such as B-PROD, I-PROD, O, B-LOC. Rewriting: an encoder reads a long thread and a decoder writes a summary one token at a time.</title><desc>Sorting gives one label, coloring gives one label per token, rewriting writes new text.</desc>
 <defs><marker id="b1103a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="b1103a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="22">1. Sorting: one label for all</text>
 <rect class="bxa" x="20" y="34" width="50.0" height="28" rx="4"/>
@@ -175,7 +177,7 @@ arrived      O
 Why need B tag? Why not tag everything I-LOC? Because consecutive same-type entities would merge. "I visited Austin TX and Dallas TX" — without B tags, all four location tokens look like one continuous location. B tag on "Dallas" signals: *new* entity, separate from previous.
 
 <figure class="dg">
-<svg viewBox="0 0 480 274" role="img" aria-label="The message I ordered a phone case from Austin, TX and it hasn't arrived, one tag per token. phone is B-PROD and case is I-PROD, forming a product. Austin is B-LOC, the comma and TX are I-LOC, forming a location. All other tokens are O.">
+<svg viewBox="0 0 480 274" role="img" aria-label="The message I ordered a phone case from Austin, TX and it hasn't arrived, one tag per token. phone is B-PROD and case is I-PROD, forming a product. Austin is B-LOC, the comma and TX are I-LOC, forming a location. All other tokens are O."><title>The message I ordered a phone case from Austin, TX and it hasn't arrived, one tag per token. phone is B-PROD and case is I-PROD, forming a product. Austin is B-LOC, the comma and TX are I-LOC, forming a location. All other tokens are O.</title><desc>Each token gets one tag. B marks where an entity starts, I continues it, and O is everything else.</desc>
 <text class="h" x="20" y="22">BIO tags on a ShopBot message</text>
 <rect class="bx" x="20" y="38" width="19.2" height="24" rx="5"/><text class="s" x="29.6" y="54.3" text-anchor="middle">I</text>
 <rect class="bx" x="20" y="68" width="19.2" height="24" rx="5"/><text class="s" x="29.6" y="84.3" text-anchor="middle">O</text>
@@ -228,7 +230,7 @@ But BIO tagging has blind spot.
 Span-based approaches change question. Instead of "what tag does each token get?" → "for every possible span, is this span an entity?" Model enumerates all candidate spans up to max length (say 10 tokens), classifies each independently. Span can be entity even if overlapping with another entity span.
 
 <figure class="dg">
-<svg viewBox="0 0 480 296" role="img" aria-label="Top: BIO tags Bank of America as B-ORG, I-ORG, I-ORG and cannot also tag America as a location. Bottom: span-based NER lists all 6 spans of the 3 tokens; the full span is ORG and the span America is LOC, overlapping.">
+<svg viewBox="0 0 480 296" role="img" aria-label="Top: BIO tags Bank of America as B-ORG, I-ORG, I-ORG and cannot also tag America as a location. Bottom: span-based NER lists all 6 spans of the 3 tokens; the full span is ORG and the span America is LOC, overlapping."><title>Top: BIO tags Bank of America as B-ORG, I-ORG, I-ORG and cannot also tag America as a location. Bottom: span-based NER lists all 6 spans of the 3 tokens; the full span is ORG and the span America is LOC, overlapping.</title><desc>BIO gives each token one tag. Span classification scores every span, so an entity can sit inside another.</desc>
 <text class="h" x="20" y="22">"Bank of America": two entities</text>
 <text class="s m" x="20" y="44">BIO: one tag per token</text>
 <rect class="bx" x="20" y="52" width="48.0" height="24" rx="5"/><text class="s" x="44" y="68.3" text-anchor="middle">Bank</text>
@@ -296,7 +298,7 @@ cracked  ← root (the main verb, anchor of the sentence)
 ```
 
 <figure class="dg">
-<svg viewBox="0 0 480 248" role="img" aria-label="The sentence My laptop screen is cracked with arcs from head to dependent: cracked is the root; cracked points to screen as nsubj and to is as cop; screen points to My as nmod:poss and to laptop as compound.">
+<svg viewBox="0 0 480 248" role="img" aria-label="The sentence My laptop screen is cracked with arcs from head to dependent: cracked is the root; cracked points to screen as nsubj and to is as cop; screen points to My as nmod:poss and to laptop as compound."><title>The sentence My laptop screen is cracked with arcs from head to dependent: cracked is the root; cracked points to screen as nsubj and to is as cop; screen points to My as nmod:poss and to laptop as compound.</title><desc>Arcs go from each head word to the word that depends on it; "cracked" is the root.</desc>
 <defs><marker id="b1103d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="22">Dependency arcs: head → dependent</text>
 <rect class="bx" x="41.6" y="180" width="36.8" height="30" rx="5"/><text x="60" y="200" text-anchor="middle">My</text>
@@ -337,7 +339,7 @@ Naive approach: compute word embedding (Word2Vec, GloVe) per word, average into 
 **Sentence-BERT (SBERT)** (Reimers and Gurevych, 2019) = breakthrough for text similarity. Fine-tunes BERT with **Siamese architecture**: feed both sentences through same BERT encoder, pool each output into single vector (typically averaging all token embeddings), train with contrastive or regression objective. Produces dense sentence embeddings in single forward pass. Similarity = cosine between two vectors — takes microseconds, even for millions of pairs.
 
 <figure class="dg">
-<svg viewBox="0 0 480 332" role="img" aria-label="Ticket A and Ticket B each pass through the same BERT encoder with shared weights, then mean pooling, giving vectors u and v. Their cosine gives the similarity score.">
+<svg viewBox="0 0 480 332" role="img" aria-label="Ticket A and Ticket B each pass through the same BERT encoder with shared weights, then mean pooling, giving vectors u and v. Their cosine gives the similarity score."><title>Ticket A and Ticket B each pass through the same BERT encoder with shared weights, then mean pooling, giving vectors u and v. Their cosine gives the similarity score.</title><desc>Both tickets go through one shared encoder; the cosine of the two pooled vectors is the similarity.</desc>
 <defs><marker id="b1103e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="b1103e2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bx" x="20" y="30" width="210" height="30" rx="5"/><text class="s" x="125" y="49.3" text-anchor="middle">headphones stopped working</text>
 <rect class="bx" x="250" y="30" width="210" height="30" rx="5"/><text class="s" x="355" y="49.3" text-anchor="middle">earbuds I bought died</text>
@@ -409,7 +411,7 @@ NLI = **sequence classification** task with twist. Input = sentence pair, not si
 NLI powerful because it's building block for other tasks. Need zero-shot text classification? Frame as entailment. For each candidate label, create hypothesis: "This message is about shipping." Feed with message as premise. Highest entailment score wins. Many zero-shot classification systems work this way — running NLI in disguise.
 
 <figure class="dg">
-<svg viewBox="0 0 480 272" role="img" aria-label="Zero-shot classification by NLI: the message is the premise, paired with one hypothesis per label, This is about shipping, billing or product. Each pair goes through the NLI model. The shipping hypothesis gets the highest entailment score and wins.">
+<svg viewBox="0 0 480 272" role="img" aria-label="Zero-shot classification by NLI: the message is the premise, paired with one hypothesis per label, This is about shipping, billing or product. Each pair goes through the NLI model. The shipping hypothesis gets the highest entailment score and wins."><title>Zero-shot classification by NLI: the message is the premise, paired with one hypothesis per label, This is about shipping, billing or product. Each pair goes through the NLI model. The shipping hypothesis gets the highest entailment score and wins.</title><desc>Each label becomes a hypothesis; the one the message most strongly entails is the predicted label.</desc>
 <defs><marker id="b1103f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b1103f2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bx" x="20" y="30" width="440" height="32" rx="5"/><text class="s" x="240" y="50.3" text-anchor="middle">Premise: I ordered a phone case … hasn't arrived.</text>
 <text class="s m" x="20" y="80">one hypothesis per label</text>
@@ -460,7 +462,7 @@ damage are not covered under any warranty plan. [SEP]
 Two linear heads on top of transformer. One predicts **start position** of answer span. Other predicts **end position**. Each head scores every passage token. Softmax converts to probabilities. Model picks span with highest combined start-end probability — here: "Water damage and physical damage are not covered under any warranty plan."
 
 <figure class="dg">
-<svg viewBox="0 0 480 296" role="img" aria-label="Passage tokens with two score bars. The start head scores every token and peaks at Water. The end head peaks at plan. The answer is the span from Water to plan.">
+<svg viewBox="0 0 480 296" role="img" aria-label="Passage tokens with two score bars. The start head scores every token and peaks at Water. The end head peaks at plan. The answer is the span from Water to plan."><title>Passage tokens with two score bars. The start head scores every token and peaks at Water. The end head peaks at plan. The answer is the span from Water to plan.</title><desc>One head picks the start token, the other the end token; the answer is the span between them.</desc>
 <text class="h" x="20" y="22">Start head and end head over the passage</text>
 <text class="s ac" x="20" y="46">start scores: peak at "Water"</text>
 <rect class="bx" x="26.2" y="95" width="12" height="5"/>
@@ -543,7 +545,7 @@ Customer: "When will it arrive?"
 **Coreference resolution** = figuring out which mentions refer to same real-world entity. "The laptop," "it" (first), "a laptop" = one cluster. "A replacement" and "it" (third) = another cluster. Two stages: **mention detection** (find all noun phrases, pronouns, named entities that could refer to something) and **mention clustering** (group ones referring to same thing).
 
 <figure class="dg">
-<svg viewBox="0 0 480 264" role="img" aria-label="The support thread with mentions boxed. a laptop and It form cluster 1. a replacement and the later it form cluster 2.">
+<svg viewBox="0 0 480 264" role="img" aria-label="The support thread with mentions boxed. a laptop and It form cluster 1. a replacement and the later it form cluster 2."><title>The support thread with mentions boxed. a laptop and It form cluster 1. a replacement and the later it form cluster 2.</title><desc>Coreference links each mention to the thing it means: the first "It" is the laptop, the last "it" is the replacement.</desc>
 <text class="h" x="20" y="20">Which mentions mean the same thing?</text>
 <rect class="bxa" x="117.8" y="34" width="73.2" height="22" rx="3"/>
 <rect class="bxa" x="42.2" y="64" width="22.8" height="22" rx="3"/>

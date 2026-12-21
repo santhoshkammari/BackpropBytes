@@ -30,7 +30,7 @@ Before anything else: Python 3 has exactly **two kinds of text**: `str` (Unicode
 - **Goldmine score: 9.5/10.** The single best real-world encoding case study in the collection. [checked]
 
 <figure class="dg">
-<svg viewBox="0 0 480 300" role="img" aria-label="The price text with the Bengali rupee sign is 9 bytes on disk. The sign is the 3 bytes e0 a7 b3. Read as UTF-8 they give one correct sign. Read as cp1252 they give three wrong characters with no error, so 669 of 6,015 prices no longer parse and revenue comes out 11.13 percent short.">
+<svg viewBox="0 0 480 300" role="img" aria-label="The price text with the Bengali rupee sign is 9 bytes on disk. The sign is the 3 bytes e0 a7 b3. Read as UTF-8 they give one correct sign. Read as cp1252 they give three wrong characters with no error, so 669 of 6,015 prices no longer parse and revenue comes out 11.13 percent short."><title>The price text with the Bengali rupee sign is 9 bytes on disk. The sign is the 3 bytes e0 a7 b3. Read as UTF-8 they give one correct sign. Read as cp1252 they give three wrong characters with no error, so 669 of 6,015 prices no longer parse and revenue comes out 11.13 percent short.</title><desc>The same three bytes make one correct sign in UTF-8 but three wrong characters in cp1252, and nothing raises an error.</desc>
 <defs><marker id="d001a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker><marker id="d001b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="24">One price cell on disk: 9 bytes</text>
 <rect class="bxa" x="60" y="40" width="40" height="30"/><text class="mono" x="80" y="60" text-anchor="middle">e0</text>
@@ -73,7 +73,7 @@ Before anything else: Python 3 has exactly **two kinds of text**: `str` (Unicode
 - **Goldmine score: 9/10.** Canonical text on Unicode in Python. Every Python dev eventually reads this. [checked]
 
 <figure class="dg">
-<svg viewBox="0 0 480 270" role="img" aria-label="The Unicode sandwich: bytes come in from a file or network, are decoded early to str, all program logic works on str, and the str is encoded to bytes late on the way out.">
+<svg viewBox="0 0 480 270" role="img" aria-label="The Unicode sandwich: bytes come in from a file or network, are decoded early to str, all program logic works on str, and the str is encoded to bytes late on the way out."><title>The Unicode sandwich: bytes come in from a file or network, are decoded early to str, all program logic works on str, and the str is encoded to bytes late on the way out.</title><desc>Bytes exist only at the edges. Decode once on the way in, encode once on the way out.</desc>
 <defs><marker id="d001c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="s m" x="14" y="41">edge</text>
 <rect class="bx" x="90" y="16" width="300" height="40" rx="18"/><text x="240" y="41" text-anchor="middle">bytes in: file, network</text>
@@ -113,7 +113,7 @@ Before anything else: Python 3 has exactly **two kinds of text**: `str` (Unicode
 - **Goldmine score: 7.5/10.** The go-to pragmatic source on `s[n]` being O(1). [checked]
 
 <figure class="dg">
-<svg viewBox="0 0 480 316" role="img" aria-label="PEP 393 storage: the string cat uses 1 byte per character, the string pi equals 3 uses 2 bytes per character, and a string with an emoji uses 4 bytes for every character. Because every character has the same width, s[n] is at data plus n times width, so indexing is O(1).">
+<svg viewBox="0 0 480 316" role="img" aria-label="PEP 393 storage: the string cat uses 1 byte per character, the string pi equals 3 uses 2 bytes per character, and a string with an emoji uses 4 bytes for every character. Because every character has the same width, s[n] is at data plus n times width, so indexing is O(1)."><title>PEP 393 storage: the string cat uses 1 byte per character, the string pi equals 3 uses 2 bytes per character, and a string with an emoji uses 4 bytes for every character. Because every character has the same width, s[n] is at data plus n times width, so indexing is O(1).</title><desc>Each string picks the smallest width that fits its widest character, so every character has the same size and s[n] is one jump.</desc>
 <text class="h" x="20" y="24">PEP 393: one width per string</text>
 <text class="s" x="20" y="52">"cat": max U+0074 → 1 byte each</text>
 <rect class="bxa" x="20" y="60" width="24" height="30"/><text class="mono" x="32" y="80" text-anchor="middle">c</text>
@@ -159,7 +159,7 @@ Before anything else: Python 3 has exactly **two kinds of text**: `str` (Unicode
 - **WEAK:** Outdated (2016, Python 3.7.9). Newer CPython stores code points as 4 bytes by default. [checked]
 
 <figure class="dg">
-<svg viewBox="0 0 480 262" role="img" aria-label="'hi' encoded as UTF-16 is the bytes ff fe 68 00 69 00, where ff fe is the byte order mark. A UTF-8 reader fails at byte ff in position 0. Without the mark, reading the bytes as UTF-8 gives h, null, i, null: nulls between the letters.">
+<svg viewBox="0 0 480 262" role="img" aria-label="'hi' encoded as UTF-16 is the bytes ff fe 68 00 69 00, where ff fe is the byte order mark. A UTF-8 reader fails at byte ff in position 0. Without the mark, reading the bytes as UTF-8 gives h, null, i, null: nulls between the letters."><title>'hi' encoded as UTF-16 is the bytes ff fe 68 00 69 00, where ff fe is the byte order mark. A UTF-8 reader fails at byte ff in position 0. Without the mark, reading the bytes as UTF-8 gives h, null, i, null: nulls between the letters.</title><desc>UTF-16 puts a mark and a zero byte next to each ASCII letter; a UTF-8 reader either fails at the mark or shows nulls between letters.</desc>
 <text class="h mono" x="20" y="24">'hi'.encode('utf-16')</text>
 <rect class="bxw" x="20" y="40" width="44" height="30"/><text class="mono" x="42" y="60" text-anchor="middle">ff</text>
 <rect class="bxw" x="64" y="40" width="44" height="30"/><text class="mono" x="86" y="60" text-anchor="middle">fe</text>
@@ -207,7 +207,7 @@ Before anything else: Python 3 has exactly **two kinds of text**: `str` (Unicode
 - **Goldmine score: 8.5/10.** One of the best real-world performance post-mortems on Python file I/O. Actual benchmarks, strace output, profiling data. [checked]
 
 <figure class="dg">
-<svg viewBox="0 0 480 318" role="img" aria-label="Bar chart of seconds to read the same file. cat 0.531. f.read(16) loop 54.96 in Python 2 and 32.06 in Python 3. os.read 16 bytes 113, 1 MB 1.446. readinto 16 bytes 100, 1 MB 3.926, and 0.595 in Python 3. Read all then slice 72.">
+<svg viewBox="0 0 480 318" role="img" aria-label="Bar chart of seconds to read the same file. cat 0.531. f.read(16) loop 54.96 in Python 2 and 32.06 in Python 3. os.read 16 bytes 113, 1 MB 1.446. readinto 16 bytes 100, 1 MB 3.926, and 0.595 in Python 3. Read all then slice 72."><title>Bar chart of seconds to read the same file. cat 0.531. f.read(16) loop 54.96 in Python 2 and 32.06 in Python 3. os.read 16 bytes 113, 1 MB 1.446. readinto 16 bytes 100, 1 MB 3.926, and 0.595 in Python 3. Read all then slice 72.</title><desc>Reading in big chunks is near the speed of cat; making a small string or syscall per 16 bytes is 100 times slower or worse.</desc>
 <text class="h" x="10" y="22">Time to read one file (seconds)</text>
 <text class="s" x="140" y="52" text-anchor="end">cat (baseline)</text><rect class="bx" x="146" y="40" width="2" height="16"/><text class="s m" x="154.0" y="52">0.531</text>
 <text class="s" x="140" y="78" text-anchor="end">f.read(16), Py2</text><rect class="bxw" x="146" y="66" width="137.4" height="16"/><text class="s m" x="289.4" y="78">54.96</text>
@@ -254,7 +254,7 @@ Before anything else: Python 3 has exactly **two kinds of text**: `str` (Unicode
 - **Blank `except:` is dangerous.** It catches `SystemExit` and `KeyboardInterrupt`. `except Exception` misses some but not all. [checked]
 
 <figure class="dg">
-<svg viewBox="0 0 480 300" role="img" aria-label="Exception class tree. BaseException has children SystemExit, KeyboardInterrupt and Exception. Exception has ArithmeticError with child ZeroDivisionError, OSError also called IOError, and NameError. except Exception catches the Exception subtree only. A bare except catches all, even Ctrl-C and exit.">
+<svg viewBox="0 0 480 300" role="img" aria-label="Exception class tree. BaseException has children SystemExit, KeyboardInterrupt and Exception. Exception has ArithmeticError with child ZeroDivisionError, OSError also called IOError, and NameError. except Exception catches the Exception subtree only. A bare except catches all, even Ctrl-C and exit."><title>Exception class tree. BaseException has children SystemExit, KeyboardInterrupt and Exception. Exception has ArithmeticError with child ZeroDivisionError, OSError also called IOError, and NameError. except Exception catches the Exception subtree only. A bare except catches all, even Ctrl-C and exit.</title><desc>A bare except reaches the whole tree, including Ctrl-C and exit; except Exception stops at the Exception branch.</desc>
 <rect class="bx" x="20" y="16" width="106" height="24" rx="4"/><text class="s" x="73" y="32" text-anchor="middle">BaseException</text>
 <rect class="bxw" x="50" y="48" width="84" height="24" rx="4"/><text class="s" x="92" y="64" text-anchor="middle">SystemExit</text>
 <rect class="bxw" x="50" y="80" width="135" height="24" rx="4"/><text class="s" x="117" y="96" text-anchor="middle">KeyboardInterrupt</text>

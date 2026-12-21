@@ -47,7 +47,7 @@ def lengthOfLongestSubstringKDistinct(s, k):
 - After the window is valid again, `max_len = max(max_len, right - left + 1)` (AlgoMap: https://algomap.io/question-bank/longest-substring-with-at-most-k-distinct-characters).
 
 <figure class="dg">
-<svg viewBox="0 0 420 184" role="img" aria-label="On eceba with k equal 2 at r equal 3, after dropping e and c. If the zero-count key is deleted, the map holds e and b, two keys, valid. If c with count 0 stays, the map has three keys and looks invalid.">
+<svg viewBox="0 0 420 184" role="img" aria-label="On eceba with k equal 2 at r equal 3, after dropping e and c. If the zero-count key is deleted, the map holds e and b, two keys, valid. If c with count 0 stays, the map has three keys and looks invalid."><title>On eceba with k equal 2 at r equal 3, after dropping e and c. If the zero-count key is deleted, the map holds e and b, two keys, valid. If c with count 0 stays, the map has three keys and looks invalid.</title><desc>len(map) counts keys, so a key left at count 0 still counts as a distinct character.</desc>
 <text class="h" x="20" y="22">eceba, k = 2, r = 3: drop e, then c</text>
 <rect class="bxo" x="20" y="36" width="180" height="110" rx="6"/>
 <text class="s ok" x="110" y="58" text-anchor="middle">delete at 0</text>
@@ -89,7 +89,7 @@ def lengthOfLongestSubstringKDistinct(s, k):
 **The two formulations are not interchangeable.** AlgoMonster is explicit: "The explicit `max_length` is required whenever the window shrinks with a `while` loop, and it becomes unnecessary only with the slide-by-one `if`" (https://algo.monster/liteproblems/340). Mixing a `while` loop with `return len(s) - left` is a named pitfall (AlgoMonster Pitfall 3; NeetCode: https://neetcode.io/solutions/longest-substring-with-at-most-k-distinct-characters).
 
 <figure class="dg">
-<svg viewBox="0 0 430 242" role="img" aria-label="Both forms on eceba with k equal 2. Form A shrinks with while, so windows are e, ec, ece, eb, ba with sizes 1, 2, 3, 2, 2 and the answer is the max seen, 3. Form B shrinks one step with if, so windows are e, ec, ece, ceb, eba with sizes 1, 2, 3, 3, 3; the last two hold 3 distinct characters, and the answer is 5 minus 2 equals 3.">
+<svg viewBox="0 0 430 242" role="img" aria-label="Both forms on eceba with k equal 2. Form A shrinks with while, so windows are e, ec, ece, eb, ba with sizes 1, 2, 3, 2, 2 and the answer is the max seen, 3. Form B shrinks one step with if, so windows are e, ec, ece, ceb, eba with sizes 1, 2, 3, 3, 3; the last two hold 3 distinct characters, and the answer is 5 minus 2 equals 3."><title>Both forms on eceba with k equal 2. Form A shrinks with while, so windows are e, ec, ece, eb, ba with sizes 1, 2, 3, 2, 2 and the answer is the max seen, 3. Form B shrinks one step with if, so windows are e, ec, ece, ceb, eba with sizes 1, 2, 3, 3, 3; the last two hold 3 distinct characters, and the answer is 5 minus 2 equals 3.</title><desc>Form A keeps every window valid and tracks the max; form B never lets the window shrink, so its last windows can be invalid but its size is the answer.</desc>
 <text class="s ac" x="135" y="24" text-anchor="middle">A: while shrink</text>
 <text class="s ac" x="335" y="24" text-anchor="middle">B: if shrink</text>
 <text class="s m" x="20" y="55">r=0</text>
@@ -210,7 +210,7 @@ def lengthOfLongestSubstringKDistinct(s, k):
 Time **O(n)** — both forms scan each character at most twice (once entering, once exiting the window) and every map operation is O(1) (AlgoMonster: https://algo.monster/liteproblems/340; NeetCode: https://neetcode.io/solutions/longest-substring-with-at-most-k-distinct-characters; AlgoMap: https://algomap.io/question-bank/longest-substring-with-at-most-k-distinct-characters). Space: formulation A is **O(k+1)** (window ≤ k distinct, NeetCode/AlgoMap: https://neetcode.io/solutions/longest-substring-with-at-most-k-distinct-characters / https://algomap.io/question-bank/longest-substring-with-at-most-k-distinct-characters); formulation B is **O(min(n, σ))** where `σ` is the alphabet size, because the single-shrink window "can stay invalid for several steps and hold more than `k + 1` distinct characters" — for `s = "aaabc"` and `k = 1`, "the final window 'abc' holds 3 distinct characters, which is k + 2" (AlgoMonster: https://algo.monster/liteproblems/340). For a fixed alphabet (26 letters) both are O(1) in practice.
 
 <figure class="dg">
-<svg viewBox="0 0 420 240" role="img" aria-label="Form B on aaabc with k equal 1. Windows are a, aa, aaa, aab, abc. The last two hold 2 and 3 distinct characters, so the final window abc holds k plus 2 distinct characters.">
+<svg viewBox="0 0 420 240" role="img" aria-label="Form B on aaabc with k equal 1. Windows are a, aa, aaa, aab, abc. The last two hold 2 and 3 distinct characters, so the final window abc holds k plus 2 distinct characters."><title>Form B on aaabc with k equal 1. Windows are a, aa, aaa, aab, abc. The last two hold 2 and 3 distinct characters, so the final window abc holds k plus 2 distinct characters.</title><desc>With the single-step if, the window can stay invalid and hold more than k+1 distinct characters, so its map is not bounded by k.</desc>
 <text class="h" x="20" y="22">Form B on aaabc, k = 1</text>
 <text class="s m" x="300" y="44" text-anchor="middle">distinct</text>
 <text class="s m" x="20" y="71">r=0</text>

@@ -8,6 +8,8 @@ When group labels are hidden, EM guesses them softly (E-step), then refits the g
 ## Picture
 ```mermaid
 flowchart LR
+    accTitle: EM Algorithm & Gaussian Mixtures
+    accDescr: Flowchart: Data with hidden labels; Init params means, covariances, weights; E-step responsibilities via Bayes; M-step weighted mean, covariance, weight; Log-likelihood still ...
   A["Data with hidden labels"] --> B["Init params<br/>means, covariances, weights"]
   B --> C["E-step<br/>responsibilities via Bayes"]
   C --> D["M-step<br/>weighted mean, covariance, weight"]
@@ -81,7 +83,7 @@ N_k  = Σ_i r_ik                                            (effective count for
 Same formulas as hard-label case — compute group means, variances, proportions. Only difference: each user contributes fractional count to every group based on responsibility, not "1" in exactly one group. That's entire M-step. Weighted maximum likelihood.
 
 <figure class="dg">
-<svg viewBox="0 0 480 330" role="img" aria-label="EM loop. Start with guessed means, covariances and weights. The E-step computes responsibilities r i k with Bayes rule. The M-step uses them as soft counts to compute N k, new means, covariances and weights. Repeat until the log-likelihood stops rising.">
+<svg viewBox="0 0 480 330" role="img" aria-label="EM loop. Start with guessed means, covariances and weights. The E-step computes responsibilities r i k with Bayes rule. The M-step uses them as soft counts to compute N k, new means, covariances and weights. Repeat until the log-likelihood stops rising."><title>EM loop. Start with guessed means, covariances and weights. The E-step computes responsibilities r i k with Bayes rule. The M-step uses them as soft counts to compute N k, new means, covariances and weights. Repeat until the log-likelihood stops rising.</title><desc>E-step turns parameters into soft labels; M-step turns soft labels into parameters; loop until the likelihood stops rising.</desc>
 <defs><marker id="b0604a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b0604a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="b0604a3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bx" x="140" y="14" width="200" height="44" rx="5"/>
 <text class="s" x="240" y="39.8" text-anchor="middle">guess μ, Σ, π</text>
@@ -116,7 +118,7 @@ Persona 1: initial guess for "pop-leaning listeners." Persona 2: "rock-leaning l
 E-step: compute how likely each user's data is under each persona's Gaussian, then normalize. User A at (8, 2) is close to Persona 1's mean (6, 3) and far from Persona 2's (4, 7) — responsibility ~1.00 toward Persona 1, ~0.00 toward Persona 2. User C at (2, 8.5): opposite. User E at (5, 5.5): roughly 0.27/0.73 split.
 
 <figure class="dg">
-<svg viewBox="0 0 480 300" role="img" aria-label="Responsibilities after the first E-step, computed exactly from the initial guess: A 1.00 to persona 1, B 1.00, C 0.00, D 0.00, E 0.27, F 0.95; the rest goes to persona 2.">
+<svg viewBox="0 0 480 300" role="img" aria-label="Responsibilities after the first E-step, computed exactly from the initial guess: A 1.00 to persona 1, B 1.00, C 0.00, D 0.00, E 0.27, F 0.95; the rest goes to persona 2."><title>Responsibilities after the first E-step, computed exactly from the initial guess: A 1.00 to persona 1, B 1.00, C 0.00, D 0.00, E 0.27, F 0.95; the rest goes to persona 2.</title><desc>Exact first E-step: clear users get almost all credit; E sits between and splits 0.27 / 0.73.</desc>
 <text class="h" x="20" y="24">Responsibility to persona 1 vs 2</text>
 <text class="s" x="20" y="65">A (8, 2)</text>
 <rect class="bxa" x="150" y="48" width="270" height="24"/>
@@ -150,7 +152,7 @@ E-step: compute how likely each user's data is under each persona's Gaussian, th
 M-step: responsibilities as weights, recompute persona means. Persona 1 pulled toward users A, B, F — new mean ~(7.0, 3.2). Persona 2 pulled toward C, D, E — new mean ~(3.2, 7.1). Covariances and mixing weights update too.
 
 <figure class="dg">
-<svg viewBox="0 0 480 300" role="img" aria-label="Six users plotted by pop and rock hours. Initial means at 6,3 and 4,7 with circles of one standard deviation. After one exact M-step the means move to about 7.0,3.2 and 3.2,7.1, toward the pop users and the rock users.">
+<svg viewBox="0 0 480 300" role="img" aria-label="Six users plotted by pop and rock hours. Initial means at 6,3 and 4,7 with circles of one standard deviation. After one exact M-step the means move to about 7.0,3.2 and 3.2,7.1, toward the pop users and the rock users."><title>Six users plotted by pop and rock hours. Initial means at 6,3 and 4,7 with circles of one standard deviation. After one exact M-step the means move to about 7.0,3.2 and 3.2,7.1, toward the pop users and the rock users.</title><desc>One M-step pulls each mean toward the users it is responsible for (values computed exactly from the start guess).</desc>
 <defs><marker id="b0604c1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="b0604c2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
 <line class="ln" x1="40" y1="276" x2="300" y2="276"/>
 <line class="ln" x1="40" y1="276" x2="40" y2="16"/>
@@ -219,7 +221,7 @@ log p(X|θ) ≥ ∫ q(Z) · log[p(X, Z|θ) / q(Z)] dZ = ELBO(q, θ)
 ELBO ≤ true log-likelihood. That's "lower bound." E-step sets q(Z) to exact posterior p(Z|X, θ\_old) — makes bound *tight*, ELBO touches true log-likelihood at current parameters. M-step maximizes tightened bound w.r.t. θ. Bound touched true likelihood, then pushed upward — true likelihood went up too (or stayed same).
 
 <figure class="dg">
-<svg viewBox="0 0 480 310" role="img" aria-label="Log-likelihood curve over theta and the ELBO curve below it. At theta old the E-step makes the ELBO touch the log-likelihood. The M-step moves to theta new, the top of the ELBO, where the log-likelihood is higher. The gap between the curves is KL, never negative.">
+<svg viewBox="0 0 480 310" role="img" aria-label="Log-likelihood curve over theta and the ELBO curve below it. At theta old the E-step makes the ELBO touch the log-likelihood. The M-step moves to theta new, the top of the ELBO, where the log-likelihood is higher. The gap between the curves is KL, never negative."><title>Log-likelihood curve over theta and the ELBO curve below it. At theta old the E-step makes the ELBO touch the log-likelihood. The M-step moves to theta new, the top of the ELBO, where the log-likelihood is higher. The gap between the curves is KL, never negative.</title><desc>E-step lifts the floor to touch the curve; M-step climbs to the top of the floor, so the true log-likelihood can only go up.</desc>
 <line class="ln" x1="50" y1="260" x2="450" y2="260"/>
 <line class="ln" x1="50" y1="260" x2="50" y2="40"/>
 <text class="s m" x="450" y="278" text-anchor="end">θ</text>
@@ -264,7 +266,7 @@ Third: mixing weights are **uniform** — K-Means implicitly assumes all cluster
 K-Means' "recompute centroids" step is M-step under those three constraints: with hard assignments and spherical equal covariances, weighted mean simplifies to plain mean of assigned points. Relax any constraint and you move toward full GMM. Relax all three and you get EM for Gaussian mixtures.
 
 <figure class="dg">
-<svg viewBox="0 0 480 300" role="img" aria-label="Side by side. GMM: two ellipses of different size and tilt, weights 0.7 and 0.3, and a middle point split 0.6 and 0.4. K-Means: two equal circles, equal weights, a straight border, and the middle point given 1 and 0.">
+<svg viewBox="0 0 480 300" role="img" aria-label="Side by side. GMM: two ellipses of different size and tilt, weights 0.7 and 0.3, and a middle point split 0.6 and 0.4. K-Means: two equal circles, equal weights, a straight border, and the middle point given 1 and 0."><title>Side by side. GMM: two ellipses of different size and tilt, weights 0.7 and 0.3, and a middle point split 0.6 and 0.4. K-Means: two equal circles, equal weights, a straight border, and the middle point given 1 and 0.</title><desc>K-Means is GMM with hard labels, equal round covariances and equal weights.</desc>
 <text class="h" x="115" y="24" text-anchor="middle">GMM</text>
 <text class="h" x="355" y="24" text-anchor="middle">K-Means</text>
 <line class="gr" x1="238" y1="34" x2="238" y2="290"/>
@@ -312,7 +314,7 @@ Covariance matrix: where complexity lives. Right type = tradeoff between express
 `spherical` covariance: perfect sphere — single variance shared across all features. What K-Means uses implicitly. Most constrained: 1 parameter per component. Only finds round clusters.
 
 <figure class="dg">
-<svg viewBox="0 0 480 330" role="img" aria-label="Four panels of two clusters each. Full: tilted ellipses with different shapes, d times d plus 1 over 2 numbers per component. Tied: two ellipses with the same shape and tilt, one shared matrix. Diag: axis-aligned ellipses, d numbers. Spherical: circles, 1 number.">
+<svg viewBox="0 0 480 330" role="img" aria-label="Four panels of two clusters each. Full: tilted ellipses with different shapes, d times d plus 1 over 2 numbers per component. Tied: two ellipses with the same shape and tilt, one shared matrix. Diag: axis-aligned ellipses, d numbers. Spherical: circles, 1 number."><title>Four panels of two clusters each. Full: tilted ellipses with different shapes, d times d plus 1 over 2 numbers per component. Tied: two ellipses with the same shape and tilt, one shared matrix. Diag: axis-aligned ellipses, d numbers. Spherical: circles, 1 number.</title><desc>Fewer numbers per component means less data needed, but fewer shapes allowed; for d = 100: 5,050 vs 100 vs 1.</desc>
 <rect class="bx" x="10" y="10" width="220" height="136" rx="6"/>
 <text class="h" x="22" y="32">full</text>
 <text class="s m" x="218" y="32" text-anchor="end">d(d+1)/2 each</text>
@@ -351,7 +353,7 @@ K-Means requires staring at elbow plots and squinting. GMMs offer more principle
 Practical recipe: fit GMMs with K from 1 to reasonable upper bound, compute BIC for each, pick K where BIC is lowest (or first stops dropping significantly).
 
 <figure class="dg">
-<svg viewBox="0 0 480 290" role="img" aria-label="Sketch against K from 1 to 8: minus 2 log L falls as K grows, the penalty k log n rises in a straight line, and their sum, BIC, makes a valley. Pick the K at the bottom.">
+<svg viewBox="0 0 480 290" role="img" aria-label="Sketch against K from 1 to 8: minus 2 log L falls as K grows, the penalty k log n rises in a straight line, and their sum, BIC, makes a valley. Pick the K at the bottom."><title>Sketch against K from 1 to 8: minus 2 log L falls as K grows, the penalty k log n rises in a straight line, and their sum, BIC, makes a valley. Pick the K at the bottom.</title><desc>Fit always improves with more components; the penalty grows; BIC is lowest where the two balance.</desc>
 <line class="ln" x1="60" y1="240" x2="430" y2="240"/>
 <line class="ln" x1="60" y1="240" x2="60" y2="30"/>
 <text class="s m" x="60" y="258" text-anchor="middle">1</text>
@@ -411,7 +413,7 @@ Common failure mode: Gaussian component collapses onto single data point — mea
 Standard fix: **covariance regularization** — add small λ (typically 1e-6) to diagonal of each covariance after every M-step. Prevents eigenvalues reaching zero, keeps matrix invertible and density finite. In sklearn: `reg_covar` parameter, default 1e-6. Convergence warnings or NaN values → bump it up.
 
 <figure class="dg">
-<svg viewBox="0 0 480 270" role="img" aria-label="Left: one Gaussian shrinks onto a single data point, its variance goes to zero and its height to infinity. Right: adding a small value lambda, 1e-6, to the diagonal keeps the variance above zero and the density finite.">
+<svg viewBox="0 0 480 270" role="img" aria-label="Left: one Gaussian shrinks onto a single data point, its variance goes to zero and its height to infinity. Right: adding a small value lambda, 1e-6, to the diagonal keeps the variance above zero and the density finite."><title>Left: one Gaussian shrinks onto a single data point, its variance goes to zero and its height to infinity. Right: adding a small value lambda, 1e-6, to the diagonal keeps the variance above zero and the density finite.</title><desc>A component that sits on one point can grow without limit; reg_covar adds 1e-6 to the diagonal so it cannot.</desc>
 <defs><marker id="b0604h1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="115" y="24" text-anchor="middle">collapse</text>
 <text class="h" x="355" y="24" text-anchor="middle">reg_covar = 1e-6</text>

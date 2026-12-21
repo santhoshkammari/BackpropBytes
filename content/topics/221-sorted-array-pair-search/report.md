@@ -33,7 +33,7 @@ def twoSum(nums, target):
 That is the single fact of the whole item: **a pointer move is not a blind step; sortedness guarantees every pair that crossed the moved pointer is *also* wrong, so one move discards a cone of pairs.** That guarantee is what makes the search O(n) instead of O(n²): "The two pointers start at opposite ends and only ever move toward each other, so each element is visited at most once before the pointers meet." (Hello Interview.)
 
 <figure class="dg">
-<svg viewBox="0 0 440 256" role="img" aria-label="Two pointers on 1, 3, 4, 7, 11 with target 10. 1 plus 11 is 12, too big, so right moves left. 1 plus 7 is 8, too small, so left moves right. 3 plus 7 is 10, found.">
+<svg viewBox="0 0 440 256" role="img" aria-label="Two pointers on 1, 3, 4, 7, 11 with target 10. 1 plus 11 is 12, too big, so right moves left. 1 plus 7 is 8, too small, so left moves right. 3 plus 7 is 10, found."><title>Two pointers on 1, 3, 4, 7, 11 with target 10. 1 plus 11 is 12, too big, so right moves left. 1 plus 7 is 8, too small, so left moves right. 3 plus 7 is 10, found.</title><desc>Each move rules out one end value for good; three checks find 3 + 7 = 10 on the array from the binary-search walkthrough below.</desc>
 <text class="s" x="20" y="20">nums = [1, 3, 4, 7, 11], target = 10</text>
 <text class="s m mono" x="42" y="40" text-anchor="middle">0</text>
 <text class="s m mono" x="86" y="40" text-anchor="middle">1</text>
@@ -110,7 +110,7 @@ if first_true_index != -1 and numbers[first_true_index] == complement:
 The worked walkthrough (`[1, 3, 4, 7, 11]`, target 10 → `[2, 4]`): i=0 (1) → complement 9 → first `>=9` is 11, but `11 != 9`, no match; i=1 (3) → complement 7 → first `>=7` is 7 and `7 == 7` ✓ → return `[2, 4]`. Complexity: **O(n log n)** (outer O(n) × inner O(log n)) / O(1) iterative. The named pitfall: **trusting the search result without checking the value** — the `>=` boundary finds the first index whose value is `>=` complement, which may hold a value *greater* than complement (the 11-vs-9 case); you must verify `numbers[first_true_index] == complement`, not just `!= -1`.
 
 <figure class="dg">
-<svg viewBox="0 0 460 252" role="img" aria-label="Binary search for the complement. For i=0 the complement is 9; mids land on 4, 7, 11; the first value at least 9 is 11, which is not 9. For i=1 the complement is 7; mids land on 7 then 4; the first value at least 7 is 7, a match, so the answer is 2, 4.">
+<svg viewBox="0 0 460 252" role="img" aria-label="Binary search for the complement. For i=0 the complement is 9; mids land on 4, 7, 11; the first value at least 9 is 11, which is not 9. For i=1 the complement is 7; mids land on 7 then 4; the first value at least 7 is 7, a match, so the answer is 2, 4."><title>Binary search for the complement. For i=0 the complement is 9; mids land on 4, 7, 11; the first value at least 9 is 11, which is not 9. For i=1 the complement is 7; mids land on 7 then 4; the first value at least 7 is 7, a match, so the answer is 2, 4.</title><desc>The search finds the first value ≥ the complement; only the value check tells a real match (7) from a miss (11).</desc>
 <text class="s" x="20" y="20">i=0: nums[0] = 1, complement = 9</text>
 <text class="s m mono" x="42" y="40" text-anchor="middle">0</text>
 <text class="s m mono" x="86" y="40" text-anchor="middle">1</text>
@@ -189,7 +189,7 @@ This is *exactly* the 2Sum-sorted inner loop, run once per fixed `i`, with the t
 **Why it's O(n²).** "The brute force approach would be to check all possible triplets using three nested loops ... O(n³)." "Fix one number `nums[i]` and then find two numbers in the remaining array that sum to `-nums[i]`. This is essentially the classic Two Sum problem." The outer O(n) loop × the inner O(n) two-pointer sweep = O(n²); the sort O(n log n) is dominated. (AlgoMonster 15.)
 
 <figure class="dg">
-<svg viewBox="0 0 440 226" role="img" aria-label="One row per fixed i on the sorted array -4, -1, -1, 0, 1, 2. Each row runs a two-pointer sweep on the cells to the right of i. i=0 checks 4 sums, i=1 checks 2 sums and finds 2 triplets, i=2 is skipped as a duplicate, i=3 checks 1 sum.">
+<svg viewBox="0 0 440 226" role="img" aria-label="One row per fixed i on the sorted array -4, -1, -1, 0, 1, 2. Each row runs a two-pointer sweep on the cells to the right of i. i=0 checks 4 sums, i=1 checks 2 sums and finds 2 triplets, i=2 is skipped as a duplicate, i=3 checks 1 sum."><title>One row per fixed i on the sorted array -4, -1, -1, 0, 1, 2. Each row runs a two-pointer sweep on the cells to the right of i. i=0 checks 4 sums, i=1 checks 2 sums and finds 2 triplets, i=2 is skipped as a duplicate, i=3 checks 1 sum.</title><desc>Each fixed i runs one linear two-pointer sweep on the cells to its right, so n rows of O(n) work give O(n²).</desc>
 <text class="s m" x="20" y="20">sorted [−4, −1, −1, 0, 1, 2]: one row per fixed i</text>
 <text class="s" x="20" y="55">i=0</text>
 <rect class="bxa" x="64" y="36" width="36" height="28"/>

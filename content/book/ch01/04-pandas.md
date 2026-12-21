@@ -6,6 +6,8 @@ Pandas puts labels on NumPy arrays and groups same-dtype columns into blocks. Wh
 ## Picture
 ```mermaid
 flowchart LR
+    accTitle: Pandas
+    accDescr: Flowchart: DataFrame; BlockManager same-dtype blocks; Index loc vs iloc; Alignment silent NaN; Method chaining; GroupBy split, apply, combine; ...
   A["DataFrame"] --> B["BlockManager<br/>same-dtype blocks"]
   A --> C["Index<br/>loc vs iloc"]
   C --> D["Alignment<br/>silent NaN"]
@@ -44,7 +46,7 @@ You see table: three rows, three columns. Pandas sees internal layout. Under hoo
 Think filing cabinet. Financial docs in one drawer. Legal docs in another. **BlockManager** does same with dtypes. All `int64` columns sit in one contiguous NumPy array, all `float64` columns in another, all `object` columns in third. This grouping makes vectorized ops fast. Compute `df["salary"] * 1.1`. Pandas skips Python loop over integers. It hands whole block to NumPy, which works over contiguous C-level memory in one pass.
 
 <figure class="dg">
-<svg viewBox="0 0 480 290" role="img" aria-label="The df table with columns name, department and salary is stored as two blocks: an object block holding name and department, and an int64 block holding salary as one NumPy array.">
+<svg viewBox="0 0 480 290" role="img" aria-label="The df table with columns name, department and salary is stored as two blocks: an object block holding name and department, and an int64 block holding salary as one NumPy array."><title>The df table with columns name, department and salary is stored as two blocks: an object block holding name and department, and an int64 block holding salary as one NumPy array.</title><desc>Columns of the same dtype share one block, so a salary operation is one NumPy call on one array.</desc>
 <defs><marker id="b0104aa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b0104ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="s m" x="16" y="20">df as you see it</text>
 <rect class="bx" x="16" y="28" width="64" height="26"/>
@@ -119,7 +121,7 @@ print(filtered.loc[1])   # KeyError! There is no label 1 in this index
 `.loc[0:2]` returns labels 0 through 2 *inclusive*. Label slicing works that way. `.iloc[0:2]` returns positions 0 and 1, excluding 2. Standard Python slicing. Inclusive vs exclusive bites everyone once.
 
 <figure class="dg">
-<svg viewBox="0 0 480 226" role="img" aria-label="filtered keeps labels 0 and 2 at positions 0 and 1. iloc 1 uses position 1 and gives Carol. loc 2 uses label 2 and gives Carol. loc 1 finds no label 1 and raises KeyError. On df with labels 0, 1, 2, loc 0 to 2 includes 2, iloc 0 to 2 stops before 2.">
+<svg viewBox="0 0 480 226" role="img" aria-label="filtered keeps labels 0 and 2 at positions 0 and 1. iloc 1 uses position 1 and gives Carol. loc 2 uses label 2 and gives Carol. loc 1 finds no label 1 and raises KeyError. On df with labels 0, 1, 2, loc 0 to 2 includes 2, iloc 0 to 2 stops before 2."><title>filtered keeps labels 0 and 2 at positions 0 and 1. iloc 1 uses position 1 and gives Carol. loc 2 uses label 2 and gives Carol. loc 1 finds no label 1 and raises KeyError. On df with labels 0, 1, 2, loc 0 to 2 includes 2, iloc 0 to 2 stops before 2.</title><desc>.iloc counts positions, .loc looks up labels; label slices include the end, position slices do not.</desc>
 <defs><marker id="b0104ba" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="s mono" x="16" y="20">filtered = df[salary &gt; 75000]</text>
 <rect class="bx" x="16" y="30" width="90" height="26"/>
@@ -197,7 +199,7 @@ print(result)
 Asked for sum of two three-element Series. Got four elements, two NaN. No error. No warning. Pandas matched labels `"B"` with `"B"` and `"C"` with `"C"`. Labels appearing in only one Series — `"A"` and `"D"` — became NaN.
 
 <figure class="dg">
-<svg viewBox="0 0 480 236" role="img" aria-label="s1 has labels A, B, C with 10, 20, 30. s2 has labels B, C, D with 1, 2, 3. Adding lines them up by label: A gives NaN, B gives 21, C gives 32, D gives NaN.">
+<svg viewBox="0 0 480 236" role="img" aria-label="s1 has labels A, B, C with 10, 20, 30. s2 has labels B, C, D with 1, 2, 3. Adding lines them up by label: A gives NaN, B gives 21, C gives 32, D gives NaN."><title>s1 has labels A, B, C with 10, 20, 30. s2 has labels B, C, D with 1, 2, 3. Adding lines them up by label: A gives NaN, B gives 21, C gives 32, D gives NaN.</title><desc>Pandas lines values up by label; a label found on one side only becomes NaN, with no error.</desc>
 <text class="h" x="16" y="26">s1</text>
 <text class="h" x="170" y="26">s2</text>
 <text class="h" x="320" y="26">s1 + s2</text>
@@ -347,7 +349,7 @@ df.groupby("department")["salary"].mean()
 ```
 
 <figure class="dg">
-<svg viewBox="0 0 480 236" role="img" aria-label="Five rows split by department: Eng gets 95000, 88000 and 102000; Sales gets 72000 and 68000. The mean of each pile is 95000 and 70000, combined into one result with one row per department.">
+<svg viewBox="0 0 480 236" role="img" aria-label="Five rows split by department: Eng gets 95000, 88000 and 102000; Sales gets 72000 and 68000. The mean of each pile is 95000 and 70000, combined into one result with one row per department."><title>Five rows split by department: Eng gets 95000, 88000 and 102000; Sales gets 72000 and 68000. The mean of each pile is 95000 and 70000, combined into one result with one row per department.</title><desc>Split rows into piles by key, take the mean of each pile, then combine the results.</desc>
 <defs><marker id="b0104da" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="b0104db" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="12" y="22">df</text>
 <text class="h" x="184" y="22">split</text>
@@ -436,7 +438,7 @@ print(df)
 See it? Every Eng employee got 95000 as `dept_avg`. Every Sales employee got 70000. Group result broadcast back. This drives feature engineering in ML. Need "this row relative to its group"? Use `transform`.
 
 <figure class="dg">
-<svg viewBox="0 0 480 222" role="img" aria-label="Left: agg turns 5 rows into 2, one per department, 95000 and 70000. Right: transform keeps 5 rows and puts the group mean on each row: 95000, 70000, 95000, 70000, 95000.">
+<svg viewBox="0 0 480 222" role="img" aria-label="Left: agg turns 5 rows into 2, one per department, 95000 and 70000. Right: transform keeps 5 rows and puts the group mean on each row: 95000, 70000, 95000, 70000, 95000."><title>Left: agg turns 5 rows into 2, one per department, 95000 and 70000. Right: transform keeps 5 rows and puts the group mean on each row: 95000, 70000, 95000, 70000, 95000.</title><desc>agg returns one row per group; transform returns the group value on every original row.</desc>
 <defs><marker id="b0104ea" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="b0104eb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="16" y="22">agg: 5 → 2 rows</text>
 <text class="h" x="256" y="22">transform: 5 → 5</text>
@@ -549,7 +551,7 @@ Mechanics stay straightforward for one-to-one and many-to-one joins. Nightmare s
 If left table has 3 rows with key `"Eng"` and right table has 4 rows with key `"Eng"`, result gets 12 rows for that key alone. Cartesian product. Many-to-many join. DataFrame can silently quadruple in size. Downstream numbers still look reasonable. Model still trains. But data is duplicated and corrupted. Seen this hide in production for weeks.
 
 <figure class="dg">
-<svg viewBox="0 0 480 228" role="img" aria-label="Three left rows with key Eng and four right rows with key Eng pair up every way: 3 times 4 gives 12 result rows for that key.">
+<svg viewBox="0 0 480 228" role="img" aria-label="Three left rows with key Eng and four right rows with key Eng pair up every way: 3 times 4 gives 12 result rows for that key."><title>Three left rows with key Eng and four right rows with key Eng pair up every way: 3 times 4 gives 12 result rows for that key.</title><desc>Every left Eng row meets every right Eng row: 3 × 4 = 12 rows from one key.</desc>
 <text class="s m" x="16" y="20">left Eng rows × right Eng rows</text>
 <rect class="bxa" x="120" y="30" width="56" height="28" rx="5"/>
 <text class="s mono" x="148" y="48.2" text-anchor="middle">R1</text>
@@ -628,7 +630,7 @@ print(df["department"].memory_usage(deep=True))  # e.g., 179 bytes as category �
 ```
 
 <figure class="dg">
-<svg viewBox="0 0 480 290" role="img" aria-label="Left: an object column keeps one pointer per row to a separate Python string, with many duplicates. Right: a category column keeps small integer codes and one table of the 3 unique strings. On 1 million rows, about 60 MB as object against about 2 MB as category.">
+<svg viewBox="0 0 480 290" role="img" aria-label="Left: an object column keeps one pointer per row to a separate Python string, with many duplicates. Right: a category column keeps small integer codes and one table of the 3 unique strings. On 1 million rows, about 60 MB as object against about 2 MB as category."><title>Left: an object column keeps one pointer per row to a separate Python string, with many duplicates. Right: a category column keeps small integer codes and one table of the 3 unique strings. On 1 million rows, about 60 MB as object against about 2 MB as category.</title><desc>category stores each unique string once plus one small code per row.</desc>
 <defs><marker id="b0104ga" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b0104gb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="16" y="20">object: one str per row</text>
 <rect class="bx" x="16" y="32" width="36" height="22"/>
@@ -765,7 +767,7 @@ Starting in pandas 3.0, **Copy-on-Write** (CoW) becomes default. Rule gets clean
 This kills whole class of view-vs-copy bugs. Chained assignment becomes predictable. Intermediate DataFrames in method chain share memory until mutation. Read-only ops — filtering, selecting, passing DataFrames between functions — become almost free in memory terms. First write pays copy cost, but you would pay that cost anyway.
 
 <figure class="dg">
-<svg viewBox="0 0 480 286" role="img" aria-label="Top: after df2 equals df1, both names point to the same data block and nothing is copied. Bottom: after a write to df2, df2 gets its own private copy of the changed data and df1 keeps the original.">
+<svg viewBox="0 0 480 286" role="img" aria-label="Top: after df2 equals df1, both names point to the same data block and nothing is copied. Bottom: after a write to df2, df2 gets its own private copy of the changed data and df1 keeps the original."><title>Top: after df2 equals df1, both names point to the same data block and nothing is copied. Bottom: after a write to df2, df2 gets its own private copy of the changed data and df1 keeps the original.</title><desc>With Copy-on-Write, sharing is free; the first write makes a private copy for the object that changed.</desc>
 <defs><marker id="b0104ha" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="b0104hb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="16" y="22">df2 = df1</text>
 <rect class="bx" x="16" y="36" width="70" height="30" rx="5"/>

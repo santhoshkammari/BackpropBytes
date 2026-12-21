@@ -22,7 +22,7 @@ Why you solve linear systems `Ax = b` by decomposition and iteration, not by `x 
 - [checked]
 
 <figure class="dg">
-<svg viewBox="0 0 480 290" role="img" aria-label="Two ways to solve Ax = b. solve: LU factorization, about 2n cubed over 3 flops, then two triangular solves, about 2n squared flops. inv: form the inverse, about 2n cubed flops, then multiply by b, about 2n squared flops. The inverse path does about 3 times the cubic work.">
+<svg viewBox="0 0 480 290" role="img" aria-label="Two ways to solve Ax = b. solve: LU factorization, about 2n cubed over 3 flops, then two triangular solves, about 2n squared flops. inv: form the inverse, about 2n cubed flops, then multiply by b, about 2n squared flops. The inverse path does about 3 times the cubic work."><title>Two ways to solve Ax = b. solve: LU factorization, about 2n cubed over 3 flops, then two triangular solves, about 2n squared flops. inv: form the inverse, about 2n cubed flops, then multiply by b, about 2n squared flops. The inverse path does about 3 times the cubic work.</title><desc>Both paths are O(n³), but forming the inverse costs about 3 times the LU work and adds roundoff before you even multiply by b.</desc>
 <defs><marker id="d080a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="d080b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h mono" x="20" y="24">solve(A, b)</text>
 <rect class="bxa" x="20" y="36" width="170" height="48" rx="5"/><text x="105" y="56" text-anchor="middle">LU: PA = LU</text><text class="s m" x="105" y="74" text-anchor="middle">≈ 2n³/3 flops</text>
@@ -177,7 +177,7 @@ Here's why.
 5. **Factor out.** Use LU, Cholesky. For large, use iterative.
 
 <figure class="dg">
-<svg viewBox="0 0 480 244" role="img" aria-label="A 6 by 6 tridiagonal matrix with 2 on the diagonal and minus 1 beside it has 16 nonzero entries out of 36. Its inverse has all 36 entries nonzero.">
+<svg viewBox="0 0 480 244" role="img" aria-label="A 6 by 6 tridiagonal matrix with 2 on the diagonal and minus 1 beside it has 16 nonzero entries out of 36. Its inverse has all 36 entries nonzero."><title>A 6 by 6 tridiagonal matrix with 2 on the diagonal and minus 1 beside it has 16 nonzero entries out of 36. Its inverse has all 36 entries nonzero.</title><desc>Inverting a sparse tridiagonal matrix gives a fully dense matrix, so the sparsity and its memory savings are lost.</desc>
 <defs><marker id="d080c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="s" x="108" y="36" text-anchor="middle">A: 16 of 36 nonzero</text>
 <text class="s wa" x="372" y="36" text-anchor="middle">inv(A): 36 of 36</text>
@@ -270,7 +270,7 @@ Here's why.
 | Small | LU (with pivoting) | |
 
 <figure class="dg">
-<svg viewBox="0 0 480 300" role="img" aria-label="Solver choice tree. A small dense system uses LU with pivoting. A large sparse system uses CG if A is symmetric positive definite, MINRES if symmetric indefinite, GMRES or BiCGSTAB if general.">
+<svg viewBox="0 0 480 300" role="img" aria-label="Solver choice tree. A small dense system uses LU with pivoting. A large sparse system uses CG if A is symmetric positive definite, MINRES if symmetric indefinite, GMRES or BiCGSTAB if general."><title>Solver choice tree. A small dense system uses LU with pivoting. A large sparse system uses CG if A is symmetric positive definite, MINRES if symmetric indefinite, GMRES or BiCGSTAB if general.</title><desc>Pick the solver by size and by the kind of matrix; never by forming the inverse.</desc>
 <defs><marker id="d080d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bxa" x="130" y="20" width="220" height="36" rx="5"/><text x="240" y="43" text-anchor="middle">Ax = b: what is A?</text>
 <rect class="bx" x="20" y="90" width="140" height="36" rx="5"/><text x="90" y="113" text-anchor="middle">small, dense</text>

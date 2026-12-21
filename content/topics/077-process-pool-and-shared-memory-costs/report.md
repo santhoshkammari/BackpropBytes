@@ -10,7 +10,7 @@
 The cost structure of `multiprocessing` is three numbers: starting a process costs 10–100 ms (fork/clone on Linux, spawn on Windows/macOS), passing data requires pickling and that cost scales with the data's size, and results get pickled back to the parent. A process pool pays only when each task is at least milliseconds of CPU work with data small relative to the work — or when the data is loaded inside the worker — and it does not pay for a hundred tiny tasks, for tasks that ship large arguments, or for I/O-bound work. The shared-memory primitives exist on the other end of the spectrum: `multiprocessing.Value` (a single typed value), `multiprocessing.Array` (a typed array for large data), and `multiprocessing.Manager` (a server process holding proxies for a dict or list — slower but general). The state-avoidance design wins long-term: each worker computes from its inputs and returns a result, and the parent aggregates.
 
 <figure class="dg">
-<svg viewBox="0 0 480 366" role="img" aria-label="One pool task: the parent pickles the arguments, the worker unpickles them, computes, pickles the result, and the parent unpickles and collects it. Starting the worker costs 10 to 100 ms once.">
+<svg viewBox="0 0 480 366" role="img" aria-label="One pool task: the parent pickles the arguments, the worker unpickles them, computes, pickles the result, and the parent unpickles and collects it. Starting the worker costs 10 to 100 ms once."><title>One pool task: the parent pickles the arguments, the worker unpickles them, computes, pickles the result, and the parent unpickles and collects it. Starting the worker costs 10 to 100 ms once.</title><desc>Only the compute step is useful work; every other step is overhead that the task must outweigh.</desc>
 <defs><marker id="d101a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="110" y="24" text-anchor="middle">Parent</text>
 <text class="h" x="370" y="24" text-anchor="middle">Worker process</text>
@@ -64,7 +64,7 @@ The cost structure of `multiprocessing` is three numbers: starting a process cos
 - "`Value` ... A shared memory primitive for passing a single value between processes. Changes are visible across all processes that hold a reference." Example: 4 processes each incrementing `Value('i', 0)` by 1000 = 4000 with `counter.get_lock()` and a `with` context manager. "The typecode uses ctypes notation: `'i'` (int), `'d'` (double), `'b'` (byte)... Always use get_lock() and the context manager for atomic increments."
 
 <figure class="dg">
-<svg viewBox="0 0 480 260" role="img" aria-label="Two processes add 1 to a shared counter at 5. Without a lock both read 5 and both write 6, so one add is lost. With get_lock the second process waits, reads 6 and writes 7.">
+<svg viewBox="0 0 480 260" role="img" aria-label="Two processes add 1 to a shared counter at 5. Without a lock both read 5 and both write 6, so one add is lost. With get_lock the second process waits, reads 6 and writes 7."><title>Two processes add 1 to a shared counter at 5. Without a lock both read 5 and both write 6, so one add is lost. With get_lock the second process waits, reads 6 and writes 7.</title><desc>Time runs down. An add is a read then a write; without the lock two processes can read the same old value.</desc>
 <text class="h" x="14" y="22">No lock</text>
 <text class="h" x="254" y="22">With get_lock()</text>
 <line class="gr" x1="240" y1="8" x2="240" y2="222"/>
@@ -98,7 +98,7 @@ The cost structure of `multiprocessing` is three numbers: starting a process cos
 - "`Manager` ... Creates a server process that holds Python objects and exposes them to other processes via proxies. More flexible than shared memory but slower." Supports `dict()`, `list()`, `set()`, `Value()`, `Array()`, and synchronization primitives.
 
 <figure class="dg">
-<svg viewBox="0 0 480 256" role="img" aria-label="Value and Array: both processes map one shared memory block and read it directly, fast but typed values only. Manager: processes hold proxies and send pickled messages to a server process that holds the real dict or list, general but slow.">
+<svg viewBox="0 0 480 256" role="img" aria-label="Value and Array: both processes map one shared memory block and read it directly, fast but typed values only. Manager: processes hold proxies and send pickled messages to a server process that holds the real dict or list, general but slow."><title>Value and Array: both processes map one shared memory block and read it directly, fast but typed values only. Manager: processes hold proxies and send pickled messages to a server process that holds the real dict or list, general but slow.</title><desc>Value and Array share raw memory; a Manager keeps the object in a separate process and talks to it by messages.</desc>
 <defs><marker id="d101b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="24">Value / Array</text>
 <text class="h" x="260" y="24">Manager</text>

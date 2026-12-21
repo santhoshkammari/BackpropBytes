@@ -10,7 +10,7 @@
 A window function runs a calculation across rows related to the current row, inside a window defined by `OVER`. The contrast with an aggregate is the first thing to nail: an aggregate returns one row per group, a window function returns one value per row. PostgreSQL defines window functions to "perform calculations across sets of rows that are related to the current query row". Nailbang describes the same: "they often lead to more efficient queries as compared to self-joins or subqueries... provide running totals, moving averages, and other cumulative metrics without altering the granularity of the query result." The pieces that decide every window calculation are: the function, the window filter `PARTITION BY`, the order `ORDER BY` in the window, and the frame. Soft window functions: aggregation like SUM can be used as a window function when `OVER` follows the call. The framework of functions that matter for analytics: ROW_NUMBER, RANK, DENSE_RANK, LAG, LEAD, FIRST_VALUE, LAST_VALUE, NTILE, plus percent_rank and cume_dist. The longer list from the reference covers all of them.
 
 <figure class="dg">
-<svg viewBox="0 0 420 366" role="img" aria-label="The pay table has 5 rows in two departments. SUM with GROUP BY dept gives 2 rows: Eng 100, Ops 50. SUM OVER PARTITION BY dept keeps all 5 rows and adds the department total to each: 100 for the three Eng rows, 50 for the two Ops rows.">
+<svg viewBox="0 0 420 366" role="img" aria-label="The pay table has 5 rows in two departments. SUM with GROUP BY dept gives 2 rows: Eng 100, Ops 50. SUM OVER PARTITION BY dept keeps all 5 rows and adds the department total to each: 100 for the three Eng rows, 50 for the two Ops rows."><title>The pay table has 5 rows in two departments. SUM with GROUP BY dept gives 2 rows: Eng 100, Ops 50. SUM OVER PARTITION BY dept keeps all 5 rows and adds the department total to each: 100 for the three Eng rows, 50 for the two Ops rows.</title><desc>Same sum, two shapes: GROUP BY folds each group into one row; OVER (PARTITION BY) keeps every row and writes the group value beside it.</desc>
 <defs><marker id="d180a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="d180a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text x="210" y="20" text-anchor="middle" class="s m">pay (5 rows)</text>
 <rect class="bxa" x="115" y="26" width="190" height="20" rx="3"/>
@@ -104,7 +104,7 @@ A window function runs a calculation across rows related to the current row, ins
 - `rank`: "with gaps"; `dense_rank`: "without gaps; this function effectively counts peer groups."
 
 <figure class="dg">
-<svg viewBox="0 0 420 210" role="img" aria-label="Four scores ordered high to low: Ana 90, Ben 85, Cai 85, Dev 70. row_number gives 1, 2, 3, 4. rank gives 1, 2, 2, 4 with a gap. dense_rank gives 1, 2, 2, 3 with no gap.">
+<svg viewBox="0 0 420 210" role="img" aria-label="Four scores ordered high to low: Ana 90, Ben 85, Cai 85, Dev 70. row_number gives 1, 2, 3, 4. rank gives 1, 2, 2, 4 with a gap. dense_rank gives 1, 2, 2, 3 with no gap."><title>Four scores ordered high to low: Ana 90, Ben 85, Cai 85, Dev 70. row_number gives 1, 2, 3, 4. rank gives 1, 2, 2, 4 with a gap. dense_rank gives 1, 2, 2, 3 with no gap.</title><desc>Ben and Cai tie at 85: row_number still splits them, rank shares 2 and skips 3, dense_rank shares 2 and goes on to 3.</desc>
 <text x="210" y="16" text-anchor="middle" class="s mono">OVER (ORDER BY score DESC)</text>
 <rect class="bxa" x="33" y="28" width="354" height="22" rx="3"/>
 <text x="58" y="44" text-anchor="middle" class="s">name</text>
@@ -169,7 +169,7 @@ A window function runs a calculation across rows related to the current row, ins
 - COALESCE for NULL from adjacent rows; performance advice to break down into CTEs with multiple window functions.
 
 <figure class="dg">
-<svg viewBox="0 0 420 202" role="img" aria-label="Four months with amt 10, 14, 9, 15. LAG of amt copies the value from one row before: NULL, 10, 14, 9. LEAD copies the value from one row after: 14, 9, 15, NULL.">
+<svg viewBox="0 0 420 202" role="img" aria-label="Four months with amt 10, 14, 9, 15. LAG of amt copies the value from one row before: NULL, 10, 14, 9. LEAD copies the value from one row after: 14, 9, 15, NULL."><title>Four months with amt 10, 14, 9, 15. LAG of amt copies the value from one row before: NULL, 10, 14, 9. LEAD copies the value from one row after: 14, 9, 15, NULL.</title><desc>LAG shifts the column down one row and LEAD shifts it up one row; the empty end gets NULL (or the default you pass).</desc>
 <defs><marker id="d180c1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="d180c2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
 <text x="210" y="16" text-anchor="middle" class="s mono">OVER (ORDER BY month)</text>
 <rect class="bxa" x="58" y="28" width="280" height="24" rx="3"/>

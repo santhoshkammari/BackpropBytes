@@ -8,6 +8,8 @@ Ensembles combine many models into one stronger prediction. Bagging and Random F
 ## Picture
 ```mermaid
 flowchart TD
+    accTitle: Ensemble Methods
+    accDescr: Flowchart: Deep trees: high variance; Bagging: bootstrap samples, average; Random Forest: random feature subsets; Shallow trees: high bias; Boosting: fix errors in sequence; ...
   A["Deep trees: high variance"] --> B["Bagging: bootstrap samples, average"]
   B --> C["Random Forest: random feature subsets"]
   K["Shallow trees: high bias"] --> D["Boosting: fix errors in sequence"]
@@ -57,7 +59,7 @@ Make this precise. Suppose we have B models, each with variance σ² and average
 If ρ = 1 — all models make same errors — averaging does nothing. If ρ = 0 — completely uncorrelated errors — variance shrinks by factor B. Lower model correlation means more help from averaging. That insight drives rest.
 
 <figure class="dg">
-<svg viewBox="0 0 480 270" role="img" aria-label="Variance of the average of B models, each with variance 1, against B. With rho 1 it stays at 1. With rho 0.3 it falls toward a floor of 0.3. With rho 0 it falls as 1 over B toward 0.">
+<svg viewBox="0 0 480 270" role="img" aria-label="Variance of the average of B models, each with variance 1, against B. With rho 1 it stays at 1. With rho 0.3 it falls toward a floor of 0.3. With rho 0 it falls as 1 over B toward 0."><title>Variance of the average of B models, each with variance 1, against B. With rho 1 it stays at 1. With rho 0.3 it falls toward a floor of 0.3. With rho 0 it falls as 1 over B toward 0.</title><desc>Averaging helps only the uncorrelated part: the curve falls toward a floor of ρ·σ².</desc>
 <defs><marker id="b0504an" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <path class="ln" d="M54,214 H424" marker-end="url(#b0504an)"/>
 <path class="ln" d="M54,214 V24" marker-end="url(#b0504an)"/>
@@ -107,7 +109,7 @@ Bagged prediction: mean(375, 410, 355) = $380k
 Each tree saw different house mix. Tree₁ never saw house B. Tree₂ never saw house A. They overfit in different directions — average them, individual overfitting patterns wash out. Variance drops, bias stays same, because each tree is still deep, high-capacity model that can approximate complex patterns.
 
 <figure class="dg">
-<svg viewBox="0 0 480 330" role="img" aria-label="Five houses A to E. Bootstrap 1 is A, A, C, D, E and leaves out B; tree 1 predicts 375k. Bootstrap 2 is B, C, C, D, E and leaves out A; tree 2 predicts 410k. Bootstrap 3 is A, B, D, D, E and leaves out C; tree 3 predicts 355k. The bagged prediction is the mean, 380k.">
+<svg viewBox="0 0 480 330" role="img" aria-label="Five houses A to E. Bootstrap 1 is A, A, C, D, E and leaves out B; tree 1 predicts 375k. Bootstrap 2 is B, C, C, D, E and leaves out A; tree 2 predicts 410k. Bootstrap 3 is A, B, D, D, E and leaves out C; tree 3 predicts 355k. The bagged prediction is the mean, 380k."><title>Five houses A to E. Bootstrap 1 is A, A, C, D, E and leaves out B; tree 1 predicts 375k. Bootstrap 2 is B, C, C, D, E and leaves out A; tree 2 predicts 410k. Bootstrap 3 is A, B, D, D, E and leaves out C; tree 3 predicts 355k. The bagged prediction is the mean, 380k.</title><desc>Each tree trains on its own sample drawn with replacement; averaging their answers gives the bagged prediction.</desc>
 <defs><marker id="b0504ba" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="b0504bn" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="s m" x="20" y="22">training set</text>
 <rect class="bxa" x="20" y="30" width="24" height="26" rx="3"/>
@@ -197,7 +199,7 @@ Think back to committee analogy. If every agent uses same comparable-sales metho
 At each split in each tree, standard practice is √p random features for classification, or p/3 for regression, where p is total feature count. Every tree grows deep — no pruning, leaves can be as small as one sample. This gives each tree low bias (captures complex patterns) and high variance (sensitive to training data), exactly what bagging can fix.
 
 <figure class="dg">
-<svg viewBox="0 0 480 312" role="img" aria-label="Left, bagging: all three trees split first on square footage, so they look alike. Right, Random Forest: each split sees only a random subset of features, so roots differ: square footage, bedrooms, near school.">
+<svg viewBox="0 0 480 312" role="img" aria-label="Left, bagging: all three trees split first on square footage, so they look alike. Right, Random Forest: each split sees only a random subset of features, so roots differ: square footage, bedrooms, near school."><title>Left, bagging: all three trees split first on square footage, so they look alike. Right, Random Forest: each split sees only a random subset of features, so roots differ: square footage, bedrooms, near school.</title><desc>Random feature subsets force different first splits, so the trees disagree in useful ways and averaging cancels more error.</desc>
 <defs><marker id="b0504dn" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="120" y="24" text-anchor="middle">Bagging</text>
 <text class="s m" x="120" y="42" text-anchor="middle">all features at every split</text>
@@ -253,7 +255,7 @@ And because every tree is independent, this is **embarrassingly parallel**. Trai
 Remember 36.8% of examples left out of each bootstrap sample? Those examples give something valuable. For any training example, about one-third of trees never saw it during training. Predict that example using *only* trees that did not train on it, get validation score without separate holdout set. This is **out-of-bag (OOB) score**, essentially leave-one-out cross-validation — for free.
 
 <figure class="dg">
-<svg viewBox="0 0 480 290" role="img" aria-label="Grid of houses A to E against trees 1 to 3, showing how many times each house was drawn. B is out of tree 1, A out of tree 2, C out of tree 3. The out-of-bag prediction for B uses only tree 1.">
+<svg viewBox="0 0 480 290" role="img" aria-label="Grid of houses A to E against trees 1 to 3, showing how many times each house was drawn. B is out of tree 1, A out of tree 2, C out of tree 3. The out-of-bag prediction for B uses only tree 1."><title>Grid of houses A to E against trees 1 to 3, showing how many times each house was drawn. B is out of tree 1, A out of tree 2, C out of tree 3. The out-of-bag prediction for B uses only tree 1.</title><desc>Each house is scored only by the trees that never saw it; the zeros in a row are its free validation set.</desc>
 <defs><marker id="b0504eo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="s m" x="20" y="24">times each house was drawn</text>
 <text class="s" x="145" y="42" text-anchor="middle">tree 1</text>
@@ -381,7 +383,7 @@ Step 3: And again...
 Each tree makes small correction. After enough rounds, cumulative corrections converge to true prices.
 
 <figure class="dg">
-<svg viewBox="0 0 480 300" role="img" aria-label="Prices of houses A to E: 250, 340, 510, 320, 400 thousand. Step 0 predicts the mean, 364, for all. Residuals are minus 114, minus 24, plus 146, minus 44, plus 36. Tree 1 learns these; with learning rate 0.1, house A moves to 354 and house C to 377.">
+<svg viewBox="0 0 480 300" role="img" aria-label="Prices of houses A to E: 250, 340, 510, 320, 400 thousand. Step 0 predicts the mean, 364, for all. Residuals are minus 114, minus 24, plus 146, minus 44, plus 36. Tree 1 learns these; with learning rate 0.1, house A moves to 354 and house C to 377."><title>Prices of houses A to E: 250, 340, 510, 320, 400 thousand. Step 0 predicts the mean, 364, for all. Residuals are minus 114, minus 24, plus 146, minus 44, plus 36. Tree 1 learns these; with learning rate 0.1, house A moves to 354 and house C to 377.</title><desc>Boosting starts from the mean and fits the next tree to the residuals; each step moves predictions a little toward the truth.</desc>
 <line class="ln" x1="60" y1="230" x2="460" y2="230"/>
 <text class="s m" x="54" y="205.4" text-anchor="end">250</text>
 <text class="s m" x="54" y="140.3" text-anchor="end">364</text>
@@ -433,7 +435,7 @@ Here gradient boosting diverges sharply from Random Forest. In Random Forest, ad
 This is why **early stopping is non-negotiable**. Monitor validation loss each round. When it stops improving for set number of rounds (say 50), stop training. Every serious gradient boosting implementation supports this. Use it. Always. No good scenario for skipping early stopping.
 
 <figure class="dg">
-<svg viewBox="0 0 480 270" role="img" aria-label="Validation loss against number of trees. Random Forest falls and then stays flat; more trees never hurt. Gradient boosting falls lower, then rises as it chases noise; early stopping stops at the lowest point after 50 rounds without improvement.">
+<svg viewBox="0 0 480 270" role="img" aria-label="Validation loss against number of trees. Random Forest falls and then stays flat; more trees never hurt. Gradient boosting falls lower, then rises as it chases noise; early stopping stops at the lowest point after 50 rounds without improvement."><title>Validation loss against number of trees. Random Forest falls and then stays flat; more trees never hurt. Gradient boosting falls lower, then rises as it chases noise; early stopping stops at the lowest point after 50 rounds without improvement.</title><desc>More trees never hurt a Random Forest; boosting overfits after its best round, so early stopping cuts it there.</desc>
 <defs><marker id="b0504in" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <path class="ln" d="M54,214 H444" marker-end="url(#b0504in)"/>
 <path class="ln" d="M54,214 V24" marker-end="url(#b0504in)"/>
@@ -548,7 +550,7 @@ CatBoost, released by Yandex in 2017, was built for datasets heavy in categorica
 CatBoost's first innovation is **ordered target encoding**. When encoding categorical feature (turning "San Francisco" into number model can use), naive approach replaces each category with average target value for that category. Problem: target leakage. Each example's encoding includes information from its own label — exactly what you are trying to predict. This causes subtle, hard-to-detect overfitting. CatBoost fixes it by encoding each example using target values from *only preceding examples* in random permutation. Encoding for example i never peeks at example i's label. Target leakage is eliminated by construction.
 
 <figure class="dg">
-<svg viewBox="0 0 480 300" role="img" aria-label="Five rows in a random order with city and target. The encoding of row 4, city SF, uses only earlier SF rows 1 and 3, whose targets are 1 and 0, so 0.5. Naive encoding would use all SF rows including row 4 itself, 0.67, leaking its own label.">
+<svg viewBox="0 0 480 300" role="img" aria-label="Five rows in a random order with city and target. The encoding of row 4, city SF, uses only earlier SF rows 1 and 3, whose targets are 1 and 0, so 0.5. Naive encoding would use all SF rows including row 4 itself, 0.67, leaking its own label."><title>Five rows in a random order with city and target. The encoding of row 4, city SF, uses only earlier SF rows 1 and 3, whose targets are 1 and 0, so 0.5. Naive encoding would use all SF rows including row 4 itself, 0.67, leaking its own label.</title><desc>Each row is encoded from earlier rows only, so its own label never leaks into its feature.</desc>
 <defs><marker id="b0504ka" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="s m" x="40" y="26" text-anchor="middle">row</text>
 <text class="s m" x="110" y="26" text-anchor="middle">city</text>
@@ -624,7 +626,7 @@ Meta-learner might learn Random Forest is most reliable for high-value houses, L
 Critical detail makes or breaks stacking: base-model predictions must come from **out-of-fold predictions**. Split training data into, say, 5 folds. For each fold, train each base model on other 4 folds and predict held-out fold. This gives base-model predictions for every training example that respective model never saw during training. Skip this step, and meta-learner learns to trust whichever base model overfits most.
 
 <figure class="dg">
-<svg viewBox="0 0 480 290" role="img" aria-label="Five folds. In each of five rounds a base model trains on four folds and predicts the one held-out fold. Stacking the held-out predictions gives one out-of-fold prediction for every training row, which feeds the meta-learner.">
+<svg viewBox="0 0 480 290" role="img" aria-label="Five folds. In each of five rounds a base model trains on four folds and predicts the one held-out fold. Stacking the held-out predictions gives one out-of-fold prediction for every training row, which feeds the meta-learner."><title>Five folds. In each of five rounds a base model trains on four folds and predicts the one held-out fold. Stacking the held-out predictions gives one out-of-fold prediction for every training row, which feeds the meta-learner.</title><desc>Every training row gets a prediction from a model that never saw it; those out-of-fold predictions train the meta-learner.</desc>
 <defs><marker id="b0504la" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="s m" x="210" y="24" text-anchor="middle">folds of the training data</text>
 <text class="s" x="70" y="60" text-anchor="end">round 1</text>

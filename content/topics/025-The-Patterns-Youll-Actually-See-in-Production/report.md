@@ -27,7 +27,7 @@ What production Python actually looks like — not the full GoF catalog, but the
 - [checked]
 
 <figure class="dg">
-<svg viewBox="0 0 480 300" role="img" aria-label="A generator pipeline passes one item at a time from chain to filter to map to the consumer. A list version builds every stage in full, so memory grows with the input; the generator version holds one item per stage.">
+<svg viewBox="0 0 480 300" role="img" aria-label="A generator pipeline passes one item at a time from chain to filter to map to the consumer. A list version builds every stage in full, so memory grows with the input; the generator version holds one item per stage."><title>A generator pipeline passes one item at a time from chain to filter to map to the consumer. A list version builds every stage in full, so memory grows with the input; the generator version holds one item per stage.</title><desc>Generators hand one item down the whole chain at a time; list steps build each stage in full first.</desc>
 <defs><marker id="d032a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="18" y="24">Generator pipeline: one item at a time</text>
 <text class="s m" x="66" y="50" text-anchor="middle">join files</text>
@@ -129,7 +129,7 @@ What production Python actually looks like — not the full GoF catalog, but the
 - [checked]
 
 <figure class="dg">
-<svg viewBox="0 0 480 400" role="img" aria-label="Two module loggers pass records up to the package logger, which a library gives only a NullHandler, then up to the root logger, where the app adds handlers. Each handler has a formatter and writes to the console or a log file.">
+<svg viewBox="0 0 480 400" role="img" aria-label="Two module loggers pass records up to the package logger, which a library gives only a NullHandler, then up to the root logger, where the app adds handlers. Each handler has a formatter and writes to the console or a log file."><title>Two module loggers pass records up to the package logger, which a library gives only a NullHandler, then up to the root logger, where the app adds handlers. Each handler has a formatter and writes to the console or a log file.</title><desc>Records go up from module loggers to the root; only the app, at the top, decides where they are written and how they look.</desc>
 <defs><marker id="d032b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="d032c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bxa" x="18" y="16" width="210" height="48" rx="5"/><text x="123" y="37" text-anchor="middle">logger pkg.data</text><text class="s m" x="123" y="55" text-anchor="middle">getLogger(__name__)</text>
 <rect class="bxa" x="252" y="16" width="210" height="48" rx="5"/><text x="357" y="37" text-anchor="middle">logger pkg.model</text><text class="s m" x="357" y="55" text-anchor="middle">getLogger(__name__)</text>
@@ -168,7 +168,7 @@ What production Python actually looks like — not the full GoF catalog, but the
 - [checked]
 
 <figure class="dg">
-<svg viewBox="0 0 480 462" role="img" aria-label="Three caching patterns. Cache-aside: the app asks the cache, on a miss reads the database and puts the value in the cache. Write-through: the app writes the database and updates the cache in the same write. Write-behind: the app writes only the cache, and the cache flushes to the database later.">
+<svg viewBox="0 0 480 462" role="img" aria-label="Three caching patterns. Cache-aside: the app asks the cache, on a miss reads the database and puts the value in the cache. Write-through: the app writes the database and updates the cache in the same write. Write-behind: the app writes only the cache, and the cache flushes to the database later."><title>Three caching patterns. Cache-aside: the app asks the cache, on a miss reads the database and puts the value in the cache. Write-through: the app writes the database and updates the cache in the same write. Write-behind: the app writes only the cache, and the cache flushes to the database later.</title><desc>Cache-aside fills the cache on reads; write-through and write-behind update it on writes, now or later.</desc>
 <defs><marker id="d032d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="d032e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="18" y="18">Cache-aside (read)</text>
 <rect class="bx" x="18" y="28" width="100" height="88" rx="5"/><text x="68" y="77" text-anchor="middle">app</text>

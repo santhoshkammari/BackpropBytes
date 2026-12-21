@@ -7,6 +7,8 @@ Learn the shared parts (pre-norm RMSNorm, SwiGLU, RoPE, GQA) and the few tricks 
 ## Picture
 ```mermaid
 flowchart TD
+    accTitle: LLM Families & Architecture
+    accDescr: Flowchart: Token embeddings; RMSNorm (pre-norm); Attention with RoPE GQA shares KV heads; Residual add; SwiGLU FFN or MoE experts; Next-token logits; ...
   A["Token embeddings"] --> B["RMSNorm (pre-norm)"]
   B --> C["Attention with RoPE<br/>GQA shares KV heads"]
   C --> D["Residual add"]
@@ -85,7 +87,7 @@ GPT-3 training cost: ~$4.6M. 96 layers, 96 heads, 12,288-dim hidden. Created API
 Throughline: architecture barely changed across six years. Each generation removed a constraint via scale or training signal. GPT-1: pre-training transfers. GPT-2: skip fine-tuning. GPT-3: use few-shot prompting. InstructGPT: align models. GPT-4: add modalities. OpenAI core thesis: good enough architecture, scaled far enough, beats any amount of architectural cleverness at small scale.
 
 <figure class="dg">
-<svg viewBox="0 0 480 362" role="img" aria-label="GPT-1 117M, GPT-2 1.5B, GPT-3 175B on a log scale, each unlocking fine-tuning, zero-shot and few-shot use; InstructGPT adds RLHF and GPT-4 adds images and audio.">
+<svg viewBox="0 0 480 362" role="img" aria-label="GPT-1 117M, GPT-2 1.5B, GPT-3 175B on a log scale, each unlocking fine-tuning, zero-shot and few-shot use; InstructGPT adds RLHF and GPT-4 adds images and audio."><title>GPT-1 117M, GPT-2 1.5B, GPT-3 175B on a log scale, each unlocking fine-tuning, zero-shot and few-shot use; InstructGPT adds RLHF and GPT-4 adds images and audio.</title><desc>Each GPT kept the same decoder block; scale or a new training signal removed one more limit.</desc>
 <text class="h" x="20" y="22">GPT: same block, more scale</text>
 <text x="20" y="54">GPT-1</text>
 <text class="s m" x="20" y="72">2018</text>
@@ -177,7 +179,7 @@ x = x + FFN(RMSNorm(x))         # normalize BEFORE FFN
 Why it helps: look at residual path. Pre-norm: main highway (x = x + ...) is clean sum. Gradients flow straight through addition, no normalization in path. Normalization on side road, inside sub-layer — stabilizes without disrupting gradient highway. Post-norm: normalization sits *on* highway. Every layer forces gradients through another nonlinear op. Compounds over 80 layers.
 
 <figure class="dg">
-<svg viewBox="0 0 480 342" role="img" aria-label="Post-norm puts LayerNorm on the residual path after each sub-layer. Pre-norm keeps the residual path a clean sum and puts RMSNorm inside each branch before attention and FFN.">
+<svg viewBox="0 0 480 342" role="img" aria-label="Post-norm puts LayerNorm on the residual path after each sub-layer. Pre-norm keeps the residual path a clean sum and puts RMSNorm inside each branch before attention and FFN."><title>Post-norm puts LayerNorm on the residual path after each sub-layer. Pre-norm keeps the residual path a clean sum and puts RMSNorm inside each branch before attention and FFN.</title><desc>Pre-norm moves the norm off the residual highway, so gradients pass straight down through 80 layers.</desc>
 <defs><marker id="b1202a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b1202b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="b1202c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="20">Post-norm (old)</text>
 <text class="h" x="250" y="20">Pre-norm (LLaMA)</text>
@@ -257,7 +259,7 @@ Standard **LayerNorm**: compute mean and variance, subtract mean, divide by std 
 ```
 
 <figure class="dg">
-<svg viewBox="0 0 480 272" role="img" aria-label="RMSNorm on x = 2.0, -1.0, 0.5, 1.5: square, mean 1.875, root 1.37, divide, giving 1.46, -0.73, 0.37, 1.10.">
+<svg viewBox="0 0 480 272" role="img" aria-label="RMSNorm on x = 2.0, -1.0, 0.5, 1.5: square, mean 1.875, root 1.37, divide, giving 1.46, -0.73, 0.37, 1.10."><title>RMSNorm on x = 2.0, -1.0, 0.5, 1.5: square, mean 1.875, root 1.37, divide, giving 1.46, -0.73, 0.37, 1.10.</title><desc>RMSNorm only rescales by the root-mean-square; it never centers the vector.</desc>
 <defs><marker id="b1202d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="s" x="20" y="40">x</text>
 <rect class="bx" x="116" y="20" width="60" height="30" rx="3"/>
@@ -330,7 +332,7 @@ Original transformer FFN: two-layer MLP with ReLU. Project to wider dimension (4
 ```
 
 <figure class="dg">
-<svg viewBox="0 0 480 362" role="img" aria-label="SwiGLU: x goes through a Swish gate branch and a main branch; the two are multiplied element by element, then projected back to size d with W2.">
+<svg viewBox="0 0 480 362" role="img" aria-label="SwiGLU: x goes through a Swish gate branch and a main branch; the two are multiplied element by element, then projected back to size d with W2."><title>SwiGLU: x goes through a Swish gate branch and a main branch; the two are multiplied element by element, then projected back to size d with W2.</title><desc>The gate branch decides per dimension how much of the main branch passes; a gate of 0.1 almost blocks it.</desc>
 <defs><marker id="b1202e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b1202f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bx" x="130" y="24" width="220" height="30" rx="4"/>
 <text class="s mono" x="240" y="44" text-anchor="middle">x = [2.0, -1.0, 0.5, 1.5]</text>
@@ -398,7 +400,7 @@ Elegant part: query at position m and key at position n compute dot product (att
 Relative position encoding, free, from rotation.
 
 <figure class="dg">
-<svg viewBox="0 0 480 300" role="img" aria-label="RoPE: query at position 5 and key at position 3 are rotated by 5 and 3 steps; at positions 15 and 13 they are rotated further, but the angle between them is 2 steps both times.">
+<svg viewBox="0 0 480 300" role="img" aria-label="RoPE: query at position 5 and key at position 3 are rotated by 5 and 3 steps; at positions 15 and 13 they are rotated further, but the angle between them is 2 steps both times."><title>RoPE: query at position 5 and key at position 3 are rotated by 5 and 3 steps; at positions 15 and 13 they are rotated further, but the angle between them is 2 steps both times.</title><desc>Moving both tokens along the text turns both arrows, but the angle between them, and so their dot product, stays the same.</desc>
 <defs><marker id="b1202g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="b1202h" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="120" y="24" text-anchor="middle">positions 5 and 3</text>
 <circle class="gr" cx="120" cy="150" r="80"/>
@@ -504,7 +506,7 @@ First fix: **Multi-Query Attention (MQA)** — 64 query heads share single KV pr
 ```
 
 <figure class="dg">
-<svg viewBox="0 0 480 276" role="img" aria-label="Multi-head attention has 64 KV heads under 64 query heads, about 85 GB of cache. GQA has 8 KV heads, each shared by 8 query heads, about 10.5 GB. MQA has one KV head for all 64.">
+<svg viewBox="0 0 480 276" role="img" aria-label="Multi-head attention has 64 KV heads under 64 query heads, about 85 GB of cache. GQA has 8 KV heads, each shared by 8 query heads, about 10.5 GB. MQA has one KV head for all 64."><title>Multi-head attention has 64 KV heads under 64 query heads, about 85 GB of cache. GQA has 8 KV heads, each shared by 8 query heads, about 10.5 GB. MQA has one KV head for all 64.</title><desc>Each bar is one head: GQA shares one KV head per group of 8 query heads, cutting the cache 8× with almost no quality loss.</desc>
 <text class="s m" x="20" y="20">64 query heads, LLaMA-2 70B, 32K context</text>
 <text class="h" x="20" y="64">MHA</text>
 <rect class="fa" x="76" y="36" width="5" height="16" rx="0"/>
@@ -826,7 +828,7 @@ Immediate objection: "model forgets everything beyond window?" Answer more subtl
 ```
 
 <figure class="dg">
-<svg viewBox="0 0 480 334" role="img" aria-label="Sliding window: at layer 2, token 8000 attends to tokens 3904 to 7999 in layer 1; token 3904 at layer 1 already saw tokens 0 to 3903, so information from the whole text reaches token 8000.">
+<svg viewBox="0 0 480 334" role="img" aria-label="Sliding window: at layer 2, token 8000 attends to tokens 3904 to 7999 in layer 1; token 3904 at layer 1 already saw tokens 0 to 3903, so information from the whole text reaches token 8000."><title>Sliding window: at layer 2, token 8000 attends to tokens 3904 to 7999 in layer 1; token 3904 at layer 1 already saw tokens 0 to 3903, so information from the whole text reaches token 8000.</title><desc>Each layer looks back only 4096 tokens, but stacking layers passes older information upward, step by step.</desc>
 <text class="h" x="20" y="22">Token 8000, window W = 4096</text>
 <text class="s" x="20" y="74">layer 2</text>
 <path class="gr" d="M90,70 H462"/>
@@ -883,7 +885,7 @@ Standard transformer: every token passes through same FFN each layer. FFN = bigg
 ```
 
 <figure class="dg">
-<svg viewBox="0 0 480 374" role="img" aria-label="MoE layer: a router scores 8 experts, only the top 2 run on the token and their outputs are mixed by weight. Mixtral has 46.7B total parameters but about 13B active per token.">
+<svg viewBox="0 0 480 374" role="img" aria-label="MoE layer: a router scores 8 experts, only the top 2 run on the token and their outputs are mixed by weight. Mixtral has 46.7B total parameters but about 13B active per token."><title>MoE layer: a router scores 8 experts, only the top 2 run on the token and their outputs are mixed by weight. Mixtral has 46.7B total parameters but about 13B active per token.</title><desc>Only 2 of 8 experts run per token, so compute is like a 13B model while memory still holds all 46.7B.</desc>
 <defs><marker id="b1202i" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b1202j" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bx" x="190" y="20" width="100" height="28" rx="4"/>
 <text class="s" x="240" y="39" text-anchor="middle">token x</text>

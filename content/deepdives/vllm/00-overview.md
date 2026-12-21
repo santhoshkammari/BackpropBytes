@@ -28,7 +28,7 @@ vLLM is a server that runs large language models on GPUs. It serves many users a
 | **Compiled, graph-replayed model** | The model is traced once with `torch.compile`, cut into pieces at attention, and recorded as CUDA graphs. At run time vLLM replays the graphs, so the CPU does almost no work per layer. | §11 |
 
 <figure class="dg">
-<svg viewBox="0 0 480 312" role="img" aria-label="Two requests map their logical KV blocks to blocks in one GPU pool through block tables. Both use physical blocks 3 and 5 for the shared system prompt. Block 0 is a null placeholder and free blocks wait in the pool.">
+<svg viewBox="0 0 480 312" role="img" aria-label="Two requests map their logical KV blocks to blocks in one GPU pool through block tables. Both use physical blocks 3 and 5 for the shared system prompt. Block 0 is a null placeholder and free blocks wait in the pool."><title>Two requests map their logical KV blocks to blocks in one GPU pool through block tables. Both use physical blocks 3 and 5 for the shared system prompt. Block 0 is a null placeholder and free blocks wait in the pool.</title><desc>Block tables let a request use any free blocks; A and B point to the same two blocks for the same system prompt.</desc>
 <defs><marker id="vl00aa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="vl00ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="22">Paged KV cache + prefix caching</text>
 <text class="s m" x="20" y="84">Request A</text>
@@ -82,6 +82,8 @@ vLLM is a server that runs large language models on GPUs. It serves many users a
 
 ```mermaid
 flowchart TD
+    accTitle: The whole system in one picture
+    accDescr: Flowchart: User code: LLM.generate(); HTTP client: POST /v1/chat/completions; API server: FastAPI routes; Frontend process; Renderer: chat template, tokenizer, media; ...
     U1["User code: LLM.generate()"] --> FE
     U2["HTTP client: POST /v1/chat/completions"] --> API["API server: FastAPI routes"]
     API --> FE
@@ -128,7 +130,7 @@ flowchart TD
 | Many API servers | `--api-server-count` front processes | They share one set of engines. §01, §02 |
 
 <figure class="dg">
-<svg viewBox="0 0 480 372" role="img" aria-label="Left: with one GPU there are two processes, the API server and EngineCore, and the worker runs inside EngineCore through UniProcExecutor. Right: with N GPUs, MultiprocExecutor in EngineCore starts N worker processes and talks to them through a shared-memory MessageQueue.">
+<svg viewBox="0 0 480 372" role="img" aria-label="Left: with one GPU there are two processes, the API server and EngineCore, and the worker runs inside EngineCore through UniProcExecutor. Right: with N GPUs, MultiprocExecutor in EngineCore starts N worker processes and talks to them through a shared-memory MessageQueue."><title>Left: with one GPU there are two processes, the API server and EngineCore, and the worker runs inside EngineCore through UniProcExecutor. Right: with N GPUs, MultiprocExecutor in EngineCore starts N worker processes and talks to them through a shared-memory MessageQueue.</title><desc>One GPU: the worker lives inside EngineCore. N GPUs: EngineCore starts one worker process per GPU.</desc>
 <defs><marker id="vl00b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="vl00ba" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="120" y="22" text-anchor="middle">1 GPU: 2 processes</text>
 <text class="h" x="360" y="22" text-anchor="middle">N GPUs: 2 + N</text>
@@ -185,6 +187,8 @@ flowchart TD
 
 ```mermaid
 sequenceDiagram
+    accTitle: The life of one request
+    accDescr: Sequence: POST chat completion; chat template, tokenize, build EngineCoreRequest; add request over ZMQ; add to waiting queue, hash prompt blocks; schedule(); ...
     participant C as Client
     participant A as API server and AsyncLLM
     participant E as EngineCore
@@ -233,7 +237,7 @@ def engine_step(scheduler, executor):
 ```
 
 <figure class="dg">
-<svg viewBox="0 0 480 400" role="img" aria-label="One engine step in time order. The CPU runs schedule, then starts the forward pass without blocking, builds the grammar bitmask while the GPU runs, the GPU samples tokens, and the CPU runs update_from_output and sends outputs over ZMQ.">
+<svg viewBox="0 0 480 400" role="img" aria-label="One engine step in time order. The CPU runs schedule, then starts the forward pass without blocking, builds the grammar bitmask while the GPU runs, the GPU samples tokens, and the CPU runs update_from_output and sends outputs over ZMQ."><title>One engine step in time order. The CPU runs schedule, then starts the forward pass without blocking, builds the grammar bitmask while the GPU runs, the GPU samples tokens, and the CPU runs update_from_output and sends outputs over ZMQ.</title><desc>The forward pass starts without blocking, so the CPU builds grammar masks while the GPU works.</desc>
 <defs><marker id="vl00c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="vl00ca" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="vl00co" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="130" y="22" text-anchor="middle">CPU: EngineCore</text>
 <text class="h" x="360" y="22" text-anchor="middle">GPU: workers</text>
@@ -271,7 +275,7 @@ def engine_step(scheduler, executor):
 And the core of the scheduler, in one picture of numbers: each request has `num_tokens` (prompt plus generated) and `num_computed_tokens` (KV already in cache). Every step gives each request up to `num_tokens - num_computed_tokens` new tokens, until the step budget `max_num_batched_tokens` is used up. A long prompt simply takes several steps (chunked prefill). A decoding request takes 1 token per step (or 1 + k with speculative decoding).
 
 <figure class="dg">
-<svg viewBox="0 0 480 318" role="img" aria-label="A toy token budget of 8 tokens per step over 4 steps. Request B decodes 1 token each step. Request A&#x27;s 10-token prompt is split over steps 1 and 2. C joins in step 2 with 3 prompt tokens, D in step 3 with 5. After prefill each request takes 1 token per step.">
+<svg viewBox="0 0 480 318" role="img" aria-label="A toy token budget of 8 tokens per step over 4 steps. Request B decodes 1 token each step. Request A&#x27;s 10-token prompt is split over steps 1 and 2. C joins in step 2 with 3 prompt tokens, D in step 3 with 5. After prefill each request takes 1 token per step."><title>A toy token budget of 8 tokens per step over 4 steps. Request B decodes 1 token each step. Request A's 10-token prompt is split over steps 1 and 2. C joins in step 2 with 3 prompt tokens, D in step 3 with 5. After prefill each request takes 1 token per step.</title><desc>Each step fills the budget: A's long prompt is cut into chunks, decoding requests take 1 token, and new requests join at any step.</desc>
 <text class="h" x="20" y="22">Toy budget: 8 tokens per step</text>
 <text class="s m" x="20" y="62">step 1</text>
 <rect class="bxo" x="76" y="42" width="28" height="30"/>
@@ -374,6 +378,8 @@ And the core of the scheduler, in one picture of numbers: each request has `num_
 
 ```mermaid
 flowchart LR
+    accTitle: How the parts connect
+    accDescr: Flowchart: 01 Entrypoints; 02 Engine; 12 Config; 03 Scheduler; 04 KV cache; 13 Multimodal and LoRA; ...
     S01["01 Entrypoints"] --> S02["02 Engine"]
     S12["12 Config"] --> S02
     S02 --> S03["03 Scheduler"]
@@ -426,7 +432,7 @@ These came out of the code reading. Each one is explained in its section.
 | Spec decode | A cheap drafter guesses k tokens. The big model checks them all in one pass. |
 
 <figure class="dg">
-<svg viewBox="0 0 480 352" role="img" aria-label="Slot mapping with a toy block size of 4. Token 9 is in logical block 2 at offset 1. The block table 7, 2, 9 maps logical block 2 to physical block 9, whose slots are 36 to 39, so token 9 is written to slot 37.">
+<svg viewBox="0 0 480 352" role="img" aria-label="Slot mapping with a toy block size of 4. Token 9 is in logical block 2 at offset 1. The block table 7, 2, 9 maps logical block 2 to physical block 9, whose slots are 36 to 39, so token 9 is written to slot 37."><title>Slot mapping with a toy block size of 4. Token 9 is in logical block 2 at offset 1. The block table 7, 2, 9 maps logical block 2 to physical block 9, whose slots are 36 to 39, so token 9 is written to slot 37.</title><desc>Token 9 is in logical block 2 at offset 1; the block table maps that to physical block 9, so its K and V go to slot 9 × 4 + 1 = 37.</desc>
 <defs><marker id="vl00e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="vl00ea" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="22">Slot mapping (toy block size = 4)</text>
 <text class="s m" x="20" y="64">token</text>

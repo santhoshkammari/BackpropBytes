@@ -86,7 +86,7 @@ with cm as target:
 ```
 
 <figure class="dg">
-<svg viewBox="0 0 480 370" role="img" aria-label="with cm as target: __enter__ runs and its value binds to target, then the body runs. On a normal end __exit__ gets None, None, None and code goes on. On an exception __exit__ gets type, value, traceback; if it returns true the exception is swallowed, else it propagates.">
+<svg viewBox="0 0 480 370" role="img" aria-label="with cm as target: __enter__ runs and its value binds to target, then the body runs. On a normal end __exit__ gets None, None, None and code goes on. On an exception __exit__ gets type, value, traceback; if it returns true the exception is swallowed, else it propagates."><title>with cm as target: __enter__ runs and its value binds to target, then the body runs. On a normal end __exit__ gets None, None, None and code goes on. On an exception __exit__ gets type, value, traceback; if it returns true the exception is swallowed, else it propagates.</title><desc>__exit__ runs on both paths; only on the exception path does its return value matter, deciding swallow or propagate.</desc>
 <defs><marker id="d020a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="d020b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="d020c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker><marker id="d020d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="22">with cm as target: body</text>
 <rect class="bx" x="110" y="36" width="260" height="46" rx="6"/>
@@ -125,7 +125,7 @@ with cm as target:
 - Single use: each instance yields only once.
 
 <figure class="dg">
-<svg viewBox="0 0 480 320" role="img" aria-label="Timeline of a generator-based context manager. __enter__ calls next on the generator, which runs the setup and yields f. The yielded value binds to the as target. The body runs while the generator is paused at yield. __exit__ resumes the generator, which runs the cleanup.">
+<svg viewBox="0 0 480 320" role="img" aria-label="Timeline of a generator-based context manager. __enter__ calls next on the generator, which runs the setup and yields f. The yielded value binds to the as target. The body runs while the generator is paused at yield. __exit__ resumes the generator, which runs the cleanup."><title>Timeline of a generator-based context manager. __enter__ calls next on the generator, which runs the setup and yields f. The yielded value binds to the as target. The body runs while the generator is paused at yield. __exit__ resumes the generator, which runs the cleanup.</title><desc>Code before yield is the enter half, code after yield is the exit half, and the with body runs while the generator waits at yield.</desc>
 <defs><marker id="d020e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="d020f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="22">@contextmanager: one generator, two halves</text>
 <text class="s m" x="20" y="48">with statement (time ↓)</text>
@@ -160,7 +160,7 @@ with cm as target:
 - `pop_all()` transfers the stack — useful for "all or nothing" patterns.
 
 <figure class="dg">
-<svg viewBox="0 0 480 282" role="img" aria-label="An ExitStack gets a.__exit__ first, then b.__exit__, then a print callback. On close it runs them in reverse: the callback first, then b, then a.">
+<svg viewBox="0 0 480 282" role="img" aria-label="An ExitStack gets a.__exit__ first, then b.__exit__, then a print callback. On close it runs them in reverse: the callback first, then b, then a."><title>An ExitStack gets a.__exit__ first, then b.__exit__, then a print callback. On close it runs them in reverse: the callback first, then b, then a.</title><desc>Callbacks run in reverse order of registration, so the last thing opened is the first thing cleaned up.</desc>
 <defs><marker id="d020g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="22">ExitStack: last in, first out</text>
 <text class="s mono" x="20" y="48">stack.enter_context(open('a'))</text>

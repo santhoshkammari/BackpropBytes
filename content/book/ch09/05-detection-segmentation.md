@@ -8,6 +8,8 @@ Detection finds *what* objects are in an image and *where* (boxes). Segmentation
 ## Picture
 ```mermaid
 flowchart TD
+    accTitle: Detection & Segmentation
+    accDescr: Flowchart: Image; Backbone CNN or Transformer; Detection: boxes + classes; Segmentation: label per pixel; Two-stage Faster R-CNN: RPN then classify; One-stage YOLO, SSD, RetinaNet ...
   A["Image"] --> B["Backbone CNN or Transformer"]
   B --> C["Detection: boxes + classes"]
   B --> D["Segmentation: label per pixel"]
@@ -65,7 +67,7 @@ Warehouse example: model predicts forklift box, but right side is too wide. If p
 Subtle limit: if boxes do not overlap, IoU is zero. Close miss and totally wrong look same. That led to **GIoU** (Generalized IoU), **DIoU** (Distance IoU), and **CIoU** (Complete IoU), which also use distance and aspect ratio. These often serve as regression losses during training, helping box prediction converge faster.
 
 <figure class="dg">
-<svg viewBox="0 0 480 260" role="img" aria-label="Left: a truth box and a predicted box, each 5 by 5, overlap in a 4 by 4 square, so IoU is 16 over 34, about 0.47. Right: a close miss and a far miss both get IoU 0.">
+<svg viewBox="0 0 480 260" role="img" aria-label="Left: a truth box and a predicted box, each 5 by 5, overlap in a 4 by 4 square, so IoU is 16 over 34, about 0.47. Right: a close miss and a far miss both get IoU 0."><title>Left: a truth box and a predicted box, each 5 by 5, overlap in a 4 by 4 square, so IoU is 16 over 34, about 0.47. Right: a close miss and a far miss both get IoU 0.</title><desc>IoU divides the shared area by the total area; when boxes do not touch it is 0 however close they are, which GIoU, DIoU and CIoU fix.</desc>
 <text class="h" x="20" y="24">IoU = overlap / union</text>
 <rect class="bx" x="30" y="50" width="100" height="100"/>
 <rect class="bxa" x="50" y="70" width="100" height="100"/>
@@ -106,7 +108,7 @@ Idea is simple. Sort predicted boxes by confidence. Keep most confident box. Rem
 NMS usually works. Weakness: real overlap. Two workers standing close may have high-IoU correct boxes, so NMS may suppress valid detection. **Soft-NMS** helps by decaying scores instead of deleting boxes. DETR removes NMS entirely with different approach.
 
 <figure class="dg">
-<svg viewBox="0 0 480 270" role="img" aria-label="Before NMS three boxes: two overlapping boxes on one forklift with scores 0.92 and 0.85, and one box with score 0.55 on a nearby object. After NMS the 0.85 box is removed.">
+<svg viewBox="0 0 480 270" role="img" aria-label="Before NMS three boxes: two overlapping boxes on one forklift with scores 0.92 and 0.85, and one box with score 0.55 on a nearby object. After NMS the 0.85 box is removed."><title>Before NMS three boxes: two overlapping boxes on one forklift with scores 0.92 and 0.85, and one box with score 0.55 on a nearby object. After NMS the 0.85 box is removed.</title><desc>NMS keeps the most confident box, then removes any box that overlaps a kept box above IoU 0.5; a box on a different object survives.</desc>
 <text class="h" x="20" y="24">Before NMS</text>
 <rect class="bxa" x="40" y="56" width="110" height="80"/>
 <rect class="ln dash" x="50" y="62" width="110" height="80"/>
@@ -174,7 +176,7 @@ RPN is light — only few convolutional layers — and shares backbone features,
 In 18 months, jump was huge. R-CNN: 47 seconds per image, four separate stages, SVMs, external proposals. Faster R-CNN: 200 milliseconds per image, fully differentiable, one network. Same core idea — propose then classify. Engineering changed from "research prototype" to production foundation.
 
 <figure class="dg">
-<svg viewBox="0 0 480 300" role="img" aria-label="Three pipelines. R-CNN: Selective Search makes 2,000 crops, the CNN runs 2,000 times, then SVM, 47 seconds per image. Fast R-CNN: the CNN runs once, Selective Search takes about 2 seconds on CPU, RoI Pool feeds class and box heads. Faster R-CNN: CNN once, RPN about 10 ms, RoI Align, heads, 0.2 seconds per image.">
+<svg viewBox="0 0 480 300" role="img" aria-label="Three pipelines. R-CNN: Selective Search makes 2,000 crops, the CNN runs 2,000 times, then SVM, 47 seconds per image. Fast R-CNN: the CNN runs once, Selective Search takes about 2 seconds on CPU, RoI Pool feeds class and box heads. Faster R-CNN: CNN once, RPN about 10 ms, RoI Align, heads, 0.2 seconds per image."><title>Three pipelines. R-CNN: Selective Search makes 2,000 crops, the CNN runs 2,000 times, then SVM, 47 seconds per image. Fast R-CNN: the CNN runs once, Selective Search takes about 2 seconds on CPU, RoI Pool feeds class and box heads. Faster R-CNN: CNN once, RPN about 10 ms, RoI Align, heads, 0.2 seconds per image.</title><desc>Each step removes the slowest part: 2,000 CNN runs become one, then Selective Search on CPU becomes a small RPN on the shared features.</desc>
 <defs><marker id="b0905c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="24">R-CNN: 47 s per image</text>
 <rect class="bx" x="20" y="34" width="100" height="44" rx="5"/><text class="s" x="70" y="52" text-anchor="middle">Sel. Search</text><text class="s m" x="70" y="70" text-anchor="middle">2,000 crops</text>
@@ -234,7 +236,7 @@ Input image → CNN backbone → S × S × (B × 5 + C) tensor
 Back to warehouse. With 7×7 grid, image splits into 49 cells. Forklift whose center lands in cell (3, 4) gets detected by that cell. Cell predicts two boxes and confidence scores, and class distribution says "98% forklift." Full detection happens in one shot — no proposals, no second stage.
 
 <figure class="dg">
-<svg viewBox="0 0 480 280" role="img" aria-label="A 7 by 7 grid over the image. The forklift center falls in cell (3, 4). That cell outputs 30 numbers: two boxes of 5 numbers each and 20 class probabilities. The whole output is 7 by 7 by 30.">
+<svg viewBox="0 0 480 280" role="img" aria-label="A 7 by 7 grid over the image. The forklift center falls in cell (3, 4). That cell outputs 30 numbers: two boxes of 5 numbers each and 20 class probabilities. The whole output is 7 by 7 by 30."><title>A 7 by 7 grid over the image. The forklift center falls in cell (3, 4). That cell outputs 30 numbers: two boxes of 5 numbers each and 20 class probabilities. The whole output is 7 by 7 by 30.</title><desc>The cell that holds an object's center predicts it: B = 2 boxes of 5 numbers plus C = 20 class scores, so the output is 7 × 7 × 30.</desc>
 <defs><marker id="b0905d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="24">7 × 7 grid = 49 cells</text>
 <rect class="bx" x="20" y="44" width="196" height="196"/>
@@ -319,7 +321,7 @@ FL(p) = -(1 - p)^γ × log(p)
 `(1 - p)^γ` acts as dynamic difficulty weight. Easier example means higher model confidence, so loss gets crushed harder. Training compute shifts naturally toward hard, informative examples.
 
 <figure class="dg">
-<svg viewBox="0 0 480 290" role="img" aria-label="Loss against p, the probability of the true class. Cross-entropy and focal loss with gamma 2. At p 0.3 focal loss keeps about half of the loss; at p 0.95 it is near zero.">
+<svg viewBox="0 0 480 290" role="img" aria-label="Loss against p, the probability of the true class. Cross-entropy and focal loss with gamma 2. At p 0.3 focal loss keeps about half of the loss; at p 0.95 it is near zero."><title>Loss against p, the probability of the true class. Cross-entropy and focal loss with gamma 2. At p 0.3 focal loss keeps about half of the loss; at p 0.95 it is near zero.</title><desc>Focal loss multiplies cross-entropy by (1 − p)²: hard examples keep most of their loss, confident easy ones drop to almost nothing.</desc>
 <line class="ln" x1="60" y1="230" x2="450" y2="230"/>
 <line class="ln" x1="60" y1="230" x2="60" y2="36"/>
 <line class="gr dash" x1="60" y1="166.7" x2="440" y2="166.7"/>
@@ -375,7 +377,7 @@ Image → CNN backbone → Feature map → Flatten to sequence
 Key idea is **bipartite matching**. During training, DETR uses Hungarian algorithm to find optimal one-to-one assignment between N predictions and ground-truth objects. Each object matches exactly one prediction slot. Unmatched slots learn "no object." Duplicate detections disappear *by design*, so NMS is unnecessary.
 
 <figure class="dg">
-<svg viewBox="0 0 480 290" role="img" aria-label="DETR has N prediction slots. Hungarian matching links slot 2 to the forklift and slot 5 to the worker, one to one. All other slots are trained to say no object.">
+<svg viewBox="0 0 480 290" role="img" aria-label="DETR has N prediction slots. Hungarian matching links slot 2 to the forklift and slot 5 to the worker, one to one. All other slots are trained to say no object."><title>DETR has N prediction slots. Hungarian matching links slot 2 to the forklift and slot 5 to the worker, one to one. All other slots are trained to say no object.</title><desc>Hungarian matching pairs each real object with exactly one slot; every other slot learns "no object", so duplicates are trained away.</desc>
 <defs><marker id="b0905f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="b0905g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="24">N slots</text>
 <text class="h" x="320" y="24">ground truth</text>
@@ -470,7 +472,7 @@ Panoptic segmentation unifies both flavors. Scene splits into **stuff** (amorpho
 | **Panoptic** | Both, for everything | Floor (stuff) + Pallet 1, Pallet 2, Worker 1 (things) | More complex training and evaluation |
 
 <figure class="dg">
-<svg viewBox="0 0 480 220" role="img" aria-label="Three panels of the same scene with two workers on a floor. Semantic: both workers are one worker blob and the floor is labelled. Instance: W1 and W2 are separate, the floor has no label. Panoptic: floor as stuff plus W1 and W2 as things.">
+<svg viewBox="0 0 480 220" role="img" aria-label="Three panels of the same scene with two workers on a floor. Semantic: both workers are one worker blob and the floor is labelled. Instance: W1 and W2 are separate, the floor has no label. Panoptic: floor as stuff plus W1 and W2 as things."><title>Three panels of the same scene with two workers on a floor. Semantic: both workers are one worker blob and the floor is labelled. Instance: W1 and W2 are separate, the floor has no label. Panoptic: floor as stuff plus W1 and W2 as things.</title><desc>Semantic labels classes but merges touching workers; instance splits W1 and W2 but skips the floor; panoptic does both.</desc>
 <text class="h" x="20" y="24">Semantic</text>
 <text class="h" x="174" y="24">Instance</text>
 <text class="h" x="328" y="24">Panoptic</text>
@@ -550,7 +552,7 @@ Encoder-decoder alone is not special — FCN had that. U-Net magic is **skip con
 What does this do? Bottleneck features (1024 channels, tiny spatial map) hold strong semantics — "this region is tumor" — but almost no spatial precision. Encoder features at same scale hold exact spatial structure — "edge exists at these coordinates" — but weaker semantics. Concatenation gives decoder *both*: high-level "what" from deep features and fine-grained "where" from encoder skip. Later convolutions learn fusion.
 
 <figure class="dg">
-<svg viewBox="0 0 480 270" role="img" aria-label="Deepest U-Net decoder level. The 1024-channel bottleneck is up-sampled to 512 channels. The 512-channel encoder skip is copied across. Concatenation gives 1024 channels, then two 3 by 3 convs give 512 channels.">
+<svg viewBox="0 0 480 270" role="img" aria-label="Deepest U-Net decoder level. The 1024-channel bottleneck is up-sampled to 512 channels. The 512-channel encoder skip is copied across. Concatenation gives 1024 channels, then two 3 by 3 convs give 512 channels."><title>Deepest U-Net decoder level. The 1024-channel bottleneck is up-sampled to 512 channels. The 512-channel encoder skip is copied across. Concatenation gives 1024 channels, then two 3 by 3 convs give 512 channels.</title><desc>At each level the decoder stacks the encoder's sharp "where" maps next to its upsampled "what" maps, doubling the channels before the convs.</desc>
 <defs><marker id="b0905h" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b0905i" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="s m" x="20" y="22">width = channels, height = map size</text>
 <rect class="bxo" x="20" y="70" width="40" height="100"/>

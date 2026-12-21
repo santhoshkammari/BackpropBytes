@@ -5,6 +5,8 @@ After it, you can design an ML system end to end, ship a model safely, keep it h
 
 ```mermaid
 flowchart LR
+    accTitle: Chapter 15: ML Systems & Production
+    accDescr: Flowchart: 1. ML System Design problem to ML formulation three metric layers retrieve then rank; 2. Data Infrastructure lakehouse and pipelines feature stores validation gates; 3. ...
   S1["1. ML System Design<br/>problem to ML formulation<br/>three metric layers<br/>retrieve then rank"]
   S2["2. Data Infrastructure<br/>lakehouse and pipelines<br/>feature stores<br/>validation gates"]
   S3["3. Model Development<br/>baselines and tracking<br/>reproducibility and HPO<br/>registry and A/B tests"]
@@ -18,7 +20,7 @@ flowchart LR
 ```
 
 <figure class="dg">
-<svg viewBox="0 0 480 350" role="img" aria-label="Chapter map. Design leads to data, then model development, then deployment, then monitoring. MLOps closes the loop from monitoring back to data and retraining. Foundation-model apps are the other path from design: integrate instead of train. Infrastructure runs underneath training and serving. Nice-to-know topics surround the whole system.">
+<svg viewBox="0 0 480 350" role="img" aria-label="Chapter map. Design leads to data, then model development, then deployment, then monitoring. MLOps closes the loop from monitoring back to data and retraining. Foundation-model apps are the other path from design: integrate instead of train. Infrastructure runs underneath training and serving. Nice-to-know topics surround the whole system."><title>Chapter map. Design leads to data, then model development, then deployment, then monitoring. MLOps closes the loop from monitoring back to data and retraining. Foundation-model apps are the other path from design: integrate instead of train. Infrastructure runs underneath training and serving. Nice-to-know topics surround the whole system.</title><desc>Sections 1 to 4 and 6 follow one model from idea to production, MLOps closes the loop, and the rest wrap around it.</desc>
 <defs><marker id="b1500a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="b1500b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b1500c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="16" y="22">How the nine sections fit</text>
 <rect class="bx dash" x="10" y="32" width="460" height="290" rx="10"/>

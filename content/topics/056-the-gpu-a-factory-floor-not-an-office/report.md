@@ -157,7 +157,7 @@ Top GPU:
 ```
 
 <figure class="dg">
-<svg viewBox="0 0 480 392" role="img" aria-label="A grid of blocks; block 0 holds warps of 32 threads each. Below, each SM runs blocks, has its own shared memory, and all SMs share global memory.">
+<svg viewBox="0 0 480 392" role="img" aria-label="A grid of blocks; block 0 holds warps of 32 threads each. Below, each SM runs blocks, has its own shared memory, and all SMs share global memory."><title>A grid of blocks; block 0 holds warps of 32 threads each. Below, each SM runs blocks, has its own shared memory, and all SMs share global memory.</title><desc>Software side: a grid splits into blocks, blocks into warps of 32 threads. Hardware side: each SM runs whole blocks and has its own shared memory; all SMs share the slow global memory.</desc>
 <text class="h" x="20" y="24">Software: grid → block → warp → thread</text>
 <rect class="bx" x="20" y="36" width="440" height="150" rx="5"/>
 <text class="s m" x="30" y="56">grid (one kernel launch)</text>
@@ -226,7 +226,7 @@ Top GPU:
 - 4B training ≈ 85 GB: weights + grads + optimizer states + activations.
 
 <figure class="dg">
-<svg viewBox="0 0 480 300" role="img" aria-label="Bars: a register read waits about 1 cycle, shared memory 10 to 20, HBM 400 to 800 cycles. VRAM: 70B weights in BF16 need 140 GB; 4B training needs about 85 GB, of which weights are 8 GB.">
+<svg viewBox="0 0 480 300" role="img" aria-label="Bars: a register read waits about 1 cycle, shared memory 10 to 20, HBM 400 to 800 cycles. VRAM: 70B weights in BF16 need 140 GB; 4B training needs about 85 GB, of which weights are 8 GB."><title>Bars: a register read waits about 1 cycle, shared memory 10 to 20, HBM 400 to 800 cycles. VRAM: 70B weights in BF16 need 140 GB; 4B training needs about 85 GB, of which weights are 8 GB.</title><desc>Top: a read from HBM waits hundreds of times longer than a register read. Bottom: in training, gradients, optimizer states and activations dwarf the 8 GB of weights.</desc>
 <text class="h" x="20" y="24">Wait per read, in cycles (to scale)</text>
 <text x="20" y="60">register</text>
 <rect class="bxo" x="110" y="44" width="3" height="22"/>
@@ -261,7 +261,7 @@ Top GPU:
 - Memory bound: ReLU, pooling, elementwise.
 
 <figure class="dg">
-<svg viewBox="0 0 480 280" role="img" aria-label="A roofline sketch: speed rises with ops per byte until the ridge at BW_math over BW_mem, then stays flat at peak math speed. ReLU and pooling sit on the rising memory-bound side; matmul sits on the flat math-bound roof.">
+<svg viewBox="0 0 480 280" role="img" aria-label="A roofline sketch: speed rises with ops per byte until the ridge at BW_math over BW_mem, then stays flat at peak math speed. ReLU and pooling sit on the rising memory-bound side; matmul sits on the flat math-bound roof."><title>A roofline sketch: speed rises with ops per byte until the ridge at BW_math over BW_mem, then stays flat at peak math speed. ReLU and pooling sit on the rising memory-bound side; matmul sits on the flat math-bound roof.</title><desc>Left of the ridge the GPU waits on memory (ReLU, pooling); right of it the math units are the limit (matmul).</desc>
 <path class="ln" d="M60,30 V230 H450"/>
 <text class="s m" x="40" y="130" text-anchor="middle" transform="rotate(-90 40 130)">speed (FLOP/s)</text>
 <text class="s m" x="450" y="268" text-anchor="end">#ops / #bytes →</text>

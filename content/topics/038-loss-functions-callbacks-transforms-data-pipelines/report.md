@@ -23,7 +23,7 @@ The ML training loop is normally written by hand; the single idea that makes it 
 - Typical use: logging losses/metrics after each epoch. Advanced use: each hyperparameter tweak written in its own callback.
 
 <figure class="dg">
-<svg viewBox="0 0 480 432" role="img" aria-label="Nested training loop with callback events: on_train_begin and on_train_end wrap the whole run, on_epoch_begin and on_epoch_end wrap each epoch, and inside each batch on_batch_begin, then model forward, on_loss_begin and on_loss_end around loss_func, backward, on_step_begin and on_step_end around optimizer.step, zero_grad, and on_batch_end.">
+<svg viewBox="0 0 480 432" role="img" aria-label="Nested training loop with callback events: on_train_begin and on_train_end wrap the whole run, on_epoch_begin and on_epoch_end wrap each epoch, and inside each batch on_batch_begin, then model forward, on_loss_begin and on_loss_end around loss_func, backward, on_step_begin and on_step_end around optimizer.step, zero_grad, and on_batch_end."><title>Nested training loop with callback events: on_train_begin and on_train_end wrap the whole run, on_epoch_begin and on_epoch_end wrap each epoch, and inside each batch on_batch_begin, then model forward, on_loss_begin and on_loss_end around loss_func, backward, on_step_begin and on_step_end around optimizer.step, zero_grad, and on_batch_end.</title><desc>The loop owns the order of steps; each callback event is a fixed hook point where your handler runs.</desc>
 <defs><marker id="d051am0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="s mono" x="20" y="24">train(train_dl, model, epochs, optimizer, loss_func)</text>
 <rect class="bx" x="20" y="40" width="440" height="382" rx="6"/>
@@ -63,6 +63,8 @@ The ML training loop is normally written by hand; the single idea that makes it 
 
 ```mermaid
 sequenceDiagram
+    accTitle: Source 2: fastai's Runner — the loop as higher-order function
+    accDescr: Sequence: loss_func(pred, yb); loss; self('after_loss'); loss.backward(); self('after_backward'); ...
     participant R as Runner.one_batch
     participant L as loss_func
     participant C as cbs (callbacks)
@@ -85,7 +87,7 @@ sequenceDiagram
 - Registering: `Trainer(callbacks=[EpochLoggerCallback(...)], ...)` or `trainer.add_callback(MyCallback)`. Stacking multiple callbacks.
 
 <figure class="dg">
-<svg viewBox="0 0 480 376" role="img" aria-label="Hugging Face Trainer calls a callback at on_step_end with args, state and control. The callback reads state but cannot change the forward pass; it can only set flags on control, such as should_training_stop, which the Trainer checks and then stops.">
+<svg viewBox="0 0 480 376" role="img" aria-label="Hugging Face Trainer calls a callback at on_step_end with args, state and control. The callback reads state but cannot change the forward pass; it can only set flags on control, such as should_training_stop, which the Trainer checks and then stops."><title>Hugging Face Trainer calls a callback at on_step_end with args, state and control. The callback reads state but cannot change the forward pass; it can only set flags on control, such as should_training_stop, which the Trainer checks and then stops.</title><desc>A Hugging Face callback only reads state and flips control flags; the Trainer decides what to do with them.</desc>
 <defs><marker id="d051cm0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="d051cm1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="d051cm2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="110" y="24" text-anchor="middle">Trainer</text>
 <text class="h" x="370" y="24" text-anchor="middle">TrainerCallback</text>

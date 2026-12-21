@@ -10,7 +10,7 @@
 **Trapping Rain Water (LeetCode 42)** asks: given an elevation map of bars (each width 1), how much rainwater collects after it rains? "Water gets trapped between bars when there are taller bars on both sides that can act as walls. For any position `i`, water can be trapped above it if there exists a taller bar somewhere to its left and another taller bar somewhere to its right." "The amount of water that can be trapped at position `i` is determined by the **minimum height of the tallest bars on both sides minus the height of the current bar**." (AlgoMonster: https://algo.monster/liteproblems/42.) Example: `[0,1,0,2,1,0,1,3,2,1,2,1]` → **6** units. This is the opposite-end two-pointer pattern's *accumulation* problem — the geometric sibling of item 222's Container (which *finds the best pair*), here we *sum the water at every position*.
 
 <figure class="dg">
-<svg viewBox="0 0 448 214" role="img" aria-label="Elevation map 0,1,0,2,1,0,1,3,2,1,2,1 with water cells shaded: 1 unit at index 2, 1 at 4, 2 at 5, 1 at 6, 1 at 9. Total 6 units.">
+<svg viewBox="0 0 448 214" role="img" aria-label="Elevation map 0,1,0,2,1,0,1,3,2,1,2,1 with water cells shaded: 1 unit at index 2, 1 at 4, 2 at 5, 1 at 6, 1 at 9. Total 6 units."><title>Elevation map 0,1,0,2,1,0,1,3,2,1,2,1 with water cells shaded: 1 unit at index 2, 1 at 4, 2 at 5, 1 at 6, 1 at 9. Total 6 units.</title><desc>Water sits in the dips, only where a taller bar stands on both sides.</desc>
 <text class="s" x="32" y="24">[0,1,0,2,1,0,1,3,2,1,2,1] → 6 units</text>
 <line class="gr" x1="32" y1="150" x2="416" y2="150"/>
 <rect class="fm" x="65" y="119" width="30" height="30"/>
@@ -65,7 +65,7 @@ codeanddebug (https://codeanddebug.in/blog/trapping-rain-water/) presents the th
 AlgoMonster presents the two-array version as its primary (a DP-style prefix/suffix approach), with the same `left[i]`/`right[i]` arrays and the worked table (below). The two-pointer is the O(1) space *optimization* that drops the two arrays to two running maxima.
 
 <figure class="dg">
-<svg viewBox="0 0 470 214" role="img" aria-label="Table for the 12-bar example: heights, prefixMax from the left, suffixMax from the right, their minimum, and water = minimum minus height. Water is 1, 1, 2, 1, 1 at indexes 2, 4, 5, 6, 9; total 6.">
+<svg viewBox="0 0 470 214" role="img" aria-label="Table for the 12-bar example: heights, prefixMax from the left, suffixMax from the right, their minimum, and water = minimum minus height. Water is 1, 1, 2, 1, 1 at indexes 2, 4, 5, 6, 9; total 6."><title>Table for the 12-bar example: heights, prefixMax from the left, suffixMax from the right, their minimum, and water = minimum minus height. Water is 1, 1, 2, 1, 1 at indexes 2, 4, 5, 6, 9; total 6.</title><desc>Two max arrays give each bar its water level; subtract the bar height and add up.</desc>
 <text class="s m" x="12" y="34">i</text>
 <text class="s mono m" x="115" y="34" text-anchor="middle">0</text>
 <text class="s mono m" x="145" y="34" text-anchor="middle">1</text>
@@ -190,7 +190,7 @@ class Solution:
 (codeanddebug — "We always process the side that is shorter because that side limits the water level there. If the current bar on that side is lower than the recorded max for that side, the difference is the water trapped on top of that bar." Hello Interview's equivalent initializes `leftMax,rightMax` to the end values; the logic is identical.) **O(n) time, O(1) space** — "fastest and most memory-efficient."
 
 <figure class="dg">
-<svg viewBox="0 0 470 250" role="img" aria-label="Two-pointer run on the 12-bar example. Each bar shows the step at which it is settled and which pointer settled it. The left pointer settles indexes 0 to 6, the right pointer settles 11, 10, 9, 8, and they meet at index 7, the tallest bar.">
+<svg viewBox="0 0 470 250" role="img" aria-label="Two-pointer run on the 12-bar example. Each bar shows the step at which it is settled and which pointer settled it. The left pointer settles indexes 0 to 6, the right pointer settles 11, 10, 9, 8, and they meet at index 7, the tallest bar."><title>Two-pointer run on the 12-bar example. Each bar shows the step at which it is settled and which pointer settled it. The left pointer settles indexes 0 to 6, the right pointer settles 11, 10, 9, 8, and they meet at index 7, the tallest bar.</title><desc>Each step settles the bar on the lower side; the pointers meet at the tallest bar, index 7.</desc>
 <text class="s m" x="10" y="22">step at which each bar is settled</text>
 <line class="gr" x1="72" y1="130" x2="456" y2="130"/>
 <rect class="fm" x="105" y="103" width="30" height="26"/>
@@ -270,7 +270,7 @@ The DP table (left = tallest-from-left, right = tallest-from-right):
 **Total = 0+3+1+3+0 = 7.** ASCII: `# ≈ ≈ ≈ # / # ≈ # ≈ # / # ≈ # ≈ # / 3 0 2 0 4` — water 3 above idx1, 1 above idx2, 3 above idx3. (This is the same "shorter wall caps the level" as Container, but now summed over every position.)
 
 <figure class="dg">
-<svg viewBox="0 0 440 214" role="img" aria-label="Bars 3, 0, 2, 0, 4. The water level is min(3, 4) = 3. Water is 3 above index 1, 1 above index 2, and 3 above index 3, total 7.">
+<svg viewBox="0 0 440 214" role="img" aria-label="Bars 3, 0, 2, 0, 4. The water level is min(3, 4) = 3. Water is 3 above index 1, 1 above index 2, and 3 above index 3, total 7."><title>Bars 3, 0, 2, 0, 4. The water level is min(3, 4) = 3. Water is 3 above index 1, 1 above index 2, and 3 above index 3, total 7.</title><desc>The lower outer wall, 3, sets the level; each bar holds level minus its height.</desc>
 <rect class="fm" x="41" y="143" width="38" height="26"/>
 <rect class="fm" x="41" y="115" width="38" height="26"/>
 <rect class="fm" x="41" y="87" width="38" height="26"/>

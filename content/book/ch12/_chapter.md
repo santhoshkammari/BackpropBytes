@@ -5,6 +5,8 @@ After this chapter you can read a new model paper, design a RAG or agent system,
 
 ```mermaid
 flowchart TD
+    accTitle: Chapter 12: Large Language Models
+    accDescr: Flowchart: 1. LLM Training data cleaning, BPE, next-token loss, scaling laws; 2. LLM Families and Architecture decoder-only, RoPE, GQA, MoE; 3. Prompt Engineering few-shot, CoT, ...
   S1["1. LLM Training<br/>data cleaning, BPE, next-token loss, scaling laws"] --> S2["2. LLM Families and Architecture<br/>decoder-only, RoPE, GQA, MoE"]
   S2 --> S3["3. Prompt Engineering<br/>few-shot, CoT, structured output, injection"]
   S3 --> S4["4. Reasoning and Inference-Time Scaling<br/>self-consistency, thinking tokens, PRM"]
@@ -19,7 +21,7 @@ flowchart TD
 ```
 
 <figure class="dg">
-<svg viewBox="0 0 480 452" role="img" aria-label="Map of chapter 12 in five stages, top to bottom: build the model (1 Training, 2 Architecture), use it well (3 Prompting, 4 Reasoning, 5 RAG), make it safe, cheap and fast (6 Alignment, 7 Efficient, 8 Serving), build systems (9 Agents, 10 Evaluation), look ahead (11 Emerging, 12 Nice to know). Dashed links: 1 to 11, 3 to 9, 2 to 8.">
+<svg viewBox="0 0 480 452" role="img" aria-label="Map of chapter 12 in five stages, top to bottom: build the model (1 Training, 2 Architecture), use it well (3 Prompting, 4 Reasoning, 5 RAG), make it safe, cheap and fast (6 Alignment, 7 Efficient, 8 Serving), build systems (9 Agents, 10 Evaluation), look ahead (11 Emerging, 12 Nice to know). Dashed links: 1 to 11, 3 to 9, 2 to 8."><title>Map of chapter 12 in five stages, top to bottom: build the model (1 Training, 2 Architecture), use it well (3 Prompting, 4 Reasoning, 5 RAG), make it safe, cheap and fast (6 Alignment, 7 Efficient, 8 Serving), build systems (9 Agents, 10 Evaluation), look ahead (11 Emerging, 12 Nice to know). Dashed links: 1 to 11, 3 to 9, 2 to 8.</title><desc>The twelve sections in five stages; dashed links mark later sections that build on earlier ones (data for small models, prompts for agents, architecture for serving).</desc>
 <defs><marker id="b1200aa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="b1200a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="gr dash" x="26" y="10" width="428" height="72" rx="4"/>
 <text class="s m" x="34" y="26">build the model</text>

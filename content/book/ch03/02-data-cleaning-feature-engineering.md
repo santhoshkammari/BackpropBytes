@@ -6,6 +6,8 @@ Cleaning decides what the model sees. Feature engineering decides how it sees it
 ## Picture
 ```mermaid
 flowchart LR
+    accTitle: Data Cleaning & Feature Engineering
+    accDescr: Flowchart: Messy apartment data; Missing values median, MICE; Outliers IQR rule, Winsorize; Scaling Standard, MinMax, Robust; Skew fix log1p, Yeo-Johnson; Encoding one-hot, ...
   A["Messy apartment data"] --> B["Missing values<br/>median, MICE"]
   B --> C["Outliers<br/>IQR rule, Winsorize"]
   C --> D["Scaling<br/>Standard, MinMax, Robust"]
@@ -43,7 +45,7 @@ df = pd.DataFrame(data)
 Six rows. Already disaster. One apartment has no square footage. "Midtown" appears three different ways. Parking column mixes strings and integers. One apartment listed at $15/month — typo or deal of century.
 
 <figure class="dg">
-<svg viewBox="0 0 480 280" role="img" aria-label="The apartment table with problem cells highlighted: one missing sqft, Midtown written three ways, parking mixing yes, Yes, 1 and YES, and a rent of 15 dollars.">
+<svg viewBox="0 0 480 280" role="img" aria-label="The apartment table with problem cells highlighted: one missing sqft, Midtown written three ways, parking mixing yes, Yes, 1 and YES, and a rent of 15 dollars."><title>The apartment table with problem cells highlighted: one missing sqft, Midtown written three ways, parking mixing yes, Yes, 1 and YES, and a rent of 15 dollars.</title><desc>The highlighted cells are the mess: a gap, mixed spellings, mixed types and an impossible rent.</desc>
 <text class="h" x="20" y="22">What arrives: 6 rows, 4 problems</text>
 <rect class="bx" x="20" y="40" width="70" height="28" rx="0"/>
 <text class="s m" x="55" y="59" text-anchor="middle">sqft</text>
@@ -141,7 +143,7 @@ Median imputation replaces missing value with middle value of non-missing entrie
 When columns are correlated — neighborhood and parking tell you something about square footage — more sophisticated approach: **MICE** (Multiple Imputation by Chained Equations). MICE treats each column with missing values as prediction target, uses all other columns as predictors. Cycles through every incomplete column, re-imputing each using latest filled values from others, repeats for several iterations until imputations stabilize. Like group of friends collectively filling in each other's blanks, each pass getting more accurate.
 
 <figure class="dg">
-<svg viewBox="0 0 480 282" role="img" aria-label="MICE starts with a simple fill, then predicts each incomplete column from the others in turn, and repeats the cycle up to 10 times until values settle.">
+<svg viewBox="0 0 480 282" role="img" aria-label="MICE starts with a simple fill, then predicts each incomplete column from the others in turn, and repeats the cycle up to 10 times until values settle."><title>MICE starts with a simple fill, then predicts each incomplete column from the others in turn, and repeats the cycle up to 10 times until values settle.</title><desc>MICE fills one column at a time from the others, then loops until the fills settle.</desc>
 <defs><marker id="b0302a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b0302b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bx" x="120" y="14" width="240" height="34" rx="5"/><text class="s" x="240" y="35.2" text-anchor="middle">start: simple fill of gaps</text>
 <line class="ln" x1="240" y1="48" x2="240" y2="64" marker-end="url(#b0302a)"/>
@@ -190,7 +192,7 @@ outliers = df[(df["rent"] < lower_fence) | (df["rent"] > upper_fence)]
 $15 apartment flagged immediately. But IQR has limitations. Struggles with multimodal data — if apartments cluster into "studios" and "penthouses," IQR treats entire range as one group, can flag legitimate values in smaller cluster. Also over-flags in heavily skewed distributions, exactly where outliers are most interesting.
 
 <figure class="dg">
-<svg viewBox="0 0 480 240" role="img" aria-label="A number line of the six rents. The box spans Q1 1225 to Q3 1912.5. Fences sit at 194 and 2944. The 15 dollar rent falls below the low fence and is flagged.">
+<svg viewBox="0 0 480 240" role="img" aria-label="A number line of the six rents. The box spans Q1 1225 to Q3 1912.5. Fences sit at 194 and 2944. The 15 dollar rent falls below the low fence and is flagged."><title>A number line of the six rents. The box spans Q1 1225 to Q3 1912.5. Fences sit at 194 and 2944. The 15 dollar rent falls below the low fence and is flagged.</title><desc>With IQR 687.5 the low fence is about $194, so the $15 rent lands outside and gets flagged.</desc>
 <text class="h" x="20" y="22">IQR rule on the 6 rents</text>
 <line class="ln" x1="30" y1="150" x2="450" y2="150"/>
 <line class="ln" x1="54.7059" y1="150" x2="54.7059" y2="156"/>
@@ -241,7 +243,7 @@ Add "distance to downtown" feature. Square footage ranges 640–3,400. Distance 
 Not algorithm flaw. Algorithm doing exactly what told: compute distances. Flaw is letting scale of measurement — arbitrary human choice — influence result.
 
 <figure class="dg">
-<svg viewBox="0 0 480 226" role="img" aria-label="Raw sqft spans 2,760 units while miles spans 11.5, so sqft is about 240 times wider and dominates distance. After StandardScaler both have mean 0 and standard deviation 1.">
+<svg viewBox="0 0 480 226" role="img" aria-label="Raw sqft spans 2,760 units while miles spans 11.5, so sqft is about 240 times wider and dominates distance. After StandardScaler both have mean 0 and standard deviation 1."><title>Raw sqft spans 2,760 units while miles spans 11.5, so sqft is about 240 times wider and dominates distance. After StandardScaler both have mean 0 and standard deviation 1.</title><desc>Raw units let sqft drown out miles; after scaling both features count equally in a distance.</desc>
 <text class="h" x="20" y="22">Feature spans, as k-NN sees them</text>
 <text class="s m" x="20" y="52">raw</text>
 <text class="s" x="20" y="76">sqft 640–3,400</text>
@@ -287,7 +289,7 @@ Real-world numeric data loves long right tails. Rent prices, income, website tra
 **Log transform** compresses right tail, stretches left. Heavily skewed distribution often looks close to Gaussian after. Intuition: difference between $1,000 and $2,000 rent matters more than difference between $7,000 and $8,000. Log captures this — cares about *ratios* rather than absolute differences.
 
 <figure class="dg">
-<svg viewBox="0 0 480 230" role="img" aria-label="On a raw axis the steps from 1,000 to 2,000 and from 7,000 to 8,000 dollars have equal width. On a log1p axis the first gap is 0.69 and the second only 0.13.">
+<svg viewBox="0 0 480 230" role="img" aria-label="On a raw axis the steps from 1,000 to 2,000 and from 7,000 to 8,000 dollars have equal width. On a log1p axis the first gap is 0.69 and the second only 0.13."><title>On a raw axis the steps from 1,000 to 2,000 and from 7,000 to 8,000 dollars have equal width. On a log1p axis the first gap is 0.69 and the second only 0.13.</title><desc>Log squeezes the right tail: a doubling counts far more than the same dollar step at the top.</desc>
 <text class="h" x="20" y="22">Same $1,000 step, raw vs log</text>
 <text class="s m" x="20" y="50">raw rent</text>
 <line class="ln" x1="30" y1="70" x2="450" y2="70"/>
@@ -373,7 +375,7 @@ Problem with one-hot: explodes with high-cardinality features. 50,000 unique zip
 **Target Encoding** replaces each category with mean target value for that category. Midtown apartments average $2,050/month → "Midtown" becomes 2050. Handles high cardinality elegantly, packs signal into single column. Trap: computing means using same training data = leaking target into features. Model memorizes category-to-target mappings instead of learning generalizable patterns.
 
 <figure class="dg">
-<svg viewBox="0 0 480 234" role="img" aria-label="The neighborhood column encoded three ways: one-hot gives one 0 or 1 column per place, ordinal gives 0, 1, 2 with a fake order, and target encoding gives the mean rent per place, 2050 for Midtown.">
+<svg viewBox="0 0 480 234" role="img" aria-label="The neighborhood column encoded three ways: one-hot gives one 0 or 1 column per place, ordinal gives 0, 1, 2 with a fake order, and target encoding gives the mean rent per place, 2050 for Midtown."><title>The neighborhood column encoded three ways: one-hot gives one 0 or 1 column per place, ordinal gives 0, 1, 2 with a fake order, and target encoding gives the mean rent per place, 2050 for Midtown.</title><desc>One-hot keeps places equal, ordinal invents an order, target encoding packs mean rent into one column.</desc>
 <text class="h" x="20" y="22">One column, three encodings</text>
 <text class="s m" x="70" y="42" text-anchor="middle">value</text>
 <rect class="bx" x="20" y="50" width="100" height="28" rx="5"/><text class="s" x="70" y="68.2" text-anchor="middle">midtown</text>
@@ -474,7 +476,7 @@ df["month_cos"] = np.cos(2 * np.pi * df["list_month"] / 12)
 Need both sine and cosine — with only one, different months map to same value (sin is 0 for both month 6 and month 12). Together, create unique position on circle for every month. Same trick works for hour-of-day, day-of-week, anything that wraps around.
 
 <figure class="dg">
-<svg viewBox="0 0 480 310" role="img" aria-label="On a raw number line month 1 and month 12 are 11 apart. Placed on a circle with sine and cosine, December and January sit side by side.">
+<svg viewBox="0 0 480 310" role="img" aria-label="On a raw number line month 1 and month 12 are 11 apart. Placed on a circle with sine and cosine, December and January sit side by side."><title>On a raw number line month 1 and month 12 are 11 apart. Placed on a circle with sine and cosine, December and January sit side by side.</title><desc>Sine plus cosine put the months on a circle, so December and January become neighbours.</desc>
 <text class="h" x="20" y="18">Raw month vs circle</text>
 <line class="ln" x1="30" y1="70" x2="426" y2="70"/>
 <circle class="fa" cx="30" cy="70" r="4"/>
@@ -578,7 +580,7 @@ Leakage comes in three flavors, all insidious because metrics look *great* right
 **Train-test contamination** — most common. Happens when you preprocess (scale, encode, impute) using full dataset before splitting. Compute mean for imputation using all data = test set info leaks into training. Fix is mechanical: split first, then preprocess. Fit every transformer on training data only.
 
 <figure class="dg">
-<svg viewBox="0 0 476 240" role="img" aria-label="Wrong order: fit the scaler or imputer on all rows, then split, so test statistics leak in. Right order: split first, fit on train only, then transform train and test with the same parameters.">
+<svg viewBox="0 0 476 240" role="img" aria-label="Wrong order: fit the scaler or imputer on all rows, then split, so test statistics leak in. Right order: split first, fit on train only, then transform train and test with the same parameters."><title>Wrong order: fit the scaler or imputer on all rows, then split, so test statistics leak in. Right order: split first, fit on train only, then transform train and test with the same parameters.</title><desc>Split before you fit anything; the test set must never shape a transformer.</desc>
 <defs><marker id="b0302c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker><marker id="b0302d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="22">Wrong</text>
 <text class="h" x="256" y="22">Right</text>

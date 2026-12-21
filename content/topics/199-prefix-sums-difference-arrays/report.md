@@ -29,7 +29,7 @@ def psum(arr):
 ```
 
 <figure class="dg">
-<svg viewBox="0 0 440 250" role="img" aria-label="arr = 2, 4, 1, 3, 5 gives psums = 0, 2, 6, 7, 10, 15. The sum of arr[1..3] is psums[4] minus psums[1], 10 minus 2 = 8.">
+<svg viewBox="0 0 440 250" role="img" aria-label="arr = 2, 4, 1, 3, 5 gives psums = 0, 2, 6, 7, 10, 15. The sum of arr[1..3] is psums[4] minus psums[1], 10 minus 2 = 8."><title>arr = 2, 4, 1, 3, 5 gives psums = 0, 2, 6, 7, 10, 15. The sum of arr[1..3] is psums[4] minus psums[1], 10 minus 2 = 8.</title><desc>Each psums cell adds one more element; a range sum is the difference of two psums cells.</desc>
 <defs><marker id="d198am" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="22">Build once, then each query is 2 lookups</text>
 <text x="20" y="78">arr</text>
@@ -83,7 +83,7 @@ Two things to remember: (1) you must keep a **leading 0** (or pass `initial=0` t
 Two deeper facts from the Wikipedia article complete the picture. First, a prefix sum **generalizes to any binary associative operator ⊕** — which is why the *scan* primitive (used in functional languages and parallel algorithms) is not just about addition; you can scan for max, min, xor, or even multiplication (prefix *products*). Second, "prefix summation or partial summation form linear operators... their inverses are finite difference operators" — that single sentence is the conceptual bridge to difference arrays.
 
 <figure class="dg">
-<svg viewBox="0 0 480 250" role="img" aria-label="x = 2, 4, 1, 3, 5. Adding up gives psums 0, 2, 6, 7, 10, 15. Subtracting neighbours of psums gives 2, 4, 1, 3, 5 again.">
+<svg viewBox="0 0 480 250" role="img" aria-label="x = 2, 4, 1, 3, 5. Adding up gives psums 0, 2, 6, 7, 10, 15. Subtracting neighbours of psums gives 2, 4, 1, 3, 5 again."><title>x = 2, 4, 1, 3, 5. Adding up gives psums 0, 2, 6, 7, 10, 15. Subtracting neighbours of psums gives 2, 4, 1, 3, 5 again.</title><desc>Prefix sum turns x into psums; differences of neighbours turn psums back into x.</desc>
 <defs><marker id="d198bm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="d198bn" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="22">Prefix sum and difference undo each other</text>
 <text x="20" y="62">x</text>
@@ -147,7 +147,7 @@ diff[r + 1] -= updateValue;
 Total: **O(N + Q)** — O(1) per update, O(N) to materialize.
 
 <figure class="dg">
-<svg viewBox="0 0 480 250" role="img" aria-label="Array of size 5, 1-indexed. Update +3 on [2,4] sets diff[2] += 3 and diff[5] -= 3. Update +2 on [3,5] sets diff[3] += 2 and diff[6] -= 2. Prefix sum of diff gives 0, 3, 5, 5, 2.">
+<svg viewBox="0 0 480 250" role="img" aria-label="Array of size 5, 1-indexed. Update +3 on [2,4] sets diff[2] += 3 and diff[5] -= 3. Update +2 on [3,5] sets diff[3] += 2 and diff[6] -= 2. Prefix sum of diff gives 0, 3, 5, 5, 2."><title>Array of size 5, 1-indexed. Update +3 on [2,4] sets diff[2] += 3 and diff[5] -= 3. Update +2 on [3,5] sets diff[3] += 2 and diff[6] -= 2. Prefix sum of diff gives 0, 3, 5, 5, 2.</title><desc>Each update touches only two cells of diff; one prefix sum at the end spreads it over the whole range.</desc>
 <defs><marker id="d198cm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="s m" x="10" y="24">index</text>
 <text class="s m" x="154" y="24" text-anchor="middle">0</text>

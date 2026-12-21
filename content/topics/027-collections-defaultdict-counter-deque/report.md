@@ -24,7 +24,7 @@
 - The docs say queuing is "thread-safe, memory efficient appends and pops from either side... with approximately the same O(1) performance in either direction."
 
 <figure class="dg">
-<svg viewBox="0 0 480 300" role="img" aria-label="A deque object holds leftblock, leftindex, rightblock and rightindex. Its items live in a chain of blocks of 64 pointer slots, linked both ways. leftindex marks the first used slot in the left block, rightindex the last used slot in the right block.">
+<svg viewBox="0 0 480 300" role="img" aria-label="A deque object holds leftblock, leftindex, rightblock and rightindex. Its items live in a chain of blocks of 64 pointer slots, linked both ways. leftindex marks the first used slot in the left block, rightindex the last used slot in the right block."><title>A deque object holds leftblock, leftindex, rightblock and rightindex. Its items live in a chain of blocks of 64 pointer slots, linked both ways. leftindex marks the first used slot in the left block, rightindex the last used slot in the right block.</title><desc>A deque is a chain of fixed-size blocks; adding at either end only moves an index or links one new block.</desc>
 <defs><marker id="d034a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="d034b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="18" y="24">dequeobject</text>
 <rect class="bx" x="18" y="36" width="444" height="40" rx="5"/>
@@ -84,7 +84,7 @@
 - `defaultdict.get("missing")` returns None (does not call the factory). `defaultdict["missing"]` inserts.
 
 <figure class="dg">
-<svg viewBox="0 0 480 334" role="img" aria-label="Looking up a key: if the key is present, the value is returned. If it is missing, a plain dict raises KeyError, a defaultdict calls its factory and inserts the result, and a Counter returns 0 without inserting. After the lookup, the defaultdict holds x: 0 and the Counter is still empty.">
+<svg viewBox="0 0 480 334" role="img" aria-label="Looking up a key: if the key is present, the value is returned. If it is missing, a plain dict raises KeyError, a defaultdict calls its factory and inserts the result, and a Counter returns 0 without inserting. After the lookup, the defaultdict holds x: 0 and the Counter is still empty."><title>Looking up a key: if the key is present, the value is returned. If it is missing, a plain dict raises KeyError, a defaultdict calls its factory and inserts the result, and a Counter returns 0 without inserting. After the lookup, the defaultdict holds x: 0 and the Counter is still empty.</title><desc>Only defaultdict changes the dict on a missing key; Counter answers 0 and leaves it alone.</desc>
 <defs><marker id="d034c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="d034d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bxa" x="170" y="16" width="140" height="34" rx="5"/><text class="mono" x="240" y="38" text-anchor="middle">m['x']</text>
 <path class="la" d="M240,50 V72" marker-end="url(#d034d)"/>
@@ -114,7 +114,7 @@
 - Counter arithmetic: `c1 + c2`, `c1 & c2` (intersection). Missing keys of Counter are 0 without insertion.
 
 <figure class="dg">
-<svg viewBox="0 0 480 250" role="img" aria-label="A deque with maxlen 3: after append 1, 2 and 3 it is full; append 4 pushes 1 out of the left end, leaving 2, 3, 4.">
+<svg viewBox="0 0 480 250" role="img" aria-label="A deque with maxlen 3: after append 1, 2 and 3 it is full; append 4 pushes 1 out of the left end, leaving 2, 3, 4."><title>A deque with maxlen 3: after append 1, 2 and 3 it is full; append 4 pushes 1 out of the left end, leaving 2, 3, 4.</title><desc>Once a maxlen deque is full, each append on the right drops the oldest item on the left.</desc>
 <text class="h" x="18" y="24">deque(maxlen=3)</text>
 <text class="s mono" x="18" y="64">append(1)</text>
 <rect class="bxa" x="200" y="44" width="40" height="30"/>

@@ -6,6 +6,8 @@ A model is only the chef. The full system around it (data, features, serving, fe
 ## Picture
 ```mermaid
 flowchart LR
+    accTitle: ML System Design
+    accDescr: Flowchart: Business problem; ML formulation input, output, consumer, speed; Metrics offline, online, business; Data strategy; Features feature store; Model baseline first; ...
   A["Business problem"] --> B["ML formulation<br/>input, output, consumer, speed"]
   B --> C["Metrics<br/>offline, online, business"]
   C --> D["Data strategy"]
@@ -55,7 +57,7 @@ Business question: what should StreamFlix show each user next? Translation step.
 Single sentence — "score every unseen movie for each user and rank by score" — is ML problem formulation. It defines input (user-movie pair), output (relevance score), consumer (homepage), and task type (ranking). Without this clarity, teams wander for months. I once watched team spend six months building binary classifier — "will this user like this movie, yes or no?" — when product needed ranker. Different problems. Different loss functions, evaluation, and serving patterns.
 
 <figure class="dg">
-<svg viewBox="0 0 490 278" role="img" aria-label="The StreamFlix user by movie grid. Watched cells have a tick. Every unseen cell gets a model score, and the scores are sorted for the homepage.">
+<svg viewBox="0 0 490 278" role="img" aria-label="The StreamFlix user by movie grid. Watched cells have a tick. Every unseen cell gets a model score, and the scores are sorted for the homepage."><title>The StreamFlix user by movie grid. Watched cells have a tick. Every unseen cell gets a model score, and the scores are sorted for the homepage.</title><desc>The ML problem: score each unseen user-movie cell, sort the scores, and show the top ones on the homepage.</desc>
 <defs><marker id="b1501a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="14" y="22">Score every unseen cell, then rank</text>
 <text class="s" x="125" y="58" text-anchor="middle">Matrix</text>
@@ -116,7 +118,7 @@ Concrete with StreamFlix. Model gets perfect offline NDCG of 1.0 — perfectly p
 Critical question separating good ML teams from great ones: **does improving offline metric actually improve online metric, which actually improves business metric?** You must validate each link in this chain with A/B tests. If NDCG goes up but CTR does not move, offline metric is lying. Proxy drifted from reality.
 
 <figure class="dg">
-<svg viewBox="0 0 470 262" role="img" aria-label="Three metric layers in a chain: offline, online, business. Each link must be checked with an A/B test. In the StreamFlix example NDCG is perfect but retention drops.">
+<svg viewBox="0 0 470 262" role="img" aria-label="Three metric layers in a chain: offline, online, business. Each link must be checked with an A/B test. In the StreamFlix example NDCG is perfect but retention drops."><title>Three metric layers in a chain: offline, online, business. Each link must be checked with an A/B test. In the StreamFlix example NDCG is perfect but retention drops.</title><desc>Each layer is a proxy for the next one, so each link in the chain must be tested, not assumed.</desc>
 <defs><marker id="b1501b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="12" y="20">Three layers of truth</text>
 <rect class="bxa" x="12" y="34" width="132" height="54" rx="6"/><text class="h" x="78" y="56" text-anchor="middle">Offline</text><text class="s" x="78" y="76" text-anchor="middle">NDCG, prec@k</text>
@@ -171,7 +173,7 @@ Problem that kept biting me: during **training**, I compute these features in ba
 Fix: **feature store** — system that computes features in one place and serves them to both training and inference. Restaurant analogy: prep station. Chef doesn't chop onions during service — prep cook chops once, stores properly, both lunch and dinner service use same onions. Same computation, no divergence.
 
 <figure class="dg">
-<svg viewBox="0 0 480 286" role="img" aria-label="Before: feature logic is written twice, in PySpark for training and Java or Go for serving, and the values differ. After: one feature definition fills an offline store for training and an online store for serving.">
+<svg viewBox="0 0 480 286" role="img" aria-label="Before: feature logic is written twice, in PySpark for training and Java or Go for serving, and the values differ. After: one feature definition fills an offline store for training and an online store for serving."><title>Before: feature logic is written twice, in PySpark for training and Java or Go for serving, and the values differ. After: one feature definition fills an offline store for training and an online store for serving.</title><desc>Two codebases drift apart; a feature store computes each feature once and feeds both training and serving.</desc>
 <defs><marker id="b1501c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b1501d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="14" y="20">Before: feature logic written twice</text>
 <rect class="bx" x="14" y="50" width="110" height="60" rx="5"/><text class="s" x="69" y="84" text-anchor="middle">raw events</text>
@@ -282,7 +284,7 @@ def nightly_training_pipeline():
 ```
 
 <figure class="dg">
-<svg viewBox="0 0 480 478" role="img" aria-label="The nightly pipeline: job starts at midnight, pulls 90 days of data, joins features point-in-time, trains, evaluates on a held-out week, then a gate checks if NDCG is above 0.98 times production. Yes registers the model; no alerts the team.">
+<svg viewBox="0 0 480 478" role="img" aria-label="The nightly pipeline: job starts at midnight, pulls 90 days of data, joins features point-in-time, trains, evaluates on a held-out week, then a gate checks if NDCG is above 0.98 times production. Yes registers the model; no alerts the team."><title>The nightly pipeline: job starts at midnight, pulls 90 days of data, joins features point-in-time, trains, evaluates on a held-out week, then a gate checks if NDCG is above 0.98 times production. Yes registers the model; no alerts the team.</title><desc>Training is a scheduled pipeline; the quality gate decides if the new model reaches the registry or pages the team.</desc>
 <defs><marker id="b1501e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="b1501f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker><marker id="b1501g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="14" y="20">Nightly training pipeline</text>
 <rect class="bx" x="95" y="36" width="250" height="32" rx="5"/><text x="220" y="57" text-anchor="middle">midnight: job starts</text>
@@ -327,7 +329,7 @@ But batch breaks here. Alice watched "Interstellar" an hour ago. Her tastes shif
 Real-time serving computes recommendations *when Alice opens app*. Server fetches latest features — including that she watched "Interstellar" an hour ago — runs ranking model, returns fresh recommendations. Response time: 50–200ms. Infrastructure: always-on model servers, feature store with low-latency online access, careful model optimization to stay within latency budget.
 
 <figure class="dg">
-<svg viewBox="0 0 480 252" role="img" aria-label="A timeline: the batch job runs at midnight, Alice watches Interstellar eleven hours later, then opens the app. Batch serves a list made before the watch, in under 1 ms. Real-time fetches the latest features and returns a fresh list in 50 to 200 ms.">
+<svg viewBox="0 0 480 252" role="img" aria-label="A timeline: the batch job runs at midnight, Alice watches Interstellar eleven hours later, then opens the app. Batch serves a list made before the watch, in under 1 ms. Real-time fetches the latest features and returns a fresh list in 50 to 200 ms."><title>A timeline: the batch job runs at midnight, Alice watches Interstellar eleven hours later, then opens the app. Batch serves a list made before the watch, in under 1 ms. Real-time fetches the latest features and returns a fresh list in 50 to 200 ms.</title><desc>Batch is fast and cheap but cannot see what Alice did after midnight; real-time sees it but costs time and always-on servers.</desc>
 <defs><marker id="b1501h" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b1501i" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <path class="ln" d="M30,60 H462"/>
 <path class="ln" d="M40,54 V66 M425,54 V66 M460,54 V66"/>
@@ -370,7 +372,7 @@ Meanwhile, "Interstellar" — movie many users would love — never gets recomme
 This is **feedback loop**. Model predictions influence user behavior, which generates training data for next model version. System eats own tail. Result: rich-get-richer dynamic where popular items get more popular and niche items get buried — regardless of quality.
 
 <figure class="dg">
-<svg viewBox="0 0 460 340" role="img" aria-label="A loop: the model ranks The Matrix high, users click it, the click is logged as positive, the next retrain scores The Matrix higher. Interstellar is never shown, so it is never learned. Fix: exploration and diversity.">
+<svg viewBox="0 0 460 340" role="img" aria-label="A loop: the model ranks The Matrix high, users click it, the click is logged as positive, the next retrain scores The Matrix higher. Interstellar is never shown, so it is never learned. Fix: exploration and diversity."><title>A loop: the model ranks The Matrix high, users click it, the click is logged as positive, the next retrain scores The Matrix higher. Interstellar is never shown, so it is never learned. Fix: exploration and diversity.</title><desc>The model's own picks become its next training data, so popular items grow and unseen items stay buried.</desc>
 <defs><marker id="b1501j" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bxa" x="130" y="18" width="200" height="36" rx="6"/><text class="s" x="230" y="41" text-anchor="middle">model ranks Matrix high</text>
 <rect class="bxa" x="290" y="110" width="160" height="44" rx="6"/><text class="s" x="370" y="128" text-anchor="middle">users click it</text><text class="s m" x="370" y="146" text-anchor="middle">(top of page)</text>
@@ -414,7 +416,7 @@ Often **Phase 3** people forget: **business rules**. After ranker scores items, 
 Why split it? Running 200-feature neural ranker on 100,000 candidates would cost fortune per request. Retrieval stage makes ranking stage economically feasible. Whole trick.
 
 <figure class="dg">
-<svg viewBox="0 0 480 470" role="img" aria-label="A funnel: 100,000 movies go through retrieval with two-tower and ANN in under 10 ms to 500 candidates, then ranking at 0.1 ms each for 50 ms, then business rules, then the final list. Scoring all 100,000 would take 10 seconds.">
+<svg viewBox="0 0 480 470" role="img" aria-label="A funnel: 100,000 movies go through retrieval with two-tower and ANN in under 10 ms to 500 candidates, then ranking at 0.1 ms each for 50 ms, then business rules, then the final list. Scoring all 100,000 would take 10 seconds."><title>A funnel: 100,000 movies go through retrieval with two-tower and ANN in under 10 ms to 500 candidates, then ranking at 0.1 ms each for 50 ms, then business rules, then the final list. Scoring all 100,000 would take 10 seconds.</title><desc>A cheap retrieval step cuts 100,000 items to 500, so the costly ranker fits the latency budget.</desc>
 <text class="h" x="20" y="20">Retrieve → rank → rules</text>
 <polygon class="bx" points="20,34 460,34 420,70 60,70"/><text x="240" y="57" text-anchor="middle">100,000 movies</text>
 <rect class="bxa" x="60" y="78" width="360" height="36" rx="5"/><text class="s" x="240" y="101" text-anchor="middle">Retrieval: two-tower + ANN search, &lt; 10 ms</text>
@@ -474,7 +476,7 @@ def moderate(content):
 Result: 90% of traffic handled by cheap models. Expensive deep model processes hardest 10%. GPU bill drops order of magnitude while quality stays constant on cases that matter. Most ambiguous content — 2% where even deep model lacks confidence — goes to human reviewers. They make final call, and decisions feed next round of training data.
 
 <figure class="dg">
-<svg viewBox="0 0 480 318" role="img" aria-label="Content moderation cascade: sieve 1 keyword and hash at about 0.1 ms catches about 60 percent of violations; sieve 2 small classifier at about 5 ms catches about 30 percent more; sieve 3 deep model at about 100 ms sees about 10 percent of traffic; about 2 percent goes to human review.">
+<svg viewBox="0 0 480 318" role="img" aria-label="Content moderation cascade: sieve 1 keyword and hash at about 0.1 ms catches about 60 percent of violations; sieve 2 small classifier at about 5 ms catches about 30 percent more; sieve 3 deep model at about 100 ms sees about 10 percent of traffic; about 2 percent goes to human review."><title>Content moderation cascade: sieve 1 keyword and hash at about 0.1 ms catches about 60 percent of violations; sieve 2 small classifier at about 5 ms catches about 30 percent more; sieve 3 deep model at about 100 ms sees about 10 percent of traffic; about 2 percent goes to human review.</title><desc>Each sieve costs more per post but sees less traffic, so the expensive model only runs on the hard cases.</desc>
 <defs><marker id="b1501k" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="20">Cheap sieves first, heavy model last</text>
 <rect class="bxa" x="20" y="36" width="300" height="44" rx="5"/><text class="s" x="170" y="54" text-anchor="middle">Sieve 1: keyword + hash</text><text class="s m" x="170" y="72" text-anchor="middle">all posts · ~0.1 ms</text>

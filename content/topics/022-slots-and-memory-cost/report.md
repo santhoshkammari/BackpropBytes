@@ -30,7 +30,7 @@
 | 21 | YouTube video (7 min) | Walk-through of slots and layout (title/description only, transcript blocked) |
 
 <figure class="dg">
-<svg viewBox="0 0 480 200" role="img" aria-label="Bytes saved per instance by __slots__: on Python 3.9 the saving is 80 to 216 bytes; on 3.11 to 3.13 it is only 32 to 64 bytes, because dicts got smaller.">
+<svg viewBox="0 0 480 200" role="img" aria-label="Bytes saved per instance by __slots__: on Python 3.9 the saving is 80 to 216 bytes; on 3.11 to 3.13 it is only 32 to 64 bytes, because dicts got smaller."><title>Bytes saved per instance by __slots__: on Python 3.9 the saving is 80 to 216 bytes; on 3.11 to 3.13 it is only 32 to 64 bytes, because dicts got smaller.</title><desc>Smaller dicts since 3.11 shrank the per-instance saving of __slots__ from 80–216 bytes to 32–64 bytes.</desc>
 <text class="h" x="20" y="22">Bytes saved per instance by __slots__</text>
 <line class="gr" x1="110" y1="40" x2="110" y2="146"/><line class="gr" x1="185" y1="40" x2="185" y2="146"/><line class="gr" x1="260" y1="40" x2="260" y2="146"/><line class="gr" x1="335" y1="40" x2="335" y2="146"/><line class="gr" x1="410" y1="40" x2="410" y2="146"/>
 <text x="96" y="76" text-anchor="end">3.9</text>
@@ -54,7 +54,7 @@
 - `@dataclass(slots=True)` = 48 bytes; plain dataclass = 336 bytes (incl. `__dict__`)
 
 <figure class="dg">
-<svg viewBox="0 0 400 320" role="img" aria-label="Memory of one instance, 8 bytes per small cell. Plain empty class: GC header 16, dict pointer 8, weakref pointer 8, ref count 8, type 8, total 48, and the dict itself is a separate object. __slots__ = (): GC 16, ref count, type, total 32. __slots__ = ('x', 'y'): GC 16, ref count, type, x, y, total 48 with no dict.">
+<svg viewBox="0 0 400 320" role="img" aria-label="Memory of one instance, 8 bytes per small cell. Plain empty class: GC header 16, dict pointer 8, weakref pointer 8, ref count 8, type 8, total 48, and the dict itself is a separate object. __slots__ = (): GC 16, ref count, type, total 32. __slots__ = ('x', 'y'): GC 16, ref count, type, x, y, total 48 with no dict."><title>Memory of one instance, 8 bytes per small cell. Plain empty class: GC header 16, dict pointer 8, weakref pointer 8, ref count 8, type 8, total 48, and the dict itself is a separate object. __slots__ = (): GC 16, ref count, type, total 32. __slots__ = ('x', 'y'): GC 16, ref count, type, x, y, total 48 with no dict.</title><desc>The plain object is the same 48 bytes but still needs a separate __dict__; the slotted object keeps x and y inside itself.</desc>
 <defs><marker id="d028a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="s" x="20" y="20">plain class, empty</text>
 <rect class="bx" x="20" y="28" width="96" height="30"/><text class="s m" x="68" y="48" text-anchor="middle">GC</text>
@@ -92,7 +92,7 @@
 The core answer: `__slots__` removes the per-instance `__dict__` (a real `dict` object, 64-232 bytes) and replaces it with fixed `PyObject*` slots (8 bytes each) at pre-computed offsets. `member_descriptor` does the lookup: `&(obj + offset)` instead of a hash-table lookup. Layout conflicts at multiple-inheritance boundaries — all bases must define `__slots__`, otherwise the instance silently gets a `__dict__`. Python 3.11+ (PEP 697) reduced savings from 80-216 to 32-64 bytes per instance.
 
 <figure class="dg">
-<svg viewBox="0 0 470 360" role="img" aria-label="Trap one: Base has no __slots__, so Sub with __slots__ = ('x',) still gets a __dict__. Trap two: S1 has slot a and S2 has slot b, both at the first slot offset after the header, so class Sub(S1, S2) raises TypeError: multiple bases have instance lay-out conflict.">
+<svg viewBox="0 0 470 360" role="img" aria-label="Trap one: Base has no __slots__, so Sub with __slots__ = ('x',) still gets a __dict__. Trap two: S1 has slot a and S2 has slot b, both at the first slot offset after the header, so class Sub(S1, S2) raises TypeError: multiple bases have instance lay-out conflict."><title>Trap one: Base has no __slots__, so Sub with __slots__ = ('x',) still gets a __dict__. Trap two: S1 has slot a and S2 has slot b, both at the first slot offset after the header, so class Sub(S1, S2) raises TypeError: multiple bases have instance lay-out conflict.</title><desc>One base without __slots__ brings back the __dict__; two bases with their own slots cannot share one memory layout.</desc>
 <defs><marker id="d028b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="d028c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="22">Trap 1: a base without __slots__</text>
 <rect class="bx" x="20" y="36" width="222" height="32" rx="5"/><text class="s" x="131" y="57" text-anchor="middle">class Base: (no __slots__)</text>

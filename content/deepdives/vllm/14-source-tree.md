@@ -42,7 +42,7 @@ vllm/  (repo root, commit ee7be14)
 ```
 
 <figure class="dg">
-<svg viewBox="0 0 480 214" role="img" aria-label="Bar chart of lines per top folder: vllm/ 1,658,519 lines in 4111 Python files, tests/ about 1.15 million in 2957 files, rust/ about 243 thousand in 503 files, csrc/ about 187 thousand in 428 files.">
+<svg viewBox="0 0 480 214" role="img" aria-label="Bar chart of lines per top folder: vllm/ 1,658,519 lines in 4111 Python files, tests/ about 1.15 million in 2957 files, rust/ about 243 thousand in 503 files, csrc/ about 187 thousand in 428 files."><title>Bar chart of lines per top folder: vllm/ 1,658,519 lines in 4111 Python files, tests/ about 1.15 million in 2957 files, rust/ about 243 thousand in 503 files, csrc/ about 187 thousand in 428 files.</title><desc>Bar length is line count: the Python package is the biggest part, and the native kernels in csrc/ are a small share of the lines.</desc>
 <text class="h" x="20" y="24">Lines of code by top folder</text>
 <text class="mono s" x="20" y="60">vllm/</text>
 <rect class="bxa" x="100" y="46" width="300" height="18"/><text class="s" x="406" y="60">1,658,519</text>
@@ -103,7 +103,7 @@ Sorted in the reading order of this guide. Helper folders with no own section co
 | `benchmarks/` | 35 | 16,943 | Code behind `vllm bench` (latency, serve, throughput, sweep) | — |
 
 <figure class="dg">
-<svg viewBox="0 0 500 270" role="img" aria-label="Bar chart of the largest folders in the vllm package by lines: models/ 581,444, model_executor/ 427,658, v1/ 221,787, distributed/ 122,229, entrypoints/ 54,294, transformers_utils/ 24,709, config/ 20,732. models/ and model_executor/ together are about 61 percent of all lines.">
+<svg viewBox="0 0 500 270" role="img" aria-label="Bar chart of the largest folders in the vllm package by lines: models/ 581,444, model_executor/ 427,658, v1/ 221,787, distributed/ 122,229, entrypoints/ 54,294, transformers_utils/ 24,709, config/ 20,732. models/ and model_executor/ together are about 61 percent of all lines."><title>Bar chart of the largest folders in the vllm package by lines: models/ 581,444, model_executor/ 427,658, v1/ 221,787, distributed/ 122,229, entrypoints/ 54,294, transformers_utils/ 24,709, config/ 20,732. models/ and model_executor/ together are about 61 percent of all lines.</title><desc>Highlighted bars are model code: the two model folders hold most of the package, while the engine core in v1/ is about 13%.</desc>
 <text class="h" x="20" y="24">Biggest folders in vllm/ (lines)</text>
 <text class="mono s" x="20" y="60">models/</text><rect class="bxa" x="170" y="47" width="230" height="18"/><text class="s" x="406" y="60">581,444</text>
 <text class="mono s" x="20" y="90">model_executor/</text><rect class="bxa" x="170" y="77" width="169" height="18"/><text class="s" x="345" y="90">427,658</text>
@@ -386,7 +386,7 @@ vllm/v1/
 ```
 
 <figure class="dg">
-<svg viewBox="0 0 480 410" role="img" aria-label="Three process kinds. The API server process runs entrypoints, renderers, tokenizers and the AsyncLLM frontend with its input and output processors. It sends EngineCoreRequest to the engine core process, which runs the busy loop, the scheduler, the KV cache manager and the executor, and returns EngineCoreOutputs. The engine core sends SchedulerOutput to one worker process per GPU, which runs the model runner, model code, attention and sampling, and returns ModelRunnerOutput.">
+<svg viewBox="0 0 480 410" role="img" aria-label="Three process kinds. The API server process runs entrypoints, renderers, tokenizers and the AsyncLLM frontend with its input and output processors. It sends EngineCoreRequest to the engine core process, which runs the busy loop, the scheduler, the KV cache manager and the executor, and returns EngineCoreOutputs. The engine core sends SchedulerOutput to one worker process per GPU, which runs the model runner, model code, attention and sampling, and returns ModelRunnerOutput."><title>Three process kinds. The API server process runs entrypoints, renderers, tokenizers and the AsyncLLM frontend with its input and output processors. It sends EngineCoreRequest to the engine core process, which runs the busy loop, the scheduler, the KV cache manager and the executor, and returns EngineCoreOutputs. The engine core sends SchedulerOutput to one worker process per GPU, which runs the model runner, model code, attention and sampling, and returns ModelRunnerOutput.</title><desc>Read the tree as three layers of processes: requests flow down on the left, results flow back up on the right.</desc>
 <defs><marker id="vl14a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="vl14b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="24">Which process runs which folders</text>
 <rect class="bx" x="20" y="40" width="440" height="78" rx="6"/>
@@ -448,7 +448,7 @@ vllm/v1/
 ```
 
 <figure class="dg">
-<svg viewBox="0 0 480 370" role="img" aria-label="Stacked bar of the 221,787 lines in vllm/v1: attention 87,920, worker 52,452, kv_offload 22,599, core 17,087, engine 13,505, executor 3,622, and 24,602 lines in the other files and folders.">
+<svg viewBox="0 0 480 370" role="img" aria-label="Stacked bar of the 221,787 lines in vllm/v1: attention 87,920, worker 52,452, kv_offload 22,599, core 17,087, engine 13,505, executor 3,622, and 24,602 lines in the other files and folders."><title>Stacked bar of the 221,787 lines in vllm/v1: attention 87,920, worker 52,452, kv_offload 22,599, core 17,087, engine 13,505, executor 3,622, and 24,602 lines in the other files and folders.</title><desc>Bar height is line count: attention backends and the worker are most of v1/, while the executor that links them is tiny.</desc>
 <text class="h" x="20" y="24">Inside vllm/v1/ (221,787 lines)</text>
 <rect class="bxa" x="40" y="50" width="80" height="118.9"/>
 <rect class="bx" x="40" y="168.9" width="80" height="70.9"/>
@@ -763,7 +763,7 @@ csrc/                                  [428 files, ~187k lines]  → §08, §11
 ```
 
 <figure class="dg">
-<svg viewBox="0 0 480 466" role="img" aria-label="Build and run path of native kernels. setup.py picks VLLM_TARGET_DEVICE and runs CMake. CMakeLists.txt builds the extension targets. csrc/torch_bindings.cpp registers _C and _C_cache_ops, and csrc/moe/torch_bindings.cpp registers _moe_C. At run time these appear as torch.ops, which vllm/_custom_ops.py wraps for Python callers.">
+<svg viewBox="0 0 480 466" role="img" aria-label="Build and run path of native kernels. setup.py picks VLLM_TARGET_DEVICE and runs CMake. CMakeLists.txt builds the extension targets. csrc/torch_bindings.cpp registers _C and _C_cache_ops, and csrc/moe/torch_bindings.cpp registers _moe_C. At run time these appear as torch.ops, which vllm/_custom_ops.py wraps for Python callers."><title>Build and run path of native kernels. setup.py picks VLLM_TARGET_DEVICE and runs CMake. CMakeLists.txt builds the extension targets. csrc/torch_bindings.cpp registers _C and _C_cache_ops, and csrc/moe/torch_bindings.cpp registers _moe_C. At run time these appear as torch.ops, which vllm/_custom_ops.py wraps for Python callers.</title><desc>The kernels are compiled once at build time; at run time Python reaches them through torch.ops and the wrappers in _custom_ops.py.</desc>
 <defs><marker id="vl14c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="vl14d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="24">From csrc/ to a Python call</text>
 <rect class="bx" x="90" y="40" width="300" height="44" rx="6"/><text class="mono s" x="240" y="58" text-anchor="middle">setup.py</text><text class="s m" x="240" y="76" text-anchor="middle">picks VLLM_TARGET_DEVICE, runs CMake</text>
@@ -807,7 +807,7 @@ Read these files in this order. Each one opens a door to the next.
 14. `vllm/distributed/parallel_state.py` — tensor and pipeline parallel groups. → §10
 
 <figure class="dg">
-<svg viewBox="0 0 520 478" role="img" aria-label="Reading order as the request path. 1 the LLM class goes through LLMEngine and 2 vllm serve goes through 3 AsyncLLM.generate, both into 4 EngineCore.step, then 5 Scheduler, 6 KV cache manager and block pool, 7 MultiprocExecutor, 8 GPUModelRunner.execute_model, 9 qwen3 and llama model files, 10 attention, 11 Sampler. Side files: 12 VllmConfig (section 12) at the start, 14 TP and PP groups (section 10) beside the executor, 13 CUDA graphs (section 11) beside the model runner.">
+<svg viewBox="0 0 520 478" role="img" aria-label="Reading order as the request path. 1 the LLM class goes through LLMEngine and 2 vllm serve goes through 3 AsyncLLM.generate, both into 4 EngineCore.step, then 5 Scheduler, 6 KV cache manager and block pool, 7 MultiprocExecutor, 8 GPUModelRunner.execute_model, 9 qwen3 and llama model files, 10 attention, 11 Sampler. Side files: 12 VllmConfig (section 12) at the start, 14 TP and PP groups (section 10) beside the executor, 13 CUDA graphs (section 11) beside the model runner."><title>Reading order as the request path. 1 the LLM class goes through LLMEngine and 2 vllm serve goes through 3 AsyncLLM.generate, both into 4 EngineCore.step, then 5 Scheduler, 6 KV cache manager and block pool, 7 MultiprocExecutor, 8 GPUModelRunner.execute_model, 9 qwen3 and llama model files, 10 attention, 11 Sampler. Side files: 12 VllmConfig (section 12) at the start, 14 TP and PP groups (section 10) beside the executor, 13 CUDA graphs (section 11) beside the model runner.</title><desc>Numbers are the reading steps; the main column is the path one request takes, and the side boxes are files that shape every step.</desc>
 <defs><marker id="vl14e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="vl14f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="22">Reading order follows the request path</text>
 <rect class="bx" x="20" y="36" width="130" height="28" rx="5"/><circle class="fm" cx="36" cy="50" r="10"/><text class="s" x="36" y="54" text-anchor="middle">1</text><text class="s" x="52" y="54">LLM class</text>

@@ -18,7 +18,7 @@ A dynamic array has two numbers that are easy to confuse:
 You append into the reserved space between logical size and capacity. When logical size hits capacity, the next append triggers a resize: allocate a bigger array, copy all existing elements, write the new one. The copy is O(n) for that one append. That is the whole problem.
 
 <figure class="dg">
-<svg viewBox="0 0 440 318" role="img" aria-label="Top: an array with size 5 and capacity 8, so the next append writes into a free slot. Bottom: when size equals capacity 8, the next append makes a new array of capacity 16, copies all 8 items and writes the new item in slot 8.">
+<svg viewBox="0 0 440 318" role="img" aria-label="Top: an array with size 5 and capacity 8, so the next append writes into a free slot. Bottom: when size equals capacity 8, the next append makes a new array of capacity 16, copies all 8 items and writes the new item in slot 8."><title>Top: an array with size 5 and capacity 8, so the next append writes into a free slot. Bottom: when size equals capacity 8, the next append makes a new array of capacity 16, copies all 8 items and writes the new item in slot 8.</title><desc>Appends fill the spare slots for free; only when size reaches capacity does one append pay to copy everything into a bigger array.</desc>
 <defs><marker id="d197a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="220" y="22" text-anchor="middle">Size, capacity, and a resize</text>
 <text class="s" x="30" y="50">size 5, capacity 8: room for 3 more</text>
@@ -79,7 +79,7 @@ The fix is to **over-allocate**. Instead of growing by 1, the array grows by a c
 1 + 2 + 4 + 8 + … + 2^(log n) = 2·(2^(log n) − 1) ≈ 2n = O(n).
 
 <figure class="dg">
-<svg viewBox="0 0 460 308" role="img" aria-label="Bar chart of the cost of appends 1 to 16 into an array that doubles from capacity 1. Every append costs 1 write; appends 2, 3, 5 and 9 also copy 1, 2, 4 and 8 items. The total is 31, an average of about 1.9 per append.">
+<svg viewBox="0 0 460 308" role="img" aria-label="Bar chart of the cost of appends 1 to 16 into an array that doubles from capacity 1. Every append costs 1 write; appends 2, 3, 5 and 9 also copy 1, 2, 4 and 8 items. The total is 31, an average of about 1.9 per append."><title>Bar chart of the cost of appends 1 to 16 into an array that doubles from capacity 1. Every append costs 1 write; appends 2, 3, 5 and 9 also copy 1, 2, 4 and 8 items. The total is 31, an average of about 1.9 per append.</title><desc>Copies happen only at appends 2, 3, 5 and 9 and double each time, so they add up to less than n and the average stays near 2.</desc>
 <text class="h" x="230" y="22" text-anchor="middle">Cost of 16 appends, doubling from 1</text>
 <path class="ln" d="M50,214 H408"/>
 <path class="ln" d="M50,214 V58"/>
@@ -142,7 +142,7 @@ The **naive counterexample** is important to keep in mind: "Naïve resizable arr
 Growing is easy; shrinking is where the subtle bug hides. If the array shrinks by the same factor it grew by, a pattern of append/pop/append/pop will resize forever (grow, shrink, grow, shrink — O(n) work every time). The fix is **hysteresis**: shrink only when size drops below a threshold *strictly smaller than 1/a* of the capacity, creating a "stable band." The dynamic-array article: "the threshold must be strictly smaller than 1/*a* in order to provide hysteresis (provide a stable band to avoid repeatedly growing and shrinking) and support mixed sequences of insertions and removals with amortized constant cost."
 
 <figure class="dg">
-<svg viewBox="0 0 460 380" role="img" aria-label="Two step charts of capacity over six operations alternating append and pop, starting from a full array of 8. If the array shrinks as soon as size is half the capacity, the capacity jumps 16, 8, 16, 8 and every operation copies 8 items. If it shrinks only below a quarter, the capacity stays 16 after the first copy.">
+<svg viewBox="0 0 460 380" role="img" aria-label="Two step charts of capacity over six operations alternating append and pop, starting from a full array of 8. If the array shrinks as soon as size is half the capacity, the capacity jumps 16, 8, 16, 8 and every operation copies 8 items. If it shrinks only below a quarter, the capacity stays 16 after the first copy."><title>Two step charts of capacity over six operations alternating append and pop, starting from a full array of 8. If the array shrinks as soon as size is half the capacity, the capacity jumps 16, 8, 16, 8 and every operation copies 8 items. If it shrinks only below a quarter, the capacity stays 16 after the first copy.</title><desc>With growth ×2, shrinking at exactly half makes every append and pop copy the array; a lower shrink threshold leaves a stable band where nothing is copied.</desc>
 <text class="h" x="230" y="22" text-anchor="middle">append, pop, append, pop at the edge</text>
 <text class="s" x="20" y="50">shrink as soon as size ≤ half: thrash</text>
 <path class="ln" d="M60,162 H420"/>
@@ -193,7 +193,7 @@ new_allocated = newsize + (newsize >> 3) + 6      # 1/8 of size, padded to multi
 `newsize >> 3` is `newsize // 8`, so the growth factor is **~1.125**, not 2.0. The code comments literally spell out the growth pattern: **"0, 4, 8, 16, 24, 32, 40, 52, 64, 76, ..."** — a ~1.125× growth with alignment padding, not a pure doubling. And the *reason* is documented in a comment: "The over-allocation is mild, but is enough to give linear-time amortized behavior over a long sequence of appends()." The shrinking side implements hysteresis: "Do not overallocate if the new size is closer to overallocated size than to the old size" — so Python keeps the slack buffer rather than reallocating smaller, avoiding the grow/shrink thrash. The fast path (append into existing slack) is "a few instructions"; only the slow path (no slack) reallocates. This is the theory (geometric series) and the method (amortized analysis) made concrete.
 
 <figure class="dg">
-<svg viewBox="0 0 470 296" role="img" aria-label="Step chart of capacity against size from 0 to 70 items. A doubling array jumps 4, 8, 16, 32, 64, 128. CPython lists step 4, 8, 16, 24, 32, 40, 52, 64, 76, staying much closer to the size line, so less space is wasted.">
+<svg viewBox="0 0 470 296" role="img" aria-label="Step chart of capacity against size from 0 to 70 items. A doubling array jumps 4, 8, 16, 32, 64, 128. CPython lists step 4, 8, 16, 24, 32, 40, 52, 64, 76, staying much closer to the size line, so less space is wasted."><title>Step chart of capacity against size from 0 to 70 items. A doubling array jumps 4, 8, 16, 32, 64, 128. CPython lists step 4, 8, 16, 24, 32, 40, 52, 64, 76, staying much closer to the size line, so less space is wasted.</title><desc>CPython grows in smaller steps than doubling, so the gap between capacity and size (wasted slots) stays small, yet appends are still amortized O(1).</desc>
 <text class="h" x="235" y="22" text-anchor="middle">Capacity as a list grows</text>
 <path class="ln" d="M56,250 H412"/>
 <path class="ln" d="M56,250 V46.0"/>

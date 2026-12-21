@@ -37,7 +37,7 @@
 - Works with callables other than functions — missing attributes are ignored (`AttributeError` only if the *wrapper* is missing an attribute from `updated`).
 
 <figure class="dg">
-<svg viewBox="0 0 480 262" role="img" aria-label="update_wrapper in three steps: copy the identity attributes from the wrapped function to the wrapper, update the wrapper's __dict__ from the wrapped one, then set wrapper.__wrapped__ to point at the wrapped function, last.">
+<svg viewBox="0 0 480 262" role="img" aria-label="update_wrapper in three steps: copy the identity attributes from the wrapped function to the wrapper, update the wrapper's __dict__ from the wrapped one, then set wrapper.__wrapped__ to point at the wrapped function, last."><title>update_wrapper in three steps: copy the identity attributes from the wrapped function to the wrapper, update the wrapper's __dict__ from the wrapped one, then set wrapper.__wrapped__ to point at the wrapped function, last.</title><desc>update_wrapper copies the identity attributes, merges __dict__, and sets __wrapped__ last so it points to the real function.</desc>
 <defs><marker id="d060a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="d060b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bxo" x="20" y="34" width="160" height="176" rx="6"/><text class="h" x="100" y="56" text-anchor="middle">wrapped (f)</text>
 <text class="mono s" x="34" y="80">__module__</text><text class="mono s" x="34" y="100">__name__</text><text class="mono s" x="34" y="120">__qualname__</text><text class="mono s" x="34" y="140">__doc__</text><text class="mono s" x="34" y="160">...</text><text class="mono s" x="34" y="192">__dict__</text>
@@ -61,7 +61,7 @@
 - The recommended workaround: `def wrapper(*args, **kwargs)` pass-through, so `inspect.signature()` reports the correct signature.
 
 <figure class="dg">
-<svg viewBox="0 0 480 222" role="img" aria-label="Two columns. inspect.signature(f) follows __wrapped__ and reports (a, b, c=1). A call f(1, 2) runs wrapper(*args, **kwargs), which then runs the original f body.">
+<svg viewBox="0 0 480 222" role="img" aria-label="Two columns. inspect.signature(f) follows __wrapped__ and reports (a, b, c=1). A call f(1, 2) runs wrapper(*args, **kwargs), which then runs the original f body."><title>Two columns. inspect.signature(f) follows __wrapped__ and reports (a, b, c=1). A call f(1, 2) runs wrapper(*args, **kwargs), which then runs the original f body.</title><desc>inspect.signature follows __wrapped__ and shows the real signature, but a call still goes through wrapper(*args, **kwargs).</desc>
 <defs><marker id="d060c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="d060d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="24">What inspect says</text>
 <rect class="bx" x="20" y="40" width="210" height="36" rx="5"/><text class="mono" x="125" y="63" text-anchor="middle">inspect.signature(f)</text>
@@ -88,7 +88,7 @@
 - The `wrapper` function "obfuscates" the identity properties of the wrapped function until `wraps` is used.
 
 <figure class="dg">
-<svg viewBox="0 0 480 190" role="img" aria-label="Without wraps, add.__name__ is 'wrapper' and add.__doc__ is 'Internal wrapper.'. With @wraps(func), __name__ is 'add', __doc__ is add's own docstring, and __wrapped__ points to add.">
+<svg viewBox="0 0 480 190" role="img" aria-label="Without wraps, add.__name__ is 'wrapper' and add.__doc__ is 'Internal wrapper.'. With @wraps(func), __name__ is 'add', __doc__ is add's own docstring, and __wrapped__ points to add."><title>Without wraps, add.__name__ is 'wrapper' and add.__doc__ is 'Internal wrapper.'. With @wraps(func), __name__ is 'add', __doc__ is add's own docstring, and __wrapped__ points to add.</title><desc>Without wraps the decorated add reports the wrapper's name and docstring; with wraps it reports its own and keeps a link to the original.</desc>
 <rect class="bxw" x="20" y="20" width="210" height="156" rx="6"/><text class="h" x="32" y="44">Without wraps</text>
 <text class="mono s" x="32" y="74">__name__ → 'wrapper'</text>
 <text class="mono s" x="32" y="100">__doc__ →</text>

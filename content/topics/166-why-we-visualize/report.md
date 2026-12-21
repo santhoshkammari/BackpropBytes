@@ -27,7 +27,7 @@ Why data visualization exists at all — the two purposes that every visualizati
   - "Explanatory data analysis: Once the analysts understand the data and find their results, the best way to convey their ideas and findings is through visuals! This is used to craft a story that will appeal to the viewer offering deeper insights."
 
 <figure class="dg">
-<svg viewBox="0 0 440 236" role="img" aria-label="Data goes into a repeated exploring loop that finds trends, patterns and outliers; the findings are then explained to others as a clear story, which leads to better decisions.">
+<svg viewBox="0 0 440 236" role="img" aria-label="Data goes into a repeated exploring loop that finds trends, patterns and outliers; the findings are then explained to others as a clear story, which leads to better decisions."><title>Data goes into a repeated exploring loop that finds trends, patterns and outliers; the findings are then explained to others as a clear story, which leads to better decisions.</title><desc>Exploring is for you and repeats; explaining comes after, for other people.</desc>
 <defs><marker id="d165a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="d165b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="d165c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bx" x="10" y="40" width="90" height="40" rx="5"/>
 <text x="55.0" y="64.9" text-anchor="middle">data</text>
@@ -57,7 +57,7 @@ Why data visualization exists at all — the two purposes that every visualizati
 - A worked dataset (Haberman's Survival Data, 306 rows): a bar chart shows class imbalance; a PDF split shows age-vs-survival; a box-plot shows survivors have fewer nodes; a scatter-plot suggests 0 nodes → survival but the box-plot is misleading; a violin-plot resolves the mislead — "From the plot above, we see that there are non-survivors with 0 nodes!" The article ends on the maxim: "Visualize to understand. Visualize to explain your understanding."
 
 <figure class="dg">
-<svg viewBox="0 0 440 298" role="img" aria-label="Five plots of the Haberman survival data in order: a bar chart shows class imbalance, a PDF shows age against survival, a box plot shows survivors have fewer nodes, a scatter plot suggests 0 nodes means survival, and a violin plot shows some patients with 0 nodes died.">
+<svg viewBox="0 0 440 298" role="img" aria-label="Five plots of the Haberman survival data in order: a bar chart shows class imbalance, a PDF shows age against survival, a box plot shows survivors have fewer nodes, a scatter plot suggests 0 nodes means survival, and a violin plot shows some patients with 0 nodes died."><title>Five plots of the Haberman survival data in order: a bar chart shows class imbalance, a PDF shows age against survival, a box plot shows survivors have fewer nodes, a scatter plot suggests 0 nodes means survival, and a violin plot shows some patients with 0 nodes died.</title><desc>Each new plot on Haberman's data corrects or adds to the last; the violin plot catches what the earlier plots hid.</desc>
 <rect class="bx" x="14" y="14" width="84" height="46" rx="4"/>
 <rect class="bxa" x="32" y="22" width="18" height="34" rx="0"/>
 <rect class="bxa" x="62" y="44" width="18" height="12" rx="0"/>
@@ -106,7 +106,7 @@ Why data visualization exists at all — the two purposes that every visualizati
 - The variable-type → chart-type mapping (continuous → histogram, categorical → count plot, continuous/continuous → scatter, categorical/continuous → violin/strip/swarm).
 
 <figure class="dg">
-<svg viewBox="0 0 466 228" role="img" aria-label="Decision tree: one continuous variable gives a histogram, one categorical a count plot; two continuous give a scatter plot, categorical plus continuous give a violin, strip or swarm plot.">
+<svg viewBox="0 0 466 228" role="img" aria-label="Decision tree: one continuous variable gives a histogram, one categorical a count plot; two continuous give a scatter plot, categorical plus continuous give a violin, strip or swarm plot."><title>Decision tree: one continuous variable gives a histogram, one categorical a count plot; two continuous give a scatter plot, categorical plus continuous give a violin, strip or swarm plot.</title><desc>The kind of variable picks the chart: count and type of variables lead to one chart family.</desc>
 <defs><marker id="d165d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bxa" x="144" y="10" width="172" height="32" rx="5"/>
 <text x="230.0" y="30.9" text-anchor="middle">How many variables?</text>

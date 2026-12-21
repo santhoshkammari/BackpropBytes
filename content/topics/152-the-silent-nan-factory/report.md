@@ -20,7 +20,7 @@ The silent NaN factory: pandas does not have one missing value — it has three 
 - `pd.Series([1, 2], dtype="Int64").reindex([0, 1, 2])` → `0 1, 1 2, 2 <NA>, dtype: Int64`. The nullable dtype keeps the column an integer.
 
 <figure class="dg">
-<svg viewBox="0 0 480 270" role="img" aria-label="reindex([0, 1, 2]) adds a missing third value. With int64 the result is one float64 array 1.0, 2.0, NaN: the missing value is a special float inside the data. With Int64 the result is an int64 data array 1, 2 and an unused slot, plus a boolean mask False, False, True; the dtype stays Int64.">
+<svg viewBox="0 0 480 270" role="img" aria-label="reindex([0, 1, 2]) adds a missing third value. With int64 the result is one float64 array 1.0, 2.0, NaN: the missing value is a special float inside the data. With Int64 the result is an int64 data array 1, 2 and an unused slot, plus a boolean mask False, False, True; the dtype stays Int64."><title>reindex([0, 1, 2]) adds a missing third value. With int64 the result is one float64 array 1.0, 2.0, NaN: the missing value is a special float inside the data. With Int64 the result is an int64 data array 1, 2 and an unused slot, plus a boolean mask False, False, True; the dtype stays Int64.</title><desc>NumPy dtypes mark a gap with a NaN inside the data, so ints turn into floats; Int64 keeps the ints and marks gaps in a separate mask.</desc>
 <text class="s mono" x="20" y="22">.reindex([0, 1, 2]) adds a missing slot</text>
 <text class="s mono" x="20" y="50">dtype=np.int64</text>
 <text class="s mono wa" x="460" y="50" text-anchor="end">float64</text>
@@ -61,7 +61,7 @@ The silent NaN factory: pandas does not have one missing value — it has three 
 - "Therefore, an equality comparison between a DataFrame or Series with one of these missing values does not provide the same information as isna() or notna()."
 
 <figure class="dg">
-<svg viewBox="0 0 480 284" role="img" aria-label="x equals x: None gives True, np.nan gives False, pd.NaT gives False, pd.NA gives NA. pd.isna gives True for all four. For a series 1.0, NaN, 3.0, comparing with np.nan gives False, False, False, but isna gives False, True, False.">
+<svg viewBox="0 0 480 284" role="img" aria-label="x equals x: None gives True, np.nan gives False, pd.NaT gives False, pd.NA gives NA. pd.isna gives True for all four. For a series 1.0, NaN, 3.0, comparing with np.nan gives False, False, False, but isna gives False, True, False."><title>x equals x: None gives True, np.nan gives False, pd.NaT gives False, pd.NA gives NA. pd.isna gives True for all four. For a series 1.0, NaN, 3.0, comparing with np.nan gives False, False, False, but isna gives False, True, False.</title><desc>== cannot find missing values; isna() finds all four kinds.</desc>
 <text class="h" x="20" y="22">Equality vs isna()</text>
 <rect class="bx" x="40" y="36" width="110" height="26"/>
 <text class="s mono m" x="95" y="53.32" text-anchor="middle">x</text>
@@ -120,7 +120,7 @@ The silent NaN factory: pandas does not have one missing value — it has three 
 - Kleene logic: `True | pd.NA` is True; `False | pd.NA` is <NA>; `False & pd.NA` is False. "For logical operations, NA follows the rules of the three-valued logic (or Kleene logic, similarly to R, SQL and Julia)."
 
 <figure class="dg">
-<svg viewBox="0 0 480 230" role="img" aria-label="Kleene logic tables for pd.NA. OR: True with anything is True; False or NA is NA; NA or NA is NA. AND: False with anything is False; True and NA is NA; NA and NA is NA.">
+<svg viewBox="0 0 480 230" role="img" aria-label="Kleene logic tables for pd.NA. OR: True with anything is True; False or NA is NA; NA or NA is NA. AND: False with anything is False; True and NA is NA; NA and NA is NA."><title>Kleene logic tables for pd.NA. OR: True with anything is True; False or NA is NA; NA or NA is NA. AND: False with anything is False; True and NA is NA; NA and NA is NA.</title><desc>NA stays NA only when the answer really depends on it: True | NA is True and False &amp; NA is False.</desc>
 <text class="h" x="20" y="22">Three-valued (Kleene) logic</text>
 <rect class="bx" x="14" y="40" width="54" height="30" rx="4"/>
 <text class="mono" x="41" y="60.04" text-anchor="middle">|</text>

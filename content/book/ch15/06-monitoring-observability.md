@@ -6,6 +6,8 @@ A broken model still returns valid answers, so normal uptime checks miss it. Thi
 ## Picture
 ```mermaid
 flowchart LR
+    accTitle: Monitoring & Observability
+    accDescr: Flowchart: Production traffic; Logs, metrics, traces; Drift checks PSI, KS test, KL divergence; Schema validation; Proxy performance CBPE, slice metrics; Alerts static plus CUSUM; ...
   A["Production traffic"] --> B["Logs, metrics, traces"]
   B --> C["Drift checks<br/>PSI, KS test, KL divergence"]
   B --> D["Schema validation"]
@@ -33,7 +35,7 @@ Fundamental asymmetry: broken model produces *valid outputs*. No stack trace for
 Weather station analogy: traditional monitoring checks instruments are powered and transmitting. ML monitoring must also check if thermometer reads 35°C in January. Instruments work perfectly while producing nonsense. Gap between “system running?” and “system *right*?” — that’s where this section lives.
 
 <figure class="dg">
-<svg viewBox="0 0 480 270" role="img" aria-label="The request goes through the model and returns valid JSON with 200 OK, and all uptime checks pass. Under that, the model recommends mugs to everyone and purchases fall, and nothing checks this.">
+<svg viewBox="0 0 480 270" role="img" aria-label="The request goes through the model and returns valid JSON with 200 OK, and all uptime checks pass. Under that, the model recommends mugs to everyone and purchases fall, and nothing checks this."><title>The request goes through the model and returns valid JSON with 200 OK, and all uptime checks pass. Under that, the model recommends mugs to everyone and purchases fall, and nothing checks this.</title><desc>Uptime checks look at the server; nothing in them looks at whether the prediction is still correct.</desc>
 <defs><marker id="b1506a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b1506b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="16" y="22">Running is not the same as right</text>
 <text class="s ok" x="16" y="48">checked: server up · &lt; 200 ms · errors &lt; 1%</text>
@@ -82,7 +84,7 @@ Almost no overlap. The model is flying blind.
 ```
 
 <figure class="dg">
-<svg viewBox="0 0 480 262" role="img" aria-label="Two bell curves of user age: training centred at 30 with spread 5, production centred at 62 with spread 8. They barely overlap.">
+<svg viewBox="0 0 480 262" role="img" aria-label="Two bell curves of user age: training centred at 30 with spread 5, production centred at 62 with spread 8. They barely overlap."><title>Two bell curves of user age: training centred at 30 with spread 5, production centred at 62 with spread 8. They barely overlap.</title><desc>Production users sit almost entirely outside the age range the model trained on, so it must extrapolate.</desc>
 <text class="h" x="16" y="22">Covariate shift: the inputs moved</text>
 <path class="la" d="M40,189 L48,187 L55,185 L62,180 L70,174 L78,164 L85,151 L92,135 L100,117 L108,99 L115,84 L122,74 L130,70 L138,74 L145,84 L152,99 L160,117 L168,135 L175,151 L182,164 L190,174 L198,180 L205,185 L212,187 L220,189"/>
 <path class="lw" d="M178,189 L190,188 L202,187 L214,184 L226,180 L238,174 L250,166 L262,156 L274,145 L286,133 L298,124 L310,117 L322,115 L334,117 L346,124 L358,133 L370,145 L382,156 L394,166 L406,174 L418,180 L430,184 L442,187 L454,188 L466,189"/>
@@ -181,7 +183,7 @@ PSI_bin3 = (0.50 - 0.20) × ln(0.50 / 0.20)
 Total PSI = 0.220 + 0.022 + 0.275 = **0.517**
 
 <figure class="dg">
-<svg viewBox="0 0 480 350" role="img" aria-label="Grouped bars for three age bins. Training 30, 50, 20 percent; production 10, 40, 50 percent. Per-bin PSI 0.220, 0.022, 0.275. Total 0.517 lies in the retrain zone above 0.25.">
+<svg viewBox="0 0 480 350" role="img" aria-label="Grouped bars for three age bins. Training 30, 50, 20 percent; production 10, 40, 50 percent. Per-bin PSI 0.220, 0.022, 0.275. Total 0.517 lies in the retrain zone above 0.25."><title>Grouped bars for three age bins. Training 30, 50, 20 percent; production 10, 40, 50 percent. Per-bin PSI 0.220, 0.022, 0.275. Total 0.517 lies in the retrain zone above 0.25.</title><desc>The two bins that changed most give almost all of the PSI, and the total lands well past the 0.25 retrain line.</desc>
 <text class="h" x="16" y="22">PSI, bin by bin</text>
 <rect class="bxa" x="290" y="11" width="12" height="12"/><text class="s" x="308" y="22">training</text>
 <rect class="bxw" x="388" y="11" width="12" height="12"/><text class="s" x="406" y="22">prod</text>
@@ -255,7 +257,7 @@ Geometric idea: take both samples, sort, compute **cumulative distribution funct
 Training CDF climbs steeply 25–35 (most training users). Production CDF climbs steeply 36–65. Around age 35: training CDF at 0.80, production CDF at 0.45. Gap of 0.35 is the KS statistic.
 
 <figure class="dg">
-<svg viewBox="0 0 480 276" role="img" aria-label="Two cumulative distribution curves over age. At age 35 the training curve is at 0.80 and the production curve at 0.45. The largest vertical gap, 0.35, is the KS statistic.">
+<svg viewBox="0 0 480 276" role="img" aria-label="Two cumulative distribution curves over age. At age 35 the training curve is at 0.80 and the production curve at 0.45. The largest vertical gap, 0.35, is the KS statistic."><title>Two cumulative distribution curves over age. At age 35 the training curve is at 0.80 and the production curve at 0.45. The largest vertical gap, 0.35, is the KS statistic.</title><desc>Both curves climb from 0 to 1; the KS test measures the widest vertical gap between them, here 0.35 at age 35.</desc>
 <text class="h" x="16" y="22">KS statistic: the biggest gap between CDFs</text>
 <line class="gr" x1="60" y1="50" x2="460" y2="50"/>
 <line class="gr" x1="60" y1="135" x2="460" y2="135"/>
@@ -439,7 +441,7 @@ class CUSUMDetector:
 `drift_rate` controls sensitivity — how much deviation tolerated before accumulating evidence. `threshold` controls how much accumulated evidence triggers alert. Start with defaults, calibrate against historical data. More than two false alerts per week: increase threshold. Real incidents slipping through: decrease it.
 
 <figure class="dg">
-<svg viewBox="0 0 480 330" role="img" aria-label="Top: accuracy slides from 0.78 to 0.72 over six weeks and never crosses the static floor at 0.70. Bottom: the CUSUM sum of small drops climbs, crosses its threshold around week four and fires an alert, then resets.">
+<svg viewBox="0 0 480 330" role="img" aria-label="Top: accuracy slides from 0.78 to 0.72 over six weeks and never crosses the static floor at 0.70. Bottom: the CUSUM sum of small drops climbs, crosses its threshold around week four and fires an alert, then resets."><title>Top: accuracy slides from 0.78 to 0.72 over six weeks and never crosses the static floor at 0.70. Bottom: the CUSUM sum of small drops climbs, crosses its threshold around week four and fires an alert, then resets.</title><desc>Accuracy decays too slowly to hit the static floor, but CUSUM adds up the small drops and fires.</desc>
 <text class="h" x="16" y="22">Slow bleed: static floor vs CUSUM</text>
 <line class="gr" x1="70" y1="67" x2="460" y2="67"/>
 <path class="ln" d="M70,44 V150 H462"/>
@@ -495,7 +497,7 @@ def serve_with_shadow(request, champion_model, challenger_model):
 ```
 
 <figure class="dg">
-<svg viewBox="0 0 480 290" role="img" aria-label="Each request goes to both models. The champion's answer goes to the user. The challenger's answer goes only to a shadow log together with the champion's. Later, with labels, the challenger is promoted if it wins and passes guardrails.">
+<svg viewBox="0 0 480 290" role="img" aria-label="Each request goes to both models. The champion's answer goes to the user. The challenger's answer goes only to a shadow log together with the champion's. Later, with labels, the challenger is promoted if it wins and passes guardrails."><title>Each request goes to both models. The champion's answer goes to the user. The challenger's answer goes only to a shadow log together with the champion's. Later, with labels, the challenger is promoted if it wins and passes guardrails.</title><desc>Both models see the same input, but only the champion's prediction reaches the user; the challenger's is only logged.</desc>
 <defs><marker id="b1506c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b1506d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="16" y="22">Shadow mode: two models, one answer used</text>
 <rect class="bx" x="16" y="112" width="100" height="44" rx="6"/>
@@ -696,7 +698,7 @@ def predict_with_tracing(request):
 Each `start_as_current_span` creates timed segment. Spans nest — “feature-retrieval” appears as child of “ml-prediction.” Ship to Jaeger or Tempo: visual timeline per request. “Predictions slow today” → pull trace view, immediately see bottleneck: feature store, model, or business rules.
 
 <figure class="dg">
-<svg viewBox="0 0 480 232" role="img" aria-label="A trace timeline. The parent span ml-prediction covers four child spans in order: feature-retrieval, preprocessing, model-inference and postprocessing. In this example, feature-retrieval is the longest bar.">
+<svg viewBox="0 0 480 232" role="img" aria-label="A trace timeline. The parent span ml-prediction covers four child spans in order: feature-retrieval, preprocessing, model-inference and postprocessing. In this example, feature-retrieval is the longest bar."><title>A trace timeline. The parent span ml-prediction covers four child spans in order: feature-retrieval, preprocessing, model-inference and postprocessing. In this example, feature-retrieval is the longest bar.</title><desc>Nested spans show where one request spent its time, so the slow stage stands out at a glance.</desc>
 <text class="h" x="16" y="22">One trace, as a timeline (example)</text>
 <text class="s" x="16" y="58">ml-prediction</text>
 <rect class="bxa" x="160" y="44" width="290" height="20" rx="3"/>
@@ -766,7 +768,7 @@ Automates first-pass investigation: compares prediction distribution, identifies
 **Production ML incident breakdown:** ~40% data pipeline problems, ~25% upstream schema/feature changes, ~20% genuine drift, ~15% infrastructure. Start with data — not a guess, playing the odds.
 
 <figure class="dg">
-<svg viewBox="0 0 480 404" role="img" aria-label="Five checks in order: infrastructure or model, data problem, one segment, when it started, reproduce it. Below, a bar splits incidents: 40 percent data pipeline, 25 percent schema or feature change, 20 percent drift, 15 percent infrastructure.">
+<svg viewBox="0 0 480 404" role="img" aria-label="Five checks in order: infrastructure or model, data problem, one segment, when it started, reproduce it. Below, a bar splits incidents: 40 percent data pipeline, 25 percent schema or feature change, 20 percent drift, 15 percent infrastructure."><title>Five checks in order: infrastructure or model, data problem, one segment, when it started, reproduce it. Below, a bar splits incidents: 40 percent data pipeline, 25 percent schema or feature change, 20 percent drift, 15 percent infrastructure.</title><desc>Go from cheap checks to deep ones; the data checks come early because data causes the most incidents.</desc>
 <defs><marker id="b1506e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="16" y="22">2 AM playbook: check in this order</text>
 <rect class="bx" x="16" y="36" width="448" height="38" rx="6"/>

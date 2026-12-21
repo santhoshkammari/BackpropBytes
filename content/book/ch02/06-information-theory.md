@@ -8,6 +8,8 @@ Information theory measures surprise and the cost of being wrong. Entropy, cross
 
 ```mermaid
 flowchart LR
+    accTitle: Information Theory
+    accDescr: Flowchart: Surprise -log p(x); Entropy average surprise; Cross-entropy cost of model Q; KL divergence pure waste; Forward vs reverse KL; Jensen-Shannon; ...
   A["Surprise<br/>-log p(x)"] --> B["Entropy<br/>average surprise"]
   B --> C["Cross-entropy<br/>cost of model Q"]
   C --> D["KL divergence<br/>pure waste"]
@@ -34,7 +36,7 @@ Core insight: *unlikely events carry more information than likely ones*. Shannon
 When p = 1 (certainty), surprise is zero. Outcome already known. When p is tiny, surprise is large. Negative sign stays because log of number between 0 and 1 is negative, and surprise should be positive.
 
 <figure class="dg">
-<svg viewBox="0 0 480 262" role="img" aria-label="The curve of surprise equals minus log base 2 of p. At p equals 1 surprise is 0 bits, at one half it is 1 bit, at one quarter 2 bits, at one eighth 3 bits, and it climbs fast as p goes to zero.">
+<svg viewBox="0 0 480 262" role="img" aria-label="The curve of surprise equals minus log base 2 of p. At p equals 1 surprise is 0 bits, at one half it is 1 bit, at one quarter 2 bits, at one eighth 3 bits, and it climbs fast as p goes to zero."><title>The curve of surprise equals minus log base 2 of p. At p equals 1 surprise is 0 bits, at one half it is 1 bit, at one quarter 2 bits, at one eighth 3 bits, and it climbs fast as p goes to zero.</title><desc>Each halving of the chance adds one bit of surprise; a sure event carries none.</desc>
 <defs><marker id="b0206a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="60" y="22">surprise = −log₂ p</text>
 <path class="ln" d="M60,210 H440" marker-end="url(#b0206a1)"/><text class="s m" x="440" y="248" text-anchor="end">p, chance of the event</text>
@@ -59,7 +61,7 @@ When p = 1 (certainty), surprise is zero. Outcome already known. When p is tiny,
 Back to weather app. City with sunshine 99% of time and rain 1% has entropy about 0.08 bits. Average surprise stays tiny, so weather prediction needs barely any information. City with sun half time and rain half time has entropy 1 bit: maximum uncertainty for two outcomes. City with three equally likely states (sunny, rainy, cloudy) reaches about 1.58 bits. More outcomes mean more uncertainty and more bits to describe result.
 
 <figure class="dg">
-<svg viewBox="0 0 480 252" role="img" aria-label="Left: entropy of a two-outcome city against the chance of rain; it is 0.08 bits at 1 percent and peaks at 1 bit at 50 percent. Right: bars for three cities: 0.08 bits, 1 bit, and 1.58 bits for three equal outcomes.">
+<svg viewBox="0 0 480 252" role="img" aria-label="Left: entropy of a two-outcome city against the chance of rain; it is 0.08 bits at 1 percent and peaks at 1 bit at 50 percent. Right: bars for three cities: 0.08 bits, 1 bit, and 1.58 bits for three equal outcomes."><title>Left: entropy of a two-outcome city against the chance of rain; it is 0.08 bits at 1 percent and peaks at 1 bit at 50 percent. Right: bars for three cities: 0.08 bits, 1 bit, and 1.58 bits for three equal outcomes.</title><desc>Entropy is highest when outcomes are equally likely; more equal outcomes mean more bits.</desc>
 <text class="h" x="30" y="24">entropy H, two outcomes</text>
 <line class="ln" x1="40" y1="200" x2="240" y2="200"/><line class="ln" x1="40" y1="200" x2="40" y2="50"/>
 <path class="gr" d="M40,60 H240"/>
@@ -158,7 +160,7 @@ Cross-entropy bundles two parts: inherent uncertainty in data and penalty for be
 Fundamental relationship is `H(P, Q) = H(P) + D_KL(P ‖ Q)`. Cross-entropy equals true entropy plus KL divergence. Since H(P) is constant during training, minimizing cross-entropy is *mathematically identical* to minimizing KL divergence. Not coincidence. Not approximation. Identity. Reason cross-entropy loss works.
 
 <figure class="dg">
-<svg viewBox="0 0 480 280" role="img" aria-label="Left: true weather P is sunny 0.7, rainy 0.2, cloudy 0.1; the model Q says 0.9, 0.08, 0.02. Right: the cross-entropy of 0.97 nats is a stack of the entropy H of P, 0.80 nats, plus the KL divergence, 0.17 nats.">
+<svg viewBox="0 0 480 280" role="img" aria-label="Left: true weather P is sunny 0.7, rainy 0.2, cloudy 0.1; the model Q says 0.9, 0.08, 0.02. Right: the cross-entropy of 0.97 nats is a stack of the entropy H of P, 0.80 nats, plus the KL divergence, 0.17 nats."><title>Left: true weather P is sunny 0.7, rainy 0.2, cloudy 0.1; the model Q says 0.9, 0.08, 0.02. Right: the cross-entropy of 0.97 nats is a stack of the entropy H of P, 0.80 nats, plus the KL divergence, 0.17 nats.</title><desc>With the page's weather numbers, cross-entropy 0.97 nats splits into 0.80 nats the weather must cost plus 0.17 nats wasted by the wrong model.</desc>
 <text class="h" x="30" y="24">truth P vs model Q</text>
 <g transform="translate(0,14)">
 <line class="ln" x1="30" y1="200" x2="250" y2="200"/>
@@ -204,7 +206,7 @@ KL divergence is **asymmetric**: D\_KL(P ‖ Q) ≠ D\_KL(Q ‖ P). Not minor de
 Picture target distribution P with two peaks, like two clusters of weather patterns. If Q can only be one Gaussian, forward KL stretches Q across both peaks: covers both, fits neither well. Reverse KL collapses Q onto one peak: fits one well, ignores other. Neither is universally right. Choice depends on whether missing mode or being imprecise everywhere hurts more.
 
 <figure class="dg">
-<svg viewBox="0 0 480 316" role="img" aria-label="Target P has two peaks. Top: forward KL fits one wide Gaussian Q that covers both peaks and the empty gap between them. Bottom: reverse KL fits a narrow Q on one peak and ignores the other.">
+<svg viewBox="0 0 480 316" role="img" aria-label="Target P has two peaks. Top: forward KL fits one wide Gaussian Q that covers both peaks and the empty gap between them. Bottom: reverse KL fits a narrow Q on one peak and ignores the other."><title>Target P has two peaks. Top: forward KL fits one wide Gaussian Q that covers both peaks and the empty gap between them. Bottom: reverse KL fits a narrow Q on one peak and ignores the other.</title><desc>Forward KL makes one Gaussian Q blanket both peaks; reverse KL makes Q sit tightly on one peak.</desc>
 <text class="h" x="30" y="22">forward KL(P ‖ Q): mode-covering</text>
 <g transform="translate(0,140)">
 <line class="ln" x1="30" y1="0" x2="450" y2="0"/>
@@ -284,7 +286,7 @@ If X and Y are independent, I(X; Y) = 0. Knowing one tells you nothing about oth
 Venn diagram gives clear picture. Draw two overlapping circles: H(X) and H(Y). Overlap is mutual information: shared uncertainty. Total area of both circles is joint entropy H(X, Y). Part of Y that does not overlap with X is conditional entropy H(Y|X). Information-theoretic relationships become statements about circle areas.
 
 <figure class="dg">
-<svg viewBox="0 0 480 262" role="img" aria-label="Two overlapping circles H of X and H of Y. The overlap is the mutual information I of X and Y. The left-only part is H of X given Y, the right-only part is H of Y given X. Both circles together are the joint entropy H of X and Y.">
+<svg viewBox="0 0 480 262" role="img" aria-label="Two overlapping circles H of X and H of Y. The overlap is the mutual information I of X and Y. The left-only part is H of X given Y, the right-only part is H of Y given X. Both circles together are the joint entropy H of X and Y."><title>Two overlapping circles H of X and H of Y. The overlap is the mutual information I of X and Y. The left-only part is H of X given Y, the right-only part is H of Y given X. Both circles together are the joint entropy H of X and Y.</title><desc>Mutual information is the overlap: the part of Y's uncertainty that X also holds.</desc>
 <text class="s ac" x="160" y="24" text-anchor="middle">H(X)</text><text class="s ac" x="320" y="24" text-anchor="middle">H(Y)</text>
 <circle class="bxa" cx="190" cy="120" r="90"/>
 <circle class="bxa" cx="290" cy="120" r="90"/>
@@ -351,7 +353,7 @@ One profound result fits in one line. If X → Y → Z form chain, so Z depends 
 **Processing data can only destroy information, never create it.** Every transformation, function, and neural-network layer can only lose information about original input. If preprocessing throws away detail from raw signal, no downstream model can recover it. Ever.
 
 <figure class="dg">
-<svg viewBox="0 0 480 236" role="img" aria-label="A chain X to Y to Z: raw input, layer 1, layer 2. Below, a bar for I of X and Y and a shorter bar for I of X and Z. Information about X can only shrink along the chain.">
+<svg viewBox="0 0 480 236" role="img" aria-label="A chain X to Y to Z: raw input, layer 1, layer 2. Below, a bar for I of X and Y and a shorter bar for I of X and Z. Information about X can only shrink along the chain."><title>A chain X to Y to Z: raw input, layer 1, layer 2. Below, a bar for I of X and Y and a shorter bar for I of X and Z. Information about X can only shrink along the chain.</title><desc>Each step can keep or lose information about X, never add it; the lost part is gone for every later layer.</desc>
 <defs><marker id="b0206f1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bxa" x="20" y="30" width="110" height="50" rx="6"/><text class="h" x="75" y="52" text-anchor="middle">X</text><text class="s" x="75" y="70" text-anchor="middle">raw input</text>
 <rect class="bxa" x="185" y="30" width="110" height="50" rx="6"/><text class="h" x="240" y="52" text-anchor="middle">Y</text><text class="s" x="240" y="70" text-anchor="middle">layer 1</text>
@@ -387,7 +389,7 @@ First term says: compress, reduce how much T remembers about X. Second says: kee
 In 2017, Shwartz-Ziv and Tishby proposed two distinct phases in deep-network training, visible on information plane plotting I(T; X) vs I(T; Y) for each layer over training. First comes **fitting phase**: mutual information with target Y rises as network learns prediction. Then comes **compression phase**: mutual information with input X falls as network forgets irrelevant details.
 
 <figure class="dg">
-<svg viewBox="0 0 480 276" role="img" aria-label="The information plane: horizontal axis I of T and X, vertical axis I of T and Y. A layer's path first goes up and right during fitting, then turns left while staying high during compression.">
+<svg viewBox="0 0 480 276" role="img" aria-label="The information plane: horizontal axis I of T and X, vertical axis I of T and Y. A layer's path first goes up and right during fitting, then turns left while staying high during compression."><title>The information plane: horizontal axis I of T and X, vertical axis I of T and Y. A layer's path first goes up and right during fitting, then turns left while staying high during compression.</title><desc>Proposed training path of a layer: it first learns about the target, then forgets details of the input.</desc>
 <defs><marker id="b0206g1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b0206g2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="b0206g3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="60" y="22">information plane (one layer)</text>
 <path class="ln" d="M60,230 H450" marker-end="url(#b0206g1)"/><text class="s m" x="450" y="250" text-anchor="end">I(T; X): memory of input →</text>
@@ -485,7 +487,7 @@ print(f"Information gain: {info_gain(labels, left, right):.3f} bits")
 ```
 
 <figure class="dg">
-<svg viewBox="0 0 480 292" role="img" aria-label="Decision tree split from the code. The parent has 5 sunny and 3 rainy days, entropy 0.954 bits. High humidity gets 1 sunny and 3 rainy, entropy 0.811. Low humidity gets 4 sunny, entropy 0. Weighted child entropy is 0.406, so the information gain is 0.549 bits.">
+<svg viewBox="0 0 480 292" role="img" aria-label="Decision tree split from the code. The parent has 5 sunny and 3 rainy days, entropy 0.954 bits. High humidity gets 1 sunny and 3 rainy, entropy 0.811. Low humidity gets 4 sunny, entropy 0. Weighted child entropy is 0.406, so the information gain is 0.549 bits."><title>Decision tree split from the code. The parent has 5 sunny and 3 rainy days, entropy 0.954 bits. High humidity gets 1 sunny and 3 rainy, entropy 0.811. Low humidity gets 4 sunny, entropy 0. Weighted child entropy is 0.406, so the information gain is 0.549 bits.</title><desc>The split leaves one pure group, so it removes 0.549 of the 0.954 bits of uncertainty about the weather.</desc>
 <defs><marker id="b0206h1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bxa" x="140" y="14" width="200" height="72" rx="6"/>
 <text class="s" x="240" y="34" text-anchor="middle">all 8 days</text>

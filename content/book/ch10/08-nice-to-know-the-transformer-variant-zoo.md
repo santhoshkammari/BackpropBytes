@@ -8,6 +8,8 @@ A tour of ideas that grew around the standard Transformer. Each one attacks one 
 ## Picture
 ```mermaid
 flowchart LR
+    accTitle: Nice to Know — The Transformer Variant Zoo
+    accDescr: Flowchart: Short context window; Transformer-XL: cached segments + relative positions; MLM vs left-to-right gap; XLNet: permutation language modeling; Quadratic attention cost; ...
   P1["Short context window"] --> S1["Transformer-XL: cached segments + relative positions"]
   P2["MLM vs left-to-right gap"] --> S2["XLNet: permutation language modeling"]
   P3["Quadratic attention cost"] --> S3["Reformer: LSH attention + reversible layers"]
@@ -31,7 +33,7 @@ One wrinkle. Standard transformers use **absolute positional encodings** — tok
 Think this way: absolute encoding is GPS coordinate stamped on every word. Relative encoding is knowing "that word was two sentences ago." Second one still works when you move to new document section.
 
 <figure class="dg">
-<svg viewBox="0 0 480 246" role="img" aria-label="Two 512-token segments. In the document, segment 2 holds positions 512 to 1023, but absolute encoding stamps it 0 to 511 again. Relative encoding instead says a key is 3 positions to the left of the query.">
+<svg viewBox="0 0 480 246" role="img" aria-label="Two 512-token segments. In the document, segment 2 holds positions 512 to 1023, but absolute encoding stamps it 0 to 511 again. Relative encoding instead says a key is 3 positions to the left of the query."><title>Two 512-token segments. In the document, segment 2 holds positions 512 to 1023, but absolute encoding stamps it 0 to 511 again. Relative encoding instead says a key is 3 positions to the left of the query.</title><desc>Absolute stamps repeat in every segment; a relative distance like 3 to my left means the same thing everywhere.</desc>
 <defs><marker id="b1008ba" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="s m" x="205" y="38" text-anchor="middle">segment 1</text>
 <text class="s m" x="381" y="38" text-anchor="middle">segment 2</text>
@@ -64,7 +66,7 @@ Think this way: absolute encoding is GPS coordinate stamped on every word. Relat
 Cached hidden states plus relative positions make effective context grow linearly with number of layers. 16-layer Transformer-XL can attend about 16 segments back, giving context hundreds of times longer than raw segment length. No increase in quadratic attention cost per segment. Each segment still does standard attention inside itself; it attends to cache for free because states already exist.
 
 <figure class="dg">
-<svg viewBox="0 0 480 260" role="img" aria-label="Transformer-XL with 3 layers and 3 segments. The current segment tau attends to cached hidden states of segment tau minus 1, which in turn came from segment tau minus 2, so the reach grows by one segment per layer.">
+<svg viewBox="0 0 480 260" role="img" aria-label="Transformer-XL with 3 layers and 3 segments. The current segment tau attends to cached hidden states of segment tau minus 1, which in turn came from segment tau minus 2, so the reach grows by one segment per layer."><title>Transformer-XL with 3 layers and 3 segments. The current segment tau attends to cached hidden states of segment tau minus 1, which in turn came from segment tau minus 2, so the reach grows by one segment per layer.</title><desc>The current segment reads the cached states of the one before it, and those carry the one before that, so deeper models see further back.</desc>
 <defs><marker id="b1008aa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bx dash" x="70" y="40" width="114" height="164" rx="6"/>
 <text class="s m" x="127" y="30" text-anchor="middle">segment τ−2</text>
@@ -142,7 +144,7 @@ First time I read XLNet paper, random prediction order looked useless. Sounded l
 Trace tiny example. Sentence has five tokens: [A, B, C, D, E]. One random prediction order might be [3, 1, 5, 2, 4]. First predict C from no context, then A from C, then E from C and A, then B from C, A, and E, then D from everything. Another training step might use [2, 4, 1, 5, 3], where B comes first and contexts shift completely.
 
 <figure class="dg">
-<svg viewBox="0 0 480 250" role="img" aria-label="XLNet with prediction order 3, 1, 5, 2, 4. C is predicted first and sees nothing; A sees C; E sees C and A; B sees C, A and E; D sees all other tokens. The input order stays A B C D E.">
+<svg viewBox="0 0 480 250" role="img" aria-label="XLNet with prediction order 3, 1, 5, 2, 4. C is predicted first and sees nothing; A sees C; E sees C and A; B sees C, A and E; D sees all other tokens. The input order stays A B C D E."><title>XLNet with prediction order 3, 1, 5, 2, 4. C is predicted first and sees nothing; A sees C; E sees C and A; B sees C, A and E; D sees all other tokens. The input order stays A B C D E.</title><desc>Each row shows which tokens can be used to predict that token under one random order; a new order gives each token a new context.</desc>
 <defs><marker id="b1008ca" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="s m" x="20" y="22">prediction order [3, 1, 5, 2, 4]</text>
 <rect class="bxa" x="20" y="32" width="44" height="28" rx="4"/>
@@ -246,7 +248,7 @@ Answer: **locality-sensitive hashing (LSH) attention**. Core idea: LSH comes fro
 In Reformer, queries and keys go through LSH into buckets. Attention is computed only between tokens in same bucket — tokens that likely would have high attention weights anyway. Tokens in different buckets are assumed to have negligible attention and get skipped. Complexity drops from O(n²) to about O(n log n).
 
 <figure class="dg">
-<svg viewBox="0 0 480 312" role="img" aria-label="Reformer LSH attention on 8 tokens. Each token is hashed into bucket 1, 2 or 3; tokens are sorted by bucket; attention is computed only inside each bucket, giving 22 scores instead of 64.">
+<svg viewBox="0 0 480 312" role="img" aria-label="Reformer LSH attention on 8 tokens. Each token is hashed into bucket 1, 2 or 3; tokens are sorted by bucket; attention is computed only inside each bucket, giving 22 scores instead of 64."><title>Reformer LSH attention on 8 tokens. Each token is hashed into bucket 1, 2 or 3; tokens are sorted by bucket; attention is computed only inside each bucket, giving 22 scores instead of 64.</title><desc>Similar tokens hash to the same bucket, so after sorting, attention only fills small blocks on the diagonal.</desc>
 <text class="s m" x="20" y="24">1. hash each token into a bucket</text>
 <rect class="bxa" x="20" y="34" width="44" height="28" rx="4"/>
 <text x="42" y="53" text-anchor="middle">t1</text>
@@ -350,7 +352,7 @@ Critical trick is *how* controller addresses memory. Regular computer uses hard 
 NTMs fix this with **soft addressing**. Instead of pointing to one slot, controller outputs weight vector over all N slots — distribution saying "pay 60% attention to slot 12, 30% to slot 13, sprinkle rest." Reading from memory becomes weighted sum across rows: r = Σ wᵢ · Mᵢ. Writing works similarly — erase little from every row, weighted by attention, then add new content, also weighted. Every operation stays continuous and differentiable. Gradients flow through memory, addressing, controller, all way back to input.
 
 <figure class="dg">
-<svg viewBox="0 0 480 288" role="img" aria-label="Neural Turing Machine soft read. The controller emits weights over memory slots: 0.6 on slot 12, 0.3 on slot 13, 0.05 on slots 11 and 14. The read vector r is the weighted sum of the memory rows and goes back to the controller.">
+<svg viewBox="0 0 480 288" role="img" aria-label="Neural Turing Machine soft read. The controller emits weights over memory slots: 0.6 on slot 12, 0.3 on slot 13, 0.05 on slots 11 and 14. The read vector r is the weighted sum of the memory rows and goes back to the controller."><title>Neural Turing Machine soft read. The controller emits weights over memory slots: 0.6 on slot 12, 0.3 on slot 13, 0.05 on slots 11 and 14. The read vector r is the weighted sum of the memory rows and goes back to the controller.</title><desc>Instead of picking one slot, the controller spreads weights over all rows and reads their weighted sum, so gradients can flow.</desc>
 <defs><marker id="b1008ea" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b1008eb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="s m" x="140" y="30">weights w</text>
 <text class="s m" x="292" y="30">memory: N rows × M cols</text>
@@ -447,7 +449,7 @@ Oldest version of this idea is **Mixture of Experts (MoE)**, from Jacobs et al. 
 In transformer context, MoE layer usually replaces feed-forward network (FFN) in each transformer block. Instead of one FFN for every token, you have, say, 64 expert FFNs plus router. Router examines each token's hidden state and sends it to top-k experts, often k = 1 or k = 2. Experts process token, and outputs are combined using router weights.
 
 <figure class="dg">
-<svg viewBox="0 0 480 300" role="img" aria-label="Mixture of Experts layer. A token goes to a router that picks the top 2 of 8 expert FFNs, here E2 with weight 0.7 and E5 with weight 0.3. The output is 0.7 times E2 of h plus 0.3 times E5 of h; the other six experts do no work for this token.">
+<svg viewBox="0 0 480 300" role="img" aria-label="Mixture of Experts layer. A token goes to a router that picks the top 2 of 8 expert FFNs, here E2 with weight 0.7 and E5 with weight 0.3. The output is 0.7 times E2 of h plus 0.3 times E5 of h; the other six experts do no work for this token."><title>Mixture of Experts layer. A token goes to a router that picks the top 2 of 8 expert FFNs, here E2 with weight 0.7 and E5 with weight 0.3. The output is 0.7 times E2 of h plus 0.3 times E5 of h; the other six experts do no work for this token.</title><desc>The router sends each token to only k experts and mixes their outputs by its weights, so most parameters stay idle for that token.</desc>
 <defs><marker id="b1008fa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="b1008fb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bx" x="190" y="14" width="100" height="28" rx="4"/>
 <text x="240" y="33" text-anchor="middle">token h</text>
@@ -509,7 +511,7 @@ Two architectures — **RetNet** and **RWKV** — asked whether transformer-leve
 Beautiful part of this formulation: it has **dual form**. You can write it as matrix multiplication — "parallel" form, like attention with triangular decay mask, great for GPU training — or as recurrence — "recurrent" form, great for inference, where fixed-size state updates token by token. Same math. Two implementations. Each fits its use case.
 
 <figure class="dg">
-<svg viewBox="0 0 480 302" role="img" aria-label="RetNet dual form. Parallel form: a 5 by 5 lower-triangular decay mask with 1 on the diagonal, gamma below it, then gamma squared, cubed and to the fourth. Recurrent form: a state S is multiplied by gamma and adds k transpose v at each step.">
+<svg viewBox="0 0 480 302" role="img" aria-label="RetNet dual form. Parallel form: a 5 by 5 lower-triangular decay mask with 1 on the diagonal, gamma below it, then gamma squared, cubed and to the fourth. Recurrent form: a state S is multiplied by gamma and adds k transpose v at each step."><title>RetNet dual form. Parallel form: a 5 by 5 lower-triangular decay mask with 1 on the diagonal, gamma below it, then gamma squared, cubed and to the fourth. Recurrent form: a state S is multiplied by gamma and adds k transpose v at each step.</title><desc>Retention can run as one masked matrix product for training or as a decaying state updated token by token for inference.</desc>
 <defs><marker id="b1008ga" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="b1008gb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="30" y="24">parallel (training)</text>
 <text class="s m" x="30" y="44">mask D[t,i] = γ^(t−i)</text>

@@ -5,6 +5,8 @@ After it, you can update beliefs with data, pick an inference method, track hidd
 
 ```mermaid
 flowchart LR
+    accTitle: Chapter 13: Probabilistic & Bayesian ML
+    accDescr: Flowchart: 1. Bayesian Fundamentals; 2. Probabilistic Models & Inference; 3. Sequential Models & PPLs; 4. Gaussian Processes & Bayesian Optimization; 5. Nice to Know; Prior, ...
   S1["1. Bayesian Fundamentals"] --> S2["2. Probabilistic Models & Inference"]
   S2 --> S3["3. Sequential Models & PPLs"]
   S3 --> S4["4. Gaussian Processes & Bayesian Optimization"]
@@ -27,7 +29,7 @@ flowchart LR
 ```
 
 <figure class="dg">
-<svg viewBox="0 0 480 400" role="img" aria-label="Chapter 13 map: Bayesian fundamentals lead to models and inference. Inference feeds sequential models and PPLs, and Gaussian processes and Bayesian optimization. Both of those lead to the nice-to-know section.">
+<svg viewBox="0 0 480 400" role="img" aria-label="Chapter 13 map: Bayesian fundamentals lead to models and inference. Inference feeds sequential models and PPLs, and Gaussian processes and Bayesian optimization. Both of those lead to the nice-to-know section."><title>Chapter 13 map: Bayesian fundamentals lead to models and inference. Inference feeds sequential models and PPLs, and Gaussian processes and Bayesian optimization. Both of those lead to the nice-to-know section.</title><desc>Numbers give the reading order; each arrow points from a section to a section that builds on it.</desc>
 <defs><marker id="b1300aa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="b1300ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bxa" x="120" y="14" width="240" height="50" rx="5"/>
 <text x="240" y="35.5" text-anchor="middle">1 Bayesian fundamentals</text>

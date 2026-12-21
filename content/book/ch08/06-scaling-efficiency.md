@@ -8,6 +8,8 @@ VRAM runs out first, so every scaling trick either shrinks the memory footprint 
 ## Picture
 ```mermaid
 flowchart TD
+    accTitle: Scaling & Efficiency
+    accDescr: Flowchart: Start: single GPU; Mixed precision (BF16) + Flash Attention; Out of memory?; Smaller batch + gradient accumulation + gradient checkpointing; DDP ring all-reduce; Still ...
   A["Start: single GPU"] --> B["Mixed precision (BF16)<br/>+ Flash Attention"]
   B --> C{"Out of memory?"}
   C -->|"yes"| D["Smaller batch + gradient accumulation<br/>+ gradient checkpointing"]
@@ -43,7 +45,7 @@ Make it tangible. Arithmetic for 1B parameter model using mixed precision (float
 | **Total** | **~18–24 GB** |
 
 <figure class="dg">
-<svg viewBox="0 0 480 404" role="img" aria-label="Stacked bar of GPU memory for a 1B model in mixed precision: params 2 GB, grads 2 GB, Adam states 8 GB, master weights 4 GB, then activations from 2 to 8 GB, reaching the 24 GB line of an RTX 3090 or 4090.">
+<svg viewBox="0 0 480 404" role="img" aria-label="Stacked bar of GPU memory for a 1B model in mixed precision: params 2 GB, grads 2 GB, Adam states 8 GB, master weights 4 GB, then activations from 2 to 8 GB, reaching the 24 GB line of an RTX 3090 or 4090."><title>Stacked bar of GPU memory for a 1B model in mixed precision: params 2 GB, grads 2 GB, Adam states 8 GB, master weights 4 GB, then activations from 2 to 8 GB, reaching the 24 GB line of an RTX 3090 or 4090.</title><desc>Parameters are the smallest slice: Adam states and the FP32 master copy take most of the 16 GB before any data arrives.</desc>
 <text class="h" x="20" y="20">1B model, mixed precision</text>
 <line class="gr dash" x1="70" y1="44" x2="470" y2="44"/>
 <text class="s m" x="162" y="36">24 GB card (RTX 3090/4090)</text>
@@ -163,7 +165,7 @@ This trades compute for memory more aggressively. In normal forward pass, every 
 With **gradient checkpointing** (also called activation checkpointing or activation recomputation), save activations only at chosen "checkpoint" layers. When backward pass reaches layer whose activations were not saved, it recomputes them on-the-fly from nearest checkpoint. This cuts activation memory from O(N) to about O(√N) for N layers, at cost of about 30% extra compute time — parts of forward pass run twice.
 
 <figure class="dg">
-<svg viewBox="0 0 480 336" role="img" aria-label="Three rows of 16 layers. Normal training keeps all 16 activations. Checkpointing keeps only layers 1, 5, 9 and 13. During backward through layers 9 to 12, those activations are recomputed from checkpoint 9, so at most 8 are kept at once.">
+<svg viewBox="0 0 480 336" role="img" aria-label="Three rows of 16 layers. Normal training keeps all 16 activations. Checkpointing keeps only layers 1, 5, 9 and 13. During backward through layers 9 to 12, those activations are recomputed from checkpoint 9, so at most 8 are kept at once."><title>Three rows of 16 layers. Normal training keeps all 16 activations. Checkpointing keeps only layers 1, 5, 9 and 13. During backward through layers 9 to 12, those activations are recomputed from checkpoint 9, so at most 8 are kept at once.</title><desc>Keep only a few checkpoints; when backward reaches a segment, rerun its forward pass from the nearest checkpoint.</desc>
 <defs><marker id="b0806a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b0806b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="24" y="22">Normal: save every layer</text>
 <rect class="bxa" x="24" y="32" width="26" height="28" rx="3"/><text class="s" x="37" y="51" text-anchor="middle">1</text>
@@ -258,7 +260,7 @@ Core operation is **all-reduce**. Every GPU computes gradients for local batch. 
 Imagine GPUs in ring. Each GPU splits gradient tensor into N chunks (N = GPU count). In first phase (reduce-scatter), each GPU sends one chunk to neighbor and receives one from other side, adding as chunks move around ring. After N-1 steps, each GPU holds fully reduced version of one chunk. In second phase (all-gather), complete chunks circulate until every GPU has full result. Key point: each GPU sends and receives simultaneously at every step, saturating network bandwidth. Total data each GPU sends is 2 × (N-1)/N times gradient size — approaching 2× gradient size no matter how many GPUs you add. That is bandwidth-optimal.
 
 <figure class="dg">
-<svg viewBox="0 0 480 388" role="img" aria-label="Four GPUs in a ring, each sending to the next. Each GPU splits its gradients into 4 chunks. After reduce-scatter each GPU holds one fully summed chunk. All-gather then shares them. Each GPU sends 1.5 times the gradient size.">
+<svg viewBox="0 0 480 388" role="img" aria-label="Four GPUs in a ring, each sending to the next. Each GPU splits its gradients into 4 chunks. After reduce-scatter each GPU holds one fully summed chunk. All-gather then shares them. Each GPU sends 1.5 times the gradient size."><title>Four GPUs in a ring, each sending to the next. Each GPU splits its gradients into 4 chunks. After reduce-scatter each GPU holds one fully summed chunk. All-gather then shares them. Each GPU sends 1.5 times the gradient size.</title><desc>In a ring every GPU sends and receives at the same time, so the data each GPU sends stays under 2× the gradient size however many GPUs join.</desc>
 <defs><marker id="b0806c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bx" x="60" y="40" width="120" height="60" rx="6"/>
 <text class="s" x="120" y="60" text-anchor="middle">GPU 0</text>
@@ -360,7 +362,7 @@ Core insight: most memory sitting on each GPU during DDP training is redundant. 
 PyTorch's **FSDP** (Fully Sharded Data Parallel) is basically ZeRO Stage 3 built into PyTorch. Same idea. Different implementation. Practical difference: FSDP integrates tightly with PyTorch's API and ecosystem, while DeepSpeed offers more advanced features (NVMe offloading, custom optimizers, more knobs) and tends to edge ahead at massive scale (64+ GPUs).
 
 <figure class="dg">
-<svg viewBox="0 0 480 328" role="img" aria-label="Memory per GPU with 4 GPUs. DDP keeps full params, grads and optimizer state. ZeRO-1 keeps a quarter of the optimizer state. ZeRO-2 also keeps a quarter of the grads. ZeRO-3 keeps a quarter of everything.">
+<svg viewBox="0 0 480 328" role="img" aria-label="Memory per GPU with 4 GPUs. DDP keeps full params, grads and optimizer state. ZeRO-1 keeps a quarter of the optimizer state. ZeRO-2 also keeps a quarter of the grads. ZeRO-3 keeps a quarter of everything."><title>Memory per GPU with 4 GPUs. DDP keeps full params, grads and optimizer state. ZeRO-1 keeps a quarter of the optimizer state. ZeRO-2 also keeps a quarter of the grads. ZeRO-3 keeps a quarter of everything.</title><desc>Each ZeRO stage splits one more part across the N GPUs (here N = 4): the dashed outline shows what DDP would keep.</desc>
 <text class="s m" x="100" y="22">P params, G grads, O optimizer state</text>
 <text class="h" x="20" y="61">DDP</text>
 <rect class="ln dash" x="100" y="38" width="240" height="34"/>
@@ -437,7 +439,7 @@ Requirement: fast interconnect between GPUs. Tensor parallelism communicates at 
 In practice, problem appears: **pipeline bubbles**. At start and end of batch, some GPUs sit idle because pipeline is not full yet. With 4 stages and 4 micro-batches, first GPU finishes its forward passes before last GPU has started, and same pattern reverses during backward pass. Micro-batching helps — more micro-batches means fuller pipeline — but bubble never fully disappears. Typical pipeline efficiency is 80–90%, so 10–20% of GPU time gets wasted waiting.
 
 <figure class="dg">
-<svg viewBox="0 0 480 274" role="img" aria-label="A grid of 4 GPUs over 14 time slots. Forward passes F1 to F4 move down the stages one slot at a time, then backward passes come back up. Empty slots at the start and end of each row are the idle bubble.">
+<svg viewBox="0 0 480 274" role="img" aria-label="A grid of 4 GPUs over 14 time slots. Forward passes F1 to F4 move down the stages one slot at a time, then backward passes come back up. Empty slots at the start and end of each row are the idle bubble."><title>A grid of 4 GPUs over 14 time slots. Forward passes F1 to F4 move down the stages one slot at a time, then backward passes come back up. Empty slots at the start and end of each row are the idle bubble.</title><desc>Each GPU waits while the pipeline fills and drains; those empty slots are the bubble.</desc>
 <text class="s ac" x="168" y="22" text-anchor="middle">forward</text>
 <text class="s ok" x="364" y="22" text-anchor="middle">backward</text>
 <text class="s" x="12" y="56">GPU 0</text>
@@ -567,7 +569,7 @@ Standard self-attention computes N × N matrix (N = sequence length) of attentio
 Result: memory drops from O(N²) to O(N) in sequence length, and wall-clock time falls by 2–4× because GPU spends less time waiting on memory transfers and more time doing math. And this part surprises people: it is *exact*. Flash Attention gives mathematically identical result to standard attention. No approximation. No accuracy loss. Pure scheduling optimization that respects GPU memory hierarchy.
 
 <figure class="dg">
-<svg viewBox="0 0 480 322" role="img" aria-label="Left: standard attention writes the full N by N score matrix to slow HBM and reads it back. Right: Flash Attention loads small tiles of Q, K and V into fast SRAM, computes there, and writes only the output O back to HBM.">
+<svg viewBox="0 0 480 322" role="img" aria-label="Left: standard attention writes the full N by N score matrix to slow HBM and reads it back. Right: Flash Attention loads small tiles of Q, K and V into fast SRAM, computes there, and writes only the output O back to HBM."><title>Left: standard attention writes the full N by N score matrix to slow HBM and reads it back. Right: Flash Attention loads small tiles of Q, K and V into fast SRAM, computes there, and writes only the output O back to HBM.</title><desc>Flash Attention works on small tiles inside fast SRAM, so the big N × N score matrix is never written to slow HBM.</desc>
 <defs><marker id="b0806d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="b0806e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h wa" x="120" y="24" text-anchor="middle">Standard</text><text class="h ok" x="360" y="24" text-anchor="middle">Flash Attention</text>
 <rect class="bx" x="20" y="36" width="200" height="214" rx="6"/><text class="s m" x="28" y="54">HBM (80 GB, slow)</text>
@@ -615,7 +617,7 @@ D\* ≈ 20 × N
 That is, train on about 20 tokens per parameter. Compute budget relates to both as C ≈ 6 × N × D (where C is in FLOPs). A 7B parameter model should ideally see about 140 billion tokens. A 70B model should see about 1.4 trillion tokens.
 
 <figure class="dg">
-<svg viewBox="0 0 480 318" role="img" aria-label="Log-log plot of training tokens against model size. The Chinchilla line D = 20 N passes through 7B with 140B tokens and 70B with 1.4T tokens. LLaMA-1 7B sits above the line at 1T tokens.">
+<svg viewBox="0 0 480 318" role="img" aria-label="Log-log plot of training tokens against model size. The Chinchilla line D = 20 N passes through 7B with 140B tokens and 70B with 1.4T tokens. LLaMA-1 7B sits above the line at 1T tokens."><title>Log-log plot of training tokens against model size. The Chinchilla line D = 20 N passes through 7B with 140B tokens and 70B with 1.4T tokens. LLaMA-1 7B sits above the line at 1T tokens.</title><desc>Compute-optimal models sit on the line of 20 tokens per parameter; a model far below it is undertrained.</desc>
 <path class="ln" d="M70,40 V270 H400"/>
 <text class="s m" x="70" y="288" text-anchor="middle">1B</text>
 <text class="s m" x="230" y="288" text-anchor="middle">10B</text>
@@ -664,7 +666,7 @@ Model architecture and distributed training setup get most attention. Quieter qu
 **Random search** samples from distributions at random. Sounds careless. Works surprisingly well. **Bergstra & Bengio (2012)** showed why: most hyperparameters do not matter equally. Learning rate might explain 80% of performance variation, while dropout explains 5%. A 5×5 grid gives only 5 unique learning rates across 25 experiments. Random search gives 25 unique learning rates — sampling important dimension 5× more densely. With 60 random trials, you have 95% chance of finding configuration within top 5% of search space for dimensions that matter.
 
 <figure class="dg">
-<svg viewBox="0 0 480 322" role="img" aria-label="Two squares of 25 runs each, learning rate across and dropout up. The grid tries only 5 learning rates and misses the score peak. Random search tries 25 different learning rates, so some land near the peak.">
+<svg viewBox="0 0 480 322" role="img" aria-label="Two squares of 25 runs each, learning rate across and dropout up. The grid tries only 5 learning rates and misses the score peak. Random search tries 25 different learning rates, so some land near the peak."><title>Two squares of 25 runs each, learning rate across and dropout up. The grid tries only 5 learning rates and misses the score peak. Random search tries 25 different learning rates, so some land near the peak.</title><desc>With the same 25 runs, random search tests 25 learning rates instead of 5, so it is far more likely to land near the best one.</desc>
 <text class="h" x="30" y="18">Grid: 25 runs</text>
 <path class="lo" d="M30.0,58.0 L32.8,58.0 L35.7,58.0 L38.5,58.0 L41.3,58.0 L44.2,58.0 L47.0,58.0 L49.8,58.0 L52.7,58.0 L55.5,58.0 L58.3,58.0 L61.2,58.0 L64.0,58.0 L66.8,58.0 L69.7,58.0 L72.5,58.0 L75.3,58.0 L78.2,58.0 L81.0,58.0 L83.8,58.0 L86.7,58.0 L89.5,58.0 L92.3,58.0 L95.2,58.0 L98.0,58.0 L100.8,58.0 L103.7,57.9 L106.5,57.7 L109.3,57.3 L112.2,56.6 L115.0,55.3 L117.8,53.1 L120.7,50.0 L123.5,45.9 L126.3,41.3 L129.2,36.9 L132.0,33.6 L134.8,32.0 L137.7,32.7 L140.5,35.4 L143.3,39.5 L146.2,44.1 L149.0,48.4 L151.8,52.0 L154.7,54.5 L157.5,56.1 L160.3,57.1 L163.2,57.6 L166.0,57.8 L168.8,57.9 L171.7,58.0 L174.5,58.0 L177.3,58.0 L180.2,58.0 L183.0,58.0 L185.8,58.0 L188.7,58.0 L191.5,58.0 L194.3,58.0 L197.2,58.0 L200.0,58.0"/>
 <rect class="bx" x="30" y="62" width="170" height="170" rx="0"/>

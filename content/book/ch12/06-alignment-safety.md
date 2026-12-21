@@ -7,6 +7,8 @@ This section follows one example chatbot (StudyBuddy) from SFT to RLHF, DPO, GRP
 ## Picture
 ```mermaid
 flowchart LR
+    accTitle: Alignment & Safety
+    accDescr: Flowchart: Base model feral text completion; SFT imitate good answers; Preference optimization RLHF, DPO, GRPO; Constitutional AI self-critique, RLAIF; Red teaming find failures; ...
   A["Base model<br/>feral text completion"] --> B["SFT<br/>imitate good answers"]
   B --> C["Preference optimization<br/>RLHF, DPO, GRPO"]
   C --> D["Constitutional AI<br/>self-critique, RLAIF"]
@@ -155,7 +157,7 @@ reflect the human preference: B > A.
 ```
 
 <figure class="dg">
-<svg viewBox="0 0 480 270" role="img" aria-label="Sigmoid curve of the probability that the winner wins against the score margin. The rain example sits at margin minus 0.4, probability 0.40, loss 0.92; the gradient pushes it to the right.">
+<svg viewBox="0 0 480 270" role="img" aria-label="Sigmoid curve of the probability that the winner wins against the score margin. The rain example sits at margin minus 0.4, probability 0.40, loss 0.92; the gradient pushes it to the right."><title>Sigmoid curve of the probability that the winner wins against the score margin. The rain example sits at margin minus 0.4, probability 0.40, loss 0.92; the gradient pushes it to the right.</title><desc>The reward model scores the loser higher, so the margin is negative and the loss is high; training moves the point up the curve.</desc>
 <defs><marker id="b1206aa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <path class="ln" d="M60,36 V220 H424"/>
 <text class="s m" x="66" y="30">P(winner wins) = σ(margin)</text>
@@ -256,7 +258,7 @@ Reward-hacked version is polite, enthusiastic, and encouraging — all rewarded 
 **Full RLHF pipeline uses four models:** policy (StudyBuddy being trained), reference model (frozen SFT copy for KL penalty), reward model, and PPO’s value/critic network. Result: high cost, high memory use, hard stabilization. Complexity pushed search for simpler methods.
 
 <figure class="dg">
-<svg viewBox="0 0 480 330" role="img" aria-label="RLHF with PPO: prompts go to the policy, its response is scored by the frozen reward model and compared with the frozen SFT reference for KL. Total reward r minus beta times KL and the value critic feed the PPO update, which changes the policy.">
+<svg viewBox="0 0 480 330" role="img" aria-label="RLHF with PPO: prompts go to the policy, its response is scored by the frozen reward model and compared with the frozen SFT reference for KL. Total reward r minus beta times KL and the value critic feed the PPO update, which changes the policy."><title>RLHF with PPO: prompts go to the policy, its response is scored by the frozen reward model and compared with the frozen SFT reference for KL. Total reward r minus beta times KL and the value critic feed the PPO update, which changes the policy.</title><desc>One PPO step needs all four numbered models; the KL term keeps the policy close to the frozen SFT copy.</desc>
 <defs><marker id="b1206ba" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b1206bb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bx" x="14" y="20" width="110" height="34" rx="5"/><text x="69" y="42" text-anchor="middle">prompts</text>
 <path class="ln" d="M124,37 H168" marker-end="url(#b1206ba)"/>
@@ -335,7 +337,7 @@ less likely.
 ```
 
 <figure class="dg">
-<svg viewBox="0 0 480 270" role="img" aria-label="DPO worked example. Preferred answer: policy 0.03 versus reference 0.02, log ratio 0.405. Rejected answer: policy 0.15 versus reference 0.12, log ratio 0.223. Margin 0.182; the loss pushes it higher.">
+<svg viewBox="0 0 480 270" role="img" aria-label="DPO worked example. Preferred answer: policy 0.03 versus reference 0.02, log ratio 0.405. Rejected answer: policy 0.15 versus reference 0.12, log ratio 0.223. Margin 0.182; the loss pushes it higher."><title>DPO worked example. Preferred answer: policy 0.03 versus reference 0.02, log ratio 0.405. Rejected answer: policy 0.15 versus reference 0.12, log ratio 0.223. Margin 0.182; the loss pushes it higher.</title><desc>DPO compares how much the policy raised each answer above the reference; only the gap between the two log ratios matters.</desc>
 <text class="h" x="14" y="22">Each answer vs the frozen reference</text>
 <text class="s ok" x="14" y="50">preferred: "let's work through it"</text>
 <text class="mono s" x="14" y="74">π</text><rect class="bxa" x="70" y="62" width="30" height="16"/><text class="s" x="106" y="75">0.03</text>
@@ -387,7 +389,7 @@ Normalized advantages (reward - mean) / std:
 ```
 
 <figure class="dg">
-<svg viewBox="0 0 480 290" role="img" aria-label="GRPO group of five answers. Rewards are 1, 0, 1, 0, 1 with group mean 0.6. Advantages are plus 0.82 for the three correct answers and minus 1.22 for the two wrong ones.">
+<svg viewBox="0 0 480 290" role="img" aria-label="GRPO group of five answers. Rewards are 1, 0, 1, 0, 1 with group mean 0.6. Advantages are plus 0.82 for the three correct answers and minus 1.22 for the two wrong ones."><title>GRPO group of five answers. Rewards are 1, 0, 1, 0, 1 with group mean 0.6. Advantages are plus 0.82 for the three correct answers and minus 1.22 for the two wrong ones.</title><desc>Answers better than the group mean get pushed up, worse ones get pushed down; no value network is needed.</desc>
 <text class="h" x="14" y="22">Group of G = 5, scored vs its mean</text>
 <text class="s m" x="14" y="42">advantage = (reward − 0.6) / 0.49</text>
 <text class="s m" x="14" y="88">reward</text>
@@ -455,7 +457,7 @@ Revised response:
 In second phase, **RLAIF (RL from AI Feedback)** uses constitutional critiques as preference signal instead of human annotators. Model generates response pairs, constitution-guided critic picks better one, and we train preference model on those AI-generated comparisons. Rest of pipeline — reward model training or DPO — stays same.
 
 <figure class="dg">
-<svg viewBox="0 0 480 330" role="img" aria-label="Constitutional AI in two phases. Phase 1: a draft answer is critiqued against the constitution and revised. Phase 2: an AI judge guided by the same constitution picks the better of two answers, making preference data for a reward model or DPO.">
+<svg viewBox="0 0 480 330" role="img" aria-label="Constitutional AI in two phases. Phase 1: a draft answer is critiqued against the constitution and revised. Phase 2: an AI judge guided by the same constitution picks the better of two answers, making preference data for a reward model or DPO."><title>Constitutional AI in two phases. Phase 1: a draft answer is critiqued against the constitution and revised. Phase 2: an AI judge guided by the same constitution picks the better of two answers, making preference data for a reward model or DPO.</title><desc>One written constitution drives both the self-critique and the AI judge that replaces human annotators.</desc>
 <defs><marker id="b1206ga" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b1206gb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="14" y="22">Phase 1: self-critique</text>
 <rect class="bx" x="14" y="36" width="130" height="48" rx="5"/><text x="79" y="56" text-anchor="middle">draft</text><text class="s wa" x="79" y="74" text-anchor="middle">breaks rule 2</text>
@@ -592,7 +594,7 @@ question, it may follow the injected instructions.
 Indirect injection is scary because user isn’t attacker — user is *victim*. Child asking for homework help could see harmful content planted by someone who compromised site chatbot reads.
 
 <figure class="dg">
-<svg viewBox="0 0 480 260" role="img" aria-label="Indirect prompt injection: the attacker plants hidden orders in a web page. The child asks StudyBuddy a question, StudyBuddy retrieves the page as context, follows the hidden orders, and the bad reply goes to the child.">
+<svg viewBox="0 0 480 260" role="img" aria-label="Indirect prompt injection: the attacker plants hidden orders in a web page. The child asks StudyBuddy a question, StudyBuddy retrieves the page as context, follows the hidden orders, and the bad reply goes to the child."><title>Indirect prompt injection: the attacker plants hidden orders in a web page. The child asks StudyBuddy a question, StudyBuddy retrieves the page as context, follows the hidden orders, and the bad reply goes to the child.</title><desc>The harmful instruction enters through retrieved data, so a filter on what the child types never sees it.</desc>
 <defs><marker id="b1206ha" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker><marker id="b1206hb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bxw" x="14" y="20" width="120" height="36" rx="5"/><text x="74" y="43" text-anchor="middle">attacker</text>
 <path class="lw" d="M134,38 H178" marker-end="url(#b1206ha)"/>
@@ -640,7 +642,7 @@ Safe RLHF:
 ```
 
 <figure class="dg">
-<svg viewBox="0 0 480 280" role="img" aria-label="Safe RLHF as a plane with a helpful reward axis and a safe reward axis. Answers below the safety threshold are rejected; the essay-writing answer at helpful 0.9, safe 0.1 falls there. Training maximizes helpfulness only above the threshold.">
+<svg viewBox="0 0 480 280" role="img" aria-label="Safe RLHF as a plane with a helpful reward axis and a safe reward axis. Answers below the safety threshold are rejected; the essay-writing answer at helpful 0.9, safe 0.1 falls there. Training maximizes helpfulness only above the threshold."><title>Safe RLHF as a plane with a helpful reward axis and a safe reward axis. Answers below the safety threshold are rejected; the essay-writing answer at helpful 0.9, safe 0.1 falls there. Training maximizes helpfulness only above the threshold.</title><desc>With two separate rewards, a very helpful but unsafe answer cannot win; the search stays above the safety line.</desc>
 <defs><marker id="b1206ja" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bxw" x="70" y="158" width="360" height="72"/>
 <path class="ln" d="M70,40 V230 H436"/>
@@ -863,7 +865,7 @@ Layer 5: MONITORING & HUMAN OVERSIGHT (surveillance cameras)
 ```
 
 <figure class="dg">
-<svg viewBox="0 0 480 300" role="img" aria-label="Five safety layers stacked. An obvious attack is stopped by input filters, an encoded attack slips past filters and is stopped at the model, a jailbreak slips past three layers and is stopped by output classifiers. Monitoring sits under all of them.">
+<svg viewBox="0 0 480 300" role="img" aria-label="Five safety layers stacked. An obvious attack is stopped by input filters, an encoded attack slips past filters and is stopped at the model, a jailbreak slips past three layers and is stopped by output classifiers. Monitoring sits under all of them."><title>Five safety layers stacked. An obvious attack is stopped by input filters, an encoded attack slips past filters and is stopped at the model, a jailbreak slips past three layers and is stopped by output classifiers. Monitoring sits under all of them.</title><desc>Each attack gets past some layers but is stopped by another; no single layer has to be perfect.</desc>
 <defs><marker id="b1206ia" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="s wa" x="210" y="20" text-anchor="middle">obvious</text>
 <text class="s wa" x="300" y="20" text-anchor="middle">encoded</text>

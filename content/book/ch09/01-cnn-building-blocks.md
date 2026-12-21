@@ -8,6 +8,8 @@ A CNN slides small shared kernels over an image to find patterns. Learn convolut
 ## Picture
 ```mermaid
 flowchart LR
+    accTitle: CNN Building Blocks
+    accDescr: Flowchart: Image 224×224×3; Conv 3×3 shared kernel slides; BatchNorm; ReLU; Pool or stride-2 conv space halves; More Conv-BN-ReLU blocks channels grow; ...
   A["Image 224×224×3"] --> B["Conv 3×3<br/>shared kernel slides"]
   B --> C["BatchNorm"]
   C --> D["ReLU"]
@@ -121,7 +123,7 @@ output = [
 ```
 
 <figure class="dg">
-<svg viewBox="0 0 480 250" role="img" aria-label="A 5 by 5 image with a dark left part and bright right part, a 3 by 3 vertical-edge kernel, and the 3 by 3 feature map of 3, 3, 0 in each row.">
+<svg viewBox="0 0 480 250" role="img" aria-label="A 5 by 5 image with a dark left part and bright right part, a 3 by 3 vertical-edge kernel, and the 3 by 3 feature map of 3, 3, 0 in each row."><title>A 5 by 5 image with a dark left part and bright right part, a 3 by 3 vertical-edge kernel, and the 3 by 3 feature map of 3, 3, 0 in each row.</title><desc>The kernel sits on the top-left 3×3 patch, multiplies and sums to 3.0; sliding it to every position fills the 3×3 feature map.</desc>
 <defs><marker id="b0901aam" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="22">image 5×5</text>
 <text class="h" x="200" y="22">kernel</text>
@@ -256,7 +258,7 @@ print(out.shape)  # torch.Size([1, 16, 224, 224])
 Important number: 16 filters covering whole 224×224×3 image use 448 parameters. Fully-connected layer doing same mapping—150,528 inputs to 16 outputs—needs 2,408,448 weights. About 5,000× more. Gap grows as network gets deeper.
 
 <figure class="dg">
-<svg viewBox="0 0 480 270" role="img" aria-label="A 224 by 224 by 3 input, one 3 by 3 by 3 filter, and 16 filters making 16 output maps; the conv layer has 448 parameters while a fully connected layer would need 2,408,448.">
+<svg viewBox="0 0 480 270" role="img" aria-label="A 224 by 224 by 3 input, one 3 by 3 by 3 filter, and 16 filters making 16 output maps; the conv layer has 448 parameters while a fully connected layer would need 2,408,448."><title>A 224 by 224 by 3 input, one 3 by 3 by 3 filter, and 16 filters making 16 output maps; the conv layer has 448 parameters while a fully connected layer would need 2,408,448.</title><desc>Each filter spans all 3 input channels; 16 filters give 16 maps with only 448 weights, while a dense layer needs about 5,000× more.</desc>
 <defs><marker id="b0901bam" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bx" x="36" y="40" width="80" height="80"/>
 <rect class="bx" x="28" y="48" width="80" height="80"/>
@@ -354,7 +356,7 @@ output_size = (W - K + 2P) / S + 1
 Break it apart instead of memorizing. Start with input width W. Kernel needs K pixels, so it can start at positions 0 through W−K. That gives W−K+1 positions. Padding adds P pixels on each side, making width W+2P, so without stride you get (W + 2P − K + 1) positions. Stride S means visit every S-th position, so divide by S: (W − K + 2P) / S + 1.
 
 <figure class="dg">
-<svg viewBox="0 0 480 262" role="img" aria-label="One padded row of 7 cells: a 3-wide kernel fits at 5 places with stride 1 and at 3 places with stride 2, matching the output size formula.">
+<svg viewBox="0 0 480 262" role="img" aria-label="One padded row of 7 cells: a 3-wide kernel fits at 5 places with stride 1 and at 3 places with stride 2, matching the output size formula."><title>One padded row of 7 cells: a 3-wide kernel fits at 5 places with stride 1 and at 3 places with stride 2, matching the output size formula.</title><desc>Padding adds one zero cell per side; stride 1 visits 5 start places and stride 2 visits every other one, so 3.</desc>
 <text class="h" x="20" y="22">one row: W=5, K=3, P=1</text>
 <rect class="bx dash" x="120" y="40" width="34" height="34"/>
 <text class="mono s m" x="137" y="62" text-anchor="middle">0</text>
@@ -424,7 +426,7 @@ print(conv_d4(x).shape)  # [1, 64, 32, 32]
 ```
 
 <figure class="dg">
-<svg viewBox="0 0 480 232" role="img" aria-label="Three 9 by 9 grids: the 9 kernel taps cover a 3 by 3 area at dilation 1, a 5 by 5 area at dilation 2, and a 9 by 9 area at dilation 4.">
+<svg viewBox="0 0 480 232" role="img" aria-label="Three 9 by 9 grids: the 9 kernel taps cover a 3 by 3 area at dilation 1, a 5 by 5 area at dilation 2, and a 9 by 9 area at dilation 4."><title>Three 9 by 9 grids: the 9 kernel taps cover a 3 by 3 area at dilation 1, a 5 by 5 area at dilation 2, and a 9 by 9 area at dilation 4.</title><desc>The same 9 taps spread out as dilation grows, so the view widens from 3×3 to 5×5 to 9×9 with no new weights.</desc>
 <text class="h" x="78.5" y="26" text-anchor="middle">dilation 1</text>
 <path class="gr" d="M20,40 h117 M20,53 h117 M20,66 h117 M20,79 h117 M20,92 h117 M20,105 h117 M20,118 h117 M20,131 h117 M20,144 h117 M20,157 h117 M20,40 v117 M33,40 v117 M46,40 v117 M59,40 v117 M72,40 v117 M85,40 v117 M98,40 v117 M111,40 v117 M124,40 v117 M137,40 v117"/>
 <rect class="ln dash" x="57" y="77" width="43" height="43"/>
@@ -550,7 +552,7 @@ Third option: skip pooling and use stride-2 convolution for downsampling. "Striv
 Why big deal? Before GAP, networks like VGG ended with fully-connected layers. VGG's first FC layer took 7×7×512 = 25,088 values and connected them to 4,096 neurons. That one layer had **102 million parameters**—over 70% of VGG's whole budget—and did no feature extraction. GAP replaces it with parameter-free averaging, then one small FC classifier: 512 × 1,000 = 512,000 parameters. About 200× fewer.
 
 <figure class="dg">
-<svg viewBox="0 0 480 236" role="img" aria-label="Global average pooling turns an 8 by 512 by 7 by 7 tensor into 8 by 512, then a small linear layer; its head has about 512 thousand parameters against about 102 million in the first VGG fully connected layer.">
+<svg viewBox="0 0 480 236" role="img" aria-label="Global average pooling turns an 8 by 512 by 7 by 7 tensor into 8 by 512, then a small linear layer; its head has about 512 thousand parameters against about 102 million in the first VGG fully connected layer."><title>Global average pooling turns an 8 by 512 by 7 by 7 tensor into 8 by 512, then a small linear layer; its head has about 512 thousand parameters against about 102 million in the first VGG fully connected layer.</title><desc>GAP averages each 7×7 map to one number, so the head needs about 200× fewer weights than the first VGG dense layer.</desc>
 <defs><marker id="b0901gam" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="b0901gm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bx" x="20" y="30" width="110" height="34" rx="5"/>
 <text class="mono s" x="75" y="52" text-anchor="middle">(8,512,7,7)</text>
@@ -631,7 +633,7 @@ One 3×3 conv layer gives each output neuron 3×3 view of input. Stack second 3�
 ```
 
 <figure class="dg">
-<svg viewBox="0 0 480 252" role="img" aria-label="Three stacked 3-wide layers in one dimension: the top neuron sees 3 neurons in layer 2, 5 in layer 1 and 7 input pixels.">
+<svg viewBox="0 0 480 252" role="img" aria-label="Three stacked 3-wide layers in one dimension: the top neuron sees 3 neurons in layer 2, 5 in layer 1 and 7 input pixels."><title>Three stacked 3-wide layers in one dimension: the top neuron sees 3 neurons in layer 2, 5 in layer 1 and 7 input pixels.</title><desc>Each 3×3 layer adds 2 to the view: one layer sees 3 pixels, two see 5, three see 7.</desc>
 <rect class="bxa" x="225" y="40" width="30" height="26" rx="4"/>
 <text class="s" x="20" y="58">layer 3</text>
 <text class="s ac" x="384" y="58">sees 7</text>
@@ -734,7 +736,7 @@ print(f"Reduction:           {std_params / dw_params:.1f}×")  # ~8.7×
 ```
 
 <figure class="dg">
-<svg viewBox="0 0 480 236" role="img" aria-label="Bar chart of parameters for 256 to 256 channels: standard 3 by 3 conv 589,824; depthwise 2,304; pointwise 65,536; separable total 67,840.">
+<svg viewBox="0 0 480 236" role="img" aria-label="Bar chart of parameters for 256 to 256 channels: standard 3 by 3 conv 589,824; depthwise 2,304; pointwise 65,536; separable total 67,840."><title>Bar chart of parameters for 256 to 256 channels: standard 3 by 3 conv 589,824; depthwise 2,304; pointwise 65,536; separable total 67,840.</title><desc>Splitting the conv into a depthwise 3×3 and a pointwise 1×1 keeps the channel counts but cuts weights about 8.7×.</desc>
 <text class="h" x="20" y="22">weights, 256 → 256 channels</text>
 <text class="s" x="20" y="54">standard 3×3</text>
 <rect class="bxw" x="150" y="40" width="310" height="22"/>
@@ -851,7 +853,7 @@ print(f"Total parameters: {total:,}")  # ~1.15M — fits on almost any device
 ```
 
 <figure class="dg">
-<svg viewBox="0 0 480 340" role="img" aria-label="The security camera model as stacked tensors: 224 by 224 by 3, then 64, 128 and 256 channels while space shrinks to 112, 56 and 28, then global pooling to 256 numbers and a linear layer to 2 classes.">
+<svg viewBox="0 0 480 340" role="img" aria-label="The security camera model as stacked tensors: 224 by 224 by 3, then 64, 128 and 256 channels while space shrinks to 112, 56 and 28, then global pooling to 256 numbers and a linear layer to 2 classes."><title>The security camera model as stacked tensors: 224 by 224 by 3, then 64, 128 and 256 channels while space shrinks to 112, 56 and 28, then global pooling to 256 numbers and a linear layer to 2 classes.</title><desc>Read top to bottom: bar width is spatial size, bar height is channel count; space shrinks while channels grow.</desc>
 <defs><marker id="b0901im" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bx" x="145" y="30" width="200" height="4"/>
 <text class="s" x="20" y="36">input</text>

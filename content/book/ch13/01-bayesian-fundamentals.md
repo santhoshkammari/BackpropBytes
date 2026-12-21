@@ -8,6 +8,8 @@ Bayes' theorem turns a prior belief plus new data into a posterior belief. You g
 ## Picture
 ```mermaid
 flowchart LR
+    accTitle: Bayesian Fundamentals
+    accDescr: Flowchart: Prior P(θ) belief before data; Multiply; Likelihood P(D given θ) how well θ explains data; Divide by evidence P(D); Posterior P(θ given D) updated belief; Point ...
   P["Prior P(θ)<br/>belief before data"] --> M["Multiply"]
   L["Likelihood P(D given θ)<br/>how well θ explains data"] --> M
   M --> N["Divide by evidence P(D)"]
@@ -45,7 +47,7 @@ Gut says green — higher click rate. But 70% of visitors see blue. Many more bl
 Count it. Imagine 1000 visitors. 300 see green; 10% click: 30 clickers. 700 see blue; 4% click: 28 clickers. Total clickers: 58. Green made 30 of them. So given click, probability it came from green is 30/58, about 52%. Not slam dunk gut predicted.
 
 <figure class="dg">
-<svg viewBox="0 0 480 318" role="img" aria-label="Tree of 1000 visitors: 300 see green and 30 of them click; 700 see blue and 28 click. Of 58 clickers, 30 came from green, so the chance is 30 over 58, about 52 percent.">
+<svg viewBox="0 0 480 318" role="img" aria-label="Tree of 1000 visitors: 300 see green and 30 of them click; 700 see blue and 28 click. Of 58 clickers, 30 came from green, so the chance is 30 over 58, about 52 percent."><title>Tree of 1000 visitors: 300 see green and 30 of them click; 700 see blue and 28 click. Of 58 clickers, 30 came from green, so the chance is 30 over 58, about 52 percent.</title><desc>Count clickers on each branch: 30 green and 28 blue, so a click points to green only 30 times in 58.</desc>
 <defs><marker id="b1301aa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="b1301ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bx" x="165" y="10" width="150" height="34" rx="5"/>
 <text x="240" y="32" text-anchor="middle">1000 visitors</text>
@@ -96,7 +98,7 @@ posterior = likelihood × prior / evidence
 ```
 
 <figure class="dg">
-<svg viewBox="0 0 480 282" role="img" aria-label="Bayes theorem with the click numbers: posterior 0.52 equals likelihood 0.10 times prior 0.30 divided by evidence 0.058.">
+<svg viewBox="0 0 480 282" role="img" aria-label="Bayes theorem with the click numbers: posterior 0.52 equals likelihood 0.10 times prior 0.30 divided by evidence 0.058."><title>Bayes theorem with the click numbers: posterior 0.52 equals likelihood 0.10 times prior 0.30 divided by evidence 0.058.</title><desc>The four parts of Bayes on the click example; the evidence is the likelihood averaged over both buttons, weighted by the prior.</desc>
 <rect class="bxo" x="10" y="92" width="130" height="62" rx="5"/>
 <text class="s m" x="75" y="111" text-anchor="middle">posterior</text>
 <text class="s mono" x="75" y="128" text-anchor="middle">P(green|click)</text>
@@ -169,7 +171,7 @@ Scenario: still testing green signup button. You want θ, true probability that 
 Beta distribution lives on interval [0, 1], exact range of probability. It has two parameters, α and β. Intuition: α counts “imaginary successes already seen,” and β counts “imaginary failures already seen.” Beta(1, 1) is flat — every θ value from 0 to 1 is equally likely. That is “I have no idea” prior. Beta(10, 10) peaks at 0.5 — you are fairly confident rate is near 50%, as if 10 heads and 10 tails were already seen. Beta(2, 8) peaks near 0.125 — belief says rate is low.
 
 <figure class="dg">
-<svg viewBox="0 0 480 280" role="img" aria-label="Three Beta curves over theta from 0 to 1: Beta(1,1) is flat at height 1, Beta(10,10) peaks at 0.5, Beta(2,8) peaks near 0.125.">
+<svg viewBox="0 0 480 280" role="img" aria-label="Three Beta curves over theta from 0 to 1: Beta(1,1) is flat at height 1, Beta(10,10) peaks at 0.5, Beta(2,8) peaks near 0.125."><title>Three Beta curves over theta from 0 to 1: Beta(1,1) is flat at height 1, Beta(10,10) peaks at 0.5, Beta(2,8) peaks near 0.125.</title><desc>Alpha and beta act like counts of past successes and failures: they set where the curve peaks and how sharp it is.</desc>
 <path class="ln" d="M56,20 V230 H462"/>
 <path class="ln" d="M56.0,230 v5"/>
 <text class="s m" x="56" y="250" text-anchor="middle">0</text>
@@ -223,7 +225,7 @@ Day two: 20 more visitors, 6 click. Do not return to original prior. Use yesterd
 Day three: 50 visitors, 14 click. α = 11 + 14 = 25. β = 23 + 36 = 59. Posterior: Beta(25, 59), mean ≈ 0.298. After 80 observations, estimate settles near 30%. Original prior centered at 50% is barely detectable. Data did its job.
 
 <figure class="dg">
-<svg viewBox="0 0 480 400" role="img" aria-label="Posterior curves after each day: Beta(2,2), Beta(5,9), Beta(11,23), Beta(25,59). The curve narrows and moves toward 0.3, and the 95 percent interval shrinks from 0.09 to 0.91 down to 0.21 to 0.40.">
+<svg viewBox="0 0 480 400" role="img" aria-label="Posterior curves after each day: Beta(2,2), Beta(5,9), Beta(11,23), Beta(25,59). The curve narrows and moves toward 0.3, and the 95 percent interval shrinks from 0.09 to 0.91 down to 0.21 to 0.40."><title>Posterior curves after each day: Beta(2,2), Beta(5,9), Beta(11,23), Beta(25,59). The curve narrows and moves toward 0.3, and the 95 percent interval shrinks from 0.09 to 0.91 down to 0.21 to 0.40.</title><desc>Each day the curve gets taller and narrower, and its mean slides from 0.5 to about 0.3.</desc>
 <path class="ln" d="M130,20 V200 H406"/>
 <path class="ln" d="M130.0,200 v5"/>
 <text class="s m" x="130" y="220" text-anchor="middle">0</text>
@@ -305,7 +307,7 @@ for i, (hits, misses) in enumerate(batches, 1):
 Run this and interval shrinks with each batch. Estimate stabilizes. Punchline: exact same posterior appears whether you process all 80 observations at once or in three batches. Math does not care about schedule. That is why Bayesian methods fit A/B testing, online learning, and stream data settings.
 
 <figure class="dg">
-<svg viewBox="0 0 480 300" role="img" aria-label="Left: Beta(2,2) updated in three batches gives Beta(25,59). Right: Beta(2,2) updated once with all 23 clicks and 57 misses also gives Beta(25,59).">
+<svg viewBox="0 0 480 300" role="img" aria-label="Left: Beta(2,2) updated in three batches gives Beta(25,59). Right: Beta(2,2) updated once with all 23 clicks and 57 misses also gives Beta(25,59)."><title>Left: Beta(2,2) updated in three batches gives Beta(25,59). Right: Beta(2,2) updated once with all 23 clicks and 57 misses also gives Beta(25,59).</title><desc>Three small updates and one big update land on the same posterior, Beta(25, 59).</desc>
 <defs><marker id="b1301ea" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="120" y="22" text-anchor="middle">three batches</text>
 <text class="h" x="360" y="22" text-anchor="middle">all at once</text>
@@ -350,7 +352,7 @@ Take log of MAP objective. You get: log P(D|θ) + log P(θ). First term is log-l
 If prior is Laplace distribution instead — peaked at zero with heavier tails — then log P(θ) = -|θ|/b plus constant. That is L1 penalty. MAP with Laplace prior is *exactly* Lasso regression.
 
 <figure class="dg">
-<svg viewBox="0 0 480 300" role="img" aria-label="Left: a Gaussian prior; its negative log is a parabola, the L2 penalty of Ridge. Right: a Laplace prior; its negative log is a V shape, the L1 penalty of Lasso.">
+<svg viewBox="0 0 480 300" role="img" aria-label="Left: a Gaussian prior; its negative log is a parabola, the L2 penalty of Ridge. Right: a Laplace prior; its negative log is a V shape, the L1 penalty of Lasso."><title>Left: a Gaussian prior; its negative log is a parabola, the L2 penalty of Ridge. Right: a Laplace prior; its negative log is a V shape, the L1 penalty of Lasso.</title><desc>Take minus the log of the prior and you get the penalty: a Gaussian gives the Ridge bowl, a Laplace gives the Lasso V.</desc>
 <defs><marker id="b1301fa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="120" y="22" text-anchor="middle">Gaussian prior</text>
 <path class="ln" d="M15,112 H225"/>
@@ -396,7 +398,7 @@ A **95% confidence interval** says something different: “If this entire experi
 Feel difference this way. Suppose you computed 95% confidence interval [0.23, 0.41]. Can you say “there’s a 95% chance true value is between 0.23 and 0.41”? Strictly, no. Not as frequentist. True value is fixed. Interval is random thing. In Bayesian framework, you can say it, because parameter is treated as random variable with distribution.
 
 <figure class="dg">
-<svg viewBox="0 0 480 318" role="img" aria-label="Left: one posterior curve with the middle 95 percent shaded: there is a 95 percent chance theta lies there. Right: 20 intervals from 20 repeated experiments around a fixed true value; 19 cover it and 1 misses.">
+<svg viewBox="0 0 480 318" role="img" aria-label="Left: one posterior curve with the middle 95 percent shaded: there is a 95 percent chance theta lies there. Right: 20 intervals from 20 repeated experiments around a fixed true value; 19 cover it and 1 misses."><title>Left: one posterior curve with the middle 95 percent shaded: there is a 95 percent chance theta lies there. Right: 20 intervals from 20 repeated experiments around a fixed true value; 19 cover it and 1 misses.</title><desc>A credible interval is a statement about this one posterior; a confidence interval is a promise about the procedure over many repeats.</desc>
 <text class="h" x="116" y="22" text-anchor="middle">credible: one curve</text>
 <text class="h" x="356" y="22" text-anchor="middle">confidence: many runs</text>
 <path class="fa" opacity="0.25" d="M57.0,199.3 L57.6,194.7 L58.3,189.7 L58.9,184.2 L59.6,178.4 L60.2,172.3 L60.9,165.7 L61.5,158.9 L62.2,151.8 L62.8,144.5 L63.5,137.0 L64.1,129.4 L64.8,121.8 L65.4,114.2 L66.1,106.8 L66.7,99.5 L67.3,92.5 L68.0,85.8 L68.6,79.5 L69.3,73.7 L69.9,68.4 L70.6,63.7 L71.2,59.6 L71.9,56.2 L72.5,53.5 L73.2,51.6 L73.8,50.3 L74.5,49.9 L75.1,50.2 L75.8,51.2 L76.4,52.9 L77.0,55.3 L77.7,58.4 L78.3,62.0 L79.0,66.3 L79.6,71.0 L80.3,76.1 L80.9,81.7 L81.6,87.6 L82.2,93.7 L82.9,100.1 L83.5,106.6 L84.2,113.2 L84.8,119.9 L85.5,126.5 L86.1,133.1 L86.7,139.5 L87.4,145.9 L88.0,152.0 L88.7,158.0 L89.3,163.7 L90.0,169.2 L90.6,174.4 L91.3,179.3 L91.9,184.0 L92.6,188.3 L93.2,192.4 L93.9,196.2 L94.5,199.7 L95.2,202.9 L95.8,205.9 L95.8,230.0 L57.0,230.0 Z"/>
@@ -471,7 +473,7 @@ a* = argmin_a  E[L(θ, a)]
 When loss is symmetric (equal care about over- and under-estimating), optimal point estimate is posterior mean. When loss is absolute (care about magnitude, not direction), it is posterior median. When you want single most probable value, it is posterior mode (MAP). Different loss functions, different optimal actions — all from same posterior.
 
 <figure class="dg">
-<svg viewBox="0 0 480 280" role="img" aria-label="A skewed posterior Beta(2,6). The mode at 0.167 is the best estimate for picking the most probable value, the median at 0.23 for absolute loss, and the mean at 0.25 for squared loss.">
+<svg viewBox="0 0 480 280" role="img" aria-label="A skewed posterior Beta(2,6). The mode at 0.167 is the best estimate for picking the most probable value, the median at 0.23 for absolute loss, and the mean at 0.25 for squared loss."><title>A skewed posterior Beta(2,6). The mode at 0.167 is the best estimate for picking the most probable value, the median at 0.23 for absolute loss, and the mean at 0.25 for squared loss.</title><desc>One skewed posterior gives three different best guesses, one for each loss.</desc>
 <path class="ln" d="M50,200 H460"/>
 <path class="ln" d="M50.0,200 v5"/>
 <text class="s m" x="50" y="220" text-anchor="middle">0</text>

@@ -14,7 +14,7 @@
 The mechanism in one paragraph: "an array of length n is partially filled with k elements, where k <= n. A key is hashed using a hash function h to compute an index location in the hash table, where 0 <= h(k) < n. At this index, both the key and its associated value are stored. Storing the key alongside the value ensures that lookups can verify the key at the index to retrieve the correct value, even in the presence of collisions." So: **hash the key → get an array index → store/retrieve key+value at that slot → re-check the key** (because different keys can hash to the same slot).
 
 <figure class="dg">
-<svg viewBox="0 0 460 300" role="img" aria-label="Example: key &quot;cat&quot; hashes to 21; 21 mod 8 = 5; slot 5 of an 8-slot table stores the pair cat and 7. A lookup goes to slot 5 and checks that the stored key is &quot;cat&quot; before returning 7.">
+<svg viewBox="0 0 460 300" role="img" aria-label="Example: key &quot;cat&quot; hashes to 21; 21 mod 8 = 5; slot 5 of an 8-slot table stores the pair cat and 7. A lookup goes to slot 5 and checks that the stored key is &quot;cat&quot; before returning 7."><title>Example: key "cat" hashes to 21; 21 mod 8 = 5; slot 5 of an 8-slot table stores the pair cat and 7. A lookup goes to slot 5 and checks that the stored key is "cat" before returning 7.</title><desc>The key picks a slot by hash mod n; the slot keeps the key too, so a lookup can confirm it found the right one.</desc>
 <defs><marker id="d202am" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bxa" x="20" y="40" width="150" height="34" rx="5"/>
 <text class="mono" x="95" y="62" text-anchor="middle">key "cat"</text>
@@ -60,7 +60,7 @@ Performance hinges on the **load factor** α = k/n (elements / slots). "The effi
 - **Separate chaining** (each slot holds a list): degrades *gradually*; "the value of α_max that gives best performance is typically between 1 and 3."
 
 <figure class="dg">
-<svg viewBox="0 0 440 330" role="img" aria-label="Table with n = 4 holds A (h 5), B (h 6), C (h 11) at slots 1, 2, 3: load factor 0.75. After doubling to n = 8, the indexes are h mod 8: A at 5, B at 6, C at 3; load factor 3/8.">
+<svg viewBox="0 0 440 330" role="img" aria-label="Table with n = 4 holds A (h 5), B (h 6), C (h 11) at slots 1, 2, 3: load factor 0.75. After doubling to n = 8, the indexes are h mod 8: A at 5, B at 6, C at 3; load factor 3/8."><title>Table with n = 4 holds A (h 5), B (h 6), C (h 11) at slots 1, 2, 3: load factor 0.75. After doubling to n = 8, the indexes are h mod 8: A at 5, B at 6, C at 3; load factor 3/8.</title><desc>Doubling the table halves the load factor, but every key must be placed again, because h mod n can change.</desc>
 <defs><marker id="d202bm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="95" y="24" text-anchor="middle">n = 4</text>
 <text class="s wa" x="95" y="44" text-anchor="middle">α = 3/4 = 0.75</text>
@@ -119,7 +119,7 @@ Two keys can hash to the same slot — **a collision**. "A small number of colli
 2. **Open addressing:** "every entry record is stored in the bucket array itself... the hash resolution is performed through probing." You scan slots along a *probe sequence* until you find a free one. The three classic sequences: **linear probing** (step = 1), **quadratic probing**, **double hashing** (a second hash function sets the step). Advanced variants: **cuckoo** (guarantees O(1) *worst-case* lookup), **hopscotch**, **Robin Hood**.
 
 <figure class="dg">
-<svg viewBox="0 0 480 330" role="img" aria-label="A and B both hash to slot 3, C to slot 4. Chaining keeps a list at slot 3 holding A then B, and C at slot 4. Linear probing puts A at 3, moves B to 4, then C finds 4 taken and moves to 5, so the keys bunch up in a run.">
+<svg viewBox="0 0 480 330" role="img" aria-label="A and B both hash to slot 3, C to slot 4. Chaining keeps a list at slot 3 holding A then B, and C at slot 4. Linear probing puts A at 3, moves B to 4, then C finds 4 taken and moves to 5, so the keys bunch up in a run."><title>A and B both hash to slot 3, C to slot 4. Chaining keeps a list at slot 3 holding A then B, and C at slot 4. Linear probing puts A at 3, moves B to 4, then C finds 4 taken and moves to 5, so the keys bunch up in a run.</title><desc>Chaining hangs colliding keys on a list at their own slot; linear probing pushes them into the next free slots.</desc>
 <defs><marker id="d202cm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="d202cn" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="s m" x="20" y="20">slot = h(key) mod 8:  A→3, B→3, C→4</text>
 <text class="h" x="20" y="46">chaining</text>
@@ -274,7 +274,7 @@ def subarray_sum_k(nums, k):
 "Trick: Use HashMap to store prefix sums!" — the `prefix_sum - k in sum_count` check counts how many earlier prefixes make a subarray sum to k.
 
 <figure class="dg">
-<svg viewBox="0 0 480 302" role="img" aria-label="nums = 1, 2, 3 and k = 3. Prefix sums at the boundaries are 0, 1, 3, 6. At prefix 3, 3 - 3 = 0 is in the map, so [1, 2] counts. At prefix 6, 6 - 3 = 3 is in the map, so [3] counts. Result 2.">
+<svg viewBox="0 0 480 302" role="img" aria-label="nums = 1, 2, 3 and k = 3. Prefix sums at the boundaries are 0, 1, 3, 6. At prefix 3, 3 - 3 = 0 is in the map, so [1, 2] counts. At prefix 6, 6 - 3 = 3 is in the map, so [3] counts. Result 2."><title>nums = 1, 2, 3 and k = 3. Prefix sums at the boundaries are 0, 1, 3, 6. At prefix 3, 3 - 3 = 0 is in the map, so [1, 2] counts. At prefix 6, 6 - 3 = 3 is in the map, so [3] counts. Result 2.</title><desc>A subarray sums to k when two prefix sums differ by k, so the map of earlier prefix sums answers each step in O(1).</desc>
 <text class="h" x="20" y="22">nums = [1, 2, 3], k = 3</text>
 <rect class="bx" x="130" y="36" width="70" height="34" rx="0"/>
 <text class="mono" x="165" y="58" text-anchor="middle">1</text>

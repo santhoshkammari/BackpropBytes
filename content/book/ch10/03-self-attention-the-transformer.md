@@ -8,6 +8,8 @@ Self-attention lets every word look at every other word in one step, so there is
 ## Picture
 ```mermaid
 flowchart TD
+    accTitle: Self-Attention & the Transformer
+    accDescr: Flowchart: Token embedding + position signal; Q = X WQ, K = X WK, V = X WV; Scores = Q times K transpose, divided by sqrt(d_k); Softmax per row (causal mask in decoder); Weights ...
   A["Token embedding + position signal"] --> B["Q = X WQ, K = X WK, V = X WV"]
   B --> C["Scores = Q times K transpose, divided by sqrt(d_k)"]
   C --> D["Softmax per row (causal mask in decoder)"]
@@ -36,7 +38,7 @@ In RNN, information about "cat" must survive chain of hidden states — one hop 
 Core idea: replace sequential chain with fully-connected graph where every word attends to every other word in one step. Rest of section makes this precise and practical.
 
 <figure class="dg">
-<svg viewBox="0 0 480 275" role="img" aria-label="Top: an RNN passes information from cat to it through six hops. Bottom: in self-attention, it links to every word directly, with a strong link to cat.">
+<svg viewBox="0 0 480 275" role="img" aria-label="Top: an RNN passes information from cat to it through six hops. Bottom: in self-attention, it links to every word directly, with a strong link to cat."><title>Top: an RNN passes information from cat to it through six hops. Bottom: in self-attention, it links to every word directly, with a strong link to cat.</title><desc>In an RNN, "cat" reaches "it" only through six fading hops; self-attention links "it" to every word in one step.</desc>
 <defs><marker id="b1003aa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker><marker id="b1003ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="22">RNN: a chain, one hop per word</text>
 <rect class="bxa" x="20" y="36" width="40" height="26" rx="4"/><text class="s" x="40" y="54" text-anchor="middle">cat</text>
@@ -197,7 +199,7 @@ scaled_scores = [[1.0, 6.0, 4.0],
 ```
 
 <figure class="dg">
-<svg viewBox="0 0 480 220" role="img" aria-label="Score grid Q times K transpose for The, cat, sat: 2, 12, 8; 12, 8, 16; 8, 16, 16. Divided by square root of 4 it becomes 1, 6, 4; 6, 4, 8; 4, 8, 8.">
+<svg viewBox="0 0 480 220" role="img" aria-label="Score grid Q times K transpose for The, cat, sat: 2, 12, 8; 12, 8, 16; 8, 16, 16. Divided by square root of 4 it becomes 1, 6, 4; 6, 4, 8; 4, 8, 8."><title>Score grid Q times K transpose for The, cat, sat: 2, 12, 8; 12, 8, 16; 8, 16, 16. Divided by square root of 4 it becomes 1, 6, 4; 6, 4, 8; 4, 8, 8.</title><desc>Every word scores every other word; dividing by √d_k = 2 halves all nine scores before softmax.</desc>
 <defs><marker id="b1003ba" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="s" x="62" y="82" text-anchor="end">The</text>
 <text class="s" x="62" y="116" text-anchor="end">cat</text>
@@ -267,7 +269,7 @@ weights ≈ [[0.006, 0.876, 0.118],    ← "The" puts 88% on "cat," 12% on "sat"
 Without scaling, "The"'s raw scores [2, 12, 8] softmax to ~[0.00005, 0.982, 0.018] — nearly 100% on "cat." With scaling, "sat" gets meaningful 12% weight. Gradient now flows to that position too, model learns finer-grained attention patterns.
 
 <figure class="dg">
-<svg viewBox="0 0 480 235" role="img" aria-label="Weights for the word The. Raw scores give about 0, 0.98, 0.02. Scaled scores give 0.006, 0.88, 0.12.">
+<svg viewBox="0 0 480 235" role="img" aria-label="Weights for the word The. Raw scores give about 0, 0.98, 0.02. Scaled scores give 0.006, 0.88, 0.12."><title>Weights for the word The. Raw scores give about 0, 0.98, 0.02. Scaled scores give 0.006, 0.88, 0.12.</title><desc>Without scaling, almost all weight goes to "cat"; after dividing by √d_k, "sat" keeps a real share and still gets gradient.</desc>
 <text class="h" x="120" y="24" text-anchor="middle">raw scores</text>
 <text class="h" x="360" y="24" text-anchor="middle">÷ √d_k first</text>
 <text class="mono s m" x="120" y="44" text-anchor="middle">softmax([2, 12, 8])</text>
@@ -344,7 +346,7 @@ Important: total compute cost of multi-head ≈ same as single-head with full d\
 In practice, don't create eight separate weight matrices. Use one big (512, 512) projection, reshape and transpose to split into heads. Mathematically identical, much faster on GPU — one large matmul instead of eight small ones.
 
 <figure class="dg">
-<svg viewBox="0 0 480 295" role="img" aria-label="A 512-number query vector is cut into 8 slices of 64. Each slice goes to its own attention head. The 8 outputs are joined back to 512 and multiplied by W_O.">
+<svg viewBox="0 0 480 295" role="img" aria-label="A 512-number query vector is cut into 8 slices of 64. Each slice goes to its own attention head. The 8 outputs are joined back to 512 and multiplied by W_O."><title>A 512-number query vector is cut into 8 slices of 64. Each slice goes to its own attention head. The 8 outputs are joined back to 512 and multiplied by W_O.</title><desc>One 512-wide projection is reshaped into 8 heads of 64; each head attends on its own slice, then the slices are joined and mixed by W_O.</desc>
 <defs><marker id="b1003da" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b1003db" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="b1003dc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="22">Multi-head: 512 = 8 heads × 64</text>
 <rect class="bxa" x="20" y="36" width="40" height="24"/><text class="s" x="40" y="52" text-anchor="middle">64</text>
@@ -465,7 +467,7 @@ Beauty shows in dot product. Attention score between positions m and n: rotation
 Mathematical argument clean — dot product only sees difference in angles. RoPE extrapolates to longer sequences far better than learned embeddings. Default choice for building Transformers today.
 
 <figure class="dg">
-<svg viewBox="0 0 480 268" role="img" aria-label="Two examples on a circle. q is rotated by m times theta and k by n times theta. For m=3, n=1 and for m=7, n=5 the angle between them is the same 2 theta, so the score is the same.">
+<svg viewBox="0 0 480 268" role="img" aria-label="Two examples on a circle. q is rotated by m times theta and k by n times theta. For m=3, n=1 and for m=7, n=5 the angle between them is the same 2 theta, so the score is the same."><title>Two examples on a circle. q is rotated by m times theta and k by n times theta. For m=3, n=1 and for m=7, n=5 the angle between them is the same 2 theta, so the score is the same.</title><desc>RoPE turns q and k by angles set by their positions, so their dot product sees only the gap m − n, not where the pair sits.</desc>
 <defs><marker id="b1003ea" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="b1003eb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="22">RoPE: rotate q and k by position</text>
 <circle class="gr" cx="120" cy="150" r="78" fill="none"/>
@@ -550,7 +552,7 @@ class PreNormBlock(nn.Module):
 Notice: x passes straight through addition untransformed. Normalization only affects what goes *into* sub-layer. Skip connection = unimpeded highway for information and gradients.
 
 <figure class="dg">
-<svg viewBox="0 0 480 310" role="img" aria-label="Post-Norm: x plus SubLayer of x, then LayerNorm on the main path. Pre-Norm: LayerNorm only on the branch into the SubLayer; the main path from x to the output is a clean identity.">
+<svg viewBox="0 0 480 310" role="img" aria-label="Post-Norm: x plus SubLayer of x, then LayerNorm on the main path. Pre-Norm: LayerNorm only on the branch into the SubLayer; the main path from x to the output is a clean identity."><title>Post-Norm: x plus SubLayer of x, then LayerNorm on the main path. Pre-Norm: LayerNorm only on the branch into the SubLayer; the main path from x to the output is a clean identity.</title><desc>Post-Norm puts LayerNorm on the main road; Pre-Norm moves it into the side branch, so x and its gradient pass straight through.</desc>
 <defs><marker id="b1003fa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b1003fb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker><marker id="b1003fc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
 <line class="gr" x1="240" y1="20" x2="240" y2="280"/>
 <text x="80" y="268" text-anchor="middle">x</text>
@@ -646,7 +648,7 @@ causal_mask = torch.tril(torch.ones(5, 5))
 Zero positions get attention scores set to -∞ before softmax → drives those weights to exactly zero. No information leaks from future.
 
 <figure class="dg">
-<svg viewBox="0 0 470 245" role="img" aria-label="Five by five causal mask. Row i can see columns 1 to i; every cell above the diagonal is set to minus infinity, so softmax gives it weight zero.">
+<svg viewBox="0 0 470 245" role="img" aria-label="Five by five causal mask. Row i can see columns 1 to i; every cell above the diagonal is set to minus infinity, so softmax gives it weight zero."><title>Five by five causal mask. Row i can see columns 1 to i; every cell above the diagonal is set to minus infinity, so softmax gives it weight zero.</title><desc>Each word keeps scores only for itself and earlier words; cells above the diagonal become −∞ and get zero weight.</desc>
 <text class="h" x="20" y="22">Causal mask, 5 words</text>
 <text class="s m" x="180" y="44" text-anchor="middle">key position (seen)</text>
 <text class="s" x="62" y="74" text-anchor="end">w1</text>
@@ -732,7 +734,7 @@ OUTPUT TOKENS (shifted right by one)
 "Shifted right" matters. During training, decoder input = target sequence shifted by one position. At each step sees correct previous tokens, learns to predict next. Teacher forcing in action.
 
 <figure class="dg">
-<svg viewBox="0 0 480 385" role="img" aria-label="Full Transformer: input tokens are embedded and pass through 6 encoder blocks of self-attention and FFN. The encoder output sends keys and values to the cross-attention of every one of the 6 decoder blocks. The decoder reads outputs shifted right and ends in linear and softmax for next-token probabilities.">
+<svg viewBox="0 0 480 385" role="img" aria-label="Full Transformer: input tokens are embedded and pass through 6 encoder blocks of self-attention and FFN. The encoder output sends keys and values to the cross-attention of every one of the 6 decoder blocks. The decoder reads outputs shifted right and ends in linear and softmax for next-token probabilities."><title>Full Transformer: input tokens are embedded and pass through 6 encoder blocks of self-attention and FFN. The encoder output sends keys and values to the cross-attention of every one of the 6 decoder blocks. The decoder reads outputs shifted right and ends in linear and softmax for next-token probabilities.</title><desc>The encoder runs once; its output feeds keys and values into the cross-attention of every decoder block.</desc>
 <defs><marker id="b1003ha" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b1003hb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="b1003hc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="120" y="30" text-anchor="middle">Encoder × 6</text>
 <text class="h" x="360" y="30" text-anchor="middle">Decoder × 6</text>

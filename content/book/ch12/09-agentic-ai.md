@@ -6,6 +6,8 @@ A chatbot tells; an agent does. An agent is an LLM in a loop with tools, memory 
 ## Picture
 ```mermaid
 flowchart TD
+    accTitle: Agentic AI
+    accDescr: Flowchart: User request; Perceive message, tool result, error; Reason LLM writes a Thought; Act tool call as JSON; Your code runs the tool in a sandbox; Observation; ...
   A["User request"] --> B["Perceive<br/>message, tool result, error"]
   B --> C["Reason<br/>LLM writes a Thought"]
   C --> D["Act<br/>tool call as JSON"]
@@ -163,7 +165,7 @@ final_response = openai.chat.completions.create(
 Full round trip. User asks question. Model decides tool needed. Model outputs JSON for call. Your code executes it. Result goes back. Model writes human-readable answer grounded in real data.
 
 <figure class="dg">
-<svg viewBox="0 0 480 352" role="img" aria-label="Sequence of a tool call: your code sends the question and tool schemas to the LLM, the LLM answers with tool_call JSON, your code calls the weather API, sends the result back as a tool message, and the LLM writes the final answer.">
+<svg viewBox="0 0 480 352" role="img" aria-label="Sequence of a tool call: your code sends the question and tool schemas to the LLM, the LLM answers with tool_call JSON, your code calls the weather API, sends the result back as a tool message, and the LLM writes the final answer."><title>Sequence of a tool call: your code sends the question and tool schemas to the LLM, the LLM answers with tool_call JSON, your code calls the weather API, sends the result back as a tool message, and the LLM writes the final answer.</title><desc>The LLM only writes JSON. Your code makes the real call and hands the result back.</desc>
 <defs><marker id="b1209a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b1209aa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bxa" x="15" y="20" width="90" height="34" rx="6"/>
 <text x="60" y="41.9" text-anchor="middle">LLM</text>
@@ -269,7 +271,7 @@ Alfama or Baixa), ~$350 food, ~$463 for activities and transport..."
 See rhythm. Thought, Action, Observation. Thought, Action, Observation. Each thought reasons over current knowledge and next need. Each action is concrete tool call. Each observation adds data for next thought. Model is having careful conversation with world.
 
 <figure class="dg">
-<svg viewBox="0 0 480 312" role="img" aria-label="The ReAct trace as a grid: each row is Thought, Action, Observation. Round 1 searches flights and finds 487 dollars, round 2 gets the weather, round 3 answers. A bar splits the 2000 dollar budget into flights 487, hotel about 700, food about 350 and activities about 463.">
+<svg viewBox="0 0 480 312" role="img" aria-label="The ReAct trace as a grid: each row is Thought, Action, Observation. Round 1 searches flights and finds 487 dollars, round 2 gets the weather, round 3 answers. A bar splits the 2000 dollar budget into flights 487, hotel about 700, food about 350 and activities about 463."><title>The ReAct trace as a grid: each row is Thought, Action, Observation. Round 1 searches flights and finds 487 dollars, round 2 gets the weather, round 3 answers. A bar splits the 2000 dollar budget into flights 487, hotel about 700, food about 350 and activities about 463.</title><desc>Each Observation feeds the next Thought, and the final answer splits the $2000 budget.</desc>
 <defs><marker id="b1209b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="90" y="22" text-anchor="middle">Thought</text>
 <text class="h" x="245" y="22" text-anchor="middle">Action</text>
@@ -446,7 +448,7 @@ Practical rule for choosing pattern:
 **Reflexion** fits tasks with clear success criterion, acceptable retries, and enough difficulty that first attempt often fails. Good for code generation, math problems, any task with verifiable answer.
 
 <figure class="dg">
-<svg viewBox="0 0 480 318" role="img" aria-label="Three planning patterns side by side. ReAct picks one step, runs a tool, observes and loops. Plan-and-Execute writes a 7-step plan, runs each step, checks the plan still fits and may replan. Reflexion attempts, evaluates, reflects in words on failure, adds the reflection to memory and tries again.">
+<svg viewBox="0 0 480 318" role="img" aria-label="Three planning patterns side by side. ReAct picks one step, runs a tool, observes and loops. Plan-and-Execute writes a 7-step plan, runs each step, checks the plan still fits and may replan. Reflexion attempts, evaluates, reflects in words on failure, adds the reflection to memory and tries again."><title>Three planning patterns side by side. ReAct picks one step, runs a tool, observes and loops. Plan-and-Execute writes a 7-step plan, runs each step, checks the plan still fits and may replan. Reflexion attempts, evaluates, reflects in words on failure, adds the reflection to memory and tries again.</title><desc>ReAct loops one step at a time; Plan-and-Execute plans first and may replan (dashed); Reflexion retries the whole task with a written lesson.</desc>
 <defs><marker id="b1209c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b1209cw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="85" y="22" text-anchor="middle">ReAct</text>
 <rect class="bxa" x="20" y="38" width="130" height="34" rx="6"/>
@@ -552,7 +554,7 @@ Then **episodic memory**: specific past experiences. “Last time this API was d
 Art of memory design = knowing what goes where. Raw tool outputs live in short-term memory, then get summarized into scratchpad. Key facts and preferences go to long-term storage. Lessons from failures go to episodic memory. Every few steps, garbage-collect: remove stale context, keep only what model needs now.
 
 <figure class="dg">
-<svg viewBox="0 0 480 248" role="img" aria-label="Memory map of the agent. Raw tool output enters the desk, the context window of 128K tokens. The desk stores facts in and searches the filing cabinet, a vector DB, for the top 5 matches. The desk is summarized into the notepad scratchpad, which goes into every prompt. Episodic lessons feed the desk. Stale context is dropped every 5 steps.">
+<svg viewBox="0 0 480 248" role="img" aria-label="Memory map of the agent. Raw tool output enters the desk, the context window of 128K tokens. The desk stores facts in and searches the filing cabinet, a vector DB, for the top 5 matches. The desk is summarized into the notepad scratchpad, which goes into every prompt. Episodic lessons feed the desk. Stale context is dropped every 5 steps."><title>Memory map of the agent. Raw tool output enters the desk, the context window of 128K tokens. The desk stores facts in and searches the filing cabinet, a vector DB, for the top 5 matches. The desk is summarized into the notepad scratchpad, which goes into every prompt. Episodic lessons feed the desk. Stale context is dropped every 5 steps.</title><desc>Raw tool output lands on the desk; key facts go to the notepad or the filing cabinet; stale noise is dropped.</desc>
 <defs><marker id="b1209d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b1209da" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="b1209dw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bxw" x="15" y="36" width="125" height="46" rx="6"/>
 <text class="s" x="77.5" y="55.4" text-anchor="middle">raw tool output</text>
@@ -694,7 +696,7 @@ Assembly line is conceptually cleanest but most fragile. Each handoff can lose i
 When is multi-agent worth extra complexity? My rough heuristic: if single agent needs more than 6-8 tools, or task naturally breaks into independent subtasks that can run in parallel, multi-agent starts paying off. For simpler work, one agent with good tools and memory beats poorly designed multi-agent system.
 
 <figure class="dg">
-<svg viewBox="0 0 480 440" role="img" aria-label="Three multi-agent shapes. Supervisor: one boss linked to FlightAgent, HotelAgent and ActivityAgent. Debate: a Budget agent at 35 dollars a night and a Luxury agent at 120 dollars a night argue, and a Judge decides. Assembly line: Research, Planning, Budget and Writing agents in a chain, each also given the original user request.">
+<svg viewBox="0 0 480 440" role="img" aria-label="Three multi-agent shapes. Supervisor: one boss linked to FlightAgent, HotelAgent and ActivityAgent. Debate: a Budget agent at 35 dollars a night and a Luxury agent at 120 dollars a night argue, and a Judge decides. Assembly line: Research, Planning, Budget and Writing agents in a chain, each also given the original user request."><title>Three multi-agent shapes. Supervisor: one boss linked to FlightAgent, HotelAgent and ActivityAgent. Debate: a Budget agent at 35 dollars a night and a Luxury agent at 120 dollars a night argue, and a Judge decides. Assembly line: Research, Planning, Budget and Writing agents in a chain, each also given the original user request.</title><desc>Supervisor delegates and collects, Debate argues then a judge decides, Assembly line hands work down a chain.</desc>
 <defs><marker id="b1209e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b1209ea" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="24">Supervisor</text>
 <text class="s ok" x="460" y="24" text-anchor="end">most common</text>
@@ -786,7 +788,7 @@ app = workflow.compile()
 LangGraph strength: explicitness. Graph itself is architecture diagram. You can visualize it, reason about loops, add persistence checkpoints. Weakness: verbosity. Simple ReAct agent takes more code in LangGraph than in raw while loop.
 
 <figure class="dg">
-<svg viewBox="0 0 480 316" role="img" aria-label="The LangGraph workflow as a graph: research to plan to verify_budget. budget_check sends approved to human_review and then END, or sends over_budget back to plan.">
+<svg viewBox="0 0 480 316" role="img" aria-label="The LangGraph workflow as a graph: research to plan to verify_budget. budget_check sends approved to human_review and then END, or sends over_budget back to plan."><title>The LangGraph workflow as a graph: research to plan to verify_budget. budget_check sends approved to human_review and then END, or sends over_budget back to plan.</title><desc>The graph is the architecture: a conditional edge loops back to plan until the budget check says approved.</desc>
 <defs><marker id="b1209f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b1209fo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker><marker id="b1209fw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bx" x="155" y="20" width="170" height="34" rx="6"/>
 <text class="mono" x="240" y="41.9" text-anchor="middle">research</text>
@@ -993,7 +995,7 @@ def execute_tool_safely(func_name, func_args):
 ```
 
 <figure class="dg">
-<svg viewBox="0 0 480 352" role="img" aria-label="A tool call passes three checks before it runs: is the tool in ALLOWED_TOOLS, is the rate limit fine, is the token budget at least 1000. Each failed check returns an error. If all pass, sandbox.run executes it in a container with timeout 30 and returns the result.">
+<svg viewBox="0 0 480 352" role="img" aria-label="A tool call passes three checks before it runs: is the tool in ALLOWED_TOOLS, is the rate limit fine, is the token budget at least 1000. Each failed check returns an error. If all pass, sandbox.run executes it in a container with timeout 30 and returns the result."><title>A tool call passes three checks before it runs: is the tool in ALLOWED_TOOLS, is the rate limit fine, is the token budget at least 1000. Each failed check returns an error. If all pass, sandbox.run executes it in a container with timeout 30 and returns the result.</title><desc>Every tool call must pass all three gates; any failure returns an error instead of running.</desc>
 <defs><marker id="b1209g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b1209gw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bxa" x="140" y="14" width="200" height="34" rx="6"/>
 <text x="240" y="35.9" text-anchor="middle">tool call</text>
@@ -1085,7 +1087,7 @@ for n_steps in [1, 3, 5, 10, 15, 20]:
 ```
 
 <figure class="dg">
-<svg viewBox="0 0 480 262" role="img" aria-label="Bar chart of overall success when each step is 95 percent reliable: 1 step 95.0, 3 steps 85.7, 5 steps 77.4, 10 steps 59.9, 15 steps 46.3, 20 steps 35.8 percent.">
+<svg viewBox="0 0 480 262" role="img" aria-label="Bar chart of overall success when each step is 95 percent reliable: 1 step 95.0, 3 steps 85.7, 5 steps 77.4, 10 steps 59.9, 15 steps 46.3, 20 steps 35.8 percent."><title>Bar chart of overall success when each step is 95 percent reliable: 1 step 95.0, 3 steps 85.7, 5 steps 77.4, 10 steps 59.9, 15 steps 46.3, 20 steps 35.8 percent.</title><desc>At 95% per step, success falls fast as steps add up: 10 steps is about 60%, 20 steps about 36%.</desc>
 <text class="s ac" x="60" y="18">overall success = 0.95ⁿ</text>
 <line class="ln" x1="60" y1="200" x2="460" y2="200"/>
 <line class="ln" x1="60" y1="30" x2="60" y2="200"/>

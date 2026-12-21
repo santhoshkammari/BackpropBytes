@@ -21,7 +21,7 @@ A class is a **blueprint** (form template), a **factory** for creating objects, 
 - Spreadsheet analogy: column headers = class, individual rows = instances.
 
 <figure class="dg">
-<svg viewBox="0 0 500 262" role="img" aria-label="A table. The header row with columns make, color and mpg is the class Car, the blank form. Rows car1, car2 and car3 are instances, each a filled-in form. type(car2) points from the row back to the header row.">
+<svg viewBox="0 0 500 262" role="img" aria-label="A table. The header row with columns make, color and mpg is the class Car, the blank form. Rows car1, car2 and car3 are instances, each a filled-in form. type(car2) points from the row back to the header row."><title>A table. The header row with columns make, color and mpg is the class Car, the blank form. Rows car1, car2 and car3 are instances, each a filled-in form. type(car2) points from the row back to the header row.</title><desc>The class fixes the columns once; every instance fills in its own values, and type() of any row leads back to the class.</desc>
 <defs><marker id="d069a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="24">Class = header row, instance = row</text>
 <rect class="bxa" x="20" y="44" width="390" height="34"/>
@@ -57,7 +57,7 @@ A class is a **blueprint** (form template), a **factory** for creating objects, 
 - "To create a Point, you call Point as if it were a function. Creating a new object is called instantiation, and the object is an instance of the class."
 
 <figure class="dg">
-<svg viewBox="0 0 480 236" role="img" aria-label="The class object Point acts as a factory. Calling Point() twice makes two separate instances. The names p1 and p2 refer to them, and type of each instance is Point.">
+<svg viewBox="0 0 480 236" role="img" aria-label="The class object Point acts as a factory. Calling Point() twice makes two separate instances. The names p1 and p2 refer to them, and type of each instance is Point."><title>The class object Point acts as a factory. Calling Point() twice makes two separate instances. The names p1 and p2 refer to them, and type of each instance is Point.</title><desc>One class object makes many separate instances; each call returns a new object that a name can refer to.</desc>
 <defs><marker id="d069b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="d069c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bxa" x="20" y="84" width="130" height="60" rx="6"/>
 <text class="s m" x="85" y="106" text-anchor="middle">class object</text>
@@ -96,7 +96,7 @@ A class is a **blueprint** (form template), a **factory** for creating objects, 
   3. The name in the surrounding scope is associated with the `Polynomial`.
 
 <figure class="dg">
-<svg viewBox="0 0 480 330" role="img" aria-label="Three steps of p = Polynomial(...). Step 1: Python creates an empty object of type Polynomial. Step 2: __init__ runs with self pointing at the new object and fills its attributes from the arguments. Step 3: the name p is bound to the object.">
+<svg viewBox="0 0 480 330" role="img" aria-label="Three steps of p = Polynomial(...). Step 1: Python creates an empty object of type Polynomial. Step 2: __init__ runs with self pointing at the new object and fills its attributes from the arguments. Step 3: the name p is bound to the object."><title>Three steps of p = Polynomial(...). Step 1: Python creates an empty object of type Polynomial. Step 2: __init__ runs with self pointing at the new object and fills its attributes from the arguments. Step 3: the name p is bound to the object.</title><desc>Instantiation makes the object first, lets __init__ fill it through self, and only then binds your name to it.</desc>
 <defs><marker id="d069d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="d069e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h mono" x="20" y="24">p = Polynomial(...)</text>
 <circle class="bxa" cx="34" cy="76" r="13"/><text class="ac" x="34" y="81" text-anchor="middle">1</text>

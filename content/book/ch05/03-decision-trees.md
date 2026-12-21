@@ -8,6 +8,8 @@ A decision tree asks yes-or-no questions about features. It picks each question 
 ## Picture
 ```mermaid
 flowchart LR
+    accTitle: Decision Trees
+    accDescr: Flowchart: All samples at root; Try every feature and threshold; Score: Gini or entropy drop; Pick biggest drop, greedy; Repeat on each child; Prune: max_depth or ccp_alpha; ...
   A["All samples at root"] --> B["Try every feature and threshold"]
   B --> C["Score: Gini or entropy drop"]
   C --> D["Pick biggest drop, greedy"]
@@ -52,7 +54,7 @@ Is color > 5?
 That is decision tree. Three questions. Fruit sorted perfectly. Each internal node asks one feature question. Each branch is yes-or-no answer. Each leaf is prediction. Napkin logic. Anyone can follow.
 
 <figure class="dg">
-<svg viewBox="0 0 480 400" role="img" aria-label="The fruit tree: root asks color greater than 5; yes gives apple, fruits 1 and 3; no asks texture equals 1; yes gives orange, fruits 2 and 5; no gives lemon, fruits 4 and 6. Below, the same tree cuts the color-texture plane into three boxes.">
+<svg viewBox="0 0 480 400" role="img" aria-label="The fruit tree: root asks color greater than 5; yes gives apple, fruits 1 and 3; no asks texture equals 1; yes gives orange, fruits 2 and 5; no gives lemon, fruits 4 and 6. Below, the same tree cuts the color-texture plane into three boxes."><title>The fruit tree: root asks color greater than 5; yes gives apple, fruits 1 and 3; no asks texture equals 1; yes gives orange, fruits 2 and 5; no gives lemon, fruits 4 and 6. Below, the same tree cuts the color-texture plane into three boxes.</title><desc>Each question is one cut on one feature; three leaves carve the color-texture plane into three pure boxes.</desc>
 <defs><marker id="b0503an" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bxa" x="170" y="16" width="140" height="38" rx="5"/>
 <text x="240" y="39.9" text-anchor="middle">color &gt; 5?</text>
@@ -159,7 +161,7 @@ Gini_split = (2/6) × 0.0 + (4/6) × 0.5
 Start at 0.667. Drop to 0.333. Gini reduction = 0.334. Tree tries every split on every feature, computes this drop, picks biggest one. Goal: cleanest child nodes. Fruit piles close to single class.
 
 <figure class="dg">
-<svg viewBox="0 0 480 280" role="img" aria-label="Root pile of 2 apples, 2 oranges, 2 lemons has Gini 0.667. Split color greater than 5 gives a left pile of 2 apples with Gini 0 and a right pile of 2 oranges and 2 lemons with Gini 0.5. Weighted Gini is 2/6 times 0 plus 4/6 times 0.5 equals 0.333, a drop of 0.334.">
+<svg viewBox="0 0 480 280" role="img" aria-label="Root pile of 2 apples, 2 oranges, 2 lemons has Gini 0.667. Split color greater than 5 gives a left pile of 2 apples with Gini 0 and a right pile of 2 oranges and 2 lemons with Gini 0.5. Weighted Gini is 2/6 times 0 plus 4/6 times 0.5 equals 0.333, a drop of 0.334."><title>Root pile of 2 apples, 2 oranges, 2 lemons has Gini 0.667. Split color greater than 5 gives a left pile of 2 apples with Gini 0 and a right pile of 2 oranges and 2 lemons with Gini 0.5. Weighted Gini is 2/6 times 0 plus 4/6 times 0.5 equals 0.333, a drop of 0.334.</title><desc>Score a split by the size-weighted Gini of its children: 0.667 at the root drops to 0.333.</desc>
 <defs><marker id="b0503bn" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bx" x="140" y="14" width="200" height="72" rx="6"/>
 <circle class="ln" cx="180" cy="38" r="10"/>
@@ -225,7 +227,7 @@ Entropy = -(1/3 × log₂(1/3)) × 3
 Pure node has entropy 0. Binary 50/50 split has entropy 1.0. Main difference from Gini: scale. Entropy can exceed 1.0 in multi-class problems. Shape stays similar. Both peak when classes are evenly distributed and hit zero when node is pure.
 
 <figure class="dg">
-<svg viewBox="0 0 480 260" role="img" aria-label="For two classes, against the share p of one class: entropy peaks at 1.0 and Gini peaks at 0.5, both at p equal 0.5, and both are 0 for a pure node.">
+<svg viewBox="0 0 480 260" role="img" aria-label="For two classes, against the share p of one class: entropy peaks at 1.0 and Gini peaks at 0.5, both at p equal 0.5, and both are 0 for a pure node."><title>For two classes, against the share p of one class: entropy peaks at 1.0 and Gini peaks at 0.5, both at p equal 0.5, and both are 0 for a pure node.</title><desc>Same shape, different scale: both are 0 on pure nodes and peak at a 50/50 mix.</desc>
 <defs><marker id="b0503cn" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <path class="ln" d="M54,210 H444" marker-end="url(#b0503cn)"/>
 <path class="ln" d="M54,210 V20" marker-end="url(#b0503cn)"/>
@@ -275,7 +277,7 @@ Feature: Texture
 For each candidate, CART computes Gini reduction. Split "color > 5.5" makes one pure apple child (Gini = 0) and one child with two oranges and two lemons (Gini = 0.5). Weighted reduction is 0.334, tied for best among candidates. CART breaks tie and picks it.
 
 <figure class="dg">
-<svg viewBox="0 0 480 300" role="img" aria-label="Weighted child Gini for each candidate split. Color 1.5 and 7.5 give 0.533, color 3.5 gives 0.444, and color 2.5, color 5.5 and texture 0.5 all give 0.333, the lowest, against 0.667 at the root.">
+<svg viewBox="0 0 480 300" role="img" aria-label="Weighted child Gini for each candidate split. Color 1.5 and 7.5 give 0.533, color 3.5 gives 0.444, and color 2.5, color 5.5 and texture 0.5 all give 0.333, the lowest, against 0.667 at the root."><title>Weighted child Gini for each candidate split. Color 1.5 and 7.5 give 0.533, color 3.5 gives 0.444, and color 2.5, color 5.5 and texture 0.5 all give 0.333, the lowest, against 0.667 at the root.</title><desc>Lower is better. Three candidates tie at 0.333; CART takes one of them (the text uses color &gt; 5.5).</desc>
 <text class="s m" x="20" y="24">Weighted Gini of children (lower is better)</text>
 <text class="s" x="122" y="57" text-anchor="end">color 1.5</text>
 <rect class="bx" x="130" y="40" width="228.429" height="24" rx="2"/>
@@ -394,7 +396,7 @@ Useful for quick sense of model drivers. But trap waiting.
 Fix: **permutation importance**. After training, shuffle one feature across samples, breaking its link to target. Measure accuracy drop. Big drop means feature truly mattered. Tiny drop means it did not, no matter how many split points it had.
 
 <figure class="dg">
-<svg viewBox="0 0 480 270" role="img" aria-label="Permutation importance: take the test set, shuffle one column so it no longer matches its rows, score the trained model again, and read the accuracy drop. A useful feature gives a big drop; an ID-like column gives almost none.">
+<svg viewBox="0 0 480 270" role="img" aria-label="Permutation importance: take the test set, shuffle one column so it no longer matches its rows, score the trained model again, and read the accuracy drop. A useful feature gives a big drop; an ID-like column gives almost none."><title>Permutation importance: take the test set, shuffle one column so it no longer matches its rows, score the trained model again, and read the accuracy drop. A useful feature gives a big drop; an ID-like column gives almost none.</title><desc>Shuffle one column, rescore, and read the drop: a big drop means the model truly used that feature.</desc>
 <defs><marker id="b0503fa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="s" x="86" y="24" text-anchor="middle">test set</text>
 <text class="s m" x="40" y="44" text-anchor="middle">f1</text>
@@ -494,7 +496,7 @@ Small data change can produce tree that looks nothing like original. Not slightl
 Reason goes back to greedy algorithm. Root split casts long shadow. If two features are close at root—say Gini reduction 0.334 vs 0.331—a few samples can flip winner. Once root changes, child nodes hold different subsets. Next splits use different data. Cascade continues. By leaves, trees may share almost nothing.
 
 <figure class="dg">
-<svg viewBox="0 0 480 280" role="img" aria-label="Two trees from almost the same data. Tree 1 roots on color greater than 5.5 with a Gini drop of 0.334. After a few samples change, tree 2 roots on diameter greater than 6.0 with 0.331. Every split below differs.">
+<svg viewBox="0 0 480 280" role="img" aria-label="Two trees from almost the same data. Tree 1 roots on color greater than 5.5 with a Gini drop of 0.334. After a few samples change, tree 2 roots on diameter greater than 6.0 with 0.331. Every split below differs."><title>Two trees from almost the same data. Tree 1 roots on color greater than 5.5 with a Gini drop of 0.334. After a few samples change, tree 2 roots on diameter greater than 6.0 with 0.331. Every split below differs.</title><desc>Two near-tied root splits: a few changed samples flip the winner, and every split below follows a different path.</desc>
 <defs><marker id="b0503gn" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="s m" x="120" y="22" text-anchor="middle">data</text>
 <rect class="bxa" x="45" y="32" width="150" height="44" rx="5"/>
@@ -556,7 +558,7 @@ Decision trees have real limits. Know these better than strength lists.
 **Trees cannot extrapolate.** Fundamental limit. If training house prices range from $100k to $500k, regression tree will *never* predict $600k. Each leaf predicts mean of training samples in that leaf, and mean of values between 100k and 500k cannot exceed 500k. Linear model can extend beyond training range. So standalone tree fails on time series or any domain where future values exceed history. Same limit hits Random Forests too.
 
 <figure class="dg">
-<svg viewBox="0 0 480 280" role="img" aria-label="House price against size. Training prices run from 100k to 500k. The regression tree is a staircase that stays flat at its last leaf beyond the data and never reaches 600k. A linear model keeps rising past 500k.">
+<svg viewBox="0 0 480 280" role="img" aria-label="House price against size. Training prices run from 100k to 500k. The regression tree is a staircase that stays flat at its last leaf beyond the data and never reaches 600k. A linear model keeps rising past 500k."><title>House price against size. Training prices run from 100k to 500k. The regression tree is a staircase that stays flat at its last leaf beyond the data and never reaches 600k. A linear model keeps rising past 500k.</title><desc>Each leaf predicts a mean of training prices, so the tree goes flat past the data; a line keeps going.</desc>
 <defs><marker id="b0503hn" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <path class="ln" d="M60,220 H450" marker-end="url(#b0503hn)"/>
 <path class="ln" d="M60,220 V20" marker-end="url(#b0503hn)"/>
@@ -594,7 +596,7 @@ Decision trees have real limits. Know these better than strength lists.
 **Trees draw staircase boundaries.** Each split is perpendicular to one feature axis—"Is color > 5?" gives vertical line in feature space. Tree cannot draw diagonal boundary directly. If true separation runs at 45 degrees through color-diameter space, tree approximates it with staircase: horizontal and vertical cuts zigzagging along real boundary. More depth gives finer staircase, but more overfitting. This is axis-aligned split limitation. Oblique decision trees split on linear combinations of features (like "0.3 × color + 0.7 × diameter > 4") and can draw diagonals with fewer nodes, but they are harder to train, harder to interpret, and rare in practice. Ensembles of axis-aligned trees usually work better.
 
 <figure class="dg">
-<svg viewBox="0 0 480 280" role="img" aria-label="A true boundary at 45 degrees in color-diameter space. A shallow tree follows it with 3 big steps; a deeper tree uses 8 smaller steps, closer but with more splits and more overfitting risk.">
+<svg viewBox="0 0 480 280" role="img" aria-label="A true boundary at 45 degrees in color-diameter space. A shallow tree follows it with 3 big steps; a deeper tree uses 8 smaller steps, closer but with more splits and more overfitting risk."><title>A true boundary at 45 degrees in color-diameter space. A shallow tree follows it with 3 big steps; a deeper tree uses 8 smaller steps, closer but with more splits and more overfitting risk.</title><desc>Axis-aligned cuts can only draw a staircase along a diagonal boundary; more depth makes finer steps.</desc>
 <text class="s" x="110" y="24" text-anchor="middle">shallow tree</text>
 <rect class="bx" x="20" y="40" width="180" height="180" rx="0"/>
 <line class="lw dash" x1="20" y1="220" x2="200" y2="40"/>

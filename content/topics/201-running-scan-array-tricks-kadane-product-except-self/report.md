@@ -34,7 +34,7 @@ def max_subarray(numbers):
 ```
 
 <figure class="dg">
-<svg viewBox="0 0 480 272" role="img" aria-label="Kadane on -2, 1, -3, 4, -1, 2, 1, -5, 4. current_sum per step: -2, 1, -2, 4, 3, 5, 6, 1, 5. best_sum ends at 6, from the run 4, -1, 2, 1. The sum resets at 1 and at 4.">
+<svg viewBox="0 0 480 272" role="img" aria-label="Kadane on -2, 1, -3, 4, -1, 2, 1, -5, 4. current_sum per step: -2, 1, -2, 4, 3, 5, 6, 1, 5. best_sum ends at 6, from the run 4, -1, 2, 1. The sum resets at 1 and at 4."><title>Kadane on -2, 1, -3, 4, -1, 2, 1, -5, 4. current_sum per step: -2, 1, -2, 4, 3, 5, 6, 1, 5. best_sum ends at 6, from the run 4, -1, 2, 1. The sum resets at 1 and at 4.</title><desc>current_sum drops to x itself when the old sum is negative; best_sum keeps the highest bar, 6.</desc>
 <text x="20" y="54">x</text>
 <rect class="bx" x="74" y="34" width="44" height="30" rx="0"/>
 <text class="mono" x="96" y="54" text-anchor="middle">−2</text>
@@ -118,7 +118,7 @@ def product_except_self(nums):
 ```
 
 <figure class="dg">
-<svg viewBox="0 0 440 304" role="img" aria-label="Product except self on 1, 2, 3, 4. Left products 1, 1, 2, 6. Right products 24, 12, 4, 1. Answers 24, 12, 8, 6.">
+<svg viewBox="0 0 440 304" role="img" aria-label="Product except self on 1, 2, 3, 4. Left products 1, 1, 2, 6. Right products 24, 12, 4, 1. Answers 24, 12, 8, 6."><title>Product except self on 1, 2, 3, 4. Left products 1, 1, 2, 6. Right products 24, 12, 4, 1. Answers 24, 12, 8, 6.</title><desc>Pass 1 fills the product of everything to the left; pass 2 multiplies in everything to the right.</desc>
 <defs><marker id="d200bm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text x="20" y="57">nums</text>
 <rect class="bx" x="100" y="36" width="70" height="32" rx="0"/>
@@ -186,7 +186,7 @@ while (left < right) {
 ```
 
 <figure class="dg">
-<svg viewBox="0 0 440 320" role="img" aria-label="Sorted two-sum on 1, 3, 4, 6, 8, 11 with k = 10. Sums 12, 9, 11, 9, then 10 found at 4 and 6.">
+<svg viewBox="0 0 440 320" role="img" aria-label="Sorted two-sum on 1, 3, 4, 6, 8, 11 with k = 10. Sums 12, 9, 11, 9, then 10 found at 4 and 6."><title>Sorted two-sum on 1, 3, 4, 6, 8, 11 with k = 10. Sums 12, 9, 11, 9, then 10 found at 4 and 6.</title><desc>Each step moves one pointer inward, so the pair is found in one pass with no nested loop.</desc>
 <text class="h" x="20" y="22">arr = [1, 3, 4, 6, 8, 11], k = 10</text>
 <rect class="bxa" x="20" y="40" width="40" height="28" rx="0"/>
 <text class="mono" x="40" y="59" text-anchor="middle">1</text>

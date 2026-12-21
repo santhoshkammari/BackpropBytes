@@ -10,7 +10,7 @@
 Broadcasting maps a smaller array onto a larger one by comparing shapes from the right: a dimension is compatible when equal or 1; missing leading dimensions are padded to 1; the result adopts the elementwise maximum. A scalar is the degenerate case — a 0-d array stretched to the other's shape without copying, because NumPy reuses the scalar value. The failure mode is a `ValueError` when a trailing pair is neither equal nor 1, and the tooling is `np.newaxis` or `reshape(-1, 1)` to force the dimension you meant. `keepdims=True` re-inserts the size-1 axis after a reduction so it broadcasts back to the original shape — the rule of thumb is "if you'll broadcast a reduction back to the original shape, use keepdims". The silent failure is the real hazard: a 3x3 matrix and a 3-vector always broadcast, so a wrong column never raises on square data — it gives the wrong number.
 
 <figure class="dg">
-<svg viewBox="0 0 420 330" role="img" aria-label="Three shape pairs lined up from the right. (3,4) and (4,) : the missing axis is padded to 1, result (3,4). (2,3) and (2,): last axis 3 against 2, ValueError. (3,4) and a scalar: both axes padded to 1, result (3,4).">
+<svg viewBox="0 0 420 330" role="img" aria-label="Three shape pairs lined up from the right. (3,4) and (4,) : the missing axis is padded to 1, result (3,4). (2,3) and (2,): last axis 3 against 2, ValueError. (3,4) and a scalar: both axes padded to 1, result (3,4)."><title>Three shape pairs lined up from the right. (3,4) and (4,) : the missing axis is padded to 1, result (3,4). (2,3) and (2,): last axis 3 against 2, ValueError. (3,4) and a scalar: both axes padded to 1, result (3,4).</title><desc>Shapes line up from the right; a missing axis counts as 1 (dashed); each pair must be equal or contain a 1.</desc>
 <text class="h" x="20" y="22">Line up from the right</text>
 <text class="s m" x="250" y="50" text-anchor="middle">axis −2</text>
 <text class="s m" x="320" y="50" text-anchor="middle">axis −1</text>
@@ -77,7 +77,7 @@ Broadcasting maps a smaller array onto a larger one by comparing shapes from the
 - "A caution: Broadcasting is silent when it succeeds. ... A 3x3 matrix and a 3-element vector always broadcast, so a bug in which you meant a column and supplied a row will not raise an error on square data. It will simply give you the wrong number."
 
 <figure class="dg">
-<svg viewBox="0 0 400 228" role="img" aria-label="A 3 by 3 matrix M minus a 3-vector v. Plain M minus v treats v as a row (1,3): every row subtracts v0 v1 v2. M minus v[:, None] treats v as a column (3,1): row i subtracts vi from every entry. Neither raises an error, but the answers differ.">
+<svg viewBox="0 0 400 228" role="img" aria-label="A 3 by 3 matrix M minus a 3-vector v. Plain M minus v treats v as a row (1,3): every row subtracts v0 v1 v2. M minus v[:, None] treats v as a column (3,1): row i subtracts vi from every entry. Neither raises an error, but the answers differ."><title>A 3 by 3 matrix M minus a 3-vector v. Plain M minus v treats v as a row (1,3): every row subtracts v0 v1 v2. M minus v[:, None] treats v as a column (3,1): row i subtracts vi from every entry. Neither raises an error, but the answers differ.</title><desc>On square data both forms run without error, yet the row form and the column form subtract different numbers.</desc>
 <text class="s mono ac" x="100" y="24" text-anchor="middle">M − v</text>
 <text class="s m" x="100" y="42" text-anchor="middle">v acts as (1, 3)</text>
 <rect class="bxa" x="49" y="56" width="34" height="34"/>
@@ -133,7 +133,7 @@ Broadcasting maps a smaller array onto a larger one by comparing shapes from the
 - "`norms = np.linalg.norm(X, axis=1)` gives shape `(3,)`; `X / norms` fails. The fix — `keepdims=True`: `norms.shape = (3, 1)`, `X_normalized = X / norms`."
 
 <figure class="dg">
-<svg viewBox="0 0 420 272" role="img" aria-label="Top: norm of X over axis 1 has shape (3,); against X of shape (3, D) the last axes are D and 3, which fail unless D is 3. Bottom: with keepdims True the norms have shape (3, 1); the size-1 axis stretches across the columns, so each row of X is divided by its own norm.">
+<svg viewBox="0 0 420 272" role="img" aria-label="Top: norm of X over axis 1 has shape (3,); against X of shape (3, D) the last axes are D and 3, which fail unless D is 3. Bottom: with keepdims True the norms have shape (3, 1); the size-1 axis stretches across the columns, so each row of X is divided by its own norm."><title>Top: norm of X over axis 1 has shape (3,); against X of shape (3, D) the last axes are D and 3, which fail unless D is 3. Bottom: with keepdims True the norms have shape (3, 1); the size-1 axis stretches across the columns, so each row of X is divided by its own norm.</title><desc>Without keepdims the reduced axis is gone and the shapes misalign; with keepdims the (3, 1) column stretches across each row.</desc>
 <text class="s mono wa" x="20" y="22">norm(X, axis=1)</text>
 <text class="s mono" x="20" y="50">X</text>
 <text class="s mono" x="20" y="80">norms</text>

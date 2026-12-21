@@ -7,6 +7,8 @@ This is the base of every chatbot. Data quality and size choices decide how good
 ## Picture
 ```mermaid
 flowchart LR
+    accTitle: LLM Training — Pretraining, Scaling & Fundamentals
+    accDescr: Flowchart: Common Crawl and curated sources; Deduplication MinHash + LSH; Quality filtering perplexity, rules, classifier; BPE tokenizer trained once, then frozen; Causal LM ...
   A["Common Crawl and curated sources"] --> B["Deduplication<br/>MinHash + LSH"]
   B --> C["Quality filtering<br/>perplexity, rules, classifier"]
   C --> D["BPE tokenizer<br/>trained once, then frozen"]
@@ -67,7 +69,7 @@ Then **LSH** groups documents with similar fingerprints into buckets. Inside eac
 In recipe example, Docs A and B land in same LSH bucket. Their Jaccard similarity is high because most n-grams overlap, so score exceeds 0.8. Keep one, discard other. Doc C has different n-grams, so it stays.
 
 <figure class="dg">
-<svg viewBox="0 0 480 262" role="img" aria-label="Docs A, B and C get MinHash signatures; LSH puts A and B in one bucket and C in another; A and B have Jaccard above 0.8 so one is dropped, C stays.">
+<svg viewBox="0 0 480 262" role="img" aria-label="Docs A, B and C get MinHash signatures; LSH puts A and B in one bucket and C in another; A and B have Jaccard above 0.8 so one is dropped, C stays."><title>Docs A, B and C get MinHash signatures; LSH puts A and B in one bucket and C in another; A and B have Jaccard above 0.8 so one is dropped, C stays.</title><desc>Only documents that share a bucket get the exact Jaccard check, so near-copies are found without comparing every pair.</desc>
 <defs><marker id="b1201a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b1201b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="22">Dedup with MinHash + LSH</text>
 <rect class="bx" x="20" y="44" width="70" height="34" rx="5"/><text x="55" y="66" text-anchor="middle">Doc A</text>
@@ -112,7 +114,7 @@ Three approaches. Often combined:
 **Classifier-based filtering** trains fast classifier (often fastText) on small set of human-rated examples. “High quality or no?” Then it scores entire crawl. More expensive than heuristics. Catches subtler quality problems.
 
 <figure class="dg">
-<svg viewBox="0 0 480 318" role="img" aria-label="Documents placed on a perplexity axis: Wiki and recipe text are low and kept; SEO spam and garbled text are past the threshold and removed. Below, example rule filters drop short pages, symbol-heavy pages and pages with repeated lines.">
+<svg viewBox="0 0 480 318" role="img" aria-label="Documents placed on a perplexity axis: Wiki and recipe text are low and kept; SEO spam and garbled text are past the threshold and removed. Below, example rule filters drop short pages, symbol-heavy pages and pages with repeated lines."><title>Documents placed on a perplexity axis: Wiki and recipe text are low and kept; SEO spam and garbled text are past the threshold and removed. Below, example rule filters drop short pages, symbol-heavy pages and pages with repeated lines.</title><desc>Text the quality model finds surprising gets cut; simple rules catch what the model misses.</desc>
 <defs><marker id="b1201c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="22">1. Perplexity filter (CCNet)</text>
 <text class="s ok" x="150" y="62" text-anchor="middle">keep</text>
@@ -176,7 +178,7 @@ Merge #4: (e, heat) → "eheat"  ... and so on
 After enough merges, “heat” becomes single token and “preheat” becomes two tokens: “pre” + “heat.” Unseen word like “reheat,” splits into “re” + “heat” — meaningful pieces model knows.
 
 <figure class="dg">
-<svg viewBox="0 0 480 272" role="img" aria-label="BPE on the corpus heat heat heat preheat preheat: after each merge the word preheat uses fewer tokens, and the whole corpus shrinks from 26 tokens to 21, 16 and 11.">
+<svg viewBox="0 0 480 272" role="img" aria-label="BPE on the corpus heat heat heat preheat preheat: after each merge the word preheat uses fewer tokens, and the whole corpus shrinks from 26 tokens to 21, 16 and 11."><title>BPE on the corpus heat heat heat preheat preheat: after each merge the word preheat uses fewer tokens, and the whole corpus shrinks from 26 tokens to 21, 16 and 11.</title><desc>Each merge joins the most frequent pair into one token, so words and the whole corpus need fewer tokens.</desc>
 <text class="h" x="100" y="24">tokens of “preheat”</text>
 <text class="h" x="340" y="24">corpus tokens</text>
 <text class="s" x="20" y="57">start</text>
@@ -275,7 +277,7 @@ loss = cross_entropy(shift_logits, shift_labels)
 Off-by-one errors in this shift are common training-code bugs. Even experienced engineers lose days to them.
 
 <figure class="dg">
-<svg viewBox="0 0 520 254" role="img" aria-label="Shift trick for 8 tokens: logits at positions 1 to 7 are compared with the tokens at positions 2 to 8; the last logit is cut and the first token is never a label.">
+<svg viewBox="0 0 520 254" role="img" aria-label="Shift trick for 8 tokens: logits at positions 1 to 7 are compared with the tokens at positions 2 to 8; the last logit is cut and the first token is never a label."><title>Shift trick for 8 tokens: logits at positions 1 to 7 are compared with the tokens at positions 2 to 8; the last logit is cut and the first token is never a label.</title><desc>Drop the last prediction and the first token, and each prediction lines up with the token that really came next.</desc>
 <defs><marker id="b1201d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="s mono m" x="8" y="18">input_ids   (B, N), N = 8</text>
 <rect class="bx" x="8" y="26" width="60" height="30" rx="3"/><text class="s" x="38" y="46" text-anchor="middle">Preheat</text>
@@ -375,7 +377,7 @@ Mapping worth internalizing:
 Industry converged on decoder-only CLM not because it is theoretically best for every task, but because it is simplest to scale and generation became killer capability. One architecture. One objective. One training pipeline. Encoder-only models still rule embeddings and classification. Encoder-decoder models stay strong for structured sequence-to-sequence problems. But once model is big enough, decoder-only does everything well enough, and “well enough at everything” beat “best at one thing.”
 
 <figure class="dg">
-<svg viewBox="0 0 480 232" role="img" aria-label="Three 5 by 5 attention masks: causal LM is lower triangular, masked LM is full, prefix LM is full inside a 2-token prefix and causal after it.">
+<svg viewBox="0 0 480 232" role="img" aria-label="Three 5 by 5 attention masks: causal LM is lower triangular, masked LM is full, prefix LM is full inside a 2-token prefix and causal after it."><title>Three 5 by 5 attention masks: causal LM is lower triangular, masked LM is full, prefix LM is full inside a 2-token prefix and causal after it.</title><desc>The mask is the whole difference: CLM sees only the past, MLM sees everything, prefix LM mixes the two.</desc>
 <text class="h" x="80" y="22" text-anchor="middle">CLM</text>
 <rect class="fa" x="41" y="37" width="14" height="14"/>
 <rect class="bx" x="57" y="37" width="14" height="14"/>
@@ -536,7 +538,7 @@ I still look up exact Chinchilla ratio whenever I do back-of-envelope calculatio
 GPT-3 (175B parameters, 300B tokens) trained on roughly 12× fewer tokens than Chinchilla would recommend. Massively undertrained by modern standards.
 
 <figure class="dg">
-<svg viewBox="0 0 480 300" role="img" aria-label="Log-log plot of training tokens against parameters with the line D = 20 N. Chinchilla 70B with 1.4T tokens sits on the line. Gopher 280B and GPT-3 175B with 300B tokens sit far below it. LLaMA-7B with 1T tokens sits above it.">
+<svg viewBox="0 0 480 300" role="img" aria-label="Log-log plot of training tokens against parameters with the line D = 20 N. Chinchilla 70B with 1.4T tokens sits on the line. Gopher 280B and GPT-3 175B with 300B tokens sit far below it. LLaMA-7B with 1T tokens sits above it."><title>Log-log plot of training tokens against parameters with the line D = 20 N. Chinchilla 70B with 1.4T tokens sits on the line. Gopher 280B and GPT-3 175B with 300B tokens sit far below it. LLaMA-7B with 1T tokens sits above it.</title><desc>Compute-optimal runs sit on the D = 20 × N line; Gopher and GPT-3 used far too few tokens, LLaMA-7B used more on purpose.</desc>
 <line class="gr" x1="70" y1="70" x2="70" y2="250"/><text class="s m" x="70" y="266" text-anchor="middle">1B</text>
 <line class="gr" x1="190" y1="70" x2="190" y2="250"/><text class="s m" x="190" y="266" text-anchor="middle">10B</text>
 <line class="gr" x1="310" y1="70" x2="310" y2="250"/><text class="s m" x="310" y="266" text-anchor="middle">100B</text>
@@ -628,7 +630,7 @@ Example: LLaMA-70B on 256 GPUs
 ```
 
 <figure class="dg">
-<svg viewBox="0 0 480 392" role="img" aria-label="LLaMA-70B on 256 GPUs: one replica has 4 pipeline stages linked by InfiniBand, each stage is one node of 8 GPUs linked by NVLink for tensor parallelism; 8 such replicas run data parallel and average gradients.">
+<svg viewBox="0 0 480 392" role="img" aria-label="LLaMA-70B on 256 GPUs: one replica has 4 pipeline stages linked by InfiniBand, each stage is one node of 8 GPUs linked by NVLink for tensor parallelism; 8 such replicas run data parallel and average gradients."><title>LLaMA-70B on 256 GPUs: one replica has 4 pipeline stages linked by InfiniBand, each stage is one node of 8 GPUs linked by NVLink for tensor parallelism; 8 such replicas run data parallel and average gradients.</title><desc>Fastest link for the chattiest split: TP stays inside a node, PP crosses nodes, DP only syncs gradients.</desc>
 <defs><marker id="b1201e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="22">One replica: 4 stages × 8 GPUs</text>
 <text class="s" x="20" y="65">PP 1</text>
@@ -717,7 +719,7 @@ Google’s PaLM team documented practical recovery: when loss spike happens, rol
 Universal safety net is **gradient clipping**: before each optimizer step, compute global norm of all gradients and, if it exceeds threshold (typically 1.0), scale all gradients down proportionally. This preserves *direction* of update while capping *magnitude*. Same direction, smaller step. Global norm clipping, not per-parameter clipping, matters because per-parameter clipping distorts gradient direction.
 
 <figure class="dg">
-<svg viewBox="0 0 480 386" role="img" aria-label="Top: a loss curve falls, spikes, and the fix rolls back to a checkpoint about 100 steps before the spike. Bottom: a gradient vector longer than the threshold 1.0 is scaled down to length 1.0 in the same direction.">
+<svg viewBox="0 0 480 386" role="img" aria-label="Top: a loss curve falls, spikes, and the fix rolls back to a checkpoint about 100 steps before the spike. Bottom: a gradient vector longer than the threshold 1.0 is scaled down to length 1.0 in the same direction."><title>Top: a loss curve falls, spikes, and the fix rolls back to a checkpoint about 100 steps before the spike. Bottom: a gradient vector longer than the threshold 1.0 is scaled down to length 1.0 in the same direction.</title><desc>A spike is fixed by going back to a saved checkpoint; clipping stops one huge gradient from causing it by shrinking only its length.</desc>
 <defs><marker id="b1201f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="b1201g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker><marker id="b1201h" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker><marker id="b1201i" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="s m" x="40" y="26">loss</text>
 <path class="ln" d="M40,34 V150 H462"/>

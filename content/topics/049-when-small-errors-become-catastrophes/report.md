@@ -28,7 +28,7 @@ When small errors become catastrophic: overflow, underflow, gradient explosion a
 - **Exact example:** `8.886 - 8.884 = 0.002` — but each holds ~10 digits, so the result's 2 significant digits are noise.
 
 <figure class="dg">
-<svg viewBox="0 0 480 300" role="img" aria-label="8.886 minus 8.884. The highlighted leading digits 8.88 match and cancel, leaving 0.002 with one digit. If each input is rounded to 4 digits it can be off by 0.0005, a relative error of about 0.006 percent. The difference can then be off by 0.001, anywhere from 0.001 to 0.003, a relative error of 50 percent.">
+<svg viewBox="0 0 480 300" role="img" aria-label="8.886 minus 8.884. The highlighted leading digits 8.88 match and cancel, leaving 0.002 with one digit. If each input is rounded to 4 digits it can be off by 0.0005, a relative error of about 0.006 percent. The difference can then be off by 0.001, anywhere from 0.001 to 0.003, a relative error of 50 percent."><title>8.886 minus 8.884. The highlighted leading digits 8.88 match and cancel, leaving 0.002 with one digit. If each input is rounded to 4 digits it can be off by 0.0005, a relative error of about 0.006 percent. The difference can then be off by 0.001, anywhere from 0.001 to 0.003, a relative error of 50 percent.</title><desc>The matching leading digits vanish, so a tiny input error becomes a huge share of the small result.</desc>
 <text class="h" x="20" y="22">Subtract two close numbers</text>
 <text class="l mono wa" x="219.8" y="62" text-anchor="end">8.88</text><text class="l mono" x="219.8" y="62">6</text>
 <text class="l mono" x="150" y="92">−</text><text class="l mono wa" x="219.8" y="92" text-anchor="end">8.88</text><text class="l mono" x="219.8" y="92">4</text>
@@ -61,7 +61,7 @@ When small errors become catastrophic: overflow, underflow, gradient explosion a
 - **Scale:** this is the classic vanishing gradient problem.
 
 <figure class="dg">
-<svg viewBox="0 0 480 310" role="img" aria-label="Log-scale sketch of gradient size against the number of layers n the gradient passes back through. If each layer multiplies by 1.1, the size grows to about 117 after 50 layers. If each multiplies by 1.0 it stays 1. If each multiplies by 0.9 it shrinks to about 0.005 after 50 layers.">
+<svg viewBox="0 0 480 310" role="img" aria-label="Log-scale sketch of gradient size against the number of layers n the gradient passes back through. If each layer multiplies by 1.1, the size grows to about 117 after 50 layers. If each multiplies by 1.0 it stays 1. If each multiplies by 0.9 it shrinks to about 0.005 after 50 layers."><title>Log-scale sketch of gradient size against the number of layers n the gradient passes back through. If each layer multiplies by 1.1, the size grows to about 117 after 50 layers. If each multiplies by 1.0 it stays 1. If each multiplies by 0.9 it shrinks to about 0.005 after 50 layers.</title><desc>A per-layer factor only a little off 1 compounds: on a log scale the gradient size moves in a straight line up (explode) or down (vanish).</desc>
 <line class="gr" x1="70" y1="40" x2="450" y2="40"/><line class="gr" x1="70" y1="145" x2="450" y2="145"/><line class="gr" x1="70" y1="250" x2="450" y2="250"/>
 <line class="gr" x1="70" y1="110" x2="450" y2="110"/><line class="gr" x1="70" y1="180" x2="450" y2="180"/><line class="gr" x1="70" y1="75" x2="450" y2="75"/><line class="gr" x1="70" y1="215" x2="450" y2="215"/>
 <line class="ln" x1="70" y1="30" x2="70" y2="250"/><line class="ln" x1="70" y1="250" x2="450" y2="250"/>
@@ -107,7 +107,7 @@ When small errors become catastrophic: overflow, underflow, gradient explosion a
 - 9999.999825 (double corrected).
 
 <figure class="dg">
-<svg viewBox="0 0 480 276" role="img" aria-label="Number line of float32 values near 262144. Below 262144 the gap between floats is 1/64 = 0.015625, so adding 0.01 rounds up to the next float. From 262144 the gap is 1/32 = 0.03125; adding 0.01 is less than half a gap, so the sum rounds back to 262144 and the count is stuck.">
+<svg viewBox="0 0 480 276" role="img" aria-label="Number line of float32 values near 262144. Below 262144 the gap between floats is 1/64 = 0.015625, so adding 0.01 rounds up to the next float. From 262144 the gap is 1/32 = 0.03125; adding 0.01 is less than half a gap, so the sum rounds back to 262144 and the count is stuck."><title>Number line of float32 values near 262144. Below 262144 the gap between floats is 1/64 = 0.015625, so adding 0.01 rounds up to the next float. From 262144 the gap is 1/32 = 0.03125; adding 0.01 is less than half a gap, so the sum rounds back to 262144 and the count is stuck.</title><desc>Floats get sparser as numbers grow; at 262144 the step 0.01 is smaller than half a gap, so adding it changes nothing.</desc>
 <defs><marker id="d071a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker><marker id="d071b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="22">float32 numbers near 262144</text>
 <line class="ln" x1="30" y1="150" x2="450" y2="150"/>

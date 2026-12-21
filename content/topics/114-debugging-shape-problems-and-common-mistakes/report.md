@@ -32,7 +32,7 @@ When a shape error strikes, the first step is to print `a.shape`, `b.shape`, and
 - "```a + np.ones((3,))        # fails: compare 4 with 3``` ... `v = np.ones(3); a + v[:, None]           # (3,1) broadcasts against (3,4): rows`"
 
 <figure class="dg">
-<svg viewBox="0 0 420 206" role="img" aria-label="Left: a of shape (3,4) plus v of shape (3,). v lines up with the last axis of length 4, so 4 against 3 fails. Right: v[:, None] has shape (3,1); it stretches across the 4 columns, so row i gets vi.">
+<svg viewBox="0 0 420 206" role="img" aria-label="Left: a of shape (3,4) plus v of shape (3,). v lines up with the last axis of length 4, so 4 against 3 fails. Right: v[:, None] has shape (3,1); it stretches across the 4 columns, so row i gets vi."><title>Left: a of shape (3,4) plus v of shape (3,). v lines up with the last axis of length 4, so 4 against 3 fails. Right: v[:, None] has shape (3,1); it stretches across the 4 columns, so row i gets vi.</title><desc>A (3,) vector lines up with the last axis and fails; v[:, None] makes it a column that stretches across each row.</desc>
 <text class="s mono wa" x="105" y="24" text-anchor="middle">a + v</text>
 <text class="s mono m" x="105" y="42" text-anchor="middle">(3,4) + (3,)</text>
 <rect class="bx" x="57" y="54" width="24" height="24"/>
@@ -97,7 +97,7 @@ When a shape error strikes, the first step is to print `a.shape`, `b.shape`, and
 - "```a.sum(axis=1, keepdims=True).shape  # (3,1) - keeps the axis for broadcasting```"
 
 <figure class="dg">
-<svg viewBox="0 0 420 214" role="img" aria-label="a has shape (3, 4). a.sum(axis=1) gives (3,), and a minus it fails because 4 meets 3. a.sum(axis=1, keepdims=True) gives (3, 1), and a minus it works because the 1 stretches to 4, giving (3, 4).">
+<svg viewBox="0 0 420 214" role="img" aria-label="a has shape (3, 4). a.sum(axis=1) gives (3,), and a minus it fails because 4 meets 3. a.sum(axis=1, keepdims=True) gives (3, 1), and a minus it works because the 1 stretches to 4, giving (3, 4)."><title>a has shape (3, 4). a.sum(axis=1) gives (3,), and a minus it fails because 4 meets 3. a.sum(axis=1, keepdims=True) gives (3, 1), and a minus it works because the 1 stretches to 4, giving (3, 4).</title><desc>keepdims keeps the summed axis as size 1, so the result can broadcast back against the original array.</desc>
 <defs><marker id="d124ba" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bx" x="150" y="24" width="120" height="30" rx="4"/>
 <text class="s mono" x="210" y="43.32" text-anchor="middle">a (3, 4)</text>
@@ -136,7 +136,7 @@ When a shape error strikes, the first step is to print `a.shape`, `b.shape`, and
 - "```Symptom: split heads have the right shape but attention output is garbage``` → cause: 'you reshaped straight to (B, H, T, D // H) instead of reshaping then transposing' → fix: 'reshape to (B, T, H, D // H) first, then transpose(0, 2, 1, 3)'."
 
 <figure class="dg">
-<svg viewBox="0 0 420 246" role="img" aria-label="x has 2 tokens with 4 features each, split into 2 heads. Reshaping straight to (B, H, T, D//H) gives head 0 both halves of token 0 and head 1 both halves of token 1. Reshaping to (B, T, H, D//H) then transposing gives each head its slice of both tokens.">
+<svg viewBox="0 0 420 246" role="img" aria-label="x has 2 tokens with 4 features each, split into 2 heads. Reshaping straight to (B, H, T, D//H) gives head 0 both halves of token 0 and head 1 both halves of token 1. Reshaping to (B, T, H, D//H) then transposing gives each head its slice of both tokens."><title>x has 2 tokens with 4 features each, split into 2 heads. Reshaping straight to (B, H, T, D//H) gives head 0 both halves of token 0 and head 1 both halves of token 1. Reshaping to (B, T, H, D//H) then transposing gives each head its slice of both tokens.</title><desc>A direct reshape gives each head one whole token; reshape then transpose gives each head its own feature slice of every token.</desc>
 <defs><marker id="d124ca" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="22">x: T=2 tokens, D=4, H=2 heads</text>
 <text class="s m" x="142" y="58" text-anchor="end">t0</text>

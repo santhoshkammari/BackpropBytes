@@ -116,7 +116,7 @@ Production Python: project structure, tooling, profiling. The gotchas that bite 
 5. **Project layout:** `pyproject.toml`, `src/` layout, `uv lock`.
 
 <figure class="dg">
-<svg viewBox="0 0 480 252" role="img" aria-label="a holds 0 to 5. v = a[1:4] is a view over the same three cells of a. c = a[[1,2,3]] copies them into new memory. Writing v[0] changes a[1]; writing c[0] leaves a alone.">
+<svg viewBox="0 0 480 252" role="img" aria-label="a holds 0 to 5. v = a[1:4] is a view over the same three cells of a. c = a[[1,2,3]] copies them into new memory. Writing v[0] changes a[1]; writing c[0] leaves a alone."><title>a holds 0 to 5. v = a[1:4] is a view over the same three cells of a. c = a[[1,2,3]] copies them into new memory. Writing v[0] changes a[1]; writing c[0] leaves a alone.</title><desc>A slice is a view that shares memory with the original; fancy indexing makes a separate copy.</desc>
 <defs><marker id="d064a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="mono" x="104" y="50" text-anchor="end">a</text>
 <rect class="bx" x="120" y="30" width="50" height="30" rx="0"/><text class="mono" x="145" y="50" text-anchor="middle">0</text><rect class="bx" x="170" y="30" width="50" height="30" rx="0"/><text class="mono" x="195" y="50" text-anchor="middle">1</text><rect class="bx" x="220" y="30" width="50" height="30" rx="0"/><text class="mono" x="245" y="50" text-anchor="middle">2</text><rect class="bx" x="270" y="30" width="50" height="30" rx="0"/><text class="mono" x="295" y="50" text-anchor="middle">3</text><rect class="bx" x="320" y="30" width="50" height="30" rx="0"/><text class="mono" x="345" y="50" text-anchor="middle">4</text><rect class="bx" x="370" y="30" width="50" height="30" rx="0"/><text class="mono" x="395" y="50" text-anchor="middle">5</text>
@@ -136,7 +136,7 @@ Production Python: project structure, tooling, profiling. The gotchas that bite 
 Tutorial code: quick scripts. Production code: project layout, testing layers, profiling stack, CI hardening.
 
 <figure class="dg">
-<svg viewBox="0 0 480 230" role="img" aria-label="Tutorial code is one script.py file. Production code is a project folder with pyproject.toml, uv.lock, a src folder with the package, and a tests folder.">
+<svg viewBox="0 0 480 230" role="img" aria-label="Tutorial code is one script.py file. Production code is a project folder with pyproject.toml, uv.lock, a src folder with the package, and a tests folder."><title>Tutorial code is one script.py file. Production code is a project folder with pyproject.toml, uv.lock, a src folder with the package, and a tests folder.</title><desc>A quick script keeps everything in one file; a production project splits metadata, locked versions, code and tests.</desc>
 <text class="h" x="20" y="24">Tutorial</text>
 <rect class="bxw" x="20" y="40" width="160" height="170" rx="6"/><text class="mono" x="100" y="70" text-anchor="middle">script.py</text>
 <text class="s" x="100" y="104" text-anchor="middle">load + logic</text><text class="s" x="100" y="124" text-anchor="middle">+ output</text><text class="s" x="100" y="144" text-anchor="middle">in one file</text>
@@ -161,7 +161,7 @@ Tutorial code: quick scripts. Production code: project layout, testing layers, p
 - Test advanced indexing on large arrays (copy cost).
 
 <figure class="dg">
-<svg viewBox="0 0 480 200" role="img" aria-label="Top: small = a[:100] then del a; the small view keeps the whole parent buffer alive. Bottom: small = a[:100].copy() then del a; the parent buffer is freed and small owns only its 100 items.">
+<svg viewBox="0 0 480 200" role="img" aria-label="Top: small = a[:100] then del a; the small view keeps the whole parent buffer alive. Bottom: small = a[:100].copy() then del a; the parent buffer is freed and small owns only its 100 items."><title>Top: small = a[:100] then del a; the small view keeps the whole parent buffer alive. Bottom: small = a[:100].copy() then del a; the parent buffer is freed and small owns only its 100 items.</title><desc>A tiny slice keeps the whole parent array in memory; copying the slice lets the parent be freed.</desc>
 <text class="mono s" x="20" y="24">small = a[:100]; del a</text>
 <rect class="bxw" x="20" y="36" width="440" height="28" rx="2"/><rect class="bxa" x="20" y="36" width="24" height="28" rx="0"/>
 <text class="s wa" x="250" y="55" text-anchor="middle">parent buffer still held</text>

@@ -34,7 +34,7 @@ Why the gap is n and why the loop is `while fast.next`: after `fast` jumps n ste
 **The dummy node** is what makes the head-removal case uniform: "The dummy node technique emerges from considering the edge case where we need to remove the head itself (when the list has exactly n nodes). Without a dummy node, we'd need special handling for this case. By adding a dummy node before the head, we ensure there's always a predecessor node, making our logic uniform for all cases." (AlgoMonster.) Removing the head is just `dummy.next = dummy.next.next` with `dummy` as the predecessor; there's no special `if`.
 
 <figure class="dg">
-<svg viewBox="0 0 400 198" role="img" aria-label="List 1, 2, 3 with n equal to 3. After the n-jump fast is on node 3, the last node, so the loop does not run and slow stays on dummy. dummy.next is set to node 2, which removes the head.">
+<svg viewBox="0 0 400 198" role="img" aria-label="List 1, 2, 3 with n equal to 3. After the n-jump fast is on node 3, the last node, so the loop does not run and slow stays on dummy. dummy.next is set to node 2, which removes the head."><title>List 1, 2, 3 with n equal to 3. After the n-jump fast is on node 3, the last node, so the loop does not run and slow stays on dummy. dummy.next is set to node 2, which removes the head.</title><desc>When the target is the head, slow stops on the dummy node, so the same bypass line removes the head with no special case.</desc>
 <defs><marker id="d208a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="d208ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="20">[1,2,3], n = 3: remove the head</text>
 <rect class="bxo" x="20" y="56" width="56" height="28" rx="4"/>
@@ -62,7 +62,7 @@ Why the gap is n and why the loop is `while fast.next`: after `fast` jumps n ste
 **Worked trace** (`1->2->3->4->5`, n=2): dummy→1→2→3→4→5, fast=slow=dummy. Fast jumps 2 → fast@2, slow@dummy. Walk together: fast@3/slow@1; fast@4/slow@2; fast@5/slow@3; now `fast.next` is None, stop. slow@3, `slow.next`=4 (target). `slow.next=slow.next.next` → 3→5. Return `dummy.next` → `1->2->3->5`. (AlgoMonster walkthrough.)
 
 <figure class="dg">
-<svg viewBox="0 0 440 428" role="img" aria-label="Trace on 1 to 5 with n equal to 2. After the jump, slow is on dummy and fast on 2. They walk together: 1 and 3, 2 and 4, 3 and 5. fast.next is None, so stop. slow is on 3, and 3.next is set to 5, removing 4.">
+<svg viewBox="0 0 440 428" role="img" aria-label="Trace on 1 to 5 with n equal to 2. After the jump, slow is on dummy and fast on 2. They walk together: 1 and 3, 2 and 4, 3 and 5. fast.next is None, so stop. slow is on 3, and 3.next is set to 5, removing 4."><title>Trace on 1 to 5 with n equal to 2. After the jump, slow is on dummy and fast on 2. They walk together: 1 and 3, 2 and 4, 3 and 5. fast.next is None, so stop. slow is on 3, and 3.next is set to 5, removing 4.</title><desc>The gap between slow and fast stays 2 nodes; when fast reaches the last node, slow is on 3, the node just before the target 4.</desc>
 <defs><marker id="d208b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="d208bo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="s m" x="20" y="18">after the n-jump (n = 2)</text>
 <rect class="bxo" x="20" y="26" width="56" height="28" rx="4"/>
@@ -204,7 +204,7 @@ Time O(N): the fast pointer walks the whole list once (n-jump + the shared walk 
 4. **Memory leak (manual memory):** in C/C++ "forgetting to free the removed node can cause memory leaks" — save `toDelete`, bypass, `delete toDelete`, and free the dummy too. (AlgoMonster pitfall #4.)
 
 <figure class="dg">
-<svg viewBox="0 0 440 344" role="img" aria-label="Three loop pairings on 1 to 5 with n equal to 2. Jump n with while fast.next leaves slow on 3, right. Jump n with while fast runs one extra time and leaves slow on 4, so it removes 5, wrong. Jump n plus 1 with while fast leaves slow on 3, right.">
+<svg viewBox="0 0 440 344" role="img" aria-label="Three loop pairings on 1 to 5 with n equal to 2. Jump n with while fast.next leaves slow on 3, right. Jump n with while fast runs one extra time and leaves slow on 4, so it removes 5, wrong. Jump n plus 1 with while fast leaves slow on 3, right."><title>Three loop pairings on 1 to 5 with n equal to 2. Jump n with while fast.next leaves slow on 3, right. Jump n with while fast runs one extra time and leaves slow on 4, so it removes 5, wrong. Jump n plus 1 with while fast leaves slow on 3, right.</title><desc>The jump size and the loop test must match; mixing them moves slow one node too far and removes the wrong node.</desc>
 <defs><marker id="d208c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="18">jump n, loop while fast.next</text>
 <rect class="bx" x="20" y="30" width="56" height="28" rx="4"/>

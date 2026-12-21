@@ -29,7 +29,7 @@ Python 3.10/3.11/3.12/3.13 ship major features that changed how you write Python
 - **sum() uses Neumaier summation** (Raymond Hettinger) — better accuracy and commutativity for floats. [checked]
 
 <figure class="dg">
-<svg viewBox="0 0 480 268" role="img" aria-label="Before 3.12, a list comprehension inside f made a hidden listcomp function and called it, so the loop ran in a second frame. With PEP 709 in 3.12 the loop runs inline in f's own frame: no extra function object, no extra frame in tracebacks, up to 2 times faster.">
+<svg viewBox="0 0 480 268" role="img" aria-label="Before 3.12, a list comprehension inside f made a hidden listcomp function and called it, so the loop ran in a second frame. With PEP 709 in 3.12 the loop runs inline in f's own frame: no extra function object, no extra frame in tracebacks, up to 2 times faster."><title>Before 3.12, a list comprehension inside f made a hidden listcomp function and called it, so the loop ran in a second frame. With PEP 709 in 3.12 the loop runs inline in f's own frame: no extra function object, no extra frame in tracebacks, up to 2 times faster.</title><desc>PEP 709 removes the hidden function and its frame: the comprehension loop now runs inside the caller's frame.</desc>
 <defs><marker id="d003a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="s mono" x="20" y="20">def f(data): return [x*2 for x in data]</text>
 <text class="h" x="20" y="50">Before 3.12</text>
@@ -66,7 +66,7 @@ Python 3.10/3.11/3.12/3.13 ship major features that changed how you write Python
 - **PEP 680: tomllib** — Standard library TOML parser. [checked]
 
 <figure class="dg">
-<svg viewBox="0 0 480 280" role="img" aria-label="An ExceptionGroup named errors holds ValueError a, ValueError b and TypeError c. except* ValueError receives a subgroup with both ValueErrors. except* TypeError receives a subgroup with TypeError c. Both handlers run.">
+<svg viewBox="0 0 480 280" role="img" aria-label="An ExceptionGroup named errors holds ValueError a, ValueError b and TypeError c. except* ValueError receives a subgroup with both ValueErrors. except* TypeError receives a subgroup with TypeError c. Both handlers run."><title>An ExceptionGroup named errors holds ValueError a, ValueError b and TypeError c. except* ValueError receives a subgroup with both ValueErrors. except* TypeError receives a subgroup with TypeError c. Both handlers run.</title><desc>except* splits one exception group by type and hands each handler only the matching part.</desc>
 <defs><marker id="d003b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="s mono" x="20" y="20">raise ExceptionGroup('errors', [...])</text>
 <rect class="bxw" x="20" y="32" width="440" height="72" rx="5"/>
@@ -112,7 +112,7 @@ Python 3.10/3.11/3.12/3.13 ship major features that changed how you write Python
 - **Removals** — 19 PEP 594 dead batteries (`aifc`, `audioop`, `cgi`, `cgitb`, `chunk`, `crypt`, `imghdr`, `mailcap`, `msilib`, `nis`, `nntplib`, `ossaudiodev`, `pipes`, `sndhdr`, `spwd`, `sunau`, `telnetlib`, `uu`, `xdrlib`), 2to3, `locale.resetlocale()`. [checked]
 
 <figure class="dg">
-<svg viewBox="0 0 480 306" role="img" aria-label="Three timelines. With one GIL, threads T1 and T2 take turns: only one runs at a time. With PEP 684 in 3.12, two sub-interpreters each have their own GIL and run at the same time on two cores. With the experimental free-threaded 3.13t build there is no GIL, so two threads of one interpreter run at the same time.">
+<svg viewBox="0 0 480 306" role="img" aria-label="Three timelines. With one GIL, threads T1 and T2 take turns: only one runs at a time. With PEP 684 in 3.12, two sub-interpreters each have their own GIL and run at the same time on two cores. With the experimental free-threaded 3.13t build there is no GIL, so two threads of one interpreter run at the same time."><title>Three timelines. With one GIL, threads T1 and T2 take turns: only one runs at a time. With PEP 684 in 3.12, two sub-interpreters each have their own GIL and run at the same time on two cores. With the experimental free-threaded 3.13t build there is no GIL, so two threads of one interpreter run at the same time.</title><desc>With one GIL threads take turns; a GIL per interpreter or no GIL at all lets work run on several cores at once.</desc>
 <text class="h" x="20" y="22">One GIL: one thread at a time</text>
 <text class="s m" x="20" y="45">T1</text>
 <rect class="bxa" x="96" y="32" width="60" height="18" rx="2"/>

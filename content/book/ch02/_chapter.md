@@ -5,6 +5,8 @@ After it, you can read an ML formula symbol by symbol, see where loss functions 
 
 ```mermaid
 flowchart LR
+    accTitle: Chapter 2: Mathematical Foundations
+    accDescr: Flowchart: 1. Mathematical Notation symbols as code reading attention; 2. Linear Algebra matrices as transforms PCA and SVD; 3. Calculus chain rule backprop and autodiff; 4. ...
   S1["1. Mathematical Notation<br/>symbols as code<br/>reading attention"] --> S2["2. Linear Algebra<br/>matrices as transforms<br/>PCA and SVD"]
   S2 --> S3["3. Calculus<br/>chain rule<br/>backprop and autodiff"]
   S3 --> S4["4. Probability and Statistics<br/>Bayes theorem<br/>MLE gives losses"]
@@ -15,7 +17,7 @@ flowchart LR
 ```
 
 <figure class="dg">
-<svg viewBox="0 0 480 446" role="img" aria-label="Map of chapter 2. Notation feeds linear algebra and probability. Linear algebra leads to calculus through matrices; probability leads to information theory through entropy. Calculus gives gradients, information theory gives cross-entropy, and probability gives losses through MLE; all three meet in optimization. Optimization leads to numerical computing for stable math, and to the nice-to-know section for deeper topics.">
+<svg viewBox="0 0 480 446" role="img" aria-label="Map of chapter 2. Notation feeds linear algebra and probability. Linear algebra leads to calculus through matrices; probability leads to information theory through entropy. Calculus gives gradients, information theory gives cross-entropy, and probability gives losses through MLE; all three meet in optimization. Optimization leads to numerical computing for stable math, and to the nice-to-know section for deeper topics."><title>Map of chapter 2. Notation feeds linear algebra and probability. Linear algebra leads to calculus through matrices; probability leads to information theory through entropy. Calculus gives gradients, information theory gives cross-entropy, and probability gives losses through MLE; all three meet in optimization. Optimization leads to numerical computing for stable math, and to the nice-to-know section for deeper topics.</title><desc>Linear algebra, calculus, probability and information theory all feed optimization; numerical computing makes it run safely on real hardware.</desc>
 <defs><marker id="b0200a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b0200b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bx" x="150" y="12" width="180" height="48" rx="6"/><text class="h" x="240" y="33" text-anchor="middle">1. Notation</text><text class="s m" x="240" y="51" text-anchor="middle">symbols as code</text>
 <rect class="bxa" x="20" y="100" width="180" height="48" rx="6"/><text class="h" x="110" y="121" text-anchor="middle">2. Linear algebra</text><text class="s m" x="110" y="139" text-anchor="middle">matrices, SVD</text>

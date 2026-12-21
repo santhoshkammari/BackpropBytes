@@ -8,6 +8,8 @@ Governance answers "how does this model decide, and who is responsible when it i
 ## Picture
 ```mermaid
 flowchart TD
+    accTitle: Safety & Governance
+    accDescr: Flowchart: MedScreen: 3 models, 1 EU letter; Risk assessment (NIST AI RMF); EU AI Act tiers: unacceptable, high, limited, minimal; US orders and global patchwork; Internal ...
   A["MedScreen: 3 models,<br/>1 EU letter"] --> B["Risk assessment<br/>(NIST AI RMF)"]
   B --> C["EU AI Act tiers:<br/>unacceptable, high,<br/>limited, minimal"]
   C --> D["US orders and<br/>global patchwork"]
@@ -63,7 +65,7 @@ Walk through risk assessment for MedScreen's three models. Ask four questions fo
 **NIST AI Risk Management Framework** gives structure here. Released by US National Institute of Standards and Technology. Four functions: **Govern** (set policies and accountability), **Map** (identify failures and affected people), **Measure** (quantify risks with metrics and testing), and **Manage** (decide what to do — mitigate, accept, or avoid). Not legally binding, but government procurement contracts and court cases reference it more and more. "We followed NIST AI RMF" beats "we did our best."
 
 <figure class="dg">
-<svg viewBox="0 0 480 318" role="img" aria-label="NIST AI RMF: Govern sits in the center; Map, Measure and Manage form a cycle around it.">
+<svg viewBox="0 0 480 318" role="img" aria-label="NIST AI RMF: Govern sits in the center; Map, Measure and Manage form a cycle around it."><title>NIST AI RMF: Govern sits in the center; Map, Measure and Manage form a cycle around it.</title><desc>Govern sits under everything; Map, Measure and Manage repeat as a loop for each model.</desc>
 <defs><marker id="b1605a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bxa" x="140" y="14" width="200" height="50" rx="6"/><text class="h" x="240" y="36" text-anchor="middle">Map</text><text class="s m" x="240" y="54" text-anchor="middle">failures + who is hit</text>
 <rect class="bxa" x="290" y="236" width="180" height="50" rx="6"/><text class="h" x="380" y="258" text-anchor="middle">Measure</text><text class="s m" x="380" y="276" text-anchor="middle">metrics and tests</text>
@@ -103,7 +105,7 @@ Fourth tier: **Minimal Risk**. Spam filters. AI in video games. Inventory manage
 Back to MedScreen. Model A, tumor detector, is medical device — High Risk, full compliance required. Model B, patient chatbot, is Limited Risk — needs transparency disclosure. Model C, appointment predictor, is harder. If it makes predictions affecting patient access to care, and zip code correlation creates disparate impact, strong argument for High Risk. Legal counsel earns fee here.
 
 <figure class="dg">
-<svg viewBox="0 0 480 340" role="img" aria-label="EU AI Act risk pyramid: unacceptable (banned, February 2025), high (conformity assessment, August 2026), limited (transparency, August 2026), minimal (no specific duties). Model A is high risk, Model B limited, Model C maybe high.">
+<svg viewBox="0 0 480 340" role="img" aria-label="EU AI Act risk pyramid: unacceptable (banned, February 2025), high (conformity assessment, August 2026), limited (transparency, August 2026), minimal (no specific duties). Model A is high risk, Model B limited, Model C maybe high."><title>EU AI Act risk pyramid: unacceptable (banned, February 2025), high (conformity assessment, August 2026), limited (transparency, August 2026), minimal (no specific duties). Model A is high risk, Model B limited, Model C maybe high.</title><desc>The higher the tier, the heavier the duties; Model C's tier depends on whether it affects access to care.</desc>
 <defs><marker id="b1605b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <polygon class="bxw" points="150,20 230,20 262.5,90 117.5,90"/>
 <polygon class="bxa" points="117.5,90 262.5,90 295,160 85,160"/>
@@ -140,7 +142,7 @@ Foundation models and large language models get separate rules, outside risk tie
 Numbers that wake executives up. Deploy banned AI system? Up to **€35 million or 7% of global annual turnover**, whichever is higher. Non-compliance with high-risk requirements? Up to **€15 million or 3%**. Give incorrect information to authorities? Up to **€7.5 million or 1%**. For SMEs and startups, fines cap at lower figure. Still enough to sink small company.
 
 <figure class="dg">
-<svg viewBox="0 0 480 220" role="img" aria-label="Maximum EU AI Act fines: banned AI up to 35 million euros or 7 percent of turnover, high-risk non-compliance up to 15 million or 3 percent, incorrect information up to 7.5 million or 1 percent.">
+<svg viewBox="0 0 480 220" role="img" aria-label="Maximum EU AI Act fines: banned AI up to 35 million euros or 7 percent of turnover, high-risk non-compliance up to 15 million or 3 percent, incorrect information up to 7.5 million or 1 percent."><title>Maximum EU AI Act fines: banned AI up to 35 million euros or 7 percent of turnover, high-risk non-compliance up to 15 million or 3 percent, incorrect information up to 7.5 million or 1 percent.</title><desc>Bar length is the euro cap; the worst tier is banned uses, at up to €35 million or 7% of turnover.</desc>
 <text class="h" x="20" y="22">Maximum fine, whichever is higher</text>
 <text class="s" x="20" y="60">banned AI</text>
 <rect class="bxw" x="140" y="46" width="280" height="22"/><text class="s wa" x="148" y="62">€35M or 7%</text>
@@ -174,7 +176,7 @@ Long-term meaning still unclear. Policy whiplash is real. But some pieces surviv
 Engineer takeaway: do not build safety practices around one executive order. Build around durable standards (NIST AI RMF, ISO 42001) and your own organizational principles. Executive orders come and go. Good engineering practices compound.
 
 <figure class="dg">
-<svg viewBox="0 0 480 280" role="img" aria-label="Timeline from October 2023 to December 2025: Executive Order 14110 lasts about fifteen months until revoked on January 20, 2025; Executive Order 14179 follows three days later; a December 2025 order seeks preemption of state laws; the NIST AI RMF runs through the whole period.">
+<svg viewBox="0 0 480 280" role="img" aria-label="Timeline from October 2023 to December 2025: Executive Order 14110 lasts about fifteen months until revoked on January 20, 2025; Executive Order 14179 follows three days later; a December 2025 order seeks preemption of state laws; the NIST AI RMF runs through the whole period."><title>Timeline from October 2023 to December 2025: Executive Order 14110 lasts about fifteen months until revoked on January 20, 2025; Executive Order 14179 follows three days later; a December 2025 order seeks preemption of state laws; the NIST AI RMF runs through the whole period.</title><desc>Executive orders flipped within 15 months; the voluntary NIST framework kept going, so build on durable standards.</desc>
 <text class="h" x="20" y="22">US orders come and go</text>
 <rect class="bxa" x="40" y="44" width="231" height="30" rx="4"/><text class="s" x="50" y="64">EO 14110: safety tests</text>
 <text class="s wa" x="280" y="64">revoked Jan 20, 2025</text>
@@ -224,7 +226,7 @@ Fourth, **ongoing monitoring**. Models degrade. Data drifts. World changes. Mode
 Fifth, **retirement procedures**. Every model needs defined end-of-life. What triggers retirement? What fallback exists? Model A retirement criteria might be: sensitivity drops below 0.90 on monthly validation, or fairness gap exceeds 5 percentage points across demographic groups. Models do not die gracefully alone. Models degrade silently, like building foundation that looks fine until floor caves in.
 
 <figure class="dg">
-<svg viewBox="0 0 480 320" role="img" aria-label="Model lifecycle with governance: a registry lists every model; a model is built, passes a review gate, runs in production under monitoring, and is retired when sensitivity drops below 0.90 or the fairness gap exceeds 5 points; one named owner is accountable throughout.">
+<svg viewBox="0 0 480 320" role="img" aria-label="Model lifecycle with governance: a registry lists every model; a model is built, passes a review gate, runs in production under monitoring, and is retired when sensitivity drops below 0.90 or the fairness gap exceeds 5 points; one named owner is accountable throughout."><title>Model lifecycle with governance: a registry lists every model; a model is built, passes a review gate, runs in production under monitoring, and is retired when sensitivity drops below 0.90 or the fairness gap exceeds 5 points; one named owner is accountable throughout.</title><desc>Governance wraps the whole life of a model: listed in the registry, gated before launch, watched in production, retired on clear rules.</desc>
 <defs><marker id="b1605c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="b1605d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bx dash" x="20" y="12" width="440" height="30" rx="4"/><text class="s" x="240" y="32" text-anchor="middle">registry: what, owner, data, limits, last review</text>
 <rect class="bxa" x="20" y="60" width="120" height="56" rx="5"/><text x="80" y="92" text-anchor="middle">build</text>
@@ -282,7 +284,7 @@ Documented incidents grew 56% from 2023 to 2024. Breakdown: hallucination and fa
 **Communication.** Who needs to know? Under EU AI Act, providers of GPAI models with systemic risk must report incidents to EU AI Office. Even without legal duty, communication plan still needed: internal stakeholders, affected users, maybe regulators and public. Companies handling AI incidents well stay transparent about what happened and what they are doing. Companies hiding failures end up in worse position when truth comes out.
 
 <figure class="dg">
-<svg viewBox="0 0 480 380" role="img" aria-label="AI incident response: detection, triage, containment, root cause analysis, communication. At triage a Model A patient-safety issue means an immediate pause, while a rude Model B reply is logged for weekly review.">
+<svg viewBox="0 0 480 380" role="img" aria-label="AI incident response: detection, triage, containment, root cause analysis, communication. At triage a Model A patient-safety issue means an immediate pause, while a rude Model B reply is logged for weekly review."><title>AI incident response: detection, triage, containment, root cause analysis, communication. At triage a Model A patient-safety issue means an immediate pause, while a rude Model B reply is logged for weekly review.</title><desc>Severity at triage sets the speed: a patient-safety failure stops the model at once, a rude reply waits for review.</desc>
 <defs><marker id="b1605e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="b1605f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bxa" x="20" y="16" width="170" height="40" rx="5"/><text x="105" y="41" text-anchor="middle">1 detect</text>
 <rect class="bxa" x="20" y="96" width="170" height="40" rx="5"/><text x="105" y="121" text-anchor="middle">2 triage</text>
@@ -349,7 +351,7 @@ Compute governance is powerful because compute is physical, quantifiable, and co
 Limitation is obvious: thresholds are arbitrary and age badly. Today's frontier model becomes next year's mid-tier model. Compute threshold catching GPT-4 today may be reachable by well-funded startups in three years. Governance frameworks built on compute thresholds need regular recalibration. And when algorithmic efficiency improves — more capability from less compute — whole idea of using compute as proxy for capability comes under pressure.
 
 <figure class="dg">
-<svg viewBox="0 0 480 270" role="img" aria-label="Training compute on a log axis from 10 to the 23 to 10 to the 27 FLOPs. The EU systemic-risk line sits at 10 to the 25 and the US export-control line for weights at 10 to the 26. Frontier compute moves right over time, while better algorithms give the same capability with less compute.">
+<svg viewBox="0 0 480 270" role="img" aria-label="Training compute on a log axis from 10 to the 23 to 10 to the 27 FLOPs. The EU systemic-risk line sits at 10 to the 25 and the US export-control line for weights at 10 to the 26. Frontier compute moves right over time, while better algorithms give the same capability with less compute."><title>Training compute on a log axis from 10 to the 23 to 10 to the 27 FLOPs. The EU systemic-risk line sits at 10 to the 25 and the US export-control line for weights at 10 to the 26. Frontier compute moves right over time, while better algorithms give the same capability with less compute.</title><desc>Thresholds stay fixed while frontier compute grows and efficiency gains move capability below the line.</desc>
 <defs><marker id="b1605g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="b1605h" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="22">Fixed lines on a moving axis</text>
 <line class="ln" x1="40" y1="150" x2="440" y2="150"/>

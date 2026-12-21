@@ -8,6 +8,8 @@ Computers store approximations of numbers, not exact values. This section shows 
 
 ```mermaid
 flowchart LR
+    accTitle: Numerical Computing
+    accDescr: Flowchart: IEEE 754 floats sign, exponent, mantissa; Machine epsilon holes in number line; Catastrophic cancellation Welford, log1p, Kahan; Log-sum-exp trick subtract the max; ...
   A["IEEE 754 floats<br/>sign, exponent, mantissa"] --> B["Machine epsilon<br/>holes in number line"]
   B --> C["Catastrophic cancellation<br/>Welford, log1p, Kahan"]
   C --> D["Log-sum-exp trick<br/>subtract the max"]
@@ -40,7 +42,7 @@ First time I saw this, thought Python was broken. Not broken. Problem goes deepe
 Good mental model: ruler with uneven tick marks. Near zero, ticks pack tight — very small numbers stay distinguishable. At larger magnitudes, ticks spread apart. Between 1.0 and 2.0, float32 has millions of representable values. Between 10,000,000 and 10,000,001, maybe none. Ruler covers huge range, but pays by getting coarser as numbers grow.
 
 <figure class="dg">
-<svg viewBox="0 0 480 236" role="img" aria-label="A toy float with 2 mantissa bits has 4 values in each range from one power of two to the next. Ticks are packed near zero, 0.25 apart between 1 and 2, and 1 apart between 4 and 8. The gap doubles at each power of two.">
+<svg viewBox="0 0 480 236" role="img" aria-label="A toy float with 2 mantissa bits has 4 values in each range from one power of two to the next. Ticks are packed near zero, 0.25 apart between 1 and 2, and 1 apart between 4 and 8. The gap doubles at each power of two."><title>A toy float with 2 mantissa bits has 4 values in each range from one power of two to the next. Ticks are packed near zero, 0.25 apart between 1 and 2, and 1 apart between 4 and 8. The gap doubles at each power of two.</title><desc>Floats are dense near zero and sparse for big numbers: the gap between neighbours doubles at every power of two.</desc>
 <text class="h" x="30" y="24">toy float: 2 mantissa bits</text>
 <text class="s m" x="30" y="44">4 values between each power of 2</text>
 <line class="ln" x1="40" y1="114" x2="440" y2="114"/>
@@ -60,7 +62,7 @@ Good mental model: ruler with uneven tick marks. Near zero, ticks pack tight —
 Formats you'll see in practice: **float64** (double precision: 1 sign + 11 exponent + 52 mantissa bits, about 15-16 decimal digits of precision), **float32** (single precision: 1 sign + 8 exponent + 23 mantissa bits, about 7 decimal digits), **float16** (half precision: 1 sign + 5 exponent + 10 mantissa bits, about 3.3 decimal digits), and **bfloat16** (brain float: 1 sign + 8 exponent + 7 mantissa bits, about 2.4 decimal digits but same range as float32). NumPy defaults to float64. PyTorch defaults to float32. Gap matters a lot. We come back to it.
 
 <figure class="dg">
-<svg viewBox="0 0 480 290" role="img" aria-label="Bit layouts drawn to scale. float64: 1 sign, 11 exponent, 52 mantissa bits. float32: 1, 8, 23. float16: 1, 5, 10. bfloat16: 1, 8, 7, the same exponent as float32 so the same range.">
+<svg viewBox="0 0 480 290" role="img" aria-label="Bit layouts drawn to scale. float64: 1 sign, 11 exponent, 52 mantissa bits. float32: 1, 8, 23. float16: 1, 5, 10. bfloat16: 1, 8, 7, the same exponent as float32 so the same range."><title>Bit layouts drawn to scale. float64: 1 sign, 11 exponent, 52 mantissa bits. float32: 1, 8, 23. float16: 1, 5, 10. bfloat16: 1, 8, 7, the same exponent as float32 so the same range.</title><desc>Exponent bits set how big or small a number can be; mantissa bits set how many digits it keeps.</desc>
 <rect class="bxw" x="20" y="16" width="12" height="12"/><text class="s" x="38" y="27">sign</text>
 <rect class="bxa" x="90" y="16" width="12" height="12"/><text class="s" x="108" y="27">exponent: range</text>
 <rect class="bxo" x="250" y="16" width="12" height="12"/><text class="s" x="268" y="27">mantissa: precision</text>
@@ -123,7 +125,7 @@ Floating-point errors are usually tiny — 10⁻⁷ relative error in float32, 1
 Most common villain is **catastrophic cancellation**. It happens when you subtract two numbers that are nearly equal. Suppose a = 1.00000005 and b = 1.00000004 in float32. True difference is 10⁻⁸, but float32 can represent only about 7 decimal digits. Both numbers store same way. Difference becomes exactly zero. All significant digits, gone.
 
 <figure class="dg">
-<svg viewBox="0 0 480 230" role="img" aria-label="a equals 1.00000005 and b equals 1.00000004. float32 keeps about 7 digits, so both are stored as 1.0000000. The true difference is 10 to the minus 8, but the stored difference is exactly 0.">
+<svg viewBox="0 0 480 230" role="img" aria-label="a equals 1.00000005 and b equals 1.00000004. float32 keeps about 7 digits, so both are stored as 1.0000000. The true difference is 10 to the minus 8, but the stored difference is exactly 0."><title>a equals 1.00000005 and b equals 1.00000004. float32 keeps about 7 digits, so both are stored as 1.0000000. The true difference is 10 to the minus 8, but the stored difference is exactly 0.</title><desc>Both numbers round to the same float32, so their tiny true difference becomes exactly zero.</desc>
 <defs><marker id="b0207c1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="40" y="24">true value</text><text class="h" x="300" y="24">float32 stores</text>
 <rect class="bx" x="40" y="40" width="150" height="34" rx="5"/><text class="mono" x="115" y="62" text-anchor="middle">1.00000005</text>
@@ -189,7 +191,7 @@ log(Σ e^aᵢ) = max(a) + log(Σ e^(aᵢ - max(a)))
 Why does this work? Because Σ e^aᵢ = e^max(a) · Σ e^(aᵢ - max(a)), and taking log separates it into max(a) + log(Σ e^(aᵢ - max(a))). Now largest exponent in sum is e^(max(a) - max(a)) = e⁰ = 1. Nothing overflows. And at least one term in sum is 1, so argument to log is always at least 1, so we never take log of zero. Answer is mathematically identical to original expression. Numerics are completely different.
 
 <figure class="dg">
-<svg viewBox="0 0 480 338" role="img" aria-label="Worked example for logits 1000, 1001, 1002. Naive: e to the 1000 overflows to inf. Stable: subtract the max 1002 to get minus 2, minus 1, 0; exponentials 0.135, 0.368, 1; sum 1.503; log 0.408; add back 1002 to get 1002.408. Dividing by the sum gives softmax 0.090, 0.245, 0.665.">
+<svg viewBox="0 0 480 338" role="img" aria-label="Worked example for logits 1000, 1001, 1002. Naive: e to the 1000 overflows to inf. Stable: subtract the max 1002 to get minus 2, minus 1, 0; exponentials 0.135, 0.368, 1; sum 1.503; log 0.408; add back 1002 to get 1002.408. Dividing by the sum gives softmax 0.090, 0.245, 0.665."><title>Worked example for logits 1000, 1001, 1002. Naive: e to the 1000 overflows to inf. Stable: subtract the max 1002 to get minus 2, minus 1, 0; exponentials 0.135, 0.368, 1; sum 1.503; log 0.408; add back 1002 to get 1002.408. Dividing by the sum gives softmax 0.090, 0.245, 0.665.</title><desc>Subtract the max first: every exponent is at most 0, the sum is at least 1, and the answer is the same.</desc>
 <defs><marker id="b0207d1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="b0207d2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker><marker id="b0207d3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bx" x="140" y="10" width="200" height="32" rx="5"/><text class="mono" x="240" y="31" text-anchor="middle">a = [1000, 1001, 1002]</text>
 <path class="lw" d="M150,42 L86,68" marker-end="url(#b0207d2)"/>
@@ -261,7 +263,7 @@ I still reach for matrix inversion. Notation x = A⁻¹b looks clean on paper, s
 Given Ax = b, use `np.linalg.solve(A, b)`. Under hood, this performs **LU decomposition** — it factors A into lower-triangular matrix L and upper-triangular matrix U, then solves two easy triangular systems by back-substitution. Same answer. Less work. Fewer rounding errors.
 
 <figure class="dg">
-<svg viewBox="0 0 480 282" role="img" aria-label="LU decomposition: A equals L times U, with L lower-triangular and U upper-triangular. Then solve L y equals b by forward substitution from the top row, and U x equals y by back substitution from the bottom row. Computing the inverse is about three times more work.">
+<svg viewBox="0 0 480 282" role="img" aria-label="LU decomposition: A equals L times U, with L lower-triangular and U upper-triangular. Then solve L y equals b by forward substitution from the top row, and U x equals y by back substitution from the bottom row. Computing the inverse is about three times more work."><title>LU decomposition: A equals L times U, with L lower-triangular and U upper-triangular. Then solve L y equals b by forward substitution from the top row, and U x equals y by back substitution from the bottom row. Computing the inverse is about three times more work.</title><desc>solve() factors A into two triangles, then reads off x row by row; it never builds A⁻¹.</desc>
 <defs><marker id="b0207e1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="30" y="24">1. factor once: A = L · U</text>
 <rect class="bxa" x="40" y="40" width="18" height="18"/>
@@ -362,7 +364,7 @@ LU and Cholesky are **direct solvers** — they give answer (up to floating-poin
 Sparse matrices are everywhere in ML. Document-term matrix with 100,000 documents and 50,000 words has 5 billion entries, but single document uses maybe 500 unique words. That is 99.999% zeros. Storing full dense matrix is absurd. Two standard sparse formats are **CSR (Compressed Sparse Row)** and **CSC (Compressed Sparse Column)**. CSR stores three arrays — non-zero values, their column indices, and pointers to where each row starts — making row slicing and matrix-vector products fast. CSC is column-oriented analog. In Python, `scipy.sparse` handles both. Rule of thumb: above about 90% zeros, sparse wins on memory and speed.
 
 <figure class="dg">
-<svg viewBox="0 0 480 374" role="img" aria-label="A 4 by 5 matrix with six non-zeros stored in CSR form: values 5, 2, 3, 1, 4, 6; column indices 0, 3, 1, 0, 2, 4; row pointers 0, 2, 3, 3, 6. Row i is the slice from pointer i to pointer i plus 1.">
+<svg viewBox="0 0 480 374" role="img" aria-label="A 4 by 5 matrix with six non-zeros stored in CSR form: values 5, 2, 3, 1, 4, 6; column indices 0, 3, 1, 0, 2, 4; row pointers 0, 2, 3, 3, 6. Row i is the slice from pointer i to pointer i plus 1."><title>A 4 by 5 matrix with six non-zeros stored in CSR form: values 5, 2, 3, 1, 4, 6; column indices 0, 3, 1, 0, 2, 4; row pointers 0, 2, 3, 3, 6. Row i is the slice from pointer i to pointer i plus 1.</title><desc>CSR keeps only the non-zero values, their column numbers, and where each row starts.</desc>
 <text class="s m" x="60" y="20">column</text>
 <text class="s m" x="50" y="66" text-anchor="end">row 0</text>
 <rect class="bxa" x="60" y="44" width="34" height="34"/>
@@ -454,7 +456,7 @@ GPU **memory hierarchy** is where most performance stories live. **Global memory
 This is why algorithms like **FlashAttention** matter. Standard attention computes and stores full N×N attention matrix in global memory. FlashAttention tiles computation so each block fits in shared memory, processes it entirely on-chip, and writes only final output back to global memory. FLOPs are same or slightly higher. But memory traffic drops dramatically, so it runs much faster. Lesson generalizes: in GPU computing, question is rarely "how many operations?" and almost always "how many bytes moved?"
 
 <figure class="dg">
-<svg viewBox="0 0 480 356" role="img" aria-label="GPU memory: registers are fastest and private to each thread, shared memory is a small on-chip scratchpad of tens of KB, global memory is large but slow, 24 GB on an RTX 4090 and 80 GB on an A100. Standard attention writes the N by N score matrix to global memory and reads it back. FlashAttention keeps tiles in shared memory and writes only the output.">
+<svg viewBox="0 0 480 356" role="img" aria-label="GPU memory: registers are fastest and private to each thread, shared memory is a small on-chip scratchpad of tens of KB, global memory is large but slow, 24 GB on an RTX 4090 and 80 GB on an A100. Standard attention writes the N by N score matrix to global memory and reads it back. FlashAttention keeps tiles in shared memory and writes only the output."><title>GPU memory: registers are fastest and private to each thread, shared memory is a small on-chip scratchpad of tens of KB, global memory is large but slow, 24 GB on an RTX 4090 and 80 GB on an A100. Standard attention writes the N by N score matrix to global memory and reads it back. FlashAttention keeps tiles in shared memory and writes only the output.</title><desc>Global memory is big but slow; FlashAttention keeps the N×N scores on chip and writes only the output.</desc>
 <defs><marker id="b0207g1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker><marker id="b0207g2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="30" y="22">GPU memory hierarchy</text>
 <rect class="bxo" x="180" y="34" width="120" height="30" rx="4"/><text class="s" x="240" y="54" text-anchor="middle">registers</text>
@@ -504,7 +506,7 @@ for inputs, targets in dataloader:
 ```
 
 <figure class="dg">
-<svg viewBox="0 0 480 372" role="img" aria-label="One mixed-precision step. The float32 master weights are cast to fp16. Forward runs in fp16. The loss is multiplied by a scale such as 1024. Backward gives fp16 gradients. The gradients are divided by the scale, and the update is applied to the float32 master weights. Then the loop repeats.">
+<svg viewBox="0 0 480 372" role="img" aria-label="One mixed-precision step. The float32 master weights are cast to fp16. Forward runs in fp16. The loss is multiplied by a scale such as 1024. Backward gives fp16 gradients. The gradients are divided by the scale, and the update is applied to the float32 master weights. Then the loop repeats."><title>One mixed-precision step. The float32 master weights are cast to fp16. Forward runs in fp16. The loss is multiplied by a scale such as 1024. Backward gives fp16 gradients. The gradients are divided by the scale, and the update is applied to the float32 master weights. Then the loop repeats.</title><desc>Only the forward and backward passes use fp16; the scale keeps small gradients from underflowing, and the update stays in fp32.</desc>
 <defs><marker id="b0207h1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bxo" x="110" y="12" width="260" height="38" rx="6"/><text class="s" x="240" y="36" text-anchor="middle">master weights, fp32</text>
 <path class="ln" d="M240,50 V64" marker-end="url(#b0207h1)"/>

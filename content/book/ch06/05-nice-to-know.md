@@ -8,6 +8,8 @@ A tour of side topics that keep showing up in interviews, old codebases and meet
 ## Picture
 ```mermaid
 flowchart TD
+    accTitle: Nice to Know
+    accDescr: Flowchart: Nice to Know; Association rules support, confidence, lift; Topic modeling LDA vs BERTopic; NMF additive parts; KDE bumps and bandwidth; Spectral graph cut, Fiedler ...
   A["Nice to Know"] --> B["Association rules<br/>support, confidence, lift"]
   A --> C["Topic modeling<br/>LDA vs BERTopic"]
   A --> D["NMF<br/>additive parts"]
@@ -36,7 +38,7 @@ Need three numbers to measure co-occurrences. Relationship between them matters 
 First time, this tripped me. Suppose beer already gets purchased by 65% of shoppers. Then 70% confidence barely matters — it barely beats base rate. Here **lift** enters. Lift = confidence / P(beer), base rate of consequent. If lift = 1, items are independent — knowing diapers tells you nothing about beer. Lift > 1 means genuine association. In this example, lift = 0.7 / 0.65 ≈ 1.08 — barely above random. Not dramatic finding.
 
 <figure class="dg">
-<svg viewBox="0 0 480 290" role="img" aria-label="Bars on a 0 to 1 scale: support of diapers and beer together is 0.05, confidence P of beer given diapers is 0.70, and the base rate P of beer is 0.65. Lift is 0.70 over 0.65, about 1.08, barely above 1.">
+<svg viewBox="0 0 480 290" role="img" aria-label="Bars on a 0 to 1 scale: support of diapers and beer together is 0.05, confidence P of beer given diapers is 0.70, and the base rate P of beer is 0.65. Lift is 0.70 over 0.65, about 1.08, barely above 1."><title>Bars on a 0 to 1 scale: support of diapers and beer together is 0.05, confidence P of beer given diapers is 0.70, and the base rate P of beer is 0.65. Lift is 0.70 over 0.65, about 1.08, barely above 1.</title><desc>Confidence 0.70 looks strong, but beer is already in 65% of carts, so lift is only about 1.08.</desc>
 <text class="h" x="20" y="24">Rule: diapers → beer</text>
 <text class="s" x="20" y="61">support</text>
 <rect class="bx" x="150" y="46" width="300" height="20"/>
@@ -67,7 +69,7 @@ Confidence vs lift is common interview gotcha here. Interviewers love high-confi
 Two algorithms drive rule mining. **Apriori** works bottom-up: start with single items, count frequent pairs, then triples, pruning each level. If item pair is not frequent, no superset will be either — Apriori property. This keeps search tractable. Downside: multiple passes over full transaction database. Scale hurts.
 
 <figure class="dg">
-<svg viewBox="0 0 480 300" role="img" aria-label="Itemset lattice for items A, B, C and D. Level 1 has 4 single items, level 2 has 6 pairs, level 3 has 4 triples. The pair C D is not frequent, so the triples A C D and B C D that contain it are pruned and never counted.">
+<svg viewBox="0 0 480 300" role="img" aria-label="Itemset lattice for items A, B, C and D. Level 1 has 4 single items, level 2 has 6 pairs, level 3 has 4 triples. The pair C D is not frequent, so the triples A C D and B C D that contain it are pruned and never counted."><title>Itemset lattice for items A, B, C and D. Level 1 has 4 single items, level 2 has 6 pairs, level 3 has 4 triples. The pair C D is not frequent, so the triples A C D and B C D that contain it are pruned and never counted.</title><desc>If a pair is rare, every bigger set holding it is rare too, so Apriori never counts those sets.</desc>
 <text class="h" x="20" y="24">Apriori: count level by level</text>
 <line class="gr" x1="90" y1="76" x2="45" y2="134"/>
 <line class="gr" x1="190" y1="76" x2="45" y2="134"/>
@@ -138,7 +140,7 @@ Imagine inheriting database with fifty thousand customer support tickets and hea
 Grandfather here: **Latent Dirichlet Allocation**, introduced in 2003. LDA tells generative story for documents. Each document chooses topic mix — maybe 40% "billing issues" and 60% "shipping problems." Then each word picks topic from that mix, then word from that topic vocabulary. "Invoice" comes from billing topic. "Delayed" comes from shipping topic. Algorithm runs story backward — from observed words to hidden topics.
 
 <figure class="dg">
-<svg viewBox="0 0 480 300" role="img" aria-label="LDA generative story. A support ticket picks a topic mix, 40 percent billing and 60 percent shipping. For each word it first picks a topic from that mix, then a word from that topic: invoice from billing, delayed from shipping. Fitting runs the story backward.">
+<svg viewBox="0 0 480 300" role="img" aria-label="LDA generative story. A support ticket picks a topic mix, 40 percent billing and 60 percent shipping. For each word it first picks a topic from that mix, then a word from that topic: invoice from billing, delayed from shipping. Fitting runs the story backward."><title>LDA generative story. A support ticket picks a topic mix, 40 percent billing and 60 percent shipping. For each word it first picks a topic from that mix, then a word from that topic: invoice from billing, delayed from shipping. Fitting runs the story backward.</title><desc>Each document is a topic mix and each word comes from one topic; LDA runs this story backward from the words.</desc>
 <defs><marker id="b0605c1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b0605c2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="b0605c3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="24">How LDA imagines a document</text>
 <rect class="bx" x="20" y="44" width="150" height="50" rx="5"/>
@@ -173,7 +175,7 @@ Core LDA assumption — fundamental limitation: documents are bags of words. Wor
 **BERTopic** is modern answer, with completely different path. Instead of generative word model, BERTopic uses semantic understanding inside transformer embeddings. Pipeline has four steps: embed each document with sentence-transformer model, reduce high-dimensional embeddings with **UMAP**, cluster reduced embeddings with **HDBSCAN**, then describe each cluster with cluster-level TF-IDF variant called **c-TF-IDF**.
 
 <figure class="dg">
-<svg viewBox="0 0 480 330" role="img" aria-label="BERTopic pipeline: documents go to a sentence-transformer that gives one embedding vector per document, UMAP reduces the vectors to a few dimensions, HDBSCAN groups them into clusters plus noise, and c-TF-IDF picks the top words of each cluster as the topic label.">
+<svg viewBox="0 0 480 330" role="img" aria-label="BERTopic pipeline: documents go to a sentence-transformer that gives one embedding vector per document, UMAP reduces the vectors to a few dimensions, HDBSCAN groups them into clusters plus noise, and c-TF-IDF picks the top words of each cluster as the topic label."><title>BERTopic pipeline: documents go to a sentence-transformer that gives one embedding vector per document, UMAP reduces the vectors to a few dimensions, HDBSCAN groups them into clusters plus noise, and c-TF-IDF picks the top words of each cluster as the topic label.</title><desc>BERTopic clusters meaning first (embed, UMAP, HDBSCAN), then names each cluster with its top c-TF-IDF words.</desc>
 <defs><marker id="b0605d1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bx" x="20" y="14" width="260" height="46" rx="5"/>
 <text class="s" x="150" y="32.8" text-anchor="middle">documents</text>
@@ -226,7 +228,7 @@ Most algorithms in this chapter make implicit assumptions about data density. K-
 Critical parameter: **bandwidth** — width of each bump. Too narrow, estimate gets spiky and noisy, overfitting individual points. Too wide, interesting structure gets smoothed away. Bandwidth selection is tricky. Scott's rule and Silverman's rule give reasonable defaults for roughly Gaussian data. Cross-validation works elsewhere, but slower.
 
 <figure class="dg">
-<svg viewBox="0 0 480 356" role="img" aria-label="Kernel density estimate of seven points with three bandwidths. Too narrow: a spike on every point. About right: two clear bumps. Too wide: one flat hill that hides the two groups.">
+<svg viewBox="0 0 480 356" role="img" aria-label="Kernel density estimate of seven points with three bandwidths. Too narrow: a spike on every point. About right: two clear bumps. Too wide: one flat hill that hides the two groups."><title>Kernel density estimate of seven points with three bandwidths. Too narrow: a spike on every point. About right: two clear bumps. Too wide: one flat hill that hides the two groups.</title><desc>Each point adds one bump; the bandwidth sets the bump width, and with it how much structure survives.</desc>
 <line class="ln" x1="40" y1="104" x2="460" y2="104"/>
 <line class="ln" x1="86" y1="100" x2="86" y2="108"/>
 <line class="ln" x1="113.6" y1="100" x2="113.6" y2="108"/>
@@ -282,7 +284,7 @@ Core idea: build similarity graph where each data point is node and edge weights
 This is **graph cut** problem. Exact optimum is NP-hard. Beautiful relaxation exists. Construct **graph Laplacian** — L = D − W, where D is degree matrix (diagonal matrix of row sums) and W is similarity matrix. Eigenvectors of L, especially those for smallest eigenvalues, encode optimal approximate cuts. Second-smallest eigenvector — **Fiedler vector** — gives best binary partition.
 
 <figure class="dg">
-<svg viewBox="0 0 480 300" role="img" aria-label="Graph of two triangles with edge weight 1 inside, joined by one weak edge of weight 0.1. Cutting that edge costs only 0.1. The Fiedler vector, the second smallest eigenvector of L equals D minus W, is about plus 0.4 on one triangle and minus 0.4 on the other, so its sign gives the cut.">
+<svg viewBox="0 0 480 300" role="img" aria-label="Graph of two triangles with edge weight 1 inside, joined by one weak edge of weight 0.1. Cutting that edge costs only 0.1. The Fiedler vector, the second smallest eigenvector of L equals D minus W, is about plus 0.4 on one triangle and minus 0.4 on the other, so its sign gives the cut."><title>Graph of two triangles with edge weight 1 inside, joined by one weak edge of weight 0.1. Cutting that edge costs only 0.1. The Fiedler vector, the second smallest eigenvector of L equals D minus W, is about plus 0.4 on one triangle and minus 0.4 on the other, so its sign gives the cut.</title><desc>The sign of the Fiedler vector splits the graph exactly at the weak 0.1 edge.</desc>
 <line class="ln" x1="60" y1="70" x2="60" y2="190"/>
 <line class="ln" x1="60" y1="70" x2="160" y2="130"/>
 <line class="ln" x1="60" y1="190" x2="160" y2="130"/>
@@ -343,7 +345,7 @@ Each data point gets **membership degree** for every cluster, and degrees must s
 Fuzziness is controlled by **m** (fuzzifier). When m approaches 1, Fuzzy C-Means collapses into hard K-Means. As m grows, memberships move toward equal — every point belongs equally to every cluster. In practice, m = 2 is default most people use. I rarely see compelling reason to change it.
 
 <figure class="dg">
-<svg viewBox="0 0 480 300" role="img" aria-label="Two cluster centers on a line. A point deep in cluster A has membership 0.95 in A and 0.05 in B; a boundary point has 0.55 and 0.45. Below: as the fuzzifier m goes to 1 memberships become hard 1 and 0; m equal 2 is the usual default; large m pushes memberships toward equal.">
+<svg viewBox="0 0 480 300" role="img" aria-label="Two cluster centers on a line. A point deep in cluster A has membership 0.95 in A and 0.05 in B; a boundary point has 0.55 and 0.45. Below: as the fuzzifier m goes to 1 memberships become hard 1 and 0; m equal 2 is the usual default; large m pushes memberships toward equal."><title>Two cluster centers on a line. A point deep in cluster A has membership 0.95 in A and 0.05 in B; a boundary point has 0.55 and 0.45. Below: as the fuzzifier m goes to 1 memberships become hard 1 and 0; m equal 2 is the usual default; large m pushes memberships toward equal.</title><desc>Every point gets a membership in every cluster, summing to 1; the fuzzifier m sets how soft they are.</desc>
 <line class="gr" x1="40" y1="70" x2="440" y2="70"/>
 <circle class="bxa" cx="100" cy="70" r="9"/>
 <text class="s ac" x="100" y="44" text-anchor="middle">center A</text>
@@ -389,7 +391,7 @@ Strictly speaking, semi-supervised learning is not unsupervised. But it lives on
 **Self-training** is most intuitive approach. Train model on labeled data. Predict labels for unlabeled data. Add high-confidence predictions to training set. Retrain. Repeat. So simple it feels like cheating. That simplicity is strength and danger. If model makes confident-but-wrong predictions early, errors compound — model trains on its own mistakes. This **confirmation bias** is fundamental failure mode. Mitigation is where sophistication enters: confidence thresholds, temperature sharpening, curriculum strategies.
 
 <figure class="dg">
-<svg viewBox="0 0 480 320" role="img" aria-label="Self-training loop: train on the labeled set, predict the unlabeled set, keep only high-confidence predictions as pseudo-labels, add them to the labeled set and retrain. A confident but wrong label goes back into training and the error compounds.">
+<svg viewBox="0 0 480 320" role="img" aria-label="Self-training loop: train on the labeled set, predict the unlabeled set, keep only high-confidence predictions as pseudo-labels, add them to the labeled set and retrain. A confident but wrong label goes back into training and the error compounds."><title>Self-training loop: train on the labeled set, predict the unlabeled set, keep only high-confidence predictions as pseudo-labels, add them to the labeled set and retrain. A confident but wrong label goes back into training and the error compounds.</title><desc>Each round adds the model's own confident guesses; a confident mistake is learned again and again (confirmation bias).</desc>
 <defs><marker id="b0605h1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="b0605h2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bxa" x="20" y="40" width="170" height="50" rx="5"/>
 <text x="105" y="61.5" text-anchor="middle">labeled set</text>

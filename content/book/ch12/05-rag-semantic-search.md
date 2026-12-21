@@ -9,6 +9,8 @@ This section builds a RAG system step by step, from chunking and vector search t
 ## Picture
 ```mermaid
 flowchart LR
+    accTitle: RAG & Semantic Search
+    accDescr: Flowchart: Offline pipeline; Documents; Chunking; Embeddings; Vector DB HNSW, FAISS; Online pipeline; ...
   subgraph OFF["Offline pipeline"]
     A["Documents"] --> B["Chunking"]
     B --> C["Embeddings"]
@@ -67,7 +69,7 @@ Doc C: "Our Q3 revenue exceeded projections by 12%..."
 Run each through embedding model, get three vectors. Actual numbers mean little to humans; *distances* matter. If someone asks “What’s our parental leave policy?” query embedding lands near Doc A and far from Doc B and Doc C. We measure distance with **cosine similarity**—cosine of angle between two vectors. 1.0 means identical direction (identical meaning). Zero means orthogonal (unrelated). Negative means opposite.
 
 <figure class="dg">
-<svg viewBox="0 0 500 260" role="img" aria-label="Embedding space drawn in 2D: the query vector points almost the same way as Doc A about leave, while Doc B about rollback and Doc C about revenue point far away.">
+<svg viewBox="0 0 500 260" role="img" aria-label="Embedding space drawn in 2D: the query vector points almost the same way as Doc A about leave, while Doc B about rollback and Doc C about revenue point far away."><title>Embedding space drawn in 2D: the query vector points almost the same way as Doc A about leave, while Doc B about rollback and Doc C about revenue point far away.</title><desc>The leave question points almost the same way as the leave document, so their cosine is high; the other documents point away.</desc>
 <defs><marker id="b1205ba" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b1205bb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="b1205bc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="14" y="22">Meaning-space (2 of 768+ dims)</text>
 <path class="gr" d="M60,220 H330 M60,220 V36"/>
@@ -132,7 +134,7 @@ Third approach: **semantic chunking**. Do not split by character count or struct
 For handbook example, semantic chunking keeps parental leave section together and splits cleanly before “Return to Work.” Exactly what we want. Fixed-size chunking might butcher it.
 
 <figure class="dg">
-<svg viewBox="0 0 480 340" role="img" aria-label="The handbook passage as nine lines, and how three chunking methods group them. Fixed-size cuts between the Form PL-7 line and the 30-day line. Recursive splits at paragraph breaks. Semantic keeps all of parental leave together and splits before Return to Work.">
+<svg viewBox="0 0 480 340" role="img" aria-label="The handbook passage as nine lines, and how three chunking methods group them. Fixed-size cuts between the Form PL-7 line and the 30-day line. Recursive splits at paragraph breaks. Semantic keeps all of parental leave together and splits before Return to Work."><title>The handbook passage as nine lines, and how three chunking methods group them. Fixed-size cuts between the Form PL-7 line and the 30-day line. Recursive splits at paragraph breaks. Semantic keeps all of parental leave together and splits before Return to Work.</title><desc>Each column groups the same nine lines into chunks; only the semantic split follows the topics.</desc>
 <text class="h" x="14" y="22">One passage, three ways to cut</text>
 <text class="s m" x="14" y="50">passage line</text>
 <text class="s" x="248" y="44" text-anchor="middle">fixed</text>
@@ -173,7 +175,7 @@ Now chunks are vectors. Query is vector. Need chunks whose vectors sit closest t
 This is **approximate nearest neighbor (ANN)** problem. Rich literature here. Most popular production algorithm is **HNSW**—Hierarchical Navigable Small World graphs. Intuition: social network. Everyone connects to few friends, and friends-of-friends form navigable web. To find someone, don’t check everyone—start at random node, hop to neighbor most similar to target, keep hopping. Higher-level “express lanes” let you skip across graph fast, then lower layers add precision. HNSW doesn’t guarantee absolute nearest neighbor, but in practice finds one that’s 95%+ as good in fraction of time.
 
 <figure class="dg">
-<svg viewBox="0 0 480 320" role="img" aria-label="Brute force checks 10 million chunks at 1 microsecond each, 10 seconds per query. HNSW enters at a sparse top layer, hops greedily toward the query, drops to denser layers, and ends near the query in the bottom layer.">
+<svg viewBox="0 0 480 320" role="img" aria-label="Brute force checks 10 million chunks at 1 microsecond each, 10 seconds per query. HNSW enters at a sparse top layer, hops greedily toward the query, drops to denser layers, and ends near the query in the bottom layer."><title>Brute force checks 10 million chunks at 1 microsecond each, 10 seconds per query. HNSW enters at a sparse top layer, hops greedily toward the query, drops to denser layers, and ends near the query in the bottom layer.</title><desc>HNSW uses sparse upper layers as express lanes, then walks the dense bottom layer to a near neighbor.</desc>
 <defs><marker id="b1205da" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bxw" x="14" y="10" width="452" height="30" rx="5"/>
 <text class="s" x="240" y="30" text-anchor="middle">brute force: 10M chunks × 1 µs = 10 s per query</text>
@@ -292,7 +294,7 @@ for doc_id in all_docs:
 ```
 
 <figure class="dg">
-<svg viewBox="0 0 480 250" role="img" aria-label="Reciprocal Rank Fusion of the example: chunk_17 scores 0.0325, chunk_42 0.0323, chunk_55 0.0161, chunk_91 0.0159. Chunks in both lists score about twice as high as chunks in one list.">
+<svg viewBox="0 0 480 250" role="img" aria-label="Reciprocal Rank Fusion of the example: chunk_17 scores 0.0325, chunk_42 0.0323, chunk_55 0.0161, chunk_91 0.0159. Chunks in both lists score about twice as high as chunks in one list."><title>Reciprocal Rank Fusion of the example: chunk_17 scores 0.0325, chunk_42 0.0323, chunk_55 0.0161, chunk_91 0.0159. Chunks in both lists score about twice as high as chunks in one list.</title><desc>Bars are the fused scores from the code: being ranked in both lists matters more than being first in one.</desc>
 <text class="h" x="14" y="22">RRF with k = 60</text>
 <text class="s m" x="14" y="50">chunk</text>
 <text class="s m" x="122" y="50" text-anchor="middle">BM25</text>
@@ -339,7 +341,7 @@ top_chunks = reranked[:5]  # feed these to the LLM
 ```
 
 <figure class="dg">
-<svg viewBox="0 0 480 240" role="img" aria-label="Retrieve-then-rerank funnel: millions of chunks, hybrid search keeps the top 30, a cross-encoder re-sorts those 30, and the top 5 go to the LLM.">
+<svg viewBox="0 0 480 240" role="img" aria-label="Retrieve-then-rerank funnel: millions of chunks, hybrid search keeps the top 30, a cross-encoder re-sorts those 30, and the top 5 go to the LLM."><title>Retrieve-then-rerank funnel: millions of chunks, hybrid search keeps the top 30, a cross-encoder re-sorts those 30, and the top 5 go to the LLM.</title><desc>A cheap search narrows the pool; the slow, accurate cross-encoder only scores the 30 survivors.</desc>
 <polygon class="bx" points="14,14 346,14 316,54 44,54"/><text x="180" y="39" text-anchor="middle">millions of chunks</text>
 <polygon class="bxa" points="50,60 310,60 280,100 80,100"/><text x="180" y="85" text-anchor="middle">hybrid → top 30</text>
 <polygon class="bxa" points="86,106 274,106 244,146 116,146"/><text class="s" x="180" y="131" text-anchor="middle">cross-encoder</text>
@@ -364,7 +366,7 @@ ColBERT looked unnecessary at first. We had bi-encoders for speed and cross-enco
 **ColBERT** (Contextualized Late Interaction over BERT) came from Omar Khattab in 2020. It occupies interesting middle ground. Instead of compressing whole document into single vector (like bi-encoder) or processing query and document together (like cross-encoder), ColBERT keeps **per-token embeddings** for both.
 
 <figure class="dg">
-<svg viewBox="0 0 480 310" role="img" aria-label="Three ways to score relevance. Bi-encoder encodes query and doc apart and compares two vectors with cosine. Cross-encoder reads query and doc together in one transformer. ColBERT keeps 8 query token vectors and 200 doc token vectors and scores them with MaxSim.">
+<svg viewBox="0 0 480 310" role="img" aria-label="Three ways to score relevance. Bi-encoder encodes query and doc apart and compares two vectors with cosine. Cross-encoder reads query and doc together in one transformer. ColBERT keeps 8 query token vectors and 200 doc token vectors and scores them with MaxSim."><title>Three ways to score relevance. Bi-encoder encodes query and doc apart and compares two vectors with cosine. Cross-encoder reads query and doc together in one transformer. ColBERT keeps 8 query token vectors and 200 doc token vectors and scores them with MaxSim.</title><desc>Bi-encoders compare two finished vectors, cross-encoders read the pair together, and ColBERT matches token vectors late, at scoring time.</desc>
 <defs><marker id="b1205fa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b1205fb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="82" y="22" text-anchor="middle">bi-encoder</text>
 <text class="h" x="240" y="22" text-anchor="middle">cross-encoder</text>
@@ -489,7 +491,7 @@ Appeal is obvious. No chunking, no embeddings, no vector databases, no retrieval
 But real problems exist. First is **“lost in the middle” phenomenon**. Research shows LLMs pay most attention to information at beginning and end of context window, with much worse recall for information in middle. If answer is buried on page 30 of 100-page context, model might miss it entirely. Not minor effect—recall can drop by 20–30% for middle information versus edges.
 
 <figure class="dg">
-<svg viewBox="0 0 480 240" role="img" aria-label="Lost in the middle: recall is high when the fact sits at the start or end of the context and 20 to 30 percent lower when it sits in the middle.">
+<svg viewBox="0 0 480 240" role="img" aria-label="Lost in the middle: recall is high when the fact sits at the start or end of the context and 20 to 30 percent lower when it sits in the middle."><title>Lost in the middle: recall is high when the fact sits at the start or end of the context and 20 to 30 percent lower when it sits in the middle.</title><desc>A fact buried in the middle of a long context is recalled much worse than one near the start or end.</desc>
 <defs><marker id="b1205ia" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker></defs>
 <path class="ln" d="M60,40 V190 H446"/>
 <text class="s m" x="66" y="36">recall</text>
@@ -591,7 +593,7 @@ results = evaluate(
 ```
 
 <figure class="dg">
-<svg viewBox="0 0 480 300" role="img" aria-label="RAGAS metrics placed on the pipeline. Context precision checks question to retrieved context, 0.67. Faithfulness checks context to answer, 0.89. Answer relevance checks answer against question, 0.92. Context recall checks context against ground truth, 0.74.">
+<svg viewBox="0 0 480 300" role="img" aria-label="RAGAS metrics placed on the pipeline. Context precision checks question to retrieved context, 0.67. Faithfulness checks context to answer, 0.89. Answer relevance checks answer against question, 0.92. Context recall checks context against ground truth, 0.74."><title>RAGAS metrics placed on the pipeline. Context precision checks question to retrieved context, 0.67. Faithfulness checks context to answer, 0.89. Answer relevance checks answer against question, 0.92. Context recall checks context against ground truth, 0.74.</title><desc>Each RAGAS metric checks one link of the pipeline, so a low score points at the part to fix; scores are the example output above.</desc>
 <defs><marker id="b1205ja" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bx" x="20" y="30" width="130" height="36" rx="5"/><text x="85" y="53" text-anchor="middle">question</text>
 <rect class="bx" x="330" y="30" width="130" height="36" rx="5"/><text x="395" y="53" text-anchor="middle">answer</text>

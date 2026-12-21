@@ -10,7 +10,7 @@
 Three asymptotic notations describe how an algorithm's running time (or memory) grows as the input grows. The letter in each notation is the key: **O** (for German *Ordnung*, "order") is an **upper bound**, **Omega** is a **lower bound**, and **Theta** is a **tight** bound (both at once). All three come from the Bachmann–Landau family, proposed by Paul Bachmann in 1894 and extended by Edmund Landau in 1909. The shared rule is the same: we drop constants and lower-order terms because they matter far less than the dominant growth term when n is large — "the difference between n and 2n is nothing compared to the difference between n and n²." Formally, `f = O(g)` means `|f(x)| ≤ c·|g(x)|` for some constant `c`; `f = Ω(g)` means `|f(x)| ≥ c·|g(x)|` for some constant `c`; `f = Θ(g)` means both — equivalently, the ratio `f/g` is bounded between two constants. Wikipedia's crisp summary: "While all three statements are true, progressively more information is contained in each." In practice, Big O is the default tool (upper bounds are easy to prove and are all a user needs to know a solution is "fast enough"), Big Omega is a lower bound (harder, says the algorithm is at least this slow), and Big Theta is the tight answer (at both bounds). The worked simplification on the Theta page — `3n² + 4n + 5` simplifies to `Θ(n²)` because the n² term dominates and constants/lower-order terms are omitted — is the everyday mechanic you use when reading or writing a complexity claim.
 
 <figure class="dg">
-<svg viewBox="0 0 480 246" role="img" aria-label="Three small plots. Big O: past n0 the curve f stays under c times g. Big Omega: past n0 f stays over c times g. Big Theta: past n0 f stays between c times g and C times g.">
+<svg viewBox="0 0 480 246" role="img" aria-label="Three small plots. Big O: past n0 the curve f stays under c times g. Big Omega: past n0 f stays over c times g. Big Theta: past n0 f stays between c times g and C times g."><title>Three small plots. Big O: past n0 the curve f stays under c times g. Big Omega: past n0 f stays over c times g. Big Theta: past n0 f stays between c times g and C times g.</title><desc>Past the point n₀, Big O caps f from above, Big Ω holds it up from below, and Big Θ squeezes it from both sides.</desc>
 <text class="h" x="76" y="24" text-anchor="middle">Big O</text>
 <text class="s m" x="76" y="42" text-anchor="middle">upper bound</text>
 <path class="ln" d="M24,170 H132"/>
@@ -66,7 +66,7 @@ Three asymptotic notations describe how an algorithm's running time (or memory) 
 - "While all three statements are true, progressively more information is contained in each."
 
 <figure class="dg">
-<svg viewBox="0 0 440 268" role="img" aria-label="Bars for n equal 10, 100 and 1000. The 3n squared part is 87.0, 98.7 and 99.9 percent of f(n) equal 3n squared plus 4n plus 5; the 4n plus 5 part shrinks to a sliver.">
+<svg viewBox="0 0 440 268" role="img" aria-label="Bars for n equal 10, 100 and 1000. The 3n squared part is 87.0, 98.7 and 99.9 percent of f(n) equal 3n squared plus 4n plus 5; the 4n plus 5 part shrinks to a sliver."><title>Bars for n equal 10, 100 and 1000. The 3n squared part is 87.0, 98.7 and 99.9 percent of f(n) equal 3n squared plus 4n plus 5; the 4n plus 5 part shrinks to a sliver.</title><desc>As n grows, the 4n + 5 part becomes a sliver, which is why it is dropped and only the n² term is kept.</desc>
 <text class="h" x="220" y="22" text-anchor="middle">f(n) = 3n² + 4n + 5</text>
 <text class="s m" x="220" y="40" text-anchor="middle">share of f(n) that comes from 3n²</text>
 <text class="s" x="40" y="72">n = 10: f = 345</text>
@@ -103,7 +103,7 @@ Three asymptotic notations describe how an algorithm's running time (or memory) 
 - "In computer science it is common to define big Theta as also defining a set of functions."
 
 <figure class="dg">
-<svg viewBox="0 0 480 296" role="img" aria-label="Plot of f(n) equal 3n squared plus 4n plus 5 for n from 0 to 10, drawn between 3n squared and 4n squared. They meet at n equal 5 where both are 100; from there on f stays between the two curves.">
+<svg viewBox="0 0 480 296" role="img" aria-label="Plot of f(n) equal 3n squared plus 4n plus 5 for n from 0 to 10, drawn between 3n squared and 4n squared. They meet at n equal 5 where both are 100; from there on f stays between the two curves."><title>Plot of f(n) equal 3n squared plus 4n plus 5 for n from 0 to 10, drawn between 3n squared and 4n squared. They meet at n equal 5 where both are 100; from there on f stays between the two curves.</title><desc>From n₀ = 5 on, 3n² ≤ f(n) ≤ 4n², so f = Θ(n²) with c = 3 and C = 4.</desc>
 <text class="h" x="240" y="22" text-anchor="middle">Θ(n²): f is squeezed between 3n² and 4n²</text>
 <path class="ln" d="M56,250 H404"/>
 <path class="ln" d="M56,250 V40.0"/>

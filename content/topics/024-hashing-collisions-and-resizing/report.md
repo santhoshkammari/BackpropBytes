@@ -21,7 +21,7 @@ Hashing in Python is one protocol, two different algorithms in one assignment: `
 - **Collision resolution recurrence:** `j = ((5*j) + 1) mod 2**i`. This generates each int in range(2**i) exactly once. Starting from 5 in a table of size 8: 0 → 1 → 6 → 7 → 4 → 5 → 2 → 3 → 0.
 
 <figure class="dg">
-<svg viewBox="0 0 480 300" role="img" aria-label="A table of 8 slots. With j = (5 times j plus 1) mod 8 and j starting at 0, the probe visits 0, 1, 6, 7, 4, 5, 2, 3 and then returns to 0: every slot exactly once.">
+<svg viewBox="0 0 480 300" role="img" aria-label="A table of 8 slots. With j = (5 times j plus 1) mod 8 and j starting at 0, the probe visits 0, 1, 6, 7, 4, 5, 2, 3 and then returns to 0: every slot exactly once."><title>A table of 8 slots. With j = (5 times j plus 1) mod 8 and j starting at 0, the probe visits 0, 1, 6, 7, 4, 5, 2, 3 and then returns to 0: every slot exactly once.</title><desc>Starting at slot 0, the 5·j + 1 rule walks through all 8 slots before it repeats, so an empty slot is always found.</desc>
 <defs><marker id="d030a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="d030b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="mono" x="20" y="24">j = (5·j + 1) mod 8</text><text class="s m" x="460" y="24" text-anchor="end">table of 8 slots</text>
 <rect class="bxa" x="40" y="120" width="44" height="40" rx="4"/><text class="mono" x="62" y="145" text-anchor="middle">0</text>
@@ -67,7 +67,7 @@ Hashing in Python is one protocol, two different algorithms in one assignment: `
   ```
 
 <figure class="dg">
-<svg viewBox="0 0 480 270" role="img" aria-label="Three keys with hashes 0, 32 and 64 all start at slot 0 in an 8-slot table. After perturb is shifted by 5 it is 0, 1 and 2, so the second probe is slot 1, 2 and 3. Probes: hash 0 goes 0, 1, 6, 7; hash 32 goes 0, 2, 3, 0; hash 64 goes 0, 3, 0, 1.">
+<svg viewBox="0 0 480 270" role="img" aria-label="Three keys with hashes 0, 32 and 64 all start at slot 0 in an 8-slot table. After perturb is shifted by 5 it is 0, 1 and 2, so the second probe is slot 1, 2 and 3. Probes: hash 0 goes 0, 1, 6, 7; hash 32 goes 0, 2, 3, 0; hash 64 goes 0, 3, 0, 1."><title>Three keys with hashes 0, 32 and 64 all start at slot 0 in an 8-slot table. After perturb is shifted by 5 it is 0, 1 and 2, so the second probe is slot 1, 2 and 3. Probes: hash 0 goes 0, 1, 6, 7; hash 32 goes 0, 2, 3, 0; hash 64 goes 0, 3, 0, 1.</title><desc>Keys that collide on the first slot split apart on the next probe, because perturb feeds in the higher bits of each hash.</desc>
 <defs><marker id="d030c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="s mono" x="20" y="20">perturb &gt;&gt;= 5;  i = (5·i + perturb + 1) &amp; 7</text>
 <text class="s m" x="152" y="44" text-anchor="middle">probe 1</text><text class="s m" x="242" y="44" text-anchor="middle">probe 2</text><text class="s m" x="332" y="44" text-anchor="middle">probe 3</text><text class="s m" x="422" y="44" text-anchor="middle">probe 4</text>
@@ -134,7 +134,7 @@ Hashing in Python is one protocol, two different algorithms in one assignment: `
 2. **Probing is per-key, not per-table.** The perturbation fuzzes each key through different probe paths, so `dict`/`set` O(1) holds even with clustering — if a set of 500 keys with identical hashes is submitted, it degrades to O(500²) compare chains.
 
 <figure class="dg">
-<svg viewBox="0 0 480 230" role="img" aria-label="A str key goes through SipHash with a secret per-process key, so its hash changes from run to run. An int key is hashed as n mod (2^61 - 1), the same in every run, so 0 and 2^61 - 1 both hash to 0 and always collide.">
+<svg viewBox="0 0 480 230" role="img" aria-label="A str key goes through SipHash with a secret per-process key, so its hash changes from run to run. An int key is hashed as n mod (2^61 - 1), the same in every run, so 0 and 2^61 - 1 both hash to 0 and always collide."><title>A str key goes through SipHash with a secret per-process key, so its hash changes from run to run. An int key is hashed as n mod (2^61 - 1), the same in every run, so 0 and 2^61 - 1 both hash to 0 and always collide.</title><desc>String hashes depend on a secret that changes per process; int hashes are fixed arithmetic, so colliding ints are easy to choose.</desc>
 <defs><marker id="d030d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="22">str / bytes: salted</text>
 <rect class="bx" x="20" y="34" width="100" height="36" rx="5"/><text class="mono" x="70" y="57" text-anchor="middle">'cat'</text>

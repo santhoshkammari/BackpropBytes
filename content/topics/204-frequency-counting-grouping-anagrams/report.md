@@ -42,7 +42,7 @@ def isAnagram(s, t):
 This is the multiset equality test: two strings are anagrams iff their *multisets of characters* are equal.
 
 <figure class="dg">
-<svg viewBox="0 0 440 276" role="img" aria-label="Valid anagram for anagram and nagaram. Counts after s: a 3, n 1, g 1, r 1, m 1. Walking t decrements; zero entries are deleted. After nag: a 2, r 1, m 1. After nagar: a 1, m 1. After nagaram the map is empty, so they are anagrams.">
+<svg viewBox="0 0 440 276" role="img" aria-label="Valid anagram for anagram and nagaram. Counts after s: a 3, n 1, g 1, r 1, m 1. Walking t decrements; zero entries are deleted. After nag: a 2, r 1, m 1. After nagar: a 1, m 1. After nagaram the map is empty, so they are anagrams."><title>Valid anagram for anagram and nagaram. Counts after s: a 3, n 1, g 1, r 1, m 1. Walking t decrements; zero entries are deleted. After nag: a 2, r 1, m 1. After nagar: a 1, m 1. After nagaram the map is empty, so they are anagrams.</title><desc>Letters of s add to the counts and letters of t take them away; an empty map at the end means the two multisets match.</desc>
 <text class="mono ac" x="195" y="30" text-anchor="middle">a</text>
 <text class="mono ac" x="245" y="30" text-anchor="middle">n</text>
 <text class="mono ac" x="295" y="30" text-anchor="middle">g</text>
@@ -130,7 +130,7 @@ def topKFrequent(nums, k):
 The **bucket-sort-by-frequency** is itself a frequency-counting application: the *frequency* is now the thing being "counted/positioned," and we bucket by it.
 
 <figure class="dg">
-<svg viewBox="0 0 480 250" role="img" aria-label="freq = a 5, b 3, c 1, d 3 from 12 numbers. Bucket array has 13 slots, index = count: bucket 1 holds c, bucket 3 holds b and d, bucket 5 holds a. Walking from 12 down with k = 2 takes a, then b.">
+<svg viewBox="0 0 480 250" role="img" aria-label="freq = a 5, b 3, c 1, d 3 from 12 numbers. Bucket array has 13 slots, index = count: bucket 1 holds c, bucket 3 holds b and d, bucket 5 holds a. Walking from 12 down with k = 2 takes a, then b."><title>freq = a 5, b 3, c 1, d 3 from 12 numbers. Bucket array has 13 slots, index = count: bucket 1 holds c, bucket 3 holds b and d, bucket 5 holds a. Walking from 12 down with k = 2 takes a, then b.</title><desc>The count is used as an array index, so walking the buckets from the top gives the most frequent items first.</desc>
 <defs><marker id="d203bm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="mono" x="20" y="24">freq = {a: 5, b: 3, c: 1, d: 3}</text>
 <text class="s m" x="20" y="50">bucket index = count</text>
@@ -221,7 +221,7 @@ def groupAnagramsCount(strs):
 - The char-count tuple costs O(|s|) and is the *direct* multiset encoding (the multinumber) — it's the O(|s|)-version and the one that pairs with the bounded-keyspace array idea. For lowercase letters it's a fixed 26-length count — a *bounded-keyspace* signature.
 
 <figure class="dg">
-<svg viewBox="0 0 480 346" role="img" aria-label="Words eat, tea, tan, ate, nat, bat. Sorted keys: aet for eat, tea, ate; ant for tan, nat; abt for bat. The count tuple of eat, tea and ate has 26 slots with 1 at a (index 0), e (index 4) and t (index 19).">
+<svg viewBox="0 0 480 346" role="img" aria-label="Words eat, tea, tan, ate, nat, bat. Sorted keys: aet for eat, tea, ate; ant for tan, nat; abt for bat. The count tuple of eat, tea and ate has 26 slots with 1 at a (index 0), e (index 4) and t (index 19)."><title>Words eat, tea, tan, ate, nat, bat. Sorted keys: aet for eat, tea, ate; ant for tan, nat; abt for bat. The count tuple of eat, tea and ate has 26 slots with 1 at a (index 0), e (index 4) and t (index 19).</title><desc>Both signatures give every anagram the same key: the sorted letters, or the count of each of the 26 letters.</desc>
 <defs><marker id="d203cm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="d203cn" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="s m" x="60" y="26" text-anchor="middle">word</text>
 <text class="s m" x="235" y="26" text-anchor="middle">sorted key</text>
@@ -344,7 +344,7 @@ def isIsomorphic(s, t):
 The *bidirectional* check is what makes it a grouping/consistency problem: one-way mapping allows "aabb → abcd" to pass (a→a, a→b contradiction hidden); the second map catches it.
 
 <figure class="dg">
-<svg viewBox="0 0 460 260" role="img" aria-label="egg and add: e maps to a and g maps to d both ways, so True. ab and aa: s_to_t alone accepts a to a and b to a, but t_to_s already has a mapped to a, not b, so False.">
+<svg viewBox="0 0 460 260" role="img" aria-label="egg and add: e maps to a and g maps to d both ways, so True. ab and aa: s_to_t alone accepts a to a and b to a, but t_to_s already has a mapped to a, not b, so False."><title>egg and add: e maps to a and g maps to d both ways, so True. ab and aa: s_to_t alone accepts a to a and b to a, but t_to_s already has a mapped to a, not b, so False.</title><desc>The second map catches two different letters of s landing on the same letter of t.</desc>
 <defs><marker id="d203dm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker><marker id="d203dn" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="d203dp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="24">egg → add: True</text>
 <text class="h" x="250" y="24">ab → aa: False</text>

@@ -6,6 +6,8 @@ Hardware and cloud choices decide how fast and how cheap a model runs. This sect
 ## Picture
 ```mermaid
 flowchart TD
+    accTitle: Infrastructure & Cloud
+    accDescr: Flowchart: Model size and precision; VRAM estimate inference vs training; Fits on one GPU?; Pick GPU T4, L4, A100, H100; Multi-GPU DDP, FSDP, tensor, pipeline; Where to run ...
   A["Model size and precision"] --> B["VRAM estimate<br/>inference vs training"]
   B --> C["Fits on one GPU?"]
   C -->|"yes"| D["Pick GPU<br/>T4, L4, A100, H100"]
@@ -49,7 +51,7 @@ For PetSnap ResNet-50, model weights in FP32 (32-bit floating point, 4 bytes per
 Punchline: training is usually compute-bound. Need maximum TFLOPS to chew through billions of tokens. Inference, especially for large language models, is usually bandwidth-bound. Need fast memory reads to stream weights into compute units. Pick hardware without knowing bottleneck, team pays H100 prices for work cheaper GPU could do at same speed.
 
 <figure class="dg">
-<svg viewBox="0 0 480 250" role="img" aria-label="Inside a GPU: VRAM holds weights, activations and gradients; memory bandwidth carries them to the compute units measured in TFLOPS. Training usually waits on compute. LLM inference usually waits on bandwidth.">
+<svg viewBox="0 0 480 250" role="img" aria-label="Inside a GPU: VRAM holds weights, activations and gradients; memory bandwidth carries them to the compute units measured in TFLOPS. Training usually waits on compute. LLM inference usually waits on bandwidth."><title>Inside a GPU: VRAM holds weights, activations and gradients; memory bandwidth carries them to the compute units measured in TFLOPS. Training usually waits on compute. LLM inference usually waits on bandwidth.</title><desc>Training is usually limited by compute; LLM inference is usually limited by how fast weights stream out of memory.</desc>
 <defs><marker id="b1507a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="16" y="22">Three GPU numbers</text>
 <rect class="bx" x="16" y="40" width="150" height="122" rx="6"/>
@@ -87,7 +89,7 @@ Make this concrete. These are GPUs you actually see in cloud ML today, ordered f
 **NVIDIA H100** (Hopper architecture, 2022) = current frontier. Same 80 GB VRAM as A100, but 1.6× memory bandwidth (3,350 GB/s via HBM3), nearly 3× compute (989 TF32 TFLOPS), native FP8 support. Cloud pricing runs about $8–12 per hour. Benchmarks show H100 training same task 3–4× faster than A100. Finish sooner, and cost per training run can end up *lower* despite higher hourly rate. Math works.
 
 <figure class="dg">
-<svg viewBox="0 0 480 236" role="img" aria-label="VRAM bars: T4 16 GB at 0.50 to 1 dollar per hour, L4 24 GB at 0.80 to 1.20, A100 80 GB at 3 to 5, H100 80 GB at 8 to 12. H100 has 3,350 GB/s bandwidth against 2,039 for A100.">
+<svg viewBox="0 0 480 236" role="img" aria-label="VRAM bars: T4 16 GB at 0.50 to 1 dollar per hour, L4 24 GB at 0.80 to 1.20, A100 80 GB at 3 to 5, H100 80 GB at 8 to 12. H100 has 3,350 GB/s bandwidth against 2,039 for A100."><title>VRAM bars: T4 16 GB at 0.50 to 1 dollar per hour, L4 24 GB at 0.80 to 1.20, A100 80 GB at 3 to 5, H100 80 GB at 8 to 12. H100 has 3,350 GB/s bandwidth against 2,039 for A100.</title><desc>Memory size jumps from 16–24 GB on the inference cards to 80 GB on the training cards, and the price per hour jumps with it.</desc>
 <text class="h" x="16" y="22">VRAM and cloud price per hour</text>
 <text x="16" y="60">T4</text>
 <rect class="bx" x="70" y="46" width="48" height="20"/>
@@ -128,7 +130,7 @@ Meaning: INT4 inference fits on L4 (24 GB). FP16 inference needs A100 (80 GB) or
 For **training**, story gets harsher. Need memory for model weights, gradients, optimizer states. Adam — most common optimizer — stores two extra FP32 copies of every parameter (first and second moment estimates). So 7B model training in BF16 needs about 14 GB (weights in BF16) + 14 GB (gradients in BF16) + 56 GB (optimizer states in FP32, 7B × 4 bytes × 2 copies). That is about 84 GB before activations. Add activation memory — highly variable with batch size and sequence length, often 20–50 GB — and total goes well above 100 GB. No single GPU handles that. Need multiple GPUs together.
 
 <figure class="dg">
-<svg viewBox="0 0 480 270" role="img" aria-label="Stacked memory bars for a 7B model. INT4 inference about 4.5 GB. FP16 inference about 18 GB, fits an L4 at 24 GB. BF16 training: 14 GB weights, 14 GB gradients, 56 GB Adam states, 84 GB total before activations of 20 to 50 GB, above the 80 GB A100 line.">
+<svg viewBox="0 0 480 270" role="img" aria-label="Stacked memory bars for a 7B model. INT4 inference about 4.5 GB. FP16 inference about 18 GB, fits an L4 at 24 GB. BF16 training: 14 GB weights, 14 GB gradients, 56 GB Adam states, 84 GB total before activations of 20 to 50 GB, above the 80 GB A100 line."><title>Stacked memory bars for a 7B model. INT4 inference about 4.5 GB. FP16 inference about 18 GB, fits an L4 at 24 GB. BF16 training: 14 GB weights, 14 GB gradients, 56 GB Adam states, 84 GB total before activations of 20 to 50 GB, above the 80 GB A100 line.</title><desc>Inference needs little more than the weights; training adds gradients and much larger Adam states, and no single 80 GB card holds it.</desc>
 <text class="h" x="16" y="22">7B model: how much VRAM?</text>
 <path class="ln dash" d="M183,40 V174"/>
 <text class="s m" x="183" y="36" text-anchor="middle">L4 24</text>
@@ -193,7 +195,7 @@ Two directions exist. Trade-offs differ a lot. Think bigger kitchen versus secon
 Hierarchy matters: NVLink within node at 900 GB/s, InfiniBand between nodes at 50–100 GB/s, Ethernet at 12.5 GB/s. If NVLink transfer takes one second for some data size, same transfer takes about 10 seconds over InfiniBand and 70 seconds over Ethernet. Not minor detail. This decides which parallelism strategies are feasible.
 
 <figure class="dg">
-<svg viewBox="0 0 480 340" role="img" aria-label="Two nodes, each with four GPUs joined by NVLink at 900 GB/s. The nodes are joined by InfiniBand at 50 to 100 GB/s, or Ethernet at 12.5 GB/s. Moving the same data takes 1 second on NVLink, about 10 on InfiniBand and about 70 on Ethernet.">
+<svg viewBox="0 0 480 340" role="img" aria-label="Two nodes, each with four GPUs joined by NVLink at 900 GB/s. The nodes are joined by InfiniBand at 50 to 100 GB/s, or Ethernet at 12.5 GB/s. Moving the same data takes 1 second on NVLink, about 10 on InfiniBand and about 70 on Ethernet."><title>Two nodes, each with four GPUs joined by NVLink at 900 GB/s. The nodes are joined by InfiniBand at 50 to 100 GB/s, or Ethernet at 12.5 GB/s. Moving the same data takes 1 second on NVLink, about 10 on InfiniBand and about 70 on Ethernet.</title><desc>GPUs in one node share a very fast link; crossing to another node is 10 to 70 times slower, which limits how you split the work.</desc>
 <text class="h" x="16" y="22">Fast inside a node, slow between nodes</text>
 <rect class="bx" x="16" y="38" width="180" height="96" rx="8"/>
 <text class="s m" x="26" y="56">node 1</text>
@@ -250,7 +252,7 @@ model = FSDP(
 ```
 
 <figure class="dg">
-<svg viewBox="0 0 480 290" role="img" aria-label="Left: plain data parallel puts the full 105 GB training state on each of four GPUs, above the 80 GB limit. Right: FSDP shards it so each GPU holds about 26 GB.">
+<svg viewBox="0 0 480 290" role="img" aria-label="Left: plain data parallel puts the full 105 GB training state on each of four GPUs, above the 80 GB limit. Right: FSDP shards it so each GPU holds about 26 GB."><title>Left: plain data parallel puts the full 105 GB training state on each of four GPUs, above the 80 GB limit. Right: FSDP shards it so each GPU holds about 26 GB.</title><desc>Sharding weights, gradients and optimizer states over four GPUs turns one 105 GB job into four 26 GB pieces.</desc>
 <text class="h" x="16" y="22">DDP vs FSDP on 4 × A100 80 GB</text>
 <text class="s" x="134" y="46" text-anchor="middle">DDP: full copy each</text>
 <text class="s" x="360" y="46" text-anchor="middle">FSDP: 1/4 each</text>
@@ -273,7 +275,7 @@ model = FSDP(
 **Pipeline parallelism** splits model by layers. GPU 0 gets layers 0–7, GPU 1 gets layers 8–15, GPU 2 gets layers 16–23, GPU 3 gets layers 24–31. Data moves through GPU 0, then GPU 1, then GPU 2, then GPU 3 — assembly line style. Communication happens only between adjacent stages, and transfer size is smaller than in tensor parallelism. That tolerates higher-latency interconnects, so it works for multi-node training. Downside: **pipeline bubbles**. While GPU 0 processes micro-batch 2, GPU 3 may wait for micro-batch 1 to finish earlier stages. Idle time appears unless micro-batches are interleaved carefully.
 
 <figure class="dg">
-<svg viewBox="0 0 480 426" role="img" aria-label="Tensor parallel splits a 4096 by 16384 weight matrix into four column blocks of 4096, one per GPU, which must talk inside every layer. Pipeline parallel gives GPUs 0 to 3 layers 0-7, 8-15, 16-23 and 24-31, and only neighbours talk. A timeline of four micro-batches shows idle slots, the pipeline bubble.">
+<svg viewBox="0 0 480 426" role="img" aria-label="Tensor parallel splits a 4096 by 16384 weight matrix into four column blocks of 4096, one per GPU, which must talk inside every layer. Pipeline parallel gives GPUs 0 to 3 layers 0-7, 8-15, 16-23 and 24-31, and only neighbours talk. A timeline of four micro-batches shows idle slots, the pipeline bubble."><title>Tensor parallel splits a 4096 by 16384 weight matrix into four column blocks of 4096, one per GPU, which must talk inside every layer. Pipeline parallel gives GPUs 0 to 3 layers 0-7, 8-15, 16-23 and 24-31, and only neighbours talk. A timeline of four micro-batches shows idle slots, the pipeline bubble.</title><desc>Tensor parallel cuts each layer into column blocks; pipeline parallel hands whole layer groups down a line, and the start and end of the line sit idle.</desc>
 <defs><marker id="b1507b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="16" y="22">Tensor parallel: split one layer</text>
 <text class="s mono" x="40" y="44">W: [4096, 16384]</text>
@@ -405,7 +407,7 @@ For PetSnap training, spot instances with checkpointing every 500 steps cut comp
 For inference, spot is riskier. Reclaimed instance means dropped requests — users stare at loading screen. Use spot for batch inference, like processing image queue overnight, where latency does not matter. Keep **on-demand** or **reserved instances** for real-time serving. Reserved instances (AWS) and committed use discounts (GCP) lock you into 1–3 year contracts at 30–60% savings over on-demand. Rule: commit only for baseline load — minimum compute always needed. Handle spikes with on-demand. Handle experiments with spot.
 
 <figure class="dg">
-<svg viewBox="0 0 480 264" role="img" aria-label="GPU use over one day. Reserved capacity covers the flat baseline. On-demand covers the daytime traffic spike. Spot covers overnight batch jobs and experiments.">
+<svg viewBox="0 0 480 264" role="img" aria-label="GPU use over one day. Reserved capacity covers the flat baseline. On-demand covers the daytime traffic spike. Spot covers overnight batch jobs and experiments."><title>GPU use over one day. Reserved capacity covers the flat baseline. On-demand covers the daytime traffic spike. Spot covers overnight batch jobs and experiments.</title><desc>Commit to reserved machines only for the load you always have, pay on-demand for peaks, and use spot for work that can wait.</desc>
 <text class="h" x="16" y="22">Match the pricing to the load</text>
 <rect class="bxo" x="60" y="160" width="390" height="40"/>
 <text class="s" x="255" y="185" text-anchor="middle">reserved: always-on baseline</text>
@@ -434,7 +436,7 @@ Arithmetic is more nuanced than either side admits. Cloud side says flexibility 
 Suppose PetSnap now runs GPU workloads 18 hours a day, 7 days a week. That is about 6,500 GPU-hours per year per GPU. In cloud, one A100 at $4/hour costs about $26,000/year. Buying A100-based server — around $150,000 for 8-GPU system, about $19,000 per GPU slot after amortization — plus $2,000/year for electricity and cooling gives about $21,000 for first year, then about $2,000/year for remaining life. Over three years, cloud costs about $78,000 per GPU. On-prem costs about $25,000 per GPU. Savings are real.
 
 <figure class="dg">
-<svg viewBox="0 0 480 272" role="img" aria-label="Cumulative cost per GPU over three years at 18 hours a day. Cloud A100 at 4 dollars per hour grows 26 thousand per year to 78 thousand. On-prem starts at 19 thousand and adds 2 thousand per year to 25 thousand.">
+<svg viewBox="0 0 480 272" role="img" aria-label="Cumulative cost per GPU over three years at 18 hours a day. Cloud A100 at 4 dollars per hour grows 26 thousand per year to 78 thousand. On-prem starts at 19 thousand and adds 2 thousand per year to 25 thousand."><title>Cumulative cost per GPU over three years at 18 hours a day. Cloud A100 at 4 dollars per hour grows 26 thousand per year to 78 thousand. On-prem starts at 19 thousand and adds 2 thousand per year to 25 thousand.</title><desc>At steady high use, owning the GPU costs about a third of renting it over three years.</desc>
 <text class="h" x="16" y="22">One A100 slot, 18 h/day: total cost</text>
 <line class="gr" x1="80" y1="130" x2="450" y2="130"/>
 <path class="ln" d="M80,30 V230 H454"/>

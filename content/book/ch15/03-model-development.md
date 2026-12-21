@@ -6,6 +6,8 @@ Model development is one loop you run many times: baseline, track, reproduce, tu
 ## Picture
 ```mermaid
 flowchart LR
+    accTitle: Model Development
+    accDescr: Flowchart: Baseline rule, then logistic regression; Experiment tracking MLflow, Weights and Biases; Reproducibility seeds, pinned env, Docker; Hyperparameter search Optuna TPE, ...
   A["Baseline<br/>rule, then logistic regression"] --> B["Experiment tracking<br/>MLflow, Weights and Biases"]
   B --> C["Reproducibility<br/>seeds, pinned env, Docker"]
   C --> D["Hyperparameter search<br/>Optuna TPE, Ray Tune ASHA"]
@@ -100,7 +102,7 @@ with mlflow.start_run(run_name="rf_v1_engagement_features"):
 `mlflow.set_experiment` groups all TuneKeep churn runs together. Inside run, `log_params` captures full configuration — model hyperparameters, data version, code version. `log_metrics` records results. `log_model` saves trained artifact so we can load and serve it later without hunting for forgotten pickle file.
 
 <figure class="dg">
-<svg viewBox="0 0 480 254" role="img" aria-label="One MLflow run takes hyperparameters, data version d4a8e3f, code version abc1234 and the environment, and records metrics, the model artifact and train time. 47 logged runs can then be compared side by side to find the best F1 of 0.72.">
+<svg viewBox="0 0 480 254" role="img" aria-label="One MLflow run takes hyperparameters, data version d4a8e3f, code version abc1234 and the environment, and records metrics, the model artifact and train time. 47 logged runs can then be compared side by side to find the best F1 of 0.72."><title>One MLflow run takes hyperparameters, data version d4a8e3f, code version abc1234 and the environment, and records metrics, the model artifact and train time. 47 logged runs can then be compared side by side to find the best F1 of 0.72.</title><desc>Log the inputs with the outputs, so the best of 47 runs can be found and rebuilt later.</desc>
 <defs><marker id="b1503a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b1503b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="10" y="20">One run = one row in the lab notebook</text>
 <rect class="bx" x="10" y="36" width="160" height="30" rx="4"/><text class="s" x="90" y="56" text-anchor="middle">hyperparameters</text>
@@ -214,7 +216,7 @@ ENTRYPOINT ["python3", "train.py"]
 Cost-benefit line between "pin everything in Docker" and "pin seeds and requirements, accept small variations" depends on context. For model comparison during development, seeds plus pinned libraries is usually enough. Variations stay smaller than real model differences. For regulatory environments where you must prove exact reproducibility, Docker is floor, not ceiling.
 
 <figure class="dg">
-<svg viewBox="0 0 460 316" role="img" aria-label="Three nested layers of reproducibility. Inside: seeds and cuDNN deterministic flags. Around it: exact library pins like torch 2.1.0 and numpy 1.24.3. Outside: a Docker image that also fixes the OS, CUDA 12.1, drivers and Python.">
+<svg viewBox="0 0 460 316" role="img" aria-label="Three nested layers of reproducibility. Inside: seeds and cuDNN deterministic flags. Around it: exact library pins like torch 2.1.0 and numpy 1.24.3. Outside: a Docker image that also fixes the OS, CUDA 12.1, drivers and Python."><title>Three nested layers of reproducibility. Inside: seeds and cuDNN deterministic flags. Around it: exact library pins like torch 2.1.0 and numpy 1.24.3. Outside: a Docker image that also fixes the OS, CUDA 12.1, drivers and Python.</title><desc>Each outer layer pins something the inner one cannot: seeds fix randomness, pins fix libraries, Docker fixes the whole system.</desc>
 <text class="h" x="10" y="20">Three layers, each wraps the last</text>
 <rect class="bx" x="10" y="32" width="440" height="232" rx="8"/>
 <text class="h" x="24" y="54">Layer 3: Docker image</text>
@@ -244,7 +246,7 @@ Naive approach is **grid search**: define value grid for each hyperparameter and
 **Random search** improves this by sampling randomly from ranges. Bergstra and Bengio showed in 2012 that random search often beats grid search with same compute budget. Reason: in most problems, one or two hyperparameters matter far more than rest. Grid search wastes budget on unimportant ones. Random search is more likely to explore important ones.
 
 <figure class="dg">
-<svg viewBox="0 0 480 316" role="img" aria-label="Two square plots with 9 trials each. Grid search places points on a 3 by 3 grid, so it tries only 3 values of the important parameter. Random search tries 9 different values of it.">
+<svg viewBox="0 0 480 316" role="img" aria-label="Two square plots with 9 trials each. Grid search places points on a 3 by 3 grid, so it tries only 3 values of the important parameter. Random search tries 9 different values of it."><title>Two square plots with 9 trials each. Grid search places points on a 3 by 3 grid, so it tries only 3 values of the important parameter. Random search tries 9 different values of it.</title><desc>When one parameter matters most, random search tests many more of its values for the same number of runs.</desc>
 <text class="h" x="10" y="20">9 trials each: grid vs random</text>
 <text class="h" x="120" y="42" text-anchor="middle">Grid</text>
 <text class="h" x="360" y="42" text-anchor="middle">Random</text>
@@ -280,7 +282,7 @@ Imagine 30 trials already ran. TPE splits results into two groups: "good" trials
 Beauty of this approach: it models what works without modeling whole objective surface. It does not try to predict exact score for each configuration. It only separates likely-good configurations from likely-bad ones. That distinction is easier to learn. That is why TPE works well even with few trials.
 
 <figure class="dg">
-<svg viewBox="0 0 480 302" role="img" aria-label="TPE: past trials are split into good, the top 20 percent, and bad, the rest. A density l of x is fit to the good trials and g of x to the bad ones. The next trial goes where l over g is high.">
+<svg viewBox="0 0 480 302" role="img" aria-label="TPE: past trials are split into good, the top 20 percent, and bad, the rest. A density l of x is fit to the good trials and g of x to the bad ones. The next trial goes where l over g is high."><title>TPE: past trials are split into good, the top 20 percent, and bad, the rest. A density l of x is fit to the good trials and g of x to the bad ones. The next trial goes where l over g is high.</title><desc>TPE does not model the score; it models where good trials sit versus bad ones and samples where good is most likely.</desc>
 <text class="h" x="10" y="20">TPE: good trials vs bad trials</text>
 <path class="lo" d="M40,195.7 L46,195.4 L52,195.0 L58,194.4 L64,193.5 L70,192.2 L76,190.4 L82,187.8 L88,184.3 L94,179.8 L100,174.0 L106,166.9 L112,158.6 L118,149.0 L124,138.3 L130,127.0 L136,115.6 L142,104.5 L148,94.5 L154,86.2 L160,80.1 L166,76.7 L172,76.2 L178,78.6 L184,83.9 L190,91.5 L196,101.0 L202,111.8 L208,123.2 L214,134.6 L220,145.5 L226,155.5 L232,164.3 L238,171.8 L244,178.0 L250,182.9 L256,186.7 L262,189.6 L268,191.7 L274,193.2 L280,194.2 L286,194.9 L292,195.3 L298,195.6 L310,195.9 L460,196"/>
 <path class="lw" d="M40,195.3 L52,195.0 L64,194.5 L76,193.8 L88,192.9 L100,191.6 L112,189.9 L124,187.8 L136,185.1 L148,181.9 L160,178.0 L172,173.5 L184,168.4 L196,162.9 L208,157.0 L220,151.0 L232,145.2 L244,139.7 L256,134.8 L268,130.8 L280,127.9 L292,126.3 L298,126.0 L304,126.1 L316,127.2 L328,129.7 L340,133.3 L352,137.9 L364,143.3 L376,149.1 L388,155.0 L400,161.0 L412,166.6 L424,171.8 L436,176.5 L448,180.6 L460,184.1"/>
@@ -330,7 +332,7 @@ print(f"Best params: {study.best_params}")
 After 100 trials, Optuna finds 0.74 F1. That beats hand-tuned 0.72 without us making next-trial decisions manually.
 
 <figure class="dg">
-<svg viewBox="0 0 480 214" role="img" aria-label="Bar chart of F1: logistic regression baseline 0.583, best manual run 0.72, Optuna after 100 trials 0.74. The baseline is the floor every model must beat.">
+<svg viewBox="0 0 480 214" role="img" aria-label="Bar chart of F1: logistic regression baseline 0.583, best manual run 0.72, Optuna after 100 trials 0.74. The baseline is the floor every model must beat."><title>Bar chart of F1: logistic regression baseline 0.583, best manual run 0.72, Optuna after 100 trials 0.74. The baseline is the floor every model must beat.</title><desc>The baseline sets the floor; tracking and then Optuna each push F1 above it.</desc>
 <text class="h" x="10" y="20">TuneKeep churn F1, step by step</text>
 <text class="s" x="10" y="57">baseline LogReg</text>
 <rect class="bx" x="150" y="40" width="204" height="26"/><text class="s" x="360" y="57">0.583</text>
@@ -355,7 +357,7 @@ Parallelism is simple: Ray distributes trials across multiple GPUs or machines. 
 Insight: model that performs terribly after 5 epochs rarely becomes best model after 50 epochs. Cut losers early, and ASHA explores more configurations with same total compute. In practice, it can evaluate 10x more configurations than naive approach on same GPU budget.
 
 <figure class="dg">
-<svg viewBox="0 0 480 292" role="img" aria-label="Learning curves of 8 trials. At epoch 5 the bottom half is stopped. The survivors train to epoch 15, where the bottom half is stopped again. The last two train to the full budget.">
+<svg viewBox="0 0 480 292" role="img" aria-label="Learning curves of 8 trials. At epoch 5 the bottom half is stopped. The survivors train to epoch 15, where the bottom half is stopped again. The last two train to the full budget."><title>Learning curves of 8 trials. At epoch 5 the bottom half is stopped. The survivors train to epoch 15, where the bottom half is stopped again. The last two train to the full budget.</title><desc>ASHA gives every trial a small budget, stops the weaker half at each check, and spends the rest on the leaders.</desc>
 <text class="s m" x="50" y="30">val score</text>
 <path class="ln" d="M50,40 V240 H460"/>
 <path class="ln dash" d="M90,50 V240 M170,50 V240"/>
@@ -409,7 +411,7 @@ client.transition_model_version_stage(
 ```
 
 <figure class="dg">
-<svg viewBox="0 0 480 282" role="img" aria-label="Registry stages from top to bottom: None, Staging after offline evaluation passes, Production after it survives an A/B test, Archived when a newer version replaces it. A version record holds stage, date March 15, A/B lift of 2.1 percent, training data January to February, and run metrics.">
+<svg viewBox="0 0 480 282" role="img" aria-label="Registry stages from top to bottom: None, Staging after offline evaluation passes, Production after it survives an A/B test, Archived when a newer version replaces it. A version record holds stage, date March 15, A/B lift of 2.1 percent, training data January to February, and run metrics."><title>Registry stages from top to bottom: None, Staging after offline evaluation passes, Production after it survives an A/B test, Archived when a newer version replaces it. A version record holds stage, date March 15, A/B lift of 2.1 percent, training data January to February, and run metrics.</title><desc>A model moves down the stages only after passing each check, and every version keeps its full record for audits and rollback.</desc>
 <defs><marker id="b1503c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="20">Model registry stages</text>
 <rect class="bx" x="20" y="34" width="140" height="34" rx="5"/><text x="90" y="56" text-anchor="middle">None</text>
@@ -474,7 +476,7 @@ for test_month in months:
 ```
 
 <figure class="dg">
-<svg viewBox="0 0 480 372" role="img" aria-label="Top: a random split mixes test months among training months, while a temporal split trains on January to October and tests on November and December. Bottom: an expanding-window backtest tests March to July, each time training on all earlier months; example F1 swings from 0.74 in March to 0.61 in May to 0.73 in July.">
+<svg viewBox="0 0 480 372" role="img" aria-label="Top: a random split mixes test months among training months, while a temporal split trains on January to October and tests on November and December. Bottom: an expanding-window backtest tests March to July, each time training on all earlier months; example F1 swings from 0.74 in March to 0.61 in May to 0.73 in July."><title>Top: a random split mixes test months among training months, while a temporal split trains on January to October and tests on November and December. Bottom: an expanding-window backtest tests March to July, each time training on all earlier months; example F1 swings from 0.74 in March to 0.61 in May to 0.73 in July.</title><desc>Test only on months after the training months; a backtest repeats this for several months to see if the score holds.</desc>
 <text class="h" x="8" y="18">Random vs temporal split</text>
 <text class="s m" x="77" y="40" text-anchor="middle">J</text><text class="s m" x="111" y="40" text-anchor="middle">F</text><text class="s m" x="145" y="40" text-anchor="middle">M</text><text class="s m" x="179" y="40" text-anchor="middle">A</text><text class="s m" x="213" y="40" text-anchor="middle">M</text><text class="s m" x="247" y="40" text-anchor="middle">J</text><text class="s m" x="281" y="40" text-anchor="middle">J</text><text class="s m" x="315" y="40" text-anchor="middle">A</text><text class="s m" x="349" y="40" text-anchor="middle">S</text><text class="s m" x="383" y="40" text-anchor="middle">O</text><text class="s m" x="417" y="40" text-anchor="middle">N</text><text class="s m" x="451" y="40" text-anchor="middle">D</text>
 <text class="s" x="4" y="65">random</text>

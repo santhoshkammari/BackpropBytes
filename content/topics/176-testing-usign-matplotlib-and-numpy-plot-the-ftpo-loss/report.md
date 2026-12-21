@@ -11,7 +11,7 @@ This is the last leaf of the Plotting branch (matplotlib → seaborn → plotly)
 compute the loss, record it, plot it. The branch closes on this test: every chart from bar chart (item 166) to interactivity (item 173) to production forms (item 174) to deception (item 175) leads to this final check that the plot loads what it must load.
 
 <figure class="dg">
-<svg viewBox="0 0 400 422" role="img" aria-label="Logits of one step: the rejected token r, four chosen tokens c1 to c4, and the rest of the vocab N. The preference term pushes each chosen logit up to y[r] plus m, the target term holds T equals C plus r near the reference with a free band tau 0.5, the non-target term holds N near the reference, and the total adds them with weights 0.05 and 0.4.">
+<svg viewBox="0 0 400 422" role="img" aria-label="Logits of one step: the rejected token r, four chosen tokens c1 to c4, and the rest of the vocab N. The preference term pushes each chosen logit up to y[r] plus m, the target term holds T equals C plus r near the reference with a free band tau 0.5, the non-target term holds N near the reference, and the total adds them with weights 0.05 and 0.4."><title>Logits of one step: the rejected token r, four chosen tokens c1 to c4, and the rest of the vocab N. The preference term pushes each chosen logit up to y[r] plus m, the target term holds T equals C plus r near the reference with a free band tau 0.5, the non-target term holds N near the reference, and the total adds them with weights 0.05 and 0.4.</title><desc>One step of FTPO: the preference term works on C against r, and two MSE terms (repo default weights) hold the target and non-target logits near the reference.</desc>
 <defs><marker id="d175a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text x="200" y="18" text-anchor="middle" class="s m">one next-token step: logits y over the vocab</text>
 <path class="ln" d="M25,170H385"/>
@@ -65,7 +65,7 @@ compute the loss, record it, plot it. The branch closes on this test: every char
 - Pref loss: ℒ_pref = Σ_{c∈C} w_c · softplus(m - Δ_c) / Σ_{c∈C} w_c, where Δ_c = y[c] - y[r] is the logit gap and w_c = clamp((m - Δ_c)/m, 0, 1) "deactivates the loss when the margin is achieved."
 
 <figure class="dg">
-<svg viewBox="0 0 400 280" role="img" aria-label="Per-token preference loss against the logit gap, m equals 2. Plain softplus of m minus gap falls slowly and never reaches zero; times the weight w it falls faster and is exactly zero from gap 2 on. At gap 1 the values are 1.31 and 0.66.">
+<svg viewBox="0 0 400 280" role="img" aria-label="Per-token preference loss against the logit gap, m equals 2. Plain softplus of m minus gap falls slowly and never reaches zero; times the weight w it falls faster and is exactly zero from gap 2 on. At gap 1 the values are 1.31 and 0.66."><title>Per-token preference loss against the logit gap, m equals 2. Plain softplus of m minus gap falls slowly and never reaches zero; times the weight w it falls faster and is exactly zero from gap 2 on. At gap 1 the values are 1.31 and 0.66.</title><desc>With m = 2 the weight w_c halves the loss at Δ = 1 and switches it off once the chosen token leads by 2 logits.</desc>
 <defs><marker id="d175b1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <path class="ln" d="M55,230H382" marker-end="url(#d175b1)"/>
 <path class="ln" d="M55,230V44" marker-end="url(#d175b1)"/>
@@ -118,7 +118,7 @@ compute the loss, record it, plot it. The branch closes on this test: every char
 - Non-target regularization: ℒ_nontarget = (1/|N|) Σ_{j∈N} (y[j] - y_ref[j])², "where N represents all non-target tokens."
 
 <figure class="dg">
-<svg viewBox="0 0 400 298" role="img" aria-label="Penalty against the logit drift d from the reference. Non-target tokens pay d squared from the first step, 4.0 at d equals 2. Target tokens pay nothing inside plus or minus 0.5 and only 2.25 at d equals 2.">
+<svg viewBox="0 0 400 298" role="img" aria-label="Penalty against the logit drift d from the reference. Non-target tokens pay d squared from the first step, 4.0 at d equals 2. Target tokens pay nothing inside plus or minus 0.5 and only 2.25 at d equals 2."><title>Penalty against the logit drift d from the reference. Non-target tokens pay d squared from the first step, 4.0 at d equals 2. Target tokens pay nothing inside plus or minus 0.5 and only 2.25 at d equals 2.</title><desc>Target logits may drift 0.5 for free and pay less after that; every other logit pays for any drift.</desc>
 <defs><marker id="d175c1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bxo" x="165" y="90" width="70" height="160" rx="0"/>
 <text x="200" y="84" text-anchor="middle" class="s ok">free zone |d| ≤ τ = 0.5</text>
@@ -185,7 +185,7 @@ compute the loss, record it, plot it. The branch closes on this test: every char
 - "Loss starts very high but rapidly drops to nearly zero."
 
 <figure class="dg">
-<svg viewBox="0 0 400 360" role="img" aria-label="The test loop: start an empty losses list, each epoch compute the FTPO loss and append it, then plot losses against np.arange of the epochs. The sketched curve starts high and drops toward zero.">
+<svg viewBox="0 0 400 360" role="img" aria-label="The test loop: start an empty losses list, each epoch compute the FTPO loss and append it, then plot losses against np.arange of the epochs. The sketched curve starts high and drops toward zero."><title>The test loop: start an empty losses list, each epoch compute the FTPO loss and append it, then plot losses against np.arange of the epochs. The sketched curve starts high and drops toward zero.</title><desc>The test is the PyImageSearch pattern: one loss value per epoch goes into a list, and one plt.plot call draws it (curve shape is a sketch).</desc>
 <defs><marker id="d175d1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="d175d2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bx" x="70" y="10" width="240" height="26" rx="4"/>
 <text x="190" y="28" text-anchor="middle" class="s mono">losses = []</text>

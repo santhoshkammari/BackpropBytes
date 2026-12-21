@@ -6,6 +6,8 @@
 
 ```mermaid
 flowchart TD
+    accTitle: In one picture
+    accDescr: Flowchart: SamplingParams (per request); Sampler.add_request(); Per-slot GPU tables: SamplingStates, LogitBiasState, PenaltiesState, BadWordsState; Scheduler.get_grammar_bitmask() ...
     SP["SamplingParams (per request)"] --> ADD["Sampler.add_request()"]
     ADD --> ST["Per-slot GPU tables: SamplingStates, LogitBiasState, PenaltiesState, BadWordsState"]
     SCH["Scheduler.get_grammar_bitmask() on CPU"] --> GO["GrammarOutput (bitmask rows)"]
@@ -147,7 +149,7 @@ vLLM batches many requests. Each request can have different settings. vLLM does 
 The tables are `UvaBackedTensor` or `StagedWriteTensor` (`vllm/v1/worker/gpu/buffer_utils.py`). The host writes into a numpy view. `apply_staged_writes()` later copies the changes to the device once per step. The GPU kernels then read values by slot: `req_state_idx = expanded_idx_mapping[row]`.
 
 <figure class="dg">
-<svg viewBox="0 0 500 306" role="img" aria-label="Each logits row maps through expanded_idx_mapping to a request slot. Per-slot settings sit in GPU tables. add_request writes a host numpy view, and apply_staged_writes copies it to the GPU once per step.">
+<svg viewBox="0 0 500 306" role="img" aria-label="Each logits row maps through expanded_idx_mapping to a request slot. Per-slot settings sit in GPU tables. add_request writes a host numpy view, and apply_staged_writes copies it to the GPU once per step."><title>Each logits row maps through expanded_idx_mapping to a request slot. Per-slot settings sit in GPU tables. add_request writes a host numpy view, and apply_staged_writes copies it to the GPU once per step.</title><desc>A kernel finds each row's settings by slot number. New settings reach the GPU table in one copy per step.</desc>
 <defs><marker id="vl09aa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="vl09ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="s m" x="16" y="46">logits rows</text>
 <text class="s ac" x="213" y="46" text-anchor="middle">expanded_idx_mapping</text>
@@ -223,7 +225,7 @@ Before the sampler, the model runner already applied two masks (step 2 and 3 in 
 Note: the list in `Sampler.__init__()` is `[logit_bias_state, penalties_state, bad_words_state, *custom]`. The comment says the order matters: "bias adds, penalties scale, so the two do not commute." So in this code, min_tokens runs inside the bias kernel, before penalties. Bad words run after penalties.
 
 <figure class="dg">
-<svg viewBox="0 0 500 486" role="img" aria-label="The order of logits stages for one row: two masks in the model runner, then the Sampler stages from FP32 copy to top-k and top-p, then sampling and logprobs. A side panel shows bias and repetition penalty give different results in different order.">
+<svg viewBox="0 0 500 486" role="img" aria-label="The order of logits stages for one row: two masks in the model runner, then the Sampler stages from FP32 copy to top-k and top-p, then sampling and logprobs. A side panel shows bias and repetition penalty give different results in different order."><title>The order of logits stages for one row: two masks in the model runner, then the Sampler stages from FP32 copy to top-k and top-p, then sampling and logprobs. A side panel shows bias and repetition penalty give different results in different order.</title><desc>The model runner masks first, then the Sampler runs its stages in a fixed order. Bias comes before penalties, and the order changes the result.</desc>
 <defs><marker id="vl09ba" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bx" x="16" y="16" width="196" height="24" rx="4"/><text class="s" x="114" y="33" text-anchor="middle">masked_token_ids → −∞</text>
 <path class="ln" d="M114,40 V50" marker-end="url(#vl09ba)"/>
@@ -344,7 +346,7 @@ The random numbers are **counter-based**, not from a generator object. `murmur3_
 - `use_fp64_gumbel` (`ModelConfig.use_fp64_gumbel`) switches to 64-bit uniforms. The FP32 path uses a stable `log1p` series for the winning tail.
 
 <figure class="dg">
-<svg viewBox="0 0 500 384" role="img" aria-label="Seed, position and token id are hashed by murmur3 into a uniform number u, turned into Gumbel noise g and added to the logit. The kernel splits a row into blocks of 1024 tokens, takes the noisy max of each block, and a combine kernel picks the best block.">
+<svg viewBox="0 0 500 384" role="img" aria-label="Seed, position and token id are hashed by murmur3 into a uniform number u, turned into Gumbel noise g and added to the logit. The kernel splits a row into blocks of 1024 tokens, takes the noisy max of each block, and a combine kernel picks the best block."><title>Seed, position and token id are hashed by murmur3 into a uniform number u, turned into Gumbel noise g and added to the logit. The kernel splits a row into blocks of 1024 tokens, takes the noisy max of each block, and a combine kernel picks the best block.</title><desc>The noise comes from a hash of seed, position and token id, so a seeded request gets the same token in any batch.</desc>
 <defs><marker id="vl09ca" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="vl09cb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bx" x="16" y="16" width="88" height="30" rx="5"/><text x="60" y="36" text-anchor="middle">seed</text>
 <rect class="bx" x="116" y="16" width="88" height="30" rx="5"/><text x="160" y="36" text-anchor="middle">pos</text>
@@ -415,6 +417,8 @@ Structured output forces the model to produce text that matches a JSON schema, r
 
 ```mermaid
 sequenceDiagram
+    accTitle: 4. Structured output
+    accDescr: Sequence: _validate_structured_outputs picks backend; EngineCoreRequest; grammar_init(req); thread pool: backend.compile_grammar(); schedule() waits until grammar is ready; ...
     participant FE as Frontend (SamplingParams)
     participant EC as EngineCore
     participant SOM as StructuredOutputManager
@@ -463,7 +467,7 @@ The bitmask is an int32 tensor `[rows, ceil(V/32)]` from `allocate_token_bitmask
 For speculative decoding, the manager fills row 0 from the current grammar state. Then it feeds draft token 1 to the grammar with `accept_tokens()` and fills row 1. It continues for each draft token. At the end, it calls `grammar.rollback(n)` so the grammar returns to the committed state. If a draft token is invalid or is `-1` padding, the following rows are filled "all allowed", because those positions will be rejected anyway.
 
 <figure class="dg">
-<svg viewBox="0 0 500 384" role="img" aria-label="The grammar bitmask has k plus 1 rows per request. With k equal 2, request A fills row 0 from the grammar state and rows 1 and 2 after accepting each draft. Request B has an invalid first draft, so its later rows allow everything. One 32-bit word unpacks to one bit per token; a 0 bit sets that logit to minus infinity.">
+<svg viewBox="0 0 500 384" role="img" aria-label="The grammar bitmask has k plus 1 rows per request. With k equal 2, request A fills row 0 from the grammar state and rows 1 and 2 after accepting each draft. Request B has an invalid first draft, so its later rows allow everything. One 32-bit word unpacks to one bit per token; a 0 bit sets that logit to minus infinity."><title>The grammar bitmask has k plus 1 rows per request. With k equal 2, request A fills row 0 from the grammar state and rows 1 and 2 after accepting each draft. Request B has an invalid first draft, so its later rows allow everything. One 32-bit word unpacks to one bit per token; a 0 bit sets that logit to minus infinity.</title><desc>Each request gets one mask row per draft position plus the bonus row. On the GPU, every 0 bit turns its token's logit into −∞.</desc>
 <text class="h" x="16" y="22">bitmask [rows, ⌈V/32⌉] int32</text>
 <text class="mono s" x="16" y="56">A row 0</text>
 <rect class="bxa" x="110" y="40" width="34" height="22" rx="3"/>
@@ -557,6 +561,8 @@ For the "standard" method, the output distribution is exactly the target's distr
 
 ```mermaid
 flowchart LR
+    accTitle: 5.1 The idea
+    accDescr: Flowchart: step N: target forward on last + k drafts; k+1 logits rows per request; Sampler.apply_sampling_params() on all rows; _compute_local_logits_stats_kernel; ...
     A["step N: target forward on last + k drafts"] --> B["k+1 logits rows per request"]
     B --> C["Sampler.apply_sampling_params() on all rows"]
     C --> D["_compute_local_logits_stats_kernel"]
@@ -647,7 +653,7 @@ The loop stops at the first rejection. It writes accepted drafts to `sampled[req
 **Step D: insert.** `_insert_resampled_kernel` writes the resampled token at `sampled[req, accepted_length]` and sets `num_sampled = accepted_length + 1`.
 
 <figure class="dg">
-<svg viewBox="0 0 500 386" role="img" aria-label="Worked example with k equal 3. The target runs once on the last token and drafts d1 to d3, giving logits rows p0 to p3. d1 and d2 are accepted, d3 is rejected, so a token r is resampled from the residual at row 2. Output is d1, d2, r: num_sampled 3, num_rejected 1.">
+<svg viewBox="0 0 500 386" role="img" aria-label="Worked example with k equal 3. The target runs once on the last token and drafts d1 to d3, giving logits rows p0 to p3. d1 and d2 are accepted, d3 is rejected, so a token r is resampled from the residual at row 2. Output is d1, d2, r: num_sampled 3, num_rejected 1."><title>Worked example with k equal 3. The target runs once on the last token and drafts d1 to d3, giving logits rows p0 to p3. d1 and d2 are accepted, d3 is rejected, so a token r is resampled from the residual at row 2. Output is d1, d2, r: num_sampled 3, num_rejected 1.</title><desc>Row i of the target logits judges draft i+1. The loop stops at the first rejection and resamples one token there, so a step always emits accepted + 1 tokens.</desc>
 <defs><marker id="vl09ea" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bx" x="45" y="20" width="90" height="30" rx="5"/><text class="mono" x="90" y="40" text-anchor="middle">last</text>
 <path class="ln" d="M90,50 V70" marker-end="url(#vl09ea)"/>
@@ -696,7 +702,7 @@ The loop stops at the first rejection. It writes accepted drafts to `sampled[req
 Why this is lossless: a token x comes out at a position either by being accepted (probability `q(x) * min(1, p(x)/q(x)) = min(q(x), p(x))`) or by being resampled after a rejection (probability `(1 - Σ min(q, p)) * r(x)`). The sum is exactly `p(x)`.
 
 <figure class="dg">
-<svg viewBox="0 0 500 352" role="img" aria-label="Bar chart with four tokens A to D. Target p is 0.5, 0.3, 0.2, 0 and draft q is 0.2, 0.6, 0.1, 0.1. The output bars stack the accepted part min of p and q with the resampled part 0.4 times r, and each stack equals p.">
+<svg viewBox="0 0 500 352" role="img" aria-label="Bar chart with four tokens A to D. Target p is 0.5, 0.3, 0.2, 0 and draft q is 0.2, 0.6, 0.1, 0.1. The output bars stack the accepted part min of p and q with the resampled part 0.4 times r, and each stack equals p."><title>Bar chart with four tokens A to D. Target p is 0.5, 0.3, 0.2, 0 and draft q is 0.2, 0.6, 0.1, 0.1. The output bars stack the accepted part min of p and q with the resampled part 0.4 times r, and each stack equals p.</title><desc>Accepted mass plus resampled mass rebuilds the target exactly, whatever the draft proposes.</desc>
 <text class="h" x="20" y="24">draft q vs target p</text><text class="h" x="276" y="24">output = p</text>
 <rect class="bxa" x="28" y="85" width="20" height="125"/>
 <text class="s" x="38" y="81" text-anchor="middle">0.5</text>

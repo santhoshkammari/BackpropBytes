@@ -6,6 +6,8 @@ A metric is a scorecard, and the wrong scorecard can make a useless model look g
 ## Picture
 ```mermaid
 flowchart TD
+    accTitle: Evaluation Metrics
+    accDescr: Flowchart: Confusion matrix: TP, FP, FN, TN; Accuracy: balanced classes only; Precision: false alarms are costly; Recall: misses are dangerous; F1 and F-beta; MCC: uses all four ...
   CM["Confusion matrix: TP, FP, FN, TN"] --> ACC["Accuracy: balanced classes only"]
   CM --> P["Precision: false alarms are costly"]
   CM --> R["Recall: misses are dangerous"]
@@ -54,7 +56,7 @@ cm = confusion_matrix(y_true, y_pred)
 ```
 
 <figure class="dg">
-<svg viewBox="0 0 480 236" role="img" aria-label="Confusion matrix for 10,000 transactions: 85 true positives, 15 false negatives, 50 false positives and 9,850 true negatives, with row totals 100 and 9,900.">
+<svg viewBox="0 0 480 236" role="img" aria-label="Confusion matrix for 10,000 transactions: 85 true positives, 15 false negatives, 50 false positives and 9,850 true negatives, with row totals 100 and 9,900."><title>Confusion matrix for 10,000 transactions: 85 true positives, 15 false negatives, 50 false positives and 9,850 true negatives, with row totals 100 and 9,900.</title><desc>Every classification metric is a ratio of these four counts.</desc>
 <text class="s m" x="200" y="36" text-anchor="middle">said fraud</text>
 <text class="s m" x="340" y="36" text-anchor="middle">said legit</text>
 <text class="s m" x="440" y="36" text-anchor="middle">total</text>
@@ -93,7 +95,7 @@ Most natural metric is **accuracy**: how many predictions were right overall?
 In fraud scenario: (85 + 9850) / 10000 = 99.35%. Sounds fantastic. Trap snaps shut here. A model that does *nothing* — prints `return "not fraud"` for every transaction, with no fraud signal at all — scores 99.0%. Our "good" model beats total ignorance by 0.35 percentage points.
 
 <figure class="dg">
-<svg viewBox="0 0 480 184" role="img" aria-label="Our model scores 99.35 percent accuracy and 85 percent recall. A model that always says legit scores 99.0 percent accuracy and 0 percent recall.">
+<svg viewBox="0 0 480 184" role="img" aria-label="Our model scores 99.35 percent accuracy and 85 percent recall. A model that always says legit scores 99.0 percent accuracy and 0 percent recall."><title>Our model scores 99.35 percent accuracy and 85 percent recall. A model that always says legit scores 99.0 percent accuracy and 0 percent recall.</title><desc>Accuracy barely tells the two models apart; recall shows one of them catches nothing.</desc>
 <text class="h" x="20" y="22">Accuracy hides the gap</text>
 <text class="s m" x="150" y="48">accuracy</text>
 <text class="s m" x="320" y="48">recall</text>
@@ -139,7 +141,7 @@ Opposite philosophy says: "Never let a guilty person walk free, no matter the co
 Of all actual frauds, how many did we catch? Model: 85 / (85 + 15) = 85%. Fifteen fraudulent transactions slipped through. At $5,000 per fraud, that is $75,000 lost today alone.
 
 <figure class="dg">
-<svg viewBox="0 0 480 266" role="img" aria-label="The same matrix. Precision reads down the said-fraud column: 85 of 135 is 63 percent. Recall reads across the is-fraud row: 85 of 100 is 85 percent.">
+<svg viewBox="0 0 480 266" role="img" aria-label="The same matrix. Precision reads down the said-fraud column: 85 of 135 is 63 percent. Recall reads across the is-fraud row: 85 of 100 is 85 percent."><title>The same matrix. Precision reads down the said-fraud column: 85 of 135 is 63 percent. Recall reads across the is-fraud row: 85 of 100 is 85 percent.</title><desc>Precision looks down the flagged column; recall looks across the real-fraud row. Both share TP.</desc>
 <text class="s m" x="170" y="36" text-anchor="middle">said fraud</text>
 <text class="s m" x="290" y="36" text-anchor="middle">said legit</text>
 <rect class="bxo" x="110" y="50" width="120" height="56" rx="5"/>
@@ -195,7 +197,7 @@ Score ->
 Raise threshold. Precision rises because false alarms drop. Recall falls because misses rise. Both stay mechanically linked — smoke detector cannot be perfectly cautious and perfectly aggressive.
 
 <figure class="dg">
-<svg viewBox="0 0 480 264" role="img" aria-label="Two score humps, legit on the left and fraud on the right, with a threshold line. Fraud scores right of the line are caught, fraud scores left of it are missed, and legit scores right of it are false alarms.">
+<svg viewBox="0 0 480 264" role="img" aria-label="Two score humps, legit on the left and fraud on the right, with a threshold line. Fraud scores right of the line are caught, fraud scores left of it are missed, and legit scores right of it are false alarms."><title>Two score humps, legit on the left and fraud on the right, with a threshold line. Fraud scores right of the line are caught, fraud scores left of it are missed, and legit scores right of it are false alarms.</title><desc>The threshold cuts both humps: move it right and false alarms shrink but misses grow.</desc>
 <path class="bxw" d="M240.0,200.0 L240.0,160.2 L242.5,163.1 L245.0,165.8 L247.5,168.4 L250.0,170.9 L252.5,173.3 L255.0,175.5 L257.5,177.6 L260.0,179.5 L262.5,181.4 L265.0,183.1 L267.5,184.7 L270.0,186.1 L272.5,187.5 L275.0,188.7 L277.5,189.9 L280.0,190.9 L282.5,191.9 L285.0,192.8 L287.5,193.6 L290.0,194.3 L292.5,194.9 L295.0,195.5 L297.5,196.1 L300.0,196.5 L302.5,197.0 L305.0,197.3 L307.5,197.7 L310.0,198.0 L312.5,198.2 L315.0,198.5 L317.5,198.7 L320.0,198.9 L322.5,199.0 L325.0,199.2 L327.5,199.3 L330.0,199.4 L332.5,199.5 L335.0,199.5 L337.5,199.6 L340.0,199.7 L342.5,199.7 L345.0,199.8 L347.5,199.8 L350.0,199.8 L352.5,199.9 L355.0,199.9 L357.5,199.9 L360.0,199.9 L362.5,199.9 L365.0,199.9 L367.5,200.0 L370.0,200.0 L372.5,200.0 L375.0,200.0 L377.5,200.0 L380.0,200.0 L382.5,200.0 L385.0,200.0 L387.5,200.0 L390.0,200.0 L392.5,200.0 L395.0,200.0 L397.5,200.0 L400.0,200.0 L402.5,200.0 L405.0,200.0 L407.5,200.0 L410.0,200.0 L412.5,200.0 L415.0,200.0 L417.5,200.0 L420.0,200.0 L422.5,200.0 L425.0,200.0 L427.5,200.0 L430.0,200.0 L432.5,200.0 L435.0,200.0 L437.5,200.0 L440.0,200.0 L440.0,200.0z"/>
 <path class="bxw" d="M40.0,200.0 L40.0,200.0 L42.5,200.0 L45.0,200.0 L47.5,200.0 L50.0,200.0 L52.5,200.0 L55.0,200.0 L57.5,200.0 L60.0,200.0 L62.5,200.0 L65.0,200.0 L67.5,200.0 L70.0,200.0 L72.5,200.0 L75.0,200.0 L77.5,200.0 L80.0,200.0 L82.5,200.0 L85.0,200.0 L87.5,200.0 L90.0,200.0 L92.5,200.0 L95.0,200.0 L97.5,200.0 L100.0,200.0 L102.5,200.0 L105.0,200.0 L107.5,200.0 L110.0,200.0 L112.5,200.0 L115.0,199.9 L117.5,199.9 L120.0,199.9 L122.5,199.9 L125.0,199.9 L127.5,199.9 L130.0,199.8 L132.5,199.8 L135.0,199.8 L137.5,199.7 L140.0,199.7 L142.5,199.6 L145.0,199.5 L147.5,199.5 L150.0,199.4 L152.5,199.3 L155.0,199.2 L157.5,199.0 L160.0,198.9 L162.5,198.7 L165.0,198.5 L167.5,198.2 L170.0,198.0 L172.5,197.7 L175.0,197.3 L177.5,197.0 L180.0,196.5 L182.5,196.1 L185.0,195.5 L187.5,194.9 L190.0,194.3 L192.5,193.6 L195.0,192.8 L197.5,191.9 L200.0,190.9 L202.5,189.9 L205.0,188.7 L207.5,187.5 L210.0,186.1 L212.5,184.7 L215.0,183.1 L217.5,181.4 L220.0,179.5 L222.5,177.6 L225.0,175.5 L227.5,173.3 L230.0,170.9 L232.5,168.4 L235.0,165.8 L237.5,163.1 L240.0,160.2 L240.0,200.0z"/>
 <path class="bxo" d="M240.0,200.0 L240.0,160.2 L242.5,157.2 L245.0,154.1 L247.5,150.8 L250.0,147.5 L252.5,144.0 L255.0,140.5 L257.5,136.9 L260.0,133.2 L262.5,129.5 L265.0,125.7 L267.5,121.9 L270.0,118.1 L272.5,114.3 L275.0,110.6 L277.5,106.9 L280.0,103.3 L282.5,99.8 L285.0,96.4 L287.5,93.1 L290.0,89.9 L292.5,87.0 L295.0,84.2 L297.5,81.6 L300.0,79.3 L302.5,77.2 L305.0,75.3 L307.5,73.7 L310.0,72.4 L312.5,71.3 L315.0,70.6 L317.5,70.2 L320.0,70.0 L322.5,70.2 L325.0,70.6 L327.5,71.3 L330.0,72.4 L332.5,73.7 L335.0,75.3 L337.5,77.2 L340.0,79.3 L342.5,81.6 L345.0,84.2 L347.5,87.0 L350.0,89.9 L352.5,93.1 L355.0,96.4 L357.5,99.8 L360.0,103.3 L362.5,106.9 L365.0,110.6 L367.5,114.3 L370.0,118.1 L372.5,121.9 L375.0,125.7 L377.5,129.5 L380.0,133.2 L382.5,136.9 L385.0,140.5 L387.5,144.0 L390.0,147.5 L392.5,150.8 L395.0,154.1 L397.5,157.2 L400.0,160.2 L402.5,163.1 L405.0,165.8 L407.5,168.4 L410.0,170.9 L412.5,173.3 L415.0,175.5 L417.5,177.6 L420.0,179.5 L422.5,181.4 L425.0,183.1 L427.5,184.7 L430.0,186.1 L432.5,187.5 L435.0,188.7 L437.5,189.9 L440.0,190.9 L440.0,200.0z"/>
@@ -233,7 +235,7 @@ Suppose model has precision 100% and recall 1%. Arithmetic mean is (1.0 + 0.01) 
 Our fraud model: F1 = 2 × (0.63 × 0.85) / (0.63 + 0.85) = **0.72**. Decent, not great. 63% precision drags score down.
 
 <figure class="dg">
-<svg viewBox="0 0 480 228" role="img" aria-label="Bars comparing plain average and F1. With precision 100 percent and recall 1 percent, the average is 50.5 percent but F1 is about 2 percent. For the fraud model, the average is 74 percent and F1 is 72 percent.">
+<svg viewBox="0 0 480 228" role="img" aria-label="Bars comparing plain average and F1. With precision 100 percent and recall 1 percent, the average is 50.5 percent but F1 is about 2 percent. For the fraud model, the average is 74 percent and F1 is 72 percent."><title>Bars comparing plain average and F1. With precision 100 percent and recall 1 percent, the average is 50.5 percent but F1 is about 2 percent. For the fraud model, the average is 74 percent and F1 is 72 percent.</title><desc>The plain average hides a broken recall; the harmonic mean stays near the smaller value.</desc>
 <text class="h" x="20" y="22">P = 100%, R = 1%</text>
 <text class="s" x="20" y="50">average</text>
 <rect class="bxw" x="110" y="36" width="141.4" height="22" rx="2"/>
@@ -316,7 +318,7 @@ False Positive Rate is FP / (FP + TN). With 99,000 legitimate transactions, even
 Key difference. Random model gets ROC baseline 0.5. PR baseline is positive-class prevalence — 1% in fraud case. So even small lifts above 1% show up and matter on PR curve, while same gains disappear into noise on ROC curve. When positives are rare, PR curve is right magnifying glass.
 
 <figure class="dg">
-<svg viewBox="0 0 480 282" role="img" aria-label="Two curve sketches. ROC plots true positive rate against false positive rate, with a random baseline on the diagonal at AUC 0.5. PR plots precision against recall, with a random baseline flat at the positive rate, 1 percent for fraud.">
+<svg viewBox="0 0 480 282" role="img" aria-label="Two curve sketches. ROC plots true positive rate against false positive rate, with a random baseline on the diagonal at AUC 0.5. PR plots precision against recall, with a random baseline flat at the positive rate, 1 percent for fraud."><title>Two curve sketches. ROC plots true positive rate against false positive rate, with a random baseline on the diagonal at AUC 0.5. PR plots precision against recall, with a random baseline flat at the positive rate, 1 percent for fraud.</title><desc>ROC compares against a 0.5 diagonal; PR compares against the positive rate, so rare-class gains stay visible.</desc>
 <text class="h" x="30" y="22">ROC</text>
 <line class="ln" x1="50" y1="40" x2="50" y2="220"/>
 <line class="ln" x1="50" y1="220" x2="230" y2="220"/>
@@ -353,7 +355,7 @@ Everything so far scores hard decisions — flag or not, rank right or not. But 
 Intuition comes from information theory. Log loss measures *surprise*. If model says "99% chance legitimate" and transaction is fraud, model is maximally surprised, and log loss hits hard. Math: if model gives probability 0.01 to true class, penalty is -log(0.01) ≈ 4.6. If it gives 0.5, penalty is -log(0.5) ≈ 0.69. If it gives 0.99 and is correct, penalty is -log(0.99) ≈ 0.01.
 
 <figure class="dg">
-<svg viewBox="0 0 480 262" role="img" aria-label="Curve of penalty minus log p against the probability p given to the true class. At p 0.01 the penalty is 4.6, at 0.5 it is 0.69, and at 0.99 it is 0.01.">
+<svg viewBox="0 0 480 262" role="img" aria-label="Curve of penalty minus log p against the probability p given to the true class. At p 0.01 the penalty is 4.6, at 0.5 it is 0.69, and at 0.99 it is 0.01."><title>Curve of penalty minus log p against the probability p given to the true class. At p 0.01 the penalty is 4.6, at 0.5 it is 0.69, and at 0.99 it is 0.01.</title><desc>Confidently wrong costs 4.6; unsure costs 0.69; confidently right costs almost nothing.</desc>
 <line class="ln" x1="60" y1="26" x2="60" y2="214"/>
 <line class="ln" x1="60" y1="214" x2="450" y2="214"/>
 <text class="s m" x="54" y="218" text-anchor="end">0</text>
@@ -477,7 +479,7 @@ print(f"MAPE:  {mean_absolute_percentage_error(y_true_reg, y_pred_reg)*100:.1f}%
 ```
 
 <figure class="dg">
-<svg viewBox="0 0 480 276" role="img" aria-label="Five transactions with actual and predicted amounts. Errors are 10, 20, 15, 30 and 15, giving MAE 18, RMSE 19.2, R squared 0.971 and MAPE 5.0 percent. The miss of 30 adds 900 of the 1850 squared total.">
+<svg viewBox="0 0 480 276" role="img" aria-label="Five transactions with actual and predicted amounts. Errors are 10, 20, 15, 30 and 15, giving MAE 18, RMSE 19.2, R squared 0.971 and MAPE 5.0 percent. The miss of 30 adds 900 of the 1850 squared total."><title>Five transactions with actual and predicted amounts. Errors are 10, 20, 15, 30 and 15, giving MAE 18, RMSE 19.2, R squared 0.971 and MAPE 5.0 percent. The miss of 30 adds 900 of the 1850 squared total.</title><desc>Squaring makes the one 30 miss carry about half of the squared error, so RMSE sits above MAE.</desc>
 <line class="ln" x1="60" y1="30" x2="60" y2="214"/>
 <line class="ln" x1="60" y1="214" x2="300" y2="214"/>
 <text class="s m" x="54" y="208" text-anchor="end">200</text>

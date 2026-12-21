@@ -6,6 +6,8 @@ LLM output has no single right answer, so measuring "good" is hard. This section
 ## Picture
 ```mermaid
 flowchart LR
+    accTitle: LLM Evaluation
+    accDescr: Flowchart: Perplexity how surprised is the model; String match BLEU, ROUGE, BERTScore; Benchmarks MMLU, HumanEval, GSM8K; LLM-as-judge rubric, pairwise; Chatbot Arena blind ...
   A["Perplexity<br/>how surprised is the model"] --> B["String match<br/>BLEU, ROUGE, BERTScore"]
   B --> C["Benchmarks<br/>MMLU, HumanEval, GSM8K"]
   C --> D["LLM-as-judge<br/>rubric, pairwise"]
@@ -63,7 +65,7 @@ For each token in test sequence, model produces probability. We take log of that
 ```
 
 <figure class="dg">
-<svg viewBox="0 0 480 312" role="img" aria-label="Bar chart of surprise, minus log P, for four tokens: The 2.30, pizza 3.00, was 1.20, great 0.92. A dashed line marks the average 1.855. Perplexity is exp of 1.855, about 6.4.">
+<svg viewBox="0 0 480 312" role="img" aria-label="Bar chart of surprise, minus log P, for four tokens: The 2.30, pizza 3.00, was 1.20, great 0.92. A dashed line marks the average 1.855. Perplexity is exp of 1.855, about 6.4."><title>Bar chart of surprise, minus log P, for four tokens: The 2.30, pizza 3.00, was 1.20, great 0.92. A dashed line marks the average 1.855. Perplexity is exp of 1.855, about 6.4.</title><desc>Each bar is how surprised the model was by one token; the average surprise 1.855 gives perplexity e^1.855 ≈ 6.4.</desc>
 <text class="s ac" x="20" y="22">surprise = −log P</text>
 <line class="ln" x1="40" y1="200" x2="460" y2="200"/>
 <rect class="bxa" x="75" y="85" width="50" height="115"/>
@@ -112,7 +114,7 @@ Imagine gold-standard summary for pizza shop: *“Excellent pizza with notably s
 **BERTScore** tried to fix this. Instead of counting matching strings, it uses BERT embeddings to compute semantic similarity between tokens. “Excellent” and “love” have similar embeddings, so they get high similarity score. It catches paraphrases BLEU and ROUGE miss.
 
 <figure class="dg">
-<svg viewBox="0 0 480 262" role="img" aria-label="Word chips for the reference summary and the ReviewBot output. Solid lines join exact matches: pizza, slow, service. A dashed line joins Excellent and love, which only BERTScore counts as a match.">
+<svg viewBox="0 0 480 262" role="img" aria-label="Word chips for the reference summary and the ReviewBot output. Solid lines join exact matches: pizza, slow, service. A dashed line joins Excellent and love, which only BERTScore counts as a match."><title>Word chips for the reference summary and the ReviewBot output. Solid lines join exact matches: pizza, slow, service. A dashed line joins Excellent and love, which only BERTScore counts as a match.</title><desc>BLEU and ROUGE only see exact word matches (solid); BERTScore also links words with the same meaning (dashed).</desc>
 <text class="s m" x="20" y="22">reference</text>
 <rect class="bx" x="20" y="30" width="76.8" height="28" rx="4"/>
 <text class="s" x="58.4" y="48.2" text-anchor="middle">Excellent</text>
@@ -218,7 +220,7 @@ Paper that formalized this is **G-Eval** (2023). It showed LLM judges using chai
 But LLM judges have biases, and they’re not subtle. **Position bias**: in pairwise comparison, judges tend to prefer whichever response comes first (or last, depending on model). Fix: run every comparison twice with order swapped and check consistency. **Verbosity bias**: longer responses get higher scores, even when extra length is padding. Fix: explicitly instruct judge that conciseness matters and penalize unnecessary verbosity. **Self-preference bias**: if you use GPT-4 to judge GPT-4’s outputs, it rates them higher than equivalent outputs from Claude. Fix: use different model family as judge than model being evaluated.
 
 <figure class="dg">
-<svg viewBox="0 0 480 346" role="img" aria-label="The judge LLM reads the reviews and summary with a four-part rubric and returns scores: accuracy 5, completeness 4, conciseness 5, coherence 5. Below, a pairwise test runs twice with the order swapped; the same winner means the result holds, a flip means position bias.">
+<svg viewBox="0 0 480 346" role="img" aria-label="The judge LLM reads the reviews and summary with a four-part rubric and returns scores: accuracy 5, completeness 4, conciseness 5, coherence 5. Below, a pairwise test runs twice with the order swapped; the same winner means the result holds, a flip means position bias."><title>The judge LLM reads the reviews and summary with a four-part rubric and returns scores: accuracy 5, completeness 4, conciseness 5, coherence 5. Below, a pairwise test runs twice with the order swapped; the same winner means the result holds, a flip means position bias.</title><desc>A rubric turns the judge into scores; swapping the order of a pair is the check for position bias.</desc>
 <defs><marker id="b1210c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bx" x="20" y="18" width="150" height="46" rx="6"/>
 <text class="s" x="95" y="37.4" text-anchor="middle">3 reviews +</text>
@@ -318,7 +320,7 @@ Chatbot Arena applies this to LLMs. User types prompt and receives responses fro
 Trace one battle with ReviewBot framing. User submits three pizza reviews and asks for summary. Model A returns terse “Good pizza, bad service.” Model B returns ReviewBot’s more detailed summary. User picks Model B. If Model A had higher Elo going in, it loses more rating points than if it were already lower-rated. This self-correcting property makes system work — early mistakes get washed out as more data accumulates.
 
 <figure class="dg">
-<svg viewBox="0 0 480 250" role="img" aria-label="Two cases where model B beats model A. If A was rated higher, A loses a lot of rating and B gains a lot. If A was rated lower, A loses a little and B gains a little.">
+<svg viewBox="0 0 480 250" role="img" aria-label="Two cases where model B beats model A. If A was rated higher, A loses a lot of rating and B gains a lot. If A was rated lower, A loses a little and B gains a little."><title>Two cases where model B beats model A. If A was rated higher, A loses a lot of rating and B gains a lot. If A was rated lower, A loses a little and B gains a little.</title><desc>The same win moves ratings a lot when it is an upset and only a little when it was expected.</desc>
 <defs><marker id="b1210dw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker><marker id="b1210do" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="22">Same battle result: B beats A</text>
 <text class="s m" x="20" y="52">Case 1: A was rated higher (upset)</text>
@@ -364,7 +366,7 @@ Contamination problem has a few dimensions. **Direct contamination** happens whe
 Detection is hard. You’d need access to full training dataset, which most model providers don’t share. Some mitigation strategies: use benchmarks that rotate questions (LiveBench, which refreshes monthly). Insert **canary strings** — unique, never-before-published text snippets — into test set and check whether model can reproduce them (if it can, test data leaked). Create your own eval set from scratch, since data you wrote yesterday can’t be in model trained last year. Use time-based splits: evaluate on inputs from after model’s training cutoff date.
 
 <figure class="dg">
-<svg viewBox="0 0 480 268" role="img" aria-label="Timeline with the training cutoff. Before it: direct copies of test questions, indirect blog posts on the answers, and temporal leaks where a clean benchmark is crawled later; these may be in training data. After it: your own new eval set and inputs dated after the cutoff, which the model never saw.">
+<svg viewBox="0 0 480 268" role="img" aria-label="Timeline with the training cutoff. Before it: direct copies of test questions, indirect blog posts on the answers, and temporal leaks where a clean benchmark is crawled later; these may be in training data. After it: your own new eval set and inputs dated after the cutoff, which the model never saw."><title>Timeline with the training cutoff. Before it: direct copies of test questions, indirect blog posts on the answers, and temporal leaks where a clean benchmark is crawled later; these may be in training data. After it: your own new eval set and inputs dated after the cutoff, which the model never saw.</title><desc>Anything published before the cutoff may be in the training data; data made after it is safe to test on.</desc>
 <defs><marker id="b1210e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <path class="ln dash" d="M290,30 V180"/>
 <text class="s m" x="290" y="22" text-anchor="middle">training cutoff</text>
@@ -434,7 +436,7 @@ kappa = cohen_kappa_score(annotator_1, annotator_2, weights="quadratic")
 ```
 
 <figure class="dg">
-<svg viewBox="0 0 480 238" role="img" aria-label="Two annotators rate 10 summaries. They give the same score on 6 items and differ by one point on the other 4. Below, the Cohen kappa scale: under 0.4 poor, 0.4 to 0.6 moderate, 0.6 to 0.8 substantial, over 0.8 excellent.">
+<svg viewBox="0 0 480 238" role="img" aria-label="Two annotators rate 10 summaries. They give the same score on 6 items and differ by one point on the other 4. Below, the Cohen kappa scale: under 0.4 poor, 0.4 to 0.6 moderate, 0.6 to 0.8 substantial, over 0.8 excellent."><title>Two annotators rate 10 summaries. They give the same score on 6 items and differ by one point on the other 4. Below, the Cohen kappa scale: under 0.4 poor, 0.4 to 0.6 moderate, 0.6 to 0.8 substantial, over 0.8 excellent.</title><desc>The two annotators match on 6 of 10 items and miss by one point on the rest; kappa grades agreement after removing chance.</desc>
 <text class="s m" x="20" y="36">annot. 1</text>
 <text class="s m" x="20" y="66">annot. 2</text>
 <rect class="bxo" x="110" y="18" width="36" height="28"/>
@@ -548,7 +550,7 @@ Most powerful pattern for growing custom evals is **eval flywheel**: ship produc
 ```
 
 <figure class="dg">
-<svg viewBox="0 0 480 278" role="img" aria-label="A cycle: Deploy, users find failures, add each failure as an eval case, improve the model or prompt, run the full eval suite, deploy again. In the middle: start with 50 cases, 300 plus after 6 months, each incident becomes a test.">
+<svg viewBox="0 0 480 278" role="img" aria-label="A cycle: Deploy, users find failures, add each failure as an eval case, improve the model or prompt, run the full eval suite, deploy again. In the middle: start with 50 cases, 300 plus after 6 months, each incident becomes a test."><title>A cycle: Deploy, users find failures, add each failure as an eval case, improve the model or prompt, run the full eval suite, deploy again. In the middle: start with 50 cases, 300 plus after 6 months, each incident becomes a test.</title><desc>Every production failure becomes a test case, so the eval set keeps growing round after round.</desc>
 <defs><marker id="b1210ga" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bxa" x="165" y="20" width="150" height="40" rx="6"/>
 <text x="240" y="44.9" text-anchor="middle">Deploy</text>
@@ -591,7 +593,7 @@ Favorite part of this problem: despite years of work, no one has clean solution.
 I still trip on this. I’ll optimize prompt for two days, watch LLM-judge score climb from 3.8 to 4.3, celebrate, then discover “improvement” came from model producing longer, more hedged responses that judge likes but users find annoying. Score went up. Product got worse. Tension never fully goes away.
 
 <figure class="dg">
-<svg viewBox="0 0 480 252" role="img" aria-label="Sketch over two days of prompt tuning: the LLM-judge score climbs from 3.8 to 4.3 while the value users get goes down, because answers became longer and more hedged.">
+<svg viewBox="0 0 480 252" role="img" aria-label="Sketch over two days of prompt tuning: the LLM-judge score climbs from 3.8 to 4.3 while the value users get goes down, because answers became longer and more hedged."><title>Sketch over two days of prompt tuning: the LLM-judge score climbs from 3.8 to 4.3 while the value users get goes down, because answers became longer and more hedged.</title><desc>The judge score rises while real user value falls: the measure became the target.</desc>
 <line class="ln" x1="50" y1="40" x2="50" y2="190"/>
 <line class="ln" x1="50" y1="190" x2="450" y2="190"/>
 <path class="la" d="M60,160 C160,150 300,90 440,60"/>

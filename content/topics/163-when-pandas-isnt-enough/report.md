@@ -43,7 +43,7 @@ The boundary between what pandas can handle well and what stops pandas from bein
 - pandas `apply` group-by: 6.46s vs 0.16s Polars, 0.14s DuckDB (40–47x faster).
 
 <figure class="dg">
-<svg viewBox="0 0 440 216" role="img" aria-label="Bar chart, 10 million rows. Group-by: Polars 2.86 s, DuckDB 3.91 s, pandas 16.39 s. Joins: Polars 3.16 s, DuckDB 10.46 s, pandas 11.85 s.">
+<svg viewBox="0 0 440 216" role="img" aria-label="Bar chart, 10 million rows. Group-by: Polars 2.86 s, DuckDB 3.91 s, pandas 16.39 s. Joins: Polars 3.16 s, DuckDB 10.46 s, pandas 11.85 s."><title>Bar chart, 10 million rows. Group-by: Polars 2.86 s, DuckDB 3.91 s, pandas 16.39 s. Joins: Polars 3.16 s, DuckDB 10.46 s, pandas 11.85 s.</title><desc>Uvik benchmark, shorter is faster: pandas is the slowest at both group-by and joins.</desc>
 <text class="h" x="20" y="24">10M-row group-by</text>
 <text class="s" x="84" y="49" text-anchor="end">Polars</text>
 <rect class="bxa" x="90" y="36" width="48.6" height="17" rx="2"/>
@@ -71,7 +71,7 @@ The boundary between what pandas can handle well and what stops pandas from bein
 - **50M rows with a 5.84 GiB memory cap: pandas ran out of memory while loading. Polars finished 9 of 10. DuckDB finished all 10** (32.3s for q1–q9, 16.30s for q10).
 
 <figure class="dg">
-<svg viewBox="0 0 440 218" role="img" aria-label="Ten queries on 50 million rows under a 5.84 GiB memory cap: DuckDB finished 10 of 10, Polars 9 of 10, pandas ran out of memory while loading.">
+<svg viewBox="0 0 440 218" role="img" aria-label="Ten queries on 50 million rows under a 5.84 GiB memory cap: DuckDB finished 10 of 10, Polars 9 of 10, pandas ran out of memory while loading."><title>Ten queries on 50 million rows under a 5.84 GiB memory cap: DuckDB finished 10 of 10, Polars 9 of 10, pandas ran out of memory while loading.</title><desc>Under the same memory cap, only DuckDB finished every query; pandas could not even load the data.</desc>
 <text class="h" x="20" y="24">50M rows, 5.84 GiB cap: queries done</text>
 <text class="s" x="84" y="60" text-anchor="end">DuckDB</text>
 <rect class="bxo" x="92" y="44" width="22" height="22" rx="3"/>
@@ -123,7 +123,7 @@ The boundary between what pandas can handle well and what stops pandas from bein
 - Decision guide: "Use Polars for fast DataFrame code in Python on one machine. Use DuckDB when your team prefers SQL, when you query Parquet files directly or when the data is close to or bigger than your RAM. Keep pandas for small data and for libraries that expect pandas objects."
 
 <figure class="dg">
-<svg viewBox="0 0 440 334" role="img" aria-label="Decision tree: small data or pandas-only libraries lead to pandas; SQL, direct Parquet queries or data near RAM size lead to DuckDB; otherwise Polars. DuckDB results go to pandas with to_df and to Polars with pl.">
+<svg viewBox="0 0 440 334" role="img" aria-label="Decision tree: small data or pandas-only libraries lead to pandas; SQL, direct Parquet queries or data near RAM size lead to DuckDB; otherwise Polars. DuckDB results go to pandas with to_df and to Polars with pl."><title>Decision tree: small data or pandas-only libraries lead to pandas; SQL, direct Parquet queries or data near RAM size lead to DuckDB; otherwise Polars. DuckDB results go to pandas with to_df and to Polars with pl.</title><desc>Pick the tool by data size and team habit; results still move between them cheaply through Arrow.</desc>
 <defs><marker id="d162a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="d162b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker><marker id="d162c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bx" x="20" y="14" width="280" height="46" rx="5"/>
 <text x="160.0" y="32.9" text-anchor="middle">Small data, or a library</text>

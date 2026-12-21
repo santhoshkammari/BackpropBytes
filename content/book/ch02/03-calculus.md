@@ -8,6 +8,8 @@ Calculus tells each parameter which way to move and how much. The chain rule, ap
 
 ```mermaid
 flowchart LR
+    accTitle: Calculus
+    accDescr: Flowchart: Nudge test derivative; Rules power, product; Chain rule multiply local slopes; Gradient vector of partials; Jacobian and Hessian; Taylor expansion; ...
   A["Nudge test<br/>derivative"] --> B["Rules<br/>power, product"]
   B --> C["Chain rule<br/>multiply local slopes"]
   C --> D["Gradient<br/>vector of partials"]
@@ -32,7 +34,7 @@ Imagine house-price model from square footage. One weight, w. Prediction is: pre
 Now nudge w. Increase from 100 to 100.001. Run prediction again. Loss changes to 4,998. Nudge of 0.001 in w caused change of −2 in loss. Ratio of those changes — output wobble per unit input wobble — is **derivative**. Formally, if loss is function L(w), derivative is L'(w) = lim(h→0) [L(w+h) − L(w)] / h. Geometrically: slope of tangent line at current position.
 
 <figure class="dg">
-<svg viewBox="0 0 460 280" role="img" aria-label="Loss curve L(w) with the tangent at w = 100. Nudging w by 0.001 changes the loss by minus 2, so the slope, the derivative, is minus 2000.">
+<svg viewBox="0 0 460 280" role="img" aria-label="Loss curve L(w) with the tangent at w = 100. Nudging w by 0.001 changes the loss by minus 2, so the slope, the derivative, is minus 2000."><title>Loss curve L(w) with the tangent at w = 100. Nudging w by 0.001 changes the loss by minus 2, so the slope, the derivative, is minus 2000.</title><desc>The derivative is the slope of the tangent: a tiny nudge of w, divided into the change in loss it causes.</desc>
 <path class="ln" d="M40,30 V250 H430"/>
 <text class="s m" x="46" y="40">L(w)</text>
 <text class="s m" x="428" y="268" text-anchor="end">w</text>
@@ -78,7 +80,7 @@ Build toward it. Extend house model to two steps. First compute raw score: z = w
 For two-step model: dL/dw = dL/da × da/dz × dz/dw. Three factors. Each is local derivative, easy to compute. dL/da tells how loss reacts to activation output. da/dz tells how activation reacts to input. dz/dw tells how raw score reacts to weight. Chain rule multiplies local sensitivities into global sensitivity — how loss at very end reacts to weight at very beginning.
 
 <figure class="dg">
-<svg viewBox="0 0 480 250" role="img" aria-label="Forward: w goes to z = w times x, then a = sigmoid(z), then loss L. Backward: the local slopes dL/da, da/dz and dz/dw flow back and multiply to give dL/dw.">
+<svg viewBox="0 0 480 250" role="img" aria-label="Forward: w goes to z = w times x, then a = sigmoid(z), then loss L. Backward: the local slopes dL/da, da/dz and dz/dw flow back and multiply to give dL/dw."><title>Forward: w goes to z = w times x, then a = sigmoid(z), then loss L. Backward: the local slopes dL/da, da/dz and dz/dw flow back and multiply to give dL/dw.</title><desc>Values flow forward; local slopes flow back and multiply into dL/dw.</desc>
 <defs><marker id="b0203ba" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="b0203bo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="s ac" x="20" y="22">forward: compute values</text>
 <rect class="bxa" x="20" y="40" width="84" height="44" rx="5"/>
@@ -121,7 +123,7 @@ Now stack partial derivatives into vector: ∇L = [∂L/∂w₁, ∂L/∂w₂]. 
 Key insight for optimization: to minimize loss, walk opposite gradient. If gradient points northeast, step southwest. That is gradient descent in one sentence. **Directional derivative** tells rate of change in any direction — dot product of gradient with chosen direction vector. Gradient direction gives maximum directional derivative. It is steepest way uphill, so negative gradient is steepest way downhill.
 
 <figure class="dg">
-<svg viewBox="0 0 460 280" role="img" aria-label="Loss contours around the minimum. At a point the gradient arrow points uphill, at right angles to the contour. Steps along minus the gradient walk down to the minimum.">
+<svg viewBox="0 0 460 280" role="img" aria-label="Loss contours around the minimum. At a point the gradient arrow points uphill, at right angles to the contour. Steps along minus the gradient walk down to the minimum."><title>Loss contours around the minimum. At a point the gradient arrow points uphill, at right angles to the contour. Steps along minus the gradient walk down to the minimum.</title><desc>The gradient points straight uphill across the contours; gradient descent steps the other way, again and again.</desc>
 <defs><marker id="b0203cw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker></defs>
 <ellipse class="ln" cx="210" cy="150" rx="60.0" ry="30.0"/>
 <ellipse class="ln" cx="210" cy="150" rx="110.0" ry="55.0"/>
@@ -208,7 +210,7 @@ Update rule becomes: w\_new = w − α × ∇L(w). That is gradient descent. Der
 Learning rate α controls how far we trust linear approximation. Too large, and step goes beyond valid region — loss may increase, training may oscillate or diverge. Too small, and progress crawls, wasting thousands of iterations. Think of Taylor expansion as tangent plane touching loss surface at one point. Plane guides few nearby steps, but wander too far and real surface curves away. Learning rate keeps you inside zone where approximation holds.
 
 <figure class="dg">
-<svg viewBox="0 0 460 290" role="img" aria-label="At the current w the tangent line points downhill. A small step lands where the curve still matches the tangent and loss drops. A big step goes past the bottom, where the real curve is higher than at the start.">
+<svg viewBox="0 0 460 290" role="img" aria-label="At the current w the tangent line points downhill. A small step lands where the curve still matches the tangent and loss drops. A big step goes past the bottom, where the real curve is higher than at the start."><title>At the current w the tangent line points downhill. A small step lands where the curve still matches the tangent and loss drops. A big step goes past the bottom, where the real curve is higher than at the start.</title><desc>The tangent is only trusted near the current point: a small step lowers the loss, a big step overshoots and raises it.</desc>
 <defs><marker id="b0203eo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker><marker id="b0203ew" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker></defs>
 <path class="ln" d="M40,24 V260 H440"/>
 <text class="s m" x="46" y="36">L(w)</text>
@@ -285,7 +287,7 @@ Remember hiking analogy — follow slope downhill to find valley. Now make terra
 When network has many layers, gradient at each layer is product of local derivatives from every layer above it. If each local derivative is less than 1, product shrinks exponentially. Sigmoid activations are worst offender — maximum derivative is 0.25. Twenty sigmoid layers give gradient multiplied by 0.25²⁰ ≈ 10⁻¹². Early layers receive signal so faint they cannot learn. Loss flatlining after many epochs often traces back to vanishing gradients.
 
 <figure class="dg">
-<svg viewBox="0 0 460 290" role="img" aria-label="Log-scale chart: gradient size after k sigmoid layers is at most 0.25 to the power k, falling to about 10 to the minus 12 at 20 layers. Active ReLU layers keep it at 1.">
+<svg viewBox="0 0 460 290" role="img" aria-label="Log-scale chart: gradient size after k sigmoid layers is at most 0.25 to the power k, falling to about 10 to the minus 12 at 20 layers. Active ReLU layers keep it at 1."><title>Log-scale chart: gradient size after k sigmoid layers is at most 0.25 to the power k, falling to about 10 to the minus 12 at 20 layers. Active ReLU layers keep it at 1.</title><desc>Each sigmoid layer multiplies the gradient by at most 0.25, so after 20 layers almost nothing is left.</desc>
 <path class="ln" d="M70,30 V230 H430"/>
 <path class="gr" d="M70,40.0 H420"/>
 <text class="s m" x="64" y="44" text-anchor="end">10⁰</text>
@@ -398,7 +400,7 @@ for name, param in model.named_parameters():
 ```
 
 <figure class="dg">
-<svg viewBox="0 0 480 310" role="img" aria-label="Graph for L = x0 squared + 3 x0 x1 at x0 = 1, x1 = 2. Forward values: x0 squared = 1, x0 x1 = 2, times 3 = 6, L = 7. Backward: x0 gets 2 from the square path and 6 from the product path, total 8; x1 gets 3.">
+<svg viewBox="0 0 480 310" role="img" aria-label="Graph for L = x0 squared + 3 x0 x1 at x0 = 1, x1 = 2. Forward values: x0 squared = 1, x0 x1 = 2, times 3 = 6, L = 7. Backward: x0 gets 2 from the square path and 6 from the product path, total 8; x1 gets 3."><title>Graph for L = x0 squared + 3 x0 x1 at x0 = 1, x1 = 2. Forward values: x0 squared = 1, x0 x1 = 2, times 3 = 6, L = 7. Backward: x0 gets 2 from the square path and 6 from the product path, total 8; x1 gets 3.</title><desc>One backward pass sends a slope down every edge; x₀ adds its two paths (2 + 6 = 8), matching x.grad = [8, 3].</desc>
 <defs><marker id="b0203fa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bxa" x="20" y="54" width="80" height="44" rx="5"/>
 <text class="mono" x="60" y="71.9" text-anchor="middle">x₀</text>
@@ -450,7 +452,7 @@ Now gradient ∂L/∂z\_i. You need derivatives through log and softmax. This in
 Gradient of cross-entropy loss with respect to logits is predicted probability minus true label. That is it. Jacobian, logarithm, summation — everything cancels into ŷ − y.
 
 <figure class="dg">
-<svg viewBox="0 0 480 292" role="img" aria-label="Example with 3 classes: predicted probabilities 0.7, 0.2, 0.1; true class is class 1, one-hot 0, 1, 0. The gradient y-hat minus y is 0.7, minus 0.8, 0.1.">
+<svg viewBox="0 0 480 292" role="img" aria-label="Example with 3 classes: predicted probabilities 0.7, 0.2, 0.1; true class is class 1, one-hot 0, 1, 0. The gradient y-hat minus y is 0.7, minus 0.8, 0.1."><title>Example with 3 classes: predicted probabilities 0.7, 0.2, 0.1; true class is class 1, one-hot 0, 1, 0. The gradient y-hat minus y is 0.7, minus 0.8, 0.1.</title><desc>The gradient on the logits is just ŷ − y: push the true class up (−0.8 means raise it) and the others down.</desc>
 <text class="s m" x="20" y="22">example: 3 classes, true class = 1</text>
 <text class="s mono" x="86" y="46" text-anchor="middle">ŷ softmax</text>
 <path class="ln" d="M20,150 H152"/>

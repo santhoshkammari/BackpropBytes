@@ -187,7 +187,7 @@ request. So the frontend splits each batch into per-request queues. The
 whole batch. (Contracts: serving-engine §4, sampling §5.)
 
 <figure class="dg">
-<svg viewBox="0 0 480 334" role="img" aria-label="The engine core sends one batch per step with outputs for requests A, B and C. OutputProcessor.process_outputs is the only loop over the batch; it splits the batch into one queue per request, and each queue streams to its own client.">
+<svg viewBox="0 0 480 334" role="img" aria-label="The engine core sends one batch per step with outputs for requests A, B and C. OutputProcessor.process_outputs is the only loop over the batch; it splits the batch into one queue per request, and each queue streams to its own client."><title>The engine core sends one batch per step with outputs for requests A, B and C. OutputProcessor.process_outputs is the only loop over the batch; it splits the batch into one queue per request, and each queue streams to its own client.</title><desc>The engine core speaks in whole batches; the frontend splits each batch into one stream per request.</desc>
 <defs><marker id="d232a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="d232b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="s m" x="20" y="22">EngineCoreOutputs: one batch per step</text>
 <rect class="bx" x="20" y="32" width="440" height="48" rx="6"/>
@@ -241,7 +241,7 @@ back on the next loop. The engine never talks to clients. It talks only to the
 scheduler (in) and the worker (out). (Contracts: scheduling §5.)
 
 <figure class="dg">
-<svg viewBox="0 0 480 372" role="img" aria-label="One EngineCore.step call, time going down. The CPU schedules, launches execute_model without blocking, builds the grammar bitmask while the GPU runs the forward pass, waits on the result, calls sample_tokens, then processes aborts and updates the scheduler from the output.">
+<svg viewBox="0 0 480 372" role="img" aria-label="One EngineCore.step call, time going down. The CPU schedules, launches execute_model without blocking, builds the grammar bitmask while the GPU runs the forward pass, waits on the result, calls sample_tokens, then processes aborts and updates the scheduler from the output."><title>One EngineCore.step call, time going down. The CPU schedules, launches execute_model without blocking, builds the grammar bitmask while the GPU runs the forward pass, waits on the result, calls sample_tokens, then processes aborts and updates the scheduler from the output.</title><desc>Time goes down. The CPU builds the grammar bitmask while the GPU runs the forward pass, so the two overlap.</desc>
 <defs><marker id="d232c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="d232d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="105" y="22" text-anchor="middle">engine core (CPU)</text>
 <text class="h" x="390" y="22" text-anchor="middle">worker (GPU)</text>
@@ -303,7 +303,7 @@ The formula is at `vllm/v1/core/sched/scheduler.py:703`. It subtracts what the
 request already computed. The remainder is what it needs this step.
 
 <figure class="dg">
-<svg viewBox="0 0 480 320" role="img" aria-label="Two token rows with the num_computed_tokens cursor. In prefill the cursor sits inside the prompt after a prefix-cache hit; the rest of the prompt is num_new_tokens, and chunked prefill runs only part of it this step. In decode the cursor sits before the newest output token; num_new_tokens is that token plus the draft tokens.">
+<svg viewBox="0 0 480 320" role="img" aria-label="Two token rows with the num_computed_tokens cursor. In prefill the cursor sits inside the prompt after a prefix-cache hit; the rest of the prompt is num_new_tokens, and chunked prefill runs only part of it this step. In decode the cursor sits before the newest output token; num_new_tokens is that token plus the draft tokens."><title>Two token rows with the num_computed_tokens cursor. In prefill the cursor sits inside the prompt after a prefix-cache hit; the rest of the prompt is num_new_tokens, and chunked prefill runs only part of it this step. In decode the cursor sits before the newest output token; num_new_tokens is that token plus the draft tokens.</title><desc>One cursor, num_computed_tokens, decides both the work for this step and whether the request is in prefill or decode.</desc>
 <text class="h" x="20" y="22">prefill: computed &lt; prompt length</text>
 <text class="s ok" x="76" y="44" text-anchor="middle">prefix hit</text>
 <text class="s ac" x="202" y="44" text-anchor="middle">this step</text>
@@ -397,7 +397,7 @@ whole mechanism for prefix caching. The hasher is `hash_block_tokens`
 (`kv_cache_utils.py:656`).
 
 <figure class="dg">
-<svg viewBox="0 0 480 330" role="img" aria-label="Requests A and B share a prefix. Each block hash chains over the parent hash and the block's token ids, so both get hashes h0 and h1 for the first two blocks and point to the same physical blocks b0 and b1, which have ref count 2. Block b3 has ref count 0 but keeps its hash; it is evicted only when it is handed out again.">
+<svg viewBox="0 0 480 330" role="img" aria-label="Requests A and B share a prefix. Each block hash chains over the parent hash and the block's token ids, so both get hashes h0 and h1 for the first two blocks and point to the same physical blocks b0 and b1, which have ref count 2. Block b3 has ref count 0 but keeps its hash; it is evicted only when it is handed out again."><title>Requests A and B share a prefix. Each block hash chains over the parent hash and the block's token ids, so both get hashes h0 and h1 for the first two blocks and point to the same physical blocks b0 and b1, which have ref count 2. Block b3 has ref count 0 but keeps its hash; it is evicted only when it is handed out again.</title><desc>Equal prefixes give equal hashes, so two requests point at the same blocks; a freed block keeps its hash until it is reused.</desc>
 <defs><marker id="d232e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="d232f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="22">block hash chain</text>
 <text x="20" y="62">req A</text>
@@ -613,7 +613,7 @@ NONE       -> self.model(...)     (pure eager)
 The mode resolves once, in `initialize_kv_cache`. (Contracts: model-execution §1.)
 
 <figure class="dg">
-<svg viewBox="0 0 480 304" role="img" aria-label="Three dispatch modes over the same stack of other ops and attention. FULL runs the whole forward as one graph on a padded batch. PIECEWISE runs the ops between attention calls as graph pieces and runs attention eagerly. NONE runs everything eagerly.">
+<svg viewBox="0 0 480 304" role="img" aria-label="Three dispatch modes over the same stack of other ops and attention. FULL runs the whole forward as one graph on a padded batch. PIECEWISE runs the ops between attention calls as graph pieces and runs attention eagerly. NONE runs everything eagerly."><title>Three dispatch modes over the same stack of other ops and attention. FULL runs the whole forward as one graph on a padded batch. PIECEWISE runs the ops between attention calls as graph pieces and runs attention eagerly. NONE runs everything eagerly.</title><desc>Highlighted boxes replay a captured CUDA graph; plain boxes run eagerly, op by op.</desc>
 <text class="h" x="90" y="22" text-anchor="middle">FULL</text>
 <text class="h" x="240" y="22" text-anchor="middle">PIECEWISE</text>
 <text class="h" x="390" y="22" text-anchor="middle">NONE</text>
@@ -663,7 +663,7 @@ Selection:
 - Else: no Triton -> V1; unsupported features -> V1; otherwise V2 (default).
 
 <figure class="dg">
-<svg viewBox="0 0 480 346" role="img" aria-label="Decision tree for the runner switch. HiSparse or watermarking forces V2. Else the VLLM_USE_V2_MODEL_RUNNER env decides if set. Else missing Triton gives V1, an unsupported feature gives V1, and otherwise V2 is the default.">
+<svg viewBox="0 0 480 346" role="img" aria-label="Decision tree for the runner switch. HiSparse or watermarking forces V2. Else the VLLM_USE_V2_MODEL_RUNNER env decides if set. Else missing Triton gives V1, an unsupported feature gives V1, and otherwise V2 is the default."><title>Decision tree for the runner switch. HiSparse or watermarking forces V2. Else the VLLM_USE_V2_MODEL_RUNNER env decides if set. Else missing Triton gives V1, an unsupported feature gives V1, and otherwise V2 is the default.</title><desc>The worker asks these questions in order; the first yes picks the runner class.</desc>
 <defs><marker id="d232g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="d232h" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bx" x="20" y="20" width="280" height="38" rx="6"/><text class="mono" x="160" y="44" text-anchor="middle">HiSparse or watermarking?</text>
 <rect class="bx" x="20" y="84" width="280" height="38" rx="6"/><text class="mono" x="160" y="108" text-anchor="middle">VLLM_USE_V2_MODEL_RUNNER set?</text>

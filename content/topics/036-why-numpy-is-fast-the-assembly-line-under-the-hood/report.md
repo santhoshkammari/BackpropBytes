@@ -87,7 +87,7 @@ NumPy:
 ```
 
 <figure class="dg">
-<svg viewBox="0 0 480 226" role="img" aria-label="Time sketch for 4 items: the Python loop repeats four steps (decode, PyObject, dispatch, store) for each item, 16 steps in all. NumPy makes one call and then one C loop adds all 4 values.">
+<svg viewBox="0 0 480 226" role="img" aria-label="Time sketch for 4 items: the Python loop repeats four steps (decode, PyObject, dispatch, store) for each item, 16 steps in all. NumPy makes one call and then one C loop adds all 4 values."><title>Time sketch for 4 items: the Python loop repeats four steps (decode, PyObject, dispatch, store) for each item, 16 steps in all. NumPy makes one call and then one C loop adds all 4 values.</title><desc>The Python loop pays four interpreter steps per item; NumPy pays one call, then a tight C loop over the buffer (sketch, not to scale).</desc>
 <defs><marker id="d047am0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="24">Python loop: 4 items</text>
 <rect class="bxw" x="20" y="36" width="24" height="30" rx="3"/>
@@ -146,7 +146,7 @@ NumPy:
 4. **BLAS.** Linear algebra offloaded to tuned libraries (OpenBLAS, MKL).
 
 <figure class="dg">
-<svg viewBox="0 0 480 300" role="img" aria-label="SIMD: adding 1 to eight float64 values takes 8 scalar adds, 2 AVX2 adds with 4 lanes each, or 1 AVX-512 add with 8 lanes.">
+<svg viewBox="0 0 480 300" role="img" aria-label="SIMD: adding 1 to eight float64 values takes 8 scalar adds, 2 AVX2 adds with 4 lanes each, or 1 AVX-512 add with 8 lanes."><title>SIMD: adding 1 to eight float64 values takes 8 scalar adds, 2 AVX2 adds with 4 lanes each, or 1 AVX-512 add with 8 lanes.</title><desc>A wider register adds more side-by-side values in one instruction, which only works when the values are contiguous and of one type.</desc>
 <defs><marker id="d047bm0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="24">a[0:8] + 1, float64 values</text>
 <text class="s" x="20" y="54">scalar: 1 value per add</text>
@@ -215,7 +215,7 @@ NumPy:
 - Python loop vs NumPy: 10x-100x depending on expression.
 
 <figure class="dg">
-<svg viewBox="0 0 480 336" role="img" aria-label="One 64-byte cache line holds 8 float64 values of a NumPy array. A Python list holds pointers; each float object lives in a different place, so each fetched line brings about 1 useful value.">
+<svg viewBox="0 0 480 336" role="img" aria-label="One 64-byte cache line holds 8 float64 values of a NumPy array. A Python list holds pointers; each float object lives in a different place, so each fetched line brings about 1 useful value."><title>One 64-byte cache line holds 8 float64 values of a NumPy array. A Python list holds pointers; each float object lives in a different place, so each fetched line brings about 1 useful value.</title><desc>Contiguous float64 values fill a 64-byte cache line 8 at a time; a list of pointers sends each read to a different line.</desc>
 <defs><marker id="d047cm0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="d047cm1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="24">NumPy array: values side by side</text>
 <rect class="bxo" x="20" y="38" width="52" height="34" rx="0"/>

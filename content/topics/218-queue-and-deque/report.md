@@ -12,7 +12,7 @@ A **queue** is a linear data structure that serves items in the order they arriv
 The contrast that defines the lane: a **stack** is LIFO (last in, first out, one end only) — items 214–217; a **queue** is FIFO (first in, first out, two ends, one add side, one remove side). "Unlikely to a queue, a stack follows the LIFO principle – the last element added to the stack is the first element removed." (interviewing.io.) This is the flip side of everything in 214–217: same linear container, opposite end-access rule.
 
 <figure class="dg">
-<svg viewBox="0 0 440 232" role="img" aria-label="Queue: items 1, 2, 3 in a row; enqueue adds at the rear on the right, dequeue removes 1 from the front on the left. Stack: items 1, 2, 3; push and pop both happen at the top on the right, so pop removes 3.">
+<svg viewBox="0 0 440 232" role="img" aria-label="Queue: items 1, 2, 3 in a row; enqueue adds at the rear on the right, dequeue removes 1 from the front on the left. Stack: items 1, 2, 3; push and pop both happen at the top on the right, so pop removes 3."><title>Queue: items 1, 2, 3 in a row; enqueue adds at the rear on the right, dequeue removes 1 from the front on the left. Stack: items 1, 2, 3; push and pop both happen at the top on the right, so pop removes 3.</title><desc>A queue adds at one end and removes at the other (FIFO); a stack adds and removes at the same end (LIFO).</desc>
 <defs><marker id="d217aa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="d217ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="14" y="22">Queue (FIFO) vs stack (LIFO)</text>
 <text class="s m" x="14" y="48">queue</text>
@@ -51,7 +51,7 @@ The contrast that defines the lane: a **stack** is LIFO (last in, first out, one
 The single most common queue bug: building a queue on a plain Python list. "**If you implement a queue as a plain array and dequeue by removing element 0, every dequeue shifts all remaining elements down one position — that is O(n), not O(1).** Real implementations avoid this. A linked list with head and tail pointers gives O(1) at both ends. Or you keep the array and move *pointers* instead of data, which leads directly to the circular queue." (VizLearn.) "**A list is the wrong choice.** `list.pop(0)` shifts every remaining element, so it is O(n), and a loop dequeuing n items becomes O(n²). This is the single most common queue performance bug, and it is easy to miss because the code looks correct and works on small inputs." (VizLearn.) VizLearn proves it with a timing loop over 50,000 items ("the O(n) is a measurement, not a claim"); raising N to 200,000 shows the list version ~16× slower than the deque, not 4× (the quadratic gap).
 
 <figure class="dg">
-<svg viewBox="0 0 440 252" role="img" aria-label="list.pop(0) on a, b, c, d, e removes a and then moves b, c, d and e one slot left: 4 moves for 5 items, O(n). deque.popleft() removes a by moving the head pointer to b; nothing else moves, O(1).">
+<svg viewBox="0 0 440 252" role="img" aria-label="list.pop(0) on a, b, c, d, e removes a and then moves b, c, d and e one slot left: 4 moves for 5 items, O(n). deque.popleft() removes a by moving the head pointer to b; nothing else moves, O(1)."><title>list.pop(0) on a, b, c, d, e removes a and then moves b, c, d and e one slot left: 4 moves for 5 items, O(n). deque.popleft() removes a by moving the head pointer to b; nothing else moves, O(1).</title><desc>pop(0) shifts every other item one slot left on each dequeue; a deque only moves its head.</desc>
 <defs><marker id="d217bw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="14" y="22">Dequeue: shift data or move a pointer?</text>
 <text class="s mono wa" x="14" y="50">list.pop(0)</text>
@@ -119,7 +119,7 @@ def bfs(graph, start):
 "Swap `popleft()` for `pop()` and the same code becomes depth-first search. The data structure *is* the algorithm's traversal order." (VizLearn.)
 
 <figure class="dg">
-<svg viewBox="0 0 440 270" role="img" aria-label="A tree: A has children B and C; B has children D and E; C has child F. With a queue (popleft) the visit order is A, B, C, D, E, F, level by level. With a stack (pop) it is A, C, F, B, E, D, going deep first.">
+<svg viewBox="0 0 440 270" role="img" aria-label="A tree: A has children B and C; B has children D and E; C has child F. With a queue (popleft) the visit order is A, B, C, D, E, F, level by level. With a stack (pop) it is A, C, F, B, E, D, going deep first."><title>A tree: A has children B and C; B has children D and E; C has child F. With a queue (popleft) the visit order is A, B, C, D, E, F, level by level. With a stack (pop) it is A, C, F, B, E, D, going deep first.</title><desc>The same loop visits rings of equal distance with a queue, but dives down one branch with a stack.</desc>
 <text class="h" x="14" y="22">Same code, different order</text>
 <path class="ln" d="M220,61 L150,85"/>
 <path class="ln" d="M220,61 L290,85"/>
@@ -180,7 +180,7 @@ def bfs(graph, start):
 The second implementation (besides a linked list with head/tail) is a **fixed-size array with two indices that wrap via modulo**. "The modulo is what makes the buffer circular: index 4 of a 4-slot ring is index 0. Writing past the end wraps to the space the front has already vacated." "Dequeuing moves a pointer instead of moving data. That is the whole idea — the same fixed block of memory is reused forever, which is why ring buffers run in device drivers and audio pipelines." "A ring must track size separately: **head and tail meeting is ambiguous between full and empty.** Getting this wrong silently overwrites the oldest entry." (All VizLearn.) This is the "move pointers, not data" fix — the array version keeps the fixed block but advances `head`/`tail` instead of shifting elements, which is exactly what a plain-list pop(0) wastes.
 
 <figure class="dg">
-<svg viewBox="0 0 440 368" role="img" aria-label="A 4-slot ring. Empty: head 0, tail 0, size 0. Full after enqueue a, b, c, d: head 0, tail 0, size 4, the same head and tail as empty. After two dequeues: head 2, tail 0, size 2. Enqueue e writes slot 0 because 4 mod 4 is 0: head 2, tail 1, size 3.">
+<svg viewBox="0 0 440 368" role="img" aria-label="A 4-slot ring. Empty: head 0, tail 0, size 0. Full after enqueue a, b, c, d: head 0, tail 0, size 4, the same head and tail as empty. After two dequeues: head 2, tail 0, size 2. Enqueue e writes slot 0 because 4 mod 4 is 0: head 2, tail 1, size 3."><title>A 4-slot ring. Empty: head 0, tail 0, size 0. Full after enqueue a, b, c, d: head 0, tail 0, size 4, the same head and tail as empty. After two dequeues: head 2, tail 0, size 2. Enqueue e writes slot 0 because 4 mod 4 is 0: head 2, tail 1, size 3.</title><desc>Head and tail only move forward and wrap with mod 4; empty and full have the same head and tail, so size must be kept.</desc>
 <text class="h" x="14" y="22">Ring buffer, 4 slots</text>
 <text class="s m" x="14" y="40">tail = next slot to write</text>
 <text class="s" x="14" y="90">empty</text>
@@ -259,7 +259,7 @@ The problem that makes the two-ended advantage concrete — a deque acting as qu
 "The deque acts as a queue (removing expired windows from the front via `popleft`) and a stack (removing dominated elements from the back via `pop`) at the same time. **A pure queue cannot do the back removal. A pure stack cannot do the front expiration.**" (spacecomplexity.) LeetCode 239 is the canonical starting problem.
 
 <figure class="dg">
-<svg viewBox="0 0 440 372" role="img" aria-label="Sliding window maximum on 1, 3, -1, -3, 5, 3, 6, 7 with k = 3. The deque holds indexes whose values fall from front to back. Its contents by step: 0; 1; 1,2; 1,2,3; 4; 4,5; 6; 7. The front gives maxima 3, 3, 5, 5, 6, 7.">
+<svg viewBox="0 0 440 372" role="img" aria-label="Sliding window maximum on 1, 3, -1, -3, 5, 3, 6, 7 with k = 3. The deque holds indexes whose values fall from front to back. Its contents by step: 0; 1; 1,2; 1,2,3; 4; 4,5; 6; 7. The front gives maxima 3, 3, 5, 5, 6, 7."><title>Sliding window maximum on 1, 3, -1, -3, 5, 3, 6, 7 with k = 3. The deque holds indexes whose values fall from front to back. Its contents by step: 0; 1; 1,2; 1,2,3; 4; 4,5; 6; 7. The front gives maxima 3, 3, 5, 5, 6, 7.</title><desc>The deque keeps indexes with falling values; stale ones leave from the front, smaller ones from the back, and the front is the max.</desc>
 <text class="h" x="14" y="22">Window max, k = 3 (LeetCode 239)</text>
 <rect class="bx" x="80" y="34" width="38" height="26" rx="4"/>
 <text class="s mono" x="99" y="51.5" text-anchor="middle">1</text>

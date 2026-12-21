@@ -19,7 +19,7 @@ Why every matplotlib plot you ever wrote that "went somewhere you didn't expect"
 - "Pyplot provides the state-machine interface to the underlying object-oriented plotting library. The state-machine implicitly and automatically creates figures and axes to achieve the desired plot. For example: the first call to plt.plot will automatically create the necessary figure and axes to achieve the desired plot. Subsequent calls to plt.plot re-use the current axes and each add another line. Setting the title, legend, and axis labels also automatically use the current axes."
 
 <figure class="dg">
-<svg viewBox="0 0 446 244" role="img" aria-label="Four pyplot calls: the first plot makes Figure 1 and its Axes; the second plot, the title and the legend all go to that same current Axes, giving one Axes with two lines, a title and a legend.">
+<svg viewBox="0 0 446 244" role="img" aria-label="Four pyplot calls: the first plot makes Figure 1 and its Axes; the second plot, the title and the legend all go to that same current Axes, giving one Axes with two lines, a title and a legend."><title>Four pyplot calls: the first plot makes Figure 1 and its Axes; the second plot, the title and the legend all go to that same current Axes, giving one Axes with two lines, a title and a legend.</title><desc>Only the first call creates anything; every later call lands on the same hidden current Axes.</desc>
 <text class="s m" x="16" y="22">call</text>
 <text class="s m" x="150" y="22">what pyplot does</text>
 <text class="s m" x="380" y="22" text-anchor="middle">Figure 1</text>
@@ -60,7 +60,7 @@ Why every matplotlib plot you ever wrote that "went somewhere you didn't expect"
 - The demo's sequence is the trap itself: plot figure 1 (two subplots), plot figure 2, file the loss of the figure, then `plt.figure(1)` and draw figure 2's data on figure 1's first subplot — the failure mode the page documents.
 
 <figure class="dg">
-<svg viewBox="0 0 460 248" role="img" aria-label="Six pyplot steps: figure 1 with a top and bottom subplot, then figure 2, then back to figure 1, where step 6 plots into the top subplot of figure 1 next to step 2.">
+<svg viewBox="0 0 460 248" role="img" aria-label="Six pyplot steps: figure 1 with a top and bottom subplot, then figure 2, then back to figure 1, where step 6 plots into the top subplot of figure 1 next to step 2."><title>Six pyplot steps: figure 1 with a top and bottom subplot, then figure 2, then back to figure 1, where step 6 plots into the top subplot of figure 1 next to step 2.</title><desc>Numbers show where each step's plot lands: the current figure pointer jumps, and step 6 lands in Figure 1.</desc>
 <circle class="fm" cx="22" cy="40" r="10"/>
 <text class="s" x="22" y="44" text-anchor="middle">1</text>
 <text class="s mono" x="40" y="44">plt.figure(1)</text>
@@ -109,7 +109,7 @@ Why every matplotlib plot you ever wrote that "went somewhere you didn't expect"
 - "Be cognizant of this if running a script where you're creating a group of figures. You'll want to explicitly close each of them after use to avoid a MemoryError. By itself, plt.close() closes the current figure, plt.close(num) closes the figure number num, and plt.close('all') closes all the figure windows."
 
 <figure class="dg">
-<svg viewBox="0 0 440 272" role="img" aria-label="Each plt.subplots call adds a figure that stays in memory: after two calls get_fignums is 1 and 2, figure 2 current. plt.close closes the current figure, leaving 1; plt.close all leaves none.">
+<svg viewBox="0 0 440 272" role="img" aria-label="Each plt.subplots call adds a figure that stays in memory: after two calls get_fignums is 1 and 2, figure 2 current. plt.close closes the current figure, leaving 1; plt.close all leaves none."><title>Each plt.subplots call adds a figure that stays in memory: after two calls get_fignums is 1 and 2, figure 2 current. plt.close closes the current figure, leaving 1; plt.close all leaves none.</title><desc>Figures pile up until you close them; plt.close() drops only the current one, plt.close('all') drops all.</desc>
 <text class="s m" x="16" y="22">call</text>
 <text class="s m" x="270" y="22" text-anchor="middle">figures kept</text>
 <text class="s m" x="390" y="22" text-anchor="middle">get_fignums()</text>

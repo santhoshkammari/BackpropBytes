@@ -8,6 +8,8 @@ State space models come from control theory. They act like a linear RNN that can
 ## Picture
 ```mermaid
 flowchart LR
+    accTitle: State Space Models & Mamba
+    accDescr: Flowchart: Continuous SSM x' = Ax + Bu, y = Cx; Discrete recurrence = linear RNN; Training: kernel K + FFT; Inference: recurrence, O(1) per step; HiPPO A matrix: long memory; S4: ...
   A["Continuous SSM<br/>x' = Ax + Bu, y = Cx"] -->|"zero-order hold, step Δ"| B["Discrete recurrence = linear RNN"]
   B --> C["Training: kernel K + FFT"]
   B --> D["Inference: recurrence, O(1) per step"]
@@ -51,7 +53,7 @@ Matrices: **A** governs how state evolves on its own. In thermostat, captures ph
 First equation: *rate of change* of state (x'(t) = derivative) depends on current state position and arriving input. Second equation: output = linear readout of state.
 
 <figure class="dg">
-<svg viewBox="0 0 500 230" role="img" aria-label="Block diagram of the state space model: input u goes through B into a sum, is integrated into the state x, and C reads x out as y. A feeds the state back into the sum. D is an optional skip from u to y.">
+<svg viewBox="0 0 500 230" role="img" aria-label="Block diagram of the state space model: input u goes through B into a sum, is integrated into the state x, and C reads x out as y. A feeds the state back into the sum. D is an optional skip from u to y."><title>Block diagram of the state space model: input u goes through B into a sum, is integrated into the state x, and C reads x out as y. A feeds the state back into the sum. D is an optional skip from u to y.</title><desc>Input enters the state through B, A keeps changing the state, and C reads the state out; D is a skip that is often dropped.</desc>
 <defs><marker id="b1005a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b1005b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text x="12" y="95">u(t)</text>
 <path class="la" d="M48,90 H66" marker-end="url(#b1005b)"/>
@@ -131,7 +133,7 @@ Output at step k, after applying C:
 ```
 
 <figure class="dg">
-<svg viewBox="0 0 480 290" role="img" aria-label="Output at step 4 is a weighted sum of inputs u1 to u4. The weights are C times A-bar to a power times B-bar, larger for newer inputs. The same kernel K is used at every step, so y equals K convolved with u.">
+<svg viewBox="0 0 480 290" role="img" aria-label="Output at step 4 is a weighted sum of inputs u1 to u4. The weights are C times A-bar to a power times B-bar, larger for newer inputs. The same kernel K is used at every step, so y equals K convolved with u."><title>Output at step 4 is a weighted sum of inputs u1 to u4. The weights are C times A-bar to a power times B-bar, larger for newer inputs. The same kernel K is used at every step, so y equals K convolved with u.</title><desc>Each output mixes all past inputs with fixed weights from A, B, C; newer inputs get the larger weights here because old ones decay through Ā.</desc>
 <defs><marker id="b1005c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="24">Output at step k = 4</text>
 <rect class="bxa" x="36" y="132" width="48" height="28"/><text class="s" x="60" y="124" text-anchor="middle">C·Ā³·B̄</text>
@@ -169,7 +171,7 @@ Compare to earlier sequence models. RNNs = recurrences — O(1) per step at infe
 SSMs get O(n log n) parallel training *and* O(1)-per-step inference. "There has to be a catch." There is. Not where expected.
 
 <figure class="dg">
-<svg viewBox="0 0 480 360" role="img" aria-label="Two faces of one SSM. Training: all inputs go through one FFT convolution with kernel K and all outputs come out at once, O(n log n). Inference: each new input updates a fixed-size state with x = A-bar x + B-bar u, then y = C x, O(1) per step. A table compares RNN, Transformer and SSM cost.">
+<svg viewBox="0 0 480 360" role="img" aria-label="Two faces of one SSM. Training: all inputs go through one FFT convolution with kernel K and all outputs come out at once, O(n log n). Inference: each new input updates a fixed-size state with x = A-bar x + B-bar u, then y = C x, O(1) per step. A table compares RNN, Transformer and SSM cost."><title>Two faces of one SSM. Training: all inputs go through one FFT convolution with kernel K and all outputs come out at once, O(n log n). Inference: each new input updates a fixed-size state with x = A-bar x + B-bar u, then y = C x, O(1) per step. A table compares RNN, Transformer and SSM cost.</title><desc>One set of weights, two ways to run it: a parallel convolution for training and a cheap recurrence for generation.</desc>
 <defs><marker id="b1005d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="b1005e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="24">Training</text>
 <text class="s m" x="20" y="42">whole sequence known</text>
@@ -224,7 +226,7 @@ HiPPO says: at every time step, maintain coefficients representing best polynomi
 Beautiful part: specific matrix A (HiPPO matrix) exists such that running recurrence x\_k = Ā · x\_{k-1} + B̄ · u\_k with this particular A → state x\_k *automatically* encodes optimal polynomial approximation of everything seen so far. State is, provably, best possible fixed-size compression of input history.
 
 <figure class="dg">
-<svg viewBox="0 0 480 240" role="img" aria-label="A noisy input history over time with a smooth polynomial fit on top. The fit's coefficients c0 to c3, meaning average, slope, curve and finer detail, are the state x_k.">
+<svg viewBox="0 0 480 240" role="img" aria-label="A noisy input history over time with a smooth polynomial fit on top. The fit's coefficients c0 to c3, meaning average, slope, curve and finer detail, are the state x_k."><title>A noisy input history over time with a smooth polynomial fit on top. The fit's coefficients c0 to c3, meaning average, slope, curve and finer detail, are the state x_k.</title><desc>With the HiPPO matrix, the state holds the Legendre coefficients of a polynomial that fits everything seen so far.</desc>
 <defs><marker id="b1005f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <path class="ln" d="M30,170 H300 M30,170 V40"/>
 <text class="s m" x="36" y="50">input so far</text>
@@ -286,7 +288,7 @@ Connecting back to thermostat. S4: every temperature reading processed with same
 Step size Δ = crucial lever. Large Δ → discretized Ā\_k shrinks toward zero (exp(A · Δ) decays faster) → model *forgets* more old state, writes new input forcefully. Small Δ → model *preserves* existing state, barely notices new input.
 
 <figure class="dg">
-<svg viewBox="0 0 480 340" role="img" aria-label="Mamba selection. The token u_k goes through Linear layers to make B_k and C_k, and through softplus of Linear to make delta_k. A fixed A is discretized with B_k and delta_k, the recurrence updates the state, and C_k reads out y_k. Small delta keeps the old state; large delta writes the new input.">
+<svg viewBox="0 0 480 340" role="img" aria-label="Mamba selection. The token u_k goes through Linear layers to make B_k and C_k, and through softplus of Linear to make delta_k. A fixed A is discretized with B_k and delta_k, the recurrence updates the state, and C_k reads out y_k. Small delta keeps the old state; large delta writes the new input."><title>Mamba selection. The token u_k goes through Linear layers to make B_k and C_k, and through softplus of Linear to make delta_k. A fixed A is discretized with B_k and delta_k, the recurrence updates the state, and C_k reads out y_k. Small delta keeps the old state; large delta writes the new input.</title><desc>B, C and Δ are computed from each token, so the token itself decides how much of the old state to keep and how much new input to write.</desc>
 <defs><marker id="b1005g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bxa" x="190" y="12" width="100" height="32" rx="5"/><text x="240" y="33" text-anchor="middle">token u_k</text>
 <path class="la" d="M220,44 L96,72" marker-end="url(#b1005g)"/>
@@ -337,7 +339,7 @@ But knowing algorithm isn't enough. Modern GPUs have memory hierarchy — regist
 Tri Dao (co-author of both FlashAttention and Mamba — not coincidence) designed selective scan kernel to keep state in SRAM. Sequence split into chunks fitting in SRAM. Within each chunk, scan runs entirely in fast on-chip memory. Between chunks, only boundary states move to HBM. Computation **fused** — discretization, scan, gating, output projection all happen in one kernel call, minimizing memory round-trips.
 
 <figure class="dg">
-<svg viewBox="0 0 480 300" role="img" aria-label="GPU memory during the Mamba scan. The sequence sits in large slow HBM split into chunks. One chunk at a time is loaded into fast SRAM, where discretize, scan, gate and output run in one fused kernel. Only the boundary state goes back to HBM for the next chunk.">
+<svg viewBox="0 0 480 300" role="img" aria-label="GPU memory during the Mamba scan. The sequence sits in large slow HBM split into chunks. One chunk at a time is loaded into fast SRAM, where discretize, scan, gate and output run in one fused kernel. Only the boundary state goes back to HBM for the next chunk."><title>GPU memory during the Mamba scan. The sequence sits in large slow HBM split into chunks. One chunk at a time is loaded into fast SRAM, where discretize, scan, gate and output run in one fused kernel. Only the boundary state goes back to HBM for the next chunk.</title><desc>Each chunk is worked on fully inside fast SRAM in one fused kernel; only the small boundary state travels back to slow HBM.</desc>
 <defs><marker id="b1005h" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="b1005i" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bxo" x="40" y="14" width="400" height="104" rx="8"/>
 <text class="s" x="52" y="34">SRAM (on chip): fast, small, ~20 MB</text>
@@ -375,7 +377,7 @@ Side-by-side comparison. Not declaring winner — honest answer is "depends" —
 **Inference cost.** Generating one token at a time, transformer must consult KV cache — every previously generated key and value. Cache grows linearly with context. Generating 50,000th token requires reading 50,000 key-value pairs. Mamba maintains fixed-size state vector regardless of tokens processed. 50,000th token costs same as 5th.
 
 <figure class="dg">
-<svg viewBox="0 0 480 264" role="img" aria-label="Left plot: training cost grows as n squared for attention but as n for Mamba. Right plot: memory per new token grows with tokens so far for the Transformer KV cache, but stays flat for Mamba's fixed state.">
+<svg viewBox="0 0 480 264" role="img" aria-label="Left plot: training cost grows as n squared for attention but as n for Mamba. Right plot: memory per new token grows with tokens so far for the Transformer KV cache, but stays flat for Mamba's fixed state."><title>Left plot: training cost grows as n squared for attention but as n for Mamba. Right plot: memory per new token grows with tokens so far for the Transformer KV cache, but stays flat for Mamba's fixed state.</title><desc>Attention cost grows as n² in training and its cache grows with every token; Mamba grows as n and keeps a fixed-size state.</desc>
 <text class="h" x="20" y="22">Training cost</text>
 <path class="ln" d="M30,190 H220 M30,190 V40"/>
 <text class="s m" x="36" y="52">cost</text>
@@ -457,7 +459,7 @@ class HybridModel:
 ```
 
 <figure class="dg">
-<svg viewBox="0 0 480 336" role="img" aria-label="Layer stack of the HybridModel with attn_every equal to 8: layers 1 to 7 are Mamba layers, layer 8 is attention, and the pattern repeats. Jamba has 52B parameters, about 12B active, and a 256K context.">
+<svg viewBox="0 0 480 336" role="img" aria-label="Layer stack of the HybridModel with attn_every equal to 8: layers 1 to 7 are Mamba layers, layer 8 is attention, and the pattern repeats. Jamba has 52B parameters, about 12B active, and a 256K context."><title>Layer stack of the HybridModel with attn_every equal to 8: layers 1 to 7 are Mamba layers, layer 8 is attention, and the pattern repeats. Jamba has 52B parameters, about 12B active, and a 256K context.</title><desc>With attn_every = 8, every eighth layer is attention and the other seven are Mamba, the 1:7 ratio Jamba uses.</desc>
 <defs><marker id="b1005j" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="s m" x="130" y="28" text-anchor="middle">x = embed(tokens)</text>
 <path class="ln" d="M24,40 V274" marker-end="url(#b1005j)"/>

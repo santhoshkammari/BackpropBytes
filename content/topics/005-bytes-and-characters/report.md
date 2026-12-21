@@ -27,7 +27,7 @@ Bytes are bytes; characters are an abstraction. A string is a sequence of Unicod
 - [checked]
 
 <figure class="dg">
-<svg viewBox="0 0 480 262" role="img" aria-label="The string 深入 Python has 9 characters. In UTF-8 each Chinese character takes 3 bytes and each other character 1 byte: 13 bytes. In GB18030 each Chinese character takes 2 bytes: 11 bytes.">
+<svg viewBox="0 0 480 262" role="img" aria-label="The string 深入 Python has 9 characters. In UTF-8 each Chinese character takes 3 bytes and each other character 1 byte: 13 bytes. In GB18030 each Chinese character takes 2 bytes: 11 bytes."><title>The string 深入 Python has 9 characters. In UTF-8 each Chinese character takes 3 bytes and each other character 1 byte: 13 bytes. In GB18030 each Chinese character takes 2 bytes: 11 bytes.</title><desc>Same 9 characters, two encodings: the Chinese characters cost 3 bytes each in UTF-8 but 2 in GB18030, so 13 bytes vs 11.</desc>
 <text class="h" x="10" y="24">One str, two byte counts</text>
 <text class="s" x="10" y="56">str</text><text class="s m" x="10" y="70">9 ch</text>
 <rect class="bxa" x="70" y="40" width="90" height="30"/><text class="mono" x="115" y="60" text-anchor="middle">深</text>
@@ -119,7 +119,7 @@ In Python 3: b'hi' + b'bye' →  b'hibye'
 ```
 
 <figure class="dg">
-<svg viewBox="0 0 480 290" role="img" aria-label="Two separate types. A str holds characters: s[0] is the one-character string 深. A bytes object holds integers 0 to 255: b'abcd\x65' is b'abcde' and b[0] is 97. str.encode goes to bytes and bytes.decode goes back. Adding b'hi' and 'bye' raises TypeError.">
+<svg viewBox="0 0 480 290" role="img" aria-label="Two separate types. A str holds characters: s[0] is the one-character string 深. A bytes object holds integers 0 to 255: b'abcd\x65' is b'abcde' and b[0] is 97. str.encode goes to bytes and bytes.decode goes back. Adding b'hi' and 'bye' raises TypeError."><title>Two separate types. A str holds characters: s[0] is the one-character string 深. A bytes object holds integers 0 to 255: b'abcd\x65' is b'abcde' and b[0] is 97. str.encode goes to bytes and bytes.decode goes back. Adding b'hi' and 'bye' raises TypeError.</title><desc>str and bytes are two separate types; you cross between them only with encode and decode, never by mixing them in one operation.</desc>
 <defs><marker id="d005a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bxa" x="20" y="20" width="170" height="110" rx="6"/>
 <text class="h" x="105" y="44" text-anchor="middle">str</text>

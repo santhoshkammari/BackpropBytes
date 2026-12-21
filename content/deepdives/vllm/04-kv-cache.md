@@ -6,6 +6,8 @@
 
 ```mermaid
 flowchart TD
+    accTitle: In one picture
+    accDescr: Flowchart: Scheduler.schedule(); KVCacheManager; KVCacheCoordinator (NoPrefixCache / Unitary / Hybrid); FullAttentionManager (group 0); SlidingWindowManager (group 1); ...
     SCH["Scheduler.schedule()"] --> KVM["KVCacheManager"]
     KVM --> COORD["KVCacheCoordinator (NoPrefixCache / Unitary / Hybrid)"]
     COORD --> STM1["FullAttentionManager (group 0)"]
@@ -102,7 +104,7 @@ The worker allocates **one flat int8 buffer** (`_allocate_kv_cache_buffer()` in 
 The FlashAttention backend then splits the view. In `vllm/v1/attention/backends/flash_attn.py`: `key_cache, value_cache = kv_cache.transpose(1, 2).split(self.head_size, dim=-1)`. So K is `[B, N, H, head_size]` and V is `[B, N, H, head_size_v]`.
 
 <figure class="dg">
-<svg viewBox="0 0 480 362" role="img" aria-label="One flat int8 buffer is split by layer, each layer by block. One block page of one layer is a grid of 8 KV heads by 16 tokens. Each cell holds K then V of one head and one token, 256 bytes each.">
+<svg viewBox="0 0 480 362" role="img" aria-label="One flat int8 buffer is split by layer, each layer by block. One block page of one layer is a grid of 8 KV heads by 16 tokens. Each cell holds K then V of one head and one token, 256 bytes each."><title>One flat int8 buffer is split by layer, each layer by block. One block page of one layer is a grid of 8 KV heads by 16 tokens. Each cell holds K then V of one head and one token, 256 bytes each.</title><desc>Each layer gets a [B, H, N, C] view into the same flat buffer; inside a cell, K and V of one token and one head sit side by side.</desc>
 <defs><marker id="vl04a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="24">One flat buffer, one view per layer</text>
 <text class="s m" x="20" y="44">int8 buffer, layer-outer layout</text>
@@ -229,7 +231,7 @@ block_hash = hash_fn((parent_block_hash or NONE_HASH, tuple(block_token_ids), ex
 Because each hash includes the parent hash, block `i`'s hash fingerprints **all tokens from 0 to the end of block i**. Two blocks with the same tokens but different earlier text get different hashes.
 
 <figure class="dg">
-<svg viewBox="0 0 480 362" role="img" aria-label="Block hash chain for a 70-token prompt. NONE_HASH is the parent of H0. Each hash H0 to H3 takes the parent hash and 16 tokens. Tokens 64 to 69 form a partial block with no hash.">
+<svg viewBox="0 0 480 362" role="img" aria-label="Block hash chain for a 70-token prompt. NONE_HASH is the parent of H0. Each hash H0 to H3 takes the parent hash and 16 tokens. Tokens 64 to 69 form a partial block with no hash."><title>Block hash chain for a 70-token prompt. NONE_HASH is the parent of H0. Each hash H0 to H3 takes the parent hash and 16 tokens. Tokens 64 to 69 form a partial block with no hash.</title><desc>Each hash takes its parent hash as input, so block i's hash stands for every token from 0 to the end of block i.</desc>
 <defs><marker id="vl04b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="vl04c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="24">Chained block hashes (70 tokens)</text>
 <text class="s mono" x="20" y="46">H = hash(parent, 16 tokens, extra_keys)</text>
@@ -314,7 +316,7 @@ At start, the queue is in block ID order. The **front** is evicted first. The qu
 `SingleTypeKVCacheManager.free()` calls it with `reversed(blocks)`. So the **last** block of a request enters the LRU tail first, and the **first** block enters last. The first block is the most likely to be shared (it is the shortest prefix), so it is evicted last.
 
 <figure class="dg">
-<svg viewBox="0 0 480 330" role="img" aria-label="Life of a block. get_new_blocks pops from the queue front and drops any old hash. Freed blocks with ref_cnt 0 go to the front if they have no hash, or to the LRU tail if hashed. A prefix hit touches a cached free block and removes it from the queue.">
+<svg viewBox="0 0 480 330" role="img" aria-label="Life of a block. get_new_blocks pops from the queue front and drops any old hash. Freed blocks with ref_cnt 0 go to the front if they have no hash, or to the LRU tail if hashed. A prefix hit touches a cached free block and removes it from the queue."><title>Life of a block. get_new_blocks pops from the queue front and drops any old hash. Freed blocks with ref_cnt 0 go to the front if they have no hash, or to the LRU tail if hashed. A prefix hit touches a cached free block and removes it from the queue.</title><desc>A free block keeps its hash in the queue, so a later prefix hit can take it back until it reaches the front and is reused.</desc>
 <defs><marker id="vl04d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="vl04e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="vl04f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="24">Life of a block in the BlockPool</text>
 <rect class="bxa" x="140" y="56" width="200" height="50" rx="6"/>
@@ -433,7 +435,7 @@ Each group has its own manager and rules:
 Example from `docs/design/hybrid_kv_cache_manager.md`, confirmed by the code formula: block size 16, window 32, request length 112. Full group: `cdiv(112, 16) = 7` blocks. Each sliding-window group: skipped tokens `112 - 31 = 81`, so `81 // 16 = 5` blocks become null, 2 real blocks stay. Total 7 + 2 + 2 = 11 blocks.
 
 <figure class="dg">
-<svg viewBox="0 0 480 278" role="img" aria-label="Hybrid example with 112 tokens and block size 16. The full-attention group holds 7 real blocks. Each of two sliding-window groups holds 5 null blocks and 2 real blocks. Total 11 blocks.">
+<svg viewBox="0 0 480 278" role="img" aria-label="Hybrid example with 112 tokens and block size 16. The full-attention group holds 7 real blocks. Each of two sliding-window groups holds 5 null blocks and 2 real blocks. Total 11 blocks."><title>Hybrid example with 112 tokens and block size 16. The full-attention group holds 7 real blocks. Each of two sliding-window groups holds 5 null blocks and 2 real blocks. Total 11 blocks.</title><desc>Sliding-window groups swap blocks outside the window for the null block, so they hold only 2 real blocks each.</desc>
 <text class="h" x="20" y="24">Hybrid: 112 tokens, block 16, window 32</text>
 <text class="s" x="20" y="73">full</text><text class="s" x="20" y="119">SW 1</text><text class="s" x="20" y="165">SW 2</text>
 <rect class="bxa" x="90" y="52" width="52" height="32"/><text class="s" x="116" y="73" text-anchor="middle">0</text><rect class="bxa" x="142" y="52" width="52" height="32"/><text class="s" x="168" y="73" text-anchor="middle">1</text><rect class="bxa" x="194" y="52" width="52" height="32"/><text class="s" x="220" y="73" text-anchor="middle">2</text><rect class="bxa" x="246" y="52" width="52" height="32"/><text class="s" x="272" y="73" text-anchor="middle">3</text><rect class="bxa" x="298" y="52" width="52" height="32"/><text class="s" x="324" y="73" text-anchor="middle">4</text><rect class="bxa" x="350" y="52" width="52" height="32"/><text class="s" x="376" y="73" text-anchor="middle">5</text><rect class="bxa" x="402" y="52" width="52" height="32"/><text class="s" x="428" y="73" text-anchor="middle">6</text><rect class="bx dash" x="90" y="98" width="52" height="32"/><text class="s m" x="116" y="119" text-anchor="middle">null</text><rect class="bx dash" x="142" y="98" width="52" height="32"/><text class="s m" x="168" y="119" text-anchor="middle">null</text><rect class="bx dash" x="194" y="98" width="52" height="32"/><text class="s m" x="220" y="119" text-anchor="middle">null</text><rect class="bx dash" x="246" y="98" width="52" height="32"/><text class="s m" x="272" y="119" text-anchor="middle">null</text><rect class="bx dash" x="298" y="98" width="52" height="32"/><text class="s m" x="324" y="119" text-anchor="middle">null</text><rect class="bxo" x="350" y="98" width="52" height="32"/><text class="s" x="376" y="119" text-anchor="middle">5</text><rect class="bxo" x="402" y="98" width="52" height="32"/><text class="s" x="428" y="119" text-anchor="middle">6</text><rect class="bx dash" x="90" y="144" width="52" height="32"/><text class="s m" x="116" y="165" text-anchor="middle">null</text><rect class="bx dash" x="142" y="144" width="52" height="32"/><text class="s m" x="168" y="165" text-anchor="middle">null</text><rect class="bx dash" x="194" y="144" width="52" height="32"/><text class="s m" x="220" y="165" text-anchor="middle">null</text><rect class="bx dash" x="246" y="144" width="52" height="32"/><text class="s m" x="272" y="165" text-anchor="middle">null</text><rect class="bx dash" x="298" y="144" width="52" height="32"/><text class="s m" x="324" y="165" text-anchor="middle">null</text><rect class="bxo" x="350" y="144" width="52" height="32"/><text class="s" x="376" y="165" text-anchor="middle">5</text><rect class="bxo" x="402" y="144" width="52" height="32"/><text class="s" x="428" y="165" text-anchor="middle">6</text>
@@ -469,7 +471,7 @@ slot         = block_table[req, block_index] * block_size + block_offset
 Padding tokens get `PAD_ID`. The attention backend writes new K/V into these slots and reads past K/V through the block table.
 
 <figure class="dg">
-<svg viewBox="0 0 480 252" role="img" aria-label="Slot mapping for request A with block table 1, 2, 3, 4, 5. Token 20 is in logical block 1 at offset 4, which maps to physical block 2 and slot 36. Token 69 maps to block 5 and slot 85.">
+<svg viewBox="0 0 480 252" role="img" aria-label="Slot mapping for request A with block table 1, 2, 3, 4, 5. Token 20 is in logical block 1 at offset 4, which maps to physical block 2 and slot 36. Token 69 maps to block 5 and slot 85."><title>Slot mapping for request A with block table 1, 2, 3, 4, 5. Token 20 is in logical block 1 at offset 4, which maps to physical block 2 and slot 36. Token 69 maps to block 5 and slot 85.</title><desc>The block table turns a logical block index into a physical block id; the slot is that id times 16 plus the offset.</desc>
 <defs><marker id="vl04g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="24">Slot mapping (request A, block 16)</text>
 <text class="s m" x="20" y="52">token position → logical block index</text>
@@ -527,7 +529,7 @@ Tokens 64–69 (6 tokens) are a partial block. They get no hash.
 - B's table: `[1, 2, 3, 4, 7]`. The forward pass computes only positions 64–69 (6 of 70 tokens).
 
 <figure class="dg">
-<svg viewBox="0 0 480 282" role="img" aria-label="Request A's table is 1, 2, 3, 4, 5 and request B's table is 1, 2, 3, 4, 7. Blocks 1 to 4 are shared and have ref_cnt 2. Blocks 5 and 7 have ref_cnt 1.">
+<svg viewBox="0 0 480 282" role="img" aria-label="Request A's table is 1, 2, 3, 4, 5 and request B's table is 1, 2, 3, 4, 7. Blocks 1 to 4 are shared and have ref_cnt 2. Blocks 5 and 7 have ref_cnt 1."><title>Request A's table is 1, 2, 3, 4, 5 and request B's table is 1, 2, 3, 4, 7. Blocks 1 to 4 are shared and have ref_cnt 2. Blocks 5 and 7 have ref_cnt 1.</title><desc>Both block tables point at the same four hashed blocks, so each of those blocks has ref_cnt 2; only the last block is private.</desc>
 <defs><marker id="vl04h" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="24">A and B share prefix blocks</text>
 <text class="s" x="20" y="70">A table</text>
@@ -570,6 +572,8 @@ Tokens 64–69 (6 tokens) are a partial block. They get no hash.
 
 ```mermaid
 sequenceDiagram
+    accTitle: 18. Worked numeric example (blocksize 16, 70-token prompt)
+    accDescr: Sequence: get_computed_blocks(B); find_longest_cache_hit(H0..H3, 69); scan left to right; get_cached_block(H0..H3, group 0); blocks 1,2,3,4; ...
     participant S as Scheduler
     participant M as KVCacheManager
     participant C as Coordinator
@@ -598,6 +602,8 @@ sequenceDiagram
 
 ```mermaid
 flowchart LR
+    accTitle: 18. Worked numeric example (blocksize 16, 70-token prompt)
+    accDescr: Flowchart: FreeKVCacheBlockQueue (front is evicted first); fake head; uncached block 7; uncached block 6; deprioritized cached; cached block 5 H4; ...
     subgraph FQ["FreeKVCacheBlockQueue (front is evicted first)"]
         H["fake head"] --> U1["uncached block 7"] --> U2["uncached block 6"] --> D1["deprioritized cached"] --> C1["cached block 5 H4"] --> C2["cached 4 H3"] --> C3["cached 3 H2"] --> C4["cached 2 H1"] --> C5["cached 1 H0"] --> T["fake tail"]
     end

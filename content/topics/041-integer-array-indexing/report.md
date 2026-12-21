@@ -97,7 +97,7 @@ Integer array indexing (fancy indexing): the crucial difference between basic an
 **Fancy indexing always copies.** This is the single most important rule: when you index with integers or boolean arrays, you get a new array — modifying it does not modify the original.
 
 <figure class="dg">
-<svg viewBox="0 0 480 266" role="img" aria-label="v is a buffer of 0 to 5. v[1:3] is a view: a window over cells 1 and 2 of the same buffer. v[[1,3]] gathers cells 1 and 3 into a new buffer, a copy.">
+<svg viewBox="0 0 480 266" role="img" aria-label="v is a buffer of 0 to 5. v[1:3] is a view: a window over cells 1 and 2 of the same buffer. v[[1,3]] gathers cells 1 and 3 into a new buffer, a copy."><title>v is a buffer of 0 to 5. v[1:3] is a view: a window over cells 1 and 2 of the same buffer. v[[1,3]] gathers cells 1 and 3 into a new buffer, a copy.</title><desc>The slice is a window into v's own buffer, so writing to it changes v; the fancy index gathers values into a new buffer, so writing to it does not.</desc>
 <defs><marker id="d057a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="22">Basic slice = view, fancy index = copy</text>
 <text class="mono s m" x="60" y="46">v = np.arange(6)</text>
@@ -126,7 +126,7 @@ Integer array indexing (fancy indexing): the crucial difference between basic an
 `a[np.ix_([1,3],[2,4])]` — cross-product.
 
 <figure class="dg">
-<svg viewBox="0 0 480 250" role="img" aria-label="On a = arange(20) reshaped to 4 by 5, a[[1,3],[2,4]] pairs the indexes and picks (1,2) and (3,4), giving 7 and 19. a[np.ix_([1,3],[2,4])] takes every row-column combination, giving 7, 9, 17, 19 as a 2 by 2 block.">
+<svg viewBox="0 0 480 250" role="img" aria-label="On a = arange(20) reshaped to 4 by 5, a[[1,3],[2,4]] pairs the indexes and picks (1,2) and (3,4), giving 7 and 19. a[np.ix_([1,3],[2,4])] takes every row-column combination, giving 7, 9, 17, 19 as a 2 by 2 block."><title>On a = arange(20) reshaped to 4 by 5, a[[1,3],[2,4]] pairs the indexes and picks (1,2) and (3,4), giving 7 and 19. a[np.ix_([1,3],[2,4])] takes every row-column combination, giving 7, 9, 17, 19 as a 2 by 2 block.</title><desc>Here a = np.arange(20).reshape(4,5). Two index lists side by side are zipped into pairs; np.ix_ reshapes them to (2,1) and (1,2) so they broadcast into every row and column combination.</desc>
 <text class="h" x="110" y="22" text-anchor="middle">paired</text>
 <text class="h" x="370" y="22" text-anchor="middle">cross product</text>
 <text class="s m" x="54" y="46" text-anchor="middle">0</text>

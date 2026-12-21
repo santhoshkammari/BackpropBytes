@@ -45,7 +45,7 @@
 | 14 | dev.to — "Why Your CPU Can Handle 400 Threads on 4 Cores" (2026-02-13) | `devto-400-threads-4-cores.md` | The 98/2 Rule: a typical HTTP request is 2ms CPU and 98ms wait. I/O-bound threads are off the silicon during the wait. Formula (Little's Law): N_threads = N_cpu × (1 + Wait/Compute). The 1:1 rule is a myth — 200 threads are needed on 4 cores. Python threads still benefit for I/O (GIL released on syscalls). | Java-focused. Python's numbers vary. |
 
 <figure class="dg">
-<svg viewBox="0 0 480 236" role="img" aria-label="One request spends 2 ms on the CPU and 98 ms waiting. While it waits, the core can run other threads, so one core fits 50 such threads. With 4 cores: N = 4 × (1 + 98 / 2) = 200 threads.">
+<svg viewBox="0 0 480 236" role="img" aria-label="One request spends 2 ms on the CPU and 98 ms waiting. While it waits, the core can run other threads, so one core fits 50 such threads. With 4 cores: N = 4 × (1 + 98 / 2) = 200 threads."><title>One request spends 2 ms on the CPU and 98 ms waiting. While it waits, the core can run other threads, so one core fits 50 such threads. With 4 cores: N = 4 × (1 + 98 / 2) = 200 threads.</title><desc>A thread that mostly waits uses a core only briefly, so one core can serve many such threads.</desc>
 <text class="h" x="18" y="22">One request: 2 ms CPU, 98 ms wait</text>
 <rect class="bxa" x="18" y="40" width="9" height="30"/>
 <rect class="bx" x="27" y="40" width="431" height="30"/><text class="s m" x="242" y="60" text-anchor="middle">98 ms wait (I/O, off the CPU)</text>
@@ -152,7 +152,7 @@
 - The kitchen analogy: one chef juggling dishes = concurrency. Multiple chefs = parallelism. (freeCodeCamp)
 
 <figure class="dg">
-<svg viewBox="0 0 480 262" role="img" aria-label="Concurrency: one core switches between task A and task B, so both are in progress but only one runs at any instant. Parallelism: two cores run A and B at the same instant and both finish sooner.">
+<svg viewBox="0 0 480 262" role="img" aria-label="Concurrency: one core switches between task A and task B, so both are in progress but only one runs at any instant. Parallelism: two cores run A and B at the same instant and both finish sooner."><title>Concurrency: one core switches between task A and task B, so both are in progress but only one runs at any instant. Parallelism: two cores run A and B at the same instant and both finish sooner.</title><desc>Concurrency interleaves tasks on one core; parallelism runs them at the same instant on several cores.</desc>
 <defs><marker id="d035a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="18" y="24">Concurrency: one core, take turns</text>
 <text class="s m" x="18" y="64">core 1</text>
@@ -190,7 +190,7 @@
 - multiprocessing = true parallelism: every process has its own interpreter and its own GIL. But it is heavy: pickling, IPC, memory. (Real Python, TestDriven, Alphanome)
 
 <figure class="dg">
-<svg viewBox="0 0 480 348" role="img" aria-label="Three timelines. Threads doing CPU work take turns holding the GIL, so only one runs at a time. Threads doing I/O release the GIL while they wait, so their waits overlap. Processes each have their own GIL and run at the same time.">
+<svg viewBox="0 0 480 348" role="img" aria-label="Three timelines. Threads doing CPU work take turns holding the GIL, so only one runs at a time. Threads doing I/O release the GIL while they wait, so their waits overlap. Processes each have their own GIL and run at the same time."><title>Three timelines. Threads doing CPU work take turns holding the GIL, so only one runs at a time. Threads doing I/O release the GIL while they wait, so their waits overlap. Processes each have their own GIL and run at the same time.</title><desc>In CPython threads help only when they wait; for CPU work you need separate processes, each with its own GIL.</desc>
 <text class="h" x="18" y="22">Threads, CPU work</text>
 <text class="s m" x="18" y="50">thread 1</text>
 <rect class="bxa" x="110" y="34" width="42" height="22"/><text class="s" x="131.0" y="50" text-anchor="middle">run</text>
@@ -261,7 +261,7 @@
 **Rule of thumb (oedokumaci, condensed):** I/O-bound → asyncio (many connections), threads (blocking calls or GIL-releasing libraries). CPU-bound → multiprocessing.
 
 <figure class="dg">
-<svg viewBox="0 0 480 262" role="img" aria-label="Decision tree: if the time is spent waiting on I/O, use asyncio for many connections or threads for blocking calls. If the time is spent computing, use multiprocessing.">
+<svg viewBox="0 0 480 262" role="img" aria-label="Decision tree: if the time is spent waiting on I/O, use asyncio for many connections or threads for blocking calls. If the time is spent computing, use multiprocessing."><title>Decision tree: if the time is spent waiting on I/O, use asyncio for many connections or threads for blocking calls. If the time is spent computing, use multiprocessing.</title><desc>First ask whether the work waits or computes; the answer picks asyncio, threads or processes.</desc>
 <defs><marker id="d035b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="d035c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bxa" x="140" y="14" width="200" height="36" rx="5"/><text class="s" x="240" y="37" text-anchor="middle">where is the time spent?</text>
 <path class="ln" d="M190,50 L125,84" marker-end="url(#d035b)"/>

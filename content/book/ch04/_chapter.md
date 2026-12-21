@@ -5,6 +5,8 @@ After it, you can frame an ML problem, pick and tune a model, measure it with th
 
 ```mermaid
 flowchart LR
+    accTitle: Chapter 4: ML Fundamentals & Core Concepts
+    accDescr: Flowchart: 1. ML Overview and Workflow; 2. Bias-Variance and Overfitting; 3. Cross-Validation; 4. Evaluation Metrics; 5. Model Selection; 6. ML Optimization; ...
   S1["1. ML Overview and Workflow"] --> S2["2. Bias-Variance and Overfitting"]
   S2 --> S3["3. Cross-Validation"]
   S3 --> S4["4. Evaluation Metrics"]
@@ -23,7 +25,7 @@ flowchart LR
 ```
 
 <figure class="dg">
-<svg viewBox="0 0 480 400" role="img" aria-label="Chapter map: the eight sections run in order from ML overview to nice to know. Dashed links show ideas reused later: learning curves from bias-variance and nested CV from cross-validation feed model selection, and data leakage from the overview is fixed by pipelines in scikit-learn.">
+<svg viewBox="0 0 480 400" role="img" aria-label="Chapter map: the eight sections run in order from ML overview to nice to know. Dashed links show ideas reused later: learning curves from bias-variance and nested CV from cross-validation feed model selection, and data leakage from the overview is fixed by pipelines in scikit-learn."><title>Chapter map: the eight sections run in order from ML overview to nice to know. Dashed links show ideas reused later: learning curves from bias-variance and nested CV from cross-validation feed model selection, and data leakage from the overview is fixed by pipelines in scikit-learn.</title><desc>The sections run top to bottom; dashed links show where an early idea comes back later in the chapter.</desc>
 <defs><marker id="b0400a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b0400b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="s m" x="20" y="44">frame</text>
 <rect class="bx" x="100" y="26" width="180" height="28" rx="5"/><text class="s" x="190" y="44" text-anchor="middle">1 ML overview, workflow</text>

@@ -6,6 +6,8 @@
 
 ```mermaid
 flowchart LR
+    accTitle: In one picture
+    accDescr: Flowchart: vllm serve flags; FlexibleArgumentParser.parse_args(); --config file.yaml; AsyncEngineArgs.from_cli_args(); VLLM_* env vars; vllm/envs.py lazy getters; ...
     CLI["vllm serve flags"] --> FAP["FlexibleArgumentParser.parse_args()"]
     YAML["--config file.yaml"] --> FAP
     FAP --> EA["AsyncEngineArgs.from_cli_args()"]
@@ -204,7 +206,7 @@ Each flag gets its argparse kwargs from `get_kwargs(ConfigClass)[field_name]`.
 6. Duplicate keys produce a warning.
 
 <figure class="dg">
-<svg viewBox="0 0 480 324" role="img" aria-label="FlexibleArgumentParser rewrites raw argv before argparse: a config file becomes flags, underscores become dashes, -O3 becomes --optimization-level 3, and dotted -cc keys become one JSON string.">
+<svg viewBox="0 0 480 324" role="img" aria-label="FlexibleArgumentParser rewrites raw argv before argparse: a config file becomes flags, underscores become dashes, -O3 becomes --optimization-level 3, and dotted -cc keys become one JSON string."><title>FlexibleArgumentParser rewrites raw argv before argparse: a config file becomes flags, underscores become dashes, -O3 becomes --optimization-level 3, and dotted -cc keys become one JSON string.</title><desc>Each raw flag on the left is rewritten into the form on the right before argparse runs.</desc>
 <defs><marker id="vl12a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="24">parse_args() pre-pass on argv</text>
 <text class="s m" x="115" y="46" text-anchor="middle">raw argv</text>
@@ -290,7 +292,7 @@ The optimization levels are defined in the same file (`OptimizationLevel`):
 `performance_mode` (`balanced`, `interactivity`, `throughput`) is another top-level field. It changes batch defaults in `EngineArgs`.
 
 <figure class="dg">
-<svg viewBox="0 0 500 370" role="img" aria-label="The field cudagraph_mode in three cases. A user value FULL is kept. An unset field gets NONE at O0 or FULL_AND_PIECEWISE at O2 from the level table. Then assert_runtime_defaults_resolved checks no sentinel is left.">
+<svg viewBox="0 0 500 370" role="img" aria-label="The field cudagraph_mode in three cases. A user value FULL is kept. An unset field gets NONE at O0 or FULL_AND_PIECEWISE at O2 from the level table. Then assert_runtime_defaults_resolved checks no sentinel is left."><title>The field cudagraph_mode in three cases. A user value FULL is kept. An unset field gets NONE at O0 or FULL_AND_PIECEWISE at O2 from the level table. Then assert_runtime_defaults_resolved checks no sentinel is left.</title><desc>The level table fills only unset fields, so a value the user gave is never overwritten.</desc>
 <defs><marker id="vl12b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="15" y="24">One RuntimeDefault field: cudagraph_mode</text>
 <rect class="bx" x="15" y="40" width="150" height="48" rx="6"/><text x="90" y="61" text-anchor="middle">user sets FULL</text><text class="s m" x="90" y="79" text-anchor="middle">real value</text>
@@ -344,6 +346,8 @@ Note: workers may still change a few config fields after startup. For example `W
 
 ```mermaid
 sequenceDiagram
+    accTitle: 6. The life of a config value: from flag to worker
+    accDescr: Sequence: vllm serve model -O3 -cc.mode=none --gpu-memory-utilization 0.85; expand --config, -O, dotted keys to JSON; from_cli_args(namespace); __post_init__ dict to config ...
     participant U as User CLI
     participant P as FlexibleArgumentParser
     participant EA as AsyncEngineArgs
@@ -380,7 +384,7 @@ How they are read:
 - `is_set(name)` tells if the user really set the variable.
 
 <figure class="dg">
-<svg viewBox="0 0 480 372" role="img" aria-label="Timeline of reading envs.VLLM_X. Before enable_envs_cache each read runs the lambda and sees the newest os.environ value. After enable_envs_cache the value is frozen and a later change is not seen.">
+<svg viewBox="0 0 480 372" role="img" aria-label="Timeline of reading envs.VLLM_X. Before enable_envs_cache each read runs the lambda and sees the newest os.environ value. After enable_envs_cache the value is frozen and a later change is not seen."><title>Timeline of reading envs.VLLM_X. Before enable_envs_cache each read runs the lambda and sees the newest os.environ value. After enable_envs_cache the value is frozen and a later change is not seen.</title><desc>Before the cache is on, a read sees the newest environment value; after enable_envs_cache() the value stays frozen.</desc>
 <defs><marker id="vl12c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="24">Reading envs.VLLM_X over time</text>
 <path class="ln" d="M36,52 V360"/>
@@ -443,7 +447,7 @@ vLLM uses standard Python entry points (`importlib.metadata.entry_points`). A pa
 | `vllm.endpoint_plugins` | `ENDPOINT_PLUGINS_GROUP` | API server only, opt-in | a factory returning an `EndpointPlugin` |
 
 <figure class="dg">
-<svg viewBox="0 0 490 306" role="img" aria-label="Grid of the five plugin groups against three process kinds. General and platform plugins load in the API server, the engine core and workers. IO processor and stat logger plugins load only in the API server frontend. Endpoint plugins load only in the API server and only when named.">
+<svg viewBox="0 0 490 306" role="img" aria-label="Grid of the five plugin groups against three process kinds. General and platform plugins load in the API server, the engine core and workers. IO processor and stat logger plugins load only in the API server frontend. Endpoint plugins load only in the API server and only when named."><title>Grid of the five plugin groups against three process kinds. General and platform plugins load in the API server, the engine core and workers. IO processor and stat logger plugins load only in the API server frontend. Endpoint plugins load only in the API server and only when named.</title><desc>General and platform plugins run again in every process; endpoint plugins add HTTP routes, so they load only when VLLM_PLUGINS names them.</desc>
 <text class="h" x="20" y="24">Which process loads each plugin group</text>
 <text class="s" x="254" y="52" text-anchor="middle">API server</text><text class="s m" x="254" y="68" text-anchor="middle">(frontend)</text>
 <text class="s" x="344" y="52" text-anchor="middle">engine core</text>
@@ -532,7 +536,7 @@ When a request finishes, `update_from_finished_request()` computes:
 - **TPOT (time per output token)** `= decode_time / (num_generation_tokens - 1)`. The first token is excluded, because it belongs to prefill.
 
 <figure class="dg">
-<svg viewBox="0 0 500 318" role="img" aria-label="Timeline of one request with four output tokens. Queue time runs from queued to scheduled, prefill from scheduled to the first token, decode from the first to the last token, inference from scheduled to the last token. TTFT runs from arrival to the first token, e2e latency from arrival to done. ITL is each gap between tokens. TPOT is decode divided by 3.">
+<svg viewBox="0 0 500 318" role="img" aria-label="Timeline of one request with four output tokens. Queue time runs from queued to scheduled, prefill from scheduled to the first token, decode from the first to the last token, inference from scheduled to the last token. TTFT runs from arrival to the first token, e2e latency from arrival to done. ITL is each gap between tokens. TPOT is decode divided by 3."><title>Timeline of one request with four output tokens. Queue time runs from queued to scheduled, prefill from scheduled to the first token, decode from the first to the last token, inference from scheduled to the last token. TTFT runs from arrival to the first token, e2e latency from arrival to done. ITL is each gap between tokens. TPOT is decode divided by 3.</title><desc>Each bar is one metric; the first token is left out of TPOT because it belongs to prefill.</desc>
 <defs><marker id="vl12e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="16" y="24">One request: what each metric measures</text>
 <path class="gr dash" d="M30,98 V248 M90,98 V150 M170,98 V184 M260,98 V218 M410,98 V184 M470,98 V252"/>
@@ -609,6 +613,8 @@ Prometheus multiprocess mode: `vllm serve` calls `setup_multiprocess_prometheus(
 
 ```mermaid
 flowchart TD
+    accTitle: 11. Metrics: how numbers are published
+    accDescr: Flowchart: Scheduler.make_stats(); SchedulerStats; BlockPool.get_usage(); KVCacheManager prefix stats; make_spec_decoding_stats(); EngineCoreEvent QUEUED SCHEDULED PREEMPTED; ...
     SCH["Scheduler.make_stats()"] --> SST["SchedulerStats"]
     BP["BlockPool.get_usage()"] --> SST
     KVM["KVCacheManager prefix stats"] --> SST
@@ -668,7 +674,7 @@ flowchart TD
 - `VllmConfig.__post_init__` forces `disable_nccl_for_dp_synchronization=True` with fault tolerance, because recovery rebuilds only the CPU process group.
 
 <figure class="dg">
-<svg viewBox="0 0 480 470" role="img" aria-label="Fault tolerance flow. A busy loop step raises, EngineCoreSentinel.on_fault runs, clears KV blocks, then preempts running requests under recompute or aborts them under fail. Status moves HEALTHY to DIAGNOSING to UNHEALTHY, or DEAD if the executor failed. It waits up to 120 seconds on resumed: a pause, retry or scale_down command drives recovery, else the exception is raised again.">
+<svg viewBox="0 0 480 470" role="img" aria-label="Fault tolerance flow. A busy loop step raises, EngineCoreSentinel.on_fault runs, clears KV blocks, then preempts running requests under recompute or aborts them under fail. Status moves HEALTHY to DIAGNOSING to UNHEALTHY, or DEAD if the executor failed. It waits up to 120 seconds on resumed: a pause, retry or scale_down command drives recovery, else the exception is raised again."><title>Fault tolerance flow. A busy loop step raises, EngineCoreSentinel.on_fault runs, clears KV blocks, then preempts running requests under recompute or aborts them under fail. Status moves HEALTHY to DIAGNOSING to UNHEALTHY, or DEAD if the executor failed. It waits up to 120 seconds on resumed: a pause, retry or scale_down command drives recovery, else the exception is raised again.</title><desc>A fault does not kill the engine at once: the sentinel cleans up, reports status, and waits for a recovery command.</desc>
 <defs><marker id="vl12f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="vl12g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker><marker id="vl12h" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bxw" x="90" y="16" width="300" height="34" rx="6"/><text x="240" y="38" text-anchor="middle">busy loop step raises</text>
 <path class="ln" d="M240,50 V72" marker-end="url(#vl12f)"/>
@@ -745,6 +751,8 @@ These two features cut start-up time. Both are CLI subcommands (`vllm/entrypoint
 
 ```mermaid
 flowchart LR
+    accTitle: The config tree
+    accDescr: Flowchart: VllmConfig; ModelConfig; MultiModalConfig; PoolerConfig; ModelArchitectureConfig; CacheConfig; ...
     VC["VllmConfig"] --> MC["ModelConfig"]
     MC --> MMC["MultiModalConfig"]
     MC --> POC["PoolerConfig"]

@@ -23,7 +23,7 @@ The exponent bias is 15. E_min = -14, E_max = 15. The range is ±65,504 (the max
 The smallest number larger than one is 1.00097656; the closest value to π is 3.140625 `[S:1]`. Values above 65,520 round to infinity [S:1].
 
 <figure class="dg">
-<svg viewBox="0 0 480 244" role="img" aria-label="float16 values on a log scale: below 2 to the minus 24 they become zero, from 5.96e-8 to 6.10e-5 they are subnormal, from 6.10e-5 to 65504 they are normal, above that they become infinity. Near 1.0 the next value is 1.00097656.">
+<svg viewBox="0 0 480 244" role="img" aria-label="float16 values on a log scale: below 2 to the minus 24 they become zero, from 5.96e-8 to 6.10e-5 they are subnormal, from 6.10e-5 to 65504 they are normal, above that they become infinity. Near 1.0 the next value is 1.00097656."><title>float16 values on a log scale: below 2 to the minus 24 they become zero, from 5.96e-8 to 6.10e-5 they are subnormal, from 6.10e-5 to 65504 they are normal, above that they become infinity. Near 1.0 the next value is 1.00097656.</title><desc>Each step on the scale is ×2: normal numbers span 6.10e-5 to 65504, smaller ones lose bits or become 0, and near 1.0 the gap is 2⁻¹⁰.</desc>
 <text class="h" x="20" y="22">float16 on a log scale (×2 per step)</text>
 <text class="s wa" x="30" y="62" text-anchor="middle">→0</text>
 <text class="s" x="90" y="62" text-anchor="middle">subnormal</text>
@@ -69,7 +69,7 @@ It is a direct truncation of IEEE binary32: it **preserves the 8 exponent bits a
 - **Precision is much lower:** 2–3 decimal digits (8 bits vs 24 bits) [S:2].
 
 <figure class="dg">
-<svg viewBox="0 0 500 268" role="img" aria-label="Bit layouts drawn to scale. float32 has 1 sign, 8 exponent and 23 mantissa bits. bfloat16 keeps the sign, the same 8 exponent bits and the top 7 mantissa bits, and cuts the other 16 bits. float16 has 1 sign, 5 exponent and 10 mantissa bits.">
+<svg viewBox="0 0 500 268" role="img" aria-label="Bit layouts drawn to scale. float32 has 1 sign, 8 exponent and 23 mantissa bits. bfloat16 keeps the sign, the same 8 exponent bits and the top 7 mantissa bits, and cuts the other 16 bits. float16 has 1 sign, 5 exponent and 10 mantissa bits."><title>Bit layouts drawn to scale. float32 has 1 sign, 8 exponent and 23 mantissa bits. bfloat16 keeps the sign, the same 8 exponent bits and the top 7 mantissa bits, and cuts the other 16 bits. float16 has 1 sign, 5 exponent and 10 mantissa bits.</title><desc>Drawn one box width per bit: bfloat16 is float32 with the low 16 mantissa bits cut off, while float16 moves 3 bits from the exponent to the mantissa.</desc>
 <text class="h" x="30" y="22">float32</text>
 <text class="s wa" x="260" y="22">cut point</text>
 <rect class="bx" x="30" y="34" width="14" height="30"/>
@@ -154,7 +154,7 @@ This structure is the core of everything:
 - The **exponent** determines range: float16 has 5 bits (±65,504), bfloat16 has 8 bits (±3.4×10^38), float32 has 8 bits [S:1][S:2][S:3][S:6].
 
 <figure class="dg">
-<svg viewBox="0 0 480 290" role="img" aria-label="Two bar charts. Range on a log scale: float32 and bfloat16 both span about 1e-38 to 3.4e38, float16 spans only 6.1e-5 to 65504. Precision in decimal digits: float32 about 7, float16 about 3.3, bfloat16 about 2.4.">
+<svg viewBox="0 0 480 290" role="img" aria-label="Two bar charts. Range on a log scale: float32 and bfloat16 both span about 1e-38 to 3.4e38, float16 spans only 6.1e-5 to 65504. Precision in decimal digits: float32 about 7, float16 about 3.3, bfloat16 about 2.4."><title>Two bar charts. Range on a log scale: float32 and bfloat16 both span about 1e-38 to 3.4e38, float16 spans only 6.1e-5 to 65504. Precision in decimal digits: float32 about 7, float16 about 3.3, bfloat16 about 2.4.</title><desc>bfloat16 matches float32 on range but has the least precision; float16 has more precision but a far smaller range.</desc>
 <text class="h" x="20" y="22">Range: set by exponent bits</text>
 <text x="20" y="52">float32</text><rect class="bx" x="129" y="40" width="325" height="16"/>
 <text x="20" y="82">bfloat16</text><rect class="bxo" x="129" y="70" width="325" height="16"/>
@@ -196,7 +196,7 @@ The Micikevicius et al. paper (ICLR 2018) introduced both required techniques [S
 PyTorch documents this as gradient scaling: "multiplies the network's loss(es) by a scale factor and invokes a backward pass on the scaled loss(es). Gradients flowing backward through the network are then scaled by the same factor. In other words, gradient values have a larger magnitude, so they don't flush to zero" [S:5]. Default `init_scale=65536.0`, growth_factor=2.0, backoff_factor=0.5 [S:5].
 
 <figure class="dg">
-<svg viewBox="0 0 480 330" role="img" aria-label="Without scaling a gradient of 1e-8 stored in float16 becomes 0 and the update is lost. With the loss scaled by 65536 the gradient is 6.55e-4, which float16 can hold; it is unscaled in float32 and updates the float32 weights. scaler.update halves the scale on inf or NaN and doubles it after a run of good steps.">
+<svg viewBox="0 0 480 330" role="img" aria-label="Without scaling a gradient of 1e-8 stored in float16 becomes 0 and the update is lost. With the loss scaled by 65536 the gradient is 6.55e-4, which float16 can hold; it is unscaled in float32 and updates the float32 weights. scaler.update halves the scale on inf or NaN and doubles it after a run of good steps."><title>Without scaling a gradient of 1e-8 stored in float16 becomes 0 and the update is lost. With the loss scaled by 65536 the gradient is 6.55e-4, which float16 can hold; it is unscaled in float32 and updates the float32 weights. scaler.update halves the scale on inf or NaN and doubles it after a run of good steps.</title><desc>A gradient of 1e-8 is below the smallest float16 value and becomes 0; multiplying the loss by 65536 lifts it to 6.55e-4, which float16 can hold.</desc>
 <defs><marker id="d078a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="d078b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="125" y="22" text-anchor="middle">No scaling</text>
 <text class="h" x="355" y="22" text-anchor="middle">Loss scale 65536</text>

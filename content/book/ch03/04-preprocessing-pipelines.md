@@ -6,6 +6,8 @@ Put every preprocessing step and the model into one Pipeline object. Fit it once
 ## Picture
 ```mermaid
 flowchart LR
+    accTitle: Preprocessing Pipelines
+    accDescr: Flowchart: Raw rows age, income, occupation; ColumnTransformer; Median imputer; StandardScaler; Most-frequent imputer; OneHotEncoder; ...
   A["Raw rows<br/>age, income, occupation"] --> B["ColumnTransformer"]
   B -->|"numeric"| C["Median imputer"]
   C --> D["StandardScaler"]
@@ -58,7 +60,7 @@ Every gap between steps hides bugs. Fit scaler on test data by accident? Forgot 
 Factory floor picture. Four workers at separate tables. Someone must carry half-finished product between tables. That someone = you, writing fragile glue code. Pipeline = conveyor belt. It connects stations. Parts move automatically. Nothing drops between stations.
 
 <figure class="dg">
-<svg viewBox="0 0 476 312" role="img" aria-label="Left: imputer, scaler, encoder and model are separate objects with four files, and you carry data between them, so the gaps hide bugs. Right: the same four steps sit inside one Pipeline object with one fit, one predict and one file.">
+<svg viewBox="0 0 476 312" role="img" aria-label="Left: imputer, scaler, encoder and model are separate objects with four files, and you carry data between them, so the gaps hide bugs. Right: the same four steps sit inside one Pipeline object with one fit, one predict and one file."><title>Left: imputer, scaler, encoder and model are separate objects with four files, and you carry data between them, so the gaps hide bugs. Right: the same four steps sit inside one Pipeline object with one fit, one predict and one file.</title><desc>Loose steps leave gaps you fill with glue code; a Pipeline joins them into one object.</desc>
 <defs><marker id="b0304a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b0304b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="b0304c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="22">Without pipeline</text>
 <text class="h" x="256" y="22">With Pipeline</text>
@@ -125,7 +127,7 @@ That one line does three things. Fits imputer on training data and transforms. F
 Later call `.predict()` on new data, pipeline replays chain — but each step only transforms, using parameters learned during `.fit()`. Imputer fills same median values. Scaler subtracts same mean and divides by same standard deviation. Model predicts with same weights. No refit. No gap.
 
 <figure class="dg">
-<svg viewBox="0 0 480 252" role="img" aria-label="During fit, the imputer, scaler and model each learn and save a median, a mean and std, and weights. During predict, the same steps only transform or predict, using those saved numbers.">
+<svg viewBox="0 0 480 252" role="img" aria-label="During fit, the imputer, scaler and model each learn and save a median, a mean and std, and weights. During predict, the same steps only transform or predict, using those saved numbers."><title>During fit, the imputer, scaler and model each learn and save a median, a mean and std, and weights. During predict, the same steps only transform or predict, using those saved numbers.</title><desc>fit learns and stores each step's numbers once; predict reuses them unchanged.</desc>
 <defs><marker id="b0304d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="b0304e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker><marker id="b0304f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="mono h ac" x="20" y="22">pipe.fit(X_train, y_train)</text>
 <rect class="bxa" x="20" y="36" width="132" height="40" rx="5"/><text class="s" x="86" y="52.2" text-anchor="middle">imputer</text><text class="s" x="86" y="68.2" text-anchor="middle">fit_transform</text>
@@ -237,7 +239,7 @@ Each tuple inside `ColumnTransformer` has three parts: name, transformer or sub-
 This confused me first time: `remainder` parameter. Default is `remainder="drop"`. Any column not named explicitly gets dropped silently. If dataset has `loan_amount` and you forgot it, column disappears. No error. No warning. Gone.
 
 <figure class="dg">
-<svg viewBox="0 0 480 274" role="img" aria-label="Age and income go to the numeric branch, occupation goes to the categorical branch, and the outputs are joined into 2 plus k columns for the model. loan_amount is not named, so remainder drop removes it without a warning.">
+<svg viewBox="0 0 480 274" role="img" aria-label="Age and income go to the numeric branch, occupation goes to the categorical branch, and the outputs are joined into 2 plus k columns for the model. loan_amount is not named, so remainder drop removes it without a warning."><title>Age and income go to the numeric branch, occupation goes to the categorical branch, and the outputs are joined into 2 plus k columns for the model. loan_amount is not named, so remainder drop removes it without a warning.</title><desc>Named columns get their own branch and are joined; an unnamed column is dropped silently by default.</desc>
 <defs><marker id="b0304g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b0304h" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="b0304i" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="22">ColumnTransformer routes columns</text>
 <rect class="bx" x="20" y="40" width="120" height="30" rx="5"/><text class="s" x="80" y="59.2" text-anchor="middle">age</text>
@@ -328,7 +330,7 @@ Few things to unpack. Inheriting from `BaseEstimator` gives `.get_params()` and 
 Learned attributes get trailing underscore: `self.lower_bound_`, not `self.lower_bound`. Sklearn convention. It marks "learned from data during `.fit()`" versus "set by user in `__init__`." Sklearn uses this distinction internally.
 
 <figure class="dg">
-<svg viewBox="0 0 476 252" role="img" aria-label="Left: FunctionTransformer with log1p learns nothing in fit and applies the same rule in transform. Right: PercentileClipper learns lower_bound_ and upper_bound_ from the training data in fit, then clips test data with them.">
+<svg viewBox="0 0 476 252" role="img" aria-label="Left: FunctionTransformer with log1p learns nothing in fit and applies the same rule in transform. Right: PercentileClipper learns lower_bound_ and upper_bound_ from the training data in fit, then clips test data with them."><title>Left: FunctionTransformer with log1p learns nothing in fit and applies the same rule in transform. Right: PercentileClipper learns lower_bound_ and upper_bound_ from the training data in fit, then clips test data with them.</title><desc>If a step must remember numbers from training, it needs a class with fit; the learned numbers end in an underscore.</desc>
 <defs><marker id="b0304j" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b0304k" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="mono s ac" x="20" y="22">FunctionTransformer(np.log1p)</text>
 <rect class="bx" x="20" y="34" width="200" height="30" rx="5"/><text class="s m" x="120" y="53.2" text-anchor="middle">fit: learns nothing</text>
@@ -390,7 +392,7 @@ scores = cross_val_score(pipe, X, y, cv=5)
 Now, on each of five folds, scaler fits only on training portion of that fold. Validation portion gets scaled with training-fold statistics. No information crosses boundary. Factory picture again: conveyor belt runs inside sealed room for each fold. Validation set never touches assembly line.
 
 <figure class="dg">
-<svg viewBox="0 0 480 322" role="img" aria-label="Trap: the scaler is fit on all rows, so its mean and std include test rows. Fix: inside cross-validation, each fold fits the scaler on its train part only and only transforms the validation part.">
+<svg viewBox="0 0 480 322" role="img" aria-label="Trap: the scaler is fit on all rows, so its mean and std include test rows. Fix: inside cross-validation, each fold fits the scaler on its train part only and only transforms the validation part."><title>Trap: the scaler is fit on all rows, so its mean and std include test rows. Fix: inside cross-validation, each fold fits the scaler on its train part only and only transforms the validation part.</title><desc>Fit on everything and the test rows shape the scaler; inside a pipeline each fold fits on its own train part.</desc>
 <defs><marker id="b0304l" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker><marker id="b0304m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="22">Trap: fit on all X, then split</text>
 <rect class="bx" x="20" y="36" width="352" height="30" rx="0"/>
@@ -444,7 +446,7 @@ print(search.best_params_)
 Trace one parameter name. `"prep__num__imputer__strategy"` means: in pipeline, find step `prep` (`ColumnTransformer`). Inside it, find sub-transformer `num` (numeric pipeline). Inside that, find step `imputer`. Set parameter `strategy`. Four levels deep, reached with one flat string. This is why explicit step names matter. You need them for parameter paths.
 
 <figure class="dg">
-<svg viewBox="0 0 480 294" role="img" aria-label="Nested boxes: full_pipe holds prep, the ColumnTransformer, which holds num, a Pipeline, which holds imputer, which has the parameter strategy. The string prep__num__imputer__strategy walks down these names.">
+<svg viewBox="0 0 480 294" role="img" aria-label="Nested boxes: full_pipe holds prep, the ColumnTransformer, which holds num, a Pipeline, which holds imputer, which has the parameter strategy. The string prep__num__imputer__strategy walks down these names."><title>Nested boxes: full_pipe holds prep, the ColumnTransformer, which holds num, a Pipeline, which holds imputer, which has the parameter strategy. The string prep__num__imputer__strategy walks down these names.</title><desc>Each double underscore steps one box deeper, from the pipeline down to one parameter.</desc>
 <text class="mono h ac" x="20" y="22">"prep__num__imputer__strategy"</text>
 <rect class="bx" x="20" y="40" width="440" height="200" rx="6"/>
 <text class="s" x="30" y="60">full_pipe: Pipeline</text>
@@ -483,7 +485,7 @@ predictions = loaded_pipe.predict(new_applications)
 One file. One load. Zero chance of train-serve skew — at least on preprocessing side.
 
 <figure class="dg">
-<svg viewBox="0 0 480 270" role="img" aria-label="One joblib file holds the imputer medians, scaler means and stds, encoder categories and model weights. Production loads it once and predicts with identical preprocessing, as long as versions match.">
+<svg viewBox="0 0 480 270" role="img" aria-label="One joblib file holds the imputer medians, scaler means and stds, encoder categories and model weights. Production loads it once and predicts with identical preprocessing, as long as versions match."><title>One joblib file holds the imputer medians, scaler means and stds, encoder categories and model weights. Production loads it once and predicts with identical preprocessing, as long as versions match.</title><desc>One saved file carries every learned number, so serving repeats training prep exactly.</desc>
 <defs><marker id="b0304n" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="mono h ac" x="20" y="22">loan_approval_pipeline.joblib</text>
 <rect class="bxa" x="20" y="34" width="250" height="180" rx="8"/>

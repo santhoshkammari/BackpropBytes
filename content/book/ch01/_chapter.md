@@ -5,6 +5,8 @@ After it you can explain what your code does at the byte, object and memory leve
 
 ```mermaid
 flowchart LR
+    accTitle: Chapter 1: Python & Programming Foundations
+    accDescr: Flowchart: 1. Python Basics; 2. Object-Oriented Programming; 3. NumPy; 4. Pandas; 5. SciPy; 6. Data Visualization; ...
   S1["1. Python Basics"] --> S2["2. Object-Oriented Programming"] --> S3["3. NumPy"] --> S4["4. Pandas"] --> S5["5. SciPy"]
   S5 --> S6["6. Data Visualization"] --> S7["7. Version Control with Git"] --> S8["8. Python Under the Hood"] --> S9["9. Nice to Know"]
   S1 --- K1["UTF-8, floats, PyObject<br/>containers, DataLoader<br/>dunders, closures, with"]
@@ -19,7 +21,7 @@ flowchart LR
 ```
 
 <figure class="dg">
-<svg viewBox="0 0 480 436" role="img" aria-label="Chapter 1 map: Python basics leads to OOP, Python under the hood, and NumPy. OOP leads to Nice to know. NumPy leads to Pandas and SciPy. Pandas leads to Visualization. Git versions all of it.">
+<svg viewBox="0 0 480 436" role="img" aria-label="Chapter 1 map: Python basics leads to OOP, Python under the hood, and NumPy. OOP leads to Nice to know. NumPy leads to Pandas and SciPy. Pandas leads to Visualization. Git versions all of it."><title>Chapter 1 map: Python basics leads to OOP, Python under the hood, and NumPy. OOP leads to Nice to know. NumPy leads to Pandas and SciPy. Pandas leads to Visualization. Git versions all of it.</title><desc>Numbers give the reading order; each arrow points from a section to a section that builds on it.</desc>
 <defs><marker id="b0100a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b0100b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="s m" x="10" y="28">language</text>
 <text class="s m" x="470" y="28" text-anchor="end">data stack</text>

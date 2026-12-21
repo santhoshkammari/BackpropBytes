@@ -40,7 +40,7 @@ The four ingredients: shape, dtype, strides, data buffer. Every NumPy array is o
 - [checked]
 
 <figure class="dg">
-<svg viewBox="0 0 480 352" role="img" aria-label="The PyArrayObject for an int32 array [[0..4],[5..9]]: data points to a 40-byte buffer holding 0 to 9, nd is 2, dimensions is (2, 5), strides is (20, 4), base is NULL because it owns its data, descr is int32 with 4 bytes per item, and flags include C_CONTIGUOUS and OWNDATA.">
+<svg viewBox="0 0 480 352" role="img" aria-label="The PyArrayObject for an int32 array [[0..4],[5..9]]: data points to a 40-byte buffer holding 0 to 9, nd is 2, dimensions is (2, 5), strides is (20, 4), base is NULL because it owns its data, descr is int32 with 4 bytes per item, and flags include C_CONTIGUOUS and OWNDATA."><title>The PyArrayObject for an int32 array [[0..4],[5..9]]: data points to a 40-byte buffer holding 0 to 9, nd is 2, dimensions is (2, 5), strides is (20, 4), base is NULL because it owns its data, descr is int32 with 4 bytes per item, and flags include C_CONTIGUOUS and OWNDATA.</title><desc>The struct holds only small metadata; the values live in one separate buffer that data points to.</desc>
 <defs><marker id="d049am0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="d049am1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="22">PyArrayObject for int32 [[0..4],[5..9]]</text>
 <rect class="bxa" x="20" y="42" width="150" height="30" rx="0"/>
@@ -115,7 +115,7 @@ The four ingredients: shape, dtype, strides, data buffer. Every NumPy array is o
 - [checked]
 
 <figure class="dg">
-<svg viewBox="0 0 480 270" role="img" aria-label="For the 2 by 5 int32 array, a[1, 2] holds 7. Its byte offset is 1 times 20 plus 2 times 4, which is 28: one jump of 20 bytes to row 1, then two jumps of 4 bytes.">
+<svg viewBox="0 0 480 270" role="img" aria-label="For the 2 by 5 int32 array, a[1, 2] holds 7. Its byte offset is 1 times 20 plus 2 times 4, which is 28: one jump of 20 bytes to row 1, then two jumps of 4 bytes."><title>For the 2 by 5 int32 array, a[1, 2] holds 7. Its byte offset is 1 times 20 plus 2 times 4, which is 28: one jump of 20 bytes to row 1, then two jumps of 4 bytes.</title><desc>Strides (20, 4) turn the index (1, 2) into byte 28: one row jump of 20 bytes, then two column jumps of 4 bytes.</desc>
 <defs><marker id="d049bm0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="d049bm1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="22">a[1, 2]: offset = 1·20 + 2·4 = 28</text>
 <text class="s m" x="80" y="48" text-anchor="middle">j=0</text>
@@ -286,7 +286,7 @@ For a strided view `arr[::2]`: strides = 8 instead of 4. Jump 2 elements.
 4. **Non-contiguous arrays** cost 2×+ — the cache misses and vectorization loss.
 
 <figure class="dg">
-<svg viewBox="0 0 480 262" role="img" aria-label="Three arrays share one 40-byte buffer: a with shape (2, 5) and strides (20, 4), a.T with shape (5, 2) and strides (4, 20), and a[:, ::2] with shape (2, 3) and strides (20, 8). The slice reads items 0, 2, 4, 5, 7, 9.">
+<svg viewBox="0 0 480 262" role="img" aria-label="Three arrays share one 40-byte buffer: a with shape (2, 5) and strides (20, 4), a.T with shape (5, 2) and strides (4, 20), and a[:, ::2] with shape (2, 3) and strides (20, 8). The slice reads items 0, 2, 4, 5, 7, 9."><title>Three arrays share one 40-byte buffer: a with shape (2, 5) and strides (20, 4), a.T with shape (5, 2) and strides (4, 20), and a[:, ::2] with shape (2, 3) and strides (20, 8). The slice reads items 0, 2, 4, 5, 7, 9.</title><desc>Transpose and slicing make new headers with new shape and strides; all three point at the same bytes.</desc>
 <defs><marker id="d049cm0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bx" x="20" y="20" width="140" height="88" rx="5"/>
 <text class="mono" x="90" y="40" text-anchor="middle">a</text>

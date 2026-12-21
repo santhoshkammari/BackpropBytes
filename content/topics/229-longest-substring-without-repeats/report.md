@@ -43,7 +43,7 @@ def lengthOfLongestSubstring(s):
 Form 3 (AlgoMonster) uses a `Counter` of frequencies and shrinks while `cnt[char] > 1` — the same window, expressed as counts. (AlgoMonster: https://algo.monster/liteproblems/3.)
 
 <figure class="dg">
-<svg viewBox="0 0 420 240" role="img" aria-label="Hash map jumps on pwwkew. At r equal 2 the map says w was at 1, so l jumps from 0 to 2. At r equal 5 the map says w was at 2, so l jumps from 2 to 3 and the window is kew.">
+<svg viewBox="0 0 420 240" role="img" aria-label="Hash map jumps on pwwkew. At r equal 2 the map says w was at 1, so l jumps from 0 to 2. At r equal 5 the map says w was at 2, so l jumps from 2 to 3 and the window is kew."><title>Hash map jumps on pwwkew. At r equal 2 the map says w was at 1, so l jumps from 0 to 2. At r equal 5 the map says w was at 2, so l jumps from 2 to 3 and the window is kew.</title><desc>The map keeps the last index of each character, so l jumps in one move to one past the old copy.</desc>
 <defs><marker id="d228a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="22">r = 2, char w</text>
 <rect class="bx" x="20" y="32" width="32" height="30"/>
@@ -105,7 +105,7 @@ The AlgoMonster counter walkthrough (cnt = character counts, l = left, ans = max
 The window is always valid; `ans` tracks the largest `r - l + 1`. Each character is visited at most twice (once when `r` includes it, once when `l` removes it) → O(n). (AlgoMonster.)
 
 <figure class="dg">
-<svg viewBox="0 0 420 240" role="img" aria-label="Trace on pwwkew. At r equal 2 the second w drops p and w, leaving w. At r equal 5 the last w drops the w at index 2, leaving kew. The answer grows 1, 2, 2, 2, 3, 3.">
+<svg viewBox="0 0 420 240" role="img" aria-label="Trace on pwwkew. At r equal 2 the second w drops p and w, leaving w. At r equal 5 the last w drops the w at index 2, leaving kew. The answer grows 1, 2, 2, 2, 3, 3."><title>Trace on pwwkew. At r equal 2 the second w drops p and w, leaving w. At r equal 5 the last w drops the w at index 2, leaving kew. The answer grows 1, 2, 2, 2, 3, 3.</title><desc>Each row is one step of r; cells marked dropped leave the window when a duplicate w arrives, and the answer ends at 3.</desc>
 <text class="s m" x="30" y="22" text-anchor="middle">r</text>
 <text class="s m" x="296" y="22">window</text>
 <text class="s m" x="380" y="22" text-anchor="middle">ans</text>

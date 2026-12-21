@@ -6,6 +6,8 @@ Most model failures come from data, not the model. This section builds the data 
 ## Picture
 ```mermaid
 flowchart LR
+    accTitle: Data Infrastructure
+    accDescr: Flowchart: App events orders, deliveries, ratings; Storage lake, warehouse, lakehouse; Pipelines batch and streaming; Orchestrator Airflow, Prefect, Dagster; Validation gate Great ...
   A["App events<br/>orders, deliveries, ratings"] --> B["Storage<br/>lake, warehouse, lakehouse"]
   B --> C["Pipelines<br/>batch and streaming"]
   C --> D["Orchestrator<br/>Airflow, Prefect, Dagster"]
@@ -42,7 +44,7 @@ First time I saw these patterns, I simplified: “warehouse = structured, lake =
 **Data lakehouse** tries to end split. It layers open table formats like **Delta Lake** or **Apache Iceberg** on cheap object storage, adding ACID transactions, schema enforcement, and warehouse-style query performance at lake storage prices. For BiteBridge, raw `order_placed` events can land in S3, then be queried with SQL like warehouse tables. We can even “time travel” and inspect exact data from any date.
 
 <figure class="dg">
-<svg viewBox="0 0 480 238" role="img" aria-label="Three storage types side by side. Warehouse: neat tables, schema-on-write, fast SQL, rigid. Lake: loose files of any type, schema-on-read, very cheap, can become a swamp. Lakehouse: SQL engine on a Delta or Iceberg table layer on top of S3 objects.">
+<svg viewBox="0 0 480 238" role="img" aria-label="Three storage types side by side. Warehouse: neat tables, schema-on-write, fast SQL, rigid. Lake: loose files of any type, schema-on-read, very cheap, can become a swamp. Lakehouse: SQL engine on a Delta or Iceberg table layer on top of S3 objects."><title>Three storage types side by side. Warehouse: neat tables, schema-on-write, fast SQL, rigid. Lake: loose files of any type, schema-on-read, very cheap, can become a swamp. Lakehouse: SQL engine on a Delta or Iceberg table layer on top of S3 objects.</title><desc>A lakehouse puts a table layer with transactions and schema checks on top of cheap lake storage.</desc>
 <text class="h" x="84" y="22" text-anchor="middle">Warehouse</text>
 <text class="h" x="240" y="22" text-anchor="middle">Lake</text>
 <text class="h" x="396" y="22" text-anchor="middle">Lakehouse</text>
@@ -93,7 +95,7 @@ historical = (
 ```
 
 <figure class="dg">
-<svg viewBox="0 0 480 210" role="img" aria-label="A timeline of table versions: older, January 8 with good data, January 9 with the bad deploy, and today. A time-travel read with timestampAsOf 2024-01-08 returns the January 8 version; a normal read returns today.">
+<svg viewBox="0 0 480 210" role="img" aria-label="A timeline of table versions: older, January 8 with good data, January 9 with the bad deploy, and today. A time-travel read with timestampAsOf 2024-01-08 returns the January 8 version; a normal read returns today."><title>A timeline of table versions: older, January 8 with good data, January 9 with the bad deploy, and today. A time-travel read with timestampAsOf 2024-01-08 returns the January 8 version; a normal read returns today.</title><desc>Every write keeps the old version, so you can load the exact table from the day before a bad deploy.</desc>
 <defs><marker id="b1502a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="b1502b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="14" y="20">Time travel: read the table as of a date</text>
 <rect class="bxa" x="100" y="34" width="200" height="30" rx="5"/><text class="s mono" x="200" y="54" text-anchor="middle">timestampAsOf 2024-01-08</text>
@@ -174,7 +176,7 @@ GROUP BY
 ```
 
 <figure class="dg">
-<svg viewBox="0 0 480 322" role="img" aria-label="Top: the app and payments produce events onto a Kafka topic; Flink and a dashboard read it at their own pace. Bottom: hop windows are 5 minutes long and start every minute, so one order falls into 5 overlapping windows.">
+<svg viewBox="0 0 480 322" role="img" aria-label="Top: the app and payments produce events onto a Kafka topic; Flink and a dashboard read it at their own pace. Bottom: hop windows are 5 minutes long and start every minute, so one order falls into 5 overlapping windows."><title>Top: the app and payments produce events onto a Kafka topic; Flink and a dashboard read it at their own pace. Bottom: hop windows are 5 minutes long and start every minute, so one order falls into 5 overlapping windows.</title><desc>Kafka keeps events so readers can go at their own speed; Flink's hop windows overlap, so each order is counted in five 5-minute totals.</desc>
 <defs><marker id="b1502c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="10" y="20">Kafka moves events; Flink adds them up</text>
 <rect class="bx" x="10" y="36" width="84" height="28" rx="4"/><text class="s" x="52" y="55" text-anchor="middle">app</text>
@@ -323,7 +325,7 @@ online_features = store.get_online_features(
 ```
 
 <figure class="dg">
-<svg viewBox="0 0 480 252" role="img" aria-label="Point-in-time join for user u001 with event time January 14. Feature rows exist on several dates. The join takes the latest row at or before January 14 that is within the 1-day ttl. Rows after January 14 are future data and would leak. An older row outside the ttl is stale.">
+<svg viewBox="0 0 480 252" role="img" aria-label="Point-in-time join for user u001 with event time January 14. Feature rows exist on several dates. The join takes the latest row at or before January 14 that is within the 1-day ttl. Rows after January 14 are future data and would leak. An older row outside the ttl is stale."><title>Point-in-time join for user u001 with event time January 14. Feature rows exist on several dates. The join takes the latest row at or before January 14 that is within the 1-day ttl. Rows after January 14 are future data and would leak. An older row outside the ttl is stale.</title><desc>For each training row the store returns the feature value as it was at the event time, never a later one.</desc>
 <defs><marker id="b1502d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="14" y="20">Point-in-time join for u001</text>
 <text class="s ac" x="220" y="44" text-anchor="middle">event_timestamp</text>
@@ -393,7 +395,7 @@ python train.py   # guaranteed identical to the original run
 ```
 
 <figure class="dg">
-<svg viewBox="0 0 480 294" role="img" aria-label="DVC keeps small pointer files with a hash in Git, tagged dataset-v1 and dataset-v2, and the big data files in S3: Q1 with 12k orders and 3 restaurants, Q2 with 48k orders and 5 restaurants. git checkout then dvc checkout restores the exact data.">
+<svg viewBox="0 0 480 294" role="img" aria-label="DVC keeps small pointer files with a hash in Git, tagged dataset-v1 and dataset-v2, and the big data files in S3: Q1 with 12k orders and 3 restaurants, Q2 with 48k orders and 5 restaurants. git checkout then dvc checkout restores the exact data."><title>DVC keeps small pointer files with a hash in Git, tagged dataset-v1 and dataset-v2, and the big data files in S3: Q1 with 12k orders and 3 restaurants, Q2 with 48k orders and 5 restaurants. git checkout then dvc checkout restores the exact data.</title><desc>Git tracks only tiny hash pointers; the gigabytes live in S3 and come back exactly when you check out an old tag.</desc>
 <defs><marker id="b1502e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b1502f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="14" y="24">Git repo (small)</text>
 <text class="h" x="280" y="24">S3 remote (big)</text>
@@ -449,7 +451,7 @@ def select_photos_for_labeling(labeled_X, labeled_y, unlabeled_X, budget=50):
 ```
 
 <figure class="dg">
-<svg viewBox="0 0 460 318" role="img" aria-label="Uncertainty, one minus the top probability, plotted against the model's probability of a good photo. It is 0 at 0 and 1 and peaks at 0.5 when p is 0.5. The photos nearest the peak are picked for labeling.">
+<svg viewBox="0 0 460 318" role="img" aria-label="Uncertainty, one minus the top probability, plotted against the model's probability of a good photo. It is 0 at 0 and 1 and peaks at 0.5 when p is 0.5. The photos nearest the peak are picked for labeling."><title>Uncertainty, one minus the top probability, plotted against the model's probability of a good photo. It is 0 at 0 and 1 and peaks at 0.5 when p is 0.5. The photos nearest the peak are picked for labeling.</title><desc>Photos the model is sure about teach little; the ones near 50/50 go to the annotators.</desc>
 <rect class="bxa" x="204" y="60" width="72" height="160" opacity="0.6"/>
 <text class="s ac" x="240" y="52" text-anchor="middle">picked (budget = 50)</text>
 <text class="s" x="60" y="22">uncertainty = 1 − max prob</text>
@@ -520,7 +522,7 @@ suite.add_expectation(
 ```
 
 <figure class="dg">
-<svg viewBox="0 0 480 252" role="img" aria-label="Without a gate, a renamed column makes the pipeline fill nulls, the model sees orders as 0, and recommendations are bad for 3 months. With a gate, the not-null and range checks fail, the pipeline halts and alerts, and the fix takes 30 minutes.">
+<svg viewBox="0 0 480 252" role="img" aria-label="Without a gate, a renamed column makes the pipeline fill nulls, the model sees orders as 0, and recommendations are bad for 3 months. With a gate, the not-null and range checks fail, the pipeline halts and alerts, and the fix takes 30 minutes."><title>Without a gate, a renamed column makes the pipeline fill nulls, the model sees orders as 0, and recommendations are bad for 3 months. With a gate, the not-null and range checks fail, the pipeline halts and alerts, and the fix takes 30 minutes.</title><desc>A quality gate turns a silent three-month data bug into a loud failure on day one.</desc>
 <defs><marker id="b1502g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker><marker id="b1502h" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="10" y="22">No gate</text>
 <rect class="bxw" x="10" y="34" width="108" height="44" rx="5"/><text class="s" x="64" y="52" text-anchor="middle">column</text><text class="s" x="64" y="70" text-anchor="middle">renamed</text>
@@ -616,7 +618,7 @@ Each query against data spends part of privacy budget. Once budget is exhausted,
 Federated learning plus differential privacy is powerful: data stays on-device (federated), and even model updates are noised before leaving device (differential privacy). Double protection. Gold standard for privacy-sensitive ML, used in production by Apple, Google, and Meta.
 
 <figure class="dg">
-<svg viewBox="0 0 480 324" role="img" aria-label="Federated learning with differential privacy: three phones each keep their own orders, train locally, add noise to the update and send only the update to the server, which aggregates the updates into a global model.">
+<svg viewBox="0 0 480 324" role="img" aria-label="Federated learning with differential privacy: three phones each keep their own orders, train locally, add noise to the update and send only the update to the server, which aggregates the updates into a global model."><title>Federated learning with differential privacy: three phones each keep their own orders, train locally, add noise to the update and send only the update to the server, which aggregates the updates into a global model.</title><desc>Only noisy model updates travel to the server; the raw order history stays on each phone.</desc>
 <defs><marker id="b1502i" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bxa" x="160" y="20" width="160" height="50" rx="6"/><text x="240" y="40" text-anchor="middle">server</text><text class="s" x="240" y="60" text-anchor="middle">aggregates updates</text>
 <path class="la" d="M80,148 L196,74" marker-end="url(#b1502i)"/>

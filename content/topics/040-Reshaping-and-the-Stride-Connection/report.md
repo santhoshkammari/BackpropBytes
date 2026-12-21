@@ -109,7 +109,7 @@ reshape → copy if non-contiguous (data must gather)
 ```
 
 <figure class="dg">
-<svg viewBox="0 0 480 290" role="img" aria-label="A 12-number float64 buffer seen as shape 3 by 4 with strides 32 and 8, and as shape 2 by 6 with strides 48 and 8. Both are views of the same buffer.">
+<svg viewBox="0 0 480 290" role="img" aria-label="A 12-number float64 buffer seen as shape 3 by 4 with strides 32 and 8, and as shape 2 by 6 with strides 48 and 8. Both are views of the same buffer."><title>A 12-number float64 buffer seen as shape 3 by 4 with strides 32 and 8, and as shape 2 by 6 with strides 48 and 8. Both are views of the same buffer.</title><desc>Both shapes read the same 12 numbers in the same buffer; reshape only picks new strides (bytes to step per row and per column).</desc>
 <defs><marker id="d054a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="24">reshape: one buffer, new strides</text>
 <text class="s m" x="48" y="46">data buffer: 12 float64, 8 bytes each</text>
@@ -178,7 +178,7 @@ Example: `a.T.reshape(40_000, 5_000)` — the transpose left data column-by-colu
 | Broadcasting | No | virtual duplication |
 
 <figure class="dg">
-<svg viewBox="0 0 480 250" role="img" aria-label="A row of 4 stored numbers is broadcast to a 4 by 4 array. The row stride is 0, so all 4 rows read the same 4 numbers. 16 values are shown, only 4 are stored.">
+<svg viewBox="0 0 480 250" role="img" aria-label="A row of 4 stored numbers is broadcast to a 4 by 4 array. The row stride is 0, so all 4 rows read the same 4 numbers. 16 values are shown, only 4 are stored."><title>A row of 4 stored numbers is broadcast to a 4 by 4 array. The row stride is 0, so all 4 rows read the same 4 numbers. 16 values are shown, only 4 are stored.</title><desc>Every row of the broadcast array starts at the same byte, because the row stride is 0; dashed rows are virtual copies.</desc>
 <defs><marker id="d054c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="24">Broadcast (1,4) → (4,4): stride 0</text>
 <rect class="bxa" x="40" y="50" width="32" height="32"/><text class="mono s" x="56" y="71" text-anchor="middle">0</text>
@@ -233,7 +233,7 @@ Example: `a.T.reshape(40_000, 5_000)` — the transpose left data column-by-colu
 - **The cost:** a +1 second copy of 1600 MB that reshape avoided when data was contiguous.
 
 <figure class="dg">
-<svg viewBox="0 0 480 250" role="img" aria-label="a.T has shape 4 by 3 and strides 8 and 32. Reading it row by row (order C) visits buffer positions 0, 4, 8, 1, 5, 9 and so on, so no single stride works and reshape must copy. Reading it column by column (order F) visits 0 to 11 in order, so it is a view.">
+<svg viewBox="0 0 480 250" role="img" aria-label="a.T has shape 4 by 3 and strides 8 and 32. Reading it row by row (order C) visits buffer positions 0, 4, 8, 1, 5, 9 and so on, so no single stride works and reshape must copy. Reading it column by column (order F) visits 0 to 11 in order, so it is a view."><title>a.T has shape 4 by 3 and strides 8 and 32. Reading it row by row (order C) visits buffer positions 0, 4, 8, 1, 5, 9 and so on, so no single stride works and reshape must copy. Reading it column by column (order F) visits 0 to 11 in order, so it is a view.</title><desc>Numbers in cells are buffer positions. Row-by-row reading of a.T jumps around the buffer, so reshape must gather a copy; column-by-column reading walks it in order, so it stays a view.</desc>
 <defs><marker id="d054b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="22">a.T.reshape(12): the copy trap</text>
 <text class="mono s m" x="20" y="42">a = np.arange(12.).reshape(3,4)</text>

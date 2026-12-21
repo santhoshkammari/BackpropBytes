@@ -51,7 +51,7 @@ public class Solution {
 Let **x** = distance from head to the cycle start, **y** = from the cycle start to the meeting point, **z** = from the meeting point back to the cycle start, and **c = y + z** = cycle length. When phase 1's pointers meet, slow has traveled `x + y` and fast has traveled `x + y + k·c` for some integer `k` (the number of full loops fast made inside the cycle). Since fast moves twice as fast: `2(x + y) = x + y + k·c`, which simplifies to **`x = (k - 1)·c + z`**. So the distance from head to the start (x) equals the distance from the meeting point to the start (z) plus an integer number of full loops. (Same derivation, different notation: cp-algorithms `a = (y - 2x)L - b` — https://cp-algorithms.com/others/tortoise_and_hare.html — and AlgoMonster 142 x/y/z/k — https://algo.monster/liteproblems/142.)
 
 <figure class="dg">
-<svg viewBox="0 0 420 266" role="img" aria-label="A list with a tail of length x leading to the cycle start. Along the cycle, y goes from the start to the meeting point and z goes from the meeting point back to the start, so x equals k minus 1 loops plus z.">
+<svg viewBox="0 0 420 266" role="img" aria-label="A list with a tail of length x leading to the cycle start. Along the cycle, y goes from the start to the meeting point and z goes from the meeting point back to the start, so x equals k minus 1 loops plus z."><title>A list with a tail of length x leading to the cycle start. Along the cycle, y goes from the start to the meeting point and z goes from the meeting point back to the start, so x equals k minus 1 loops plus z.</title><desc>The tail x, the part y up to the meeting point and the part z back to the start; the math shows x and z differ only by whole loops.</desc>
 <defs><marker id="d225a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="d225b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <path class="la" d="M47,110 H211" marker-end="url(#d225b)"/>
 <text class="ac" x="129" y="100" text-anchor="middle">x</text>
@@ -84,7 +84,7 @@ The classic LeetCode example: `3 → 2 → 0 → -4`, with `-4` pointing back to
 - slow = -4, fast = -4 → **match** → cycle exists, meeting node = `-4`
 
 <figure class="dg">
-<svg viewBox="0 0 420 254" role="img" aria-label="The list 3, 2, 0, -4 with -4 linking back to 2. Slow and fast start at 3; after step 1 slow is at 2 and fast at 0; after step 2 slow is at 0 and fast at 2; after step 3 both are at -4.">
+<svg viewBox="0 0 420 254" role="img" aria-label="The list 3, 2, 0, -4 with -4 linking back to 2. Slow and fast start at 3; after step 1 slow is at 2 and fast at 0; after step 2 slow is at 0 and fast at 2; after step 3 both are at -4."><title>The list 3, 2, 0, -4 with -4 linking back to 2. Slow and fast start at 3; after step 1 slow is at 2 and fast at 0; after step 2 slow is at 0 and fast at 2; after step 3 both are at -4.</title><desc>Phase 1 on the classic list: fast laps slow inside the cycle and they meet at -4, which is not the cycle start.</desc>
 <defs><marker id="d225c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bx" x="104" y="16" width="52" height="30" rx="5"/>
 <text class="mono" x="130" y="36" text-anchor="middle">3</text>
@@ -129,7 +129,7 @@ The phase-2 reset: slow back to head (3), fast stays at meeting (-4), both walk 
 The meeting node is **`2`**, the cycle start. (x = 1: head pointer walks 1 step to `2`; meeting pointer walks 1 step from `-4` to `2`.)
 
 <figure class="dg">
-<svg viewBox="0 0 420 200" role="img" aria-label="Phase 2: slow restarts at head 3 and fast stays at -4. Each moves one step, slow from 3 to 2 and fast from -4 along the back link to 2, so both meet at node 2, the cycle start.">
+<svg viewBox="0 0 420 200" role="img" aria-label="Phase 2: slow restarts at head 3 and fast stays at -4. Each moves one step, slow from 3 to 2 and fast from -4 along the back link to 2, so both meet at node 2, the cycle start."><title>Phase 2: slow restarts at head 3 and fast stays at -4. Each moves one step, slow from 3 to 2 and fast from -4 along the back link to 2, so both meet at node 2, the cycle start.</title><desc>Phase 2: one pointer from the head, one from the meeting node, one step each, and they meet at the cycle start 2.</desc>
 <defs><marker id="d225d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="d225e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bx" x="44" y="65" width="52" height="30" rx="5"/>
 <text class="mono" x="70" y="85" text-anchor="middle">3</text>

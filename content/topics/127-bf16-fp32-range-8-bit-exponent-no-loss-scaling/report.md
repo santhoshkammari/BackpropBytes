@@ -10,7 +10,7 @@
 BF16 (Brain Floating Point Format) was invented by Google Brain and first deployed in the TPU v2, released in 2018. It keeps the 8-bit exponent of IEEE FP32, so its dynamic range is identical to FP32's, while the mantissa is only 7 bits (FP32 has 23: 1.2 × 10⁻³⁸ to 3.4 × 10³⁸ vs only two to three significant decimal digits). Deep learning is far more sensitive to the exponent width than to the mantissa width, so the precision loss is tolerated and the overflow/underflow/NaN behavior is identical to FP32. The consequence: no loss scaling, no gradient scaler, no calibration needed — BF16 is a drop-in replacement for FP32. In the TPU, matrix multiplication multiplies in BF16 in the systolic MXU (128×128) while accumulating in full FP32. XLA auto-converts models from FP32 to BF16 without manual code. NVIDIA adopted BF16 on Ampere (A100) in 2020, and it is now the default 16-bit format for training large models. The comparison to FP16 is the deciding one: FP16's 5-bit exponent underflows gradients and overflows to inf, so it needs GradScaler; BF16's 8-bit exponent does not. BF16 therefore replaced FP16 as the practical training format.
 
 <figure class="dg">
-<svg viewBox="0 0 460 236" role="img" aria-label="FP32 has 1 sign, 8 exponent and 23 mantissa bits. BF16 keeps the sign, the same 8 exponent bits and the first 7 mantissa bits, so it is the top 16 bits of FP32. FP16 has 1 sign, 5 exponent and 10 mantissa bits.">
+<svg viewBox="0 0 460 236" role="img" aria-label="FP32 has 1 sign, 8 exponent and 23 mantissa bits. BF16 keeps the sign, the same 8 exponent bits and the first 7 mantissa bits, so it is the top 16 bits of FP32. FP16 has 1 sign, 5 exponent and 10 mantissa bits."><title>FP32 has 1 sign, 8 exponent and 23 mantissa bits. BF16 keeps the sign, the same 8 exponent bits and the first 7 mantissa bits, so it is the top 16 bits of FP32. FP16 has 1 sign, 5 exponent and 10 mantissa bits.</title><desc>BF16 is FP32 with the low 16 mantissa bits cut off, so the exponent, and with it the range, is unchanged; FP16 spends its bits on mantissa instead.</desc>
 <text class="h" x="20" y="22">Same exponent, shorter mantissa</text>
 <text x="20" y="59">FP32</text>
 <rect class="bx" x="70" y="40" width="12" height="28"/>
@@ -45,7 +45,7 @@ BF16 (Brain Floating Point Format) was invented by Google Brain and first deploy
 - "XLA... is capable of optimizing model performance by automatically expanding the use of bfloat16 as far as possible without materially changing the math in the model... no loss scaling or code changes required."
 
 <figure class="dg">
-<svg viewBox="0 0 440 270" role="img" aria-label="Inside the MXU, pairs of BF16 numbers a and b are multiplied, and each product is added into one running sum kept in FP32.">
+<svg viewBox="0 0 440 270" role="img" aria-label="Inside the MXU, pairs of BF16 numbers a and b are multiplied, and each product is added into one running sum kept in FP32."><title>Inside the MXU, pairs of BF16 numbers a and b are multiplied, and each product is added into one running sum kept in FP32.</title><desc>Only the inputs are BF16; the running sum stays in FP32, so adding many products loses far less than a BF16 sum would.</desc>
 <defs><marker id="d133a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="d133b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="22">MXU: multiply BF16, add in FP32</text>
 <text class="s m" x="40" y="48">BF16 inputs</text><text class="s m" x="300" y="48" text-anchor="middle">FP32 sum</text>
@@ -73,7 +73,7 @@ BF16 (Brain Floating Point Format) was invented by Google Brain and first deploy
 - "Use Case: LLMs, Transformers, Large Clusters (BF16) vs Legacy Hardware, Convolutional Nets (FP16)."
 
 <figure class="dg">
-<svg viewBox="0 0 460 226" role="img" aria-label="Range in powers of ten for normal numbers: FP16 9, BF16 76, FP32 76. Precision in decimal digits: FP16 3.3, BF16 2.4, FP32 7.2.">
+<svg viewBox="0 0 460 226" role="img" aria-label="Range in powers of ten for normal numbers: FP16 9, BF16 76, FP32 76. Precision in decimal digits: FP16 3.3, BF16 2.4, FP32 7.2."><title>Range in powers of ten for normal numbers: FP16 9, BF16 76, FP32 76. Precision in decimal digits: FP16 3.3, BF16 2.4, FP32 7.2.</title><desc>BF16 matches FP32's range but has fewer digits than even FP16; for training, the range matters more.</desc>
 <text class="h" x="20" y="22">Range vs precision</text>
 <text class="s m" x="20" y="44">range: powers of ten covered (normal numbers)</text>
 <text class="s" x="20" y="65">FP16</text><rect class="bxw" x="70" y="53" width="36" height="16"/><text class="s mono" x="112" y="65">9</text>

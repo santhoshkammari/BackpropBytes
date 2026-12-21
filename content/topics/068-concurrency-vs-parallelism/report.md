@@ -10,7 +10,7 @@
 Concurrency is structuring a program as multiple tasks that can make progress independently; they take turns, so at any instant only one may be running. Parallelism is actually doing more than one thing at the same instant, on more than one CPU core. You can have concurrency without parallelism — one core, tasks taking turns — and parallelism is just one way to implement concurrency. In Python, `threading` and `asyncio` give concurrency on a single processor, while `multiprocessing` gives true parallelism across multiple cores, because each process has its own interpreter. The GIL — a mutex that lets only one thread execute Python bytecode at a time — explains why threads are concurrent but not parallel for CPU-bound work: the GIL is released during I/O, which is why threads are excellent for I/O-bound work and useless for CPU-bound work.
 
 <figure class="dg">
-<svg viewBox="0 0 480 282" role="img" aria-label="Top: one core runs tasks A, B and C in turns, one at a time. Bottom: three cores each run one task at the same instant.">
+<svg viewBox="0 0 480 282" role="img" aria-label="Top: one core runs tasks A, B and C in turns, one at a time. Bottom: three cores each run one task at the same instant."><title>Top: one core runs tasks A, B and C in turns, one at a time. Bottom: three cores each run one task at the same instant.</title><desc>With one core the tasks take turns; with three cores they run at the same instant.</desc>
 <defs><marker id="d094a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="24">Concurrency: 1 core, tasks take turns</text>
 <text class="s" x="20" y="60">core 1</text>
@@ -64,7 +64,7 @@ Concurrency is structuring a program as multiple tasks that can make progress in
 - Comparison: threads (concurrency, shared memory, held GIL, I/O-bound), processes (true parallelism, isolated memory, sidestepped GIL, CPU-bound), `async`/`await` (concurrency, one thread, cooperative, held GIL, high-volume I/O).
 
 <figure class="dg">
-<svg viewBox="0 0 480 262" role="img" aria-label="I/O-bound: while thread 1 waits on a socket, thread 2 runs, so the waits overlap. CPU-bound: two threads take turns holding the GIL and their runs never overlap.">
+<svg viewBox="0 0 480 262" role="img" aria-label="I/O-bound: while thread 1 waits on a socket, thread 2 runs, so the waits overlap. CPU-bound: two threads take turns holding the GIL and their runs never overlap."><title>I/O-bound: while thread 1 waits on a socket, thread 2 runs, so the waits overlap. CPU-bound: two threads take turns holding the GIL and their runs never overlap.</title><desc>Threads drop the GIL while they wait on I/O, so waits overlap; pure computation only takes turns.</desc>
 <text class="h" x="20" y="22">I/O-bound: threads overlap waits</text>
 <text class="s" x="20" y="52">T1</text>
 <rect class="bxa" x="60" y="34" width="60" height="26"/><text class="s" x="90" y="52" text-anchor="middle">run</text>
@@ -105,7 +105,7 @@ Concurrency is structuring a program as multiple tasks that can make progress in
   3. "Multiprocessing and asyncio can be used together, but a good rule of thumb is to fork a process before you thread/use asyncio instead of the other way around."
 
 <figure class="dg">
-<svg viewBox="0 0 480 266" role="img" aria-label="The main process forks two worker processes, each on its own core with its own GIL; inside each process asyncio or threads run the I/O tasks.">
+<svg viewBox="0 0 480 266" role="img" aria-label="The main process forks two worker processes, each on its own core with its own GIL; inside each process asyncio or threads run the I/O tasks."><title>The main process forks two worker processes, each on its own core with its own GIL; inside each process asyncio or threads run the I/O tasks.</title><desc>Fork the processes first, then run asyncio or threads inside each one, not the other way round.</desc>
 <defs><marker id="d094b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bx" x="170" y="20" width="140" height="32" rx="5"/><text x="240" y="41" text-anchor="middle">main process</text>
 <path class="ln" d="M210,52 L142,104" marker-end="url(#d094b)"/><path class="ln" d="M270,52 L338,104" marker-end="url(#d094b)"/>

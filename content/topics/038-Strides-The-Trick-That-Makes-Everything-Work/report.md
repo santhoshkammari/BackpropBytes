@@ -110,7 +110,7 @@ Example: `arr = np.array([[1,2,3],[11,12,13]])` (uint8, C order):
 - `arr[1, 2]` → offset = 1*3 + 2*1 = 5 → data + 5.
 
 <figure class="dg">
-<svg viewBox="0 0 480 208" role="img" aria-label="The uint8 array [[1,2,3],[11,12,13]] in C order is six bytes 1, 2, 3, 11, 12, 13. Element [1,2] sits at offset 1 times 3 plus 2 times 1, which is 5, and holds 13.">
+<svg viewBox="0 0 480 208" role="img" aria-label="The uint8 array [[1,2,3],[11,12,13]] in C order is six bytes 1, 2, 3, 11, 12, 13. Element [1,2] sits at offset 1 times 3 plus 2 times 1, which is 5, and holds 13."><title>The uint8 array [[1,2,3],[11,12,13]] in C order is six bytes 1, 2, 3, 11, 12, 13. Element [1,2] sits at offset 1 times 3 plus 2 times 1, which is 5, and holds 13.</title><desc>In C order with strides (3, 1), one row step jumps 3 bytes and one column step jumps 1 byte, so [1, 2] lands on byte 5.</desc>
 <defs><marker id="d050am0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="d050am1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="22">arr[1, 2]: offset = 1·3 + 2·1 = 5</text>
 <rect class="bx" x="60" y="96" width="60" height="34" rx="0"/>
@@ -162,7 +162,7 @@ Example: F order → strides = (1, 3).
 - broadcasting → view (strides zero, virtual duplication)
 
 <figure class="dg">
-<svg viewBox="0 0 480 262" role="img" aria-label="One six-byte buffer 1, 2, 3, 11, 12, 13 seen three ways: arr.T has shape (3, 2) and strides (1, 3); arr[:, ::2] has shape (2, 2) and strides (3, 2) and shows 1, 3, 11, 13; broadcast_to of row 0 to shape (2, 3) has strides (0, 1) and shows 1, 2, 3 twice.">
+<svg viewBox="0 0 480 262" role="img" aria-label="One six-byte buffer 1, 2, 3, 11, 12, 13 seen three ways: arr.T has shape (3, 2) and strides (1, 3); arr[:, ::2] has shape (2, 2) and strides (3, 2) and shows 1, 3, 11, 13; broadcast_to of row 0 to shape (2, 3) has strides (0, 1) and shows 1, 2, 3 twice."><title>One six-byte buffer 1, 2, 3, 11, 12, 13 seen three ways: arr.T has shape (3, 2) and strides (1, 3); arr[:, ::2] has shape (2, 2) and strides (3, 2) and shows 1, 3, 11, 13; broadcast_to of row 0 to shape (2, 3) has strides (0, 1) and shows 1, 2, 3 twice.</title><desc>Each view only changes shape and strides; a stride of 0 repeats the same bytes, so broadcasting copies nothing.</desc>
 <defs><marker id="d050bm0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="22">one 6-byte buffer (uint8)</text>
 <rect class="bxo" x="90" y="34" width="50" height="30" rx="0"/>
@@ -237,7 +237,7 @@ Example: F order → strides = (1, 3).
 - Buffering: ufuncs on non-contiguous arrays copy to a temp buffer (slow).
 
 <figure class="dg">
-<svg viewBox="0 0 480 268" role="img" aria-label="The same 2 by 3 uint8 matrix stored two ways. C order stores 1, 2, 3, 11, 12, 13 with strides (3, 1). F order stores 1, 11, 2, 12, 3, 13 with strides (1, 2). Element [0,1], value 2, is at byte 1 in C order and byte 2 in F order.">
+<svg viewBox="0 0 480 268" role="img" aria-label="The same 2 by 3 uint8 matrix stored two ways. C order stores 1, 2, 3, 11, 12, 13 with strides (3, 1). F order stores 1, 11, 2, 12, 3, 13 with strides (1, 2). Element [0,1], value 2, is at byte 1 in C order and byte 2 in F order."><title>The same 2 by 3 uint8 matrix stored two ways. C order stores 1, 2, 3, 11, 12, 13 with strides (3, 1). F order stores 1, 11, 2, 12, 3, 13 with strides (1, 2). Element [0,1], value 2, is at byte 1 in C order and byte 2 in F order.</title><desc>C order keeps each row together (last axis contiguous); F order keeps each column together (first axis contiguous), so the strides differ.</desc>
 <defs><marker id="d050cm0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="24">C order: strides (3, 1)</text>
 <rect class="bx" x="60" y="36" width="60" height="34" rx="0"/>

@@ -6,6 +6,8 @@
 ## Picture
 ```mermaid
 flowchart LR
+    accTitle: Privacy-Preserving ML
+    accDescr: Flowchart: Anonymized data (Netflix re-identified); Attacks: membership inference, model inversion, data extraction; Differential privacy (epsilon, delta); Noise: Laplace, ...
   A["Anonymized data<br/>(Netflix re-identified)"] --> B["Attacks: membership<br/>inference, model inversion,<br/>data extraction"]
   B --> C["Differential privacy<br/>(epsilon, delta)"]
   C --> D["Noise: Laplace,<br/>Gaussian mechanism"]
@@ -57,7 +59,7 @@ Answer came from Cynthia Dwork in 2006: **differential privacy**. Idea is simple
 Tiny example. City General has three patients, and we publish average age. Ages are 30, 50, 70. True average is 50. Remove 70-year-old because they requested deletion. New average becomes 40. Adversary who knows other two ages sees change from 50 to 40 and immediately infers removed patient was 70. With three patients, each person has huge influence.
 
 <figure class="dg">
-<svg viewBox="0 0 480 270" role="img" aria-label="With three patients aged 30, 50 and 70 the average is 50; removing the 70-year-old drops it to 40, so an attacker can solve for the removed age. With 10,000 patients one removal barely moves the average.">
+<svg viewBox="0 0 480 270" role="img" aria-label="With three patients aged 30, 50 and 70 the average is 50; removing the 70-year-old drops it to 40, so an attacker can solve for the removed age. With 10,000 patients one removal barely moves the average."><title>With three patients aged 30, 50 and 70 the average is 50; removing the 70-year-old drops it to 40, so an attacker can solve for the removed age. With 10,000 patients one removal barely moves the average.</title><desc>In a tiny dataset one person's removal is visible in the average; in a large one it hides in the rounding.</desc>
 <defs><marker id="b1603a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="22">3 patients</text>
 <circle class="fm" cx="40" cy="52" r="14"/><text class="s" x="40" y="57" text-anchor="middle">30</text>
@@ -138,7 +140,7 @@ print(f"Gaussian DP average: {dp_avg_gaussian:.1f}")
 Noise scale tells story. For 10,000-patient hospital at ε = 1, Laplace scale is 0.012 years — about 4 days. Published average age misses by only few days. Nobody notices. On 3-patient dataset, scale jumps to 40 years. Noise destroys answer. This is core tension of differential privacy: excellent at scale, brutal on small datasets.
 
 <figure class="dg">
-<svg viewBox="0 0 480 280" role="img" aria-label="Laplace noise on the average age, drawn on an axis from 0 to 120 years. For 10,000 patients the noise scale is 0.012 years, a thin spike. For 3 patients the scale is 40 years, a wide tent that covers almost every age.">
+<svg viewBox="0 0 480 280" role="img" aria-label="Laplace noise on the average age, drawn on an axis from 0 to 120 years. For 10,000 patients the noise scale is 0.012 years, a thin spike. For 3 patients the scale is 40 years, a wide tent that covers almost every age."><title>Laplace noise on the average age, drawn on an axis from 0 to 120 years. For 10,000 patients the noise scale is 0.012 years, a thin spike. For 3 patients the scale is 40 years, a wide tent that covers almost every age.</title><desc>The same ε gives a few days of error for 10,000 patients and decades of error for 3.</desc>
 <text class="h" x="20" y="22">Laplace noise, ε = 1, scale = sensitivity / ε</text>
 <line class="ln" x1="40" y1="220" x2="440" y2="220"/>
 <path class="lw" d="M40,203 L53,201 L67,199 L80,197 L93,194 L107,192 L120,189 L133,185 L147,182 L160,178 L173,173 L187,168 L200,163 L207,160 L213,163 L227,168 L240,173 L253,178 L267,182 L280,185 L293,189 L307,192 L320,194 L333,197 L347,199 L360,201 L373,203 L387,204 L400,206 L413,207 L427,208 L440,210"/>
@@ -162,7 +164,7 @@ Simplest accounting is **basic composition**: k queries at ε each cost kε tota
 **Advanced composition** is tighter. It says k queries at ε each cost roughly ε√(2k · ln(1/δ)) total. For 100 queries, that is about ε√(200 · 18) ≈ 60ε instead of 100ε. Better, but still expensive.
 
 <figure class="dg">
-<svg viewBox="0 0 480 300" role="img" aria-label="Total privacy loss after k queries at epsilon 1. Basic composition grows as k and reaches 100 at k equals 100. Advanced composition grows as the square root of 2k times about 18 and reaches about 60.">
+<svg viewBox="0 0 480 300" role="img" aria-label="Total privacy loss after k queries at epsilon 1. Basic composition grows as k and reaches 100 at k equals 100. Advanced composition grows as the square root of 2k times about 18 and reaches about 60."><title>Total privacy loss after k queries at epsilon 1. Basic composition grows as k and reaches 100 at k equals 100. Advanced composition grows as the square root of 2k times about 18 and reaches about 60.</title><desc>At 100 queries basic composition charges 100ε and advanced about 60ε; advanced only wins once k passes about 37.</desc>
 <text class="h" x="20" y="22">Total ε after k queries (each ε = 1)</text>
 <line class="ln" x1="60" y1="40" x2="60" y2="250"/>
 <line class="ln" x1="60" y1="250" x2="450" y2="250"/>
@@ -199,7 +201,7 @@ Second, **Gaussian noise addition**. After clipping and averaging gradients, add
 Walk one step. Batch has 64 patient records. We compute 64 individual gradients. Patient #17 has rare condition and huge gradient (norm = 12.5). Clip it to C = 1.0, so divide by 12.5. Average all 64 clipped gradients, then add Gaussian noise with scale σ × 1.0 / 64. Model updates. No single record dominates, and noise makes step look statistically similar whether patient #17 was in batch or not.
 
 <figure class="dg">
-<svg viewBox="0 0 480 300" role="img" aria-label="DP-SGD step: 64 per-example gradients, one of norm 12.5, are each clipped to norm C equals 1, then averaged, Gaussian noise with scale sigma times 1 over 64 is added, and the parameters update.">
+<svg viewBox="0 0 480 300" role="img" aria-label="DP-SGD step: 64 per-example gradients, one of norm 12.5, are each clipped to norm C equals 1, then averaged, Gaussian noise with scale sigma times 1 over 64 is added, and the parameters update."><title>DP-SGD step: 64 per-example gradients, one of norm 12.5, are each clipped to norm C equals 1, then averaged, Gaussian noise with scale sigma times 1 over 64 is added, and the parameters update.</title><desc>Clipping caps how far any one record can pull the update; noise then hides whether that record was in the batch.</desc>
 <defs><marker id="b1603b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b1603c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker><marker id="b1603d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker><marker id="b1603e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="22">64 per-example grads</text>
 <text class="h" x="260" y="22">after clip to C</text>
@@ -281,7 +283,7 @@ Central server holds global model — maybe random neural network. Server sends 
 One round looks like this. Server sends version v0 to all three hospitals. City General trains on 5,000 records for 5 epochs and returns v1\_city. Valley Medical returns v1\_valley. Riverside returns v1\_riverside. Server computes weighted average: (5000 × v1\_city + 3000 × v1\_valley + 2000 × v1\_riverside) / 10000. That becomes v1\_global. Send back out. Repeat 50 or 100 rounds.
 
 <figure class="dg">
-<svg viewBox="0 0 480 308" role="img" aria-label="One FedAvg round: the server sends v0 to City General, Valley Medical and Riverside Clinic, each trains locally and sends back new weights, and the server averages them with weights 0.5, 0.3 and 0.2 by record count.">
+<svg viewBox="0 0 480 308" role="img" aria-label="One FedAvg round: the server sends v0 to City General, Valley Medical and Riverside Clinic, each trains locally and sends back new weights, and the server averages them with weights 0.5, 0.3 and 0.2 by record count."><title>One FedAvg round: the server sends v0 to City General, Valley Medical and Riverside Clinic, each trains locally and sends back new weights, and the server averages them with weights 0.5, 0.3 and 0.2 by record count.</title><desc>Weights travel, records do not; each hospital counts in proportion to its number of records.</desc>
 <defs><marker id="b1603f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="b1603g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bxa" x="40" y="14" width="400" height="64" rx="6"/>
 <text x="240" y="38" text-anchor="middle">server: global model</text>
@@ -357,7 +359,7 @@ So "data stays on device" does not mean "data is private." Soundproof wall has c
 **Secure aggregation** patches part of problem. Central server sees only sum of all hospital updates, never one hospital's update alone. Technique uses cryptographic masking: City General adds random mask +r₁, Valley Medical adds -r₁. When server sums updates, masks cancel and true aggregate remains. Server never sees either individual update. Google deployed this for GBoard in 2017.
 
 <figure class="dg">
-<svg viewBox="0 0 480 250" role="img" aria-label="Secure aggregation: City General sends its update plus a random mask r1, Valley Medical sends its update minus r1. Each message alone looks random; in the server's sum the masks cancel.">
+<svg viewBox="0 0 480 250" role="img" aria-label="Secure aggregation: City General sends its update plus a random mask r1, Valley Medical sends its update minus r1. Each message alone looks random; in the server's sum the masks cancel."><title>Secure aggregation: City General sends its update plus a random mask r1, Valley Medical sends its update minus r1. Each message alone looks random; in the server's sum the masks cancel.</title><desc>The masks cancel only in the sum, so the server never sees one hospital's update by itself.</desc>
 <defs><marker id="b1603h" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bx" x="20" y="20" width="180" height="56" rx="5"/><text x="110" y="42" text-anchor="middle">City General</text><text class="mono s" x="110" y="64" text-anchor="middle">sends u₁ + r₁</text>
 <rect class="bx" x="20" y="110" width="180" height="56" rx="5"/><text x="110" y="132" text-anchor="middle">Valley Medical</text><text class="mono s" x="110" y="154" text-anchor="middle">sends u₂ − r₁</text>
@@ -384,7 +386,7 @@ Secure aggregation is special case of broader idea: let multiple parties compute
 Core trick is **secret sharing**. Suppose City General wants to contribute patient count without revealing exact number. Split 5000 into random shares like 1847, -923, and 4076, which sum to 5000. Send one share to each hospital. No single hospital can recover original count. Combine shares at end, and computation is still correct.
 
 <figure class="dg">
-<svg viewBox="0 0 480 250" role="img" aria-label="Secret sharing: City General's count 5000 is split into shares 1847, minus 923 and 4076, one per hospital. No share alone reveals 5000; the sum does.">
+<svg viewBox="0 0 480 250" role="img" aria-label="Secret sharing: City General's count 5000 is split into shares 1847, minus 923 and 4076, one per hospital. No share alone reveals 5000; the sum does."><title>Secret sharing: City General's count 5000 is split into shares 1847, minus 923 and 4076, one per hospital. No share alone reveals 5000; the sum does.</title><desc>Each hospital holds a random-looking piece; only the sum of all pieces gives the real count.</desc>
 <defs><marker id="b1603i" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b1603j" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bxa" x="170" y="14" width="140" height="40" rx="6"/><text class="l" x="240" y="40" text-anchor="middle">5000</text>
 <text class="s m" x="318" y="38">City's secret count</text>
@@ -460,7 +462,7 @@ class SISATrainer:
 ```
 
 <figure class="dg">
-<svg viewBox="0 0 480 280" role="img" aria-label="SISA: data split into 10 shards, one sub-model per shard, prediction is the mean of the 10 sub-models' logits. Deleting a record in shard 3 retrains only sub-model 3.">
+<svg viewBox="0 0 480 280" role="img" aria-label="SISA: data split into 10 shards, one sub-model per shard, prediction is the mean of the 10 sub-models' logits. Deleting a record in shard 3 retrains only sub-model 3."><title>SISA: data split into 10 shards, one sub-model per shard, prediction is the mean of the 10 sub-models' logits. Deleting a record in shard 3 retrains only sub-model 3.</title><desc>Each shard trains its own sub-model, so forgetting one record means retraining one shard, not everything.</desc>
 <defs><marker id="b1603k" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="s m" x="20" y="28">shards</text>
 <g>

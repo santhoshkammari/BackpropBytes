@@ -10,7 +10,7 @@
 A computed field is a value derived from other attributes — `area = width * height` — that must never be stored separately, because it would get out of sync when the inputs change. `@property` turns such a method into an attribute: `r.area` reads `width * height` every time, always fresh, and read-only (assignment raises `AttributeError: can't set attribute`). The descriptor under the hood implements `__get__`, `__set__`, and `__delete__`. The workflow: start with plain public attributes, convert to a property when you need a rule — the public API never changes.
 
 <figure class="dg">
-<svg viewBox="0 0 480 262" role="img" aria-label="Width 4, height 5, area 20. After setting width to 6, a stored area still says 20, while a property area computes 6 times 5 equals 30.">
+<svg viewBox="0 0 480 262" role="img" aria-label="Width 4, height 5, area 20. After setting width to 6, a stored area still says 20, while a property area computes 6 times 5 equals 30."><title>Width 4, height 5, area 20. After setting width to 6, a stored area still says 20, while a property area computes 6 times 5 equals 30.</title><desc>A stored area goes stale the moment width changes; a property recomputes it on every read.</desc>
 <defs><marker id="d087am" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="120" y="22" text-anchor="middle">area stored</text>
 <text class="h" x="360" y="22" text-anchor="middle">area as @property</text>
@@ -57,7 +57,7 @@ A computed field is a value derived from other attributes — `area = width * he
 - "You should avoid `@property` when direct access is sufficient or performance is critical."
 
 <figure class="dg">
-<svg viewBox="0 0 480 262" role="img" aria-label="Point x = 12, y = 5 drawn on axes. The line from the origin has length 13.0 and makes an angle of 22.62 degrees with the x axis.">
+<svg viewBox="0 0 480 262" role="img" aria-label="Point x = 12, y = 5 drawn on axes. The line from the origin has length 13.0 and makes an angle of 22.62 degrees with the x axis."><title>Point x = 12, y = 5 drawn on axes. The line from the origin has length 13.0 and makes an angle of 22.62 degrees with the x axis.</title><desc>distance and angle are never stored: each read recomputes them from x and y.</desc>
 <defs><marker id="d087cm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="s mono ac" x="20" y="24">point.distance → 13.0</text>
 <text class="s mono ac" x="20" y="42">point.angle    → 22.62</text>
@@ -96,7 +96,7 @@ A computed field is a value derived from other attributes — `area = width * he
 - "Properties let APIs start simple and grow validation or computation later."
 
 <figure class="dg">
-<svg viewBox="0 0 480 262" role="img" aria-label="r.width = 3 goes to the property's fset, which checks value &gt; 0 and stores 3 in r.__dict__ as _width. r.width = -1 goes to fset, which raises ValueError. Reading r.width goes to fget, which reads _width.">
+<svg viewBox="0 0 480 262" role="img" aria-label="r.width = 3 goes to the property's fset, which checks value &gt; 0 and stores 3 in r.__dict__ as _width. r.width = -1 goes to fset, which raises ValueError. Reading r.width goes to fget, which reads _width."><title>r.width = 3 goes to the property's fset, which checks value &gt; 0 and stores 3 in r.__dict__ as _width. r.width = -1 goes to fset, which raises ValueError. Reading r.width goes to fget, which reads _width.</title><desc>The class holds the property; every read and write of r.width is routed through fget or fset, and the real value lives in r.__dict__ under _width.</desc>
 <defs><marker id="d087bam" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="d087bwm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker><marker id="d087bom" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="22">Where r.width really goes</text>
 <rect class="bx" x="20" y="52" width="130" height="32" rx="5"/>

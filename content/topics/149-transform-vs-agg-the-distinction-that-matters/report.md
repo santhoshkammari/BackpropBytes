@@ -24,7 +24,7 @@ The distinction lives in the output structure: aggregation reduces the dimension
 - "`grouped.transform('sum')`" on speeds gives each row the class sum (413.0, 138.2) instead of the reduced group total.
 
 <figure class="dg">
-<svg viewBox="0 0 480 360" role="img" aria-label="Five animals: falcon and parrot are birds with speeds 389.0 and 24.0; lion, monkey and leopard are mammals with 80.2, NaN and 58.0. transform sum gives each row its class total, 413.0 or 138.2, on the same five rows. cumsum gives a running total per class. agg sum gives only two rows: bird 413.0 and mammal 138.2.">
+<svg viewBox="0 0 480 360" role="img" aria-label="Five animals: falcon and parrot are birds with speeds 389.0 and 24.0; lion, monkey and leopard are mammals with 80.2, NaN and 58.0. transform sum gives each row its class total, 413.0 or 138.2, on the same five rows. cumsum gives a running total per class. agg sum gives only two rows: bird 413.0 and mammal 138.2."><title>Five animals: falcon and parrot are birds with speeds 389.0 and 24.0; lion, monkey and leopard are mammals with 80.2, NaN and 58.0. transform sum gives each row its class total, 413.0 or 138.2, on the same five rows. cumsum gives a running total per class. agg sum gives only two rows: bird 413.0 and mammal 138.2.</title><desc>transform and cumsum keep all five rows and their index; agg sum shrinks to one row per class.</desc>
 <defs><marker id="d148an" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="s mono" x="20" y="22">groupby('class')['max_speed']</text>
 <rect class="bx" x="20" y="60" width="66" height="26"/>
@@ -118,7 +118,7 @@ The distinction lives in the output structure: aggregation reduces the dimension
 - "`df.groupby("A", as_index=False)[["C", "D"]].agg("sum")` — passing `as_index=False` will return the groups as named columns."
 
 <figure class="dg">
-<svg viewBox="0 0 480 290" role="img" aria-label="Top: groupby on A and B with agg sum puts A and B into a two-level row index, and C and D stay as columns. Bottom: groupby on A with as_index=False keeps A as a normal column next to C and D, and the rows get a plain 0, 1, ... index.">
+<svg viewBox="0 0 480 290" role="img" aria-label="Top: groupby on A and B with agg sum puts A and B into a two-level row index, and C and D stay as columns. Bottom: groupby on A with as_index=False keeps A as a normal column next to C and D, and the rows get a plain 0, 1, ... index."><title>Top: groupby on A and B with agg sum puts A and B into a two-level row index, and C and D stay as columns. Bottom: groupby on A with as_index=False keeps A as a normal column next to C and D, and the rows get a plain 0, 1, ... index.</title><desc>With the default as_index=True the group keys become the row index; with as_index=False they stay as ordinary columns.</desc>
 <text class="s mono" x="20" y="22">df.groupby(['A','B']).agg('sum')</text>
 <rect class="bxa" x="60" y="36" width="56" height="24"/>
 <text class="s ac" x="88" y="52.32" text-anchor="middle">A</text>

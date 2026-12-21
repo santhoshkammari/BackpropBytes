@@ -18,7 +18,7 @@ A date/time column is one column that yields many features: day of week, month, 
 - The time-based feature set: day of week, weekend flags, and holiday indicators from the holidays dataset.
 
 <figure class="dg">
-<svg viewBox="0 0 420 236" role="img" aria-label="Four dates expanded into features: 2026-10-30 is dow 5, not weekend; 2026-10-31 is dow 6, weekend; 2026-11-01 is dow 0, weekend; 2026-12-25 is dow 5 and a holiday.">
+<svg viewBox="0 0 420 236" role="img" aria-label="Four dates expanded into features: 2026-10-30 is dow 5, not weekend; 2026-10-31 is dow 6, weekend; 2026-11-01 is dow 0, weekend; 2026-12-25 is dow 5 and a holiday."><title>Four dates expanded into features: 2026-10-30 is dow 5, not weekend; 2026-10-31 is dow 6, weekend; 2026-11-01 is dow 0, weekend; 2026-12-25 is dow 5 and a holiday.</title><desc>One date column becomes year, month, day of week, a weekend flag and a holiday flag.</desc>
 <text x="256" y="18" text-anchor="middle" class="s ac">all derived from date</text>
 <path class="la" d="M125,34V28H387V34"/>
 <rect class="bxo" x="261" y="90" width="62" height="20" rx="3"/>
@@ -83,7 +83,7 @@ A date/time column is one column that yields many features: day of week, month, 
 - `lead`: the after-row counterpart.
 
 <figure class="dg">
-<svg viewBox="0 0 450 222" role="img" aria-label="Rows stored in the order 03-10, 03-02, 03-15, 03-03 are sorted by event_date for the window. LAG gives the previous date, and the gaps are NULL, 1, 7 and 5 days.">
+<svg viewBox="0 0 450 222" role="img" aria-label="Rows stored in the order 03-10, 03-02, 03-15, 03-03 are sorted by event_date for the window. LAG gives the previous date, and the gaps are NULL, 1, 7 and 5 days."><title>Rows stored in the order 03-10, 03-02, 03-15, 03-03 are sorted by event_date for the window. LAG gives the previous date, and the gaps are NULL, 1, 7 and 5 days.</title><desc>The window sorts rows by event_date first, so LAG gives the true previous event and the day gaps make sense.</desc>
 <defs><marker id="d186bm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <text x="79" y="20" text-anchor="middle" class="s m">as stored</text>
 <rect class="ln" x="16" y="32" width="126" height="130" rx="3"/>

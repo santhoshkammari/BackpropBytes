@@ -36,7 +36,7 @@ The intuition: "we're essentially weaving together two sequences - the first hal
 - *Merge:* insert 5 after 1 → `1→5→2→3`; insert 4 after 2 → `1→5→2→4→3`. Done.
 
 <figure class="dg">
-<svg viewBox="0 0 430 368" role="img" aria-label="Reorder 1 to 5. Step 1: slow stops on 3, fast on 5, so the middle is 3. Step 2: cut after 3 to get 1, 2, 3 and reverse 4, 5 to 5, 4. Step 3: weave them: 1, 5, 2, 4, 3.">
+<svg viewBox="0 0 430 368" role="img" aria-label="Reorder 1 to 5. Step 1: slow stops on 3, fast on 5, so the middle is 3. Step 2: cut after 3 to get 1, 2, 3 and reverse 4, 5 to 5, 4. Step 3: weave them: 1, 5, 2, 4, 3."><title>Reorder 1 to 5. Step 1: slow stops on 3, fast on 5, so the middle is 3. Step 2: cut after 3 to get 1, 2, 3 and reverse 4, 5 to 5, 4. Step 3: weave them: 1, 5, 2, 4, 3.</title><desc>Reorder List is three simple moves: find the middle, reverse the back half, then weave the two halves together.</desc>
 <defs><marker id="d209a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="d209ak" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="20">1. Find the middle</text>
 <rect class="bx" x="20" y="34" width="40" height="30" rx="4"/>
@@ -154,7 +154,7 @@ def partition(self, head, x):
 **Worked** (`[1,4,3,2,5,2]`, x=3): before = `1→2→2`, after = `4→3→5`; connect → **`[1,2,2,4,3,5]`**. **Complexity:** O(n) time, **O(1) space**; the brute force (two arrays) is O(n) time but O(n) space and would copy nodes, which is forbidden.
 
 <figure class="dg">
-<svg viewBox="0 0 420 290" role="img" aria-label="Partition 1, 4, 3, 2, 5, 2 around x equal to 3. Values below 3 go to the before list: 1, 2, 2. Values 3 or more go to the after list: 4, 3, 5. Joining them gives 1, 2, 2, 4, 3, 5.">
+<svg viewBox="0 0 420 290" role="img" aria-label="Partition 1, 4, 3, 2, 5, 2 around x equal to 3. Values below 3 go to the before list: 1, 2, 2. Values 3 or more go to the after list: 4, 3, 5. Joining them gives 1, 2, 2, 4, 3, 5."><title>Partition 1, 4, 3, 2, 5, 2 around x equal to 3. Values below 3 go to the before list: 1, 2, 2. Values 3 or more go to the after list: 4, 3, 5. Joining them gives 1, 2, 2, 4, 3, 5.</title><desc>One pass sends each node to the before or after list, then one link joins the two lists.</desc>
 <defs><marker id="d209b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="d209bo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="20">Input, x = 3</text>
 <rect class="bxo" x="20" y="32" width="40" height="30" rx="4"/>
@@ -230,7 +230,7 @@ def partition(self, head, x):
 **The two-group + reconnect method** (Interviewing.io), but with pointers that **advance by two** (not one) so each group keeps its own internal order: "initializing two pointers: one for odd nodes and one for even nodes. Initially, the odd pointer will point to the head ... and the even pointer will point to the next node. We'll also keep track of the head of the even list to connect it later. ... advancing the odd pointer by two steps and the even pointer by two steps in each iteration." Then "merge the even list after the odd list by linking the last node of the odd group to the head of the even group." Two subtleties: save the **even head** up front (it would be lost if only tails were tracked), and null the odd group's last node's next before pointing it at the even head (avoids a cycle). **Complexity:** O(n) time, O(1) space.
 
 <figure class="dg">
-<svg viewBox="0 0 420 288" role="img" aria-label="Odd even list on 1 to 5. Positions 1, 3, 5 are odd and 2, 4 are even. The odd chain is 1, 3, 5 and the even chain is 2, 4. The saved even head is linked after 5, giving 1, 3, 5, 2, 4.">
+<svg viewBox="0 0 420 288" role="img" aria-label="Odd even list on 1 to 5. Positions 1, 3, 5 are odd and 2, 4 are even. The odd chain is 1, 3, 5 and the even chain is 2, 4. The saved even head is linked after 5, giving 1, 3, 5, 2, 4."><title>Odd even list on 1 to 5. Positions 1, 3, 5 are odd and 2, 4 are even. The odd chain is 1, 3, 5 and the even chain is 2, 4. The saved even head is linked after 5, giving 1, 3, 5, 2, 4.</title><desc>The odd and even chains are built by stepping two nodes at a time, then the odd tail links to the saved even head.</desc>
 <defs><marker id="d209c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="d209co" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="20">Input [1,2,3,4,5]: position 1 is odd</text>
 <rect class="bxa" x="20" y="32" width="40" height="30" rx="4"/>

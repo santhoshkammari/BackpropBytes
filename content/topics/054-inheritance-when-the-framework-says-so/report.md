@@ -23,7 +23,7 @@ Inheritance is the is-a relationship: real subtyping where callers can substitut
 - Mixins: "a small class designed to be inherited alongside other classes, adding a specific piece of functionality without being a standalone base class."
 
 <figure class="dg">
-<svg viewBox="0 0 480 282" role="img" aria-label="Left: SavingsAccount is a BankAccount, an inheritance arrow up to the base. Right: Car has an engine attribute pointing to an Engine object, which can be swapped for petrol or electric. Below: the is-a test passes for SavingsAccount and fails for Hospital and Patient.">
+<svg viewBox="0 0 480 282" role="img" aria-label="Left: SavingsAccount is a BankAccount, an inheritance arrow up to the base. Right: Car has an engine attribute pointing to an Engine object, which can be swapped for petrol or electric. Below: the is-a test passes for SavingsAccount and fails for Hospital and Patient."><title>Left: SavingsAccount is a BankAccount, an inheritance arrow up to the base. Right: Car has an engine attribute pointing to an Engine object, which can be swapped for petrol or electric. Below: the is-a test passes for SavingsAccount and fails for Hospital and Patient.</title><desc>Inheritance passes the is-a sentence test; composition holds a part as an attribute, so the part can be swapped.</desc>
 <defs><marker id="d079a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="d079b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="120" y="22" text-anchor="middle">is-a: inherit</text>
 <rect class="bxa" x="40" y="40" width="160" height="36" rx="5"/><text x="120" y="63" text-anchor="middle">BankAccount</text>
@@ -59,7 +59,7 @@ Inheritance is the is-a relationship: real subtyping where callers can substitut
 - `Resource` as an abstract base class; `patron.borrow(resource)` as a one-line wrapper around `resource.lend()`.
 
 <figure class="dg">
-<svg viewBox="0 0 480 250" role="img" aria-label="Book and Magazine inherit from the abstract base Resource, which has lend. Patron is a separate class whose borrow method uses a resource by calling its lend method.">
+<svg viewBox="0 0 480 250" role="img" aria-label="Book and Magazine inherit from the abstract base Resource, which has lend. Patron is a separate class whose borrow method uses a resource by calling its lend method."><title>Book and Magazine inherit from the abstract base Resource, which has lend. Patron is a separate class whose borrow method uses a resource by calling its lend method.</title><desc>The library model mixes both: Book and Magazine are Resources, while Patron only uses a resource through its lend() method.</desc>
 <defs><marker id="d079c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="d079d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bxa" x="40" y="30" width="180" height="54" rx="5"/><text x="130" y="52" text-anchor="middle">Resource (ABC)</text>
 <text class="s mono" x="130" y="72" text-anchor="middle">lend()</text>
@@ -88,7 +88,7 @@ Inheritance is the is-a relationship: real subtyping where callers can substitut
 - Inheritance asks "What kind of thing is this?"; composition asks "What capabilities does this object need?"
 
 <figure class="dg">
-<svg viewBox="0 0 480 364" role="img" aria-label="Decision flow. If a framework expects a subclass, subclass its base. Otherwise, ask: is it truly is-a, can every subclass be used where the base is expected, is the base stable. Any no leads to composition; three yes answers lead to inheritance.">
+<svg viewBox="0 0 480 364" role="img" aria-label="Decision flow. If a framework expects a subclass, subclass its base. Otherwise, ask: is it truly is-a, can every subclass be used where the base is expected, is the base stable. Any no leads to composition; three yes answers lead to inheritance."><title>Decision flow. If a framework expects a subclass, subclass its base. Otherwise, ask: is it truly is-a, can every subclass be used where the base is expected, is the base stable. Any no leads to composition; three yes answers lead to inheritance.</title><desc>The framework case goes straight to a subclass; otherwise one "no" to the three checks sends you to composition.</desc>
 <defs><marker id="d079e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bx" x="20" y="30" width="270" height="40" rx="5"/><text x="155" y="55" text-anchor="middle">Framework expects subclass?</text>
 <rect class="bxo" x="320" y="20" width="150" height="60" rx="5"/><text class="s" x="395" y="40" text-anchor="middle">subclass its base</text>

@@ -10,6 +10,8 @@ A language model gives probabilities for the next token, and a decoding strategy
 
 ```mermaid
 flowchart LR
+    accTitle: Text Generation and Translation
+    accDescr: Flowchart: Tokens so far; Model logits; Repetition penalty; Divide by temperature T; Softmax probabilities; Top-k or top-p trim; ...
   A["Tokens so far"] --> B["Model logits"]
   B --> C["Repetition penalty"]
   C --> D["Divide by temperature T"]
@@ -44,7 +46,7 @@ Model output (probabilities):
 Model thinks *cat* most likely after *the*. Pick *cat*, append to sequence, prompt becomes *"the cat"*. Feed back in, get new distribution. Pick again. Append again. Repeat.
 
 <figure class="dg">
-<svg viewBox="0 0 480 292" role="img" aria-label="Bar chart of next-token probabilities after the: the 0.02, cat 0.70, sat 0.15, on 0.08, mat 0.05. Beside it, the loop: tokens go into the model, one token is picked, appended, and fed back.">
+<svg viewBox="0 0 480 292" role="img" aria-label="Bar chart of next-token probabilities after the: the 0.02, cat 0.70, sat 0.15, on 0.08, mat 0.05. Beside it, the loop: tokens go into the model, one token is picked, appended, and fed back."><title>Bar chart of next-token probabilities after the: the 0.02, cat 0.70, sat 0.15, on 0.08, mat 0.05. Beside it, the loop: tokens go into the model, one token is picked, appended, and fed back.</title><desc>The model gives one probability per token; generation picks one, appends it, and runs again.</desc>
 <defs><marker id="b1104a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b1104a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="22">Next-token probabilities after "the"</text>
 <path class="ln" d="M30,230 H262"/>
@@ -83,7 +85,7 @@ This loop — predict, pick, append, repeat — is **autoregressive generation**
 Sequential bottleneck is why **KV-caching** matters. Without it, model recomputes attention over entire sequence for every new token — quadratic cost. With KV-cache, model stores key/value tensors from previous positions, only computes attention for newest token. Cost drops from O(n²) per token to O(n). For 2,000-token generation: difference between minutes and seconds.
 
 <figure class="dg">
-<svg viewBox="0 0 480 238" role="img" aria-label="At step 5, without a cache the model recomputes keys and values for all 5 tokens. With a KV-cache, keys and values of tokens 1 to 4 are stored and only token 5 is computed.">
+<svg viewBox="0 0 480 238" role="img" aria-label="At step 5, without a cache the model recomputes keys and values for all 5 tokens. With a KV-cache, keys and values of tokens 1 to 4 are stored and only token 5 is computed."><title>At step 5, without a cache the model recomputes keys and values for all 5 tokens. With a KV-cache, keys and values of tokens 1 to 4 are stored and only token 5 is computed.</title><desc>The cache keeps the keys and values of past tokens, so each step computes only the newest one.</desc>
 <text class="h" x="20" y="22">Step 5: computing the new token</text>
 <text class="s m" x="20" y="48">no cache: K, V for all 5 tokens again</text>
 <rect class="bxw" x="20" y="58" width="50" height="30" rx="5"/><text class="s" x="45" y="77.3" text-anchor="middle">t1</text>
@@ -146,7 +148,7 @@ At **T = 2.0**, divide by 2, halving logits: cat's → 1.5, sat's → 0.75. Diff
 The formula is: `P(token_i) = exp(logit_i / T) / Σ exp(logit_j / T)`
 
 <figure class="dg">
-<svg viewBox="0 0 480 280" role="img" aria-label="Three bar charts of softmax of logits divided by T. At T 0.5 cat gets 0.95 and the rest almost nothing. At T 1 cat gets 0.73. At T 2 cat drops to 0.48 and the other tokens get more.">
+<svg viewBox="0 0 480 280" role="img" aria-label="Three bar charts of softmax of logits divided by T. At T 0.5 cat gets 0.95 and the rest almost nothing. At T 1 cat gets 0.73. At T 2 cat drops to 0.48 and the other tokens get more."><title>Three bar charts of softmax of logits divided by T. At T 0.5 cat gets 0.95 and the rest almost nothing. At T 1 cat gets 0.73. At T 2 cat drops to 0.48 and the other tokens get more.</title><desc>Low T sharpens the distribution toward cat; high T flattens it. Values are softmax(logits / T) for the logits above.</desc>
 <text class="h" x="20" y="22">Same logits, three temperatures</text>
 <text class="h" x="86" y="50" text-anchor="middle">T = 0.5</text>
 <path class="ln" d="M20,200 H156"/>
@@ -252,7 +254,7 @@ Why smarter than top-k. Different step where model very confident:
 ```
 
 <figure class="dg">
-<svg viewBox="0 0 480 308" role="img" aria-label="Two bar charts of sorted probabilities with a running total line and a dashed line at p 0.90. In the unsure step, cat 0.70, sat 0.15 and on 0.08 are kept, 3 tokens. In the sure step, cat 0.92 alone passes 0.90, so top-p keeps 1 token while top-k still keeps 3.">
+<svg viewBox="0 0 480 308" role="img" aria-label="Two bar charts of sorted probabilities with a running total line and a dashed line at p 0.90. In the unsure step, cat 0.70, sat 0.15 and on 0.08 are kept, 3 tokens. In the sure step, cat 0.92 alone passes 0.90, so top-p keeps 1 token while top-k still keeps 3."><title>Two bar charts of sorted probabilities with a running total line and a dashed line at p 0.90. In the unsure step, cat 0.70, sat 0.15 and on 0.08 are kept, 3 tokens. In the sure step, cat 0.92 alone passes 0.90, so top-p keeps 1 token while top-k still keeps 3.</title><desc>Top-p keeps tokens until their running total passes 0.90, so the kept set shrinks when the model is sure; top-k always keeps k.</desc>
 <text class="h" x="20" y="22">Top-p = 0.90 vs top-k = 3</text>
 <text class="h" x="30" y="50">unsure step</text>
 <path class="ln" d="M30,210 H220"/>
@@ -316,7 +318,7 @@ Even with good sampling settings, models get stuck in loops. "The cat sat on the
 **Repetition penalty** fights this by checking which tokens already appeared in generated sequence and discouraging them. For each already-generated token: if logit positive, divide by penalty factor; if negative, multiply by it. Either way, token becomes less attractive.
 
 <figure class="dg">
-<svg viewBox="0 0 480 244" role="img" aria-label="A number line of logits. A used token with logit 3.0 is divided by 1.2 and moves to 2.5. A used token with logit minus 1.0 is multiplied by 1.2 and moves to minus 1.2. Both move left.">
+<svg viewBox="0 0 480 244" role="img" aria-label="A number line of logits. A used token with logit 3.0 is divided by 1.2 and moves to 2.5. A used token with logit minus 1.0 is multiplied by 1.2 and moves to minus 1.2. Both move left."><title>A number line of logits. A used token with logit 3.0 is divided by 1.2 and moves to 2.5. A used token with logit minus 1.0 is multiplied by 1.2 and moves to minus 1.2. Both move left.</title><desc>Dividing a positive logit and multiplying a negative one both push a used token down.</desc>
 <defs><marker id="b1104e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="22">Penalty 1.2 on tokens already used</text>
 <path class="ln" d="M66.0,130 H404.0"/>
@@ -384,7 +386,7 @@ Step 2. Expand each beam:
 ```
 
 <figure class="dg">
-<svg viewBox="0 0 480 350" role="img" aria-label="Beam search tree with width 2. From the, step 1 keeps cat at minus 0.36 and sat at minus 1.90. Step 2 expands both; the cat sat scores minus 0.87 and the cat on minus 1.75 and are kept; the sat on at minus 2.26 is cut.">
+<svg viewBox="0 0 480 350" role="img" aria-label="Beam search tree with width 2. From the, step 1 keeps cat at minus 0.36 and sat at minus 1.90. Step 2 expands both; the cat sat scores minus 0.87 and the cat on minus 1.75 and are kept; the sat on at minus 2.26 is cut."><title>Beam search tree with width 2. From the, step 1 keeps cat at minus 0.36 and sat at minus 1.90. Step 2 expands both; the cat sat scores minus 0.87 and the cat on minus 1.75 and are kept; the sat on at minus 2.26 is cut.</title><desc>Beam search keeps the 2 best whole paths by summed log probability, not the best single step.</desc>
 <defs><marker id="b1104f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="b1104f2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="22">Beam width 2</text>
 <text class="s m" x="160" y="44" text-anchor="middle">step 1</text>
@@ -433,7 +435,7 @@ Earliest attempts (1950s–1980s): **rule-based**. Linguists hand-wrote thousand
 **Attention** (Bahdanau et al., 2015) solved this — decoder peeks back at every encoder state at every generation step. Instead of one compressed vector, decoder gets weighted view of entire source sentence, weights shifting based on current target word. Breakthrough that changed everything. **Transformer** (Vaswani et al., 2017) took further, replacing RNNs entirely with self-attention and cross-attention. Every modern language model descends from this architecture.
 
 <figure class="dg">
-<svg viewBox="0 0 480 308" role="img" aria-label="Top: the 2014 encoder-decoder squeezes encoder states h1 to h5 into one vector c for the decoder. Bottom: with attention, the decoder step looks at all encoder states with weights that change each step; here h2 gets the most weight.">
+<svg viewBox="0 0 480 308" role="img" aria-label="Top: the 2014 encoder-decoder squeezes encoder states h1 to h5 into one vector c for the decoder. Bottom: with attention, the decoder step looks at all encoder states with weights that change each step; here h2 gets the most weight."><title>Top: the 2014 encoder-decoder squeezes encoder states h1 to h5 into one vector c for the decoder. Bottom: with attention, the decoder step looks at all encoder states with weights that change each step; here h2 gets the most weight.</title><desc>Without attention, the whole source must fit in one vector. With attention, each decoder step reads all encoder states.</desc>
 <defs><marker id="b1104g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker><marker id="b1104g2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="22">Encoder-decoder, 2014: one vector</text>
 <rect class="bx" x="20" y="40" width="40" height="28" rx="5"/><text class="s" x="40" y="58.3" text-anchor="middle">h1</text>
@@ -504,7 +506,7 @@ Reference:       The cat sat on the mat .
 ```
 
 <figure class="dg">
-<svg viewBox="0 0 480 258" role="img" aria-label="Horizontal bars of n-gram precision: 1-gram 6 of 8 is 0.75, 2-gram 4 of 7 is 0.57, 3-gram 2 of 6 is 0.33, 4-gram 1 of 5 is 0.20. Their geometric mean is 0.41; the brevity penalty is 1, so BLEU is about 0.41.">
+<svg viewBox="0 0 480 258" role="img" aria-label="Horizontal bars of n-gram precision: 1-gram 6 of 8 is 0.75, 2-gram 4 of 7 is 0.57, 3-gram 2 of 6 is 0.33, 4-gram 1 of 5 is 0.20. Their geometric mean is 0.41; the brevity penalty is 1, so BLEU is about 0.41."><title>Horizontal bars of n-gram precision: 1-gram 6 of 8 is 0.75, 2-gram 4 of 7 is 0.57, 3-gram 2 of 6 is 0.33, 4-gram 1 of 5 is 0.20. Their geometric mean is 0.41; the brevity penalty is 1, so BLEU is about 0.41.</title><desc>Precision falls as n grows; BLEU is the geometric mean of the four, here about 0.41.</desc>
 <text class="h" x="20" y="22">BLEU for the cat example</text>
 <text class="s" x="20" y="57">1-gram</text>
 <rect class="bxa" x="110" y="40" width="225.0" height="24"/>

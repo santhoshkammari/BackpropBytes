@@ -28,7 +28,7 @@ The key insight (AlgoMap: https://algomap.io/question-bank/minimum-window-substr
 Because each pointer only ever moves forward and each character is entered and exited at most once, "Each character in `s` is visited at most twice" (AlgoMonster: https://algo.monster/liteproblems/76); StudyAlgorithms says "Each character is visited at most twice (once by each pointer)" (https://studyalgorithms.com/strings/minimum-window-substring/).
 
 <figure class="dg">
-<svg viewBox="0 0 420 300" role="img" aria-label="Loop: expand by adding s at r. If the window does not cover all of t, move r and expand again. If it does, record it if shorter, drop s at l, move l, and check again.">
+<svg viewBox="0 0 420 300" role="img" aria-label="Loop: expand by adding s at r. If the window does not cover all of t, move r and expand again. If it does, record it if shorter, drop s at l, move l, and check again."><title>Loop: expand by adding s at r. If the window does not cover all of t, move r and expand again. If it does, record it if shorter, drop s at l, move l, and check again.</title><desc>Grow the window until it covers t, then shrink it from the left while it still covers t, recording the shortest one.</desc>
 <defs><marker id="d229a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bxa" x="50" y="20" width="200" height="36" rx="6"/>
 <text x="150" y="43" text-anchor="middle">expand: add s[r]</text>
@@ -60,7 +60,7 @@ The sources agree on the algorithm but expose two equivalent ways to track *how 
 Both give O(n); the second is the form most interviewers expect, the first is the one that makes the "crucial" condition explicit.
 
 <figure class="dg">
-<svg viewBox="0 0 420 212" role="img" aria-label="Target AAB needs two A and one B. Adding A, A, B: the exact-match have goes 0, 1, 2 and is valid only after B. A naive count that adds 1 on every needed char reaches 2 after A, A and wrongly calls the window valid.">
+<svg viewBox="0 0 420 212" role="img" aria-label="Target AAB needs two A and one B. Adding A, A, B: the exact-match have goes 0, 1, 2 and is valid only after B. A naive count that adds 1 on every needed char reaches 2 after A, A and wrongly calls the window valid."><title>Target AAB needs two A and one B. Adding A, A, B: the exact-match have goes 0, 1, 2 and is valid only after B. A naive count that adds 1 on every needed char reaches 2 after A, A and wrongly calls the window valid.</title><desc>With duplicates in t, have must grow only when a count exactly reaches its need; counting every needed char says valid too early.</desc>
 <text class="h" x="20" y="24">t = AAB: need A×2 and B×1, need = 2</text>
 <text class="s m" x="50" y="56" text-anchor="middle">add</text>
 <text class="s m" x="150" y="56" text-anchor="middle">counts</text>
@@ -139,7 +139,7 @@ AlgoMonster gives the full table (https://algo.monster/liteproblems/76). `need =
 (AlgoMonster: https://algo.monster/liteproblems/76; AlgoMap's prose walkthrough lands on the same "BANC" (https://algomap.io/question-bank/minimum-window-substring); StudyAlgorithms traces a different string, `"AEBDECBCBA"` / `"ABCC"` (https://studyalgorithms.com/strings/minimum-window-substring/).)
 
 <figure class="dg">
-<svg viewBox="0 0 420 224" role="img" aria-label="ADOBECODEBANC with three windows. At r equal 5 the first valid window is ADOBEC at indexes 0 to 5, length 6. At r equal 10 it shrinks to CODEBA at 5 to 10, length 6. At r equal 12 it shrinks to BANC at 9 to 12, length 4, the answer.">
+<svg viewBox="0 0 420 224" role="img" aria-label="ADOBECODEBANC with three windows. At r equal 5 the first valid window is ADOBEC at indexes 0 to 5, length 6. At r equal 10 it shrinks to CODEBA at 5 to 10, length 6. At r equal 12 it shrinks to BANC at 9 to 12, length 4, the answer."><title>ADOBECODEBANC with three windows. At r equal 5 the first valid window is ADOBEC at indexes 0 to 5, length 6. At r equal 10 it shrinks to CODEBA at 5 to 10, length 6. At r equal 12 it shrinks to BANC at 9 to 12, length 4, the answer.</title><desc>Three key moments on ADOBECODEBANC: each valid window shrinks from the left, and the shortest is BANC.</desc>
 <text class="s m" x="42" y="24" text-anchor="middle">0</text>
 <text class="s m" x="70" y="24" text-anchor="middle">1</text>
 <text class="s m" x="98" y="24" text-anchor="middle">2</text>

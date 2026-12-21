@@ -6,6 +6,8 @@ Some production ML problems are not about models at all: hidden debt, bad data t
 ## Picture
 ```mermaid
 flowchart TD
+    accTitle: Nice to Know
+    accDescr: Flowchart: Production ML realities; Technical debt glue code, pipeline jungles, config; Data cascades; Feedback loops filter bubbles; AI Incident Database; Chaos engineering; ...
   A["Production ML realities"] --> B["Technical debt<br/>glue code, pipeline jungles, config"]
   A --> C["Data cascades"]
   A --> D["Feedback loops<br/>filter bubbles"]
@@ -30,7 +32,7 @@ Make this concrete. Imagine building fraud detection system at mid-size fintech 
 First debt type: **glue code**. Duct tape for system. Fraud model does not live alone. It pulls features from transaction database, calls external IP geolocation API, reads from feature store another team maintains, and pushes predictions into downstream rules engine. These systems do not speak same language. So you write glue: converters, adapters, serializers, retry logic. In fraud system, you end up with roughly 2,000 lines of model code and 15,000 lines of glue. Sculley paper found this ratio typical. Often worse.
 
 <figure class="dg">
-<svg viewBox="0 0 480 300" role="img" aria-label="The ML code is a small box in the middle of a large system of data collection, feature extraction, configuration, glue code, serving and monitoring. In the fraud system, model code is 2,000 lines and glue is 15,000 lines.">
+<svg viewBox="0 0 480 300" role="img" aria-label="The ML code is a small box in the middle of a large system of data collection, feature extraction, configuration, glue code, serving and monitoring. In the fraud system, model code is 2,000 lines and glue is 15,000 lines."><title>The ML code is a small box in the middle of a large system of data collection, feature extraction, configuration, glue code, serving and monitoring. In the fraud system, model code is 2,000 lines and glue is 15,000 lines.</title><desc>The model is a small part of a production ML system; most code is glue and plumbing around it.</desc>
 <text class="h" x="16" y="22">ML code is the small box</text>
 <rect class="bx dash" x="16" y="34" width="448" height="160" rx="8"/>
 <rect class="bx" x="28" y="46" width="130" height="40" rx="4"/><text class="s" x="93" y="70" text-anchor="middle">data collection</text>
@@ -71,7 +73,7 @@ Back to fraud detection system. Suppose ingested transaction data has subtle iss
 That 0.3% raw-data error cascades through feature engineering, training, and prediction. Six months later, European fraud analysts notice model flags their region too often. They file ticket. Engineer investigates. Three weeks later, someone traces it to that currency default. Original data-quality issue stayed invisible — no test, no monitor, no dashboard caught it — because value was technically valid.
 
 <figure class="dg">
-<svg viewBox="0 0 480 378" role="img" aria-label="A data cascade: 0.3 percent of rows have an empty currency, filled as USD; the currency-relative amount feature is wrong; training learns that European transactions look risky; the model flags Europe too often; analysts notice six months later and tracing back takes three weeks.">
+<svg viewBox="0 0 480 378" role="img" aria-label="A data cascade: 0.3 percent of rows have an empty currency, filled as USD; the currency-relative amount feature is wrong; training learns that European transactions look risky; the model flags Europe too often; analysts notice six months later and tracing back takes three weeks."><title>A data cascade: 0.3 percent of rows have an empty currency, filled as USD; the currency-relative amount feature is wrong; training learns that European transactions look risky; the model flags Europe too often; analysts notice six months later and tracing back takes three weeks.</title><desc>A tiny raw-data error passes every check and grows through features, training and predictions before anyone sees it.</desc>
 <defs><marker id="b1509a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker><marker id="b1509b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="16" y="22">A data cascade grows stage by stage</text>
 <rect class="bx" x="110" y="40" width="160" height="38" rx="6"/><text class="s" x="190" y="64" text-anchor="middle">0.3%: currency empty</text>
@@ -115,7 +117,7 @@ YouTube's recommendation algorithm faced scrutiny for more dangerous version. Us
 Fraud system is not immune. Suppose model aggressively flags certain transaction patterns, and human reviewers — trusting model — confirm those flags at high rate. Model learns those patterns really are fraudulent, because predictions keep getting confirmed, and flags them even harder next cycle. Meanwhile, patterns model misses never get reviewed, never get labeled as fraud, and never enter training data. Model grows blind spots it cannot correct, because it never sees own mistakes.
 
 <figure class="dg">
-<svg viewBox="0 0 480 300" role="img" aria-label="A feedback loop: the model flags a pattern, reviewers confirm the flags, the confirmed cases become fraud labels, retraining makes the model flag the pattern harder. Patterns the model misses are never reviewed, never labelled, and never reach training data.">
+<svg viewBox="0 0 480 300" role="img" aria-label="A feedback loop: the model flags a pattern, reviewers confirm the flags, the confirmed cases become fraud labels, retraining makes the model flag the pattern harder. Patterns the model misses are never reviewed, never labelled, and never reach training data."><title>A feedback loop: the model flags a pattern, reviewers confirm the flags, the confirmed cases become fraud labels, retraining makes the model flag the pattern harder. Patterns the model misses are never reviewed, never labelled, and never reach training data.</title><desc>Confirmed flags feed back as labels and strengthen the model's habits, while the cases it misses never come back to teach it.</desc>
 <defs><marker id="b1509c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="b1509d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="16" y="22">The model grades its own homework</text>
 <rect class="bxa" x="16" y="40" width="180" height="44" rx="6"/><text class="s" x="106" y="67" text-anchor="middle">model flags pattern</text>
@@ -165,7 +167,7 @@ Chaos engineering for ML means injecting these failures in controlled conditions
 Practice follows structured loop. First, define steady state — maybe "99.9% of recommendation requests complete in under 100ms." Then hypothesize failure: "If primary model server goes down, fallback model will serve within 200ms." Inject failure. Measure result. If reality does not match hypothesis, you found vulnerability before users did.
 
 <figure class="dg">
-<svg viewBox="0 0 480 300" role="img" aria-label="Chaos engineering loop: define steady state such as 99.9 percent of requests under 100 ms; hypothesize that if the primary model fails the fallback serves within 200 ms; inject the failure; measure; compare. A mismatch is a vulnerability found before users find it.">
+<svg viewBox="0 0 480 300" role="img" aria-label="Chaos engineering loop: define steady state such as 99.9 percent of requests under 100 ms; hypothesize that if the primary model fails the fallback serves within 200 ms; inject the failure; measure; compare. A mismatch is a vulnerability found before users find it."><title>Chaos engineering loop: define steady state such as 99.9 percent of requests under 100 ms; hypothesize that if the primary model fails the fallback serves within 200 ms; inject the failure; measure; compare. A mismatch is a vulnerability found before users find it.</title><desc>Break one thing on purpose under watch, and compare what happens with what you expected.</desc>
 <defs><marker id="b1509e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="b1509f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="16" y="22">Chaos engineering loop</text>
 <rect class="bxa" x="16" y="40" width="200" height="56" rx="6"/>
@@ -204,7 +206,7 @@ Those numbers came from 2019. Models got larger after that.
 Carbon cost of ML has two sources: training and inference. Training gets headlines. Inference is quieter and often larger. Model trains once — or retrains weekly — but serves predictions millions of times per day, every day, for years. Aggregate inference energy across fleet of models often exceeds training cost by order of magnitude.
 
 <figure class="dg">
-<svg viewBox="0 0 480 262" role="img" aria-label="Sketch of total energy over time. Training adds a big step at the start and small steps for each retrain. Inference adds energy every day and its total grows past training.">
+<svg viewBox="0 0 480 262" role="img" aria-label="Sketch of total energy over time. Training adds a big step at the start and small steps for each retrain. Inference adds energy every day and its total grows past training."><title>Sketch of total energy over time. Training adds a big step at the start and small steps for each retrain. Inference adds energy every day and its total grows past training.</title><desc>Training is a one-time spike, but inference runs every day and over time often uses far more energy.</desc>
 <text class="h" x="16" y="22">Training once vs serving every day (sketch)</text>
 <path class="ln" d="M60,36 V210 H462"/>
 <text class="s m" x="52" y="50" text-anchor="end">CO₂</text>
@@ -239,7 +241,7 @@ Next tier is **high risk**. Most production ML teams need to care here. High-ris
 Remaining tiers are **limited risk** — transparency duties, like telling users they interact with AI — and **minimal risk** — mostly unregulated, where most research and open-source tools sit.
 
 <figure class="dg">
-<svg viewBox="0 0 480 270" role="img" aria-label="EU AI Act risk pyramid. Top: unacceptable risk, banned, such as social scoring. Next: high risk, such as hiring, credit and medical, with risk assessment, human oversight and audit documents. Next: limited risk, with transparency duties. Base: minimal risk, mostly unregulated.">
+<svg viewBox="0 0 480 270" role="img" aria-label="EU AI Act risk pyramid. Top: unacceptable risk, banned, such as social scoring. Next: high risk, such as hiring, credit and medical, with risk assessment, human oversight and audit documents. Next: limited risk, with transparency duties. Base: minimal risk, mostly unregulated."><title>EU AI Act risk pyramid. Top: unacceptable risk, banned, such as social scoring. Next: high risk, such as hiring, credit and medical, with risk assessment, human oversight and audit documents. Next: limited risk, with transparency duties. Base: minimal risk, mostly unregulated.</title><desc>Rules get stricter toward the top; most production ML that decides about people lands in the high-risk tier.</desc>
 <text class="h" x="16" y="22">EU AI Act: four risk tiers</text>
 <polygon class="bxw" points="140,36 176,86 104,86"/>
 <polygon class="bxa" points="104,86 176,86 212,136 68,136"/>
@@ -293,7 +295,7 @@ Vendor route — AWS SageMaker, Google Vertex AI, Databricks, MLflow as managed 
 For fraud system, decision matrix looks like this. Data pipeline is mostly standard ETL plus some real-time streaming — buying this, like Kafka managed service or cloud data warehouse, is usually right. Feature engineering is domain-specific and tightly tied to fraud patterns team learned — building custom feature computation logic is usually right. Model training is mostly standard supervised learning — managed training service is reasonable. Model serving with low-latency requirements and custom fallback logic often requires building, because vendor serving solutions rarely support exact failure modes you need to handle.
 
 <figure class="dg">
-<svg viewBox="0 0 480 250" role="img" aria-label="A scale from boring to our edge. Data pipeline and model training sit on the boring side: buy. Feature engineering and low-latency serving with custom fallbacks sit on the edge side: build.">
+<svg viewBox="0 0 480 250" role="img" aria-label="A scale from boring to our edge. Data pipeline and model training sit on the boring side: buy. Feature engineering and low-latency serving with custom fallbacks sit on the edge side: build."><title>A scale from boring to our edge. Data pipeline and model training sit on the boring side: buy. Feature engineering and low-latency serving with custom fallbacks sit on the edge side: build.</title><desc>Buy the parts any company needs; build the parts that carry your domain knowledge or failure handling.</desc>
 <defs><marker id="b1509g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="16" y="22">Fraud system: buy or build?</text>
 <path class="ln" d="M30,120 H448" marker-end="url(#b1509g)" marker-start="url(#b1509g)"/>

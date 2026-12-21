@@ -20,7 +20,7 @@ A `list` in Python is a C array of `PyObject*` pointers with a head-reserved but
 - **The growth formula:** `new_allocated = ((size_t)newsize + (newsize >> 3) + 6) & ~(size_t)3;` — overallocate `newsize/8 + 6`, rounded to a multiple of 4. The growth pattern is **0, 4, 8, 16, 24, 32, 40, 52, 64, 76, ...**. Note the growth is not a fixed multiplier: it is 1.0→4.0→2.0→1.5→1.33×… asymptotically approaching 1.125×, i.e. the multiplier on an *already-partially-filled* list.
 
 <figure class="dg">
-<svg viewBox="0 0 480 340" role="img" aria-label="Step chart of allocated slots against list length while appending: allocated jumps to 0, 4, 8, 16, 24, 32, 40, 52, 64, 76. The dashed line len equals allocated touches each step just before the next resize.">
+<svg viewBox="0 0 480 340" role="img" aria-label="Step chart of allocated slots against list length while appending: allocated jumps to 0, 4, 8, 16, 24, 32, 40, 52, 64, 76. The dashed line len equals allocated touches each step just before the next resize."><title>Step chart of allocated slots against list length while appending: allocated jumps to 0, 4, 8, 16, 24, 32, 40, 52, 64, 76. The dashed line len equals allocated touches each step just before the next resize.</title><desc>Each dot is a resize; the gap between the steps and the dashed line is the spare room that makes the next appends cheap.</desc>
 <defs><marker id="d027a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <path class="ln" d="M60,276 V24" marker-end="url(#d027a)"/><path class="ln" d="M54,270 H456" marker-end="url(#d027a)"/>
 <line class="gr" x1="60" y1="210" x2="440" y2="210"/><text class="s m" x="52" y="214" text-anchor="end">20</text>
@@ -57,7 +57,7 @@ A `list` in Python is a C array of `PyObject*` pointers with a head-reserved but
 - **The C structure:** `PyListObject { PyObject_HEAD; Py_ssize_t ob_size; PyObject **ob_item; Py_ssize_t allocated; }`. `allocated >= size`. `len(list) == ob_size`.
 
 <figure class="dg">
-<svg viewBox="0 0 490 260" role="img" aria-label="A PyListObject header holds ob_refcnt, ob_type, ob_size 5, ob_item and allocated 8. ob_item points to an array of 8 pointer slots: 5 used, 3 spare.">
+<svg viewBox="0 0 490 260" role="img" aria-label="A PyListObject header holds ob_refcnt, ob_type, ob_size 5, ob_item and allocated 8. ob_item points to an array of 8 pointer slots: 5 used, 3 spare."><title>A PyListObject header holds ob_refcnt, ob_type, ob_size 5, ob_item and allocated 8. ob_item points to an array of 8 pointer slots: 5 used, 3 spare.</title><desc>The list header stores the length and the capacity; the items live in a separate pointer array with spare slots at the end.</desc>
 <defs><marker id="d027b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="14" y="22">PyListObject</text>
 <rect class="bx" x="14" y="34" width="92" height="34"/><text class="s" x="60" y="56" text-anchor="middle">ob_refcnt</text>
@@ -109,7 +109,7 @@ A `list` in Python is a C array of `PyObject*` pointers with a head-reserved but
 | `list.insert(k, x)` mid-list | O(n) shift | Use deque for the middle |
 
 <figure class="dg">
-<svg viewBox="0 0 460 290" role="img" aria-label="insert(0, x) on a list holding a, b, c, d, e moves all five items one slot right before writing x into slot 0. append(x) writes x into the first spare slot and moves nothing.">
+<svg viewBox="0 0 460 290" role="img" aria-label="insert(0, x) on a list holding a, b, c, d, e moves all five items one slot right before writing x into slot 0. append(x) writes x into the first spare slot and moves nothing."><title>insert(0, x) on a list holding a, b, c, d, e moves all five items one slot right before writing x into slot 0. append(x) writes x into the first spare slot and moves nothing.</title><desc>Inserting at the front shifts every item one slot right; appending only fills the next spare slot.</desc>
 <defs><marker id="d027c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="s m" x="40" y="22">before</text>
 <rect class="bx" x="40" y="30" width="46" height="32"/><text class="mono" x="63" y="51" text-anchor="middle">a</text>

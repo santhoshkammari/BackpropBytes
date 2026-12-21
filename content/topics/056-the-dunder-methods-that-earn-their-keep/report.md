@@ -33,7 +33,7 @@ Python syntax is method calls in disguise: `len(x)` calls `x.__len__()`, `x[k]` 
 - Takeaway: "Operators and built-ins are dunder calls in disguise — implement `__repr__` always, then add the hook (`__len__`, `__eq__`, `__iter__`, …) for whatever syntax your object should support."
 
 <figure class="dg">
-<svg viewBox="0 0 500 226" role="img" aria-label="For an order with customer ana and 2 items: without dunders print shows an object address, len raises TypeError, and == with an equal copy is False because it checks identity. With __repr__, __len__ and __eq__, print shows Order('ana', 2 items), len gives 2, and == with a copy is True.">
+<svg viewBox="0 0 500 226" role="img" aria-label="For an order with customer ana and 2 items: without dunders print shows an object address, len raises TypeError, and == with an equal copy is False because it checks identity. With __repr__, __len__ and __eq__, print shows Order('ana', 2 items), len gives 2, and == with a copy is True."><title>For an order with customer ana and 2 items: without dunders print shows an object address, len raises TypeError, and == with an equal copy is False because it checks identity. With __repr__, __len__ and __eq__, print shows Order('ana', 2 items), len gives 2, and == with a copy is True.</title><desc>The same three calls on an Order before and after adding __repr__, __len__ and __eq__ (example: customer 'ana', 2 items).</desc>
 <text class="h" x="20" y="24">call</text>
 <text class="h" x="200" y="24" text-anchor="middle">no dunders</text>
 <text class="h" x="390" y="24" text-anchor="middle">with dunders</text>
@@ -61,7 +61,7 @@ Python syntax is method calls in disguise: `len(x)` calls `x.__len__()`, `x[k]` 
 - `food + office_supplies + clothes` is equivalent to `(food.__add__(office_supplies)).__add__(clothes)` — "the former expression is far superior."
 
 <figure class="dg">
-<svg viewBox="0 0 480 290" role="img" aria-label="food + office_supplies + clothes runs left to right: first food.__add__(office_supplies) makes a new object, then that object's __add__(clothes) makes the result.">
+<svg viewBox="0 0 480 290" role="img" aria-label="food + office_supplies + clothes runs left to right: first food.__add__(office_supplies) makes a new object, then that object's __add__(clothes) makes the result."><title>food + office_supplies + clothes runs left to right: first food.__add__(office_supplies) makes a new object, then that object's __add__(clothes) makes the result.</title><desc>A chain of + is two __add__ calls in a row: the first call's result is the object the second call runs on.</desc>
 <defs><marker id="d083a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="mono" x="240" y="26" text-anchor="middle">food + office_supplies + clothes</text>
 <text class="s m" x="240" y="46" text-anchor="middle">left to right</text>
@@ -88,7 +88,7 @@ Python syntax is method calls in disguise: `len(x)` calls `x.__len__()`, `x[k]` 
 - FIG 04: the three dunders that make the store behave like the mapping it is — `__contains__`, `__len__`, `__getitem__`. "Each of these earns its place because the object genuinely is the thing the syntax is for."
 
 <figure class="dg">
-<svg viewBox="0 0 480 272" role="img" aria-label="For a key-value store, store[key], key in store and len(store) map to __getitem__, __contains__ and __len__ and read naturally. store + other mapped to __add__ is surprising, so a named method store.merge(other) is clearer. The test: would a teammate pause and ask what that even does here.">
+<svg viewBox="0 0 480 272" role="img" aria-label="For a key-value store, store[key], key in store and len(store) map to __getitem__, __contains__ and __len__ and read naturally. store + other mapped to __add__ is surprising, so a named method store.merge(other) is clearer. The test: would a teammate pause and ask what that even does here."><title>For a key-value store, store[key], key in store and len(store) map to __getitem__, __contains__ and __len__ and read naturally. store + other mapped to __add__ is surprising, so a named method store.merge(other) is clearer. The test: would a teammate pause and ask what that even does here.</title><desc>The three mapping dunders earn their keep because a store is a mapping; an operator with no obvious meaning should become a named method.</desc>
 <defs><marker id="d083b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h ok" x="20" y="24">reads like a mapping</text>
 <text class="h wa" x="250" y="24">surprising</text>

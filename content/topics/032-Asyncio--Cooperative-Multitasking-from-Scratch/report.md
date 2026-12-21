@@ -81,7 +81,7 @@ Asyncio is the single-threaded concurrency model: coroutines, tasks, the event l
 - [checked]
 
 <figure class="dg">
-<svg viewBox="0 0 480 250" role="img" aria-label="Two timelines. Awaiting task1 then task2 runs two one-second sleeps one after the other, about 2 seconds. Creating both tasks first lets the sleeps overlap, about 1 second.">
+<svg viewBox="0 0 480 250" role="img" aria-label="Two timelines. Awaiting task1 then task2 runs two one-second sleeps one after the other, about 2 seconds. Creating both tasks first lets the sleeps overlap, about 1 second."><title>Two timelines. Awaiting task1 then task2 runs two one-second sleeps one after the other, about 2 seconds. Creating both tasks first lets the sleeps overlap, about 1 second.</title><desc>Two plain awaits run back to back; create_task() starts both, so the two 1 s sleeps overlap.</desc>
 <path class="gr dash" d="M280,34 V214"/>
 <path class="gr dash" d="M440,34 V214"/>
 <text class="h" x="20" y="24">await task1(); await task2()</text>
@@ -128,7 +128,7 @@ Asyncio is the single-threaded concurrency model: coroutines, tasks, the event l
 | One loop → one core | True parallelism requires multiple loops/processes |
 
 <figure class="dg">
-<svg viewBox="0 0 480 305" role="img" aria-label="The event loop cycle: pick the next task from the ready queue, run it until it hits await, the task then waits on I/O, the OS reports the I/O is ready, and the task goes back into the ready queue. One thread does all of it.">
+<svg viewBox="0 0 480 305" role="img" aria-label="The event loop cycle: pick the next task from the ready queue, run it until it hits await, the task then waits on I/O, the OS reports the I/O is ready, and the task goes back into the ready queue. One thread does all of it."><title>The event loop cycle: pick the next task from the ready queue, run it until it hits await, the task then waits on I/O, the OS reports the I/O is ready, and the task goes back into the ready queue. One thread does all of it.</title><desc>The loop runs one ready task until its await, parks it on I/O, and puts it back in the queue when the OS says the I/O is ready.</desc>
 <defs><marker id="d040a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="d040b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bx" x="20" y="40" width="180" height="74" rx="6"/>
 <text class="s" x="110" y="58" text-anchor="middle">ready queue</text>
@@ -171,7 +171,7 @@ Asyncio is the single-threaded concurrency model: coroutines, tasks, the event l
 | Free-threading | N | CPU+I/O | Preemptive (3.13+) |
 
 <figure class="dg">
-<svg viewBox="0 0 480 255" role="img" aria-label="Two tasks A and B share one core. With threads the switch points fall anywhere, even inside x += 1. With asyncio the switch happens only at each await.">
+<svg viewBox="0 0 480 255" role="img" aria-label="Two tasks A and B share one core. With threads the switch points fall anywhere, even inside x += 1. With asyncio the switch happens only at each await."><title>Two tasks A and B share one core. With threads the switch points fall anywhere, even inside x += 1. With asyncio the switch happens only at each await.</title><desc>Threads are switched for them at any point; coroutines hand over only where the code says await.</desc>
 <text class="h" x="20" y="24">Threads: switch at any moment</text>
 <text x="40" y="53" text-anchor="end">A</text>
 <text x="40" y="77" text-anchor="end">B</text>
@@ -210,7 +210,7 @@ Asyncio is the single-threaded concurrency model: coroutines, tasks, the event l
 5. **asyncio needs non-blocking libraries.** `requests` is blocking; `aiohttp` is async. One blocking call starves the whole loop.
 
 <figure class="dg">
-<svg viewBox="0 0 480 278" role="img" aria-label="Two timelines of tasks A, B and C. With an awaited aiohttp request, B and C run while A waits. With blocking requests.get, A holds the loop for the whole wait and B and C sit idle until A is done.">
+<svg viewBox="0 0 480 278" role="img" aria-label="Two timelines of tasks A, B and C. With an awaited aiohttp request, B and C run while A waits. With blocking requests.get, A holds the loop for the whole wait and B and C sit idle until A is done."><title>Two timelines of tasks A, B and C. With an awaited aiohttp request, B and C run while A waits. With blocking requests.get, A holds the loop for the whole wait and B and C sit idle until A is done.</title><desc>An awaited request frees the loop for other tasks; a blocking call holds the one thread, so every other task waits.</desc>
 <text class="h" x="20" y="24">await aiohttp request</text>
 <text class="s" x="20" y="50">A</text>
 <text class="s" x="20" y="72">B</text>

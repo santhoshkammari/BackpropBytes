@@ -8,6 +8,8 @@ Some targets do not fit plain regression or classification: counts, time-to-even
 ## Picture
 ```mermaid
 flowchart TD
+    accTitle: Nice to Know
+    accDescr: Flowchart: Lending platform problem; Count of missed payments: GLM, Poisson, log link; Time to default, censored: Kaplan-Meier, Cox; Tail risk of loss: quantile regression, ...
   A["Lending platform problem"] --> B["Count of missed payments: GLM, Poisson, log link"]
   A --> C["Time to default, censored: Kaplan-Meier, Cox"]
   A --> D["Tail risk of loss: quantile regression, pinball loss"]
@@ -35,7 +37,7 @@ A **Generalized Linear Model** fixes this in two ways. First, it lets you specif
 Second piece: **link function**. Mathematical bridge between linear combination of features (any real number) and mean of target distribution (may need to be positive, or between 0 and 1). For Poisson regression, link function is natural log. Model computes linear combination of features, then exponentiates it to produce prediction that's always positive. For logistic regression, link is logit function, which maps real line to 0-1 interval. Link function does hard work: respect target constraints while model stays linear inside.
 
 <figure class="dg">
-<svg viewBox="0 0 480 270" role="img" aria-label="Predicted missed payments against the linear predictor eta. A straight line, plain linear regression, goes below zero, for example minus 0.7. The Poisson GLM uses e to the eta, which stays above zero for every eta.">
+<svg viewBox="0 0 480 270" role="img" aria-label="Predicted missed payments against the linear predictor eta. A straight line, plain linear regression, goes below zero, for example minus 0.7. The Poisson GLM uses e to the eta, which stays above zero for every eta."><title>Predicted missed payments against the linear predictor eta. A straight line, plain linear regression, goes below zero, for example minus 0.7. The Poisson GLM uses e to the eta, which stays above zero for every eta.</title><desc>The log link means μ = e^η, so the predicted count is above zero for any η; a plain line can go negative.</desc>
 <defs><marker id="b0507an" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <path class="ln" d="M60.0,168.2 H450.0" marker-end="url(#b0507an)"/>
 <path class="ln" d="M288.0,220.0 V20.0" marker-end="url(#b0507an)"/>
@@ -71,7 +73,7 @@ Problem: data has hole. Some borrowers are still making payments — they haven'
 **Kaplan-Meier estimator** is simplest survival tool. It produces step-function curve showing what fraction of population has "survived" (not experienced event) at each point in time. No features, no modeling — survival equivalent of computing mean. Useful for visualization and group comparison, but can't tell you *why* some people default faster.
 
 <figure class="dg">
-<svg viewBox="0 0 480 420" role="img" aria-label="Six borrowers followed in months. Borrowers 1, 3 and 4 default at months 3, 8 and 10. Borrowers 2, 5 and 6 are still paying when we stop watching at months 5, 12 and 14: censored. Below, the Kaplan-Meier curve steps down only at defaults: from 1 to 0.833 at month 3, 0.625 at month 8, 0.417 at month 10. Censored borrowers leave the at-risk group without a step.">
+<svg viewBox="0 0 480 420" role="img" aria-label="Six borrowers followed in months. Borrowers 1, 3 and 4 default at months 3, 8 and 10. Borrowers 2, 5 and 6 are still paying when we stop watching at months 5, 12 and 14: censored. Below, the Kaplan-Meier curve steps down only at defaults: from 1 to 0.833 at month 3, 0.625 at month 8, 0.417 at month 10. Censored borrowers leave the at-risk group without a step."><title>Six borrowers followed in months. Borrowers 1, 3 and 4 default at months 3, 8 and 10. Borrowers 2, 5 and 6 are still paying when we stop watching at months 5, 12 and 14: censored. Below, the Kaplan-Meier curve steps down only at defaults: from 1 to 0.833 at month 3, 0.625 at month 8, 0.417 at month 10. Censored borrowers leave the at-risk group without a step.</title><desc>Censored borrowers count while we watch them and then leave the risk set; the Kaplan-Meier curve drops only at real defaults.</desc>
 <defs><marker id="b0507bn" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="s m" x="20" y="22">borrower</text>
 <text class="s" x="54" y="43" text-anchor="end">1</text>
@@ -123,7 +125,7 @@ Problem: data has hole. Some borrowers are still making payments — they haven'
 For that, use **Cox proportional hazards model**. It models **hazard rate** — instantaneous risk of event at time *t*, given survival up to that point. Clever part: it separates baseline hazard (how overall risk changes over time) from feature effects (how being higher-income borrower shifts that risk). Model assumes no particular shape for baseline hazard. It only says features multiply hazard by constant factor. Higher income might cut hazard in half. Previous bankruptcy might triple it. These are **hazard ratios**. Directly interpretable.
 
 <figure class="dg">
-<svg viewBox="0 0 480 270" role="img" aria-label="Hazard over time. The baseline hazard has some shape. A higher-income borrower has the same shape times 0.5. A borrower with a previous bankruptcy has the same shape times 3. The curves never cross.">
+<svg viewBox="0 0 480 270" role="img" aria-label="Hazard over time. The baseline hazard has some shape. A higher-income borrower has the same shape times 0.5. A borrower with a previous bankruptcy has the same shape times 3. The curves never cross."><title>Hazard over time. The baseline hazard has some shape. A higher-income borrower has the same shape times 0.5. A borrower with a previous bankruptcy has the same shape times 3. The curves never cross.</title><desc>Cox keeps one baseline shape over time; features only multiply it by a constant hazard ratio.</desc>
 <defs><marker id="b0507dn" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <path class="ln" d="M54,214 H444" marker-end="url(#b0507dn)"/>
 <path class="ln" d="M54,214 V24" marker-end="url(#b0507dn)"/>
@@ -154,7 +156,7 @@ Our lending platform built model predicting expected loss on each loan. Average 
 Standard regression optimizes for mean. **Quantile regression** optimizes for any quantile you want — median (50th percentile), 90th percentile, 5th percentile. It does this by swapping squared-error loss for asymmetric **pinball loss** (or check loss). For median, pinball loss penalizes over-predictions and under-predictions equally, but by absolute value rather than square. For 90th percentile, under-predictions get penalized 9 times more than over-predictions, forcing predictions up toward high end of distribution.
 
 <figure class="dg">
-<svg viewBox="0 0 480 280" role="img" aria-label="Pinball loss against the error y minus prediction. For the median, tau 0.5, both sides have slope 0.5. For the 90th percentile, tau 0.9, under-predictions cost slope 0.9 and over-predictions slope 0.1: 9 times less.">
+<svg viewBox="0 0 480 280" role="img" aria-label="Pinball loss against the error y minus prediction. For the median, tau 0.5, both sides have slope 0.5. For the 90th percentile, tau 0.9, under-predictions cost slope 0.9 and over-predictions slope 0.1: 9 times less."><title>Pinball loss against the error y minus prediction. For the median, tau 0.5, both sides have slope 0.5. For the 90th percentile, tau 0.9, under-predictions cost slope 0.9 and over-predictions slope 0.1: 9 times less.</title><desc>At τ = 0.9, guessing too low costs 9× more than guessing too high, which pushes the line up to the 90th percentile.</desc>
 <defs><marker id="b0507en" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <path class="ln" d="M50.0,214.0 H440.0" marker-end="url(#b0507en)"/>
 <path class="ln" d="M240.0,214.0 V24.0" marker-end="url(#b0507en)"/>
@@ -199,7 +201,7 @@ Different classifiers have different calibration tendencies. Logistic regression
 Diagnostic tool: **reliability diagram** (or calibration curve). Bin predictions by predicted probability, then plot predicted probability against actual fraction of positives in each bin. Perfect calibration is diagonal line. If curve bows below diagonal, model is overconfident. If it bows above, it is underconfident. Takes ten seconds to plot and tells you immediately whether calibration problem exists.
 
 <figure class="dg">
-<svg viewBox="0 0 480 300" role="img" aria-label="Reliability diagram: predicted probability across, actual fraction of positives up. The diagonal is perfect calibration. An overconfident model bows below it: borrowers scored 0.8 repay only 0.6 of the time.">
+<svg viewBox="0 0 480 300" role="img" aria-label="Reliability diagram: predicted probability across, actual fraction of positives up. The diagonal is perfect calibration. An overconfident model bows below it: borrowers scored 0.8 repay only 0.6 of the time."><title>Reliability diagram: predicted probability across, actual fraction of positives up. The diagonal is perfect calibration. An overconfident model bows below it: borrowers scored 0.8 repay only 0.6 of the time.</title><desc>Below the diagonal means overconfident: the model says 80% but only 60% repay.</desc>
 <path class="ln" d="M70,24 V244 H290"/>
 <path class="ln dash" d="M70,244 L290,24"/>
 <path class="lw" d="M70,244 L72.8,244 L75.5,244 L78.2,243.9 L81,243.8 L83.8,243.6 L86.5,243.4 L89.2,243.2 L92,242.9 L94.8,242.5 L97.5,242.1 L100.2,241.7 L103,241.1 L105.8,240.6 L108.5,239.9 L111.2,239.2 L114,238.5 L116.8,237.7 L119.5,236.8 L122.2,235.8 L125,234.8 L127.8,233.7 L130.5,232.5 L133.2,231.3 L136,230 L138.8,228.7 L141.5,227.2 L144.2,225.7 L147,224.1 L149.8,222.4 L152.5,220.7 L155.2,218.9 L158,217 L160.8,215 L163.5,213 L166.2,210.8 L169,208.6 L171.8,206.3 L174.5,204 L177.2,201.5 L180,199 L182.8,196.4 L185.5,193.7 L188.2,190.9 L191,188 L193.8,185.1 L196.5,182 L199.2,178.9 L202,175.7 L204.8,172.4 L207.5,169 L210.2,165.5 L213,161.9 L215.8,158.3 L218.5,154.5 L221.2,150.7 L224,146.8 L226.8,142.7 L229.5,138.6 L232.2,134.4 L235,130.1 L237.8,125.7 L240.5,121.3 L243.2,116.7 L246,112 L248.8,107.2 L251.5,102.4 L254.2,97.4 L257,92.3 L259.8,87.2 L262.5,81.9 L265.2,76.6 L268,71.1 L270.8,65.6 L273.5,60 L276.2,54.2 L279,48.4 L281.8,42.4 L284.5,36.4 L287.2,30.2 L290,24"/>
@@ -242,7 +244,7 @@ But our lending platform needs to flag risk factors on each application, and sin
 Core fix is mechanical but important: replace softmax with **sigmoid** on output layer, and replace categorical cross-entropy with **binary cross-entropy** (applied independently to each label). Softmax forces all output probabilities to sum to 1, which means raising one prediction forces others down. Sigmoid treats each output independently — sample can be 90% likely to have flag A and 85% likely to have flag B simultaneously. Whole insight in one sentence: **sigmoid for multi-label, softmax for multiclass.**
 
 <figure class="dg">
-<svg viewBox="0 0 480 290" role="img" aria-label="Same three scores for three risk flags: high debt-to-income, employment gap, credit inquiry. Softmax gives 0.61, 0.38 and 0.01, which must sum to 1. Sigmoid gives 0.90, 0.85 and 0.10, each on its own, so two flags can both be on.">
+<svg viewBox="0 0 480 290" role="img" aria-label="Same three scores for three risk flags: high debt-to-income, employment gap, credit inquiry. Softmax gives 0.61, 0.38 and 0.01, which must sum to 1. Sigmoid gives 0.90, 0.85 and 0.10, each on its own, so two flags can both be on."><title>Same three scores for three risk flags: high debt-to-income, employment gap, credit inquiry. Softmax gives 0.61, 0.38 and 0.01, which must sum to 1. Sigmoid gives 0.90, 0.85 and 0.10, each on its own, so two flags can both be on.</title><desc>Softmax makes the flags compete for one total of 1; sigmoid scores each flag on its own, so several can be on at once.</desc>
 <text class="h" x="120" y="24" text-anchor="middle">softmax</text>
 <text class="s m" x="120" y="42" text-anchor="middle">sum = 1.00</text>
 <rect class="bxw" x="34" y="118.647" width="44" height="91.3534" rx="2"/>
@@ -292,7 +294,7 @@ If we treat it as regression by mapping A=1, B=2, C=3, D=4, E=5, we've assumed g
 Mathematically, it models P(Y ≤ k) = sigmoid(θ\_k − wᵀx) for each threshold k. Feature weights w are shared across all thresholds — features shift borrower's position on hidden score, and thresholds determine which category that position falls into. For five categories, you learn four thresholds. Elegant part: single set of weights works for all categories, and ordering is built into structure.
 
 <figure class="dg">
-<svg viewBox="0 0 480 230" role="img" aria-label="A hidden score line cut by four uneven thresholds theta 1 to theta 4 into five ordered ratings A to E. Two borrowers are dots on the line; features move a dot, thresholds stay fixed.">
+<svg viewBox="0 0 480 230" role="img" aria-label="A hidden score line cut by four uneven thresholds theta 1 to theta 4 into five ordered ratings A to E. Two borrowers are dots on the line; features move a dot, thresholds stay fixed."><title>A hidden score line cut by four uneven thresholds theta 1 to theta 4 into five ordered ratings A to E. Two borrowers are dots on the line; features move a dot, thresholds stay fixed.</title><desc>Four learned cut points split one hidden score into five ordered ratings; gaps between them need not be equal.</desc>
 <defs><marker id="b0507in" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <path class="ln" d="M30,110 H450" marker-end="url(#b0507in)"/>
 <rect class="bxa" x="30" y="80" width="80" height="24" rx="0"/>
@@ -339,7 +341,7 @@ Deeper motivation isn't only efficiency. It's **concept drift** — phenomenon w
 Tricky part is evaluation. Standard k-fold cross-validation assumes data points are independent and identically distributed, which streaming data violates (tomorrow's data depends on today's economy). **Prequential validation** (also called progressive validation) is online learning equivalent: for each new data point, first make prediction, then reveal true label and use error to update model. Test error is computed from predictions made *before* seeing answers. Honest evaluation for non-stationary data.
 
 <figure class="dg">
-<svg viewBox="0 0 480 260" role="img" aria-label="Prequential validation loop: a new application arrives, the model predicts, the true label arrives, the error is added to the running score, then the model updates with partial fit, and the loop repeats.">
+<svg viewBox="0 0 480 260" role="img" aria-label="Prequential validation loop: a new application arrives, the model predicts, the true label arrives, the error is added to the running score, then the model updates with partial fit, and the loop repeats."><title>Prequential validation loop: a new application arrives, the model predicts, the true label arrives, the error is added to the running score, then the model updates with partial fit, and the loop repeats.</title><desc>Predict first, then learn: every error is scored before the model has seen that label.</desc>
 <defs><marker id="b0507ja" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bx" x="170" y="10" width="140" height="40" rx="5"/>
 <text class="s" x="240" y="34.2" text-anchor="middle">new point x</text>

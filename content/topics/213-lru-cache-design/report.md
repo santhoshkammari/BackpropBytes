@@ -25,7 +25,7 @@ Target: **`get` and `put` each O(1) average**. Example (capacity 2): `put(1,10)`
 Together they satisfy both conflicting constraints at once — "The hash map combined with a doubly linked list is the only standard approach that achieves O(1) for both operations at the same time." (Final Round AI.)
 
 <figure class="dg">
-<svg viewBox="0 0 440 250" role="img" aria-label="A hash map holds keys 1 and 2, each pointing to its node in a doubly linked list. The list runs left dummy, node 1:10, node 2:20, right dummy. Each link has a next arrow and a prev arrow. Evict next to the left dummy, insert before the right dummy.">
+<svg viewBox="0 0 440 250" role="img" aria-label="A hash map holds keys 1 and 2, each pointing to its node in a doubly linked list. The list runs left dummy, node 1:10, node 2:20, right dummy. Each link has a next arrow and a prev arrow. Evict next to the left dummy, insert before the right dummy."><title>A hash map holds keys 1 and 2, each pointing to its node in a doubly linked list. The list runs left dummy, node 1:10, node 2:20, right dummy. Each link has a next arrow and a prev arrow. Evict next to the left dummy, insert before the right dummy.</title><desc>The map finds the node for a key in O(1); the list keeps the use order, oldest next to the left dummy.</desc>
 <defs><marker id="d212aa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="d212am" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="14" y="22">Two structures, one cache</text>
 <text class="s m" x="14" y="42">state after put(1,10), get(1), put(2,20)</text>
@@ -104,7 +104,7 @@ class LRUCache:
 ```
 
 <figure class="dg">
-<svg viewBox="0 0 440 346" role="img" aria-label="Trace with capacity 2. put(1,10): list 1. get(1) returns 10. put(2,20): list 1, 2. put(3,30): list 1, 2, 3, size 3 is over 2, so key 1 next to the left dummy is evicted, leaving 2, 3. get(2) returns 20 and moves 2 to the right end: 3, 2. get(1) returns -1.">
+<svg viewBox="0 0 440 346" role="img" aria-label="Trace with capacity 2. put(1,10): list 1. get(1) returns 10. put(2,20): list 1, 2. put(3,30): list 1, 2, 3, size 3 is over 2, so key 1 next to the left dummy is evicted, leaving 2, 3. get(2) returns 20 and moves 2 to the right end: 3, 2. get(1) returns -1."><title>Trace with capacity 2. put(1,10): list 1. get(1) returns 10. put(2,20): list 1, 2. put(3,30): list 1, 2, 3, size 3 is over 2, so key 1 next to the left dummy is evicted, leaving 2, 3. get(2) returns 20 and moves 2 to the right end: 3, 2. get(1) returns -1.</title><desc>Each hit or insert moves its key to the right (most recent) end; when size passes 2, the node next to the left dummy goes.</desc>
 <text class="h" x="14" y="22">Capacity 2: list after each call</text>
 <text class="s m" x="14" y="42">L = left dummy (LRU side), R = right dummy (MRU side)</text>
 <text class="mono" x="14" y="78">put(1,10)</text>
@@ -205,7 +205,7 @@ The four core operations (Final Round AI):
 4. **`insert_at_head(node)`** — "The head.next.prev assignment must happen before the head.next assignment, or you lose the reference to the current first node." Order matters.
 
 <figure class="dg">
-<svg viewBox="0 0 440 330" role="img" aria-label="Top: remove(node) sets prev.next to nxt and nxt.prev to prev, two assignments, so the list skips the node. Bottom: insert(node) before the right dummy sets four pointers: 1 prev.next, 2 right.prev, 3 node.next, 4 node.prev.">
+<svg viewBox="0 0 440 330" role="img" aria-label="Top: remove(node) sets prev.next to nxt and nxt.prev to prev, two assignments, so the list skips the node. Bottom: insert(node) before the right dummy sets four pointers: 1 prev.next, 2 right.prev, 3 node.next, 4 node.prev."><title>Top: remove(node) sets prev.next to nxt and nxt.prev to prev, two assignments, so the list skips the node. Bottom: insert(node) before the right dummy sets four pointers: 1 prev.next, 2 right.prev, 3 node.next, 4 node.prev.</title><desc>Remove rewires 2 pointers around the node; insert sets 4. The code saves prev and nxt first, so no node is lost.</desc>
 <defs><marker id="d212ca" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="14" y="22">remove(node): 2 assignments</text>
 <rect class="bx" x="30" y="96" width="90" height="34" rx="4"/>

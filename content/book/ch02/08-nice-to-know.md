@@ -8,6 +8,8 @@ A field guide to math topics you will meet later in papers and interviews. The g
 
 ```mermaid
 flowchart TD
+    accTitle: Nice to Know
+    accDescr: Flowchart: Nice to know; Linear algebra tensors, pseudoinverse, RMT; Calculus Neural ODEs, SDEs, implicit diff; Probability copulas, exponential family; Optimization mirror ...
   A["Nice to know"] --> B["Linear algebra<br/>tensors, pseudoinverse, RMT"]
   A --> C["Calculus<br/>Neural ODEs, SDEs, implicit diff"]
   A --> D["Probability<br/>copulas, exponential family"]
@@ -35,7 +37,7 @@ In practice: compressing convolutional layers (decomposing 4D weight tensor), mu
 **Kronecker product** A ⊗ B builds block matrix by replacing each entry aᵢⱼ with scaled matrix aᵢⱼB. Natural algebraic structure for operations acting simultaneously on two spaces — sounds abstract until you see it everywhere.
 
 <figure class="dg">
-<svg viewBox="0 0 480 300" role="img" aria-label="A 2 by 2 matrix A Kronecker a 2 by 2 matrix B gives a 4 by 4 block matrix. The top-left block is a11 times B, the top-right a12 times B, the bottom-left a21 times B, the bottom-right a22 times B.">
+<svg viewBox="0 0 480 300" role="img" aria-label="A 2 by 2 matrix A Kronecker a 2 by 2 matrix B gives a 4 by 4 block matrix. The top-left block is a11 times B, the top-right a12 times B, the bottom-left a21 times B, the bottom-right a22 times B."><title>A 2 by 2 matrix A Kronecker a 2 by 2 matrix B gives a 4 by 4 block matrix. The top-left block is a11 times B, the top-right a12 times B, the bottom-left a21 times B, the bottom-right a22 times B.</title><desc>The Kronecker product swaps every entry of A for that entry times the whole matrix B.</desc>
 <rect class="bx" x="20" y="86" width="30" height="30"/><text class="s" x="35" y="106" text-anchor="middle">a₁₁</text>
 <rect class="bx" x="50" y="86" width="30" height="30"/><text class="s" x="65" y="106" text-anchor="middle">a₁₂</text>
 <rect class="bx" x="20" y="116" width="30" height="30"/><text class="s" x="35" y="136" text-anchor="middle">a₂₁</text>
@@ -86,7 +88,7 @@ Regular inverse requires square, full-rank matrix. Real problems rarely cooperat
 Computed from SVD: invert nonzero singular values, leave zero ones. Intuition: invert "informative" directions of A, ignore directions where A provides no information. Appears in linear regression theory (normal equations), over- and under-parameterized model analysis, initialization schemes needing controlled pseudoinverse-like mappings.
 
 <figure class="dg">
-<svg viewBox="0 0 480 318" role="img" aria-label="A equals U Sigma V transpose, with Sigma diagonal sigma 1, sigma 2, 0. The pseudoinverse A plus equals V Sigma plus U transpose, where Sigma plus holds 1 over sigma 1, 1 over sigma 2, and keeps the 0.">
+<svg viewBox="0 0 480 318" role="img" aria-label="A equals U Sigma V transpose, with Sigma diagonal sigma 1, sigma 2, 0. The pseudoinverse A plus equals V Sigma plus U transpose, where Sigma plus holds 1 over sigma 1, 1 over sigma 2, and keeps the 0."><title>A equals U Sigma V transpose, with Sigma diagonal sigma 1, sigma 2, 0. The pseudoinverse A plus equals V Sigma plus U transpose, where Sigma plus holds 1 over sigma 1, 1 over sigma 2, and keeps the 0.</title><desc>The pseudoinverse undoes A along the directions A keeps and ignores the directions A wipes out.</desc>
 <text class="h" x="20" y="24">A = U Σ Vᵀ</text>
 <text class="s m" x="20" y="44">rank 2: one singular value is 0</text>
 <text class="mono" x="40" y="96" text-anchor="middle">U</text>
@@ -127,7 +129,7 @@ Surprising fact: large matrix of i.i.d. random entries has eigenvalue distributi
 Why care? Eigenvalue spectrum of randomly initialized weight matrix should look like Marchenko-Pastur. After training it often doesn't — few eigenvalues "spike" out of bulk, corresponding to directions network actually learned. Diagnostic: compare empirical eigenvalue spectrum to Marchenko-Pastur prediction for same-shape random matrix. Eigenvalues outside bulk = learned structure; inside bulk = noise. Some initialization schemes and implicit regularization analyses build directly on this.
 
 <figure class="dg">
-<svg viewBox="0 0 480 250" role="img" aria-label="Sketch of an eigenvalue histogram. Random weights give a smooth Marchenko-Pastur bulk with a sharp right edge. After training, a few eigenvalues spike out beyond the edge; they are the learned directions.">
+<svg viewBox="0 0 480 250" role="img" aria-label="Sketch of an eigenvalue histogram. Random weights give a smooth Marchenko-Pastur bulk with a sharp right edge. After training, a few eigenvalues spike out beyond the edge; they are the learned directions."><title>Sketch of an eigenvalue histogram. Random weights give a smooth Marchenko-Pastur bulk with a sharp right edge. After training, a few eigenvalues spike out beyond the edge; they are the learned directions.</title><desc>Eigenvalues inside the predicted bulk look like noise; the few that spike past its edge are what the network learned.</desc>
 <defs><marker id="b0208c1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="30" y="24">weight eigenvalues (sketch)</text>
 <path class="ln" d="M40,200 H460" marker-end="url(#b0208c1)"/><text class="s m" x="460" y="220" text-anchor="end">eigenvalue</text>
@@ -150,7 +152,7 @@ Why care? Eigenvalue spectrum of randomly initialized weight matrix should look 
 Residual network update: hₜ₊₁ = hₜ + f(hₜ). Make layers thinner and more numerous, discrete update approaches continuous ODE: dh/dt = f(h, t, θ). That's **Neural ODEs** — parameterize derivative of hidden state with NN, use black-box ODE solver to integrate forward.
 
 <figure class="dg">
-<svg viewBox="0 0 480 266" role="img" aria-label="A hidden state over depth. A ResNet takes 3 discrete jumps h0 to h3, each adding f of h. A Neural ODE follows a smooth curve h of t that an ODE solver integrates. The adjoint method gets gradients with constant memory.">
+<svg viewBox="0 0 480 266" role="img" aria-label="A hidden state over depth. A ResNet takes 3 discrete jumps h0 to h3, each adding f of h. A Neural ODE follows a smooth curve h of t that an ODE solver integrates. The adjoint method gets gradients with constant memory."><title>A hidden state over depth. A ResNet takes 3 discrete jumps h0 to h3, each adding f of h. A Neural ODE follows a smooth curve h of t that an ODE solver integrates. The adjoint method gets gradients with constant memory.</title><desc>Many tiny residual steps become one smooth path dh/dt = f(h, t, θ) that an ODE solver follows.</desc>
 <defs><marker id="b0208d1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <path class="ln" d="M50,210 H460" marker-end="url(#b0208d1)"/><text class="s m" x="460" y="228" text-anchor="end">depth / time t</text>
 <path class="ln" d="M50,210 V30" marker-end="url(#b0208d1)"/><text class="s m" x="58" y="36">hidden state h</text>
@@ -237,7 +239,7 @@ Gradient descent needs smooth objective. Add L1 regularization — creates exact
 **Proximal operator** of g: prox_g(v) = argmin\_x [g(x) + ½‖x − v‖²]. For L1: this is **soft thresholding** — push values toward zero by λ, set to exactly zero if within λ of origin. Why LASSO produces sparse solutions. ISTA and FISTA (accelerated) alternate gradient steps on smooth loss with proximal steps on regularizer. Right tool for combining smooth losses with structured sparsity penalties.
 
 <figure class="dg">
-<svg viewBox="0 0 480 304" role="img" aria-label="Soft thresholding, the proximal operator of the L1 penalty. Output is exactly 0 for inputs between minus lambda and lambda. Outside that band the output runs parallel to y equals v, moved toward zero by lambda.">
+<svg viewBox="0 0 480 304" role="img" aria-label="Soft thresholding, the proximal operator of the L1 penalty. Output is exactly 0 for inputs between minus lambda and lambda. Outside that band the output runs parallel to y equals v, moved toward zero by lambda."><title>Soft thresholding, the proximal operator of the L1 penalty. Output is exactly 0 for inputs between minus lambda and lambda. Outside that band the output runs parallel to y equals v, moved toward zero by lambda.</title><desc>Small values inside [−λ, λ] become exactly zero; bigger ones keep their sign but lose λ.</desc>
 <defs><marker id="b0208e1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="22">soft thresholding (L1 prox)</text>
 <path class="ln" d="M40,150 H450" marker-end="url(#b0208e1)"/><text class="s m" x="450" y="170" text-anchor="end">input v</text>
@@ -378,7 +380,7 @@ All eigenvalues zero doesn't mean matrix is zero. **Nilpotent matrix** has all z
 Zero covariance = no *linear* relationship. Two variables can have zero covariance and wildly dependent distributions — classic: X uniform on [−1, 1], Y = X². Zero covariance because positive and negative parts cancel; knowing X tells you Y exactly. Everyone says they know this. Gets wrong in the moment.
 
 <figure class="dg">
-<svg viewBox="0 0 480 296" role="img" aria-label="Points with X uniform on minus 1 to 1 and Y equal to X squared lie on a parabola. The best straight line through them is flat at the mean of Y, one third, so the covariance is zero, yet X fixes Y exactly.">
+<svg viewBox="0 0 480 296" role="img" aria-label="Points with X uniform on minus 1 to 1 and Y equal to X squared lie on a parabola. The best straight line through them is flat at the mean of Y, one third, so the covariance is zero, yet X fixes Y exactly."><title>Points with X uniform on minus 1 to 1 and Y equal to X squared lie on a parabola. The best straight line through them is flat at the mean of Y, one third, so the covariance is zero, yet X fixes Y exactly.</title><desc>The left half slopes down and the right half slopes up, so the linear trend cancels to zero while Y still depends fully on X.</desc>
 <defs><marker id="b0208f1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <path class="ln" d="M40,220 H450" marker-end="url(#b0208f1)"/><text class="s m" x="450" y="240" text-anchor="end">X</text>
 <path class="ln" d="M240,230 V30" marker-end="url(#b0208f1)"/><text class="s m" x="248" y="38">Y = X²</text>
@@ -415,7 +417,7 @@ For nonlinear f, E[f(X)] ≠ f(E[X]). For convex f, E[f(X)] ≥ f(E[X]) — **Je
 Test for rare disease is 99% accurate (1% false positive, 1% false negative). You test positive. Probability you have disease? Most say 99%. Depends entirely on base rate. One in 10,000 have it: most positives are false positives — even very accurate test. Bayes' theorem. Failure: ignoring prior. ML lesson: when classifier says "positive," ask how rare positive class is before trusting it.
 
 <figure class="dg">
-<svg viewBox="0 0 480 300" role="img" aria-label="Out of 1,000,000 people, 100 are sick and 999,900 are healthy. The test flags 99 of the sick and 1 percent of the healthy, 9,999 people. Of the 10,098 positives only 99 are sick, about 1 percent.">
+<svg viewBox="0 0 480 300" role="img" aria-label="Out of 1,000,000 people, 100 are sick and 999,900 are healthy. The test flags 99 of the sick and 1 percent of the healthy, 9,999 people. Of the 10,098 positives only 99 are sick, about 1 percent."><title>Out of 1,000,000 people, 100 are sick and 999,900 are healthy. The test flags 99 of the sick and 1 percent of the healthy, 9,999 people. Of the 10,098 positives only 99 are sick, about 1 percent.</title><desc>When the disease is rare, false alarms from the huge healthy group swamp the true positives.</desc>
 <defs><marker id="b0208g1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bx" x="150" y="10" width="180" height="34" rx="6"/><text class="s" x="240" y="32" text-anchor="middle">1,000,000 people</text>
 <path class="ln" d="M190,44 L122,72" marker-end="url(#b0208g1)"/><path class="ln" d="M290,44 L358,72" marker-end="url(#b0208g1)"/>
@@ -447,7 +449,7 @@ If A is square and full-rank, A⁺ = A⁻¹. Pseudoinverse reduces to ordinary i
 Jacobian of softmax σ(z) has specific structure. Diagonal entries: σᵢ(1 − σᵢ). Off-diagonal: −σᵢσⱼ. Matrix form: J = diag(σ) − σσᵀ. Symmetric, rank-deficient (rank n−1), positive semidefinite. Rank deficiency: softmax outputs sum to one, so one direction where Jacobian is identically zero. Deriving cross-entropy gradient updates by hand or debugging custom softmax? This structure tells you exactly what to expect.
 
 <figure class="dg">
-<svg viewBox="0 0 480 330" role="img" aria-label="The 3 by 3 softmax Jacobian: diagonal entries sigma i times 1 minus sigma i, off-diagonal entries minus sigma i sigma j. For sigma equals 0.090, 0.245, 0.665 the numbers are shown; each row sums to 0, so the Jacobian times the all-ones vector is zero and the rank is n minus 1.">
+<svg viewBox="0 0 480 330" role="img" aria-label="The 3 by 3 softmax Jacobian: diagonal entries sigma i times 1 minus sigma i, off-diagonal entries minus sigma i sigma j. For sigma equals 0.090, 0.245, 0.665 the numbers are shown; each row sums to 0, so the Jacobian times the all-ones vector is zero and the rank is n minus 1."><title>The 3 by 3 softmax Jacobian: diagonal entries sigma i times 1 minus sigma i, off-diagonal entries minus sigma i sigma j. For sigma equals 0.090, 0.245, 0.665 the numbers are shown; each row sums to 0, so the Jacobian times the all-ones vector is zero and the rank is n minus 1.</title><desc>Every row of the softmax Jacobian sums to zero, so moving all logits up together changes nothing.</desc>
 <text class="h" x="20" y="22">J = diag(σ) − σσᵀ, n = 3</text>
 <rect class="bxa" x="80" y="36" width="96" height="34"/><text class="s" x="128" y="58" text-anchor="middle">σ₁(1−σ₁)</text>
 <rect class="bx" x="176" y="36" width="96" height="34"/><text class="s" x="224" y="58" text-anchor="middle">−σ₁σ₂</text>

@@ -20,7 +20,7 @@
 - **The teaching error:** `Dummy.func(2)` returns `2`, but `inst.func(2)` raises `TypeError: func() takes 1 positional argument but 2 were given`. "When you call an instance method (e.g. `func`) from an instance object (e.g. `inst`), Python automatically passes that instance object as the first argument, in addition to any other arguments."
 
 <figure class="dg">
-<svg viewBox="0 0 480 262" role="img" aria-label="func has one parameter, self. Dummy.func(2) sends one value, 2, into self and returns 2. inst.func(2) sends two values, inst and 2, because Python adds inst first; 2 has no slot, so it raises TypeError: takes 1 positional argument but 2 were given.">
+<svg viewBox="0 0 480 262" role="img" aria-label="func has one parameter, self. Dummy.func(2) sends one value, 2, into self and returns 2. inst.func(2) sends two values, inst and 2, because Python adds inst first; 2 has no slot, so it raises TypeError: takes 1 positional argument but 2 were given."><title>func has one parameter, self. Dummy.func(2) sends one value, 2, into self and returns 2. inst.func(2) sends two values, inst and 2, because Python adds inst first; 2 has no slot, so it raises TypeError: takes 1 positional argument but 2 were given.</title><desc>Calling through the instance quietly adds the instance as the first value, so a one-slot method gets two values and fails.</desc>
 <defs><marker id="d072a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="d072b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h mono" x="20" y="24">def func(self)  # 1 slot</text>
 <text class="s m" x="20" y="58">call</text><text class="s m" x="200" y="58">values sent</text><text class="s m" x="330" y="58">slot</text>
@@ -49,7 +49,7 @@
 - `Number(4.0)` → `x.add(2.0)` → `6.0`, where `x` gets passed to `self`. Calling from the class: `Number.add(x, 2.0)` → `6.0`.
 
 <figure class="dg">
-<svg viewBox="0 0 480 280" role="img" aria-label="Two calls, x.add(2.0) and Number.add(x, 2.0), reach the same function add. In the first, Python inserts x as self. Both fill the slots self = x and the next slot = 2.0, and both return 6.0, where x = Number(4.0).">
+<svg viewBox="0 0 480 280" role="img" aria-label="Two calls, x.add(2.0) and Number.add(x, 2.0), reach the same function add. In the first, Python inserts x as self. Both fill the slots self = x and the next slot = 2.0, and both return 6.0, where x = Number(4.0)."><title>Two calls, x.add(2.0) and Number.add(x, 2.0), reach the same function add. In the first, Python inserts x as self. Both fill the slots self = x and the next slot = 2.0, and both return 6.0, where x = Number(4.0).</title><desc>The dotted call is only sugar: both forms fill the same slots of one function and give the same 6.0.</desc>
 <defs><marker id="d072c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="d072d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="d072e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="s mono m" x="20" y="22">x = Number(4.0)</text>
 <rect class="bxa" x="20" y="38" width="200" height="38" rx="6"/><text class="mono" x="120" y="62" text-anchor="middle">x.add(2.0)</text>
@@ -89,7 +89,7 @@
 - Bound method (`a.somefunc`) vs unbound method (`A.somefunc`): the bound method already provides the instance.
 
 <figure class="dg">
-<svg viewBox="0 0 480 272" role="img" aria-label="A.somefunc is just the plain function. a.somefunc is a bound method object with two fields: __func__ points to that function and __self__ points to the instance a. Calling a.somefunc() runs __func__(__self__).">
+<svg viewBox="0 0 480 272" role="img" aria-label="A.somefunc is just the plain function. a.somefunc is a bound method object with two fields: __func__ points to that function and __self__ points to the instance a. Calling a.somefunc() runs __func__(__self__)."><title>A.somefunc is just the plain function. a.somefunc is a bound method object with two fields: __func__ points to that function and __self__ points to the instance a. Calling a.somefunc() runs __func__(__self__).</title><desc>The bound method is a small package that already holds the instance, which is why you never pass self yourself.</desc>
 <defs><marker id="d072f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="d072g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bx" x="20" y="30" width="200" height="38" rx="6"/><text class="mono" x="120" y="54" text-anchor="middle">A.somefunc</text>
 <rect class="bxa" x="300" y="40" width="160" height="50" rx="6"/>

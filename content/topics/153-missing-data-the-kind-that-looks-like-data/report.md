@@ -9,7 +9,7 @@
 Missing data is not always an empty field. In a CSV file, the missing value can be a sentinel string — "Unknown", "-999", "???" — or a blank that NumPy converts to `np.nan`. In pandas, a column can hold three different blanks at once: `None`, `np.nan`, and `pd.NA`, and each one is a different object. The rule that breaks us is that `np.nan == np.nan` is `False`, so `df == np.nan` never finds the missing cells. The detection method that works for all of them is `isna()` — which returns True for NaN, None, and NaT in one call. The read-time cure is `read_csv(..., na_values=["Unknown", "-999", "???"])`, which turns sentinel strings into real NaN before any pipeline starts.
 
 <figure class="dg">
-<svg viewBox="0 0 460 352" role="img" aria-label="Five cells of one object column. Comparing with == np.nan gives False for all of them. isna() gives True for None, np.nan and pd.NA, but False for the string Unknown, until read_csv with na_values turns it into NaN.">
+<svg viewBox="0 0 460 352" role="img" aria-label="Five cells of one object column. Comparing with == np.nan gives False for all of them. isna() gives True for None, np.nan and pd.NA, but False for the string Unknown, until read_csv with na_values turns it into NaN."><title>Five cells of one object column. Comparing with == np.nan gives False for all of them. isna() gives True for None, np.nan and pd.NA, but False for the string Unknown, until read_csv with na_values turns it into NaN.</title><desc>== np.nan finds no blank at all; isna() finds the three real blanks, and na_values turns the sentinel string into one.</desc>
 <defs><marker id="d152a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="24">Which test finds the blanks?</text>
 <text class="s m" x="100" y="50" text-anchor="middle">cell</text>
@@ -81,7 +81,7 @@ Missing data is not always an empty field. In a CSV file, the missing value can 
 - "For object types, pandas will use the value given": `s.loc[0] = None` → `0 None`; `s.loc[1] = np.nan` → `0 NaN, 2 c`.
 
 <figure class="dg">
-<svg viewBox="0 0 460 310" role="img" aria-label="Assigning None to a float64 column stores NaN, np.nan to a datetime column stores NaT, None to a bool pyarrow column stores NA, and None to an object column stays None.">
+<svg viewBox="0 0 460 310" role="img" aria-label="Assigning None to a float64 column stores NaN, np.nan to a datetime column stores NaT, None to a bool pyarrow column stores NA, and None to an object column stays None."><title>Assigning None to a float64 column stores NaN, np.nan to a datetime column stores NaT, None to a bool pyarrow column stores NA, and None to an object column stays None.</title><desc>The same blank becomes NaN, NaT or NA by dtype; only object keeps the exact value you gave.</desc>
 <defs><marker id="d152b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="24">Assign a blank: the dtype picks the sentinel</text>
 <rect class="bx" x="20" y="40" width="150" height="44" rx="4"/>
@@ -134,7 +134,7 @@ Missing data is not always an empty field. In a CSV file, the missing value can 
 - "If you need to represent integers with possibly missing values, use one of the nullable-integer extension dtypes provided by pandas or pyarrow: Int8Dtype, Int16Dtype, Int32Dtype, Int64Dtype, ArrowDtype."
 
 <figure class="dg">
-<svg viewBox="0 0 440 304" role="img" aria-label="An int64 Series with index a to e, values 1 to 5, reindexed to a, b, c, f, u becomes float64 with NaN in the new rows. The same reindex on an Int64 column keeps integers and shows NA.">
+<svg viewBox="0 0 440 304" role="img" aria-label="An int64 Series with index a to e, values 1 to 5, reindexed to a, b, c, f, u becomes float64 with NaN in the new rows. The same reindex on an Int64 column keeps integers and shows NA."><title>An int64 Series with index a to e, values 1 to 5, reindexed to a, b, c, f, u becomes float64 with NaN in the new rows. The same reindex on an Int64 column keeps integers and shows NA.</title><desc>NumPy int64 has no blank, so a missing row turns the column into float64; nullable Int64 stays integer.</desc>
 <defs><marker id="d152c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="22">Integer column meets a missing row</text>
 <text class="mono" x="20" y="70">int64</text>

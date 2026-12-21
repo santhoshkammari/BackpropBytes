@@ -56,7 +56,7 @@ The modern tokenization methods: BPE (Byte-Pair Encoding), WordPiece, Unigram, S
 - [checked]
 
 <figure class="dg">
-<svg viewBox="0 0 480 300" role="img" aria-label="BPE on five words: hug 10, pug 5, pun 12, bun 4, hugs 5. Merge 1 joins u and g (20 times), merge 2 joins u and n (16 times), merge 3 joins h and ug (15 times).">
+<svg viewBox="0 0 480 300" role="img" aria-label="BPE on five words: hug 10, pug 5, pun 12, bun 4, hugs 5. Merge 1 joins u and g (20 times), merge 2 joins u and n (16 times), merge 3 joins h and ug (15 times)."><title>BPE on five words: hug 10, pug 5, pun 12, bun 4, hugs 5. Merge 1 joins u and g (20 times), merge 2 joins u and n (16 times), merge 3 joins h and ug (15 times).</title><desc>Each step counts adjacent pairs over all words (times word frequency) and merges the most frequent pair into a new token.</desc>
 <text class="h" x="20" y="22">BPE: 5 words, 3 merges</text>
 <text class="s m" x="20" y="62">word</text><text class="s m" x="78" y="62" text-anchor="end">×n</text>
 <text class="s m" x="133" y="46" text-anchor="middle">start</text><text class="s m" x="133" y="62" text-anchor="middle">chars</text>
@@ -152,7 +152,7 @@ text → decode("utf-8") → str → tokenize() → token_ids → (process) → 
 ```
 
 <figure class="dg">
-<svg viewBox="0 0 480 270" role="img" aria-label="Round trip: bytes decode to str, tokenize to a list of int ids, the model works on ids, then ids detokenize to str and str encodes back to bytes.">
+<svg viewBox="0 0 480 270" role="img" aria-label="Round trip: bytes decode to str, tokenize to a list of int ids, the model works on ids, then ids detokenize to str and str encodes back to bytes."><title>Round trip: bytes decode to str, tokenize to a list of int ids, the model works on ids, then ids detokenize to str and str encodes back to bytes.</title><desc>Codecs work at the two edges (bytes and str); the tokenizer works in the middle (str and token ids), and the model only ever sees ints.</desc>
 <defs><marker id="d019b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="d019c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker><marker id="d019d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="22">The round trip, by type</text>
 <text class="s wa" x="160" y="42" text-anchor="middle">decode</text>
@@ -188,7 +188,7 @@ text → decode("utf-8") → str → tokenize() → token_ids → (process) → 
 - **"Runs on UTF-8 encoded strings"** (from kvx.pro).
 
 <figure class="dg">
-<svg viewBox="0 0 480 252" role="img" aria-label="The text hi, space, U+1F600 becomes UTF-8 bytes 104, 105, 32, 240, 159, 152, 128. Each byte is one of 256 base tokens, so the emoji starts as 4 tokens before merges.">
+<svg viewBox="0 0 480 252" role="img" aria-label="The text hi, space, U+1F600 becomes UTF-8 bytes 104, 105, 32, 240, 159, 152, 128. Each byte is one of 256 base tokens, so the emoji starts as 4 tokens before merges."><title>The text hi, space, U+1F600 becomes UTF-8 bytes 104, 105, 32, 240, 159, 152, 128. Each byte is one of 256 base tokens, so the emoji starts as 4 tokens before merges.</title><desc>Before any merge, every UTF-8 byte is its own token, so no text is ever out of vocabulary; the emoji simply costs 4 base tokens.</desc>
 <defs><marker id="d019a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="22">Byte-level BPE starts from UTF-8 bytes</text>
 <text class="s m" x="20" y="48">text</text>

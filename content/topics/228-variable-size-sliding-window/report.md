@@ -42,7 +42,7 @@ def lengthOfLongestSubstring(s):
 The pitfall: "Always ensure `left` only moves **forward**: `left = max(left, last_index + 1)`" — without the `max`, an old `last_index` (outside the current window) could pull `left` *backward*. (CodeandDebug: https://codeanddebug.in/blog/longest-substring-without-repeating-characters/)
 
 <figure class="dg">
-<svg viewBox="0 0 420 246" role="img" aria-label="String abba at r equal 3. The old a is at index 0, so last index plus 1 is 1, but left is already 2. With max, left stays 2 and the window ba is valid. Without max, left goes back to 1 and the window bba repeats b.">
+<svg viewBox="0 0 420 246" role="img" aria-label="String abba at r equal 3. The old a is at index 0, so last index plus 1 is 1, but left is already 2. With max, left stays 2 and the window ba is valid. Without max, left goes back to 1 and the window bba repeats b."><title>String abba at r equal 3. The old a is at index 0, so last index plus 1 is 1, but left is already 2. With max, left stays 2 and the window ba is valid. Without max, left goes back to 1 and the window bba repeats b.</title><desc>On abba the old a lies left of the window; without max the left pointer moves back and the window holds b twice.</desc>
 <text class="h" x="20" y="22">At r = 3 (char a), left = 2</text>
 <rect class="bx" x="40" y="36" width="40" height="32"/>
 <rect class="bx" x="80" y="36" width="40" height="32"/>
@@ -97,7 +97,7 @@ def lengthOfLongestSubstring(s):
 Both forms are O(n) time / O(n) (or O(min(n,Σ))) space; the hashmap form jumps `left` directly to the correct place, the while-shrink form peels off one element at a time (still O(n) overall because `left` only ever moves forward). (C# Corner: https://www.c-sharpcorner.com/article/sliding-window-technique-in-dsa-longest-substring-without-repeating-characters)
 
 <figure class="dg">
-<svg viewBox="0 0 420 226" role="img" aria-label="String abcabcbb at r equal 6. The window abc spans indexes 3 to 5 and the new b repeats the b at index 4. The hash map moves left from 3 to 5 in one jump; the set removes a, then b, in two steps. Both end with window cb at indexes 5 and 6.">
+<svg viewBox="0 0 420 226" role="img" aria-label="String abcabcbb at r equal 6. The window abc spans indexes 3 to 5 and the new b repeats the b at index 4. The hash map moves left from 3 to 5 in one jump; the set removes a, then b, in two steps. Both end with window cb at indexes 5 and 6."><title>String abcabcbb at r equal 6. The window abc spans indexes 3 to 5 and the new b repeats the b at index 4. The hash map moves left from 3 to 5 in one jump; the set removes a, then b, in two steps. Both end with window cb at indexes 5 and 6.</title><desc>At the duplicate b, the map form jumps left straight to 5, while the set form drops one character at a time; both reach the same window.</desc>
 <defs><marker id="d227c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="d227d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="22">r = 6: new b, old b at index 4</text>
 <rect class="bx" x="20" y="34" width="32" height="32"/>
@@ -170,7 +170,7 @@ On "abcabcbb" the window expands to "abc" (length 3), then on the repeated 'a' i
 Final = **3**. (C# Corner.) This trace *is* the variable-size behavior made visible: the window grows to 3, then as duplicates appear `left` advances so the window stays a valid "no-repeat" window of size 3.
 
 <figure class="dg">
-<svg viewBox="0 0 420 246" role="img" aria-label="Window over abcabcbb for each right index 0 to 7. Left index is 0, 0, 0, 1, 2, 3, 5, 7. Lengths are 1, 2, 3, 3, 3, 3, 2, 1 and the max is 3, first reached at r equal 2.">
+<svg viewBox="0 0 420 246" role="img" aria-label="Window over abcabcbb for each right index 0 to 7. Left index is 0, 0, 0, 1, 2, 3, 5, 7. Lengths are 1, 2, 3, 3, 3, 3, 2, 1 and the max is 3, first reached at r equal 2."><title>Window over abcabcbb for each right index 0 to 7. Left index is 0, 0, 0, 1, 2, 3, 5, 7. Lengths are 1, 2, 3, 3, 3, 3, 2, 1 and the max is 3, first reached at r equal 2.</title><desc>The highlighted cells are the window at each step: it grows to 3, slides at size 3, then shrinks at the last two b characters; the max stays 3.</desc>
 <text class="s m" x="30" y="22" text-anchor="middle">r</text>
 <text class="s m" x="340" y="22" text-anchor="middle">len</text>
 <text class="s m" x="385" y="22" text-anchor="middle">max</text>

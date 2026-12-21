@@ -22,7 +22,7 @@ aiohttp is the async HTTP client: the equivalent of `requests` but driven by the
 - "It is interesting that it took exactly as long as longest delay from my server. If you look into messages printed by client script you can see how great async HTTP client is. Some responses had 0 delay but others got 3 seconds delay. In synchronous client they would be blocking and waiting, your machine would simply stay idle for this time."
 
 <figure class="dg">
-<svg viewBox="0 0 480 378" role="img" aria-label="Six example requests with delays of 0 to 3 seconds. Sync runs them one after another, so the total is the sum, 11 seconds. Async starts all at once, so the total is the longest delay, 3 seconds. Measured in the article: sync 2:45.54, async 0:03.48.">
+<svg viewBox="0 0 480 378" role="img" aria-label="Six example requests with delays of 0 to 3 seconds. Sync runs them one after another, so the total is the sum, 11 seconds. Async starts all at once, so the total is the longest delay, 3 seconds. Measured in the article: sync 2:45.54, async 0:03.48."><title>Six example requests with delays of 0 to 3 seconds. Sync runs them one after another, so the total is the sum, 11 seconds. Async starts all at once, so the total is the longest delay, 3 seconds. Measured in the article: sync 2:45.54, async 0:03.48.</title><desc>Example delays of 0 to 3 s: sync pays the sum of all waits, async pays only the longest one.</desc>
 <text class="h" x="20" y="20">Sync: one after another</text><text class="s wa" x="466" y="20" text-anchor="end">total = sum = 11 s</text>
 <text class="s" x="20" y="43">req 1</text><rect class="bxa" x="70" y="30" width="72" height="16"/>
 <text class="s" x="20" y="63">req 2</text><rect class="bxa" x="142" y="50" width="36" height="16"/>
@@ -51,7 +51,7 @@ aiohttp is the async HTTP client: the equivalent of `requests` but driven by the
 - "10k requests with semaphore takes 23 seconds and returns some exceptions but overall it's pretty nice!"
 
 <figure class="dg">
-<svg viewBox="0 0 480 326" role="img" aria-label="Open connections at once. Without a limit, 10,000 requests open 10,000 connections, far over the open-file limit of about 1024, and fail with Errno 24. With Semaphore(1000), at most 1,000 are open and the rest wait their turn.">
+<svg viewBox="0 0 480 326" role="img" aria-label="Open connections at once. Without a limit, 10,000 requests open 10,000 connections, far over the open-file limit of about 1024, and fail with Errno 24. With Semaphore(1000), at most 1,000 are open and the rest wait their turn."><title>Open connections at once. Without a limit, 10,000 requests open 10,000 connections, far over the open-file limit of about 1024, and fail with Errno 24. With Semaphore(1000), at most 1,000 are open and the rest wait their turn.</title><desc>Every open connection is an open file; the semaphore keeps the count under the limit (the 10,000 bar is cut).</desc>
 <text class="s m" x="10" y="24">open connections at once</text>
 <path class="ln" d="M60,40 V250 H460"/>
 <text class="s m" x="54" y="254" text-anchor="end">0</text><text class="s m" x="54" y="166" text-anchor="end">500</text><text class="s m" x="54" y="79" text-anchor="end">1000</text>
@@ -89,7 +89,7 @@ aiohttp is the async HTTP client: the equivalent of `requests` but driven by the
 - "Fetch all responses within one Client session, keep connection alive for all requests."
 
 <figure class="dg">
-<svg viewBox="0 0 480 300" role="img" aria-label="asyncio.gather starts fetch(url1), fetch(url2) and fetch(url3). All three use one ClientSession, which keeps cookies and kept-alive connections to the server. gather returns the results as a list in the same order.">
+<svg viewBox="0 0 480 300" role="img" aria-label="asyncio.gather starts fetch(url1), fetch(url2) and fetch(url3). All three use one ClientSession, which keeps cookies and kept-alive connections to the server. gather returns the results as a list in the same order."><title>asyncio.gather starts fetch(url1), fetch(url2) and fetch(url3). All three use one ClientSession, which keeps cookies and kept-alive connections to the server. gather returns the results as a list in the same order.</title><desc>Many request coroutines share one session and its connections; gather waits for all and keeps their order.</desc>
 <defs><marker id="d105a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="d105b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bxa" x="20" y="14" width="300" height="44" rx="5"/><text class="mono" x="170" y="41" text-anchor="middle">asyncio.gather(...)</text>
 <path class="lo" d="M320,36 H338" marker-end="url(#d105b)"/>

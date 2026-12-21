@@ -8,6 +8,8 @@ LLMs make one token at a time, so serving is limited by memory bandwidth, not ma
 ## Picture
 ```mermaid
 flowchart LR
+    accTitle: LLM Production — Serving & Inference
+    accDescr: Flowchart: User prompt; Input guardrails length, injection, policy; Prefill compute-bound, sets TTFT; KV cache in paged blocks PagedAttention; Decode one token per step ...
   A["User prompt"] --> B["Input guardrails<br/>length, injection, policy"]
   B --> C["Prefill<br/>compute-bound, sets TTFT"]
   C --> D["KV cache in paged blocks<br/>PagedAttention"]
@@ -44,7 +46,7 @@ Then **decode phase** starts. Model generates one token at time. Each forward pa
 This is **memory-bandwidth-bound** regime. Defining trait of LLM serving. Back to restaurant: chef (compute) fast, but walk from pantry (memory) to stove (compute cores) takes forever compared with cooking. Chef spends course in hallway, not chopping vegetables.
 
 <figure class="dg">
-<svg viewBox="0 0 480 266" role="img" aria-label="Prefill sends all prompt tokens through the 14 GB of weights in one pass, so it is compute-bound. Decode sends one token per pass but still reads all 14 GB, so it is memory-bound.">
+<svg viewBox="0 0 480 266" role="img" aria-label="Prefill sends all prompt tokens through the 14 GB of weights in one pass, so it is compute-bound. Decode sends one token per pass but still reads all 14 GB, so it is memory-bound."><title>Prefill sends all prompt tokens through the 14 GB of weights in one pass, so it is compute-bound. Decode sends one token per pass but still reads all 14 GB, so it is memory-bound.</title><desc>Both phases read the same 14 GB; prefill shares that read across many tokens, decode pays it for one token.</desc>
 <defs><marker id="b1208aa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="122" y="24" text-anchor="middle">prefill</text>
 <text class="h" x="358" y="24" text-anchor="middle">decode</text>
@@ -78,7 +80,7 @@ This prefill/decode split creates two latency metrics every LLM serving engineer
 Total latency = TTFT + output tokens × TPOT. A 500-token response with 400ms TTFT and 40ms TPOT takes about 20.4 seconds. Cut 10ms from TPOT, save 5 seconds. Cut 10ms from TTFT, save 10 milliseconds. At scale, TPOT optimization dominates.
 
 <figure class="dg">
-<svg viewBox="0 0 480 200" role="img" aria-label="Timeline of a 500-token answer: 0.4 s TTFT then 500 tokens at 40 ms, 20.4 s total. With 30 ms TPOT the decode part is 15 s, saving 5 s.">
+<svg viewBox="0 0 480 200" role="img" aria-label="Timeline of a 500-token answer: 0.4 s TTFT then 500 tokens at 40 ms, 20.4 s total. With 30 ms TPOT the decode part is 15 s, saving 5 s."><title>Timeline of a 500-token answer: 0.4 s TTFT then 500 tokens at 40 ms, 20.4 s total. With 30 ms TPOT the decode part is 15 s, saving 5 s.</title><desc>For long answers the per-token time is almost all of the wait, so TPOT is the number to push down.</desc>
 <text class="h" x="14" y="22">One 500-token answer</text>
 <text class="s ac" x="20" y="44">TTFT 0.4 s</text>
 <rect class="bxa" x="20" y="50" width="9" height="30"/>
@@ -128,7 +130,7 @@ Half megabyte per token. Sounds small. Then 4,096-token conversation shows up:
 ```
 
 <figure class="dg">
-<svg viewBox="0 0 480 250" role="img" aria-label="KV cache per token for Llama-2 7B: 32 layers times 32 heads times 128 dims times 2 for K and V times 2 bytes is 0.5 MB. At 4,096 tokens one user needs 2 GB and eight users need 16 GB, more than the 14 GB of weights.">
+<svg viewBox="0 0 480 250" role="img" aria-label="KV cache per token for Llama-2 7B: 32 layers times 32 heads times 128 dims times 2 for K and V times 2 bytes is 0.5 MB. At 4,096 tokens one user needs 2 GB and eight users need 16 GB, more than the 14 GB of weights."><title>KV cache per token for Llama-2 7B: 32 layers times 32 heads times 128 dims times 2 for K and V times 2 bytes is 0.5 MB. At 4,096 tokens one user needs 2 GB and eight users need 16 GB, more than the 14 GB of weights.</title><desc>The cache grows with every token and every user; a few long conversations outweigh the model itself.</desc>
 <text class="h" x="14" y="22">KV cache per token, Llama-2 7B</text>
 <rect class="bx" x="14" y="34" width="96" height="34" rx="5"/><text x="62" y="56" text-anchor="middle">32 layers</text>
 <text x="132" y="56" text-anchor="middle">×</text>
@@ -178,7 +180,7 @@ Time step 5: [Req D (token 1), Req B (token 5), Req E (prefill)]
 ```
 
 <figure class="dg">
-<svg viewBox="0 0 480 295" role="img" aria-label="Three batch slots over five steps. Static batching: after A finishes at step 3 and C at step 4, their slots sit idle while D and E wait. Continuous batching: D takes A's slot at step 4 and E takes C's slot at step 5.">
+<svg viewBox="0 0 480 295" role="img" aria-label="Three batch slots over five steps. Static batching: after A finishes at step 3 and C at step 4, their slots sit idle while D and E wait. Continuous batching: D takes A's slot at step 4 and E takes C's slot at step 5."><title>Three batch slots over five steps. Static batching: after A finishes at step 3 and C at step 4, their slots sit idle while D and E wait. Continuous batching: D takes A's slot at step 4 and E takes C's slot at step 5.</title><desc>Continuous batching fills a freed slot at the next step, so the GPU never decodes for an empty seat.</desc>
 <text class="h" x="14" y="24">static batching</text>
 <text class="h" x="14" y="152">continuous batching</text>
 <text class="s m" x="14" y="52">slot 1</text><text class="s m" x="14" y="78">slot 2</text><text class="s m" x="14" y="104">slot 3</text><text class="s m" x="14" y="180">slot 1</text><text class="s m" x="14" y="206">slot 2</text><text class="s m" x="14" y="232">slot 3</text>
@@ -222,7 +224,7 @@ Free pool: [Block 5, Block 7]
 ```
 
 <figure class="dg">
-<svg viewBox="0 0 480 292" role="img" aria-label="PagedAttention block tables. Request A with 30 tokens maps to blocks 0 and 4, request B with 45 tokens to blocks 1, 3 and 6, request C with 12 tokens to block 2. Blocks 5 and 7 are free.">
+<svg viewBox="0 0 480 292" role="img" aria-label="PagedAttention block tables. Request A with 30 tokens maps to blocks 0 and 4, request B with 45 tokens to blocks 1, 3 and 6, request C with 12 tokens to block 2. Blocks 5 and 7 are free."><title>PagedAttention block tables. Request A with 30 tokens maps to blocks 0 and 4, request B with 45 tokens to blocks 1, 3 and 6, request C with 12 tokens to block 2. Blocks 5 and 7 are free.</title><desc>Each request keeps a small table of block numbers, so its KV cache can sit in any free blocks, in any order.</desc>
 <defs><marker id="b1208ea" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="b1208eb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker><marker id="b1208ec" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="14" y="22">block tables → physical KV blocks</text>
 <rect class="bxa" x="14" y="38" width="130" height="48" rx="5"/><text class="s" x="79" y="58" text-anchor="middle">A: 30 tokens</text><text class="s mono" x="79" y="76" text-anchor="middle">[0, 4]</text>
@@ -286,7 +288,7 @@ Net: we got 4 tokens (3 accepted + 1 resampled) for the cost of
 ```
 
 <figure class="dg">
-<svg viewBox="0 0 480 262" role="img" aria-label="Speculative decoding: the draft model proposes sunny, and, warm, with, rain. The target checks all five in one pass, accepts the first three, rejects with, and samples its own token in. Four tokens come out of one target pass.">
+<svg viewBox="0 0 480 262" role="img" aria-label="Speculative decoding: the draft model proposes sunny, and, warm, with, rain. The target checks all five in one pass, accepts the first three, rejects with, and samples its own token in. Four tokens come out of one target pass."><title>Speculative decoding: the draft model proposes sunny, and, warm, with, rain. The target checks all five in one pass, accepts the first three, rejects with, and samples its own token in. Four tokens come out of one target pass.</title><desc>The draft guesses ahead; the target accepts the matching prefix and fixes the first miss, all in one pass.</desc>
 <text class="s m" x="14" y="22">draft model proposes K = 5</text>
 <rect class="bx" x="14" y="30" width="76" height="32" rx="4"/><text x="52" y="51" text-anchor="middle">sunny</text>
 <rect class="bx" x="98" y="30" width="76" height="32" rx="4"/><text x="136" y="51" text-anchor="middle">and</text>
@@ -325,7 +327,7 @@ Take weight matrix [4096, 16384] in feed-forward layer. With 4 GPUs, split by co
 Or split by rows: each GPU gets [1024, 16384] slice, and input is split too. Each GPU computes partial result, then results are summed with **all-reduce**. This is **row parallelism**.
 
 <figure class="dg">
-<svg viewBox="0 0 480 330" role="img" aria-label="Tensor parallelism on 4 GPUs for a 4096 by 16384 weight. Column split: each GPU holds 4096 by 4096, all get the same input, outputs are concatenated. Row split: each GPU holds 1024 by 16384 and a slice of the input, partial results are summed with all-reduce.">
+<svg viewBox="0 0 480 330" role="img" aria-label="Tensor parallelism on 4 GPUs for a 4096 by 16384 weight. Column split: each GPU holds 4096 by 4096, all get the same input, outputs are concatenated. Row split: each GPU holds 1024 by 16384 and a slice of the input, partial results are summed with all-reduce."><title>Tensor parallelism on 4 GPUs for a 4096 by 16384 weight. Column split: each GPU holds 4096 by 4096, all get the same input, outputs are concatenated. Row split: each GPU holds 1024 by 16384 and a slice of the input, partial results are summed with all-reduce.</title><desc>Column split needs only a concat of outputs; row split gives partial sums that every GPU must add up with all-reduce.</desc>
 <defs><marker id="b1208ha" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b1208hb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="14" y="22">column split: W [4096, 16384]</text>
 <rect class="bx" x="14" y="44" width="90" height="70" rx="5"/><text x="59" y="76" text-anchor="middle">x</text><text class="s m" x="59" y="96" text-anchor="middle">same to all</text>
@@ -420,7 +422,7 @@ $0.03 × 8,000 = $240/day ≈ $7,200/month
 ```
 
 <figure class="dg">
-<svg viewBox="0 0 480 262" role="img" aria-label="For the 8 million tokens a day chatbot, the API costs about 4,200 dollars a month and self-hosting 70B on two A100s about 7,200. On a log scale of tokens per month, below 50 million the API wins, above 500 million self-hosting can win, and this chatbot at about 240 million sits in the gray zone.">
+<svg viewBox="0 0 480 262" role="img" aria-label="For the 8 million tokens a day chatbot, the API costs about 4,200 dollars a month and self-hosting 70B on two A100s about 7,200. On a log scale of tokens per month, below 50 million the API wins, above 500 million self-hosting can win, and this chatbot at about 240 million sits in the gray zone."><title>For the 8 million tokens a day chatbot, the API costs about 4,200 dollars a month and self-hosting 70B on two A100s about 7,200. On a log scale of tokens per month, below 50 million the API wins, above 500 million self-hosting can win, and this chatbot at about 240 million sits in the gray zone.</title><desc>At this traffic the API is cheaper; self-hosting pays off only with high volume and busy GPUs.</desc>
 <text class="h" x="14" y="22">Same chatbot: 8M tokens/day</text>
 <text class="s" x="14" y="54">API</text>
 <rect class="bxo" x="120" y="40" width="152" height="22"/><text class="s" x="278" y="56">$4,200/mo</text>

@@ -7,6 +7,8 @@ This section goes from zero-shot to few-shot, chain-of-thought, structured outpu
 ## Picture
 ```mermaid
 flowchart LR
+    accTitle: Prompt Engineering
+    accDescr: Flowchart: Zero-shot role, format, constraints; Few-shot in-context examples; Chain-of-Thought show the steps; Self-consistency vote over paths; Tree of Thought branch and prune; ...
   A["Zero-shot<br/>role, format, constraints"] --> B["Few-shot<br/>in-context examples"]
   B --> C["Chain-of-Thought<br/>show the steps"]
   C --> D["Self-consistency<br/>vote over paths"]
@@ -54,7 +56,7 @@ Cooking analogy comes back. Keep it.
 Effective zero-shot prompts share three properties. Specify **role** ("You are a customer support classifier"), **format** ("Output only the label"), and **constraints** ("Choose from exactly these three categories"). Remove one, output gets unpredictable. Hard lesson: vagueness in prompt causes vagueness in output. Model not lazy or stupid. Model follows instructions. Instructions were bad.
 
 <figure class="dg">
-<svg viewBox="0 0 480 290" role="img" aria-label="A vague prompt lets the model answer in many shapes. A prompt with role, format and constraints limits it to three labels, and it returns ORDER_ISSUE.">
+<svg viewBox="0 0 480 290" role="img" aria-label="A vague prompt lets the model answer in many shapes. A prompt with role, format and constraints limits it to three labels, and it returns ORDER_ISSUE."><title>A vague prompt lets the model answer in many shapes. A prompt with role, format and constraints limits it to three labels, and it returns ORDER_ISSUE.</title><desc>Same model: the constrained prompt leaves only three valid answers, so the output is clean.</desc>
 <defs><marker id="b1203a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b1203b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker><marker id="b1203c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="22">Vague prompt</text>
 <rect class="bx" x="20" y="36" width="180" height="52" rx="4"/>
@@ -131,7 +133,7 @@ Practice notes. Example count has diminishing returns — three to five is usual
 Another surprise: example *order* changes output. In classification, models show recency bias — they over-predict category that appeared last. Easy to assume order should not matter because model "sees" all examples at once. But attention is not symmetric. Later tokens can access earlier tokens, not reverse. Last example gets privileged position. Production teams sometimes shuffle example order on each call.
 
 <figure class="dg">
-<svg viewBox="0 0 480 296" role="img" aria-label="A few-shot prompt: category list, four Message to Category examples, then the new message with an empty category. The repeated pattern tells the model what to fill in; the last example gets extra weight.">
+<svg viewBox="0 0 480 296" role="img" aria-label="A few-shot prompt: category list, four Message to Category examples, then the new message with an empty category. The repeated pattern tells the model what to fill in; the last example gets extra weight."><title>A few-shot prompt: category list, four Message to Category examples, then the new message with an empty category. The repeated pattern tells the model what to fill in; the last example gets extra weight.</title><desc>The examples form a repeating pattern the model continues; the last one pulls hardest, so its label gets over-predicted.</desc>
 <defs><marker id="b1203d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bx" x="20" y="24" width="284" height="26" rx="3"/>
 <text class="s" x="30" y="42">6 category names</text>
@@ -206,7 +208,7 @@ Let's think step by step.
 That is all. Five words. Accuracy on grade-school math in original experiments jumped from about 18% to 79%. Five words.
 
 <figure class="dg">
-<svg viewBox="0 0 480 292" role="img" aria-label="Direct answering must do every step in one pass. Chain of thought writes steps 24.99, minus 5, 19.99, 32.48 as tokens the answer can attend to. Adding Let us think step by step raised grade-school math accuracy from about 18% to 79%.">
+<svg viewBox="0 0 480 292" role="img" aria-label="Direct answering must do every step in one pass. Chain of thought writes steps 24.99, minus 5, 19.99, 32.48 as tokens the answer can attend to. Adding Let us think step by step raised grade-school math accuracy from about 18% to 79%."><title>Direct answering must do every step in one pass. Chain of thought writes steps 24.99, minus 5, 19.99, 32.48 as tokens the answer can attend to. Adding Let us think step by step raised grade-school math accuracy from about 18% to 79%.</title><desc>Written steps become context the final answer can look back at; five extra words took math accuracy from 18% to 79%.</desc>
 <defs><marker id="b1203e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b1203f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker><marker id="b1203g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="22">Direct answer</text>
 <rect class="bx" x="20" y="34" width="90" height="26" rx="4"/>
@@ -270,7 +272,7 @@ Path 5: two copies charged: 2×$24.99 = $49.98 + tax = ~$52.47
 Three of five paths agree on $32.48 overcharge. Use that. Path 2 added tax not mentioned. Path 5 gave plausible but different explanation. Majority vote filters reasoning errors.
 
 <figure class="dg">
-<svg viewBox="0 0 480 316" role="img" aria-label="Five reasoning paths: three give a 32.48 dollar overcharge, one adds tax and gets 30.48, one blames two copies. The vote picks 32.48 with 3 of 5.">
+<svg viewBox="0 0 480 316" role="img" aria-label="Five reasoning paths: three give a 32.48 dollar overcharge, one adds tax and gets 30.48, one blames two copies. The vote picks 32.48 with 3 of 5."><title>Five reasoning paths: three give a 32.48 dollar overcharge, one adds tax and gets 30.48, one blames two copies. The vote picks 32.48 with 3 of 5.</title><desc>Wrong paths tend to disagree with each other, so the answer most paths share is usually the right one.</desc>
 <text class="h" x="20" y="22">5 sampled chains (temperature &gt; 0)</text>
 <text class="s" x="20" y="53">path 1</text>
 <rect class="bxo" x="90" y="36" width="80" height="24" rx="3"/>
@@ -390,7 +392,7 @@ copy or a full refund?"
 Why this three-role structure? Because LLMs are stateless. Every API call sends full conversation history. Model does not "remember" previous turn — it re-reads entire message list from scratch each time. System message re-establishes behavior constraints on every call. Without it, you repeat "be friendly, don't reveal pricing" in every user message.
 
 <figure class="dg">
-<svg viewBox="0 0 480 222" role="img" aria-label="Call 1 sends system and user messages and gets an assistant reply. Call 2 sends system, user, that assistant reply and a new user message: the full history every time.">
+<svg viewBox="0 0 480 222" role="img" aria-label="Call 1 sends system and user messages and gets an assistant reply. Call 2 sends system, user, that assistant reply and a new user message: the full history every time."><title>Call 1 sends system and user messages and gets an assistant reply. Call 2 sends system, user, that assistant reply and a new user message: the full history every time.</title><desc>The API is stateless: memory is just the message list you send again on every call.</desc>
 <defs><marker id="b1203h" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b1203i" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="22">call 1</text>
 <rect class="bxa" x="20" y="34" width="70" height="28" rx="3"/>
@@ -492,7 +494,7 @@ ticket = response.choices[0].message.parsed
 Each level trades flexibility for reliability. In production, level 3 with Pydantic model is standard when downstream code depends on output structure. Model becomes function with typed return value, not text generator.
 
 <figure class="dg">
-<svg viewBox="0 0 480 312" role="img" aria-label="Table: prompt-only output is usually valid JSON with usually right fields; JSON mode always gives valid JSON but fields only usually; schema mode always gives both. Below, after an opening brace and the order_id key, a quote or null is allowed while Sure and backticks are masked.">
+<svg viewBox="0 0 480 312" role="img" aria-label="Table: prompt-only output is usually valid JSON with usually right fields; JSON mode always gives valid JSON but fields only usually; schema mode always gives both. Below, after an opening brace and the order_id key, a quote or null is allowed while Sure and backticks are masked."><title>Table: prompt-only output is usually valid JSON with usually right fields; JSON mode always gives valid JSON but fields only usually; schema mode always gives both. Below, after an opening brace and the order_id key, a quote or null is allowed while Sure and backticks are masked.</title><desc>Constrained decoding removes bad tokens before sampling, so the model cannot write invalid output.</desc>
 <text class="h" x="20" y="22">What each level guarantees</text>
 <text class="s m" x="245" y="44" text-anchor="middle">valid JSON</text>
 <text class="s m" x="390" y="44" text-anchor="middle">right fields</text>
@@ -562,7 +564,7 @@ process that?")
 Model does not hallucinate inventory status. Model does not guess. It reasons about missing information, takes action to fetch it, reads result, then keeps reasoning. Thought-Action-Observation loop repeats until enough information exists to answer.
 
 <figure class="dg">
-<svg viewBox="0 0 480 342" role="img" aria-label="ReAct sequence: the LLM thinks, calls lookup_order, reads the book name, thinks, calls check_inventory, reads in stock 14, then responds to the customer.">
+<svg viewBox="0 0 480 342" role="img" aria-label="ReAct sequence: the LLM thinks, calls lookup_order, reads the book name, thinks, calls check_inventory, reads in stock 14, then responds to the customer."><title>ReAct sequence: the LLM thinks, calls lookup_order, reads the book name, thinks, calls check_inventory, reads in stock 14, then responds to the customer.</title><desc>Each action fetches a fact the model could not know; the next thought builds on that observation.</desc>
 <defs><marker id="b1203j" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="b1203k" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b1203l" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bxa" x="60" y="16" width="120" height="28" rx="4"/>
 <text class="s" x="120" y="35" text-anchor="middle">LLM</text>
@@ -633,7 +635,7 @@ messages = [
 None of these are bulletproof. OWASP Top 10 for LLM Applications ranks prompt injection as number one risk for good reason. Right mental model is defense in depth: assume each layer fails, then stack enough layers that attacker must beat all of them. This is security engineering, not prompt trick.
 
 <figure class="dg">
-<svg viewBox="0 0 480 372" role="img" aria-label="System rules, user text and a stored review all flow into one context window. Defenses: an input filter on untrusted text, rules repeated at the end, an output check, and keeping secrets out of the context.">
+<svg viewBox="0 0 480 372" role="img" aria-label="System rules, user text and a stored review all flow into one context window. Defenses: an input filter on untrusted text, rules repeated at the end, an output check, and keeping secrets out of the context."><title>System rules, user text and a stored review all flow into one context window. Defenses: an input filter on untrusted text, rules repeated at the end, an output check, and keeping secrets out of the context.</title><desc>Trusted rules and untrusted text share one channel, so each defense layer only lowers the risk.</desc>
 <defs><marker id="b1203m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b1203n" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker><marker id="b1203o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bxo" x="20" y="24" width="140" height="40" rx="4"/>
 <text class="s" x="90" y="49" text-anchor="middle">system rules</text>

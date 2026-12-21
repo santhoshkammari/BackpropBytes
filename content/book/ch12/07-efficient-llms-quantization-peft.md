@@ -8,6 +8,8 @@ Big models do not fit on one GPU. Quantization stores weights in fewer bits so t
 ## Picture
 ```mermaid
 flowchart LR
+    accTitle: Efficient LLMs — Quantization & PEFT
+    accDescr: Flowchart: Pre-trained base model FP16, 14 GB; QLoRA fine-tune NF4 base + LoRA r=16; Small adapter about 80 MB; Merge adapter into base at FP16; Where to serve?; AWQ 4-bit served ...
   A["Pre-trained base model<br/>FP16, 14 GB"] --> B["QLoRA fine-tune<br/>NF4 base + LoRA r=16"]
   B --> C["Small adapter<br/>about 80 MB"]
   C --> D["Merge adapter into base<br/>at FP16"]
@@ -52,7 +54,7 @@ total                       ≈  84 GB
 ```
 
 <figure class="dg">
-<svg viewBox="0 0 480 200" role="img" aria-label="Full fine-tuning of a 7B model needs 14 GB weights, 14 GB gradients and 56 GB optimizer state, 84 GB in all, more than the 24 GB of an RTX 4090 and the 80 GB of an A100.">
+<svg viewBox="0 0 480 200" role="img" aria-label="Full fine-tuning of a 7B model needs 14 GB weights, 14 GB gradients and 56 GB optimizer state, 84 GB in all, more than the 24 GB of an RTX 4090 and the 80 GB of an A100."><title>Full fine-tuning of a 7B model needs 14 GB weights, 14 GB gradients and 56 GB optimizer state, 84 GB in all, more than the 24 GB of an RTX 4090 and the 80 GB of an A100.</title><desc>The optimizer state, not the weights, is most of the bill; even one A100 cannot hold the 84 GB.</desc>
 <text class="h" x="14" y="22">Full fine-tune, 7B model (GB)</text>
 <rect class="bx" x="14" y="60" width="70" height="36"/>
 <rect class="bx" x="84" y="60" width="70" height="36"/>
@@ -112,7 +114,7 @@ Error:         [+0.07,     -0.04,       -0.02,      0.00]
 ```
 
 <figure class="dg">
-<svg viewBox="0 0 480 250" role="img" aria-label="Four FP16 weights snap to the nearest point of a 16-step INT4 grid with step 0.15: 0.23 to 2, minus 0.71 to minus 5, 0.02 to 0, 1.05 to 7.">
+<svg viewBox="0 0 480 250" role="img" aria-label="Four FP16 weights snap to the nearest point of a 16-step INT4 grid with step 0.15: 0.23 to 2, minus 0.71 to minus 5, 0.02 to 0, 1.05 to 7."><title>Four FP16 weights snap to the nearest point of a 16-step INT4 grid with step 0.15: 0.23 to 2, minus 0.71 to minus 5, 0.02 to 0, 1.05 to 7.</title><desc>Each weight is divided by the scale and snaps to the nearest of 16 integer slots; the small gaps are the rounding error.</desc>
 <defs><marker id="b1207ba" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="14" y="22">scale = 1.05 / 7 = 0.15 per step</text>
 <text class="s m" x="14" y="50">FP16 weights</text>
@@ -151,7 +153,7 @@ dequantized = (quantized - zero_point) × scale
 ```
 
 <figure class="dg">
-<svg viewBox="0 0 480 240" role="img" aria-label="Values after ReLU are all zero or more. Symmetric quantization spans minus max to plus max, so the 8 negative slots stay empty. Asymmetric quantization spans min to max with a zero point, so all 16 slots cover real data.">
+<svg viewBox="0 0 480 240" role="img" aria-label="Values after ReLU are all zero or more. Symmetric quantization spans minus max to plus max, so the 8 negative slots stay empty. Asymmetric quantization spans min to max with a zero point, so all 16 slots cover real data."><title>Values after ReLU are all zero or more. Symmetric quantization spans minus max to plus max, so the 8 negative slots stay empty. Asymmetric quantization spans min to max with a zero point, so all 16 slots cover real data.</title><desc>For data that is never negative, the extra zero_point lets every slot of the grid do useful work.</desc>
 <text class="h" x="14" y="22">symmetric: [−max, +max]</text>
 <rect class="bxw" x="40" y="54" width="200" height="12"/>
 <rect class="bxo" x="240" y="54" width="200" height="12"/>
@@ -189,7 +191,7 @@ This = **per-tensor quantization**, worst option. One scale factor for millions 
 Group-128 = industry standard for 4-bit LLM quantization. No clean theoretical explanation for why 128 is magic number, but empirically hits sweet spot between quality and overhead. Every major method — GPTQ, AWQ, GGUF k-quant — defaults to it.
 
 <figure class="dg">
-<svg viewBox="0 0 480 260" role="img" aria-label="Three grids show one weight matrix with one outlier. Per-tensor: one scale, every value shares the outlier's stretched scale. Per-channel: one scale per row, only the outlier's row suffers. Per-group: one scale per 128 values, only the outlier's group suffers.">
+<svg viewBox="0 0 480 260" role="img" aria-label="Three grids show one weight matrix with one outlier. Per-tensor: one scale, every value shares the outlier's stretched scale. Per-channel: one scale per row, only the outlier's row suffers. Per-group: one scale per 128 values, only the outlier's group suffers."><title>Three grids show one weight matrix with one outlier. Per-tensor: one scale, every value shares the outlier's stretched scale. Per-channel: one scale per row, only the outlier's row suffers. Per-group: one scale per 128 values, only the outlier's group suffers.</title><desc>The smaller the group that shares one scale, the fewer values a single outlier can ruin.</desc>
 <text class="h" x="80" y="30" text-anchor="middle">per-tensor</text>
 <text class="h" x="240" y="30" text-anchor="middle">per-channel</text>
 <text class="h" x="400" y="30" text-anchor="middle">per-group</text>
@@ -303,7 +305,7 @@ SmoothQuant (Xiao et al., 2023) found elegant solution: **transfer quantization 
 ```
 
 <figure class="dg">
-<svg viewBox="0 0 480 270" role="img" aria-label="Before smoothing, one activation channel is about 100 times larger than the rest while weights are even. After dividing X by s and multiplying W by s, both activations and weights have moderate, even ranges.">
+<svg viewBox="0 0 480 270" role="img" aria-label="Before smoothing, one activation channel is about 100 times larger than the rest while weights are even. After dividing X by s and multiplying W by s, both activations and weights have moderate, even ranges."><title>Before smoothing, one activation channel is about 100 times larger than the rest while weights are even. After dividing X by s and multiplying W by s, both activations and weights have moderate, even ranges.</title><desc>Smoothing moves the outlier's size from the activations into the matching weight column, so both quantize cleanly (bar heights are a sketch).</desc>
 <text class="h" x="120" y="22" text-anchor="middle">before</text>
 <text class="h" x="360" y="22" text-anchor="middle">after</text>
 <line class="gr" x1="240" y1="10" x2="240" y2="236"/>
@@ -383,7 +385,7 @@ That’s a 128× reduction.  0.78% of the original.
 ```
 
 <figure class="dg">
-<svg viewBox="0 0 480 345" role="img" aria-label="LoRA layer. Input x of 4096 dims goes through the frozen 4096 by 4096 weight W and, in parallel, through A of size 16 by 4096 and B of size 4096 by 16, scaled by alpha over r. The two results are added.">
+<svg viewBox="0 0 480 345" role="img" aria-label="LoRA layer. Input x of 4096 dims goes through the frozen 4096 by 4096 weight W and, in parallel, through A of size 16 by 4096 and B of size 4096 by 16, scaled by alpha over r. The two results are added."><title>LoRA layer. Input x of 4096 dims goes through the frozen 4096 by 4096 weight W and, in parallel, through A of size 16 by 4096 and B of size 4096 by 16, scaled by alpha over r. The two results are added.</title><desc>Only the thin A and B matrices train; the big W stays frozen, and B·A adds a rank-16 update.</desc>
 <defs><marker id="b1207fa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b1207fb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bx" x="180" y="14" width="120" height="30" rx="5"/><text class="s" x="240" y="34" text-anchor="middle">x  (4096)</text>
 <path class="ln" d="M220,44 L132,78" marker-end="url(#b1207fa)"/>
@@ -502,7 +504,7 @@ QLoRA introduced three innovations that made this work:
 ```
 
 <figure class="dg">
-<svg viewBox="0 0 480 268" role="img" aria-label="Weights follow a bell curve around zero. INT4 puts its 16 levels at even steps across the range. NF4 puts its 16 levels close together near zero and far apart in the tails.">
+<svg viewBox="0 0 480 268" role="img" aria-label="Weights follow a bell curve around zero. INT4 puts its 16 levels at even steps across the range. NF4 puts its 16 levels close together near zero and far apart in the tails."><title>Weights follow a bell curve around zero. INT4 puts its 16 levels at even steps across the range. NF4 puts its 16 levels close together near zero and far apart in the tails.</title><desc>Both formats have 16 levels; NF4 spends more of them where most weights actually are.</desc>
 <text class="s m" x="14" y="22">how many weights sit at each value</text>
 <path class="fm" d="M40.0,110.8 L45.0,110.6 L50.0,110.2 L55.0,109.9 L60.0,109.4 L65.0,108.9 L70.0,108.3 L75.0,107.6 L80.0,106.9 L85.0,106.0 L90.0,105.0 L95.0,103.8 L100.0,102.5 L105.0,101.1 L110.0,99.5 L115.0,97.8 L120.0,95.9 L125.0,93.8 L130.0,91.6 L135.0,89.3 L140.0,86.8 L145.0,84.1 L150.0,81.4 L155.0,78.5 L160.0,75.6 L165.0,72.6 L170.0,69.5 L175.0,66.5 L180.0,63.5 L185.0,60.6 L190.0,57.8 L195.0,55.1 L200.0,52.5 L205.0,50.2 L210.0,48.1 L215.0,46.3 L220.0,44.8 L225.0,43.6 L230.0,42.7 L235.0,42.2 L240.0,42.0 L245.0,42.2 L250.0,42.7 L255.0,43.6 L260.0,44.8 L265.0,46.3 L270.0,48.1 L275.0,50.2 L280.0,52.5 L285.0,55.1 L290.0,57.8 L295.0,60.6 L300.0,63.5 L305.0,66.5 L310.0,69.5 L315.0,72.6 L320.0,75.6 L325.0,78.5 L330.0,81.4 L335.0,84.1 L340.0,86.8 L345.0,89.3 L350.0,91.6 L355.0,93.8 L360.0,95.9 L365.0,97.8 L370.0,99.5 L375.0,101.1 L380.0,102.5 L385.0,103.8 L390.0,105.0 L395.0,106.0 L400.0,106.9 L405.0,107.6 L410.0,108.3 L415.0,108.9 L420.0,109.4 L425.0,109.9 L430.0,110.2 L435.0,110.6 L440.0,110.8 Z" opacity="0.35"/>
 <path class="la" d="M40.0,110.8 L45.0,110.6 L50.0,110.2 L55.0,109.9 L60.0,109.4 L65.0,108.9 L70.0,108.3 L75.0,107.6 L80.0,106.9 L85.0,106.0 L90.0,105.0 L95.0,103.8 L100.0,102.5 L105.0,101.1 L110.0,99.5 L115.0,97.8 L120.0,95.9 L125.0,93.8 L130.0,91.6 L135.0,89.3 L140.0,86.8 L145.0,84.1 L150.0,81.4 L155.0,78.5 L160.0,75.6 L165.0,72.6 L170.0,69.5 L175.0,66.5 L180.0,63.5 L185.0,60.6 L190.0,57.8 L195.0,55.1 L200.0,52.5 L205.0,50.2 L210.0,48.1 L215.0,46.3 L220.0,44.8 L225.0,43.6 L230.0,42.7 L235.0,42.2 L240.0,42.0 L245.0,42.2 L250.0,42.7 L255.0,43.6 L260.0,44.8 L265.0,46.3 L270.0,48.1 L275.0,50.2 L280.0,52.5 L285.0,55.1 L290.0,57.8 L295.0,60.6 L300.0,63.5 L305.0,66.5 L310.0,69.5 L315.0,72.6 L320.0,75.6 L325.0,78.5 L330.0,81.4 L335.0,84.1 L340.0,86.8 L345.0,89.3 L350.0,91.6 L355.0,93.8 L360.0,95.9 L365.0,97.8 L370.0,99.5 L375.0,101.1 L380.0,102.5 L385.0,103.8 L390.0,105.0 L395.0,106.0 L400.0,106.9 L405.0,107.6 L410.0,108.3 L415.0,108.9 L420.0,109.4 L425.0,109.9 L430.0,110.2 L435.0,110.6 L440.0,110.8"/>
@@ -538,7 +540,7 @@ QLoRA                  ~35 GB    ~0.2 GB    ~0.8 GB     ~36 GB  ← one A100!
 ```
 
 <figure class="dg">
-<svg viewBox="0 0 480 240" role="img" aria-label="Memory to fine-tune a 7B model: full fine-tune about 84 GB, LoRA about 14.2 GB, QLoRA about 3.7 GB, against GPU limits of 24 GB for an RTX 4090 and 80 GB for an A100.">
+<svg viewBox="0 0 480 240" role="img" aria-label="Memory to fine-tune a 7B model: full fine-tune about 84 GB, LoRA about 14.2 GB, QLoRA about 3.7 GB, against GPU limits of 24 GB for an RTX 4090 and 80 GB for an A100."><title>Memory to fine-tune a 7B model: full fine-tune about 84 GB, LoRA about 14.2 GB, QLoRA about 3.7 GB, against GPU limits of 24 GB for an RTX 4090 and 80 GB for an A100.</title><desc>LoRA removes almost all gradient and optimizer memory; QLoRA then shrinks the frozen weights to 4-bit.</desc>
 <text class="h" x="14" y="22">Fine-tune a 7B model (GB)</text>
 <path class="lo dash" d="M201,48 V178"/><text class="s ok" x="201" y="42" text-anchor="middle">24: RTX 4090</text>
 <path class="ln dash" d="M414,48 V178"/><text class="s m" x="414" y="42" text-anchor="middle">80: A100</text>

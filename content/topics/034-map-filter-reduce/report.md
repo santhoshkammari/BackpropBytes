@@ -24,7 +24,7 @@
 - "By default, zip() stops when the shortest iterable is exhausted."
 
 <figure class="dg">
-<svg viewBox="0 0 480 260" role="img" aria-label="map with two lists: x is 1, 2, 3 and y is 10, 20. Pairs (1, 10) and (2, 20) give 11 and 22. The third x has no partner, so map stops. With strict=True it raises ValueError instead.">
+<svg viewBox="0 0 480 260" role="img" aria-label="map with two lists: x is 1, 2, 3 and y is 10, 20. Pairs (1, 10) and (2, 20) give 11 and 22. The third x has no partner, so map stops. With strict=True it raises ValueError instead."><title>map with two lists: x is 1, 2, 3 and y is 10, 20. Pairs (1, 10) and (2, 20) give 11 and 22. The third x has no partner, so map stops. With strict=True it raises ValueError instead.</title><desc>map pairs items by position and stops when the shorter list runs out; strict=True turns that into a ValueError.</desc>
 <defs><marker id="d042a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="s mono" x="20" y="24">map(lambda x, y: x + y, [1, 2, 3], [10, 20])</text>
 <text class="m" x="70" y="64" text-anchor="middle">x</text>
@@ -68,7 +68,7 @@
 - Equivalent to: `it = iter(iterable); value = next(it); for element in it: value = function(value, element)`.
 
 <figure class="dg">
-<svg viewBox="0 0 500 240" role="img" aria-label="reduce with plus over 1, 2, 3, 4, 5. The value starts at the first item, 1. Then 1+2 is 3, 3+3 is 6, 6+4 is 10, and 10+5 is 15.">
+<svg viewBox="0 0 500 240" role="img" aria-label="reduce with plus over 1, 2, 3, 4, 5. The value starts at the first item, 1. Then 1+2 is 3, 3+3 is 6, 6+4 is 10, and 10+5 is 15."><title>reduce with plus over 1, 2, 3, 4, 5. The value starts at the first item, 1. Then 1+2 is 3, 3+3 is 6, 6+4 is 10, and 10+5 is 15.</title><desc>reduce carries one value left to right, combining it with each next item: 1, 3, 6, 10, 15.</desc>
 <defs><marker id="d042b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="d042c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="s m" x="20" y="72">items</text>
 <text class="s m" x="20" y="152">value</text>
@@ -143,7 +143,7 @@
 `map()` and `filter()` return **generators**. `map_obj` can be iterated once and only once. `list(map_obj)` materializes it. `list(map_obj2)` — if `map_obj` is the same object, you get `[]`. This is the most important distinction from a list comprehension.
 
 <figure class="dg">
-<svg viewBox="0 0 480 245" role="img" aria-label="A lazy chain: list(m) asks map for an item, map asks filter, filter asks the list 1, 2, 3, 4. Filter keeps 2 and 4, map squares them to 4 and 16, and list builds [4, 16]. Calling list(m) a second time gives an empty list because m is used up.">
+<svg viewBox="0 0 480 245" role="img" aria-label="A lazy chain: list(m) asks map for an item, map asks filter, filter asks the list 1, 2, 3, 4. Filter keeps 2 and 4, map squares them to 4 and 16, and list builds [4, 16]. Calling list(m) a second time gives an empty list because m is used up."><title>A lazy chain: list(m) asks map for an item, map asks filter, filter asks the list 1, 2, 3, 4. Filter keeps 2 and 4, map squares them to 4 and 16, and list builds [4, 16]. Calling list(m) a second time gives an empty list because m is used up.</title><desc>Nothing runs until list() pulls items one by one through filter and map; after one full pass the map object is empty.</desc>
 <defs><marker id="d042d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="d042e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="s mono" x="20" y="24">m = map(sq, filter(even, [1, 2, 3, 4]))</text>
 <rect class="bx" x="20" y="44" width="100" height="40" rx="5"/>

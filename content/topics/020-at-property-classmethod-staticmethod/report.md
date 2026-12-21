@@ -22,7 +22,7 @@ Deep-dive `@property`, `@classmethod`, `@staticmethod` through practitioner sour
 | `datetime-classmethods.md` | https://docs.python.org/3/library/datetime.html (Py 3.15.1) | All standard-library classmethods: `today()`, `fromtimestamp()`, `fromisoformat()`, `now()`, `combine()`, `strptime()` |
 
 <figure class="dg">
-<svg viewBox="0 0 510 290" role="img" aria-label="What each kind of attribute returns when read from an instance or from the class: a function gives a method bound to obj or the plain function; a classmethod is bound to the class both ways; a staticmethod gives the plain function both ways; a property calls fget(obj) from an instance and gives the property itself from the class.">
+<svg viewBox="0 0 510 290" role="img" aria-label="What each kind of attribute returns when read from an instance or from the class: a function gives a method bound to obj or the plain function; a classmethod is bound to the class both ways; a staticmethod gives the plain function both ways; a property calls fget(obj) from an instance and gives the property itself from the class."><title>What each kind of attribute returns when read from an instance or from the class: a function gives a method bound to obj or the plain function; a classmethod is bound to the class both ways; a staticmethod gives the plain function both ways; a property calls fget(obj) from an instance and gives the property itself from the class.</title><desc>Each decorator is a descriptor type; its __get__ decides what obj.f and C.f return.</desc>
 <text class="s m" x="250" y="26" text-anchor="middle">via instance: obj.f</text>
 <text class="s m" x="420" y="26" text-anchor="middle">via class: C.f</text>
 <rect class="bx" x="10" y="40" width="150" height="44" rx="5"/><text x="85" y="58" text-anchor="middle">function</text><text class="s m" x="85" y="76" text-anchor="middle">func_descr_get</text>
@@ -47,7 +47,7 @@ Deep-dive `@property`, `@classmethod`, `@staticmethod` through practitioner sour
 **classmethod and staticmethod live in `Objects/funcobject.c`**, not `descrobject.c`: `PyStaticMethod_Type` (`sm_descr_get` returns identity) and `PyClassMethod_Type` (`cm_descr_get` returns `PyMethod_New(func, type or Py_TYPE(obj))`). `staticmethod` is provably a non-data descriptor: `tp_descr_get` set, `tp_descr_set = 0`.
 
 <figure class="dg">
-<svg viewBox="0 0 480 300" role="img" aria-label="property has both tp_descr_get and tp_descr_set, so it is a data descriptor and beats the instance __dict__. function, classmethod and staticmethod have only tp_descr_get, so they are non-data descriptors and a value in the instance __dict__ beats them.">
+<svg viewBox="0 0 480 300" role="img" aria-label="property has both tp_descr_get and tp_descr_set, so it is a data descriptor and beats the instance __dict__. function, classmethod and staticmethod have only tp_descr_get, so they are non-data descriptors and a value in the instance __dict__ beats them."><title>property has both tp_descr_get and tp_descr_set, so it is a data descriptor and beats the instance __dict__. function, classmethod and staticmethod have only tp_descr_get, so they are non-data descriptors and a value in the instance __dict__ beats them.</title><desc>Only a type with a set slot is a data descriptor; that one slot decides who wins against the instance __dict__.</desc>
 <text class="s m" x="80" y="22" text-anchor="middle">type</text>
 <text class="s m" x="200" y="22" text-anchor="middle">descr_get</text>
 <text class="s m" x="290" y="22" text-anchor="middle">descr_set</text>
@@ -85,7 +85,7 @@ Deep-dive `@property`, `@classmethod`, `@staticmethod` through practitioner sour
 - [checked] instance method binding in `classobject.c`
 
 <figure class="dg">
-<svg viewBox="0 0 420 390" role="img" aria-label="obj.greet calls func_descr_get, which makes a bound method holding __func__ (the function greet) and __self__ (obj). Calling m('hi') goes through method_vectorcall, which puts self in front: greet(obj, 'hi').">
+<svg viewBox="0 0 420 390" role="img" aria-label="obj.greet calls func_descr_get, which makes a bound method holding __func__ (the function greet) and __self__ (obj). Calling m('hi') goes through method_vectorcall, which puts self in front: greet(obj, 'hi')."><title>obj.greet calls func_descr_get, which makes a bound method holding __func__ (the function greet) and __self__ (obj). Calling m('hi') goes through method_vectorcall, which puts self in front: greet(obj, 'hi').</title><desc>A bound method is a small object with two pointers; calling it adds the saved self as the first argument.</desc>
 <defs><marker id="d025a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="d025b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="22">1. m = obj.greet</text>
 <rect class="bx" x="20" y="36" width="110" height="32" rx="5"/><text class="mono s" x="75" y="57" text-anchor="middle">obj.greet</text>

@@ -8,6 +8,8 @@ Bad cases are rare and keep changing, so we learn what "normal" looks like and f
 ## Picture
 ```mermaid
 flowchart LR
+    accTitle: Anomaly Detection
+    accDescr: Flowchart: Lots of normal data few anomalies; Learn normal; Z-score one feature; Mahalanobis correlated features; Isolation Forest short path = anomaly; LOF local density; ...
   A["Lots of normal data<br/>few anomalies"] --> B["Learn normal"]
   B --> C["Z-score<br/>one feature"]
   B --> D["Mahalanobis<br/>correlated features"]
@@ -44,7 +46,7 @@ Z-score sits in every statistician's pocket. It measures how many standard devia
 Factory example. Motor-temperature sensor has five recent readings: 69, 71, 70, 72, 68. Mean is 70. Standard deviation is about 1.58. New reading 74 gives z = (74 − 70) / 1.58 ≈ 2.53 — elevated but within bounds. Reading 85 gives z ≈ 9.49 — far outside seen range. That one deserves alert.
 
 <figure class="dg">
-<svg viewBox="0 0 480 250" role="img" aria-label="Number line of motor temperatures. Five readings 68 to 72, mean 70, standard deviation 1.58. The band within 3 standard deviations runs from about 65.3 to 74.7. Reading 74 has z 2.53 and stays inside; reading 85 has z 9.49 and is flagged.">
+<svg viewBox="0 0 480 250" role="img" aria-label="Number line of motor temperatures. Five readings 68 to 72, mean 70, standard deviation 1.58. The band within 3 standard deviations runs from about 65.3 to 74.7. Reading 74 has z 2.53 and stays inside; reading 85 has z 9.49 and is flagged."><title>Number line of motor temperatures. Five readings 68 to 72, mean 70, standard deviation 1.58. The band within 3 standard deviations runs from about 65.3 to 74.7. Reading 74 has z 2.53 and stays inside; reading 85 has z 9.49 and is flagged.</title><desc>Inside the ±3σ band (65.3 to 74.7) is normal; 74 stays in at z = 2.53, 85 is far out at z = 9.49.</desc>
 <text class="h" x="20" y="24">Motor sensor, °C</text>
 <rect class="bxo" x="61.4" y="98" width="161.2" height="44"/>
 <text class="s ok" x="142" y="90" text-anchor="middle">|z| ≤ 3: normal band</text>
@@ -101,7 +103,7 @@ Piece breakdown. **x** is point we score — vector of three sensor readings. **
 Intuition matters. Imagine normal data as elongated ellipse in 2D — cigar tilted 45 degrees. Euclidean distance, or independent z-scores, draws circles around center, so tip-of-cigar point looks as far away as point far off to side. Tip point is normal. Mahalanobis distance draws ellipses that match actual data shape. Tip gets small distance. Side point gets large distance. Same idea: measure "how many standard deviations away" along data's natural axes, not coordinate axes.
 
 <figure class="dg">
-<svg viewBox="0 0 480 300" role="img" aria-label="A data cloud shaped like a cigar tilted 45 degrees. A Euclidean circle around the center passes through tip point T and side point S, so both look equally far. The Mahalanobis ellipse follows the cloud: T is inside, S is far outside.">
+<svg viewBox="0 0 480 300" role="img" aria-label="A data cloud shaped like a cigar tilted 45 degrees. A Euclidean circle around the center passes through tip point T and side point S, so both look equally far. The Mahalanobis ellipse follows the cloud: T is inside, S is far outside."><title>A data cloud shaped like a cigar tilted 45 degrees. A Euclidean circle around the center passes through tip point T and side point S, so both look equally far. The Mahalanobis ellipse follows the cloud: T is inside, S is far outside.</title><desc>Same Euclidean distance, very different Mahalanobis distance: the ellipse follows the shape of normal data.</desc>
 <circle class="fm" cx="227.4" cy="96" r="2.5"/>
 <circle class="fm" cx="187.2" cy="170.6" r="2.5"/>
 <circle class="fm" cx="163.2" cy="172.1" r="2.5"/>
@@ -198,7 +200,7 @@ More precise view. Isolation Forest builds ensemble of **isolation trees**. Each
 Tiny example. Six 2D points: five in tight cluster around (5, 5), one outlier at (−3, 8). Build one isolation tree. First split: feature x₁, split value 1.0. Outlier goes left alone. Path length: 1. Normal points go right and need several more splits, giving path lengths of 3–5. Average across many trees. Outlier keeps shortest path.
 
 <figure class="dg">
-<svg viewBox="0 0 480 304" role="img" aria-label="Left: five points near 5,5 and one outlier at minus 3, 8. A random split at x1 equal 1.0 separates the outlier. Right: the tree; the outlier lands in a leaf at depth 1, while the normal points need 3 to 5 splits.">
+<svg viewBox="0 0 480 304" role="img" aria-label="Left: five points near 5,5 and one outlier at minus 3, 8. A random split at x1 equal 1.0 separates the outlier. Right: the tree; the outlier lands in a leaf at depth 1, while the normal points need 3 to 5 splits."><title>Left: five points near 5,5 and one outlier at minus 3, 8. A random split at x1 equal 1.0 separates the outlier. Right: the tree; the outlier lands in a leaf at depth 1, while the normal points need 3 to 5 splits.</title><desc>One random cut isolates the outlier at depth 1; the clustered points need 3 to 5 cuts each.</desc>
 <defs><marker id="b0603c1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker><marker id="b0603c2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <line class="ln" x1="30" y1="250" x2="210" y2="250"/>
 <line class="ln" x1="30" y1="250" x2="30" y2="80"/>
@@ -241,7 +243,7 @@ Raw path lengths become score between 0 and 1:
 Score pieces. **E(h(x))** is average path length of point x across forest. **c(n)** is average path length of unsuccessful search in Binary Search Tree (BST) with n points; it normalizes scores across dataset sizes. s near 1 means very short paths and likely anomaly. s near 0.5 means average path length and blended-in point. Scores near 0 mean points deeper than average and solidly normal. BST normalization stays because it gives well-calibrated scores across very different datasets.
 
 <figure class="dg">
-<svg viewBox="0 0 480 280" role="img" aria-label="Curve of the anomaly score s equals 2 to the power minus E of h over c of n. Path ratio 0 gives s 1, ratio 1 gives 0.5, ratio 2 gives 0.25. Short paths give scores near 1, average paths give 0.5, long paths give scores near 0.">
+<svg viewBox="0 0 480 280" role="img" aria-label="Curve of the anomaly score s equals 2 to the power minus E of h over c of n. Path ratio 0 gives s 1, ratio 1 gives 0.5, ratio 2 gives 0.25. Short paths give scores near 1, average paths give 0.5, long paths give scores near 0."><title>Curve of the anomaly score s equals 2 to the power minus E of h over c of n. Path ratio 0 gives s 1, ratio 1 gives 0.5, ratio 2 gives 0.25. Short paths give scores near 1, average paths give 0.5, long paths give scores near 0.</title><desc>Divide the average path by c(n): shorter than average pushes s toward 1 (anomaly), longer pushes it toward 0.</desc>
 <line class="ln" x1="70" y1="220" x2="440" y2="220"/>
 <line class="ln" x1="70" y1="220" x2="70" y2="40"/>
 <text class="h" x="20" y="24">s = 2^(−E(h(x)) / c(n))</text>
@@ -322,7 +324,7 @@ LOF uses three layers. First, find **k nearest neighbors** for each point, usual
 Next, compute **Local Reachability Density (LRD)** of each point: inverse of average reachability distance to its k neighbors. High LRD means dense neighborhood. Low LRD means spread-out neighbors. Finally, compute **LOF score**: average ratio of neighbors' LRDs to point's own LRD. Score near 1.0 means density matches neighbors; point fits in. Score well above 1.0 means local neighborhood is much sparser than neighbors' neighborhoods; point stands out.
 
 <figure class="dg">
-<svg viewBox="0 0 480 300" role="img" aria-label="A dense cluster and a sparse cluster. Point P sits in the empty gap next to the dense cluster: its neighbors have high local density and P has low density, so LOF is much greater than 1. Point Q inside the sparse cluster has neighbors of similar density, so LOF is about 1.">
+<svg viewBox="0 0 480 300" role="img" aria-label="A dense cluster and a sparse cluster. Point P sits in the empty gap next to the dense cluster: its neighbors have high local density and P has low density, so LOF is much greater than 1. Point Q inside the sparse cluster has neighbors of similar density, so LOF is about 1."><title>A dense cluster and a sparse cluster. Point P sits in the empty gap next to the dense cluster: its neighbors have high local density and P has low density, so LOF is much greater than 1. Point Q inside the sparse cluster has neighbors of similar density, so LOF is about 1.</title><desc>LOF compares a point's density with its neighbors' density: P is sparse next to a dense crowd, so it stands out; Q is sparse among sparse, so it fits.</desc>
 <circle class="fa" cx="128.6" cy="144.9" r="3"/>
 <circle class="fa" cx="110.4" cy="154.5" r="3"/>
 <circle class="fa" cx="101.3" cy="150" r="3"/>
@@ -414,7 +416,7 @@ An **autoencoder** is neural network trained to reconstruct its own input. Encod
 Threshold setting is hard. One approach: compute reconstruction errors on validation set of known-normal data, then set threshold at 95th or 99th percentile. Another: use handful of known anomalies for calibration. Strong starting point: plot reconstruction-error distribution and look for natural gap between normal and anomalous regions. Human judgment still matters.
 
 <figure class="dg">
-<svg viewBox="0 0 480 330" role="img" aria-label="Autoencoder: input x goes through the encoder to a small bottleneck and the decoder gives x hat. Error is the gap between x and x hat. Below, a histogram of errors on known-normal data with a threshold at the 99th percentile; an anomaly has error far to the right.">
+<svg viewBox="0 0 480 330" role="img" aria-label="Autoencoder: input x goes through the encoder to a small bottleneck and the decoder gives x hat. Error is the gap between x and x hat. Below, a histogram of errors on known-normal data with a threshold at the 99th percentile; an anomaly has error far to the right."><title>Autoencoder: input x goes through the encoder to a small bottleneck and the decoder gives x hat. Error is the gap between x and x hat. Below, a histogram of errors on known-normal data with a threshold at the 99th percentile; an anomaly has error far to the right.</title><desc>Trained on normal data only, the network copies normal inputs well; a big reconstruction error past the percentile threshold is the alarm.</desc>
 <rect class="bx" x="20" y="40" width="70" height="90" rx="5"/>
 <text x="55" y="81.5" text-anchor="middle">x</text>
 <text class="s m" x="55" y="97.8" text-anchor="middle">input</text>
@@ -475,7 +477,7 @@ Accuracy is trap. Model that predicts "normal" for every input can reach 99.97% 
 Operational teams care about top alerts, not whole ranking. Fraud team that can review 200 alerts per day needs quality in top 200. **Precision@k** asks: of k most anomalous points, how many are truly anomalous? If 180 of top 200 are real, Precision@200 is 0.9 and team wins. If only 40 are real, team wastes 80% of time no matter what PR-AUC says.
 
 <figure class="dg">
-<svg viewBox="0 0 480 330" role="img" aria-label="Top: a model that flags 1 percent of 1,000,000 normal transactions creates 10,000 false alarms, though its false positive rate looks small. Bottom: two teams review the top 200 alerts; 180 real gives precision at 200 of 0.9, 40 real gives 0.2.">
+<svg viewBox="0 0 480 330" role="img" aria-label="Top: a model that flags 1 percent of 1,000,000 normal transactions creates 10,000 false alarms, though its false positive rate looks small. Bottom: two teams review the top 200 alerts; 180 real gives precision at 200 of 0.9, 40 real gives 0.2."><title>Top: a model that flags 1 percent of 1,000,000 normal transactions creates 10,000 false alarms, though its false positive rate looks small. Bottom: two teams review the top 200 alerts; 180 real gives precision at 200 of 0.9, 40 real gives 0.2.</title><desc>A small false positive rate can still bury the team; Precision@k scores just the alerts people can review.</desc>
 <text class="h" x="20" y="24">Why ROC-AUC flatters</text>
 <rect class="bx" x="20" y="40" width="440" height="22"/>
 <rect class="bxw" x="20" y="40" width="4.4" height="22"/>
@@ -514,7 +516,7 @@ Normal changes over time. Factory machine runs cooler in winter and hotter in su
 Common strategy: periodic retraining on sliding window of recent data — example, retrain weekly on last 30 days. Works when drift is gradual. Faster drift may need daily retraining or online learning updates. Hard part: keep retraining data clean. Burst of undetected anomalies can contaminate window, and model learns them as normal. Some teams keep human-reviewed "gold standard" dataset updated less often but with higher confidence.
 
 <figure class="dg">
-<svg viewBox="0 0 480 300" role="img" aria-label="Timeline over 12 months. The typical anomaly score drifts upward while a fixed threshold stays flat, so the alert rate changes by itself. A 30-day window slides forward each week and the model is retrained on it.">
+<svg viewBox="0 0 480 300" role="img" aria-label="Timeline over 12 months. The typical anomaly score drifts upward while a fixed threshold stays flat, so the alert rate changes by itself. A 30-day window slides forward each week and the model is retrained on it."><title>Timeline over 12 months. The typical anomaly score drifts upward while a fixed threshold stays flat, so the alert rate changes by itself. A 30-day window slides forward each week and the model is retrained on it.</title><desc>Normal drifts; a fixed threshold silently changes the alert rate, so retrain on a sliding window and recalibrate.</desc>
 <line class="ln" x1="50" y1="200" x2="460" y2="200"/>
 <line class="ln" x1="50" y1="200" x2="50" y2="40"/>
 <text class="s m" x="44" y="36">score</text>

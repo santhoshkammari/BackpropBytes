@@ -8,6 +8,8 @@ Label quality sets a ceiling that no model can pass. Get good labels cheaply, ad
 ## Picture
 ```mermaid
 flowchart LR
+    accTitle: Data Quality & Preparation
+    accDescr: Flowchart: Unlabeled data; Annotation guidelines; Labeling manual, Snorkel, active learning; Agreement check Cohen's Kappa; Find bad labels Cleanlab; Augmentation flips, CutMix, ...
   A["Unlabeled data"] --> B["Annotation guidelines"]
   B --> C["Labeling<br/>manual, Snorkel, active learning"]
   C --> D["Agreement check<br/>Cohen's Kappa"]
@@ -62,7 +64,7 @@ print(f"Cohen's Kappa: {kappa:.3f}")  # 0.800
 Code compares two label lists element by element. Score of 0.80 means annotators agree substantially beyond chance. When you have three or more annotators, **Fleiss' Kappa** generalizes same idea — chance-corrected agreement across N raters, not two.
 
 <figure class="dg">
-<svg viewBox="0 0 480 264" role="img" aria-label="Two rows of ten labels differ at one email. Observed agreement 0.9, chance agreement 0.5, so kappa is 0.80, at the start of the strong band on a scale where below 0.60 means fix the guidelines.">
+<svg viewBox="0 0 480 264" role="img" aria-label="Two rows of ten labels differ at one email. Observed agreement 0.9, chance agreement 0.5, so kappa is 0.80, at the start of the strong band on a scale where below 0.60 means fix the guidelines."><title>Two rows of ten labels differ at one email. Observed agreement 0.9, chance agreement 0.5, so kappa is 0.80, at the start of the strong band on a scale where below 0.60 means fix the guidelines.</title><desc>Kappa takes away the agreement you would get by chance: 0.9 raw becomes 0.80.</desc>
 <text class="h" x="20" y="22">Cohen's Kappa on 10 emails</text>
 <text class="s m" x="20" y="56">ann 1</text>
 <rect class="bxa" x="80" y="36" width="34" height="28" rx="3"/>
@@ -164,7 +166,7 @@ Each labeling function stays intentionally narrow. `lf_contains_free_money` fire
 Snorkel's **LabelModel** takes all votes from all labeling functions and learns which ones to trust. Functions that agree with each other and with high-confidence examples get more weight. Functions that contradict reliable ones get discounted. Output is **probabilistic labels** — not hard spam/ham decisions, but confidence scores like "82% likely spam." You can use them directly as soft labels or threshold them into hard labels for training.
 
 <figure class="dg">
-<svg viewBox="0 0 480 254" role="img" aria-label="A grid of four emails by four labeling functions. Each cell is a spam vote, a ham vote or an abstain. The LabelModel weighs the functions and outputs soft labels such as 82 percent spam.">
+<svg viewBox="0 0 480 254" role="img" aria-label="A grid of four emails by four labeling functions. Each cell is a spam vote, a ham vote or an abstain. The LabelModel weighs the functions and outputs soft labels such as 82 percent spam."><title>A grid of four emails by four labeling functions. Each cell is a spam vote, a ham vote or an abstain. The LabelModel weighs the functions and outputs soft labels such as 82 percent spam.</title><desc>Each narrow function votes or abstains; the LabelModel weighs them into probabilistic labels.</desc>
 <defs><marker id="b0305a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="22">Labeling functions vote</text>
 <text class="s m" x="119" y="48" text-anchor="middle">money</text>
@@ -251,7 +253,7 @@ More sophisticated variant: **query by committee**. Train multiple models — en
 Real-world results are strong. Teams using active learning often reach same accuracy with 50–80% fewer labels than random sampling. In one medical imaging study, uncertainty sampling matched 450 random labels using only 200 targeted ones — 55% less annotation effort. Catch: infrastructure. You need pipeline that retrains models, scores unlabeled pools, and routes selected examples to annotators in tight loop. Engineering work. Usually worth label savings.
 
 <figure class="dg">
-<svg viewBox="0 0 480 276" role="img" aria-label="A loop: train model, score the unlabeled pool, pick the most uncertain examples, annotate them, retrain. Uncertainty is one minus the top probability. In one medical study 200 targeted labels matched 450 random ones.">
+<svg viewBox="0 0 480 276" role="img" aria-label="A loop: train model, score the unlabeled pool, pick the most uncertain examples, annotate them, retrain. Uncertainty is one minus the top probability. In one medical study 200 targeted labels matched 450 random ones."><title>A loop: train model, score the unlabeled pool, pick the most uncertain examples, annotate them, retrain. Uncertainty is one minus the top probability. In one medical study 200 targeted labels matched 450 random ones.</title><desc>Label where the model is unsure; in one study 200 chosen labels did the work of 450 random ones.</desc>
 <defs><marker id="b0305b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="22">Active learning loop</text>
 <rect class="bxa" x="170" y="40" width="140" height="34" rx="5"/><text class="s" x="240" y="61.2" text-anchor="middle">train model</text>
@@ -337,7 +339,7 @@ Standard transforms modify one image. Mixing strategies go further — they comb
 **MixUp** uses different approach: linearly blend two whole images together, and blend labels by same ratio. Result is ghostly superimposition. This creates smoother decision boundaries and strongly regularizes against overconfidence. In practice, MixUp is better for classification with noisy labels, while CutMix is better when you need localization. Both can be combined, and modern Vision Transformer recipes often stack both.
 
 <figure class="dg">
-<svg viewBox="0 0 480 274" role="img" aria-label="CutMix pastes a patch of image B covering 30 percent of image A, so the label is 0.7 cat plus 0.3 dog. MixUp blends both whole images by a ratio lambda and blends the labels the same way.">
+<svg viewBox="0 0 480 274" role="img" aria-label="CutMix pastes a patch of image B covering 30 percent of image A, so the label is 0.7 cat plus 0.3 dog. MixUp blends both whole images by a ratio lambda and blends the labels the same way."><title>CutMix pastes a patch of image B covering 30 percent of image A, so the label is 0.7 cat plus 0.3 dog. MixUp blends both whole images by a ratio lambda and blends the labels the same way.</title><desc>CutMix pastes a patch and MixUp blends whole images; both mix the labels in the same ratio.</desc>
 <text class="h" x="20" y="22">Mix two images, mix the labels</text>
 <text class="s m" x="20" y="48">A: cat</text>
 <rect class="bxa" x="20" y="56" width="80" height="80" rx="2"/>
@@ -373,7 +375,7 @@ For tabular data, augmentation is less mature. **SMOTE** synthesizes minority-cl
 Rule: every transformation must preserve label. Flipping car horizontally? Fine — car stays car. Rotating handwritten "6" by 180°? Now "9." Transformation broke label. If you are unsure whether transform preserves label, do not apply it. Domain knowledge required. No shortcut.
 
 <figure class="dg">
-<svg viewBox="0 0 480 254" role="img" aria-label="A handwritten 6 rotated by 15 degrees is still a 6, so the augmentation is safe. Rotated by 180 degrees it reads as a 9, so the label breaks.">
+<svg viewBox="0 0 480 254" role="img" aria-label="A handwritten 6 rotated by 15 degrees is still a 6, so the augmentation is safe. Rotated by 180 degrees it reads as a 9, so the label breaks."><title>A handwritten 6 rotated by 15 degrees is still a 6, so the augmentation is safe. Rotated by 180 degrees it reads as a 9, so the label breaks.</title><desc>A small turn keeps the label; a half turn turns a 6 into a 9 and breaks it.</desc>
 <defs><marker id="b0305c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker><marker id="b0305d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="22">Does the label survive?</text>
 <rect class="bx" x="20" y="40" width="60" height="60" rx="5"/><text class="s" x="50" y="74.2" text-anchor="middle"></text>
@@ -417,7 +419,7 @@ with torch.no_grad():
 Each loop pass applies different random augmentation. Five predictions represent model judgment from five slightly different views, and averaging cancels noise. Tradeoff: inference latency — five forward passes take five times as long. Use TTA when accuracy matters more than speed, like medical diagnosis or competition submissions.
 
 <figure class="dg">
-<svg viewBox="0 0 480 272" role="img" aria-label="One image becomes five random views. The model predicts on each, giving p1 to p5, and the five predictions are averaged.">
+<svg viewBox="0 0 480 272" role="img" aria-label="One image becomes five random views. The model predicts on each, giving p1 to p5, and the five predictions are averaged."><title>One image becomes five random views. The model predicts on each, giving p1 to p5, and the five predictions are averaged.</title><desc>TTA averages the model's guesses over five views: a small accuracy gain for five times the compute.</desc>
 <defs><marker id="b0305e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b0305f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="22">Test-time augmentation: 5 views</text>
 <rect class="bxa" x="20" y="110" width="80" height="40" rx="5"/><text class="s" x="60" y="134.2" text-anchor="middle">image</text>
@@ -523,7 +525,7 @@ if p_value < 0.05:
 `ks_2samp` takes two value arrays — feature distribution in training and production — and returns test statistic and p-value. P-value below 0.05 means distributions are statistically different at 95% confidence level. In practice, you run this for every feature and flag ones that drift.
 
 <figure class="dg">
-<svg viewBox="0 0 480 266" role="img" aria-label="Two cumulative curves for age, train and production. The largest vertical gap between them is the KS statistic. Below, the PSI scale: under 0.1 no drift, 0.1 to 0.2 moderate, over 0.2 significant.">
+<svg viewBox="0 0 480 266" role="img" aria-label="Two cumulative curves for age, train and production. The largest vertical gap between them is the KS statistic. Below, the PSI scale: under 0.1 no drift, 0.1 to 0.2 moderate, over 0.2 significant."><title>Two cumulative curves for age, train and production. The largest vertical gap between them is the KS statistic. Below, the PSI scale: under 0.1 no drift, 0.1 to 0.2 moderate, over 0.2 significant.</title><desc>KS measures the widest gap between the two cumulative curves; PSI bands say how worried to be.</desc>
 <text class="h" x="20" y="22">KS statistic = biggest CDF gap</text>
 <line class="ln" x1="50" y1="200" x2="450" y2="200"/>
 <line class="ln" x1="50" y1="200" x2="50" y2="40"/>
@@ -593,7 +595,7 @@ def train_pipeline():
 Each gate catches different problem class. Schema validation catches structural issues — missing columns, wrong types, unexpected nulls. Drift detection catches distributional issues — data is structurally correct but statistically different from what model expects. Label auditing catches annotation issues — data looks normal but some labels are wrong. Together they form layered defense that catches problems at earliest, cheapest intervention point.
 
 <figure class="dg">
-<svg viewBox="0 0 480 312" role="img" aria-label="Data passes three gates before training: schema checks stop missing columns, wrong types and nulls; drift checks stop changed statistics; a label audit stops wrong labels. Only data that passes all three reaches training.">
+<svg viewBox="0 0 480 312" role="img" aria-label="Data passes three gates before training: schema checks stop missing columns, wrong types and nulls; drift checks stop changed statistics; a label audit stops wrong labels. Only data that passes all three reaches training."><title>Data passes three gates before training: schema checks stop missing columns, wrong types and nulls; drift checks stop changed statistics; a label audit stops wrong labels. Only data that passes all three reaches training.</title><desc>Three gates in a row, each stopping a different kind of bad data before training.</desc>
 <defs><marker id="b0305g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="b0305h" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="22">Gates before training</text>
 <rect class="bx" x="20" y="36" width="150" height="34" rx="5"/><text class="s" x="95" y="57.2" text-anchor="middle">load_data</text>

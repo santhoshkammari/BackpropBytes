@@ -8,6 +8,8 @@ Clustering puts similar points in the same group when you have no labels. Each a
 ## Picture
 ```mermaid
 flowchart LR
+    accTitle: Clustering
+    accDescr: Flowchart: Unlabeled data; Standardize features; K-Means stuff near a center; DBSCAN / HDBSCAN dense crowds; Hierarchical merge tree; Spectral connected subgraph; ...
   A["Unlabeled data"] --> B["Standardize features"]
   B --> C["K-Means<br/>stuff near a center"]
   B --> D["DBSCAN / HDBSCAN<br/>dense crowds"]
@@ -39,7 +41,7 @@ Toy world. Six customers. Two dimensions. Everything visible on napkin sketch. W
 Distance is fragile. If espressos use cups (0–10) and pastries use dollars (0–50), dollar axis dominates, algorithm "thinks" pastry differences matter five times more than coffee differences. So we almost always **standardize** features before clustering — subtract mean, divide by standard deviation. Every feature gets equal voice. Forget this, get garbage clusters. Most common clustering bug in production.
 
 <figure class="dg">
-<svg viewBox="0 0 480 452" role="img" aria-label="Scatter of six coffee customers by espressos and pastries. A at 1,1 and B at 2,1 are distance 1 apart; F at 8,7 is far away. Below, an espresso axis of 0 to 10 cups next to a pastry axis of 0 to 50 dollars, which is five times longer until both are standardized.">
+<svg viewBox="0 0 480 452" role="img" aria-label="Scatter of six coffee customers by espressos and pastries. A at 1,1 and B at 2,1 are distance 1 apart; F at 8,7 is far away. Below, an espresso axis of 0 to 10 cups next to a pastry axis of 0 to 50 dollars, which is five times longer until both are standardized."><title>Scatter of six coffee customers by espressos and pastries. A at 1,1 and B at 2,1 are distance 1 apart; F at 8,7 is far away. Below, an espresso axis of 0 to 10 cups next to a pastry axis of 0 to 50 dollars, which is five times longer until both are standardized.</title><desc>A and B are neighbors at distance 1 and F is far; without scaling, the dollar axis is five times longer and wins every distance.</desc>
 <text class="h" x="20" y="22">Six customers</text>
 <line class="ln" x1="50" y1="246" x2="329" y2="246"/>
 <line class="ln" x1="50" y1="246" x2="50" y2="32.1"/>
@@ -133,7 +135,7 @@ Objective K-Means minimizes has name: **within-cluster sum of squares**, sometim
 Why does algorithm converge? Assign step can only decrease inertia, or leave it unchanged, because each point moves to nearest centroid. Update step can only decrease inertia because arithmetic mean is unique point that minimizes squared distances to a set of points. Objective is bounded below by zero. It decreases monotonically. Only finitely many assignments exist, at most k^n where n is number of points. Decreasing sequence over finite set must terminate. Whole proof.
 
 <figure class="dg">
-<svg viewBox="0 0 480 270" role="img" aria-label="Lloyd loop: assign each point to the nearest centroid, then move each centroid to the mean, and repeat. A sketch of inertia over iterations only goes down and flattens above zero.">
+<svg viewBox="0 0 480 270" role="img" aria-label="Lloyd loop: assign each point to the nearest centroid, then move each centroid to the mean, and repeat. A sketch of inertia over iterations only goes down and flattens above zero."><title>Lloyd loop: assign each point to the nearest centroid, then move each centroid to the mean, and repeat. A sketch of inertia over iterations only goes down and flattens above zero.</title><desc>Both steps can only lower inertia, and it cannot go below zero, so the loop must stop, at a local minimum.</desc>
 <defs><marker id="b0601b1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bxa" x="20" y="30" width="210" height="54" rx="5"/>
 <text x="125" y="53.5" text-anchor="middle">Assign</text>
@@ -178,7 +180,7 @@ Brute-force fix: run K-Means 10 times with different random seeds, keep run with
 **K-Means++**, introduced by Arthur and Vassilvitskii in 2007, is smarter. Pick first centroid uniformly at random from data. For second centroid, compute each point's squared distance to first centroid, then pick next centroid with probability proportional to that squared distance. Far points get picked much more often. Repeat for each later centroid. This is **D² weighting**.
 
 <figure class="dg">
-<svg viewBox="0 0 480 280" role="img" aria-label="K-Means++ worked example: after the first centroid, three points at distances 1, 2 and 4 get weights 1, 4 and 16, so probabilities 0.05, 0.19 and 0.76.">
+<svg viewBox="0 0 480 280" role="img" aria-label="K-Means++ worked example: after the first centroid, three points at distances 1, 2 and 4 get weights 1, 4 and 16, so probabilities 0.05, 0.19 and 0.76."><title>K-Means++ worked example: after the first centroid, three points at distances 1, 2 and 4 get weights 1, 4 and 16, so probabilities 0.05, 0.19 and 0.76.</title><desc>Squaring the distance makes the far point the likely next centroid: 16 of 21 shares.</desc>
 <text class="h" x="20" y="24">Pick centroid 2 with D² weighting</text>
 <line class="gr" x1="40" y1="70" x2="440" y2="70"/>
 <circle class="bxa" cx="60" cy="70" r="9"/>
@@ -249,7 +251,7 @@ K-Means carves feature space into **Voronoi cells** — regions where every poin
 First, it assumes clusters are roughly **spherical**. Picture two interlocking crescent moons — classic test shape. K-Means draws straight line through middle, splitting each crescent in half. It cannot follow curves because boundaries are flat planes. Second, it assumes clusters are roughly **equal-sized**. Put cluster with 10,000 points next to one with 50, and massive cluster's centroid barely notices small one and gradually absorbs it. Third, it requires you to **know k**. Guess wrong, and you split real clusters or merge distinct ones.
 
 <figure class="dg">
-<svg viewBox="0 0 480 260" role="img" aria-label="Two crescent moons. Left: K-Means cuts with one straight line, so each moon is split in two. Right: DBSCAN links dense points along each arc and finds both moons.">
+<svg viewBox="0 0 480 260" role="img" aria-label="Two crescent moons. Left: K-Means cuts with one straight line, so each moon is split in two. Right: DBSCAN links dense points along each arc and finds both moons."><title>Two crescent moons. Left: K-Means cuts with one straight line, so each moon is split in two. Right: DBSCAN links dense points along each arc and finds both moons.</title><desc>K-Means can only draw straight borders, so it cuts each crescent; DBSCAN follows the dense arcs.</desc>
 <text class="h" x="115" y="22" text-anchor="middle">K-Means (k = 2)</text>
 <circle class="fa" cx="150.2" cy="143" r="4.5"/>
 <circle class="fa" cx="148.4" cy="120.3" r="4.5"/>
@@ -333,7 +335,7 @@ K-Means defines cluster as "stuff near a center." But what if no sensible center
 Every point gets one of three roles. A **core point** has at least min\_samples neighbors within eps — thick of crowd. A **border point** falls within eps of core point but lacks enough neighbors to be core itself — edge of crowd, close enough to belong but not dense enough to anchor anything. A **noise point** is neither — alone in sparse territory, too far from any crowd. DBSCAN gives noise points label −1, meaning "I don't know where this belongs, and I'm not going to pretend."
 
 <figure class="dg">
-<svg viewBox="0 0 480 300" role="img" aria-label="DBSCAN roles with min_samples 5: a core point has at least 5 points in its eps circle, a border point is inside a core circle but has fewer itself, and a lone noise point gets label minus 1.">
+<svg viewBox="0 0 480 300" role="img" aria-label="DBSCAN roles with min_samples 5: a core point has at least 5 points in its eps circle, a border point is inside a core circle but has fewer itself, and a lone noise point gets label minus 1."><title>DBSCAN roles with min_samples 5: a core point has at least 5 points in its eps circle, a border point is inside a core circle but has fewer itself, and a lone noise point gets label minus 1.</title><desc>Core points anchor the crowd, border points hang on its edge, and noise gets label −1.</desc>
 <text class="h" x="20" y="24">DBSCAN roles (min_samples = 5)</text>
 <circle class="bxa" cx="130" cy="150" r="46"/>
 <circle class="fa" cx="130" cy="150" r="5"/>
@@ -434,7 +436,7 @@ Every algorithm so far gives one answer: here are your clusters, take it or leav
 Dendrogram is whole point. Its y-axis shows distance at which each merge happened. Short bars at bottom mean nearby points collapsed together early — fine structure. Tall bars near top mean algorithm had to reach far to connect two groups — real cluster boundaries. Draw horizontal line at any height, and number of vertical lines it crosses is your cluster count at that resolution. Slide line up, get fewer bigger clusters. Slide line down, get more smaller ones. It stores clustering at every resolution in one picture.
 
 <figure class="dg">
-<svg viewBox="0 0 480 300" role="img" aria-label="Dendrogram of six customers A to F. A and B merge low, D and E merge low, then C and F join, and the two groups merge only at a tall height. A high cut line crosses 2 vertical lines; a low cut crosses 4.">
+<svg viewBox="0 0 480 300" role="img" aria-label="Dendrogram of six customers A to F. A and B merge low, D and E merge low, then C and F join, and the two groups merge only at a tall height. A high cut line crosses 2 vertical lines; a low cut crosses 4."><title>Dendrogram of six customers A to F. A and B merge low, D and E merge low, then C and F join, and the two groups merge only at a tall height. A high cut line crosses 2 vertical lines; a low cut crosses 4.</title><desc>Short bars at the bottom are fine structure; the tall bar is the real border. Where you cut sets the cluster count.</desc>
 <line class="ln" x1="40" y1="250" x2="40" y2="30"/>
 <text class="s m" x="30" y="22">merge distance</text>
 <text x="70" y="270" text-anchor="middle">A</text>
@@ -503,7 +505,7 @@ That is what spectral clustering builds. It constructs **similarity graph** wher
 From this graph, it computes **graph Laplacian**, L = D − W, where D is diagonal matrix of node degrees, meaning how connected each node is. Key insight: smallest eigenvectors of this Laplacian encode smoothest ways to partition graph. If graph has k well-separated clusters, k smallest eigenvectors take roughly constant values within each cluster and different values between clusters. Stack these eigenvectors as columns, and each row becomes new representation of data point. In this new space, even wildly non-convex clusters become tidy, separable blobs that K-Means can handle. This is closely related to **normalized cut** problem — finding partition that minimizes edges cut between groups while keeping groups balanced in size.
 
 <figure class="dg">
-<svg viewBox="0 0 480 420" role="img" aria-label="Spectral clustering pipeline for 500 points: data of shape 500 by 2 becomes a 500 by 500 similarity matrix W, then the Laplacian L equals D minus W, then the 2 smallest eigenvectors give a 500 by 2 table, and K-Means on its rows gives 500 labels. Two rings become two tight blobs.">
+<svg viewBox="0 0 480 420" role="img" aria-label="Spectral clustering pipeline for 500 points: data of shape 500 by 2 becomes a 500 by 500 similarity matrix W, then the Laplacian L equals D minus W, then the 2 smallest eigenvectors give a 500 by 2 table, and K-Means on its rows gives 500 labels. Two rings become two tight blobs."><title>Spectral clustering pipeline for 500 points: data of shape 500 by 2 becomes a 500 by 500 similarity matrix W, then the Laplacian L equals D minus W, then the 2 smallest eigenvectors give a 500 by 2 table, and K-Means on its rows gives 500 labels. Two rings become two tight blobs.</title><desc>Rings that no straight line can split become two easy blobs once each point is a row of the smallest Laplacian eigenvectors.</desc>
 <defs><marker id="b0601g1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="b0601g2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bx" x="20" y="20" width="250" height="56" rx="5"/>
 <text class="s" x="145" y="43.8" text-anchor="middle">points X</text>
@@ -645,7 +647,7 @@ Clustering has no accuracy score. No y\_test column to compare against. You are 
 **Silhouette score** is most widely used. For each point, it compares how tightly point sits within its own cluster, mean intra-cluster distance a, to how far it is from nearest neighboring cluster, mean nearest-cluster distance b. Formula is (b − a) / max(a, b). Score near +1 means point is well placed. Near 0 means boundary. Negative means probably wrong cluster. Average across all points for overall score. Above 0.7 is strong structure, above 0.5 is reasonable, below 0.25 suggests you might be clustering noise.
 
 <figure class="dg">
-<svg viewBox="0 0 480 300" role="img" aria-label="Silhouette for one point i: a is the mean distance to its own cluster, b to the nearest other cluster. With a equal to 1 and b equal to 4, s equals 3 over 4, 0.75. A scale from minus 1 to plus 1 marks 0.25, 0.5 and 0.7.">
+<svg viewBox="0 0 480 300" role="img" aria-label="Silhouette for one point i: a is the mean distance to its own cluster, b to the nearest other cluster. With a equal to 1 and b equal to 4, s equals 3 over 4, 0.75. A scale from minus 1 to plus 1 marks 0.25, 0.5 and 0.7."><title>Silhouette for one point i: a is the mean distance to its own cluster, b to the nearest other cluster. With a equal to 1 and b equal to 4, s equals 3 over 4, 0.75. A scale from minus 1 to plus 1 marks 0.25, 0.5 and 0.7.</title><desc>A point is well placed when b is much larger than a; average s over all points and read it on the scale.</desc>
 <text class="h" x="20" y="24">Silhouette of one point i</text>
 <circle class="fa" cx="70" cy="80" r="5"/>
 <circle class="fa" cx="100" cy="64" r="5"/>

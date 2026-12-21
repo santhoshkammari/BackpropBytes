@@ -24,7 +24,7 @@ Python has no `interface` keyword, no `implements` clause. But contracts still e
 - **Protocol features:** generic protocols, recursive protocols, self-types, callback protocols. [checked]
 
 <figure class="dg">
-<svg viewBox="0 0 480 310" role="img" aria-label="Left: with an ABC, class File must subclass Closer or be registered, and isinstance then returns True. Right: with a Protocol, class File only needs a close method; it never names Closer and a type checker accepts it by shape.">
+<svg viewBox="0 0 480 310" role="img" aria-label="Left: with an ABC, class File must subclass Closer or be registered, and isinstance then returns True. Right: with a Protocol, class File only needs a close method; it never names Closer and a type checker accepts it by shape."><title>Left: with an ABC, class File must subclass Closer or be registered, and isinstance then returns True. Right: with a Protocol, class File only needs a close method; it never names Closer and a type checker accepts it by shape.</title><desc>An ABC needs File to declare the link; a Protocol only checks that File has the same methods, so no import or base class is needed.</desc>
 <defs><marker id="d023a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="22">Two ways File can count as a Closer</text>
 <text class="s ac" x="20" y="48">ABC: nominal</text>
@@ -67,7 +67,7 @@ Python has no `interface` keyword, no `implements` clause. But contracts still e
 - **Deprecated since 3.15:** calling `isinstance()`/`issubclass()` on protocol classes that were not explicitly decorated `@runtime_checkable` — this will throw a `TypeError` in Python 3.20. [checked]
 
 <figure class="dg">
-<svg viewBox="0 0 480 250" role="img" aria-label="isinstance against a runtime_checkable Closer protocol: a class with close() gives True, a class with close(self, a, b, c) also gives True, a class with close = 5 also gives True, and a class with no close gives False. Without the decorator, isinstance raises TypeError.">
+<svg viewBox="0 0 480 250" role="img" aria-label="isinstance against a runtime_checkable Closer protocol: a class with close() gives True, a class with close(self, a, b, c) also gives True, a class with close = 5 also gives True, and a class with no close gives False. Without the decorator, isinstance raises TypeError."><title>isinstance against a runtime_checkable Closer protocol: a class with close() gives True, a class with close(self, a, b, c) also gives True, a class with close = 5 also gives True, and a class with no close gives False. Without the decorator, isinstance raises TypeError.</title><desc>A runtime-checkable protocol only asks whether the attribute exists, so wrong signatures and even non-methods still pass.</desc>
 <text class="h" x="20" y="22">isinstance(obj, Closer) checks names only</text>
 <text class="s m" x="20" y="44">Closer is @runtime_checkable, needs close()</text>
 <text class="s m" x="20" y="70">class body</text><text class="s m" x="332" y="70" text-anchor="middle">result</text>
@@ -117,7 +117,7 @@ Python has no `interface` keyword, no `implements` clause. But contracts still e
 - Race condition example with `open()` — EAFP fixes the TOCTOU problem that LBYL has. [checked]
 
 <figure class="dg">
-<svg viewBox="0 0 480 290" role="img" aria-label="LBYL: the code checks that f exists, another process deletes f, then open(f) raises FileNotFoundError. EAFP: try open(f) and catch FileNotFoundError in one step, so there is no gap to race.">
+<svg viewBox="0 0 480 290" role="img" aria-label="LBYL: the code checks that f exists, another process deletes f, then open(f) raises FileNotFoundError. EAFP: try open(f) and catch FileNotFoundError in one step, so there is no gap to race."><title>LBYL: the code checks that f exists, another process deletes f, then open(f) raises FileNotFoundError. EAFP: try open(f) and catch FileNotFoundError in one step, so there is no gap to race.</title><desc>Between the LBYL check and the act, the world can change; EAFP just tries and handles the failure, so there is no window.</desc>
 <defs><marker id="d023b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="d023c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="22">Check-then-act leaves a gap</text>
 <text class="s wa" x="20" y="48">LBYL (time ↓)</text>
@@ -213,7 +213,7 @@ Python has no `interface` keyword, no `implements` clause. But contracts still e
 | 6. EAFP vs LBYL | **Error-handling style** | the resolver of "how do I check before calling" | differs |
 
 <figure class="dg">
-<svg viewBox="0 0 480 304" role="img" aria-label="Decision tree: if the shape must be enforced at runtime, use an ABC with abstractmethod. Else, if you want static checks without inheritance, use typing.Protocol. Else use duck typing with type hints as documentation.">
+<svg viewBox="0 0 480 304" role="img" aria-label="Decision tree: if the shape must be enforced at runtime, use an ABC with abstractmethod. Else, if you want static checks without inheritance, use typing.Protocol. Else use duck typing with type hints as documentation."><title>Decision tree: if the shape must be enforced at runtime, use an ABC with abstractmethod. Else, if you want static checks without inheritance, use typing.Protocol. Else use duck typing with type hints as documentation.</title><desc>Two questions pick the tool: runtime enforcement means an ABC; static checks without inheritance mean a Protocol; otherwise plain duck typing.</desc>
 <defs><marker id="d023d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="d023e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="22">Which contract to pick</text>
 <rect class="bx" x="60" y="38" width="360" height="36" rx="18"/><text x="240" y="61" text-anchor="middle">enforce the shape at runtime?</text>

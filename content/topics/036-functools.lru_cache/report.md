@@ -21,7 +21,7 @@
 - **Key construction:** `_make_key(args, kwds, typed)` flattens the key: `key = args; kwds → kwd_mark + items; typed → add types; if len(key)==1 and fasttypes → return key[0]`. `_HashedSeq` guarantees `hash()` is called once per element.
 
 <figure class="dg">
-<svg viewBox="0 0 480 282" role="img" aria-label="Three calls and the cache keys that make_key builds: f(3) gives the int 3, f(3, b=4) gives a tuple with a mark, and f(3) with typed=True adds the type int.">
+<svg viewBox="0 0 480 282" role="img" aria-label="Three calls and the cache keys that make_key builds: f(3) gives the int 3, f(3, b=4) gives a tuple with a mark, and f(3) with typed=True adds the type int."><title>Three calls and the cache keys that make_key builds: f(3) gives the int 3, f(3, b=4) gives a tuple with a mark, and f(3) with typed=True adds the type int.</title><desc>One plain int or str argument becomes the key itself; other calls become a flat tuple, wrapped so its hash is computed once.</desc>
 <defs><marker id="d046am0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="24">Building the cache key</text>
 <rect class="bx" x="20" y="42" width="150" height="34" rx="5"/>
@@ -52,7 +52,7 @@
 - `full = (cache_len() >= maxsize)`.
 
 <figure class="dg">
-<svg viewBox="0 0 480 312" role="img" aria-label="Trace of lru_cache with maxsize 3: after calls 1, 2, 3 the list is root, 1, 2, 3. A hit on 1 moves it to the newest end. A miss on 4 when full stores 4 in the old root, and link 2, the oldest, becomes the new empty root and is deleted from the dict.">
+<svg viewBox="0 0 480 312" role="img" aria-label="Trace of lru_cache with maxsize 3: after calls 1, 2, 3 the list is root, 1, 2, 3. A hit on 1 moves it to the newest end. A miss on 4 when full stores 4 in the old root, and link 2, the oldest, becomes the new empty root and is deleted from the dict."><title>Trace of lru_cache with maxsize 3: after calls 1, 2, 3 the list is root, 1, 2, 3. A hit on 1 moves it to the newest end. A miss on 4 when full stores 4 in the old root, and link 2, the oldest, becomes the new empty root and is deleted from the dict.</title><desc>The list runs from the oldest link (right after root) to the newest (right before root); a hit moves a link to the newest end, and a full miss reuses the old root and turns the oldest link into the new root.</desc>
 <defs><marker id="d046bm0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="22">maxsize=3: oldest → newest</text>
 <text class="s" x="20" y="50">after f(1), f(2), f(3): now full</text>
@@ -133,7 +133,7 @@
 5. `cache_info()` reports hits/misses/maxsize/currsize. `cache_clear()` resets everything.
 
 <figure class="dg">
-<svg viewBox="0 0 480 490" role="img" aria-label="Flow of one call to the bounded wrapper: make the key, take the lock and look up the dict. On a hit, move the link and return. On a miss, count it, release the lock, call the function with no lock held, take the lock again, then skip, evict the oldest, or add a new link, and return the result.">
+<svg viewBox="0 0 480 490" role="img" aria-label="Flow of one call to the bounded wrapper: make the key, take the lock and look up the dict. On a hit, move the link and return. On a miss, count it, release the lock, call the function with no lock held, take the lock again, then skip, evict the oldest, or add a new link, and return the result."><title>Flow of one call to the bounded wrapper: make the key, take the lock and look up the dict. On a hit, move the link and return. On a miss, count it, release the lock, call the function with no lock held, take the lock again, then skip, evict the oldest, or add a new link, and return the result.</title><desc>The user function runs with no lock held, so another thread can compute the same key at the same time; the second lock step checks for that.</desc>
 <defs><marker id="d046cm0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="d046cm1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker><marker id="d046cm2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bx" x="140" y="30" width="200" height="32" rx="5"/>
 <text class="mono" x="240" y="50.9" text-anchor="middle">make_key(args, kwds)</text>

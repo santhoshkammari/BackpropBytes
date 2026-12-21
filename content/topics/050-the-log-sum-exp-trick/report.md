@@ -20,7 +20,7 @@ The log-sum-exp trick: computing `log(exp(a) + exp(b))` in a numerically stable 
 - Algorithm: computes `m = max(a)`, then `max + log(sum(exp(a - m)))`. The shift by max means the largest exponentiated entry is `exp(0) = 1`.
 
 <figure class="dg">
-<svg viewBox="0 0 480 380" role="img" aria-label="Worked trace for x = (20, 30, 40). Step 1: m = 40. Step 2: x minus m = (-20, -10, 0). Step 3: exp gives (2.1e-9, 4.5e-5, 1), the largest is exactly 1. Step 4: sum = 1.0000454. Step 5: m + log(sum) = 40.0000454. For x = 1000, the naive exp(1000) is inf so the result is inf; the shifted form gives 1000 + log(1) = 1000.">
+<svg viewBox="0 0 480 380" role="img" aria-label="Worked trace for x = (20, 30, 40). Step 1: m = 40. Step 2: x minus m = (-20, -10, 0). Step 3: exp gives (2.1e-9, 4.5e-5, 1), the largest is exactly 1. Step 4: sum = 1.0000454. Step 5: m + log(sum) = 40.0000454. For x = 1000, the naive exp(1000) is inf so the result is inf; the shifted form gives 1000 + log(1) = 1000."><title>Worked trace for x = (20, 30, 40). Step 1: m = 40. Step 2: x minus m = (-20, -10, 0). Step 3: exp gives (2.1e-9, 4.5e-5, 1), the largest is exactly 1. Step 4: sum = 1.0000454. Step 5: m + log(sum) = 40.0000454. For x = 1000, the naive exp(1000) is inf so the result is inf; the shifted form gives 1000 + log(1) = 1000.</title><desc>After the shift the biggest term is exactly 1, so the sum can never overflow and the max is added back at the end.</desc>
 <text class="h mono" x="20" y="22">x = (20, 30, 40)</text>
 <text class="s" x="20" y="61">1 find max</text>
 <rect class="bx" x="160" y="40" width="90" height="34" rx="4"/><text class="mono" x="205" y="62" text-anchor="middle">20</text>
@@ -60,7 +60,7 @@ The log-sum-exp trick: computing `log(exp(a) + exp(b))` in a numerically stable 
 - IEEE thresholds: `exp(1000) = inf` (float32), `exp(710) = inf` (float64).
 
 <figure class="dg">
-<svg viewBox="0 0 480 300" role="img" aria-label="Range of x where exp(x) is a normal finite number, drawn on an axis from -1000 to 1000. float32: from about -104 to 88.7; below it exp rounds to 0, above it gives inf. float64: from about -745 to 709.8. Both give inf at 1000 and 0 at -1000. After the max shift every input is 0 or below, so exp is at most 1.">
+<svg viewBox="0 0 480 300" role="img" aria-label="Range of x where exp(x) is a normal finite number, drawn on an axis from -1000 to 1000. float32: from about -104 to 88.7; below it exp rounds to 0, above it gives inf. float64: from about -745 to 709.8. Both give inf at 1000 and 0 at -1000. After the max shift every input is 0 or below, so exp is at most 1."><title>Range of x where exp(x) is a normal finite number, drawn on an axis from -1000 to 1000. float32: from about -104 to 88.7; below it exp rounds to 0, above it gives inf. float64: from about -745 to 709.8. Both give inf at 1000 and 0 at -1000. After the max shift every input is 0 or below, so exp is at most 1.</title><desc>float32 overflows past about 88.7 and float64 past about 709.8; the max shift moves every input to 0 or below, where exp can only shrink.</desc>
 <text class="h" x="20" y="22">Where exp(x) stays finite</text>
 <text class="s" x="20" y="56">float32</text>
 <rect class="bx" x="40" y="64" width="179" height="24"/><text class="s m" x="130" y="81" text-anchor="middle">→ 0</text>
@@ -197,7 +197,7 @@ def stable_logsumexp(x):
 6. **Gradient identity**: the gradient of `logsumexp` is the **softmax**. The softmax Jacobian is `I - ss^T`.
 
 <figure class="dg">
-<svg viewBox="0 0 480 350" role="img" aria-label="Worked example with logits z = (1, 2, 3). logsumexp(z) = 3.408. log_softmax = z minus LSE = (-2.41, -1.41, -0.41). Cross-entropy for true class 3 = LSE minus z3 = 0.408. The gradient of LSE with respect to z is softmax(z) = (0.090, 0.245, 0.665), which sums to 1.">
+<svg viewBox="0 0 480 350" role="img" aria-label="Worked example with logits z = (1, 2, 3). logsumexp(z) = 3.408. log_softmax = z minus LSE = (-2.41, -1.41, -0.41). Cross-entropy for true class 3 = LSE minus z3 = 0.408. The gradient of LSE with respect to z is softmax(z) = (0.090, 0.245, 0.665), which sums to 1."><title>Worked example with logits z = (1, 2, 3). logsumexp(z) = 3.408. log_softmax = z minus LSE = (-2.41, -1.41, -0.41). Cross-entropy for true class 3 = LSE minus z3 = 0.408. The gradient of LSE with respect to z is softmax(z) = (0.090, 0.245, 0.665), which sums to 1.</title><desc>One logsumexp feeds log_softmax and cross-entropy, and its gradient is exactly the softmax probabilities.</desc>
 <defs><marker id="d073a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="d073b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bx" x="140" y="18" width="200" height="36" rx="6"/>
 <text class="mono" x="240" y="41" text-anchor="middle">z = (1, 2, 3)</text>

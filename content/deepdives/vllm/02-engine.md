@@ -6,6 +6,8 @@
 
 ```mermaid
 flowchart LR
+    accTitle: In one picture
+    accDescr: Flowchart: Frontend process: API server or LLM class; AsyncLLM or LLMEngine; InputProcessor; OutputProcessor; IncrementalDetokenizer; EngineCoreClient; ...
     subgraph FE["Frontend process: API server or LLM class"]
         A["AsyncLLM or LLMEngine"]
         IP["InputProcessor"]
@@ -156,7 +158,7 @@ Tensors and numpy arrays get special handling in `enc_hook()`:
 - If an out-of-band consumer is set (`TensorIpcSender`), a tensor can go through a `torch.multiprocessing` queue in shared memory instead. Only a small dict handle goes in the message.
 
 <figure class="dg">
-<svg viewBox="0 0 520 330" role="img" aria-label="A request message is a ZMQ multipart message: engine identity frame, one type byte, the msgpack body, then extra raw buffer frames. Inside the body, data under 256 bytes is inline; a large array such as long prompt token ids is stored as a buffer index and sent as its own frame with zero copy.">
+<svg viewBox="0 0 520 330" role="img" aria-label="A request message is a ZMQ multipart message: engine identity frame, one type byte, the msgpack body, then extra raw buffer frames. Inside the body, data under 256 bytes is inline; a large array such as long prompt token ids is stored as a buffer index and sent as its own frame with zero copy."><title>A request message is a ZMQ multipart message: engine identity frame, one type byte, the msgpack body, then extra raw buffer frames. Inside the body, data under 256 bytes is inline; a large array such as long prompt token ids is stored as a buffer index and sent as its own frame with zero copy.</title><desc>Small data sits inline in the msgpack body; big arrays travel as separate frames with no copy.</desc>
 <defs><marker id="vl02b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="vl02ba" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="14" y="22">One ADD request on the wire</text>
 <rect class="bx" x="14" y="36" width="80" height="34" rx="5"/>
@@ -221,7 +223,7 @@ On the engine output side, `process_output_sockets()` reuses send buffers. It ca
 **Load balancing in `DPLBAsyncMPClient`.** For each engine the score is `max(client_count * inflight, waiting + running)`. If the engine has waiting requests, it adds `waiting * 6.0 * max(0, kv_cache_usage - 0.5)`. The lowest score wins. The scan starts at a rotating `eng_start_index` to break ties. The `waiting` and `running` counts come from the coordinator. A request with `data_parallel_rank` set goes to that rank directly.
 
 <figure class="dg">
-<svg viewBox="0 0 480 290" role="img" aria-label="Worked example of the DPLBAsyncMPClient score with client_count 1. Engine 0 has 3 in flight, 2 waiting, 4 running, KV usage 0.9: base max(3, 6) is 6, plus 2 times 6.0 times 0.4 equals 4.8, total 10.8. Engine 1 has 5 in flight, 0 waiting, 7 running, KV 0.95: score 7. Engine 1 has the lowest score and gets the request.">
+<svg viewBox="0 0 480 290" role="img" aria-label="Worked example of the DPLBAsyncMPClient score with client_count 1. Engine 0 has 3 in flight, 2 waiting, 4 running, KV usage 0.9: base max(3, 6) is 6, plus 2 times 6.0 times 0.4 equals 4.8, total 10.8. Engine 1 has 5 in flight, 0 waiting, 7 running, KV 0.95: score 7. Engine 1 has the lowest score and gets the request."><title>Worked example of the DPLBAsyncMPClient score with client_count 1. Engine 0 has 3 in flight, 2 waiting, 4 running, KV usage 0.9: base max(3, 6) is 6, plus 2 times 6.0 times 0.4 equals 4.8, total 10.8. Engine 1 has 5 in flight, 0 waiting, 7 running, KV 0.95: score 7. Engine 1 has the lowest score and gets the request.</title><desc>Waiting requests on a nearly full KV cache add a penalty, so engine 1 wins even with more running requests.</desc>
 <text class="s mono" x="20" y="22">score = max(c·inflight, waiting + running)</text>
 <text class="s mono" x="63" y="40">+ waiting · 6.0 · max(0, kv − 0.5)</text>
 <text class="s m" x="100" y="72">inflight 3, waiting 2, running 4, kv 0.9</text>
@@ -276,7 +278,7 @@ On the engine output side, `process_output_sockets()` reuses send buffers. It ca
 ZMQ IO and msgpack work release the GIL in large parts. So the IO threads overlap with the model step.
 
 <figure class="dg">
-<svg viewBox="0 0 480 546" role="img" aria-label="Inside the EngineCore process: the input thread reads the DEALER and XSUB sockets, decodes, builds Request objects and puts them on input_queue; aborts also go to aborts_queue. The main thread runs the busy loop and puts outputs on output_queue. The output thread encodes them and sends them on a PUSH socket per frontend.">
+<svg viewBox="0 0 480 546" role="img" aria-label="Inside the EngineCore process: the input thread reads the DEALER and XSUB sockets, decodes, builds Request objects and puts them on input_queue; aborts also go to aborts_queue. The main thread runs the busy loop and puts outputs on output_queue. The output thread encodes them and sends them on a PUSH socket per frontend."><title>Inside the EngineCore process: the input thread reads the DEALER and XSUB sockets, decodes, builds Request objects and puts them on input_queue; aborts also go to aborts_queue. The main thread runs the busy loop and puts outputs on output_queue. The output thread encodes them and sends them on a PUSH socket per frontend.</title><desc>Two IO threads decode and encode messages while the main thread keeps stepping the model.</desc>
 <defs><marker id="vl02a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="vl02aa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="vl02aw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bx" x="110" y="14" width="260" height="34" rx="5"/>
 <text class="s mono" x="240" y="35.2" text-anchor="middle">DEALER sockets + XSUB</text>
@@ -367,7 +369,7 @@ With pipeline parallelism (PP) or async scheduling, the engine keeps up to `batc
 4. If a deferred step exists and no queued step shares a request with it, compute its grammar bitmask now and submit its `sample_tokens()`.
 
 <figure class="dg">
-<svg viewBox="0 0 480 340" role="img" aria-label="step_with_batch_queue: if the queue is not full and the scheduler has work, schedule a new batch, start execute_model and sample_tokens without blocking, push it on the left and return without waiting. If the queue is full, pop the oldest batch from the right, wait for its output, apply aborts and call update_from_output.">
+<svg viewBox="0 0 480 340" role="img" aria-label="step_with_batch_queue: if the queue is not full and the scheduler has work, schedule a new batch, start execute_model and sample_tokens without blocking, push it on the left and return without waiting. If the queue is full, pop the oldest batch from the right, wait for its output, apply aborts and call update_from_output."><title>step_with_batch_queue: if the queue is not full and the scheduler has work, schedule a new batch, start execute_model and sample_tokens without blocking, push it on the left and return without waiting. If the queue is full, pop the oldest batch from the right, wait for its output, apply aborts and call update_from_output.</title><desc>New batches enter on the left without waiting; the oldest batch leaves on the right and is finished.</desc>
 <defs><marker id="vl02c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="vl02ca" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="vl02co" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bx" x="170" y="14" width="140" height="34" rx="17"/>
 <text x="240" y="35.9" text-anchor="middle">queue full?</text>
@@ -457,7 +459,7 @@ On the frontend side, one engine step gives one `EngineCoreOutputs` per frontend
 **Hold-back for streaming.** If stop strings exist and are not included in output, `stop_buffer_length = max(len(s) for s in stop) - 1`. `get_next_output_text()` holds back that many characters until the request finishes. So a partial stop string is never streamed to the user.
 
 <figure class="dg">
-<svg viewBox="0 0 480 330" role="img" aria-label="Worked example with stop string END. The hold-back is 3 minus 1 equals 2 characters. After token &#x27; is 4.&#x27; the user gets &#x27;The answer is &#x27; and 2 characters wait. After &#x27; EN&#x27; the user gets &#x27;4. &#x27; and &#x27;EN&#x27; waits. After &#x27;D&#x27; the text ends with END, so it is cut, the request finishes with reason STOP and the frontend sends an ABORT to the engine.">
+<svg viewBox="0 0 480 330" role="img" aria-label="Worked example with stop string END. The hold-back is 3 minus 1 equals 2 characters. After token &#x27; is 4.&#x27; the user gets &#x27;The answer is &#x27; and 2 characters wait. After &#x27; EN&#x27; the user gets &#x27;4. &#x27; and &#x27;EN&#x27; waits. After &#x27;D&#x27; the text ends with END, so it is cut, the request finishes with reason STOP and the frontend sends an ABORT to the engine."><title>Worked example with stop string END. The hold-back is 3 minus 1 equals 2 characters. After token ' is 4.' the user gets 'The answer is ' and 2 characters wait. After ' EN' the user gets '4. ' and 'EN' waits. After 'D' the text ends with END, so it is cut, the request finishes with reason STOP and the frontend sends an ABORT to the engine.</title><desc>The last 2 characters wait until the frontend knows they are not part of END, so a partial stop string never reaches the user.</desc>
 <text class="h" x="20" y="22">stop = ["END"]: hold back 3 − 1 = 2 chars</text>
 <text class="s m" x="20" y="52">new token</text>
 <text class="s m" x="130" y="52">text: sent | held back</text>
@@ -504,7 +506,7 @@ In `AsyncLLM.add_request()` (and the same in `LLMEngine.add_request()`):
 5. Register all children in `OutputProcessor` with the same queue. Then send each child to the engine as a normal request.
 
 <figure class="dg">
-<svg viewBox="0 0 480 420" role="img" aria-label="One request with n equals 3 and seed 42 becomes three child requests 0_abc, 1_abc and 2_abc with n equal 1 and seeds 42, 43 and 44. The engine core sees three normal requests. On output, streaming modes pass each child output on at once by index; FINAL_ONLY waits in output_aggregator until all three finish and returns one RequestOutput.">
+<svg viewBox="0 0 480 420" role="img" aria-label="One request with n equals 3 and seed 42 becomes three child requests 0_abc, 1_abc and 2_abc with n equal 1 and seeds 42, 43 and 44. The engine core sees three normal requests. On output, streaming modes pass each child output on at once by index; FINAL_ONLY waits in output_aggregator until all three finish and returns one RequestOutput."><title>One request with n equals 3 and seed 42 becomes three child requests 0_abc, 1_abc and 2_abc with n equal 1 and seeds 42, 43 and 44. The engine core sees three normal requests. On output, streaming modes pass each child output on at once by index; FINAL_ONLY waits in output_aggregator until all three finish and returns one RequestOutput.</title><desc>The frontend fans n out into child requests; the engine never sees n.</desc>
 <defs><marker id="vl02e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="vl02ea" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="vl02eo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bxa" x="110" y="14" width="260" height="50" rx="5"/>
 <text class="s mono" x="240" y="35.2" text-anchor="middle">ParentRequest("abc")</text>
@@ -605,6 +607,8 @@ When `multimodal_config.mm_tensor_ipc == "torch_shm"`, `launch_core_engines()` m
 
 ```mermaid
 sequenceDiagram
+    accTitle: Sequence of one request across processes
+    accDescr: Sequence: generate(prompt, params, id); InputProcessor.process_inputs to EngineCoreRequest; assign_request_id and check_admission; OutputProcessor.add_request makes RequestState ...
     participant U as Client
     participant G as AsyncLLM_generate
     participant OH as output_handler_task
@@ -642,6 +646,8 @@ sequenceDiagram
 
 ```mermaid
 flowchart TD
+    accTitle: Busy loop flow
+    accDescr: Flowchart: run_busy_loop(); _handle_shutdown() says keep running?; raise SystemExit; _process_input_queue(); has_work()?; block on input_queue.get(); ...
     S["run_busy_loop()"] --> H{"_handle_shutdown() says keep running?"}
     H -- "no" --> X["raise SystemExit"]
     H -- "yes" --> P["_process_input_queue()"]

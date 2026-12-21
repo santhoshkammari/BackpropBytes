@@ -10,6 +10,8 @@ Words must become dense vectors where nearby means similar. This section goes fr
 
 ```mermaid
 flowchart LR
+    accTitle: Embeddings & Tokenization
+    accDescr: Flowchart: One-hot no meaning, huge; Word2Vec Skip-gram and CBOW; GloVe global co-occurrence; FastText character n-grams; ELMo and BERT contextual vectors; Subword tokenizers BPE, ...
   A["One-hot<br/>no meaning, huge"] --> B["Word2Vec<br/>Skip-gram and CBOW"]
   B --> C["GloVe<br/>global co-occurrence"]
   C --> D["FastText<br/>character n-grams"]
@@ -49,7 +51,7 @@ Second problem: scale. Real English vocabulary has 50,000 to 100,000 words. Each
 Need representation where "love" and "great" sit close, "hate" and "boring" sit close, "love" and "boring" sit far. Geometry should mirror meaning. **Word embeddings** do this: dense vectors, usually 100 to 300 dimensions, where proximity encodes similarity.
 
 <figure class="dg">
-<svg viewBox="0 0 480 286" role="img" aria-label="Left: a 5 by 5 one-hot grid with ones on the diagonal, so every pair of words has dot product 0. Right: a dense 2-D sketch where love and great sit close together, hate and boring sit close together, and movie sits apart.">
+<svg viewBox="0 0 480 286" role="img" aria-label="Left: a 5 by 5 one-hot grid with ones on the diagonal, so every pair of words has dot product 0. Right: a dense 2-D sketch where love and great sit close together, hate and boring sit close together, and movie sits apart."><title>Left: a 5 by 5 one-hot grid with ones on the diagonal, so every pair of words has dot product 0. Right: a dense 2-D sketch where love and great sit close together, hate and boring sit close together, and movie sits apart.</title><desc>One-hot vectors are all equally far apart. Dense embeddings put words with similar meaning close together.</desc>
 <text class="h" x="20" y="22">One-hot: 5 dims</text>
 <text class="h" x="262" y="22">Embedding: dense</text>
 <text class="s" x="93.0" y="94" transform="rotate(-60 93.0 94)">love</text>
@@ -169,7 +171,7 @@ That is Skip-gram. Simple task. Strong result. Vectors capture semantic structur
 Model averages context word embeddings into one vector — "bag of words" part. Word order inside context window gets dropped. Averaged vector predicts center word.
 
 <figure class="dg">
-<svg viewBox="0 0 480 316" role="img" aria-label="Sentence I love this great movie with a window around great; the context words are love, this and movie. Skip-gram takes great and predicts each of the three context words. CBOW averages the three context embeddings and predicts great.">
+<svg viewBox="0 0 480 316" role="img" aria-label="Sentence I love this great movie with a window around great; the context words are love, this and movie. Skip-gram takes great and predicts each of the three context words. CBOW averages the three context embeddings and predicts great."><title>Sentence I love this great movie with a window around great; the context words are love, this and movie. Skip-gram takes great and predicts each of the three context words. CBOW averages the three context embeddings and predicts great.</title><desc>Skip-gram predicts the neighbors from the center word. CBOW averages the neighbors to predict the center word.</desc>
 <defs><marker id="b1102b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="b1102b2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bx" x="20" y="36" width="28.4" height="30" rx="4"/>
 <text class="m" x="34.2" y="56.0" text-anchor="middle">I</text>
@@ -237,7 +239,7 @@ For each real pair — like ("great", "movie") — sample k random words that al
 ```
 
 <figure class="dg">
-<svg viewBox="0 0 480 334" role="img" aria-label="Top: full softmax compares the great vector with all 100,000 words, cost O of V. Bottom: negative sampling compares great with one real context word, movie, pushed up, and three noise words, elephant, Tuesday and carburetor, pushed down.">
+<svg viewBox="0 0 480 334" role="img" aria-label="Top: full softmax compares the great vector with all 100,000 words, cost O of V. Bottom: negative sampling compares great with one real context word, movie, pushed up, and three noise words, elephant, Tuesday and carburetor, pushed down."><title>Top: full softmax compares the great vector with all 100,000 words, cost O of V. Bottom: negative sampling compares great with one real context word, movie, pushed up, and three noise words, elephant, Tuesday and carburetor, pushed down.</title><desc>Instead of scoring the whole vocabulary, each step scores one real pair and k noise pairs.</desc>
 <defs><marker id="b1102c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b1102c2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker><marker id="b1102c3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="22">Full softmax: score every word</text>
 <rect class="bxa" x="20" y="40" width="80" height="30" rx="5"/><text class="s" x="60" y="59.3" text-anchor="middle">v_great</text>
@@ -371,7 +373,7 @@ Feel pain in movie review analyzer. User writes: "unbelievably loveable cinemato
 ```
 
 <figure class="dg">
-<svg viewBox="0 0 480 320" role="img" aria-label="The word loving with boundary marks becomes 6 character 3-grams, 12 more n-grams of length 4 to 6, and the whole word. Their 19 vectors are summed into the word vector.">
+<svg viewBox="0 0 480 320" role="img" aria-label="The word loving with boundary marks becomes 6 character 3-grams, 12 more n-grams of length 4 to 6, and the whole word. Their 19 vectors are summed into the word vector."><title>The word loving with boundary marks becomes 6 character 3-grams, 12 more n-grams of length 4 to 6, and the whole word. Their 19 vectors are summed into the word vector.</title><desc>FastText builds a word vector by adding up the vectors of its character n-grams, so related and unseen words share parts.</desc>
 <defs><marker id="b1102e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="22">FastText: a word is a bag of n-grams</text>
 <rect class="bxw" x="20" y="36" width="28" height="30"/><text class="mono" x="34" y="56" text-anchor="middle">&lt;</text>
@@ -452,7 +454,7 @@ Final embedding is learned weighted mix of all three layers. Key trick: downstre
 Now "bank" in "I deposited money at the bank" gets vector shaped by "deposited" and "money." "Bank" in "I sat on the river bank" gets different vector shaped by "river." Same word. Different representations. That is contextual embedding.
 
 <figure class="dg">
-<svg viewBox="0 0 480 290" role="img" aria-label="Left: a static model looks up one row for bank, so both sentences get the same vector with the senses mixed. Right: a contextual model reads each whole sentence and gives bank one vector for the money sense and another for the river sense.">
+<svg viewBox="0 0 480 290" role="img" aria-label="Left: a static model looks up one row for bank, so both sentences get the same vector with the senses mixed. Right: a contextual model reads each whole sentence and gives bank one vector for the money sense and another for the river sense."><title>Left: a static model looks up one row for bank, so both sentences get the same vector with the senses mixed. Right: a contextual model reads each whole sentence and gives bank one vector for the money sense and another for the river sense.</title><desc>A lookup table gives "bank" one vector everywhere. A contextual model gives it a new vector in each sentence.</desc>
 <defs><marker id="b1102f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b1102f2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="22">Static: Word2Vec</text>
 <text class="h" x="262" y="22">Contextual: ELMo, BERT</text>
@@ -517,7 +519,7 @@ Could go other way: **character-level tokenization**. Make every letter, space, 
 **Subword tokenization** is sweet spot. Keep common words whole — "the," "movie," "great" stay single tokens. Split rare words into reusable pieces — "unbelievably" becomes "un" + "believ" + "ably." Pieces carry meaning and can be reused. "Unbreakable" shares "un" and "able" with other words. Like Lego bricks: many words, small reusable parts.
 
 <figure class="dg">
-<svg viewBox="0 0 480 276" role="img" aria-label="The word unbelievably cut three ways: at word level it becomes the unknown token; at character level it becomes 12 tokens; with subwords it becomes un, believ and ably.">
+<svg viewBox="0 0 480 276" role="img" aria-label="The word unbelievably cut three ways: at word level it becomes the unknown token; at character level it becomes 12 tokens; with subwords it becomes un, believ and ably."><title>The word unbelievably cut three ways: at word level it becomes the unknown token; at character level it becomes 12 tokens; with subwords it becomes un, believ and ably.</title><desc>Words lose rare words, characters make long sequences, subwords keep both short and complete.</desc>
 <text class="h" x="20" y="22">Three ways to cut "unbelievably"</text>
 <text class="s m" x="20" y="48">word level (50,000 words)</text>
 <rect class="bxw" x="20" y="56" width="62.0" height="30" rx="4"/>
@@ -584,7 +586,7 @@ Walk through movie words. Suppose training corpus contains four words with these
 Count every adjacent pair across words, weighted by frequency. Pair ("o", "v") appears in "loved" 50 times, "love" 40, "movie" 60, "movies" 30 = 180 total. Most frequent pair. Merge it.
 
 <figure class="dg">
-<svg viewBox="0 0 480 306" role="img" aria-label="Horizontal bar chart of adjacent pair counts in the corpus loved 50, love 40, movie 60, movies 30: o v 180, e end-mark 100, then l o, m o, v e, v i and i e at 90 each, e d 50. The pair o v is merged first.">
+<svg viewBox="0 0 480 306" role="img" aria-label="Horizontal bar chart of adjacent pair counts in the corpus loved 50, love 40, movie 60, movies 30: o v 180, e end-mark 100, then l o, m o, v e, v i and i e at 90 each, e d 50. The pair o v is merged first."><title>Horizontal bar chart of adjacent pair counts in the corpus loved 50, love 40, movie 60, movies 30: o v 180, e end-mark 100, then l o, m o, v e, v i and i e at 90 each, e d 50. The pair o v is merged first.</title><desc>BPE counts every adjacent pair, weighted by word frequency, and merges the most frequent one: o v, seen 180 times.</desc>
 <text class="h" x="20" y="22">Pair counts before merge 1</text>
 <text class="mono" x="20" y="54">o v</text>
 <rect class="bxa" x="70" y="38" width="300.0" height="22"/>
@@ -748,7 +750,7 @@ More recent models often use **Rotary Position Embeddings** (RoPE), including LL
 Regardless of method, final model input combines token embedding and positional embedding. Token embedding says *what* token is. Positional embedding says *where* token sits. Need both.
 
 <figure class="dg">
-<svg viewBox="0 0 480 342" role="img" aria-label="Token ids of shape T look up a token table of shape V by d, giving a T by d what tensor. Positions 0 to T minus 1 look up a position table of shape max_len by d, giving a T by d where tensor. The two are added and go to the Transformer.">
+<svg viewBox="0 0 480 342" role="img" aria-label="Token ids of shape T look up a token table of shape V by d, giving a T by d what tensor. Positions 0 to T minus 1 look up a position table of shape max_len by d, giving a T by d where tensor. The two are added and go to the Transformer."><title>Token ids of shape T look up a token table of shape V by d, giving a T by d what tensor. Positions 0 to T minus 1 look up a position table of shape max_len by d, giving a T by d where tensor. The two are added and go to the Transformer.</title><desc>Each token's vector is its token embedding plus its position embedding, both of shape (T, d).</desc>
 <defs><marker id="b1102i" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b1102i2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="22">Token IDs to model input</text>
 <rect class="bx" x="20" y="40" width="200" height="30" rx="5"/><text class="s" x="120" y="59.3" text-anchor="middle">token ids: (T,)</text>

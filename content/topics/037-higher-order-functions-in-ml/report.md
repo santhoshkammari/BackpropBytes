@@ -41,7 +41,7 @@ Higher-order functions (`map`, `filter`, `reduce`) are the functional pattern fo
 - The vectorized replacement: `s = np.sum(f(x))` — "map+reduce" → `np.sum`+`f(x)`.
 
 <figure class="dg">
-<svg viewBox="0 0 480 392" role="img" aria-label="Worked run of midpoint with f(x) = x squared, a=0, b=1, n=4: map yields 0.015625, 0.140625, 0.390625, 0.765625 one at a time; reduce adds them into res: 0, 0.015625, 0.15625, 0.546875, 1.3125; h times s gives 0.328125. np.sum(f(x)) gives the same 1.3125 in one call.">
+<svg viewBox="0 0 480 392" role="img" aria-label="Worked run of midpoint with f(x) = x squared, a=0, b=1, n=4: map yields 0.015625, 0.140625, 0.390625, 0.765625 one at a time; reduce adds them into res: 0, 0.015625, 0.15625, 0.546875, 1.3125; h times s gives 0.328125. np.sum(f(x)) gives the same 1.3125 in one call."><title>Worked run of midpoint with f(x) = x squared, a=0, b=1, n=4: map yields 0.015625, 0.140625, 0.390625, 0.765625 one at a time; reduce adds them into res: 0, 0.015625, 0.15625, 0.546875, 1.3125; h times s gives 0.328125. np.sum(f(x)) gives the same 1.3125 in one call.</title><desc>reduce keeps one running value, res, and adds each mapped value in turn; np.sum(f(x)) gets the same sum in one vectorized call.</desc>
 <defs><marker id="d048am0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="d048am1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="22">midpoint(f, 0, 1, 4), f(x) = x²</text>
 <text class="s m" x="20" y="42">h = 0.25, x = 0.125 0.375 0.625 0.875</text>
@@ -114,7 +114,7 @@ Higher-order functions (`map`, `filter`, `reduce`) are the functional pattern fo
 | Loss | — | — | `np.sum(loss)` |
 
 <figure class="dg">
-<svg viewBox="0 0 480 308" role="img" aria-label="Pipeline on four samples 3, -1, 2, -4: map f(x) = 2x gives 6, -2, 4, -8; filter keeps values above 0, so 6 and 4 stay; reduce sums them to 10.">
+<svg viewBox="0 0 480 308" role="img" aria-label="Pipeline on four samples 3, -1, 2, -4: map f(x) = 2x gives 6, -2, 4, -8; filter keeps values above 0, so 6 and 4 stay; reduce sums them to 10."><title>Pipeline on four samples 3, -1, 2, -4: map f(x) = 2x gives 6, -2, 4, -8; filter keeps values above 0, so 6 and 4 stay; reduce sums them to 10.</title><desc>map keeps the count, filter drops the items that fail the gate, and reduce folds what is left into one number.</desc>
 <defs><marker id="d048bm0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="d048bm1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="22">map → filter → reduce on 4 samples</text>
 <text class="s m" x="20" y="60">samples</text>

@@ -6,6 +6,8 @@
 
 ```mermaid
 flowchart TD
+    accTitle: In one picture
+    accDescr: Flowchart: EngineCore.add_request(); Scheduler.add_request(); waiting queues: waiting, kv_holding_waiting, async_kv_waiting; EngineCore.step(); Scheduler.schedule(); 1. loop over ...
     AR["EngineCore.add_request()"] --> ADD["Scheduler.add_request()"]
     ADD --> WQ["waiting queues: waiting, kv_holding_waiting, async_kv_waiting"]
     LOOP["EngineCore.step()"] --> SCH["Scheduler.schedule()"]
@@ -56,7 +58,7 @@ A long prompt can get only part of its tokens in one step. That is chunked prefi
 The same rule covers prefix caching (start with a higher `num_computed_tokens`) and speculative decoding (more tokens to catch up).
 
 <figure class="dg">
-<svg viewBox="0 0 480 290" role="img" aria-label="Four requests as bars. The computed part is in the KV cache. Each step schedules the gap up to num_tokens_with_spec: a chunk of a 5000-token prompt, the rest after a prefix hit, 1 token for a decode, 1 plus k for spec decode.">
+<svg viewBox="0 0 480 290" role="img" aria-label="Four requests as bars. The computed part is in the KV cache. Each step schedules the gap up to num_tokens_with_spec: a chunk of a 5000-token prompt, the rest after a prefix hit, 1 token for a decode, 1 plus k for spec decode."><title>Four requests as bars. The computed part is in the KV cache. Each step schedules the gap up to num_tokens_with_spec: a chunk of a 5000-token prompt, the rest after a prefix hit, 1 token for a decode, 1 plus k for spec decode.</title><desc>There is no prefill or decode phase: each step gives every request some of the gap between num_computed_tokens and num_tokens_with_spec.</desc>
 <text class="h" x="20" y="24">Each step: computed catches up</text>
 <text class="s m" x="130" y="48">0</text>
 <text class="s m mono" x="460" y="48" text-anchor="end">num_tokens_with_spec</text>
@@ -126,6 +128,8 @@ With async scheduling or pipeline parallelism, the engine uses `EngineCore.step_
 
 ```mermaid
 sequenceDiagram
+    accTitle: 1. Where the scheduler sits in the engine loop
+    accDescr: Sequence: "schedule(throttle_prefills)"; "allocate_slots() per request"; "new blocks or None"; "SchedulerOutput"; "execute_model(scheduler_output)"; ...
     participant EC as "EngineCore"
     participant S as "Scheduler"
     participant KV as "KVCacheManager"
@@ -160,6 +164,8 @@ sequenceDiagram
 
 ```mermaid
 flowchart LR
+    accTitle: 2. The Request object and its states
+    accDescr: Flowchart: new Request; WAITING; WAITING_FOR_STRUCTURED_OUTPUT_GRAMMAR; RUNNING; WAITING_FOR_REMOTE_KVS; PREEMPTED; ...
     NEW["new Request"] --> W["WAITING"]
     NEW --> G["WAITING_FOR_STRUCTURED_OUTPUT_GRAMMAR"]
     G -->|"grammar compiled"| W
@@ -197,7 +203,7 @@ All three waiting queues come from `create_request_queue(policy, tally)` in `req
 `Scheduler._enqueue_waiting_request()` picks the queue: blocked status → also add to `deferred_waiting`; holds KV blocks → `kv_holding_waiting`; connector may load async and a load limit is set → `async_kv_waiting`; else → `waiting`.
 
 <figure class="dg">
-<svg viewBox="0 0 480 380" role="img" aria-label="Decision chain in _enqueue_waiting_request: a blocked request is also added to deferred_waiting; a request that holds KV blocks goes to kv_holding_waiting; a request the connector may load async with a load limit goes to async_kv_waiting; all others go to waiting.">
+<svg viewBox="0 0 480 380" role="img" aria-label="Decision chain in _enqueue_waiting_request: a blocked request is also added to deferred_waiting; a request that holds KV blocks goes to kv_holding_waiting; a request the connector may load async with a load limit goes to async_kv_waiting; all others go to waiting."><title>Decision chain in _enqueue_waiting_request: a blocked request is also added to deferred_waiting; a request that holds KV blocks goes to kv_holding_waiting; a request the connector may load async with a load limit goes to async_kv_waiting; all others go to waiting.</title><desc>Three checks pick one of three waiting queues; a blocked request is also put in the deferred_waiting set.</desc>
 <defs><marker id="vl03a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="vl03b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="24">Where a waiting request goes</text>
 <rect class="bxa" x="20" y="40" width="240" height="34" rx="5"/><text class="s mono" x="140" y="62" text-anchor="middle">_enqueue_waiting_request()</text>
@@ -289,7 +295,7 @@ If it fails, the loop `break`s. One exception: under PRIORITY, if the request pr
 This part runs only if **no request was preempted** in part 1 and the state is not `PAUSED_ALL`. The reason: if memory was so short that a running request lost its blocks, admitting new work makes no sense.
 
 <figure class="dg">
-<svg viewBox="0 0 480 262" role="img" aria-label="Example step with a token budget of 2048. Part 1 gives three decodes 1 token each and a spec decode 1 plus 3. Part 2 gives a waiting 5000-token prompt a 2041-token chunk. A second waiting request gets nothing.">
+<svg viewBox="0 0 480 262" role="img" aria-label="Example step with a token budget of 2048. Part 1 gives three decodes 1 token each and a spec decode 1 plus 3. Part 2 gives a waiting 5000-token prompt a 2041-token chunk. A second waiting request gets nothing."><title>Example step with a token budget of 2048. Part 1 gives three decodes 1 token each and a spec decode 1 plus 3. Part 2 gives a waiting 5000-token prompt a 2041-token chunk. A second waiting request gets nothing.</title><desc>Running requests take their tokens first; waiting requests share what is left, and a long prompt gets only a chunk.</desc>
 <text class="h" x="20" y="24">One step's token budget (example)</text>
 <text class="s m" x="20" y="44">token_budget = 2048 (class default), not to scale</text>
 <text class="s ok" x="76" y="72" text-anchor="middle">part 1</text>
@@ -391,7 +397,7 @@ It also clears `finished_req_ids` and `reset_preempted_req_ids` by assigning new
 So vLLM v1 preemption is always **recompute**. There is no swap to CPU in this code. When the request comes back, the prefix cache often still holds its blocks (freed blocks stay cached until evicted). The lookup in step 6.5 then finds them, so the real recompute cost is often small. The prompt plus all generated tokens are re-prefilled from `request.num_tokens`.
 
 <figure class="dg">
-<svg viewBox="0 0 480 330" role="img" aria-label="FCFS preemption: allocate_slots returns None, so the newest running request D is preempted. Its blocks are freed, status becomes PREEMPTED, num_computed_tokens becomes 0, and it goes to the front of the waiting queue.">
+<svg viewBox="0 0 480 330" role="img" aria-label="FCFS preemption: allocate_slots returns None, so the newest running request D is preempted. Its blocks are freed, status becomes PREEMPTED, num_computed_tokens becomes 0, and it goes to the front of the waiting queue."><title>FCFS preemption: allocate_slots returns None, so the newest running request D is preempted. Its blocks are freed, status becomes PREEMPTED, num_computed_tokens becomes 0, and it goes to the front of the waiting queue.</title><desc>When allocate_slots() fails, the newest running request loses its blocks and goes to the front of waiting with zero computed tokens.</desc>
 <defs><marker id="vl03c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="24">Preemption (FCFS): recompute, not swap</text>
 <text class="s" x="20" y="70">running</text>
@@ -438,7 +444,7 @@ Two limits exist. Both come from `compute_mm_encoder_budget()` in `vllm/v1/core/
 - If it does not fit: the chunk stops just before the item (`num_new_tokens = start_pos - num_computed_tokens`). If the chunk already starts inside the item, `num_new_tokens = 0`. The code comment: encoder inputs are processed together, because the encoder usually uses bidirectional attention.
 
 <figure class="dg">
-<svg viewBox="0 0 480 292" role="img" aria-label="A planned chunk overlaps an image item that does not fit the encoder budget or cache. The chunk is cut to stop at the image start. If the chunk starts inside the image, num_new_tokens is 0.">
+<svg viewBox="0 0 480 292" role="img" aria-label="A planned chunk overlaps an image item that does not fit the encoder budget or cache. The chunk is cut to stop at the image start. If the chunk starts inside the image, num_new_tokens is 0."><title>A planned chunk overlaps an image item that does not fit the encoder budget or cache. The chunk is cut to stop at the image start. If the chunk starts inside the image, num_new_tokens is 0.</title><desc>If an image in the chunk does not fit the encoder budget or cache, the chunk is cut to end where the image starts.</desc>
 <text class="h" x="20" y="24">Chunk stops before an image</text>
 <text class="s m" x="140" y="44" text-anchor="middle">num_computed</text>
 <text class="s m" x="250" y="44" text-anchor="middle">start_pos</text>
@@ -557,7 +563,7 @@ Spec decode uses a fast drafter to guess k tokens. The target model checks all k
 - `dynamic_sd_lookup` (from `num_speculative_tokens_per_batch_size`) picks k by batch size and puts it in `num_spec_tokens_to_schedule`.
 
 <figure class="dg">
-<svg viewBox="0 0 480 336" role="img" aria-label="Worked example with k equal 3 drafts. schedule gives 4 tokens and moves num_computed from 99 to 103. The GPU returns 2 tokens, so 1 draft is accepted and 2 rejected. update_from_output sets num_computed to 101 and num_tokens to 102.">
+<svg viewBox="0 0 480 336" role="img" aria-label="Worked example with k equal 3 drafts. schedule gives 4 tokens and moves num_computed from 99 to 103. The GPU returns 2 tokens, so 1 draft is accepted and 2 rejected. update_from_output sets num_computed to 101 and num_tokens to 102."><title>Worked example with k equal 3 drafts. schedule gives 4 tokens and moves num_computed from 99 to 103. The GPU returns 2 tokens, so 1 draft is accepted and 2 rejected. update_from_output sets num_computed to 101 and num_tokens to 102.</title><desc>The counter moves forward at schedule time, then rejected drafts are taken back after the GPU step.</desc>
 <defs><marker id="vl03d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="24">Spec decode counters (example, k = 3)</text>
 <text class="s m" x="20" y="46">start: num_tokens = 100, num_computed = 99</text>

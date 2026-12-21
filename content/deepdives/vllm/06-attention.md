@@ -6,6 +6,8 @@
 
 ```mermaid
 flowchart TD
+    accTitle: In one picture
+    accDescr: Flowchart: Model layer, e.g. LlamaAttention; Attention.forward(); unified_kv_cache_update custom op; unified_attention_with_output custom op; ForwardContext: attn_metadata, ...
     M["Model layer, e.g. LlamaAttention"] --> A["Attention.forward()"]
     A --> U1["unified_kv_cache_update custom op"]
     A --> U2["unified_attention_with_output custom op"]
@@ -191,7 +193,7 @@ slot         = block_number * block_size + position % block_size
 ```
 
 <figure class="dg">
-<svg viewBox="0 0 480 392" role="img" aria-label="Worked example with block size 64: position 130 gives block index 2 and offset 2. Entry 2 of the block table row is block 7, so the slot is 7 times 64 plus 2, which is 450.">
+<svg viewBox="0 0 480 392" role="img" aria-label="Worked example with block size 64: position 130 gives block index 2 and offset 2. Entry 2 of the block table row is block 7, so the slot is 7 times 64 plus 2, which is 450."><title>Worked example with block size 64: position 130 gives block index 2 and offset 2. Entry 2 of the block table row is block 7, so the slot is 7 times 64 plus 2, which is 450.</title><desc>Block index picks an entry of the block table row; the slot is that block number × 64 plus the offset.</desc>
 <defs><marker id="vl06a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="vl06b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="22">Slot of one token (block_size = 64)</text>
 <rect class="bxa" x="175" y="36" width="130" height="32" rx="5"/><text x="240" y="57" text-anchor="middle">position 130</text>
@@ -278,7 +280,7 @@ How backends read the 4D view:
 | `ROCM_ATTN` | Declares `LHBNC`/`LBHNC`; `PagedAttention.split_kv_cache()` views K as `[B, H, D/x, N, x]` and V as `[B, H, D, N]` |
 
 <figure class="dg">
-<svg viewBox="0 0 480 360" role="img" aria-label="One block of a layer's KV cache. For each token slot and each head, K and V sit next to each other in the last dimension C. transpose and split give key_cache and value_cache views of shape B, N, H, D with no copy.">
+<svg viewBox="0 0 480 360" role="img" aria-label="One block of a layer's KV cache. For each token slot and each head, K and V sit next to each other in the last dimension C. transpose and split give key_cache and value_cache views of shape B, N, H, D with no copy."><title>One block of a layer's KV cache. For each token slot and each head, K and V sit next to each other in the last dimension C. transpose and split give key_cache and value_cache views of shape B, N, H, D with no copy.</title><desc>K and V of one token and head are packed together; FLASH_ATTN splits the last dimension into two views without copying.</desc>
 <defs><marker id="vl06c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="22">One layer's cache, one block</text>
 <text class="s m" x="20" y="42">view [B, H, N, C], C = (head_size + head_size_v) × bytes</text>
@@ -382,7 +384,7 @@ The meaning of the main fields (diagram from the comment in `FlashAttentionMetad
 - `causal`: `True`, `False`, or a per-request int32 tensor.
 
 <figure class="dg">
-<svg viewBox="0 0 480 334" role="img" aria-label="Example batch. r0 has 9 cached tokens and 1 new, r1 has 5 cached and 1 new, r2 has 3 cached and 4 new. The 6 new tokens sit in one flat query tensor. query_start_loc is 0, 1, 2, 6 and seq_lens is 10, 6, 7. The first 2 tokens are decodes, the rest is prefill.">
+<svg viewBox="0 0 480 334" role="img" aria-label="Example batch. r0 has 9 cached tokens and 1 new, r1 has 5 cached and 1 new, r2 has 3 cached and 4 new. The 6 new tokens sit in one flat query tensor. query_start_loc is 0, 1, 2, 6 and seq_lens is 10, 6, 7. The first 2 tokens are decodes, the rest is prefill."><title>Example batch. r0 has 9 cached tokens and 1 new, r1 has 5 cached and 1 new, r2 has 3 cached and 4 new. The 6 new tokens sit in one flat query tensor. query_start_loc is 0, 1, 2, 6 and seq_lens is 10, 6, 7. The first 2 tokens are decodes, the rest is prefill.</title><desc>All new tokens share one flat tensor; query_start_loc marks where each request starts, and seq_lens counts cached plus new tokens.</desc>
 <text class="h" x="20" y="22">Example: 2 decodes + 1 prefill chunk</text>
 <text class="s" x="20" y="60">r0</text><text class="s" x="20" y="90">r1</text><text class="s" x="20" y="120">r2</text>
 <rect class="bx" x="50" y="44" width="20" height="22"/>
@@ -442,7 +444,7 @@ A prefill chunk is a request with a large `query_len` and maybe some context.
 So one call handles both.
 
 <figure class="dg">
-<svg viewBox="0 0 480 332" role="img" aria-label="Causal mask for a prefill chunk with 3 cached tokens and 4 new tokens. The query at position 3 sees keys 0 to 3, the query at position 6 sees keys 0 to 6. A decode request has one query row that sees all 10 keys.">
+<svg viewBox="0 0 480 332" role="img" aria-label="Causal mask for a prefill chunk with 3 cached tokens and 4 new tokens. The query at position 3 sees keys 0 to 3, the query at position 6 sees keys 0 to 6. A decode request has one query row that sees all 10 keys."><title>Causal mask for a prefill chunk with 3 cached tokens and 4 new tokens. The query at position 3 sees keys 0 to 3, the query at position 6 sees keys 0 to 6. A decode request has one query row that sees all 10 keys.</title><desc>The mask is aligned to the end of the sequence, so a decode row sees everything and a prefill row sees the cache plus its own past.</desc>
 <text class="h" x="20" y="22">End-aligned causal mask</text>
 <text class="s m" x="120" y="44">r2: ctx 3, new 4, seq_len 7; key position:</text>
 <text class="s m" x="135" y="64" text-anchor="middle">0</text>
@@ -533,7 +535,7 @@ It then loops over KV tiles, loading K/V through the block table, with online so
 If the batch is decode-heavy and small, it uses a **3D split-K** grid: several programs share one sequence's KV, write partial results to `softmax_segm_output/max/expsum`, and `reduce_segments` merges them.
 
 <figure class="dg">
-<svg viewBox="0 0 480 352" role="img" aria-label="Split-K in the Triton kernel: the KV of one long sequence is cut into segments. Each program handles one segment and writes a partial output, max and exp-sum. reduce_segments merges them into the final output.">
+<svg viewBox="0 0 480 352" role="img" aria-label="Split-K in the Triton kernel: the KV of one long sequence is cut into segments. Each program handles one segment and writes a partial output, max and exp-sum. reduce_segments merges them into the final output."><title>Split-K in the Triton kernel: the KV of one long sequence is cut into segments. Each program handles one segment and writes a partial output, max and exp-sum. reduce_segments merges them into the final output.</title><desc>Each program does part of the keys; the partial results are merged with log-sum-exp weights, the same math as merge_attn_states.</desc>
 <defs><marker id="vl06d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="vl06e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="22">3D split-K: programs share one sequence</text>
 <text class="s m" x="20" y="44">KV of one long sequence, read through the block table</text>
@@ -586,7 +588,7 @@ Attention is `torch.ops.vllm.unified_mla_attention_with_output` → `MLAAttentio
 - **Prefill tokens (the rest)** use `impl.forward_mha()`. This is the "compute friendly" form. Latent K/V is expanded to full heads with `kv_b_proj`, and a normal MHA prefill kernel runs. Long cached context is processed in workspace-sized chunks; chunk results are merged with `merge_attn_states()` using their LSE.
 
 <figure class="dg">
-<svg viewBox="0 0 480 446" role="img" aria-label="MLA writes one latent cache row per token: kv_c of 512 values and k_pe of 64 values, 576 in all, with one KV head. Decode tokens use forward_mqa: the query absorbs W_UK, attention runs on the latent cache, then W_UV up-projects. Prefill tokens use forward_mha: kv_b_proj expands to full heads and a normal MHA prefill kernel runs.">
+<svg viewBox="0 0 480 446" role="img" aria-label="MLA writes one latent cache row per token: kv_c of 512 values and k_pe of 64 values, 576 in all, with one KV head. Decode tokens use forward_mqa: the query absorbs W_UK, attention runs on the latent cache, then W_UV up-projects. Prefill tokens use forward_mha: kv_b_proj expands to full heads and a normal MHA prefill kernel runs."><title>MLA writes one latent cache row per token: kv_c of 512 values and k_pe of 64 values, 576 in all, with one KV head. Decode tokens use forward_mqa: the query absorbs W_UK, attention runs on the latent cache, then W_UV up-projects. Prefill tokens use forward_mha: kv_b_proj expands to full heads and a normal MHA prefill kernel runs.</title><desc>MLA stores only the latent plus RoPE part; decodes attend in latent space, prefills expand to full heads first.</desc>
 <defs><marker id="vl06f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="22">MLA: one small cache row, two compute paths</text>
 <rect class="bx" x="170" y="36" width="140" height="30" rx="5"/><text class="s" x="240" y="56" text-anchor="middle">hidden states</text>
@@ -941,6 +943,8 @@ def mla_decode(q_nope, q_pe, latent_cache, W_UK, W_UV):
 
 ```mermaid
 flowchart LR
+    accTitle: How it connects
+    accDescr: Flowchart: Scheduler output; GPU model runner; sort_batch_req_ids: decodes first; compute_slot_mappings; CommonAttentionMetadata per KV group; builder.build for each ...
     S["Scheduler output"] --> R["GPU model runner"]
     R --> SORT["sort_batch_req_ids: decodes first"]
     SORT --> SM["compute_slot_mappings"]
@@ -961,6 +965,8 @@ flowchart LR
 
 ```mermaid
 flowchart TD
+    accTitle: How it connects
+    accDescr: Flowchart: Attention.__init__ calls get_attn_backend; Build AttentionSelectorConfig; backend_per_kind or backend set?; validate_configuration on that backend; raise ValueError; ...
     A["Attention.__init__ calls get_attn_backend"] --> B["Build AttentionSelectorConfig"]
     B --> C{"backend_per_kind or backend set?"}
     C -->|"yes"| D["validate_configuration on that backend"]

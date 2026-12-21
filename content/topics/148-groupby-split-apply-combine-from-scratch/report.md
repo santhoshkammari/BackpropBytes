@@ -15,7 +15,7 @@ GroupBy from scratch: the three steps — Splitting the data into groups based o
 - "By 'group by' we are referring to a process involving one or more of the following steps: Splitting the data into groups based on some criteria; Applying a function to each group independently; Combining the results into a data structure."
 
 <figure class="dg">
-<svg viewBox="0 0 480 250" role="img" aria-label="Five rows with key A equal to foo, bar, foo, bar, foo and C equal to 1 to 5. Split makes a foo group with 1, 3, 5 and a bar group with 2, 4. Apply sum gives 9 and 6. Combine builds a table indexed by A: bar 6, foo 9.">
+<svg viewBox="0 0 480 250" role="img" aria-label="Five rows with key A equal to foo, bar, foo, bar, foo and C equal to 1 to 5. Split makes a foo group with 1, 3, 5 and a bar group with 2, 4. Apply sum gives 9 and 6. Combine builds a table indexed by A: bar 6, foo 9."><title>Five rows with key A equal to foo, bar, foo, bar, foo and C equal to 1 to 5. Split makes a foo group with 1, 3, 5 and a bar group with 2, 4. Apply sum gives 9 and 6. Combine builds a table indexed by A: bar 6, foo 9.</title><desc>Rows are split by key, each group is summed on its own, and the results are glued into one table keyed by group.</desc>
 <defs><marker id="d147an" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="s m" x="60" y="24" text-anchor="middle">input</text>
 <text class="h" x="190" y="24" text-anchor="middle">split</text>
@@ -100,7 +100,7 @@ GroupBy from scratch: the three steps — Splitting the data into groups based o
 - "It is possible that a given operation does not fall into one of these categories... it may be possible to compute the operation using GroupBy's `apply` method."
 
 <figure class="dg">
-<svg viewBox="0 0 480 300" role="img" aria-label="The same five rows go through four apply flavors. Aggregation sum returns 2 rows, one per group: bar 6, foo 9. Transform sum returns 5 rows with the original index 0 to 4: 9, 6, 9, 6, 9. Filter with group sum above 7 keeps rows 0, 2, 4 of group foo unchanged. apply returns any shape.">
+<svg viewBox="0 0 480 300" role="img" aria-label="The same five rows go through four apply flavors. Aggregation sum returns 2 rows, one per group: bar 6, foo 9. Transform sum returns 5 rows with the original index 0 to 4: 9, 6, 9, 6, 9. Filter with group sum above 7 keeps rows 0, 2, 4 of group foo unchanged. apply returns any shape."><title>The same five rows go through four apply flavors. Aggregation sum returns 2 rows, one per group: bar 6, foo 9. Transform sum returns 5 rows with the original index 0 to 4: 9, 6, 9, 6, 9. Filter with group sum above 7 keeps rows 0, 2, 4 of group foo unchanged. apply returns any shape.</title><desc>Aggregation shrinks to one row per group, transform keeps every row, filter drops whole groups, apply can return any shape.</desc>
 <text class="h" x="20" y="22">Same groups, four result shapes</text>
 <text class="s m" x="20" y="42">input: A = foo,bar,foo,bar,foo   C = 1..5</text>
 <text class="h" x="68" y="72" text-anchor="middle">agg</text>
@@ -192,7 +192,7 @@ GroupBy from scratch: the three steps — Splitting the data into groups based o
 - "To resolve this issue, one can make a copy so that the mutation does not apply to the container being iterated over."
 
 <figure class="dg">
-<svg viewBox="0 0 480 330" role="img" aria-label="A loop over the list 0 to 5 that adds 1 to even values and deletes odd ones, while it deletes from the same list. Each delete shifts the later items left, so the loop skips value 2 and deletes the wrong items; the result is 1, 4, 5 instead of 1, 3, 5. Looping over a copy gives 1, 3, 5.">
+<svg viewBox="0 0 480 330" role="img" aria-label="A loop over the list 0 to 5 that adds 1 to even values and deletes odd ones, while it deletes from the same list. Each delete shifts the later items left, so the loop skips value 2 and deletes the wrong items; the result is 1, 4, 5 instead of 1, 3, 5. Looping over a copy gives 1, 3, 5."><title>A loop over the list 0 to 5 that adds 1 to even values and deletes odd ones, while it deletes from the same list. Each delete shifts the later items left, so the loop skips value 2 and deletes the wrong items; the result is 1, 4, 5 instead of 1, 3, 5. Looping over a copy gives 1, 3, 5.</title><desc>Deleting from the list being looped over shifts items under the loop, so some are skipped; looping over a copy fixes it.</desc>
 <text class="h" x="20" y="22">Mutating what you iterate</text>
 <text class="s m" x="20" y="42">rule: even → +1, odd → delete</text>
 <text class="s mono" x="20" y="78">k=0</text>

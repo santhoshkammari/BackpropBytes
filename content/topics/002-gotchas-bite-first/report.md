@@ -23,7 +23,7 @@ Python's simplicity hides real traps. Even experienced developers get bitten by 
 - **This is the ROOT CAUSE of most gotchas.** [checked]
 
 <figure class="dg">
-<svg viewBox="0 0 480 300" role="img" aria-label="Three steps. x = [1, 2, 3] and y = x make two names point to one list. y.append(4) changes that one list, so x sees 4 too. y = y + [5] builds a new list and moves only y to it; x still points to the old list.">
+<svg viewBox="0 0 480 300" role="img" aria-label="Three steps. x = [1, 2, 3] and y = x make two names point to one list. y.append(4) changes that one list, so x sees 4 too. y = y + [5] builds a new list and moves only y to it; x still points to the old list."><title>Three steps. x = [1, 2, 3] and y = x make two names point to one list. y.append(4) changes that one list, so x sees 4 too. y = y + [5] builds a new list and moves only y to it; x still points to the old list.</title><desc>Mutation changes the one shared object; assignment only moves a name to another object.</desc>
 <defs><marker id="d002a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="d002b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="s m" x="20" y="24">1. assign</text>
 <text class="s mono" x="20" y="44">x = [1, 2, 3]</text>
@@ -71,7 +71,7 @@ Python's simplicity hides real traps. Even experienced developers get bitten by 
 - **Real-world pattern:** Used intentionally in some caching functions. Not always a bug — a feature that gets misused. [checked]
 
 <figure class="dg">
-<svg viewBox="0 0 480 290" role="img" aria-label="The default list for to is made once when def runs and kept in append_to.__defaults__. Call append_to(12) gives [12]. Call append_to(42) adds to the same list and gives [12, 42]. With to=None and a new list inside the function, the calls give [12] and [42].">
+<svg viewBox="0 0 480 290" role="img" aria-label="The default list for to is made once when def runs and kept in append_to.__defaults__. Call append_to(12) gives [12]. Call append_to(42) adds to the same list and gives [12, 42]. With to=None and a new list inside the function, the calls give [12] and [42]."><title>The default list for to is made once when def runs and kept in append_to.__defaults__. Call append_to(12) gives [12]. Call append_to(42) adds to the same list and gives [12, 42]. With to=None and a new list inside the function, the calls give [12] and [42].</title><desc>The default list lives on the function object, so every call that uses the default adds to the same list.</desc>
 <defs><marker id="d002c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="s mono" x="20" y="22">def append_to(element, to=[]):</text>
 <rect class="bxa" x="20" y="36" width="190" height="54" rx="5"/>
@@ -119,7 +119,7 @@ Python's simplicity hides real traps. Even experienced developers get bitten by 
 - **The article stresses that this has NOTHING to do with lambdas;** an ordinary `def` in a `for` loop exhibits the same behavior. [checked]
 
 <figure class="dg">
-<svg viewBox="0 0 480 290" role="img" aria-label="Left: five closures lambda: i all point to one variable i, which is 4 after the loop, so calling them gives 4, 4, 4, 4, 4. Right: lambda i=i: i stores the value at definition time, so the five functions give 0, 1, 2, 3, 4.">
+<svg viewBox="0 0 480 290" role="img" aria-label="Left: five closures lambda: i all point to one variable i, which is 4 after the loop, so calling them gives 4, 4, 4, 4, 4. Right: lambda i=i: i stores the value at definition time, so the five functions give 0, 1, 2, 3, 4."><title>Left: five closures lambda: i all point to one variable i, which is 4 after the loop, so calling them gives 4, 4, 4, 4, 4. Right: lambda i=i: i stores the value at definition time, so the five functions give 0, 1, 2, 3, 4.</title><desc>Closures look up i when called, after the loop ends; a default argument copies the value when each function is made.</desc>
 <defs><marker id="d002d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="s mono" x="20" y="22">lambda: i</text>
 <rect class="bx" x="20" y="40" width="56" height="26" rx="4"/><text class="s mono" x="48" y="58" text-anchor="middle">f0</text>
@@ -175,7 +175,7 @@ Python's simplicity hides real traps. Even experienced developers get bitten by 
 - **Official stdlib docs (ground truth).** deepcopy uses `__deepcopy__` recursively. [checked]
 
 <figure class="dg">
-<svg viewBox="0 0 480 300" role="img" aria-label="a is [[1, 2], [3, 4]]. b = copy.copy(a) is a new outer list whose two slots point to the same inner lists as a, so a[0] is b[0] is True. c = copy.deepcopy(a) has a new outer list and new inner lists, so a[0] is c[0] is False.">
+<svg viewBox="0 0 480 300" role="img" aria-label="a is [[1, 2], [3, 4]]. b = copy.copy(a) is a new outer list whose two slots point to the same inner lists as a, so a[0] is b[0] is True. c = copy.deepcopy(a) has a new outer list and new inner lists, so a[0] is c[0] is False."><title>a is [[1, 2], [3, 4]]. b = copy.copy(a) is a new outer list whose two slots point to the same inner lists as a, so a[0] is b[0] is True. c = copy.deepcopy(a) has a new outer list and new inner lists, so a[0] is c[0] is False.</title><desc>A shallow copy makes a new outer list but reuses the inner lists; deepcopy copies every level.</desc>
 <defs><marker id="d002e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="d002f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="mono" x="20" y="45">a</text>
 <rect class="bxa" x="40" y="20" width="40" height="30"/><rect class="bxa" x="40" y="50" width="40" height="30"/>

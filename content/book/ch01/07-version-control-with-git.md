@@ -8,6 +8,8 @@ Git is simple inside: content-addressed objects (blobs, trees, commits) plus sma
 ## Picture
 ```mermaid
 flowchart LR
+    accTitle: Version Control with Git
+    accDescr: Flowchart: Working directory; Staging area (index); Repository .git; Commit; Tree; Blob (content only); ...
   A["Working directory"] -->|"git add"| B["Staging area (index)"]
   B -->|"git commit"| C["Repository .git"]
   C --> D["Commit"]
@@ -48,7 +50,7 @@ Suppose tiny ML project has three files: `train.py`, `config.yaml`, and `data/da
 Mental model that unlocks everything: Git is photo album, not film strip. Each commit is complete photo of project at that moment. File that did not change gets pointer to old photo, not new one. Keep this model in mind. Everything else clicks.
 
 <figure class="dg">
-<svg viewBox="0 0 480 270" role="img" aria-label="Commit 1 and commit 2 each list train.py, config.yaml and dataset.csv. Commit 2 points to a new train.py blob but to the same config and dataset blobs as commit 1.">
+<svg viewBox="0 0 480 270" role="img" aria-label="Commit 1 and commit 2 each list train.py, config.yaml and dataset.csv. Commit 2 points to a new train.py blob but to the same config and dataset blobs as commit 1."><title>Commit 1 and commit 2 each list train.py, config.yaml and dataset.csv. Commit 2 points to a new train.py blob but to the same config and dataset blobs as commit 1.</title><desc>Each commit is a full snapshot, but unchanged files point to the same stored blob, so 6 file entries need only 4 blobs.</desc>
 <defs><marker id="b0107aa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b0107ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bxa" x="20" y="40" width="120" height="30" rx="5"/>
 <text class="s" x="80" y="59.2" text-anchor="middle">commit 1</text>
@@ -140,7 +142,7 @@ Add balanced sampling to training loop
 That is commit. Small text file with four fields. Content determines hash, and hash becomes commit identity. Change message by one character and hash changes—it becomes different commit. This immutability is fundamental to Git's integrity. Every commit forms cryptographic chain back to first one—tamper with middle commit and hash changes cascade forward, making damage visible.
 
 <figure class="dg">
-<svg viewBox="0 0 480 350" role="img" aria-label="A commit points to its parent commit and to a root tree. The root tree maps config.yaml and train.py to blobs a8c3f2e1 and 4d9f7a12, and data to a sub-tree.">
+<svg viewBox="0 0 480 350" role="img" aria-label="A commit points to its parent commit and to a root tree. The root tree maps config.yaml and train.py to blobs a8c3f2e1 and 4d9f7a12, and data to a sub-tree."><title>A commit points to its parent commit and to a root tree. The root tree maps config.yaml and train.py to blobs a8c3f2e1 and 4d9f7a12, and data to a sub-tree.</title><desc>The commit points to a tree; the tree holds the names and points to blobs; blobs hold only bytes.</desc>
 <defs><marker id="b0107ba" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b0107bb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bx" x="10" y="20" width="125" height="46" rx="5"/>
 <text class="s" x="72.5" y="38.2" text-anchor="middle">parent</text>
@@ -201,7 +203,7 @@ git status         # shows the state of all three trees at once
 ```
 
 <figure class="dg">
-<svg viewBox="0 0 500 252" role="img" aria-label="Three boxes: working directory, staging area, repository. git add moves changes from the first to the second, git commit from the second to the third. git diff compares the first two, git diff --staged the last two, git status shows all three.">
+<svg viewBox="0 0 500 252" role="img" aria-label="Three boxes: working directory, staging area, repository. git add moves changes from the first to the second, git commit from the second to the third. git diff compares the first two, git diff --staged the last two, git status shows all three."><title>Three boxes: working directory, staging area, repository. git add moves changes from the first to the second, git commit from the second to the third. git diff compares the first two, git diff --staged the last two, git status shows all three.</title><desc>git add and git commit move changes left to right; each diff command compares one pair of trees.</desc>
 <defs><marker id="b0107ca" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bx" x="10" y="56" width="120" height="56" rx="5"/>
 <text x="70" y="79.9" text-anchor="middle">working dir</text>
@@ -253,7 +255,7 @@ Switch branches with `git checkout feature` or `git switch feature`. Git updates
 **Detached HEAD** happens when HEAD points directly to commit hash instead of branch name. You are looking at specific snapshot but not on named branch. Commits you make become orphaned—not reachable from any branch—unless you create new branch before leaving. First time I saw "detached HEAD state" in terminal, panic. Now I run `git switch -c new-branch-name` and move on.
 
 <figure class="dg">
-<svg viewBox="0 0 480 420" role="img" aria-label="Top: HEAD holds ref: refs/heads/main, main holds a commit hash, a new commit moves main forward. Bottom: detached HEAD holds a commit hash directly; a new commit made there is on no branch.">
+<svg viewBox="0 0 480 420" role="img" aria-label="Top: HEAD holds ref: refs/heads/main, main holds a commit hash, a new commit moves main forward. Bottom: detached HEAD holds a commit hash directly; a new commit made there is on no branch."><title>Top: HEAD holds ref: refs/heads/main, main holds a commit hash, a new commit moves main forward. Bottom: detached HEAD holds a commit hash directly; a new commit made there is on no branch.</title><desc>A branch is a file holding one commit hash and HEAD names the branch; when HEAD holds a hash itself, new commits belong to no branch.</desc>
 <defs><marker id="b0107da" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="b0107db" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b0107dc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker><marker id="b0107dd" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="10" y="22">On a branch</text>
 <rect class="bxa" x="10" y="36" width="200" height="44" rx="5"/>
@@ -336,7 +338,7 @@ git rebase main     # replay feature commits on top of latest main
 But catch exists. Replaying commits creates new commits—new parent, new hash—even if diff is identical. Old commits still exist in object store, but branch now points to new ones. If someone else pulled your feature branch and based work on old commits, they now have commits that no longer exist on any branch. Their history diverged from yours in painful way.
 
 <figure class="dg">
-<svg viewBox="0 0 480 424" role="img" aria-label="Fast-forward: main moves from B to D, no new commit. Three-way merge: a merge commit M with two parents joins main and feature. Rebase: feature commits are replayed as D' and E' after C with new hashes; old D and E stay in the store on no branch.">
+<svg viewBox="0 0 480 424" role="img" aria-label="Fast-forward: main moves from B to D, no new commit. Three-way merge: a merge commit M with two parents joins main and feature. Rebase: feature commits are replayed as D' and E' after C with new hashes; old D and E stay in the store on no branch."><title>Fast-forward: main moves from B to D, no new commit. Three-way merge: a merge commit M with two parents joins main and feature. Rebase: feature commits are replayed as D' and E' after C with new hashes; old D and E stay in the store on no branch.</title><desc>Fast-forward only moves the pointer, merge adds a two-parent commit, and rebase copies your commits with new hashes.</desc>
 <defs><marker id="b0107ea" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b0107eb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker><marker id="b0107ec" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="10" y="20">fast-forward</text>
 <circle class="bx" cx="60" cy="62" r="14"/>
@@ -436,7 +438,7 @@ Even after hard reset seems to destroy last three commits, those commits still s
 **Bisect** is one of Git's most underused superpowers. Code worked at commit A and is broken at commit Z, with 200 commits in between. Git bisect performs binary search: it checks out midpoint, you test it, tell Git good or bad, and Git cuts range in half. Repeat until exact commit that introduced bug appears. For 200 commits, that is at most 8 tests.
 
 <figure class="dg">
-<svg viewBox="0 0 490 290" role="img" aria-label="Bars shrink by half at each test: 200, 100, 50, 25, 13, 7, 4, 2, 1 commits left. After 8 tests one commit is left: the first bad one.">
+<svg viewBox="0 0 490 290" role="img" aria-label="Bars shrink by half at each test: 200, 100, 50, 25, 13, 7, 4, 2, 1 commits left. After 8 tests one commit is left: the first bad one."><title>Bars shrink by half at each test: 200, 100, 50, 25, 13, 7, 4, 2, 1 commits left. After 8 tests one commit is left: the first bad one.</title><desc>Each test cuts the suspect range in half, so 200 commits need at most 8 tests.</desc>
 <text class="s ok" x="90" y="22">good A</text>
 <text class="s wa" x="450" y="22" text-anchor="end">bad Z</text>
 <rect class="bx" x="90" y="34" width="360" height="16"/>
@@ -510,7 +512,7 @@ git reset --hard HEAD~1    # undo last commit; changes DESTROYED
 Soft reset is most useful. Made commit with bad message? `git reset --soft HEAD~1`, fix message, recommit. Need to break big commit into smaller ones? Soft reset, re-add carefully. Mixed reset is default and fine for most cases. Hard reset needs caution—it discards working directory changes too. But even then: commit object still exists. Reflog still points to it. You can get it back within 90-day window.
 
 <figure class="dg">
-<svg viewBox="0 0 500 236" role="img" aria-label="Grid of reset modes. All three move the branch back to HEAD~1. Soft keeps the changes staged. Mixed resets staging and keeps the changes in the working directory. Hard resets both and wipes the changes.">
+<svg viewBox="0 0 500 236" role="img" aria-label="Grid of reset modes. All three move the branch back to HEAD~1. Soft keeps the changes staged. Mixed resets staging and keeps the changes in the working directory. Hard resets both and wipes the changes."><title>Grid of reset modes. All three move the branch back to HEAD~1. Soft keeps the changes staged. Mixed resets staging and keeps the changes in the working directory. Hard resets both and wipes the changes.</title><desc>All three modes move the branch back; they differ in where your changes end up, and --hard wipes them.</desc>
 <text class="s m" x="170" y="22" text-anchor="middle">branch</text>
 <text class="s m" x="300" y="22" text-anchor="middle">staging</text>
 <text class="s m" x="430" y="22" text-anchor="middle">working dir</text>
@@ -601,7 +603,7 @@ dvc add data/train.csv
 This does two things. First, it adds `data/train.csv` to `.gitignore`, so Git ignores actual file. Second, it creates `data/train.csv.dvc`—small text file containing file's hash and size, which *does* go in Git. When collaborator clones repo and runs `dvc pull`, DVC fetches actual data from remote storage (S3, GCS, Azure, SSH—DVC supports all of them). Git history stays lean. Data stays versioned.
 
 <figure class="dg">
-<svg viewBox="0 0 480 296" role="img" aria-label="Git holds train.py, a small train.csv.dvc file with hash and size, and .gitignore. Remote storage such as S3 or GCS holds the real train.csv. dvc push sends the file from your disk to the remote, dvc pull brings it back.">
+<svg viewBox="0 0 480 296" role="img" aria-label="Git holds train.py, a small train.csv.dvc file with hash and size, and .gitignore. Remote storage such as S3 or GCS holds the real train.csv. dvc push sends the file from your disk to the remote, dvc pull brings it back."><title>Git holds train.py, a small train.csv.dvc file with hash and size, and .gitignore. Remote storage such as S3 or GCS holds the real train.csv. dvc push sends the file from your disk to the remote, dvc pull brings it back.</title><desc>Git keeps only the small .dvc pointer; the real data lives in remote storage and moves with dvc push and dvc pull.</desc>
 <defs><marker id="b0107ha" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b0107hb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bxa" x="10" y="20" width="210" height="140" rx="5"/>
 <text class="s ac" x="20" y="42">Git repo (small text)</text>

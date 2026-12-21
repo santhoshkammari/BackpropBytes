@@ -25,7 +25,7 @@ For each right index `i`:
 4. **Emit after the first full window:** if `i >= k-1`, append `nums[dq[0]]` (NeetCode: https://neetcode.io/solutions/sliding-window-maximum; AlgoMap: https://algomap.io/question-bank/sliding-window-maximum).
 
 <figure class="dg">
-<svg viewBox="0 0 420 244" role="img" aria-label="Deque steps at i equal 4 with value 5 and k equal 3. Start: indexes 1, 2, 3 with values 3, -1, -3. Index 1 is left of the window start 2, so it is dropped from the front. Values -3 and -1 are smaller than 5, so they are dropped from the back. Index 4 is appended and the max is 5.">
+<svg viewBox="0 0 420 244" role="img" aria-label="Deque steps at i equal 4 with value 5 and k equal 3. Start: indexes 1, 2, 3 with values 3, -1, -3. Index 1 is left of the window start 2, so it is dropped from the front. Values -3 and -1 are smaller than 5, so they are dropped from the back. Index 4 is appended and the max is 5."><title>Deque steps at i equal 4 with value 5 and k equal 3. Start: indexes 1, 2, 3 with values 3, -1, -3. Index 1 is left of the window start 2, so it is dropped from the front. Values -3 and -1 are smaller than 5, so they are dropped from the back. Index 4 is appended and the max is 5.</title><desc>One update of the deque: old indexes leave the front, smaller values leave the back, then the new index joins and the front is the max.</desc>
 <text class="h" x="20" y="22">i = 4: new value 5, k = 3</text>
 <text class="s m" x="286" y="22">window 2..4</text>
 <text class="s m" x="20" y="59">start</text>
@@ -103,7 +103,7 @@ For `nums=[1,3,-1,-3,5,3,6,7]`, `k=3`, AlgoMap traces the deque (https://algomap
 The output is `[3,3,5,5,6,7]` (AlgoMap: https://algomap.io/question-bank/sliding-window-maximum).
 
 <figure class="dg">
-<svg viewBox="0 0 420 246" role="img" aria-label="For nums 1, 3, -1, -3, 5, 3, 6, 7 and k equal 3, each row is a window from i equal 2 to 7. Deque indexes are 1 2, then 1 2 3, then 4, then 4 5, then 6, then 7. The maxima are 3, 3, 5, 5, 6, 7.">
+<svg viewBox="0 0 420 246" role="img" aria-label="For nums 1, 3, -1, -3, 5, 3, 6, 7 and k equal 3, each row is a window from i equal 2 to 7. Deque indexes are 1 2, then 1 2 3, then 4, then 4 5, then 6, then 7. The maxima are 3, 3, 5, 5, 6, 7."><title>For nums 1, 3, -1, -3, 5, 3, 6, 7 and k equal 3, each row is a window from i equal 2 to 7. Deque indexes are 1 2, then 1 2 3, then 4, then 4 5, then 6, then 7. The maxima are 3, 3, 5, 5, 6, 7.</title><desc>In each window only the highlighted candidates stay in the deque, and the front one gives the max: 3, 3, 5, 5, 6, 7.</desc>
 <text class="s m" x="352" y="24" text-anchor="middle">deque</text>
 <text class="s m" x="400" y="24" text-anchor="middle">max</text>
 <text class="s m" x="66" y="24" text-anchor="middle">0</text>

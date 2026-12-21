@@ -27,7 +27,7 @@ Descripts make `@property` work. They are the attribute-lookup protocol: `__get_
 - **Full lookup order:** data descriptor → instance `__dict__` → non-data descriptor → class MRO → `__getattr__` fallback.
 
 <figure class="dg">
-<svg viewBox="0 0 480 400" role="img" aria-label="Flow for reading obj.x: look up x in type(obj).__mro__; if it is a data descriptor call its __get__; else if x is in obj.__dict__ return it; else if it was found in the class, call __get__ for a non-data descriptor or return the plain value; else call __getattr__ if defined, otherwise raise AttributeError.">
+<svg viewBox="0 0 480 400" role="img" aria-label="Flow for reading obj.x: look up x in type(obj).__mro__; if it is a data descriptor call its __get__; else if x is in obj.__dict__ return it; else if it was found in the class, call __get__ for a non-data descriptor or return the plain value; else call __getattr__ if defined, otherwise raise AttributeError."><title>Flow for reading obj.x: look up x in type(obj).__mro__; if it is a data descriptor call its __get__; else if x is in obj.__dict__ return it; else if it was found in the class, call __get__ for a non-data descriptor or return the plain value; else call __getattr__ if defined, otherwise raise AttributeError.</title><desc>Data descriptors are checked before the instance __dict__; everything else found on the class comes after it.</desc>
 <defs><marker id="d026a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="d026b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="22">Reading obj.x</text>
 <rect class="bx" x="20" y="34" width="240" height="36" rx="5"/><text class="s" x="140" y="57" text-anchor="middle">look up x in type(obj).__mro__</text>
@@ -103,7 +103,7 @@ Descripts make `@property` work. They are the attribute-lookup protocol: `__get_
 - `__init_subclass__` and `__set_name__` hooks run at class creation. [checked]
 
 <figure class="dg">
-<svg viewBox="0 0 460 350" role="img" aria-label="Class creation order: the class body runs and fills a namespace dict; type.__new__ makes the class; then for each value with __set_name__ it calls Positive.__set_name__(Product, 'price'); then the parent's __init_subclass__ runs; then the class is ready.">
+<svg viewBox="0 0 460 350" role="img" aria-label="Class creation order: the class body runs and fills a namespace dict; type.__new__ makes the class; then for each value with __set_name__ it calls Positive.__set_name__(Product, 'price'); then the parent's __init_subclass__ runs; then the class is ready."><title>Class creation order: the class body runs and fills a namespace dict; type.__new__ makes the class; then for each value with __set_name__ it calls Positive.__set_name__(Product, 'price'); then the parent's __init_subclass__ runs; then the class is ready.</title><desc>__set_name__ runs once per descriptor, at class creation, before __init_subclass__; it gets the owner class and the attribute name.</desc>
 <defs><marker id="d026e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="s mono" x="20" y="20">class Product(Base):</text>
 <text class="s mono" x="56" y="38">price = Positive()</text>
@@ -130,7 +130,7 @@ Descripts make `@property` work. They are the attribute-lookup protocol: `__get_
 - **When to use:** same validation logic across many properties. [checked]
 
 <figure class="dg">
-<svg viewBox="0 0 500 330" role="img" aria-label="One Positive descriptor object sits on class Account and is shared by instances a and b. Left: storing the value on the descriptor means a and b share it, so a.balance shows 50. Right: storing it in each obj.__dict__ under self.name keeps a at 10 and b at 50.">
+<svg viewBox="0 0 500 330" role="img" aria-label="One Positive descriptor object sits on class Account and is shared by instances a and b. Left: storing the value on the descriptor means a and b share it, so a.balance shows 50. Right: storing it in each obj.__dict__ under self.name keeps a at 10 and b at 50."><title>One Positive descriptor object sits on class Account and is shared by instances a and b. Left: storing the value on the descriptor means a and b share it, so a.balance shows 50. Right: storing it in each obj.__dict__ under self.name keeps a at 10 and b at 50.</title><desc>All instances share the one descriptor object, so per-instance data must live in each obj.__dict__, not on the descriptor.</desc>
 <defs><marker id="d026c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="s mono" x="10" y="20">class Account: balance = Positive()</text>
 <text class="s mono" x="10" y="38">a.balance = 10;  b.balance = 50</text>
@@ -176,7 +176,7 @@ Descripts make `@property` work. They are the attribute-lookup protocol: `__get_
 - Because it's non-data, the cached value in `obj.__dict__` wins on subsequent lookups — it must *set* the attribute directly, not via `__set__`. [checked]
 
 <figure class="dg">
-<svg viewBox="0 0 480 300" role="img" aria-label="cached_property on first access: area is not in obj.__dict__, so the non-data __get__ runs, computes, and writes the result into obj.__dict__. On second access obj.__dict__ wins and __get__ is not called. If you add __set__, the descriptor becomes a data descriptor that beats obj.__dict__, so __get__ runs every time.">
+<svg viewBox="0 0 480 300" role="img" aria-label="cached_property on first access: area is not in obj.__dict__, so the non-data __get__ runs, computes, and writes the result into obj.__dict__. On second access obj.__dict__ wins and __get__ is not called. If you add __set__, the descriptor becomes a data descriptor that beats obj.__dict__, so __get__ runs every time."><title>cached_property on first access: area is not in obj.__dict__, so the non-data __get__ runs, computes, and writes the result into obj.__dict__. On second access obj.__dict__ wins and __get__ is not called. If you add __set__, the descriptor becomes a data descriptor that beats obj.__dict__, so __get__ runs every time.</title><desc>A cache works only for a non-data descriptor: after the first call, the value in obj.__dict__ wins.</desc>
 <defs><marker id="d026d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="22">1st obj.area</text>
 <rect class="bx" x="20" y="32" width="130" height="44" rx="5"/><text class="s" x="85" y="50" text-anchor="middle">no 'area' in</text><text class="s" x="85" y="68" text-anchor="middle">obj.__dict__</text>

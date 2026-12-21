@@ -8,6 +8,8 @@ A linear model is a weighted sum of features. This section shows how to find the
 ## Picture
 ```mermaid
 flowchart LR
+    accTitle: Linear Models
+    accDescr: Flowchart: Features x; Linear score w·x + b; Linear regression; Logistic regression; Poisson regression; Squared loss; ...
   A["Features x"] --> B["Linear score w·x + b"]
   B -->|"identity link"| C["Linear regression"]
   B -->|"logit link, sigmoid"| D["Logistic regression"]
@@ -67,7 +69,7 @@ Why square distances instead of absolute values? Three reasons.
 First, squaring makes every error positive—over by $100 and under by $100 get same penalty. Absolute values do that too, so not decisive. Second, squaring punishes big errors harder. One prediction off by $200 adds 40,000; four predictions off by $100 add 40,000 total. Squared loss hates wild misses. Third—and main reason—squared loss makes smooth bowl-shaped surface with one bottom. Think valley with one lowest point. Start anywhere, walk downhill, reach it. Bowl shape is **convexity**. Means exactly one best answer. We'll return to bowl analogy.
 
 <figure class="dg">
-<svg viewBox="0 0 480 290" role="img" aria-label="A noisy cloud of 12 shops with a fitted line and vertical errors. One miss of 200 squared equals four misses of 100 squared: both add 40,000.">
+<svg viewBox="0 0 480 290" role="img" aria-label="A noisy cloud of 12 shops with a fitted line and vertical errors. One miss of 200 squared equals four misses of 100 squared: both add 40,000."><title>A noisy cloud of 12 shops with a fitted line and vertical errors. One miss of 200 squared equals four misses of 100 squared: both add 40,000.</title><desc>Loss adds the square of each vertical miss, so one big miss of 200 costs as much as four misses of 100.</desc>
 <defs><marker id="b0501an" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <path class="ln" d="M44,230 H264" marker-end="url(#b0501an)"/>
 <path class="ln" d="M44,230 V30" marker-end="url(#b0501an)"/>
@@ -145,7 +147,7 @@ Catch: formula needs inverse of XᵀX. Matrix inversion costs O(p³). With 100 f
 Practical note: production code should never literally compute (XᵀX)⁻¹. Libraries use QR decomposition or SVD; much more stable numerically. Formula still worth knowing because it shows structure: answer depends on XᵀX (feature-feature relationships) and Xᵀy (feature-target relationships). That structure appears everywhere.
 
 <figure class="dg">
-<svg viewBox="0 0 480 380" role="img" aria-label="Shapes in the normal equation for 12 shops and 4 columns: X transpose times X is 4 by 4, X transpose times y is 4 by 1, and w is 4 by 1.">
+<svg viewBox="0 0 480 380" role="img" aria-label="Shapes in the normal equation for 12 shops and 4 columns: X transpose times X is 4 by 4, X transpose times y is 4 by 1, and w is 4 by 1."><title>Shapes in the normal equation for 12 shops and 4 columns: X transpose times X is 4 by 4, X transpose times y is 4 by 1, and w is 4 by 1.</title><desc>XᵀX is a small square of feature-feature sums and Xᵀy holds feature-target sums; inverting the square costs O(p³).</desc>
 <text class="s m" x="20" y="22">n = 12 shops, p + 1 = 4 columns (ones + 3 features)</text>
 <rect class="bxa" x="20" y="80" width="120" height="40" rx="0"/>
 <line class="gr" x1="30" y1="80" x2="30" y2="120"/>
@@ -264,7 +266,7 @@ Three flavors of gradient descent, defined by data used per step. **Batch gradie
 Gradient descent needs something normal equation does not: **feature scaling**. If foot traffic ranges 50 to 3,000 and median income ranges 30,000 to 150,000, loss surface stretches into long narrow valley. Gradient points mostly along narrow axis. Convergence crawls. Standardizing each feature to zero mean and unit variance—(x - mean) / std—makes valley more like round bowl, so convergence speeds up.
 
 <figure class="dg">
-<svg viewBox="0 0 480 270" role="img" aria-label="Left: unscaled features give a long narrow valley and gradient descent zigzags. Right: standardized features give a round bowl and the path goes almost straight to the bottom.">
+<svg viewBox="0 0 480 270" role="img" aria-label="Left: unscaled features give a long narrow valley and gradient descent zigzags. Right: standardized features give a round bowl and the path goes almost straight to the bottom."><title>Left: unscaled features give a long narrow valley and gradient descent zigzags. Right: standardized features give a round bowl and the path goes almost straight to the bottom.</title><desc>Without scaling the valley is long and narrow and steps zigzag; after standardizing it is round and steps head straight down.</desc>
 <defs><marker id="b0501co" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker><marker id="b0501cw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="120" y="24" text-anchor="middle">Unscaled</text>
 <text class="s m" x="120" y="42" text-anchor="middle">long narrow valley</text>
@@ -363,7 +365,7 @@ Key point: oval touching circle can land anywhere on smooth boundary. Almost nev
 Full explanation. Diamond has corners; circle does not. Corners sit on axes; axes are where weights are zero. Lasso creates sparsity because constraint geometry funnels solutions into corners. In higher dimensions, diamond becomes cross-polytope with even more corners—2p corners in p dimensions—so hitting one gets even more likely.
 
 <figure class="dg">
-<svg viewBox="0 0 480 300" role="img" aria-label="Two weight planes. Loss ovals grow from the best-fit point. They first touch the L1 diamond at its top corner, where w1 is zero, and touch the L2 circle at a smooth point where both weights are nonzero.">
+<svg viewBox="0 0 480 300" role="img" aria-label="Two weight planes. Loss ovals grow from the best-fit point. They first touch the L1 diamond at its top corner, where w1 is zero, and touch the L2 circle at a smooth point where both weights are nonzero."><title>Two weight planes. Loss ovals grow from the best-fit point. They first touch the L1 diamond at its top corner, where w1 is zero, and touch the L2 circle at a smooth point where both weights are nonzero.</title><desc>Loss ovals first touch the diamond at a corner on an axis (a weight is exactly 0); they touch the circle at a smooth point (no zeros).</desc>
 <defs><marker id="b0501dn" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="120" y="22" text-anchor="middle">L1 (Lasso): diamond</text>
 <path class="ln" d="M25.0,190.7 H215.0" marker-end="url(#b0501dn)"/>
@@ -447,7 +449,7 @@ Sigmoid derivative has useful property: σ'(z) = σ(z) · (1 − σ(z)). Derivat
 At z = 0, sigmoid outputs 0.5—maximum uncertainty. At z = 5, about 0.993. At z = −5, about 0.007. Interesting transition happens roughly in [−5, 5]. Outside that, function is basically flat. Important for optimization.
 
 <figure class="dg">
-<svg viewBox="0 0 480 270" role="img" aria-label="Sigmoid curve from z equals minus 7 to 7. It gives 0.007 at minus 5, 0.5 at 0, and 0.993 at 5, and is almost flat outside minus 5 to 5.">
+<svg viewBox="0 0 480 270" role="img" aria-label="Sigmoid curve from z equals minus 7 to 7. It gives 0.007 at minus 5, 0.5 at 0, and 0.993 at 5, and is almost flat outside minus 5 to 5."><title>Sigmoid curve from z equals minus 7 to 7. It gives 0.007 at minus 5, 0.5 at 0, and 0.993 at 5, and is almost flat outside minus 5 to 5.</title><desc>The sigmoid squashes any score z into (0, 1); almost all of the change happens between z = −5 and z = 5.</desc>
 <defs><marker id="b0501en" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bxa" x="107.1" y="30" width="285.8" height="190" rx="0"/>
 <path class="ln" d="M50,220 H460" marker-end="url(#b0501en)"/>
@@ -490,7 +492,7 @@ Build intuition with shop that actually survived (y = 1). Predict p = 0.99, samp
 Logarithm makes penalty asymptotic. As predicted probability for true class approaches zero, loss shoots toward infinity. Being 99% sure and wrong costs vastly more than being 60% sure and wrong. Exactly what you want.
 
 <figure class="dg">
-<svg viewBox="0 0 480 270" role="img" aria-label="Log-loss for a true label of 1, minus log p, against predicted p. It is 0.01 at p 0.99, 0.69 at p 0.5, and 4.61 at p 0.01, rising toward infinity as p goes to 0.">
+<svg viewBox="0 0 480 270" role="img" aria-label="Log-loss for a true label of 1, minus log p, against predicted p. It is 0.01 at p 0.99, 0.69 at p 0.5, and 4.61 at p 0.01, rising toward infinity as p goes to 0."><title>Log-loss for a true label of 1, minus log p, against predicted p. It is 0.01 at p 0.99, 0.69 at p 0.5, and 4.61 at p 0.01, rising toward infinity as p goes to 0.</title><desc>For a true 1, the loss −log(p) is near zero when confident and right, and shoots up when confident and wrong.</desc>
 <defs><marker id="b0501fn" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <path class="ln" d="M50,220 H460" marker-end="url(#b0501fn)"/>
 <path class="ln" d="M50,220 V20" marker-end="url(#b0501fn)"/>
@@ -529,7 +531,7 @@ Banker can understand this. Regulator can audit this. Business owner can act on 
 Common trap: odds ≠ probability. "Doubles the odds" does NOT mean "doubles the probability." If baseline probability is 5%, doubling odds moves it to about 10%. If baseline is 40%, doubling odds moves it to about 57%. Conversion is nonlinear. Always state baseline when translating odds ratios into probabilities for stakeholders.
 
 <figure class="dg">
-<svg viewBox="0 0 480 240" role="img" aria-label="Doubling the odds moves probability from 5 percent to about 10 percent, but from 40 percent to about 57 percent.">
+<svg viewBox="0 0 480 240" role="img" aria-label="Doubling the odds moves probability from 5 percent to about 10 percent, but from 40 percent to about 57 percent."><title>Doubling the odds moves probability from 5 percent to about 10 percent, but from 40 percent to about 57 percent.</title><desc>Doubling the odds is not doubling the probability: the move depends on the baseline.</desc>
 <text class="h" x="20" y="24">Same change: odds × 2</text>
 <rect class="bx" x="70" y="62" width="380" height="24" rx="3"/>
 <rect class="bxa" x="70" y="62" width="19" height="24" rx="3"/>
@@ -579,7 +581,7 @@ Same framework. Same estimation machinery—IRLS works for all GLMs. Different d
 Link functions are not arbitrary. Each distribution in exponential family has **canonical link**—link that falls naturally out of distribution math. Identity for Gaussian, logit for Bernoulli, log for Poisson. Canonical links usually give best mathematical properties, though others are possible if problem needs them.
 
 <figure class="dg">
-<svg viewBox="0 0 480 290" role="img" aria-label="One linear predictor eta feeds three GLMs. Identity link gives any real mean, logit link gives a mean between 0 and 1, log link gives a positive mean.">
+<svg viewBox="0 0 480 290" role="img" aria-label="One linear predictor eta feeds three GLMs. Identity link gives any real mean, logit link gives a mean between 0 and 1, log link gives a positive mean."><title>One linear predictor eta feeds three GLMs. Identity link gives any real mean, logit link gives a mean between 0 and 1, log link gives a positive mean.</title><desc>One linear predictor η = Xβ; the link decides what range the mean μ can take.</desc>
 <defs><marker id="b0501ha" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bxa" x="10" y="120" width="92" height="50" rx="5"/>
 <text x="56" y="141.9" text-anchor="middle">η = Xβ</text>

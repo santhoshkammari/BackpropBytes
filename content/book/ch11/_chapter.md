@@ -6,6 +6,8 @@ After it, you can look at a language problem, pick the task shape and the model,
 
 ```mermaid
 flowchart LR
+    accTitle: Chapter 11: Natural Language Processing
+    accDescr: Flowchart: 1. Text Pipeline; 2. Embeddings and Tokenization; 3. The NLP Task Landscape; 4. Text Generation and Translation; 5. Nice to Know; Normalize, tokenize, stem; ...
   S1["1. Text Pipeline"] --> S2["2. Embeddings and Tokenization"]
   S2 --> S3["3. The NLP Task Landscape"]
   S3 --> S4["4. Text Generation and Translation"]
@@ -25,7 +27,7 @@ flowchart LR
 ```
 
 <figure class="dg">
-<svg viewBox="0 0 480 400" role="img" aria-label="Chapter map. Raw text goes to section 1, the pipeline that makes sparse count vectors, and section 2, embeddings that make dense vectors of shape T by d. Both feed section 3, the task landscape: sort, color or rewrite. Rewrite leads to section 4, generation and translation, which outputs text. Section 5 adds images, audio, page layout and many languages on the input side and reasoning, rules and tools on the output side.">
+<svg viewBox="0 0 480 400" role="img" aria-label="Chapter map. Raw text goes to section 1, the pipeline that makes sparse count vectors, and section 2, embeddings that make dense vectors of shape T by d. Both feed section 3, the task landscape: sort, color or rewrite. Rewrite leads to section 4, generation and translation, which outputs text. Section 5 adds images, audio, page layout and many languages on the input side and reasoning, rules and tools on the output side."><title>Chapter map. Raw text goes to section 1, the pipeline that makes sparse count vectors, and section 2, embeddings that make dense vectors of shape T by d. Both feed section 3, the task landscape: sort, color or rewrite. Rewrite leads to section 4, generation and translation, which outputs text. Section 5 adds images, audio, page layout and many languages on the input side and reasoning, rules and tools on the output side.</title><desc>Sections 1 and 2 turn text into vectors, section 3 maps vectors to task outputs, section 4 turns vectors back into text, and section 5 extends both ends.</desc>
 <defs><marker id="b1100a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="b1100a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b1100a3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bx" x="105" y="14" width="140" height="30" rx="5"/><text x="175" y="34" text-anchor="middle">raw text</text>
 <path class="la" d="M150,44 L104,70" marker-end="url(#b1100a)"/>

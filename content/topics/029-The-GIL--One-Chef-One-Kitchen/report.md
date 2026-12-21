@@ -27,7 +27,7 @@ The GIL: a mutex that allows only one thread to execute Python bytecode at a tim
 - Without the GIL, `list.extend()` is no longer atomic, `list.remove(x)` can remove the wrong object. C extensions must be aware of concurrent access. [checked]
 
 <figure class="dg">
-<svg viewBox="0 0 480 300" role="img" aria-label="Free-threaded object header with ob_tid, ob_mutex, ob_ref_local, ob_ref_shared and ob_type. The owning thread T1 adds to ob_ref_local with a plain add; another thread T2 adds to ob_ref_shared with an atomic add. Immortal objects set ob_ref_local to UINT32_MAX so refcount changes are skipped.">
+<svg viewBox="0 0 480 300" role="img" aria-label="Free-threaded object header with ob_tid, ob_mutex, ob_ref_local, ob_ref_shared and ob_type. The owning thread T1 adds to ob_ref_local with a plain add; another thread T2 adds to ob_ref_shared with an atomic add. Immortal objects set ob_ref_local to UINT32_MAX so refcount changes are skipped."><title>Free-threaded object header with ob_tid, ob_mutex, ob_ref_local, ob_ref_shared and ob_type. The owning thread T1 adds to ob_ref_local with a plain add; another thread T2 adds to ob_ref_shared with an atomic add. Immortal objects set ob_ref_local to UINT32_MAX so refcount changes are skipped.</title><desc>Biased refcounting: the owner thread bumps its own counter cheaply, and only other threads pay for atomic updates.</desc>
 <defs><marker id="d036a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker><marker id="d036b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="18" y="24">Key header fields, free-threaded build</text>
 <rect class="bx" x="150" y="44" width="180" height="30"/><text class="s mono" x="240" y="64" text-anchor="middle">ob_tid = T1</text>
@@ -67,7 +67,7 @@ The GIL: a mutex that allows only one thread to execute Python bytecode at a tim
 - Deep dive: the GIL's fence, the `PyEval_AcquireThread` mechanism. [checked]
 
 <figure class="dg">
-<svg viewBox="0 0 480 254" role="img" aria-label="Two cores each run Py_INCREF on the same shared object. The cache line that holds its refcount must move from one core's cache to the other's on every write, which costs about 40 to 100 or more cycles each time.">
+<svg viewBox="0 0 480 254" role="img" aria-label="Two cores each run Py_INCREF on the same shared object. The cache line that holds its refcount must move from one core's cache to the other's on every write, which costs about 40 to 100 or more cycles each time."><title>Two cores each run Py_INCREF on the same shared object. The cache line that holds its refcount must move from one core's cache to the other's on every write, which costs about 40 to 100 or more cycles each time.</title><desc>Every refcount write from another core drags the whole cache line across; the GIL avoids paying for safe shared counters.</desc>
 <defs><marker id="d036c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bxa" x="18" y="16" width="160" height="50" rx="5"/><text x="98" y="37" text-anchor="middle">core 1</text><text class="s mono" x="98" y="56" text-anchor="middle">Py_INCREF(obj)</text>
 <rect class="bxa" x="302" y="16" width="160" height="50" rx="5"/><text x="382" y="37" text-anchor="middle">core 2</text><text class="s mono" x="382" y="56" text-anchor="middle">Py_INCREF(obj)</text>
@@ -168,7 +168,7 @@ The GIL: a mutex that allows only one thread to execute Python bytecode at a tim
 | Without GIL | C extensions must be order-atomic-safe; `list.extend()` not atomic |
 
 <figure class="dg">
-<svg viewBox="0 0 480 290" role="img" aria-label="counter += 1 is three steps: LOAD, ADD, STORE. Thread 1 loads 0, then the GIL switches to thread 2, which loads 0, adds 1 and stores 1. Thread 1 resumes, adds 1 to its old 0 and stores 1. Two increments ran but counter is 1, not 2.">
+<svg viewBox="0 0 480 290" role="img" aria-label="counter += 1 is three steps: LOAD, ADD, STORE. Thread 1 loads 0, then the GIL switches to thread 2, which loads 0, adds 1 and stores 1. Thread 1 resumes, adds 1 to its old 0 and stores 1. Two increments ran but counter is 1, not 2."><title>counter += 1 is three steps: LOAD, ADD, STORE. Thread 1 loads 0, then the GIL switches to thread 2, which loads 0, adds 1 and stores 1. Thread 1 resumes, adds 1 to its old 0 and stores 1. Two increments ran but counter is 1, not 2.</title><desc>A thread switch between LOAD and STORE makes one update overwrite the other: a lost update even with the GIL.</desc>
 <text class="h" x="18" y="24">counter += 1 is 3 steps: LOAD, ADD, STORE</text>
 <text class="s m" x="155" y="52" text-anchor="middle">thread 1</text><text class="s m" x="295" y="52" text-anchor="middle">thread 2</text><text class="s m" x="415" y="52" text-anchor="middle">counter</text>
 <rect class="bxa" x="90" y="63" width="130" height="26" rx="3"/><text class="s mono" x="155" y="81" text-anchor="middle">LOAD → 0</text>

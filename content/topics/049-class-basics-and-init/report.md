@@ -25,7 +25,7 @@ A class's basics: `__init__` is the constructor's initializer, run automatically
 - **Instance vs class:** "instance variables are for data unique to each instance and class variables are for attributes and methods shared by all instances." `Dog.kind = 'canine'` (class) vs `Dog(name)` → `self.name` (instance).
 
 <figure class="dg">
-<svg viewBox="0 0 480 270" role="img" aria-label="Class Dog holds kind = 'canine'. Instance d holds name = 'Fido' and instance e holds name = 'Buddy'. Looking up d.name finds it on the instance; d.kind is not on the instance, so lookup goes up to the class.">
+<svg viewBox="0 0 480 270" role="img" aria-label="Class Dog holds kind = 'canine'. Instance d holds name = 'Fido' and instance e holds name = 'Buddy'. Looking up d.name finds it on the instance; d.kind is not on the instance, so lookup goes up to the class."><title>Class Dog holds kind = 'canine'. Instance d holds name = 'Fido' and instance e holds name = 'Buddy'. Looking up d.name finds it on the instance; d.kind is not on the instance, so lookup goes up to the class.</title><desc>Each instance keeps its own name; kind lives once on the class and every instance reaches it by falling back to the class.</desc>
 <defs><marker id="d070a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bxa" x="140" y="20" width="200" height="62" rx="6"/>
 <text class="mono ac" x="240" y="44" text-anchor="middle">class Dog</text>
@@ -59,7 +59,7 @@ A class's basics: `__init__` is the constructor's initializer, run automatically
 - Example: `Rectangle(21, 42)` → `rectangle.width` = 21, `rectangle.height` = 42.
 
 <figure class="dg">
-<svg viewBox="0 0 480 372" role="img" aria-label="Rectangle(21, 42) runs in two steps. Step 1: __new__(cls) returns a new empty object. Step 2: __init__(self, 21, 42) sets width = 21 and height = 42 on that same object. The object is returned and the name rectangle refers to it.">
+<svg viewBox="0 0 480 372" role="img" aria-label="Rectangle(21, 42) runs in two steps. Step 1: __new__(cls) returns a new empty object. Step 2: __init__(self, 21, 42) sets width = 21 and height = 42 on that same object. The object is returned and the name rectangle refers to it."><title>Rectangle(21, 42) runs in two steps. Step 1: __new__(cls) returns a new empty object. Step 2: __init__(self, 21, 42) sets width = 21 and height = 42 on that same object. The object is returned and the name rectangle refers to it.</title><desc>__new__ makes an empty object, __init__ fills that same object from the call's arguments, then the name gets the finished object.</desc>
 <defs><marker id="d070b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="d070c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="22">steps</text>
 <text class="h" x="300" y="22">the object</text>
@@ -108,7 +108,7 @@ A class's basics: `__init__` is the constructor's initializer, run automatically
 - "The parameter variables `x0`, `y0`, and `q0` go out of scope when `__init__()` is finished, but the objects they reference are still accessible via the new object's instance variables."
 
 <figure class="dg">
-<svg viewBox="0 0 480 388" role="img" aria-label="Top: inside __init__, the frame holds self, x0, y0 and q0. self points to the new Charge object; x0, y0, q0 point to three float values, and the object's _rx, _ry, _q point to the same values. Bottom: after return the frame is gone, the client variable c points to the object, and the floats are still reached through _rx, _ry, _q.">
+<svg viewBox="0 0 480 388" role="img" aria-label="Top: inside __init__, the frame holds self, x0, y0 and q0. self points to the new Charge object; x0, y0, q0 point to three float values, and the object's _rx, _ry, _q point to the same values. Bottom: after return the frame is gone, the client variable c points to the object, and the floats are still reached through _rx, _ry, _q."><title>Top: inside __init__, the frame holds self, x0, y0 and q0. self points to the new Charge object; x0, y0, q0 point to three float values, and the object's _rx, _ry, _q point to the same values. Bottom: after return the frame is gone, the client variable c points to the object, and the floats are still reached through _rx, _ry, _q.</title><desc>The parameters die with the __init__ frame, but the values live on because the object's instance variables still point to them.</desc>
 <defs><marker id="d070d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="d070e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="d070f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="22">1. inside __init__</text>
 <rect class="bx" x="20" y="36" width="120" height="124" rx="5"/>
