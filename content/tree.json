@@ -3857,10 +3857,16 @@
        "kind": "topic",
        "id": "t206",
        "title": "GPU & memory fundamentals",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/206-gpu-memory-fundamentals.html",
+       "source": "content/pages/206.md",
+       "deep_dives": [
+        {
+         "title": "206 — GPU & memory fundamentals",
+         "url": "topics/206-gpu-memory-fundamentals.html",
+         "source": "content/topics/206-gpu-memory-fundamentals/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7662,6 +7668,7 @@
   "notes/optimization-algorithms-schedules.html",
   "notes/training-techniques-normalization-regularization-gradients.html",
   "notes/training-debugging-stability.html",
+  "learn/206-gpu-memory-fundamentals.html",
   "notes/scaling-efficiency.html",
   "notes/training-deep-networks-nice-to-know-training-deep-networks.html",
   "notes/recurrent-models-rnn-lstm-gru.html",
