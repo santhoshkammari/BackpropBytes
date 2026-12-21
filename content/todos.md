@@ -52,7 +52,7 @@ Status: ✅ Done · 🟡 In progress · ⬜ Todo
 | 44 | 02 Data Structures & Algorithms (Coding Interviews) | Linear Structures: Arrays, Hashing, Lists, Stacks & Queues | Stacks & queues | ✅ Done |
 | 45 | 02 Data Structures & Algorithms (Coding Interviews) | Linear Patterns: Two Pointers, Sliding Window, Monotonic Stack | Two pointers | ✅ Done |
 | 46 | 02 Data Structures & Algorithms (Coding Interviews) | Linear Patterns: Two Pointers, Sliding Window, Monotonic Stack | Sliding window | ✅ Done |
-| 47 | 02 Data Structures & Algorithms (Coding Interviews) | Linear Patterns: Two Pointers, Sliding Window, Monotonic Stack | Monotonic stack | ⬜ Todo |
+| 47 | 02 Data Structures & Algorithms (Coding Interviews) | Linear Patterns: Two Pointers, Sliding Window, Monotonic Stack | Monotonic stack | ✅ Done |
 | 48 | 02 Data Structures & Algorithms (Coding Interviews) | Sorting, Binary Search & Intervals | Sorting | ⬜ Todo |
 | 49 | 02 Data Structures & Algorithms (Coding Interviews) | Sorting, Binary Search & Intervals | Binary search | ⬜ Todo |
 | 50 | 02 Data Structures & Algorithms (Coding Interviews) | Sorting, Binary Search & Intervals | Intervals & sweep line | ⬜ Todo |
