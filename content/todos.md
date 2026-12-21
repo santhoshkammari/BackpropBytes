@@ -113,7 +113,7 @@ Status: ✅ Done · 🟡 In progress · ⬜ Todo
 | 105 | 03 Mathematical Foundations | Statistical Inference & Experimentation | Descriptive statistics & correlation | ⬜ Todo |
 | 106 | 03 Mathematical Foundations | Statistical Inference & Experimentation | Sampling & sampling distributions | ⬜ Todo |
 | 107 | 03 Mathematical Foundations | Statistical Inference & Experimentation | Estimation & confidence intervals | ⬜ Todo |
-| 108 | 03 Mathematical Foundations | Statistical Inference & Experimentation | Resampling | ⬜ Todo |
+| 108 | 03 Mathematical Foundations | Statistical Inference & Experimentation | Resampling | ✅ Done |
 | 109 | 03 Mathematical Foundations | Statistical Inference & Experimentation | Hypothesis testing | ⬜ Todo |
 | 110 | 03 Mathematical Foundations | Statistical Inference & Experimentation | Tests by data type: ANOVA, categorical, non-parametric | ⬜ Todo |
 | 111 | 03 Mathematical Foundations | Statistical Inference & Experimentation | Power, effect size & multiple testing | ⬜ Todo |
