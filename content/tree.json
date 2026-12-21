@@ -2517,10 +2517,16 @@
        "kind": "topic",
        "id": "t106",
        "title": "Sampling & sampling distributions",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/106-sampling-sampling-distributions.html",
+       "source": "content/pages/106.md",
+       "deep_dives": [
+        {
+         "title": "106 — Sampling & sampling distributions",
+         "url": "topics/106-sampling-and-sampling-distributions.html",
+         "source": "content/topics/106-sampling-and-sampling-distributions/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7625,6 +7631,7 @@
   "notes/sequential-models-probabilistic-programming-languages.html",
   "notes/gaussian-processes-bayesian-optimization.html",
   "notes/probabilistic-bayesian-ml-nice-to-know-probabilistic-bayesian-ml.html",
+  "learn/106-sampling-sampling-distributions.html",
   "notes/mathematical-foundations-nice-to-know-mathematical-foundations.html",
   "notes/ml-overview-workflow.html",
   "notes/scikit-learn.html",

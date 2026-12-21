@@ -111,7 +111,7 @@ Status: ✅ Done · 🟡 In progress · ⬜ Todo
 | 103 | 03 Mathematical Foundations | Probabilistic Models & Approximate Inference | Gaussian processes & Bayesian optimization | ⬜ Todo |
 | 104 | 03 Mathematical Foundations | Probabilistic Models & Approximate Inference | Uncertainty & frontier topics | ⬜ Todo |
 | 105 | 03 Mathematical Foundations | Statistical Inference & Experimentation | Descriptive statistics & correlation | ⬜ Todo |
-| 106 | 03 Mathematical Foundations | Statistical Inference & Experimentation | Sampling & sampling distributions | ⬜ Todo |
+| 106 | 03 Mathematical Foundations | Statistical Inference & Experimentation | Sampling & sampling distributions | ✅ Done |
 | 107 | 03 Mathematical Foundations | Statistical Inference & Experimentation | Estimation & confidence intervals | ⬜ Todo |
 | 108 | 03 Mathematical Foundations | Statistical Inference & Experimentation | Resampling | ⬜ Todo |
 | 109 | 03 Mathematical Foundations | Statistical Inference & Experimentation | Hypothesis testing | ⬜ Todo |
