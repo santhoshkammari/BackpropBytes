@@ -4724,10 +4724,16 @@
        "kind": "topic",
        "id": "t277",
        "title": "Instance segmentation",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/277-instance-segmentation.html",
+       "source": "content/pages/277.md",
+       "deep_dives": [
+        {
+         "title": "277 — Instance Segmentation",
+         "url": "topics/t277-instance-segmentation.html",
+         "source": "content/topics/t277-instance-segmentation/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7676,6 +7682,7 @@
   "notes/transfer-learning.html",
   "notes/image-augmentation.html",
   "notes/detection-segmentation.html",
+  "learn/277-instance-segmentation.html",
   "notes/modern-vision.html",
   "notes/cnns-computer-vision-nice-to-know-cnns-computer-vision.html",
   "notes/interpretability-visualization.html",
