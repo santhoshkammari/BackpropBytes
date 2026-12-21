@@ -6383,6 +6383,75 @@
        "url": null,
        "source": null,
        "deep_dives": []
+      },
+      {
+       "kind": "guide",
+       "id": "guide-faiss",
+       "title": "FAISS from its source code",
+       "url": "faiss/index.html",
+       "source": "content/deepdives/faiss",
+       "pages": [
+        {
+         "title": "01. Core utilities and SIMD: the floor everything stands on",
+         "url": "faiss/01-core-utilities.html"
+        },
+        {
+         "title": "02. Search machinery: the Index API, result handlers and selectors",
+         "url": "faiss/02-search-machinery.html"
+        },
+        {
+         "title": "03. Flat indexes and composite indexes",
+         "url": "faiss/03-flat-and-composite-indexes.html"
+        },
+        {
+         "title": "04. Quantizers and codecs: PQ, SQ, additive quantizers, RaBitQ, fast scan",
+         "url": "faiss/04-quantizers-and-codecs.html"
+        },
+        {
+         "title": "05. Clustering and training: k-means and its fast variants",
+         "url": "faiss/05-clustering-and-training.html"
+        },
+        {
+         "title": "06. Inverted lists: the storage under IVF",
+         "url": "faiss/06-inverted-lists.html"
+        },
+        {
+         "title": "07. IVF indexes: coarse quantizer, inverted lists and scanners",
+         "url": "faiss/07-ivf.html"
+        },
+        {
+         "title": "08. HNSW: the graph index",
+         "url": "faiss/08-hnsw.html"
+        },
+        {
+         "title": "09. Other index families: LSH, NSG, NNDescent, PiPNN, binary hash, lattice, codecs",
+         "url": "faiss/09-other-index-families.html"
+        },
+        {
+         "title": "10. Factory strings, cloning and serialization",
+         "url": "faiss/10-factory-clone-io.html"
+        },
+        {
+         "title": "11. Language bindings and contrib: Python, C API, helper modules",
+         "url": "faiss/11-python-c-api-contrib.html"
+        },
+        {
+         "title": "12. Hardware backends: CUDA/HIP GPU, Metal and SVS",
+         "url": "faiss/12-hardware-backends.html"
+        },
+        {
+         "title": "13. Building, testing and benchmarking",
+         "url": "faiss/13-build-tests-benchmarks.html"
+        },
+        {
+         "title": "14. The full FAISS source tree",
+         "url": "faiss/14-source-tree.html"
+        },
+        {
+         "title": "The whole guide on one page",
+         "url": "faiss/all.html"
+        }
+       ]
       }
      ]
     },
@@ -7710,6 +7779,21 @@
   "notes/emerging-patterns-the-frontier-is-shifting-under-our-feet.html",
   "notes/large-language-models-nice-to-know-the-weird-wild-edges-of-llms.html",
   "notes/agentic-ai.html",
+  "faiss/index.html",
+  "faiss/01-core-utilities.html",
+  "faiss/02-search-machinery.html",
+  "faiss/03-flat-and-composite-indexes.html",
+  "faiss/04-quantizers-and-codecs.html",
+  "faiss/05-clustering-and-training.html",
+  "faiss/06-inverted-lists.html",
+  "faiss/07-ivf.html",
+  "faiss/08-hnsw.html",
+  "faiss/09-other-index-families.html",
+  "faiss/10-factory-clone-io.html",
+  "faiss/11-python-c-api-contrib.html",
+  "faiss/12-hardware-backends.html",
+  "faiss/13-build-tests-benchmarks.html",
+  "faiss/14-source-tree.html",
   "notes/rag-semantic-search.html",
   "notes/reinforcement-learning.html",
   "notes/classic-generative-models.html",
