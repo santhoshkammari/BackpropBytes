@@ -1446,6 +1446,35 @@
        "url": "notes/data-visualization.html",
        "old_url": "book/ch01-06-data-visualization.html",
        "source": "content/book/ch01/06-data-visualization.md"
+      },
+      {
+       "kind": "guide",
+       "id": "guide-capstone-01",
+       "title": "Capstone 01: The A/B Test Autopsy",
+       "url": "capstone-01/index.html",
+       "source": "content/deepdives/capstone-01",
+       "pages": [
+        {
+         "title": "01. The dataset and the starter",
+         "url": "capstone-01/01-dataset-and-starter.html"
+        },
+        {
+         "title": "02. Milestones",
+         "url": "capstone-01/02-milestones.html"
+        },
+        {
+         "title": "03. Rubric",
+         "url": "capstone-01/03-rubric.html"
+        },
+        {
+         "title": "04. The reference solution",
+         "url": "capstone-01/04-reference-solution.html"
+        },
+        {
+         "title": "The whole guide on one page",
+         "url": "capstone-01/all.html"
+        }
+       ]
       }
      ]
     }
@@ -7604,6 +7633,11 @@
   "learn/35-plotting-matplotlib-seaborn-plotly.html",
   "learn/36-sql-for-ml.html",
   "notes/data-visualization.html",
+  "capstone-01/index.html",
+  "capstone-01/01-dataset-and-starter.html",
+  "capstone-01/02-milestones.html",
+  "capstone-01/03-rubric.html",
+  "capstone-01/04-reference-solution.html",
   "learn/37-big-o-big-theta-big-omega-notation.html",
   "learn/38-recursion-call-stack-iterative-vs-recursive.html",
   "learn/39-reading-constraints-to-guess-complexity.html",

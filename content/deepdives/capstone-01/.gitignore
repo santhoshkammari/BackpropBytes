@@ -1,0 +1,11 @@
+# generated data and results
+data/
+outputs/
+*.sqlite
+
+# python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+*.egg-info/
