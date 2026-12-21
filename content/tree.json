@@ -3559,10 +3559,16 @@
        "kind": "topic",
        "id": "t183",
        "title": "Activation lineage: sigmoid/tanh → ReLU → GELU/SiLU → SwiGLU",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/183-activation-lineage-sigmoid-tanh-relu-gelu-silu-swiglu.html",
+       "source": "content/pages/183.md",
+       "deep_dives": [
+        {
+         "title": "183 — Activation lineage: sigmoid/tanh → ReLU → GELU/SiLU → SwiGLU",
+         "url": "topics/t183-activation-lineage.html",
+         "source": "content/topics/t183-activation-lineage/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7655,6 +7661,7 @@
   "notes/neural-network-basics.html",
   "notes/deep-learning-foundations-nice-to-know-deep-learning-foundations.html",
   "notes/loss-functions.html",
+  "learn/183-activation-lineage-sigmoid-tanh-relu-gelu-silu-swiglu.html",
   "notes/training-stability.html",
   "notes/backpropagation.html",
   "notes/pytorch-training.html",
