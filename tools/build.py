@@ -275,6 +275,11 @@ ul.rows li>a:hover{background:var(--band);color:var(--ink)}ul.rows li.up>span{co
 .btn,.chips a.pri{display:inline-flex;align-items:center;gap:.5em;font:500 14px/1 var(--mono);padding:11px 16px 12px;border-radius:999px;border:1px solid var(--accent);background:var(--accent);color:var(--on-accent);text-decoration:none;transition:background-color .2s,color .2s,border-color .2s}
 .btn:hover,.chips a.pri:hover{background:var(--fg);border-color:var(--fg);color:var(--bg)}
 .note{border:1px solid var(--faint);border-left:3px solid var(--rule);border-radius:6px;padding:12px 16px;background:var(--band);font-size:13px}
+/* Open in Colab badge, shown on part pages whose sections have a runnable notebook */
+.nblink{margin:-2px 0 14px;font-size:12px}
+a.colab{display:inline-flex;align-items:center;gap:.5em;border:1px solid var(--mark);border-radius:999px;padding:4px 12px;background:var(--band);color:var(--fg);text-decoration:none;text-transform:lowercase}
+a.colab::before{content:"▶";color:var(--accent);font-size:9px}
+a.colab:hover{border-color:var(--rule);color:var(--ink)}
 /* article */
 article{font-size:15px;line-height:1.7;overflow-wrap:break-word}
 article pre{background:var(--band);border:1px solid var(--faint);border-radius:6px;padding:14px 16px;overflow-x:auto;font-size:13px;line-height:1.5}
@@ -504,6 +509,19 @@ def crumbs_for(p, s, *more):
     return [("Home", "index.html"), (p, part_url[p]), (s, sec_url(p, s))] + list(more)
 
 
+# Part 12's sections each have a runnable notebook in notebooks/12/<section-slug>.ipynb.
+# A section lives on its part page, so the part page carries the "Open in Colab" badge.
+ROOT = os.path.dirname(os.path.abspath(SRC))
+COLAB = "https://colab.research.google.com/github/santhoshkammari/BackpropBytes/blob/main"
+
+
+def notebook_link(s):
+    rel = "notebooks/12/%s.ipynb" % slug(s)
+    if not os.path.exists(os.path.join(ROOT, rel)):
+        return ""
+    return f'<div class="nblink"><a class="colab" href="{COLAB}/{rel}" target="_blank" rel="noopener">Open in Colab</a></div>'
+
+
 def section_box(p, s, here, depth=1):
     """'In this section' list on topic, long-read and guide pages: the other pages that sit beside this one."""
     up = "../" * depth
@@ -621,8 +639,12 @@ for pi, p in enumerate(parts):
     b = [f"<h1>{esc(p)}</h1><p class='muted'>{dn} of {len(ts)} topics done"
          + (f" · <a href='../{syllabus[p]['url']}'>full syllabus ({syllabus[p]['count']} subtopics)</a>" if p in syllabus else "")
          + f"</p><div class='bar'><i style='width:{pct}%'></i></div>"]
+    nbs = {s: notebook_link(s) for s in sections_of[p]}
+    if any(nbs.values()):
+        b.append("<p class='note'>Each section has a runnable notebook: it runs top to bottom on free Colab CPU "
+                 "(a GPU only where a section needs one), with exercises and checked answers. Open it from the badge under the section.</p>")
     for s in sections_of[p]:
-        b.append(f"<h2 id='{slug(s)}'>{esc(s)}</h2><ul class='rows'>")
+        b.append(f"<h2 id='{slug(s)}'>{esc(s)}</h2>{nbs[s]}<ul class='rows'>")
         for t in [x for x in ts if x["section"] == s]:
             lab = {"done": "Done", "wip": "In progress", "up": "Upcoming"}[t["status"]]
             inner = f"<span class='n'>{t['id']}</span><span>{esc(t['task'])}</span><span class='b {t['status']}'>{lab}</span>"
