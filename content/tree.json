@@ -3208,10 +3208,16 @@
        "kind": "topic",
        "id": "t157",
        "title": "Classical statistical forecasting",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/157-classical-statistical-forecasting.html",
+       "source": "content/pages/157.md",
+       "deep_dives": [
+        {
+         "title": "157 — Classical statistical forecasting",
+         "url": "topics/t157-classical-statistical-forecasting.html",
+         "source": "content/topics/t157-classical-statistical-forecasting/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7645,6 +7651,7 @@
   "notes/support-vector-machines.html",
   "notes/decision-trees.html",
   "notes/ensemble-methods.html",
+  "learn/157-classical-statistical-forecasting.html",
   "notes/time-series-forecasting.html",
   "notes/supervised-learning-nice-to-know-supervised-learning.html",
   "notes/clustering.html",
