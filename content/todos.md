@@ -163,7 +163,7 @@ Status: ✅ Done · 🟡 In progress · ⬜ Todo
 | 155 | 04 Classical Machine Learning | Trees & Ensembles | Boosting lineage (AdaBoost → GBM → XGBoost → LightGBM → CatBoost → tabular FMs) | ⬜ Todo |
 | 156 | 04 Classical Machine Learning | Trees & Ensembles | Stacking & ensembles in production | ⬜ Todo |
 | 157 | 04 Classical Machine Learning | Time Series & Survival | Classical statistical forecasting | ⬜ Todo |
-| 158 | 04 Classical Machine Learning | Time Series & Survival | The ML reframe | ⬜ Todo |
+| 158 | 04 Classical Machine Learning | Time Series & Survival | The ML reframe | ✅ Done |
 | 159 | 04 Classical Machine Learning | Time Series & Survival | Honest evaluation & production | ⬜ Todo |
 | 160 | 04 Classical Machine Learning | Time Series & Survival | Survival analysis | ⬜ Todo |
 | 161 | 04 Classical Machine Learning | Unsupervised & Representation Learning | Clustering foundations & k-means | ⬜ Todo |
