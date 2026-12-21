@@ -4485,10 +4485,16 @@
        "kind": "topic",
        "id": "t258",
        "title": "Why convolution",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/258-why-convolution.html",
+       "source": "content/pages/258.md",
+       "deep_dives": [
+        {
+         "title": "258 — Why convolution",
+         "url": "topics/t258-why-convolution.html",
+         "source": "content/topics/t258-why-convolution/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7671,6 +7677,7 @@
   "notes/state-space-models-mamba.html",
   "notes/interpretability-efficient-architectures.html",
   "notes/sequence-models-attention-nice-to-know-the-transformer-variant-zoo.html",
+  "learn/258-why-convolution.html",
   "notes/cnn-building-blocks.html",
   "notes/architecture-evolution.html",
   "notes/transfer-learning.html",
