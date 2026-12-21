@@ -184,7 +184,7 @@ Status: ✅ Done · 🟡 In progress · ⬜ Todo
 | 176 | 05 Deep Learning | From Neuron to Multilayer Perceptron | Deep MLP training challenges | ⬜ Todo |
 | 177 | 05 Deep Learning | Loss Functions — What You Optimize | The Landscape Metaphor | ⬜ Todo |
 | 178 | 05 Deep Learning | Loss Functions — What You Optimize | Regression losses | ⬜ Todo |
-| 179 | 05 Deep Learning | Loss Functions — What You Optimize | Classification & probabilistic losses | ⬜ Todo |
+| 179 | 05 Deep Learning | Loss Functions — What You Optimize | Classification & probabilistic losses | ✅ Done |
 | 180 | 05 Deep Learning | Loss Functions — What You Optimize | Representation losses | ⬜ Todo |
 | 181 | 05 Deep Learning | Loss Functions — What You Optimize | Choosing and designing a loss | ⬜ Todo |
 | 182 | 05 Deep Learning | Activations & Initialization | Why Nonlinearity Is Everything | ⬜ Todo |
