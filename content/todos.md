@@ -160,7 +160,7 @@ Status: ✅ Done · 🟡 In progress · ⬜ Todo
 | 152 | 04 Classical Machine Learning | Linear, Probabilistic, Neighbor & Kernel Models | Support vector machines | ⬜ Todo |
 | 153 | 04 Classical Machine Learning | Trees & Ensembles | Decision trees | ⬜ Todo |
 | 154 | 04 Classical Machine Learning | Trees & Ensembles | Bagging → random forest | ⬜ Todo |
-| 155 | 04 Classical Machine Learning | Trees & Ensembles | Boosting lineage (AdaBoost → GBM → XGBoost → LightGBM → CatBoost → tabular FMs) | ⬜ Todo |
+| 155 | 04 Classical Machine Learning | Trees & Ensembles | Boosting lineage (AdaBoost → GBM → XGBoost → LightGBM → CatBoost → tabular FMs) | ✅ Done |
 | 156 | 04 Classical Machine Learning | Trees & Ensembles | Stacking & ensembles in production | ⬜ Todo |
 | 157 | 04 Classical Machine Learning | Time Series & Survival | Classical statistical forecasting | ⬜ Todo |
 | 158 | 04 Classical Machine Learning | Time Series & Survival | The ML reframe | ⬜ Todo |

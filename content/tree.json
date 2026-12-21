@@ -3167,10 +3167,16 @@
        "kind": "topic",
        "id": "t155",
        "title": "Boosting lineage (AdaBoost → GBM → XGBoost → LightGBM → CatBoost → tabular FMs)",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/155-boosting-lineage-adaboost-gbm-xgboost-lightgbm-catboost-tabular-fms.html",
+       "source": "content/pages/155.md",
+       "deep_dives": [
+        {
+         "title": "155 — Boosting lineage (AdaBoost → GBM → XGBoost → LightGBM → CatBoost → tabular FMs)",
+         "url": "topics/t155-boosting-lineage.html",
+         "source": "content/topics/t155-boosting-lineage/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7643,6 +7649,7 @@
   "notes/linear-models.html",
   "notes/simple-classifiers.html",
   "notes/support-vector-machines.html",
+  "learn/155-boosting-lineage-adaboost-gbm-xgboost-lightgbm-catboost-tabular-fms.html",
   "notes/decision-trees.html",
   "notes/ensemble-methods.html",
   "notes/time-series-forecasting.html",
