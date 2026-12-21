@@ -2140,10 +2140,16 @@
        "kind": "topic",
        "id": "t76",
        "title": "Factorizations for solving",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/76-factorizations-for-solving.html",
+       "source": "content/pages/76.md",
+       "deep_dives": [
+        {
+         "title": "076 — Factorizations for solving",
+         "url": "topics/t076-factorizations-for-solving.html",
+         "source": "content/topics/t076-factorizations-for-solving/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7616,6 +7622,7 @@
   "learn/46-sliding-window.html",
   "notes/mathematical-notation.html",
   "notes/linear-algebra.html",
+  "learn/76-factorizations-for-solving.html",
   "notes/calculus.html",
   "notes/optimization.html",
   "notes/probability-statistics.html",
