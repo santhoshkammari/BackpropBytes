@@ -4266,6 +4266,79 @@
        "url": "notes/bert-gpt-the-two-paradigms.html",
        "old_url": "book/ch10-04-bert-gpt-the-two-paradigms.html",
        "source": "content/book/ch10/04-bert-gpt-the-two-paradigms.md"
+      },
+      {
+       "kind": "guide",
+       "id": "guide-nanogpt",
+       "title": "nanoGPT and nanochat, the whole system: a deep dive from the code",
+       "url": "nanogpt/index.html",
+       "source": "content/deepdives/nanogpt",
+       "pages": [
+        {
+         "title": "01. Entry points and configuration",
+         "url": "nanogpt/01-entrypoints-config.html"
+        },
+        {
+         "title": "02. Tokenizer and data preparation",
+         "url": "nanogpt/02-tokenizer-data.html"
+        },
+        {
+         "title": "03. Data loading and packing",
+         "url": "nanogpt/03-dataloader-packing.html"
+        },
+        {
+         "title": "04. The model core: embeddings, blocks, norms and MLPs",
+         "url": "nanogpt/04-model-core.html"
+        },
+        {
+         "title": "05. Causal self-attention",
+         "url": "nanogpt/05-attention.html"
+        },
+        {
+         "title": "06. The GPT container: forward pass, parameter count, loading",
+         "url": "nanogpt/06-gpt-wrapper.html"
+        },
+        {
+         "title": "07. Optimizers and learning-rate schedules",
+         "url": "nanogpt/07-optimizer-schedule.html"
+        },
+        {
+         "title": "08. The training loop",
+         "url": "nanogpt/08-training-loop.html"
+        },
+        {
+         "title": "09. Checkpoints and distributed state",
+         "url": "nanogpt/09-checkpoints-distributed.html"
+        },
+        {
+         "title": "10. Evaluation and metrics",
+         "url": "nanogpt/10-evaluation.html"
+        },
+        {
+         "title": "11. Sampling: turning a model into text",
+         "url": "nanogpt/11-sampling.html"
+        },
+        {
+         "title": "12. The inference engine: KV cache, batched rows, tool use",
+         "url": "nanogpt/12-inference-engine.html"
+        },
+        {
+         "title": "13. Speed and precision: compile, MFU, FP8",
+         "url": "nanogpt/13-speed-precision.html"
+        },
+        {
+         "title": "14. Post-training: SFT, RL and the chat tasks",
+         "url": "nanogpt/14-post-training.html"
+        },
+        {
+         "title": "15. The full source tree",
+         "url": "nanogpt/15-source-tree.html"
+        },
+        {
+         "title": "The whole guide on one page",
+         "url": "nanogpt/all.html"
+        }
+       ]
       }
      ]
     },
@@ -7668,6 +7741,22 @@
   "notes/seq2seq-the-birth-of-attention.html",
   "notes/self-attention-the-transformer.html",
   "notes/bert-gpt-the-two-paradigms.html",
+  "nanogpt/index.html",
+  "nanogpt/01-entrypoints-config.html",
+  "nanogpt/02-tokenizer-data.html",
+  "nanogpt/03-dataloader-packing.html",
+  "nanogpt/04-model-core.html",
+  "nanogpt/05-attention.html",
+  "nanogpt/06-gpt-wrapper.html",
+  "nanogpt/07-optimizer-schedule.html",
+  "nanogpt/08-training-loop.html",
+  "nanogpt/09-checkpoints-distributed.html",
+  "nanogpt/10-evaluation.html",
+  "nanogpt/11-sampling.html",
+  "nanogpt/12-inference-engine.html",
+  "nanogpt/13-speed-precision.html",
+  "nanogpt/14-post-training.html",
+  "nanogpt/15-source-tree.html",
   "notes/state-space-models-mamba.html",
   "notes/interpretability-efficient-architectures.html",
   "notes/sequence-models-attention-nice-to-know-the-transformer-variant-zoo.html",
