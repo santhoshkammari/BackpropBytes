@@ -66,7 +66,7 @@ When `TEMPLATE.md` changes:
 ## Other rules
 - Change a topic's status only in `content/todos.md`.
 - Do not add PDFs or copied book or paper text. Link to sources instead.
-- Do not add private or work-related content.
+- Do not add private or work-related content: no employer or client names, internal hostnames, server paths, credentials, customer data, or unpublished documents.
 
 ## Repo deep dives
 - Full architecture guides of code repos live in `content/deepdives/<name>/NN-*.md` (first one: vLLM).
