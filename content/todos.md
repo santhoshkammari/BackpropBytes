@@ -201,7 +201,7 @@ Status: ✅ Done · 🟡 In progress · ⬜ Todo
 | 193 | 05 Deep Learning | PyTorch & the Training Loop | Performance & memory | ⬜ Todo |
 | 194 | 05 Deep Learning | PyTorch & the Training Loop | Practice & tooling | ⬜ Todo |
 | 195 | 05 Deep Learning | Optimization — Optimizers & Learning-Rate Schedules | Optimization theory: landscapes & convexity | ⬜ Todo |
-| 196 | 05 Deep Learning | Optimization — Optimizers & Learning-Rate Schedules | Stochastic gradient descent | ⬜ Todo |
+| 196 | 05 Deep Learning | Optimization — Optimizers & Learning-Rate Schedules | Stochastic gradient descent | ✅ Done |
 | 197 | 05 Deep Learning | Optimization — Optimizers & Learning-Rate Schedules | Moving averages — the primitive inside momentum and Adam | ⬜ Todo |
 | 198 | 05 Deep Learning | Optimization — Optimizers & Learning-Rate Schedules | Optimizer lineage: SGD → Momentum/Nesterov → AdaGrad/RMSprop → Adam → AdamW → Muon | ⬜ Todo |
 | 199 | 05 Deep Learning | Optimization — Optimizers & Learning-Rate Schedules | Learning-rate schedules | ⬜ Todo |
