@@ -4655,10 +4655,16 @@
        "kind": "topic",
        "id": "t271",
        "title": "Two-stage lineage: R-CNN → Fast → Faster → Mask",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/271-two-stage-lineage-r-cnn-fast-faster-mask.html",
+       "source": "content/pages/271.md",
+       "deep_dives": [
+        {
+         "title": "271 — Two-stage lineage: R-CNN → Fast → Faster → Mask",
+         "url": "topics/271-two-stage-lineage-rcnn-fast-faster-mask.html",
+         "source": "content/topics/271-two-stage-lineage-rcnn-fast-faster-mask/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7675,6 +7681,7 @@
   "notes/architecture-evolution.html",
   "notes/transfer-learning.html",
   "notes/image-augmentation.html",
+  "learn/271-two-stage-lineage-r-cnn-fast-faster-mask.html",
   "notes/detection-segmentation.html",
   "notes/modern-vision.html",
   "notes/cnns-computer-vision-nice-to-know-cnns-computer-vision.html",
