@@ -3526,10 +3526,16 @@
        "kind": "topic",
        "id": "t181",
        "title": "Choosing and designing a loss",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/181-choosing-and-designing-a-loss.html",
+       "source": "content/pages/181.md",
+       "deep_dives": [
+        {
+         "title": "181 — Choosing and designing a loss",
+         "url": "topics/t181-choosing-and-designing-a-loss.html",
+         "source": "content/topics/t181-choosing-and-designing-a-loss/report.md"
+        }
+       ]
       },
       {
        "kind": "read",
@@ -7654,6 +7660,7 @@
   "notes/unsupervised-learning-nice-to-know-unsupervised-learning.html",
   "notes/neural-network-basics.html",
   "notes/deep-learning-foundations-nice-to-know-deep-learning-foundations.html",
+  "learn/181-choosing-and-designing-a-loss.html",
   "notes/loss-functions.html",
   "notes/training-stability.html",
   "notes/backpropagation.html",

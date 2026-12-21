@@ -186,7 +186,7 @@ Status: ✅ Done · 🟡 In progress · ⬜ Todo
 | 178 | 05 Deep Learning | Loss Functions — What You Optimize | Regression losses | ⬜ Todo |
 | 179 | 05 Deep Learning | Loss Functions — What You Optimize | Classification & probabilistic losses | ⬜ Todo |
 | 180 | 05 Deep Learning | Loss Functions — What You Optimize | Representation losses | ⬜ Todo |
-| 181 | 05 Deep Learning | Loss Functions — What You Optimize | Choosing and designing a loss | ⬜ Todo |
+| 181 | 05 Deep Learning | Loss Functions — What You Optimize | Choosing and designing a loss | ✅ Done |
 | 182 | 05 Deep Learning | Activations & Initialization | Why Nonlinearity Is Everything | ⬜ Todo |
 | 183 | 05 Deep Learning | Activations & Initialization | Activation lineage: sigmoid/tanh → ReLU → GELU/SiLU → SwiGLU | ⬜ Todo |
 | 184 | 05 Deep Learning | Activations & Initialization | Weight initialization | ⬜ Todo |
