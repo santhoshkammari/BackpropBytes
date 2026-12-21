@@ -5613,6 +5613,79 @@
       },
       {
        "kind": "guide",
+       "id": "guide-llama-cpp",
+       "title": "llama.cpp, the whole system: a deep dive from the code",
+       "url": "llama-cpp/index.html",
+       "source": "content/deepdives/llama-cpp",
+       "pages": [
+        {
+         "title": "01. Entrypoints, build system and the CLI",
+         "url": "llama-cpp/01-entrypoints-build-cli.html"
+        },
+        {
+         "title": "02. The GGUF file format",
+         "url": "llama-cpp/02-gguf-format.html"
+        },
+        {
+         "title": "03. Model loading, memory mapping and saving",
+         "url": "llama-cpp/03-model-loading.html"
+        },
+        {
+         "title": "04. Model architectures and graph building",
+         "url": "llama-cpp/04-architectures-and-graph.html"
+        },
+        {
+         "title": "05. ggml core: tensors, graphs, allocator and backend interface",
+         "url": "llama-cpp/05-ggml-core.html"
+        },
+        {
+         "title": "06. The CPU backend",
+         "url": "llama-cpp/06-cpu-backend.html"
+        },
+        {
+         "title": "07. GPU backends: CUDA, Metal, Vulkan, SYCL and friends",
+         "url": "llama-cpp/07-gpu-backends.html"
+        },
+        {
+         "title": "08. Context, memory modules and the KV cache",
+         "url": "llama-cpp/08-context-memory-kv-cache.html"
+        },
+        {
+         "title": "09. Sampling, Logits Filters and Grammars",
+         "url": "llama-cpp/09-sampling-and-grammar.html"
+        },
+        {
+         "title": "10. Vocabulary, Tokenizer and Chat Templates",
+         "url": "llama-cpp/10-vocab-chat-tokenizer.html"
+        },
+        {
+         "title": "11. The llama-server",
+         "url": "llama-cpp/11-server.html"
+        },
+        {
+         "title": "12. Quantization: types, the quantizer and imatrix",
+         "url": "llama-cpp/12-quantization.html"
+        },
+        {
+         "title": "13. Model conversion and the gguf-py library",
+         "url": "llama-cpp/13-conversion.html"
+        },
+        {
+         "title": "14. Multimodal Input, Tuning Tools, Adapters, Speculative Decoding and Benchmarks",
+         "url": "llama-cpp/14-multimodal-tuning-tools.html"
+        },
+        {
+         "title": "15. The full llama.cpp source tree",
+         "url": "llama-cpp/15-source-tree.html"
+        },
+        {
+         "title": "The whole guide on one page",
+         "url": "llama-cpp/all.html"
+        }
+       ]
+      },
+      {
+       "kind": "guide",
        "id": "guide-vllm",
        "title": "vLLM, the whole system: a deep dive from the code",
        "url": "vllm/index.html",
@@ -7689,6 +7762,22 @@
   "notes/alignment-safety.html",
   "notes/efficient-llms-quantization-peft.html",
   "notes/llm-production-serving-inference.html",
+  "llama-cpp/index.html",
+  "llama-cpp/01-entrypoints-build-cli.html",
+  "llama-cpp/02-gguf-format.html",
+  "llama-cpp/03-model-loading.html",
+  "llama-cpp/04-architectures-and-graph.html",
+  "llama-cpp/05-ggml-core.html",
+  "llama-cpp/06-cpu-backend.html",
+  "llama-cpp/07-gpu-backends.html",
+  "llama-cpp/08-context-memory-kv-cache.html",
+  "llama-cpp/09-sampling-and-grammar.html",
+  "llama-cpp/10-vocab-chat-tokenizer.html",
+  "llama-cpp/11-server.html",
+  "llama-cpp/12-quantization.html",
+  "llama-cpp/13-conversion.html",
+  "llama-cpp/14-multimodal-tuning-tools.html",
+  "llama-cpp/15-source-tree.html",
   "vllm/index.html",
   "vllm/01-entrypoints.html",
   "vllm/02-engine.html",
