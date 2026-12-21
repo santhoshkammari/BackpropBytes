@@ -175,7 +175,7 @@ Status: ✅ Done · 🟡 In progress · ⬜ Todo
 | 167 | 04 Classical Machine Learning | Unsupervised & Representation Learning | Dimensionality reduction (PCA → manifold learning → t-SNE → UMAP) | ⬜ Todo |
 | 168 | 04 Classical Machine Learning | Unsupervised & Representation Learning | Anomaly detection | ⬜ Todo |
 | 169 | 04 Classical Machine Learning | Unsupervised & Representation Learning | Other unsupervised tools | ⬜ Todo |
-| 170 | 04 Classical Machine Learning | Unsupervised & Representation Learning | Self-supervised & representation learning | ⬜ Todo |
+| 170 | 04 Classical Machine Learning | Unsupervised & Representation Learning | Self-supervised & representation learning | ✅ Done |
 | 171 | 05 Deep Learning | From Neuron to Multilayer Perceptron | The Artificial Neuron | ⬜ Todo |
 | 172 | 05 Deep Learning | From Neuron to Multilayer Perceptron | The Perceptron — A Neuron That Learns | ⬜ Todo |
 | 173 | 05 Deep Learning | From Neuron to Multilayer Perceptron | The XOR Wall | ⬜ Todo |
