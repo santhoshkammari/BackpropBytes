@@ -280,7 +280,7 @@ Status: ✅ Done · 🟡 In progress · ⬜ Todo
 | 272 | 07 Computer Vision | Object Detection | One-stage lineage: YOLO, SSD, RetinaNet | ⬜ Todo |
 | 273 | 07 Computer Vision | Object Detection | Transformer lineage: DETR | ⬜ Todo |
 | 274 | 07 Computer Vision | Object Detection | Documents & OCR | ⬜ Todo |
-| 275 | 07 Computer Vision | Segmentation | Segmentation | ⬜ Todo |
+| 275 | 07 Computer Vision | Segmentation | Segmentation | ✅ Done |
 | 276 | 07 Computer Vision | Segmentation | Semantic segmentation | ⬜ Todo |
 | 277 | 07 Computer Vision | Segmentation | Instance segmentation | ⬜ Todo |
 | 278 | 07 Computer Vision | Segmentation | Panoptic segmentation | ⬜ Todo |

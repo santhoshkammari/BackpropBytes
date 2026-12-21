@@ -4706,10 +4706,16 @@
        "kind": "topic",
        "id": "t275",
        "title": "Segmentation",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/275-segmentation.html",
+       "source": "content/pages/275.md",
+       "deep_dives": [
+        {
+         "title": "275 — Segmentation",
+         "url": "topics/t275-segmentation.html",
+         "source": "content/topics/t275-segmentation/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7676,6 +7682,7 @@
   "notes/transfer-learning.html",
   "notes/image-augmentation.html",
   "notes/detection-segmentation.html",
+  "learn/275-segmentation.html",
   "notes/modern-vision.html",
   "notes/cnns-computer-vision-nice-to-know-cnns-computer-vision.html",
   "notes/interpretability-visualization.html",
