@@ -5288,6 +5288,23 @@
        "url": "notes/natural-language-processing-nice-to-know-natural-language-processing.html",
        "old_url": "book/ch11-05-nice-to-know.html",
        "source": "content/book/ch11/05-nice-to-know.md"
+      },
+      {
+       "kind": "guide",
+       "id": "guide-nlp-capstone",
+       "title": "Capstone: complaint triage and grounded briefing",
+       "url": "nlp-capstone/index.html",
+       "source": "content/deepdives/nlp-capstone",
+       "pages": [
+        {
+         "title": "Reference solution: a working complaint triage pipeline",
+         "url": "nlp-capstone/01-reference-solution.html"
+        },
+        {
+         "title": "The whole guide on one page",
+         "url": "nlp-capstone/all.html"
+        }
+       ]
       }
      ]
     }
@@ -7684,6 +7701,8 @@
   "notes/the-nlp-task-landscape.html",
   "notes/text-generation-and-translation.html",
   "notes/natural-language-processing-nice-to-know-natural-language-processing.html",
+  "nlp-capstone/index.html",
+  "nlp-capstone/01-reference-solution.html",
   "notes/llm-training-pretraining-scaling-fundamentals.html",
   "notes/llm-families-architecture.html",
   "notes/alignment-safety.html",
