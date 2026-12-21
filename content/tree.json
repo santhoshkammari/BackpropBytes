@@ -4646,10 +4646,16 @@
        "kind": "topic",
        "id": "t270",
        "title": "Shared vocabulary (every detector uses these)",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/270-shared-vocabulary-every-detector-uses-these.html",
+       "source": "content/pages/270.md",
+       "deep_dives": [
+        {
+         "title": "270 — Shared vocabulary (every detector uses these)",
+         "url": "topics/270-shared-vocabulary.html",
+         "source": "content/topics/270-shared-vocabulary/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7675,6 +7681,7 @@
   "notes/architecture-evolution.html",
   "notes/transfer-learning.html",
   "notes/image-augmentation.html",
+  "learn/270-shared-vocabulary-every-detector-uses-these.html",
   "notes/detection-segmentation.html",
   "notes/modern-vision.html",
   "notes/cnns-computer-vision-nice-to-know-cnns-computer-vision.html",
