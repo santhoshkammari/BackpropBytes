@@ -3789,10 +3789,16 @@
        "kind": "topic",
        "id": "t201",
        "title": "Generalization phenomena",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/201-generalization-phenomena.html",
+       "source": "content/pages/201.md",
+       "deep_dives": [
+        {
+         "title": "201 — Generalization phenomena",
+         "url": "topics/t201-generalization-phenomena.html",
+         "source": "content/topics/t201-generalization-phenomena/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7660,6 +7666,7 @@
   "notes/pytorch-training.html",
   "notes/frameworks-tensorflow-keras-jax.html",
   "notes/optimization-algorithms-schedules.html",
+  "learn/201-generalization-phenomena.html",
   "notes/training-techniques-normalization-regularization-gradients.html",
   "notes/training-debugging-stability.html",
   "notes/scaling-efficiency.html",

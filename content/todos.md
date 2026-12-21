@@ -206,7 +206,7 @@ Status: ✅ Done · 🟡 In progress · ⬜ Todo
 | 198 | 05 Deep Learning | Optimization — Optimizers & Learning-Rate Schedules | Optimizer lineage: SGD → Momentum/Nesterov → AdaGrad/RMSprop → Adam → AdamW → Muon | ⬜ Todo |
 | 199 | 05 Deep Learning | Optimization — Optimizers & Learning-Rate Schedules | Learning-rate schedules | ⬜ Todo |
 | 200 | 05 Deep Learning | Making Training Work — Regularization, Debugging, Monitoring, Tuning | Regularization | ⬜ Todo |
-| 201 | 05 Deep Learning | Making Training Work — Regularization, Debugging, Monitoring, Tuning | Generalization phenomena | ⬜ Todo |
+| 201 | 05 Deep Learning | Making Training Work — Regularization, Debugging, Monitoring, Tuning | Generalization phenomena | ✅ Done |
 | 202 | 05 Deep Learning | Making Training Work — Regularization, Debugging, Monitoring, Tuning | Debugging & stability | ⬜ Todo |
 | 203 | 05 Deep Learning | Making Training Work — Regularization, Debugging, Monitoring, Tuning | Monitoring & evaluation during training | ⬜ Todo |
 | 204 | 05 Deep Learning | Making Training Work — Regularization, Debugging, Monitoring, Tuning | Reproducibility | ⬜ Todo |
