@@ -7478,6 +7478,21 @@
        "deep_dives": []
       },
       {
+       "kind": "topic",
+       "id": "t503",
+       "title": "LLMOps: monitoring LLM apps in production",
+       "status": "done",
+       "url": "learn/503-llmops-monitoring-llm-apps-in-production.html",
+       "source": "content/pages/503.md",
+       "deep_dives": [
+        {
+         "title": "503 — LLMOps: monitoring LLM apps in production",
+         "url": "topics/503-monitoring-llm-apps-in-production.html",
+         "source": "content/topics/503-monitoring-llm-apps-in-production/report.md"
+        }
+       ]
+      },
+      {
        "kind": "read",
        "id": "read-ch15-08",
        "title": "AI Engineering with Foundation Models",
@@ -7730,6 +7745,7 @@
   "notes/infrastructure-cloud.html",
   "notes/deployment-serving.html",
   "notes/monitoring-observability.html",
+  "learn/503-llmops-monitoring-llm-apps-in-production.html",
   "notes/ai-engineering-with-foundation-models.html",
   "notes/ml-system-design.html",
   "notes/ml-systems-production-nice-to-know-ml-systems-production.html"

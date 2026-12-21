@@ -503,6 +503,7 @@ Status: ✅ Done · 🟡 In progress · ⬜ Todo
 | 495 | 12 MLOps | LLMOps — Engineering with Foundation Models | The Gateway and the Router | ⬜ Todo |
 | 496 | 12 MLOps | LLMOps — Engineering with Foundation Models | Fine-Tuning vs. Prompting vs. RAG | ⬜ Todo |
 | 497 | 12 MLOps | LLMOps — Engineering with Foundation Models | Putting AskAcme into Production | ⬜ Todo |
+| 503 | 12 MLOps | LLMOps — Engineering with Foundation Models | LLMOps: monitoring LLM apps in production | ✅ Done |
 | 498 | 12 MLOps | System Design & Optimization | Latency optimization | ⬜ Todo |
 | 499 | 12 MLOps | System Design & Optimization | Cost optimization | ⬜ Todo |
 | 500 | 12 MLOps | System Design & Optimization | ML system design path | ⬜ Todo |
