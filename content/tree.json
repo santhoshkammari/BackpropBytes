@@ -2203,10 +2203,16 @@
        "kind": "topic",
        "id": "t83",
        "title": "Backpropagation & automatic differentiation",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/83-backpropagation-automatic-differentiation.html",
+       "source": "content/pages/83.md",
+       "deep_dives": [
+        {
+         "title": "083 — Backpropagation & Automatic Differentiation",
+         "url": "topics/t083-backprop-autodiff.html",
+         "source": "content/topics/t083-backprop-autodiff/report.md"
+        }
+       ]
       },
       {
        "kind": "read",
@@ -7616,6 +7622,7 @@
   "learn/46-sliding-window.html",
   "notes/mathematical-notation.html",
   "notes/linear-algebra.html",
+  "learn/83-backpropagation-automatic-differentiation.html",
   "notes/calculus.html",
   "notes/optimization.html",
   "notes/probability-statistics.html",
