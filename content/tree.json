@@ -2792,10 +2792,16 @@
        "kind": "topic",
        "id": "t128",
        "title": "Data leakage",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/128-data-leakage.html",
+       "source": "content/pages/128.md",
+       "deep_dives": [
+        {
+         "title": "128 — Data leakage",
+         "url": "topics/128-data-leakage.html",
+         "source": "content/topics/128-data-leakage/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7630,6 +7636,7 @@
   "notes/scikit-learn.html",
   "notes/bias-variance-overfitting.html",
   "notes/ml-optimization.html",
+  "learn/128-data-leakage.html",
   "notes/cross-validation.html",
   "notes/evaluation-metrics.html",
   "notes/data-exploration.html",
