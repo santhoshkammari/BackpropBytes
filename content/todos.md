@@ -320,7 +320,7 @@ Status: ✅ Done · 🟡 In progress · ⬜ Todo
 | 312 | 08 NLP & Applications | Question Answering and Summarization | Summarization — Pruning vs. Rewriting | ⬜ Todo |
 | 313 | 08 NLP & Applications | Generation and Machine Translation | Decoding | ⬜ Todo |
 | 314 | 08 NLP & Applications | Generation and Machine Translation | Machine translation lineage | ⬜ Todo |
-| 315 | 08 NLP & Applications | Generation and Machine Translation | Prompting as the new interface | ⬜ Todo |
+| 315 | 08 NLP & Applications | Generation and Machine Translation | Prompting as the new interface | ✅ Done |
 | 316 | 08 NLP & Applications | Classical Linguistics: Formal Language, Syntax, Semantics, Discourse | Formal and statistical foundations | ⬜ Todo |
 | 317 | 08 NLP & Applications | Classical Linguistics: Formal Language, Syntax, Semantics, Discourse | Syntax | ⬜ Todo |
 | 318 | 08 NLP & Applications | Classical Linguistics: Formal Language, Syntax, Semantics, Discourse | Semantics and discourse | ⬜ Todo |
