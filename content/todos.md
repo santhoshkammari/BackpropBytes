@@ -263,7 +263,7 @@ Status: ✅ Done · 🟡 In progress · ⬜ Todo
 | 255 | 06 Sequence Models & Transformers | Transformers Beyond Text | Segmentation foundation models: SAM → SAM 2 → SAM 3 | ⬜ Todo |
 | 256 | 06 Sequence Models & Transformers | Transformers Beyond Text | Speech and audio | ⬜ Todo |
 | 257 | 06 Sequence Models & Transformers | Transformers Beyond Text | Tabular deep learning | ⬜ Todo |
-| 258 | 07 Computer Vision | Image as Tensor → Convolution → Building Blocks | Why convolution | ⬜ Todo |
+| 258 | 07 Computer Vision | Image as Tensor → Convolution → Building Blocks | Why convolution | ✅ Done |
 | 259 | 07 Computer Vision | Image as Tensor → Convolution → Building Blocks | Shape arithmetic | ⬜ Todo |
 | 260 | 07 Computer Vision | Image as Tensor → Convolution → Building Blocks | The blocks | ⬜ Todo |
 | 261 | 07 Computer Vision | Image as Tensor → Convolution → Building Blocks | What the stack learns | ⬜ Todo |
