@@ -4878,10 +4878,16 @@
        "kind": "topic",
        "id": "t290",
        "title": "The Question Every Model Must Answer",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/290-the-question-every-model-must-answer.html",
+       "source": "content/pages/290.md",
+       "deep_dives": [
+        {
+         "title": "290 — The Question Every Model Must Answer",
+         "url": "topics/t290-the-question-every-model-must-answer.html",
+         "source": "content/topics/t290-the-question-every-model-must-answer/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7678,6 +7684,7 @@
   "notes/detection-segmentation.html",
   "notes/modern-vision.html",
   "notes/cnns-computer-vision-nice-to-know-cnns-computer-vision.html",
+  "learn/290-the-question-every-model-must-answer.html",
   "notes/interpretability-visualization.html",
   "notes/text-pipeline-from-raw-text-to-features.html",
   "notes/embeddings-tokenization.html",
