@@ -2185,10 +2185,16 @@
        "kind": "topic",
        "id": "t81",
        "title": "Gradients, Jacobians, Hessians",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/81-gradients-jacobians-hessians.html",
+       "source": "content/pages/81.md",
+       "deep_dives": [
+        {
+         "title": "081 — Gradients, Jacobians, Hessians",
+         "url": "topics/233-gradients-jacobians-hessians.html",
+         "source": "content/topics/233-gradients-jacobians-hessians/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7616,6 +7622,7 @@
   "learn/46-sliding-window.html",
   "notes/mathematical-notation.html",
   "notes/linear-algebra.html",
+  "learn/81-gradients-jacobians-hessians.html",
   "notes/calculus.html",
   "notes/optimization.html",
   "notes/probability-statistics.html",
