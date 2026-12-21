@@ -4637,10 +4637,16 @@
        "kind": "topic",
        "id": "t269",
        "title": "Object Detection",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/269-object-detection.html",
+       "source": "content/pages/269.md",
+       "deep_dives": [
+        {
+         "title": "269 — Object Detection",
+         "url": "topics/t269-object-detection.html",
+         "source": "content/topics/t269-object-detection/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7675,6 +7681,7 @@
   "notes/architecture-evolution.html",
   "notes/transfer-learning.html",
   "notes/image-augmentation.html",
+  "learn/269-object-detection.html",
   "notes/detection-segmentation.html",
   "notes/modern-vision.html",
   "notes/cnns-computer-vision-nice-to-know-cnns-computer-vision.html",
