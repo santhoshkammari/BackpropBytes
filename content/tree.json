@@ -3738,10 +3738,16 @@
        "kind": "topic",
        "id": "t197",
        "title": "Moving averages — the primitive inside momentum and Adam",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/197-moving-averages-the-primitive-inside-momentum-and-adam.html",
+       "source": "content/pages/197.md",
+       "deep_dives": [
+        {
+         "title": "197 — Moving averages, the primitive inside momentum and Adam",
+         "url": "topics/t197-moving-averages-the-primitive-inside-momentum-and-adam.html",
+         "source": "content/topics/t197-moving-averages-the-primitive-inside-momentum-and-adam/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7659,6 +7665,7 @@
   "notes/backpropagation.html",
   "notes/pytorch-training.html",
   "notes/frameworks-tensorflow-keras-jax.html",
+  "learn/197-moving-averages-the-primitive-inside-momentum-and-adam.html",
   "notes/optimization-algorithms-schedules.html",
   "notes/training-techniques-normalization-regularization-gradients.html",
   "notes/training-debugging-stability.html",
