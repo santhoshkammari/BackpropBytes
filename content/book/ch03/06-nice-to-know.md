@@ -6,6 +6,8 @@ Ten production data topics to recognize: leakage, imbalance, data versioning, fe
 ## Picture
 ```mermaid
 flowchart TD
+    accTitle: Nice to Know
+    accDescr: Flowchart: Nice to know: data in production; Data leakage; Imbalanced datasets; DVC data versioning; Feature stores; Synthetic data; ...
   A["Nice to know:<br/>data in production"] --> B["Data leakage"]
   A --> C["Imbalanced datasets"]
   A --> D["DVC data versioning"]
@@ -37,7 +39,7 @@ Fix not complicated. Need discipline. Use chronological splits for time-related 
 Imagine fraud detection model that predicts "not fraud" for every transaction. If only 0.5% of transactions are fraudulent, model gets 99.5% accuracy. Model still useless.
 
 <figure class="dg">
-<svg viewBox="0 0 480 212" role="img" aria-label="A grid of 200 transactions with one fraud. A model that always says not fraud scores 199 out of 200, 99.5 percent accuracy, yet catches zero fraud.">
+<svg viewBox="0 0 480 212" role="img" aria-label="A grid of 200 transactions with one fraud. A model that always says not fraud scores 199 out of 200, 99.5 percent accuracy, yet catches zero fraud."><title>A grid of 200 transactions with one fraud. A model that always says not fraud scores 199 out of 200, 99.5 percent accuracy, yet catches zero fraud.</title><desc>With 0.5% fraud, always guessing "not fraud" scores 99.5% and catches nothing.</desc>
 <text class="h" x="20" y="22">200 transactions, 0.5% fraud</text>
 <rect class="bx" x="20" y="36" width="9" height="9" rx="1"/>
 <rect class="bx" x="32" y="36" width="9" height="9" rx="1"/>
@@ -263,7 +265,7 @@ Git tracks code well. Commit 40GB image dataset and Git refuses, or repository p
 Workflow looks like this: run `dvc add data/training_images/`. That creates pointer file. Commit pointer to Git. Push actual data to remote storage with `dvc push`. Now switching dataset versions feels like switching Git branches — `git checkout v2 && dvc pull` and you get exact data used to train model v2.
 
 <figure class="dg">
-<svg viewBox="0 0 480 250" role="img" aria-label="Git holds the code and a small .dvc pointer file with a content hash. The large data versions live in remote storage. dvc push uploads data, dvc pull fetches the version the pointer names.">
+<svg viewBox="0 0 480 250" role="img" aria-label="Git holds the code and a small .dvc pointer file with a content hash. The large data versions live in remote storage. dvc push uploads data, dvc pull fetches the version the pointer names."><title>Git holds the code and a small .dvc pointer file with a content hash. The large data versions live in remote storage. dvc push uploads data, dvc pull fetches the version the pointer names.</title><desc>Git stores only the pointer; dvc push and pull move the real data to and from remote storage.</desc>
 <defs><marker id="b0306a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="b0306b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="22">DVC: pointer in Git, data in remote</text>
 <rect class="bx" x="20" y="38" width="200" height="150" rx="8"/>
@@ -294,7 +296,7 @@ Here is problem that hides until it costs weeks of debugging. During training, f
 **Feature store** (Feast, Tecton, Hopsworks) solves this by serving precomputed features consistently to training and inference. Compute once. Serve everywhere. Same feature vector used in training row is same one model sees at prediction time.
 
 <figure class="dg">
-<svg viewBox="0 0 480 314" role="img" aria-label="Without a feature store, a batch job feeds training and separate real-time code feeds serving, and the two drift apart. With a feature store, features are computed once and the same values go to training and serving.">
+<svg viewBox="0 0 480 314" role="img" aria-label="Without a feature store, a batch job feeds training and separate real-time code feeds serving, and the two drift apart. With a feature store, features are computed once and the same values go to training and serving."><title>Without a feature store, a batch job feeds training and separate real-time code feeds serving, and the two drift apart. With a feature store, features are computed once and the same values go to training and serving.</title><desc>Two codebases drift into train/serve skew; a feature store computes once and serves both.</desc>
 <defs><marker id="b0306c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b0306d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker><marker id="b0306e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="22">Without a feature store</text>
 <rect class="bx" x="20" y="36" width="130" height="34" rx="5"/><text class="s" x="85" y="57.2" text-anchor="middle">raw events</text>
@@ -338,7 +340,7 @@ With images, augmentation is intuitive. Flip horizontally, rotate 15 degrees, ad
 Still, few techniques help. **Mixup** takes two training samples and creates new one by interpolating features and label — if sample A has label 0.0 and sample B has label 1.0, mixed sample might have label 0.3 with features that are 70% A and 30% B. This promotes smoother decision boundaries and helps generalization. Catch: you cannot mix categorical features arithmetically. What is 70% "red" and 30% "blue"? Exactly. For categoricals, pick one or encode them first.
 
 <figure class="dg">
-<svg viewBox="0 0 480 260" role="img" aria-label="Row A with label 0.0 and row B with label 1.0 are mixed 70 to 30. Each numeric feature and the label become 0.7 of A plus 0.3 of B, so the label is 0.3. A category like red or blue cannot be mixed this way.">
+<svg viewBox="0 0 480 260" role="img" aria-label="Row A with label 0.0 and row B with label 1.0 are mixed 70 to 30. Each numeric feature and the label become 0.7 of A plus 0.3 of B, so the label is 0.3. A category like red or blue cannot be mixed this way."><title>Row A with label 0.0 and row B with label 1.0 are mixed 70 to 30. Each numeric feature and the label become 0.7 of A plus 0.3 of B, so the label is 0.3. A category like red or blue cannot be mixed this way.</title><desc>Mixup blends numbers and labels in one ratio; categories cannot be blended (example feature values).</desc>
 <text class="h" x="20" y="22">Mixup on two rows, λ = 0.7</text>
 <text class="s m" x="190" y="50" text-anchor="middle">income</text>
 <text class="s m" x="280" y="50" text-anchor="middle">age</text>
@@ -380,7 +382,7 @@ None of these match image augmentation power. But when data is scarce and everyt
 **Delta Lake** adds ACID transactions and time travel to data lakes — usually Parquet files on S3 with no guarantees on consistency or versioning. With Delta Lake, you can query data as it existed at any point in time: `df = spark.read.format("delta").option("timestampAsOf", "2024-01-15").load(path)`. Failed writes do not corrupt data. Concurrent reads and writes do not step on each other.
 
 <figure class="dg">
-<svg viewBox="0 0 480 258" role="img" aria-label="A time line of table versions v0 to v3. A read with timestampAsOf 2024-01-15 returns version v1 exactly. A failed write creates no version, so readers keep seeing v3.">
+<svg viewBox="0 0 480 258" role="img" aria-label="A time line of table versions v0 to v3. A read with timestampAsOf 2024-01-15 returns version v1 exactly. A failed write creates no version, so readers keep seeing v3."><title>A time line of table versions v0 to v3. A read with timestampAsOf 2024-01-15 returns version v1 exactly. A failed write creates no version, so readers keep seeing v3.</title><desc>Time travel reads any past version; a failed write never becomes a version.</desc>
 <defs><marker id="b0306f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b0306g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="22">Delta Lake: each commit is a version</text>
 <line class="ln" x1="30" y1="90" x2="450" y2="90" marker-end="url(#b0306f)"/>
@@ -415,7 +417,7 @@ As ML engineer, you probably did not enter field to read legal documents. But th
 Practical impact on daily work boils down to three principles: **data minimization** — collect only what model needs, not everything available. **Purpose limitation** — fraud detection training data cannot quietly become marketing data without fresh consent. **data lineage** — track which records went into which training runs, because erasure requests mean you must know which models are affected.
 
 <figure class="dg">
-<svg viewBox="0 0 480 286" role="img" aria-label="User 42 asks for erasure. A lineage log shows their record went into training runs A and C, so models A and C are affected; run B and model B are not.">
+<svg viewBox="0 0 480 286" role="img" aria-label="User 42 asks for erasure. A lineage log shows their record went into training runs A and C, so models A and C are affected; run B and model B are not."><title>User 42 asks for erasure. A lineage log shows their record went into training runs A and C, so models A and C are affected; run B and model B are not.</title><desc>Only a lineage log can tell you which models an erased record went into.</desc>
 <defs><marker id="b0306j" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b0306k" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="22">Erasure request needs lineage</text>
 <rect class="bxw" x="20" y="90" width="110" height="40" rx="5"/><text class="s" x="75" y="106.2" text-anchor="middle">user 42</text><text class="s" x="75" y="122.2" text-anchor="middle">erase me</text>
@@ -444,7 +446,7 @@ Differential privacy provides mathematical guarantees that no individual record 
 For ML training, implementation is **DP-SGD** — differentially private stochastic gradient descent. It clips per-sample gradients (so no single example can dominate update) and adds noise. It works. But it costs accuracy. Typical degradation is 5-15%, which is large when every percentage point matters. Tradeoff is real and unavoidable: more privacy guarantees mean more noise, which means less model accuracy. Active research tries to shrink gap, but this is still frontier territory.
 
 <figure class="dg">
-<svg viewBox="0 0 480 298" role="img" aria-label="Per-sample gradients drawn as arrows from one point. One arrow longer than the clip circle of radius C is cut down to length C. Then gradients are averaged and noise is added, costing about 5 to 15 percent accuracy.">
+<svg viewBox="0 0 480 298" role="img" aria-label="Per-sample gradients drawn as arrows from one point. One arrow longer than the clip circle of radius C is cut down to length C. Then gradients are averaged and noise is added, costing about 5 to 15 percent accuracy."><title>Per-sample gradients drawn as arrows from one point. One arrow longer than the clip circle of radius C is cut down to length C. Then gradients are averaged and noise is added, costing about 5 to 15 percent accuracy.</title><desc>DP-SGD caps every sample's gradient at length C and adds noise, so no one record dominates.</desc>
 <defs><marker id="b0306h" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="b0306i" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="22">DP-SGD on one batch</text>
 <circle class="ln dash" cx="110" cy="140" r="50"/>

@@ -8,6 +8,8 @@ Two production questions: what did the model learn, and how do we make attention
 ## Picture
 ```mermaid
 flowchart TD
+    accTitle: Interpretability & Efficient Architectures
+    accDescr: Flowchart: Transformer in production; Interpretability; Efficiency; Heatmaps show routing, not reasons; Linear probes: what each layer knows; Mechanistic: induction heads, ...
   A["Transformer in production"] --> B["Interpretability"]
   A --> C["Efficiency"]
   B --> B1["Heatmaps show routing, not reasons"]
@@ -47,7 +49,7 @@ Walk through this with bookstore bot. We have sentence "I ordered The Great Gats
 Researchers did this systematically, layer by layer, for BERT and similar models. Pattern is remarkably consistent. Early layers — layers 1 and 2 — capture surface features: word identity, part-of-speech tags, morphology. Middle layers — around layers 4 through 8 in 12-layer BERT — capture syntax: dependency relations, phrase structure, whether two tokens are in same clause. Later layers capture semantics: coreference (knowing "it" refers to "the book"), sentiment, and entity types.
 
 <figure class="dg">
-<svg viewBox="0 0 480 406" role="img" aria-label="A probe pipeline: a frozen layer gives a 256-dimension vector per token, and a linear probe predicts its part of speech. Below, 12 BERT layers: layers 1 to 2 hold surface features, layers 4 to 8 hold syntax, and later layers hold semantics.">
+<svg viewBox="0 0 480 406" role="img" aria-label="A probe pipeline: a frozen layer gives a 256-dimension vector per token, and a linear probe predicts its part of speech. Below, 12 BERT layers: layers 1 to 2 hold surface features, layers 4 to 8 hold syntax, and later layers hold semantics."><title>A probe pipeline: a frozen layer gives a 256-dimension vector per token, and a linear probe predicts its part of speech. Below, 12 BERT layers: layers 1 to 2 hold surface features, layers 4 to 8 hold syntax, and later layers hold semantics.</title><desc>A simple linear probe on frozen hidden states shows what each layer knows: surface first, then syntax, then meaning.</desc>
 <defs><marker id="b1006a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b1006b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bx" x="12" y="20" width="96" height="36" rx="5"/>
 <text class="s" x="60" y="43" text-anchor="middle">frozen layer</text>
@@ -127,7 +129,7 @@ Now things get ambitious. **Mechanistic interpretability** tries to identify spe
 Most famous discovery is **induction head**. Go back to bookstore bot. Earlier in conversation, customer wrote "I'm looking for Harry Potter." Later, customer writes "I need another Harry —". Induction head is pair of attention heads that complete this pattern: one head scans backward for previous occurrence of current token ("Harry"), and second head copies what came after it last time ("Potter"). Pattern-matching circuit baked into weights.
 
 <figure class="dg">
-<svg viewBox="0 0 480 194" role="img" aria-label="Induction head. The current token Harry looks back to the earlier Harry; the token after it, Potter, is copied as the prediction.">
+<svg viewBox="0 0 480 194" role="img" aria-label="Induction head. The current token Harry looks back to the earlier Harry; the token after it, Potter, is copied as the prediction."><title>Induction head. The current token Harry looks back to the earlier Harry; the token after it, Potter, is copied as the prediction.</title><desc>Two heads work as a pair: one finds the last time this token appeared, the other copies what came next.</desc>
 <defs><marker id="b1006c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="b1006d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bx" x="24" y="80" width="40" height="32" rx="4"/>
 <text x="44.0" y="101" text-anchor="middle">for</text>
@@ -170,7 +172,7 @@ Go back to bookstore bot. So far, customer messages were short — 20 or 30 toke
 Make pain concrete with bookstore scenario. Short customer message is about 50 tokens: 50 × 50 = 2,500 attention scores. Comfortable. Full conversation thread is 2,000 tokens: 2,000 × 2,000 = 4 million scores. Fine. Entire order history with all correspondence is 32,000 tokens: 32,000 × 32,000 = about 1 billion scores. Now problem starts. Full product catalog bot might search hits 100,000 tokens: 100,000 × 100,000 = 10 billion scores. GPU gives up.
 
 <figure class="dg">
-<svg viewBox="0 0 520 244" role="img" aria-label="Attention scores for different lengths on a log scale: 50 tokens give 2,500 scores, 2,000 give 4 million, 32,000 give about 1 billion, and 100,000 give 10 billion.">
+<svg viewBox="0 0 520 244" role="img" aria-label="Attention scores for different lengths on a log scale: 50 tokens give 2,500 scores, 2,000 give 4 million, 32,000 give about 1 billion, and 100,000 give 10 billion."><title>Attention scores for different lengths on a log scale: 50 tokens give 2,500 scores, 2,000 give 4 million, 32,000 give about 1 billion, and 100,000 give 10 billion.</title><desc>Each 10× longer input makes 100× more scores; past about 32,000 tokens the n × n matrix becomes the problem.</desc>
 <text class="s m" x="110" y="24" text-anchor="end">n tokens</text>
 <text class="s m" x="130" y="24">n × n scores (log scale)</text>
 <text x="110" y="59" text-anchor="end">50</text>
@@ -223,7 +225,7 @@ Local window handles nearby context well, but what about genuine long-range depe
 **Longformer** (2020) combines local window attention with global tokens. Every token sees its neighbors, and few special tokens see everything. This handles tasks like document classification and question answering over long texts. **BigBird** (2020) adds random connections on top, and proved something theoretically striking: local + global + random connections give same theoretical expressiveness as full attention, measured by ability to simulate Turing machines. Both achieve near-full-attention quality at fraction of cost.
 
 <figure class="dg">
-<svg viewBox="0 0 480 310" role="img" aria-label="Eight-token attention masks. Local window fills a band near the diagonal; a global token fills the first row and column; strided fills every third column; random fills a few cells per row. Longformer combines local and global; BigBird adds random.">
+<svg viewBox="0 0 480 310" role="img" aria-label="Eight-token attention masks. Local window fills a band near the diagonal; a global token fills the first row and column; strided fills every third column; random fills a few cells per row. Longformer combines local and global; BigBird adds random."><title>Eight-token attention masks. Local window fills a band near the diagonal; a global token fills the first row and column; strided fills every third column; random fills a few cells per row. Longformer combines local and global; BigBird adds random.</title><desc>Each filled cell is one query-key score that is computed; sparse patterns fill only a small part of the n × n grid.</desc>
 <text class="s" x="66" y="22" text-anchor="middle">local window</text>
 <rect class="bx" x="21" y="31" width="89" height="89" rx="0"/>
 <rect class="fa" x="22" y="32" width="10" height="10"/>
@@ -430,7 +432,7 @@ output = Q_prime @ kv       # shape: n × d
 ```
 
 <figure class="dg">
-<svg viewBox="0 0 480 276" role="img" aria-label="Shapes. Standard attention multiplies Q, n by d, with K transposed, d by n, to get an n by n score matrix, then multiplies by V. Linear attention first multiplies phi of K transposed by V to get a small d by d matrix kv, then multiplies phi of Q by kv. Both give n by d output.">
+<svg viewBox="0 0 480 276" role="img" aria-label="Shapes. Standard attention multiplies Q, n by d, with K transposed, d by n, to get an n by n score matrix, then multiplies by V. Linear attention first multiplies phi of K transposed by V to get a small d by d matrix kv, then multiplies phi of Q by kv. Both give n by d output."><title>Shapes. Standard attention multiplies Q, n by d, with K transposed, d by n, to get an n by n score matrix, then multiplies by V. Linear attention first multiplies phi of K transposed by V to get a small d by d matrix kv, then multiplies phi of Q by kv. Both give n by d output.</title><desc>Changing the order of the products swaps the big n × n matrix for a small d × d one, so cost grows with n, not n².</desc>
 <text class="s m" x="20" y="22">Standard: softmax(QKᵀ)V</text>
 <rect class="bxa" x="20" y="36" width="24" height="72" rx="2"/>
 <text x="32" y="77" text-anchor="middle">Q</text>
@@ -499,7 +501,7 @@ Clever part is **online softmax trick**. Softmax needs denominator — sum of al
 Trace tiny example. Suppose bookstore bot has 4-token sentence and we tile it into blocks of 2. We have Q with 4 rows and K with 4 columns. Instead of computing full 4 × 4 attention matrix, we process two tiles. Tile 1: Q rows [1,2] × K columns [1,2] — 2 × 2 block. We compute these 4 scores, find max per row, compute partial exponentials, and start accumulating weighted V. Tile 2: Q rows [1,2] × K columns [3,4] — another 2 × 2 block. We compute these scores, update running max (if we found larger value, we rescale previous partial sums), update running sum, and add more weighted V. After tile 2, we have exact answer for rows 1 and 2. Then we repeat for Q rows [3,4]. Full 4 × 4 matrix was never stored anywhere.
 
 <figure class="dg">
-<svg viewBox="0 0 480 316" role="img" aria-label="A 4 by 4 score matrix split into four 2 by 2 tiles. Tiles 1 and 2 cover query rows 1 and 2. Tile 1 starts the running max, running sum and output; tile 2 updates the max and rescales the old sums. Then rows 3 and 4 use tiles 3 and 4. Naive attention writes the n by n matrix to HBM; FlashAttention never stores it.">
+<svg viewBox="0 0 480 316" role="img" aria-label="A 4 by 4 score matrix split into four 2 by 2 tiles. Tiles 1 and 2 cover query rows 1 and 2. Tile 1 starts the running max, running sum and output; tile 2 updates the max and rescales the old sums. Then rows 3 and 4 use tiles 3 and 4. Naive attention writes the n by n matrix to HBM; FlashAttention never stores it."><title>A 4 by 4 score matrix split into four 2 by 2 tiles. Tiles 1 and 2 cover query rows 1 and 2. Tile 1 starts the running max, running sum and output; tile 2 updates the max and rescales the old sums. Then rows 3 and 4 use tiles 3 and 4. Naive attention writes the n by n matrix to HBM; FlashAttention never stores it.</title><desc>FlashAttention walks the score matrix tile by tile and keeps only a running max and sum per row, so the full matrix never leaves SRAM.</desc>
 <defs><marker id="b1006e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="s m" x="65" y="44" text-anchor="middle">K1</text>
 <text class="s m" x="44" y="70" text-anchor="end">Q1</text>
@@ -574,7 +576,7 @@ Concern with MQA is quality loss. Different heads are forced to attend over iden
 **Grouped-query attention (GQA)**, introduced in Llama 2 paper (2023), is compromise that stuck. Instead of all heads sharing one K/V pair, you group heads. With 64 query heads and 8 groups, you have 8 K/V pairs — each serving 8 query heads. KV cache shrinks by 8× (instead of 64×), but each query group gets its own, somewhat specialized K and V. GQA is used in Llama 2, Llama 3, Mistral, and Gemma. Current sweet spot — most of MQA's memory savings with almost no measurable quality loss.
 
 <figure class="dg">
-<svg viewBox="0 0 480 236" role="img" aria-label="Three ways to share keys and values among 4 query heads. MHA has 4 K/V pairs, 800 cached vectors after 100 tokens. GQA with 2 groups has 2 pairs, 400 vectors. MQA has 1 shared pair, 200 vectors.">
+<svg viewBox="0 0 480 236" role="img" aria-label="Three ways to share keys and values among 4 query heads. MHA has 4 K/V pairs, 800 cached vectors after 100 tokens. GQA with 2 groups has 2 pairs, 400 vectors. MQA has 1 shared pair, 200 vectors."><title>Three ways to share keys and values among 4 query heads. MHA has 4 K/V pairs, 800 cached vectors after 100 tokens. GQA with 2 groups has 2 pairs, 400 vectors. MQA has 1 shared pair, 200 vectors.</title><desc>Query heads that share one K/V pair need only one copy in the cache; GQA shares within groups, MQA shares across all heads.</desc>
 <text class="h" x="80" y="28" text-anchor="middle">MHA</text>
 <rect class="bxa" x="19" y="46" width="26" height="24" rx="3"/>
 <text class="s" x="32" y="63" text-anchor="middle">Q</text>
@@ -652,7 +654,7 @@ Even with FlashAttention for efficient computation and GQA for lean cache, autor
 Trace this for bookstore bot. Customer asks "When will my order arrive?" Draft model — small, cheap model — quickly generates 8 candidate tokens: "Your", "order", "is", "expected", "to", "arrive", "by", "Friday". Target model (our big, accurate model) takes these 8 tokens and, in single parallel forward pass, checks: would I have generated each of these? It agrees with "Your", "order", "is", "expected", "to", "arrive" but at position 7, it would have said "on" instead of "by". We accept first 6 tokens, discard rest, and start new draft from "arrive." Math works because **verification is cheaper than generation**. Target model can process 8 tokens in parallel about as fast as it processes 1 token — attention computation scales well with batch size. So instead of 8 sequential forward passes through big model (slow), we do 8 cheap passes through draft model (fast) plus 1 forward pass through big model (same cost as generating 1 token). If draft model is right most of time — and well-chosen draft model can be right 70–80% of time — we get 2–3× speedup with *zero quality loss*. Outputs are mathematically identical to what target model would have produced on its own.
 
 <figure class="dg">
-<svg viewBox="0 0 480 308" role="img" aria-label="Speculative decoding. The draft model guesses Your order is expected to arrive by Friday. The target model checks all 8 in one pass, accepts the first 6, rejects by because it would say on, and drops Friday. Eight slow passes become eight cheap passes plus one big pass.">
+<svg viewBox="0 0 480 308" role="img" aria-label="Speculative decoding. The draft model guesses Your order is expected to arrive by Friday. The target model checks all 8 in one pass, accepts the first 6, rejects by because it would say on, and drops Friday. Eight slow passes become eight cheap passes plus one big pass."><title>Speculative decoding. The draft model guesses Your order is expected to arrive by Friday. The target model checks all 8 in one pass, accepts the first 6, rejects by because it would say on, and drops Friday. Eight slow passes become eight cheap passes plus one big pass.</title><desc>The small model guesses ahead; the big model checks all guesses at once and keeps the longest correct prefix.</desc>
 <defs><marker id="b1006f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="b1006g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="s m" x="20" y="22">draft model (small): guesses 8 tokens</text>
 <rect class="bx" x="20" y="32" width="38.8" height="26" rx="3"/>

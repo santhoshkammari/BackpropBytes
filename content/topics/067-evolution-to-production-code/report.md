@@ -24,7 +24,7 @@ Code evolves toward production when a single file grows: hundreds of lines, ques
 - "A dataclass is not mandatory: a regular class can be the clearer choice when construction and invariants are complex. The point is to choose the smallest tool that makes the code easier to understand."
 
 <figure class="dg">
-<svg viewBox="0 0 520 340" role="img" aria-label="Each question about a growing script maps to the smallest tool: unclear inputs give type hints, data-holding classes give a dataclass unless setup is complex, and reuse gives a package.">
+<svg viewBox="0 0 520 340" role="img" aria-label="Each question about a growing script maps to the smallest tool: unclear inputs give type hints, data-holding classes give a dataclass unless setup is complex, and reuse gives a package."><title>Each question about a growing script maps to the smallest tool: unclear inputs give type hints, data-holding classes give a dataclass unless setup is complex, and reuse gives a package.</title><desc>Each growing-code question has its own small tool; a plain class wins when construction is complex.</desc>
 <defs><marker id="d093a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="d093b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="24">Question in the code → smallest tool</text>
 <rect class="bx" x="20" y="40" width="240" height="34" rx="5"/><text class="s" x="140" y="61" text-anchor="middle">Inputs or outputs unclear?</text>
@@ -53,7 +53,7 @@ Code evolves toward production when a single file grows: hundreds of lines, ques
 - Project layout with `src/my_project/` for production code, `notebooks/` for exploration, `tests/` for tests. "Promote stable notebook logic into modules in `src/` as soon as it solidifies."
 
 <figure class="dg">
-<svg viewBox="0 0 480 300" role="img" aria-label="Project tree: my_project holds pyproject.toml with ruff, mypy and pytest settings, src/my_project for production code, notebooks for exploration and tests for small unit tests. Stable notebook logic is promoted into src.">
+<svg viewBox="0 0 480 300" role="img" aria-label="Project tree: my_project holds pyproject.toml with ruff, mypy and pytest settings, src/my_project for production code, notebooks for exploration and tests for small unit tests. Stable notebook logic is promoted into src."><title>Project tree: my_project holds pyproject.toml with ruff, mypy and pytest settings, src/my_project for production code, notebooks for exploration and tests for small unit tests. Stable notebook logic is promoted into src.</title><desc>Stable logic moves from notebooks into src/, tests sit beside it, and pyproject.toml holds the tool settings.</desc>
 <defs><marker id="d093c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bx" x="20" y="16" width="130" height="30" rx="4"/><text class="mono" x="30" y="36">my_project/</text>
 <path class="ln" d="M40,46 V266 M40,86 H58 M40,146 H58 M40,206 H58 M40,266 H58"/>
@@ -79,7 +79,7 @@ Code evolves toward production when a single file grows: hundreds of lines, ques
 - "You do not need a full TDD setup, but a few tests already prevent painful bugs." Unit tests for data loading, feature transformations, evaluation metrics, critical business logic.
 
 <figure class="dg">
-<svg viewBox="0 0 480 346" role="img" aria-label="Outside data from JSON, YAML or env goes through a Pydantic model; defaults written in code live in a dataclass config. Both feed the training job, which logs through setup_logger to a console stream handler and a log file handler.">
+<svg viewBox="0 0 480 346" role="img" aria-label="Outside data from JSON, YAML or env goes through a Pydantic model; defaults written in code live in a dataclass config. Both feed the training job, which logs through setup_logger to a console stream handler and a log file handler."><title>Outside data from JSON, YAML or env goes through a Pydantic model; defaults written in code live in a dataclass config. Both feed the training job, which logs through setup_logger to a console stream handler and a log file handler.</title><desc>Outside config passes a Pydantic check, inside config is a dataclass, and the job logs to both console and file.</desc>
 <defs><marker id="d093d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="d093e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="22">Typed configs in, logs out</text>
 <text class="s m" x="115" y="46" text-anchor="middle">outside data</text><text class="s m" x="365" y="46" text-anchor="middle">inside code</text>

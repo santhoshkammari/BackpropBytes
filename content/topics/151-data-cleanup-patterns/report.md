@@ -27,7 +27,7 @@ Data cleanup patterns: the first gate every real pipeline must pass. `fillna` re
 - "By default, NaN values are filled in a forward direction. Use limit_direction parameter to fill backward or from both directions."
 
 <figure class="dg">
-<svg viewBox="0 0 480 296" role="img" aria-label="One series 1, NaN, NaN, NaN, 5 cleaned six ways. fillna(0) gives 1, 0, 0, 0, 5. fillna with the mean gives 1, 3, 3, 3, 5. ffill with limit 1 gives 1, 1, NaN, NaN, 5. bfill gives 1, 5, 5, 5, 5. interpolate gives 1, 2, 3, 4, 5. dropna keeps only 1 and 5.">
+<svg viewBox="0 0 480 296" role="img" aria-label="One series 1, NaN, NaN, NaN, 5 cleaned six ways. fillna(0) gives 1, 0, 0, 0, 5. fillna with the mean gives 1, 3, 3, 3, 5. ffill with limit 1 gives 1, 1, NaN, NaN, 5. bfill gives 1, 5, 5, 5, 5. interpolate gives 1, 2, 3, 4, 5. dropna keeps only 1 and 5."><title>One series 1, NaN, NaN, NaN, 5 cleaned six ways. fillna(0) gives 1, 0, 0, 0, 5. fillna with the mean gives 1, 3, 3, 3, 5. ffill with limit 1 gives 1, 1, NaN, NaN, 5. bfill gives 1, 5, 5, 5, 5. interpolate gives 1, 2, 3, 4, 5. dropna keeps only 1 and 5.</title><desc>Same gap, six answers: a flat value, a statistic, a capped carry, a back-fill, a straight line, or fewer rows.</desc>
 <text class="s mono" x="20" y="22">s = [1.0, NaN, NaN, NaN, 5.0]</text>
 <text class="s mono m" x="160" y="59" text-anchor="end">s</text>
 <rect class="bx" x="170" y="40" width="52" height="28"/>
@@ -124,7 +124,7 @@ Data cleanup patterns: the first gate every real pipeline must pass. `fillna` re
 - Decision rule of thumb: "If less than 5% of rows are missing and the data is missing completely at random, dropna() is safe. If you have a meaningful default or can compute a reasonable statistic, use fillna(). If the data is ordered and numerical with a trend, use interpolate()."
 
 <figure class="dg">
-<svg viewBox="0 0 480 320" role="img" aria-label="After detecting missing values with isna().sum(), pick by the data. If under 5 percent of rows are missing and missing completely at random, dropna is safe. If there is a meaningful default or statistic, use fillna: mean for symmetric data, median for skewed data or outliers, mode for categories. If the data is ordered and numeric with a trend, use interpolate.">
+<svg viewBox="0 0 480 320" role="img" aria-label="After detecting missing values with isna().sum(), pick by the data. If under 5 percent of rows are missing and missing completely at random, dropna is safe. If there is a meaningful default or statistic, use fillna: mean for symmetric data, median for skewed data or outliers, mode for categories. If the data is ordered and numeric with a trend, use interpolate."><title>After detecting missing values with isna().sum(), pick by the data. If under 5 percent of rows are missing and missing completely at random, dropna is safe. If there is a meaningful default or statistic, use fillna: mean for symmetric data, median for skewed data or outliers, mode for categories. If the data is ordered and numeric with a trend, use interpolate.</title><desc>Pick the tool from the data: few random gaps → drop, a sensible value → fill, an ordered trend → interpolate.</desc>
 <defs><marker id="d150bn" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="d150ba" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bx" x="150" y="14" width="180" height="34" rx="4"/>
 <text class="s mono" x="240" y="36" text-anchor="middle">df.isna().sum()</text>
@@ -181,7 +181,7 @@ Data cleanup patterns: the first gate every real pipeline must pass. `fillna` re
 - "NA type promotions for NumPy types": floating — no change; object — no change; integer — cast to float64; boolean — cast to object.
 
 <figure class="dg">
-<svg viewBox="0 0 480 300" role="img" aria-label="What a missing value does to a NumPy dtype. float64 stays float64. object stays object. int64 values 1, 2 become float64 1.0, 2.0, NaN. bool values True, False become object. The nullable Int64 dtype keeps integers: 1, 2, NA.">
+<svg viewBox="0 0 480 300" role="img" aria-label="What a missing value does to a NumPy dtype. float64 stays float64. object stays object. int64 values 1, 2 become float64 1.0, 2.0, NaN. bool values True, False become object. The nullable Int64 dtype keeps integers: 1, 2, NA."><title>What a missing value does to a NumPy dtype. float64 stays float64. object stays object. int64 values 1, 2 become float64 1.0, 2.0, NaN. bool values True, False become object. The nullable Int64 dtype keeps integers: 1, 2, NA.</title><desc>A missing value forces int64 to float64 and bool to object; the nullable Int64 keeps its integers.</desc>
 <defs><marker id="d150cn" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="22">Add one missing value</text>
 <rect class="bx" x="20" y="40" width="80" height="32" rx="4"/>

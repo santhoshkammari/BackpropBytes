@@ -10,7 +10,7 @@
 NTILE() is the window function that turns an ordered column into a small set of integer buckets. It "divides an ordered result set into a specified number of approximately equal parts" and is the SQL verb for quantiles, quartiles, deciles, and performance segments. The SQLServerCentral NTILE article works the classic example: `NTILE(4) OVER (ORDER BY SalesAmount DESC)` on six salespeople puts the top two in Quartile 1, the next two in Quartile 2, one in Quartile 3, one in Quartile 4. The PostgreSQL reference defines the function precisely: `ntile(num_buckets) → integer`, "dividing the partition as equally as possible," and confirms the `OVER`/`PARTITION BY`/`ORDER BY` shape. The uneven-distribution rule is the subtle one: if the row count does not divide evenly, NTILE puts the extra rows in the early tiles, so a 6-row set split into 4 tiles is 2+2+1+1. The dotData time-series guide is the feature-engineering reason it exists: dividing data into segments (quartiles, windows, per-store buckets) is the same operation, and NTILE is the SQL form of it.
 
 <figure class="dg">
-<svg viewBox="0 0 420 262" role="img" aria-label="NTILE(4) ordered by amount descending on six salespeople: Ana and Ben get tile 1, Cy and Dee tile 2, Eli tile 3, Fay tile 4. Six rows into four tiles splits 2, 2, 1, 1.">
+<svg viewBox="0 0 420 262" role="img" aria-label="NTILE(4) ordered by amount descending on six salespeople: Ana and Ben get tile 1, Cy and Dee tile 2, Eli tile 3, Fay tile 4. Six rows into four tiles splits 2, 2, 1, 1."><title>NTILE(4) ordered by amount descending on six salespeople: Ana and Ben get tile 1, Cy and Dee tile 2, Eli tile 3, Fay tile 4. Six rows into four tiles splits 2, 2, 1, 1.</title><desc>Six rows do not split evenly into four tiles, so the two extra rows go to the first tiles: 2 + 2 + 1 + 1.</desc>
 <text x="210" y="20" text-anchor="middle" class="s mono m">NTILE(4) OVER (ORDER BY amt DESC)</text>
 <rect class="bxa" x="40" y="58" width="210" height="24" rx="0"/>
 <rect class="bxa" x="40" y="82" width="210" height="24" rx="0"/>
@@ -69,7 +69,7 @@ NTILE() is the window function that turns an ordered column into a small set of 
 - Advanced: `NTILE(4) OVER (PARTITION BY Department ORDER BY SalesAmount DESC)` for departmental quartiles.
 
 <figure class="dg">
-<svg viewBox="0 0 430 290" role="img" aria-label="NTILE(4) with PARTITION BY dept: department A has 5 rows and gets tiles 1, 1, 2, 3, 4. Department B has 3 rows, restarts at tile 1 and gets 1, 2, 3, so tile 4 is empty there.">
+<svg viewBox="0 0 430 290" role="img" aria-label="NTILE(4) with PARTITION BY dept: department A has 5 rows and gets tiles 1, 1, 2, 3, 4. Department B has 3 rows, restarts at tile 1 and gets 1, 2, 3, so tile 4 is empty there."><title>NTILE(4) with PARTITION BY dept: department A has 5 rows and gets tiles 1, 1, 2, 3, 4. Department B has 3 rows, restarts at tile 1 and gets 1, 2, 3, so tile 4 is empty there.</title><desc>PARTITION BY dept restarts the tiles in each department; with fewer rows than tiles, the last tile stays empty.</desc>
 <text x="20" y="20" class="s mono m">NTILE(4) OVER (PARTITION BY dept</text>
 <text x="34" y="36" class="s mono m">ORDER BY amt DESC)</text>
 <rect class="bxa" x="202" y="196" width="52" height="20" rx="3"/>

@@ -46,7 +46,7 @@ Why arrays exist at all: memory layout, contiguity, strides, SIMD, cache localit
 - [checked]
 
 <figure class="dg">
-<svg viewBox="0 0 480 320" role="img" aria-label="A PyListObject has ob_refcnt, ob_type, ob_size 3, ob_item and allocated 4. ob_item points to an array of 4 pointer slots, 3 used and 1 free. Each used pointer points to a separate object placed elsewhere: an int, a str and a float.">
+<svg viewBox="0 0 480 320" role="img" aria-label="A PyListObject has ob_refcnt, ob_type, ob_size 3, ob_item and allocated 4. ob_item points to an array of 4 pointer slots, 3 used and 1 free. Each used pointer points to a separate object placed elsewhere: an int, a str and a float."><title>A PyListObject has ob_refcnt, ob_type, ob_size 3, ob_item and allocated 4. ob_item points to an array of 4 pointer slots, 3 used and 1 free. Each used pointer points to a separate object placed elsewhere: an int, a str and a float.</title><desc>A list is a struct whose ob_item points at a C array of pointers; the objects themselves sit anywhere on the heap.</desc>
 <defs><marker id="d045a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="d045b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="24">PyListObject</text>
 <rect class="bx" x="20" y="36" width="150" height="28"/>
@@ -109,7 +109,7 @@ Why arrays exist at all: memory layout, contiguity, strides, SIMD, cache localit
 - [checked]
 
 <figure class="dg">
-<svg viewBox="0 0 480 326" role="img" aria-label="Top: 16 values side by side; each 64-byte cache line holds 8 of them, so 2 loads bring all 16. Bottom: four linked-list nodes spread in memory, each in its own cache line, so each node needs its own load. The GfG benchmark found the linked list 5.8 times slower.">
+<svg viewBox="0 0 480 326" role="img" aria-label="Top: 16 values side by side; each 64-byte cache line holds 8 of them, so 2 loads bring all 16. Bottom: four linked-list nodes spread in memory, each in its own cache line, so each node needs its own load. The GfG benchmark found the linked list 5.8 times slower."><title>Top: 16 values side by side; each 64-byte cache line holds 8 of them, so 2 loads bring all 16. Bottom: four linked-list nodes spread in memory, each in its own cache line, so each node needs its own load. The GfG benchmark found the linked list 5.8 times slower.</title><desc>One cache-line load brings 8 neighbouring array values; a linked list pays a separate load for every node.</desc>
 <defs><marker id="d045c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="24">Array: values side by side</text>
 <rect class="bx" x="20" y="40" width="26" height="30"/>
@@ -246,7 +246,7 @@ Why arrays exist at all: memory layout, contiguity, strides, SIMD, cache localit
 - [checked]
 
 <figure class="dg">
-<svg viewBox="0 0 480 310" role="img" aria-label="np.arange(15).reshape(3, 5) as a 3 by 5 grid over one flat block of 15 int64 values. Moving down a row adds 40 bytes, moving right adds 8 bytes. Element at row 1, column 2 holds 7 and sits at byte offset 1 times 40 plus 2 times 8, which is 56.">
+<svg viewBox="0 0 480 310" role="img" aria-label="np.arange(15).reshape(3, 5) as a 3 by 5 grid over one flat block of 15 int64 values. Moving down a row adds 40 bytes, moving right adds 8 bytes. Element at row 1, column 2 holds 7 and sits at byte offset 1 times 40 plus 2 times 8, which is 56."><title>np.arange(15).reshape(3, 5) as a 3 by 5 grid over one flat block of 15 int64 values. Moving down a row adds 40 bytes, moving right adds 8 bytes. Element at row 1, column 2 holds 7 and sits at byte offset 1 times 40 plus 2 times 8, which is 56.</title><desc>The grid is only a view: strides (40, 8) turn row 1, column 2 into byte 56 of one flat block.</desc>
 <defs><marker id="d045d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="d045e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="24">a = np.arange(15).reshape(3, 5)</text>
 <text class="s m" x="110" y="60" text-anchor="end">row 0</text>
@@ -347,7 +347,7 @@ Why arrays exist at all: memory layout, contiguity, strides, SIMD, cache localit
 - [checked]
 
 <figure class="dg">
-<svg viewBox="0 0 480 295" role="img" aria-label="Top: scalar code does a0+b0, a1+b1 and so on, 8 instructions for 8 adds. Bottom: a 512-bit SIMD register holds 8 doubles a0 to a7, another holds b0 to b7, and one instruction gives c0 to c7.">
+<svg viewBox="0 0 480 295" role="img" aria-label="Top: scalar code does a0+b0, a1+b1 and so on, 8 instructions for 8 adds. Bottom: a 512-bit SIMD register holds 8 doubles a0 to a7, another holds b0 to b7, and one instruction gives c0 to c7."><title>Top: scalar code does a0+b0, a1+b1 and so on, 8 instructions for 8 adds. Bottom: a 512-bit SIMD register holds 8 doubles a0 to a7, another holds b0 to b7, and one instruction gives c0 to c7.</title><desc>With contiguous doubles, one 512-bit instruction adds 8 pairs where scalar code needs 8 instructions.</desc>
 <text class="h" x="20" y="24">Scalar: one add per instruction</text>
 <rect class="bx" x="20" y="38" width="50" height="30" rx="4"/>
 <text class="s mono" x="45" y="58" text-anchor="middle">a0+b0</text>
@@ -444,7 +444,7 @@ Why arrays exist at all: memory layout, contiguity, strides, SIMD, cache localit
 - [checked]
 
 <figure class="dg">
-<svg viewBox="0 0 480 305" role="img" aria-label="Array of structs stores x0 y0 z0 x1 y1 z1 and so on, so loading all x values into a register needs a gather from four spread places. Struct of arrays stores x0 to x3 together, then the y values, then the z values, so all x values load in one contiguous read.">
+<svg viewBox="0 0 480 305" role="img" aria-label="Array of structs stores x0 y0 z0 x1 y1 z1 and so on, so loading all x values into a register needs a gather from four spread places. Struct of arrays stores x0 to x3 together, then the y values, then the z values, so all x values load in one contiguous read."><title>Array of structs stores x0 y0 z0 x1 y1 z1 and so on, so loading all x values into a register needs a gather from four spread places. Struct of arrays stores x0 to x3 together, then the y values, then the z values, so all x values load in one contiguous read.</title><desc>In AoS the x fields are spread out and must be gathered; in SoA they sit together and fill a vector register in one load.</desc>
 <defs><marker id="d045f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker><marker id="d045g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="24">AoS: fields mixed</text>
 <rect class="bxa" x="20" y="36" width="34" height="30"/>
@@ -597,7 +597,7 @@ Why arrays exist at all: memory layout, contiguity, strides, SIMD, cache localit
 - A 10M-element `float64` NumPy array: **80,000,000 bytes = 80MB**.
 
 <figure class="dg">
-<svg viewBox="0 0 500 205" role="img" aria-label="Bar chart for 10 million numbers. A list needs 80 MB of pointers plus 280 MB of int objects, 360 MB in total. A NumPy array needs 80 MB, 8 bytes per value.">
+<svg viewBox="0 0 500 205" role="img" aria-label="Bar chart for 10 million numbers. A list needs 80 MB of pointers plus 280 MB of int objects, 360 MB in total. A NumPy array needs 80 MB, 8 bytes per value."><title>Bar chart for 10 million numbers. A list needs 80 MB of pointers plus 280 MB of int objects, 360 MB in total. A NumPy array needs 80 MB, 8 bytes per value.</title><desc>The list's pointer array alone matches the whole NumPy array; the int objects add 280 MB more.</desc>
 <text class="h" x="20" y="24">10 million numbers: memory</text>
 <text x="20" y="71">list</text>
 <rect class="bxa" x="120" y="48" width="80" height="34"/>

@@ -6,6 +6,8 @@ After it, you can trace a forward and backward pass, pick the right loss, and di
 
 ```mermaid
 flowchart LR
+    accTitle: Chapter 7: Deep Learning Foundations
+    accDescr: Flowchart: 1. Neural Network Basics; 2. Loss Functions; 3. Backpropagation; 4. Training Stability; 5. Nice to Know; Neuron, perceptron, XOR wall ReLU, GELU, softmax He and Xavier ...
   S1["1. Neural Network Basics"] --> S2["2. Loss Functions"]
   S2 --> S3["3. Backpropagation"]
   S3 --> S4["4. Training Stability"]
@@ -18,7 +20,7 @@ flowchart LR
 ```
 
 <figure class="dg">
-<svg viewBox="0 0 480 404" role="img" aria-label="Chapter 7 map: section 1 basics gives the network and section 2 gives the loss; both feed section 3 backprop. Backprop shows the gradient is a product of factors, which section 4 stability builds on, together with activation and init choices from section 1. Section 5 extends all of them.">
+<svg viewBox="0 0 480 404" role="img" aria-label="Chapter 7 map: section 1 basics gives the network and section 2 gives the loss; both feed section 3 backprop. Backprop shows the gradient is a product of factors, which section 4 stability builds on, together with activation and init choices from section 1. Section 5 extends all of them."><title>Chapter 7 map: section 1 basics gives the network and section 2 gives the loss; both feed section 3 backprop. Backprop shows the gradient is a product of factors, which section 4 stability builds on, together with activation and init choices from section 1. Section 5 extends all of them.</title><desc>Numbers give the reading order; each arrow points from a section to a section that builds on it.</desc>
 <defs><marker id="b0700a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="b0700a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bx" x="20" y="40" width="180" height="52" rx="5"/>
 <text x="110" y="61.4" text-anchor="middle">1 Basics</text>

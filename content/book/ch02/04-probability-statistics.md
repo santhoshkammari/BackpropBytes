@@ -8,6 +8,8 @@ Probability is the language ML models think in. With one spam filter example, th
 
 ```mermaid
 flowchart TD
+    accTitle: Probability & Statistics
+    accDescr: Flowchart: Sample space and events; Conditional probability P(A|B) is not P(B|A); Bayes theorem prior, likelihood, posterior; Random variables PMF, PDF, CDF; Distribution toolkit ...
   A["Sample space and events"] --> B["Conditional probability<br/>P(A|B) is not P(B|A)"]
   B --> C["Bayes theorem<br/>prior, likelihood, posterior"]
   C --> D["Random variables<br/>PMF, PDF, CDF"]
@@ -65,7 +67,7 @@ Definition: P(A|B) = P(A ∩ B) / P(B). Read it like this: among cases where B h
 For spam filter: P(spam | "free") = P(spam AND "free") / P("free"). If 40% of all emails are spam-with-"free" and 50% contain "free," then P(spam | "free") = 0.40 / 0.50 = 0.80. Knowing "free" pushes spam belief from 0.45 to 0.80. Conditioning.
 
 <figure class="dg">
-<svg viewBox="0 0 480 300" role="img" aria-label="A unit square of all emails split into contains free (half) and no free (half). Spam and free is 0.40, not spam and free 0.10, spam and no free 0.05, not spam and no free 0.45. Inside the free column, spam is 0.40 of 0.50, so 0.80.">
+<svg viewBox="0 0 480 300" role="img" aria-label="A unit square of all emails split into contains free (half) and no free (half). Spam and free is 0.40, not spam and free 0.10, spam and no free 0.05, not spam and no free 0.45. Inside the free column, spam is 0.40 of 0.50, so 0.80."><title>A unit square of all emails split into contains free (half) and no free (half). Spam and free is 0.40, not spam and free 0.10, spam and no free 0.05, not spam and no free 0.45. Inside the free column, spam is 0.40 of 0.50, so 0.80.</title><desc>Conditioning on “free” keeps only the left column; spam fills 0.40 of its 0.50, so P(spam | free) = 0.80.</desc>
 <text class="s" x="80" y="40" text-anchor="middle">“free”</text>
 <text class="s m" x="180" y="40" text-anchor="middle">no “free”</text>
 <rect class="bxw" x="30" y="50" width="100" height="160" rx="0"/>
@@ -186,7 +188,7 @@ print(f"  Chance you're actually sick:      {true_positives/(true_positives+fals
 ```
 
 <figure class="dg">
-<svg viewBox="0 0 480 330" role="img" aria-label="Out of 100,000 people, 100 are sick and 99 of them test positive. 99,900 are healthy and 4,995 of them test positive. So of 5,094 positive tests only 99 are sick, about 1.9 percent.">
+<svg viewBox="0 0 480 330" role="img" aria-label="Out of 100,000 people, 100 are sick and 99 of them test positive. 99,900 are healthy and 4,995 of them test positive. So of 5,094 positive tests only 99 are sick, about 1.9 percent."><title>Out of 100,000 people, 100 are sick and 99 of them test positive. 99,900 are healthy and 4,995 of them test positive. So of 5,094 positive tests only 99 are sick, about 1.9 percent.</title><desc>The rare sick group gives 99 true alarms; the huge healthy group gives 4,995 false ones, so a positive test means sick only about 2% of the time.</desc>
 <defs><marker id="b0204b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bx" x="170" y="16" width="140" height="34" rx="5"/>
 <text class="s" x="240" y="37.2" text-anchor="middle">100,000 people</text>
@@ -403,7 +405,7 @@ for batch_size in [1, 5, 30, 100]:
 ```
 
 <figure class="dg">
-<svg viewBox="0 0 480 300" role="img" aria-label="Density of the mean of batch_size samples from an exponential with mean 0.5. Batch 1 is skewed with its peak at 0. Batch 5, 30 and 100 become narrow bell curves centred on 0.5 with std 0.224, 0.091 and 0.05.">
+<svg viewBox="0 0 480 300" role="img" aria-label="Density of the mean of batch_size samples from an exponential with mean 0.5. Batch 1 is skewed with its peak at 0. Batch 5, 30 and 100 become narrow bell curves centred on 0.5 with std 0.224, 0.091 and 0.05."><title>Density of the mean of batch_size samples from an exponential with mean 0.5. Batch 1 is skewed with its peak at 0. Batch 5, 30 and 100 become narrow bell curves centred on 0.5 with std 0.224, 0.091 and 0.05.</title><desc>Averages of skewed data turn into a bell centred on the true mean, and the bell narrows as std = 0.5 / √batch_size.</desc>
 <path class="ln" d="M50,30 V240 H440"/>
 <text class="s m" x="50" y="258" text-anchor="middle">0</text>
 <text class="s m" x="176.667" y="258" text-anchor="middle">0.5</text>
@@ -499,7 +501,7 @@ Famous connections come from here:
 Gaussian prior says "weights are probably small" and penalizes large values quadratically — that is L2 regularization. Laplace prior penalizes linearly, pushing many weights to exactly zero — that is L1 regularization and why LASSO gives sparse solutions. Every time you add `weight_decay=0.01` to optimizer, you make Bayesian statement: "weights have Gaussian prior with this variance." Regularization strength λ is inversely proportional to prior variance σ².
 
 <figure class="dg">
-<svg viewBox="0 0 480 330" role="img" aria-label="Top: Gaussian prior is a smooth bell; Laplace prior has a sharp peak at zero. Bottom: their negative logs are the penalties, w squared (L2) and absolute w (L1).">
+<svg viewBox="0 0 480 330" role="img" aria-label="Top: Gaussian prior is a smooth bell; Laplace prior has a sharp peak at zero. Bottom: their negative logs are the penalties, w squared (L2) and absolute w (L1)."><title>Top: Gaussian prior is a smooth bell; Laplace prior has a sharp peak at zero. Bottom: their negative logs are the penalties, w squared (L2) and absolute w (L1).</title><desc>Take −log of the prior and you get the penalty: a smooth bell gives w² (L2), a sharp peak gives |w| (L1).</desc>
 <defs><marker id="b0204f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="s mono" x="20" y="22">log posterior = log-likelihood + log-prior</text>
 <text class="s m" x="135" y="40">data fit (loss)</text>
@@ -548,7 +550,7 @@ Bayesian workflow always has three steps. (1) Choose prior P(θ): beliefs before
 For spam filter: believe spam rate is around 50% but uncertain. Use Beta(2, 2) prior. Observe 100 emails, 45 spam. Posterior becomes Beta(2+45, 2+55) = Beta(47, 57). New posterior mean: 47/104 ≈ 0.452. As more data arrives, uncertainty shrinks and estimate moves toward true rate. Bayesian learning.
 
 <figure class="dg">
-<svg viewBox="0 0 480 290" role="img" aria-label="Beta(2,2) prior is a low wide hump centred at 0.5. After 45 spam out of 100 emails the posterior Beta(47,57) is a tall narrow peak near 0.45.">
+<svg viewBox="0 0 480 290" role="img" aria-label="Beta(2,2) prior is a low wide hump centred at 0.5. After 45 spam out of 100 emails the posterior Beta(47,57) is a tall narrow peak near 0.45."><title>Beta(2,2) prior is a low wide hump centred at 0.5. After 45 spam out of 100 emails the posterior Beta(47,57) is a tall narrow peak near 0.45.</title><desc>Adding counts turns a wide, unsure prior into a narrow posterior near 0.45: more data, less doubt.</desc>
 <path class="ln" d="M50,50 V236 H460"/>
 <text class="s m" x="50" y="254" text-anchor="middle">0</text>
 <text class="s m" x="150" y="254" text-anchor="middle">0.25</text>
@@ -674,7 +676,7 @@ p-value is P(data | H₀), not P(H₀ | data). Mixing these repeats conditional-
 **Statistical power** (1 - β) is probability of detecting real effect when it exists. It depends on effect size, sample size, significance level, and variance. Run power analysis before experiments — underpowered studies waste resources and give unreliable conclusions.
 
 <figure class="dg">
-<svg viewBox="0 0 480 300" role="img" aria-label="Two bell curves: H0 (no difference) centred at 0 and H1 (real difference) centred to the right. A threshold cuts both. H0 area right of it is alpha, type I error. H1 area left of it is beta, type II error. H1 area right of it is power.">
+<svg viewBox="0 0 480 300" role="img" aria-label="Two bell curves: H0 (no difference) centred at 0 and H1 (real difference) centred to the right. A threshold cuts both. H0 area right of it is alpha, type I error. H1 area left of it is beta, type II error. H1 area right of it is power."><title>Two bell curves: H0 (no difference) centred at 0 and H1 (real difference) centred to the right. A threshold cuts both. H0 area right of it is alpha, type I error. H1 area left of it is beta, type II error. H1 area right of it is power.</title><desc>Move the threshold right and α (false alarms) shrinks but β (missed effects) grows; more data pulls the curves apart and raises power.</desc>
 <path class="ln" d="M30,220 H450"/>
 <path class="bx" d="M128.8,220 L128.8,219.8 L131.3,219.7 L133.8,219.6 L136.2,219.6 L138.7,219.5 L141.2,219.4 L143.6,219.3 L146.1,219.2 L148.6,219.0 L151.1,218.9 L153.5,218.7 L156.0,218.5 L158.5,218.2 L160.9,217.9 L163.4,217.6 L165.9,217.2 L168.4,216.8 L170.8,216.3 L173.3,215.8 L175.8,215.2 L178.2,214.5 L180.7,213.7 L183.2,212.9 L185.6,212.0 L188.1,210.9 L190.6,209.8 L193.1,208.5 L195.5,207.2 L198.0,205.6 L200.5,204.0 L202.9,202.2 L205.4,200.3 L207.9,198.1 L210.4,195.9 L212.8,193.4 L215.3,190.8 L217.8,188.0 L220.2,185.1 L222.7,181.9 L225.2,178.6 L227.6,175.1 L230.1,171.4 L232.6,167.6 L235.1,163.6 L237.5,159.4 L240.0,155.1 L242.5,150.6 L244.9,146.1 L247.4,141.4 L249.9,136.6 L252.4,131.8 L254.8,127.0 L257.3,122.1 L259.5,117.7 L259.5,220 Z"/>
 <path class="bxo" d="M259.5,220 L259.5,117.7 L259.8,117.2 L262.2,112.3 L264.7,107.5 L267.2,102.7 L269.6,98.1 L272.1,93.6 L274.6,89.3 L277.1,85.1 L279.5,81.2 L282.0,77.5 L284.5,74.1 L286.9,70.9 L289.4,68.1 L291.9,65.6 L294.4,63.5 L296.8,61.7 L299.3,60.3 L301.8,59.3 L304.2,58.7 L306.7,58.5 L309.2,58.7 L311.6,59.3 L314.1,60.3 L316.6,61.7 L319.1,63.5 L321.5,65.6 L324.0,68.1 L326.5,70.9 L328.9,74.1 L331.4,77.5 L333.9,81.2 L336.4,85.1 L338.8,89.3 L341.3,93.6 L343.8,98.1 L346.2,102.7 L348.7,107.5 L351.2,112.3 L353.6,117.2 L356.1,122.1 L358.6,127.0 L361.1,131.8 L363.5,136.6 L366.0,141.4 L368.5,146.1 L370.9,150.6 L373.4,155.1 L375.9,159.4 L378.4,163.6 L380.8,167.6 L383.3,171.4 L385.8,175.1 L388.2,178.6 L390.7,181.9 L393.2,185.1 L395.6,188.0 L398.1,190.8 L400.6,193.4 L403.1,195.9 L405.5,198.1 L408.0,200.3 L410.5,202.2 L412.9,204.0 L415.4,205.6 L417.9,207.2 L420.4,208.5 L422.8,209.8 L425.3,210.9 L427.8,212.0 L430.2,212.9 L432.7,213.7 L435.2,214.5 L437.6,215.2 L440.1,215.8 L442.6,216.3 L445.1,216.8 L447.5,217.2 L450.0,217.6 L450.0,220 Z"/>
@@ -784,7 +786,7 @@ print(f"\nWe're 95% confident the true accuracy is between {ci_low:.1%} and {ci_
 ```
 
 <figure class="dg">
-<svg viewBox="0 0 480 340" role="img" aria-label="Bootstrap: the 500 test results are resampled with replacement 10,000 times; each resample gives one accuracy; the 2.5th and 97.5th percentiles of those 10,000 accuracies give the 95 percent interval.">
+<svg viewBox="0 0 480 340" role="img" aria-label="Bootstrap: the 500 test results are resampled with replacement 10,000 times; each resample gives one accuracy; the 2.5th and 97.5th percentiles of those 10,000 accuracies give the 95 percent interval."><title>Bootstrap: the 500 test results are resampled with replacement 10,000 times; each resample gives one accuracy; the 2.5th and 97.5th percentiles of those 10,000 accuracies give the 95 percent interval.</title><desc>Resample the same 500 results many times; the spread of the 10,000 accuracies is the uncertainty, and its middle 95% is the interval.</desc>
 <defs><marker id="b0204j" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="s" x="20" y="22">test set: 500 right (1) / wrong (0)</text>
 <rect class="bxo" x="20" y="32" width="16" height="16" rx="2"/>

@@ -5,6 +5,8 @@ After it, you can pick a sensible baseline, explain how each model learns and fa
 
 ```mermaid
 flowchart LR
+    accTitle: Chapter 5: Supervised Learning
+    accDescr: Flowchart: 1. Linear Models; 2. Simple Classifiers; 3. Decision Trees; 4. Ensemble Methods; 5. Support Vector Machines; 6. Time Series Forecasting; ...
   S1["1. Linear Models"] --> S2["2. Simple Classifiers"]
   S2 --> S3["3. Decision Trees"]
   S3 --> S4["4. Ensemble Methods"]
@@ -21,7 +23,7 @@ flowchart LR
 ```
 
 <figure class="dg">
-<svg viewBox="0 0 520 310" role="img" aria-label="Chapter 5 map: Linear models leads to SVMs, Time series and Nice to know. Decision trees leads to Ensembles, which leads to Time series. k-NN and Naive Bayes stands on its own.">
+<svg viewBox="0 0 520 310" role="img" aria-label="Chapter 5 map: Linear models leads to SVMs, Time series and Nice to know. Decision trees leads to Ensembles, which leads to Time series. k-NN and Naive Bayes stands on its own."><title>Chapter 5 map: Linear models leads to SVMs, Time series and Nice to know. Decision trees leads to Ensembles, which leads to Time series. k-NN and Naive Bayes stands on its own.</title><desc>Numbers give the reading order; each arrow points from a section to a section that builds on it.</desc>
 <defs><marker id="b0500a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bxa" x="24" y="30" width="144" height="46" rx="5"/>
 <text x="96" y="49.9" text-anchor="middle">1 Linear models</text>

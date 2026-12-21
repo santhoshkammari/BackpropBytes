@@ -71,7 +71,7 @@ Round-trip:
 ```
 
 <figure class="dg">
-<svg viewBox="0 0 480 276" role="img" aria-label="U+1F600 minus 0x10000 is 0xF600, 20 bits. The top 10 bits, 0x3D, added to 0xD800 give the high surrogate 0xD83D. The low 10 bits, 0x200, added to 0xDC00 give the low surrogate 0xDE00.">
+<svg viewBox="0 0 480 276" role="img" aria-label="U+1F600 minus 0x10000 is 0xF600, 20 bits. The top 10 bits, 0x3D, added to 0xD800 give the high surrogate 0xD83D. The low 10 bits, 0x200, added to 0xDC00 give the low surrogate 0xDE00."><title>U+1F600 minus 0x10000 is 0xF600, 20 bits. The top 10 bits, 0x3D, added to 0xD800 give the high surrogate 0xD83D. The low 10 bits, 0x200, added to 0xDC00 give the low surrogate 0xDE00.</title><desc>Subtract 0x10000, split the 20 bits in half, add each half to D800 and DC00: U+1F600 becomes the pair D83D DE00.</desc>
 <defs><marker id="d016a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="d016b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="22">U+1F600 → surrogate pair</text>
 <text class="mono" x="20" y="52">U − 0x10000 = 0x1F600 − 0x10000 = 0xF600</text>
@@ -104,7 +104,7 @@ Round-trip:
 | 0x10000+ | Astral planes (3 code units in UTF-16) |
 
 <figure class="dg">
-<svg viewBox="0 0 480 300" role="img" aria-label="The BMP from U+0000 to U+FFFF holds a high surrogate block D800 to DBFF and a low block DC00 to DFFF. 1024 highs times 1024 lows give 1,048,576 pairs, exactly the code points U+10000 to U+10FFFF.">
+<svg viewBox="0 0 480 300" role="img" aria-label="The BMP from U+0000 to U+FFFF holds a high surrogate block D800 to DBFF and a low block DC00 to DFFF. 1024 highs times 1024 lows give 1,048,576 pairs, exactly the code points U+10000 to U+10FFFF."><title>The BMP from U+0000 to U+FFFF holds a high surrogate block D800 to DBFF and a low block DC00 to DFFF. 1024 highs times 1024 lows give 1,048,576 pairs, exactly the code points U+10000 to U+10FFFF.</title><desc>The two surrogate blocks inside the BMP combine as pairs: 1024 × 1024 pairs cover every code point above U+FFFF.</desc>
 <defs><marker id="d016c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="22">BMP: U+0000–U+FFFF</text>
 <text class="s m" x="20" y="42">widths not to scale</text>
@@ -148,7 +148,7 @@ UTF-8 encodes code points ≥ U+10000 directly as 4 bytes. No surrogate pairs.
 - `chr(0xD800)` → `'\uD800'` → unpaired surrogate, illegal in UTF-8.
 
 <figure class="dg">
-<svg viewBox="0 0 480 300" role="img" aria-label="U+1F600 in UTF-16 big endian is the bytes D8 3D DE 00, a high and a low surrogate. In UTF-8 it is F0 9F 98 80, one 4-byte sequence with no surrogates. A lone U+D800 cannot be encoded in UTF-8.">
+<svg viewBox="0 0 480 300" role="img" aria-label="U+1F600 in UTF-16 big endian is the bytes D8 3D DE 00, a high and a low surrogate. In UTF-8 it is F0 9F 98 80, one 4-byte sequence with no surrogates. A lone U+D800 cannot be encoded in UTF-8."><title>U+1F600 in UTF-16 big endian is the bytes D8 3D DE 00, a high and a low surrogate. In UTF-8 it is F0 9F 98 80, one 4-byte sequence with no surrogates. A lone U+D800 cannot be encoded in UTF-8.</title><desc>UTF-16 needs a surrogate pair for U+1F600; UTF-8 writes it as one 4-byte run, and a lone surrogate has no UTF-8 form at all.</desc>
 <text class="h" x="20" y="22">chr(0x1F600) in two encodings</text>
 <text class="s m" x="20" y="50">UTF-16-BE: 2 code units, 4 bytes</text>
 <rect class="bxa" x="20" y="58" width="96" height="34"/><text class="mono" x="68" y="80" text-anchor="middle">D8</text>

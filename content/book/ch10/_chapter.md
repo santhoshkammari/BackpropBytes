@@ -5,6 +5,8 @@ After it, you can explain why attention replaced recurrence, build a Transformer
 
 ```mermaid
 flowchart LR
+    accTitle: Chapter 10: Sequence Models & Attention
+    accDescr: Flowchart: 1. RNN, LSTM, GRU hidden state · gates · vanishing gradient; 2. Seq2Seq and attention bottleneck · Bahdanau and Luong · score, softmax, sum; 3. Self-attention and the ...
   S1["1. RNN, LSTM, GRU<br/>hidden state · gates · vanishing gradient"] --> S2["2. Seq2Seq and attention<br/>bottleneck · Bahdanau and Luong · score, softmax, sum"]
   S2 --> S3["3. Self-attention and the Transformer<br/>Q K V · multi-head · positions and masks"]
   S3 --> S4["4. BERT and GPT<br/>masked LM vs next token · scaling · in-context learning"]
@@ -15,7 +17,7 @@ flowchart LR
 ```
 
 <figure class="dg">
-<svg viewBox="0 0 480 390" role="img" aria-label="Map of chapter 10. RNNs lead to seq2seq with attention, then to the Transformer, then to BERT and GPT. RNNs also lead to SSMs and Mamba, which Mamba-2 ties back to attention. The Transformer also leads to the efficiency section and the variant zoo. Reinforcement learning feeds RLHF for GPT models.">
+<svg viewBox="0 0 480 390" role="img" aria-label="Map of chapter 10. RNNs lead to seq2seq with attention, then to the Transformer, then to BERT and GPT. RNNs also lead to SSMs and Mamba, which Mamba-2 ties back to attention. The Transformer also leads to the efficiency section and the variant zoo. Reinforcement learning feeds RLHF for GPT models."><title>Map of chapter 10. RNNs lead to seq2seq with attention, then to the Transformer, then to BERT and GPT. RNNs also lead to SSMs and Mamba, which Mamba-2 ties back to attention. The Transformer also leads to the efficiency section and the variant zoo. Reinforcement learning feeds RLHF for GPT models.</title><desc>The main line runs from RNNs through attention to the Transformer and BERT/GPT; SSMs branch off the RNN, and RL joins through RLHF.</desc>
 <defs><marker id="b1000aa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b1000ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="b1000ac" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bx" x="150" y="16" width="180" height="44" rx="6"/>
 <text x="240.0" y="35" text-anchor="middle">1 RNN·LSTM·GRU</text>

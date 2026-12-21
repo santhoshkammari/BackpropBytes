@@ -18,7 +18,7 @@ Categorical dtypes are the low-cardinality memory trick: codes — 8-bit, 16-bit
 - "Internally, the data structure consists of a categories array and an integer array of codes which point to the real value in the categories array."
 
 <figure class="dg">
-<svg viewBox="0 0 470 320" role="img" aria-label="The values foo, bar, foo, bar repeat. As a category they become int8 codes 1, 0, 1, 0 that point into a categories array holding bar at 0 and foo at 1. Two thousand codes of one byte plus the categories give 2023 bytes.">
+<svg viewBox="0 0 470 320" role="img" aria-label="The values foo, bar, foo, bar repeat. As a category they become int8 codes 1, 0, 1, 0 that point into a categories array holding bar at 0 and foo at 1. Two thousand codes of one byte plus the categories give 2023 bytes."><title>The values foo, bar, foo, bar repeat. As a category they become int8 codes 1, 0, 1, 0 that point into a categories array holding bar at 0 and foo at 1. Two thousand codes of one byte plus the categories give 2023 bytes.</title><desc>Each value becomes a small integer code that points into one short list of unique strings.</desc>
 <defs><marker id="d154a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="d154a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="22">Categorical = codes + categories</text>
 <text class="s m" x="20" y="56">values</text>
@@ -82,7 +82,7 @@ Categorical dtypes are the low-cardinality memory trick: codes — 8-bit, 16-bit
 - "Storing lists inside a DataFrame or Series: ... a column containing lists has object dtype: each cell holds a reference to a separate Python object, so the column uses far more memory than a native-dtype column and no operation on it can use pandas' vectorized code paths. Because lists are not hashable, such a column also cannot be used as a group or merge key..."
 
 <figure class="dg">
-<svg viewBox="0 0 460 330" role="img" aria-label="An object column is an array of 8-byte pointers, which info counts as 40000 bytes for 5000 rows. Each pointer leads to a separate Python object such as a string or a list, which is counted only with memory_usage deep: 284.1+ KB versus 420.8 KB.">
+<svg viewBox="0 0 460 330" role="img" aria-label="An object column is an array of 8-byte pointers, which info counts as 40000 bytes for 5000 rows. Each pointer leads to a separate Python object such as a string or a list, which is counted only with memory_usage deep: 284.1+ KB versus 420.8 KB."><title>An object column is an array of 8-byte pointers, which info counts as 40000 bytes for 5000 rows. Each pointer leads to a separate Python object such as a string or a list, which is counted only with memory_usage deep: 284.1+ KB versus 420.8 KB.</title><desc>info() counts only the 8-byte pointers of an object column; the objects they point to need memory_usage='deep'.</desc>
 <defs><marker id="d154b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="22">What the + in info() hides</text>
 <text class="s m" x="20" y="46">object column</text>
@@ -127,7 +127,7 @@ Categorical dtypes are the low-cardinality memory trick: codes — 8-bit, 16-bit
 - "The lexical order of a variable is not the same as the logical order ('one', 'two', 'three'). By converting to a categorical and specifying an order on the categories, sorting and min/max will use the logical order instead of the lexical order."
 
 <figure class="dg">
-<svg viewBox="0 0 440 222" role="img" aria-label="Sorting the strings one, two, three gives one, three, two in lexical order. As an ordered category with categories one, two, three, sorting gives one, two, three.">
+<svg viewBox="0 0 440 222" role="img" aria-label="Sorting the strings one, two, three gives one, three, two in lexical order. As an ordered category with categories one, two, three, sorting gives one, two, three."><title>Sorting the strings one, two, three gives one, three, two in lexical order. As an ordered category with categories one, two, three, sorting gives one, two, three.</title><desc>Strings sort by letters; an ordered category sorts by the order you gave its categories.</desc>
 <text class="h" x="20" y="22">Sort: lexical vs ordered category</text>
 <text class="s m" x="20" y="48">str: lexical</text>
 <text class="s m" x="240" y="48">category, ordered=True</text>

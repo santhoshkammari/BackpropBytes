@@ -29,7 +29,7 @@ The structure is an **implicit tree** stored as a flat array: "each node in the 
 - **Update tree:** parent of `i` is `i + lsb(i)`. To add a delta to position i, start at `i` and climb: `tree[i] += delta; i += lsb(i);` until i exceeds n. Again O(log n).
 
 <figure class="dg">
-<svg viewBox="0 0 460 322" role="img" aria-label="Fenwick tree with n = 8. Each tree[i] covers positions from i minus lsb(i) plus 1 up to i. prefix(7) adds tree[7], tree[6] and tree[4], which cover 7, 5..6 and 1..4.">
+<svg viewBox="0 0 460 322" role="img" aria-label="Fenwick tree with n = 8. Each tree[i] covers positions from i minus lsb(i) plus 1 up to i. prefix(7) adds tree[7], tree[6] and tree[4], which cover 7, 5..6 and 1..4."><title>Fenwick tree with n = 8. Each tree[i] covers positions from i minus lsb(i) plus 1 up to i. prefix(7) adds tree[7], tree[6] and tree[4], which cover 7, 5..6 and 1..4.</title><desc>The three highlighted cells tile positions 1 to 7 exactly, so prefix(7) needs only three adds.</desc>
 <text class="h" x="20" y="22">tree[i] covers (i − lsb(i), i]</text>
 <text class="s m" x="20" y="48">position</text>
 <text class="s m" x="159" y="48" text-anchor="middle">1</text>
@@ -73,7 +73,7 @@ The structure is an **implicit tree** stored as a flat array: "each node in the 
 A **range sum** [l, r] is just two prefix queries: `prefix(r) − prefix(l−1)`. The Fenwick tree also gives a third operation the prefix-sum array can't: the **rank query** — given a target sum, walk *down* a third "search tree" to find the index where the cumulative sum first reaches it.
 
 <figure class="dg">
-<svg viewBox="0 0 470 278" role="img" aria-label="Query 7 walks 7, 6, 4, 0 by subtracting lsb. Update 3 walks 3, 4, 8, then 16 is past n = 8 and stops.">
+<svg viewBox="0 0 470 278" role="img" aria-label="Query 7 walks 7, 6, 4, 0 by subtracting lsb. Update 3 walks 3, 4, 8, then 16 is past n = 8 and stops."><title>Query 7 walks 7, 6, 4, 0 by subtracting lsb. Update 3 walks 3, 4, 8, then 16 is past n = 8 and stops.</title><desc>Query drops the lowest set bit each step; update adds it, so both walks take at most about log n steps.</desc>
 <defs><marker id="d199bm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="d199bn" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="24">query(7): i −= lsb(i)</text>
 <text class="h" x="250" y="24">update(3): i += lsb(i)</text>
@@ -128,7 +128,7 @@ The key design insight (CP-Algorithms) is that the segment tree is **two configu
 The segment tree also does **range updates** in O(log n), via **lazy propagation**. For "add x to every element in a[l…r)": instead of touching O(r−l+1) leaves, you place the `+x` into only the O(log n) nodes whose segments are fully inside [l, r] (the "canonical cover"), and **mark them lazy**: "we store at each vertex... how much we should add to all numbers in the corresponding segment... If the query 'add 3 to the whole array' comes, then we place the number 3 in the root of the tree... we don't have to change all O(n) values, but only O(log n) many." When a later query or update descends through a lazy node, you first **push** its pending delta to its children (`t[2v] += lazy[v]; lazy[2v] += lazy[v];` etc.) and clear `lazy[v]`. This is how a segment tree gets O(log n) *range* update + *range* query — the same O(log n) guarantee as point updates, extended to whole intervals.
 
 <figure class="dg">
-<svg viewBox="0 0 480 410" role="img" aria-label="Add 3 to a[0..6) on a tree over 8 elements. Only nodes [0,4) and [4,6) get a lazy +3; the six leaves are not touched. Later a query going into [0,4) pushes the +3 down to [0,2) and [2,4) and clears it.">
+<svg viewBox="0 0 480 410" role="img" aria-label="Add 3 to a[0..6) on a tree over 8 elements. Only nodes [0,4) and [4,6) get a lazy +3; the six leaves are not touched. Later a query going into [0,4) pushes the +3 down to [0,2) and [2,4) and clears it."><title>Add 3 to a[0..6) on a tree over 8 elements. Only nodes [0,4) and [4,6) get a lazy +3; the six leaves are not touched. Later a query going into [0,4) pushes the +3 down to [0,2) and [2,4) and clears it.</title><desc>A range add stops at the few nodes that fully fit the range; their children get the +3 only when a later visit pushes it down.</desc>
 <defs><marker id="d199dm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="22">add 3 to a[0..6)</text>
 <path class="ln" d="M234,74 L126,96"/>
@@ -225,7 +225,7 @@ class SumSegmentTree:
 This is the classic iterative segment tree: leaves sit in the second half of a size-2n array; `query` peels off complete segments from the left (odd `l`) and the right (odd `r`) while climbing.
 
 <figure class="dg">
-<svg viewBox="0 0 480 380" role="img" aria-label="Iterative segment tree for a = 5, 3, 7, 9, 6, 4, 1, 2. Root t[1] = 37. Query sum of a[1..5] uses nodes t[9] = 3, t[5] = 16 and t[6] = 10, total 29. Below, the same tree as a flat array of size 16 with leaves in t[8..15].">
+<svg viewBox="0 0 480 380" role="img" aria-label="Iterative segment tree for a = 5, 3, 7, 9, 6, 4, 1, 2. Root t[1] = 37. Query sum of a[1..5] uses nodes t[9] = 3, t[5] = 16 and t[6] = 10, total 29. Below, the same tree as a flat array of size 16 with leaves in t[8..15]."><title>Iterative segment tree for a = 5, 3, 7, 9, 6, 4, 1, 2. Root t[1] = 37. Query sum of a[1..5] uses nodes t[9] = 3, t[5] = 16 and t[6] = 10, total 29. Below, the same tree as a flat array of size 16 with leaves in t[8..15].</title><desc>Node i has children 2i and 2i+1; the query adds just three whole nodes that exactly cover positions 1 to 5.</desc>
 <path class="ln" d="M234,58 L126,80"/>
 <path class="ln" d="M234,58 L342,80"/>
 <path class="ln" d="M126,118 L72,140"/>

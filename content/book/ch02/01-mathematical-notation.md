@@ -8,6 +8,8 @@ Math notation in ML papers is a short code. Each symbol maps to a code idea you 
 
 ```mermaid
 flowchart LR
+    accTitle: Mathematical Notation
+    accDescr: Flowchart: Symbol on the page; Object type scalar, vector, matrix, tensor; Greek letters θ α λ σ μ; Sub and superscripts index, sample, power, transpose; Operators Σ Π ∇ ‖·‖ ...
   A["Symbol on the page"] --> B["Object type<br/>scalar, vector, matrix, tensor"]
   A --> C["Greek letters<br/>θ α λ σ μ"]
   A --> D["Sub and superscripts<br/>index, sample, power, transpose"]
@@ -56,7 +58,7 @@ Not every paper follows this. Some use plain letters for everything and force co
 Back to attention formula: `Q`, `K`, `V` are uppercase. They are matrices. Each has tokens in rows, features in columns. First puzzle piece solved.
 
 <figure class="dg">
-<svg viewBox="0 0 480 246" role="img" aria-label="Four object types: a scalar is one number, a vector is a 1D list, a matrix is a 2D grid, a tensor has 3 or more axes. Each extra axis adds one index.">
+<svg viewBox="0 0 480 246" role="img" aria-label="Four object types: a scalar is one number, a vector is a 1D list, a matrix is a 2D grid, a tensor has 3 or more axes. Each extra axis adds one index."><title>Four object types: a scalar is one number, a vector is a 1D list, a matrix is a 2D grid, a tensor has 3 or more axes. Each extra axis adds one index.</title><desc>Each object type adds one axis and one index; Q, K and V are uppercase, so they are matrices.</desc>
 <text class="h" x="60" y="24" text-anchor="middle">scalar</text>
 <text class="s m mono" x="60" y="44" text-anchor="middle">x</text>
 <text class="h" x="180" y="24" text-anchor="middle">vector</text>
@@ -144,7 +146,7 @@ In attention formula, `Kᵀ` is K transposed — keys matrix flips so `QKᵀ` pr
 Same typographic slot means four different things. Big confusion source for engineers reading ML papers. Only fix: use context. Check attached symbol, notation section, shapes.
 
 <figure class="dg">
-<svg viewBox="0 0 480 300" role="img" aria-label="The superscript slot can mean sample index, power, transpose or inverse. The subscript slot can mean an index or a label.">
+<svg viewBox="0 0 480 300" role="img" aria-label="The superscript slot can mean sample index, power, transpose or inverse. The subscript slot can mean an index or a label."><title>The superscript slot can mean sample index, power, transpose or inverse. The subscript slot can mean an index or a label.</title><desc>One slot, many jobs: read the symbol it sits on and the context to know which job it does.</desc>
 <defs><marker id="b0201b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="22">Same spot, different jobs</text>
 <rect class="bxa" x="20" y="92" width="140" height="36" rx="5"/>
@@ -218,7 +220,7 @@ mse = np.mean((y - y_hat) ** 2)  # 0.04
 ```
 
 <figure class="dg">
-<svg viewBox="0 0 480 250" role="img" aria-label="MSE worked out: four squared differences of 0.04 add to 0.16, then divide by n equals 4 to get 0.04.">
+<svg viewBox="0 0 480 250" role="img" aria-label="MSE worked out: four squared differences of 0.04 add to 0.16, then divide by n equals 4 to get 0.04."><title>MSE worked out: four squared differences of 0.04 add to 0.16, then divide by n equals 4 to get 0.04.</title><desc>Σ is a loop that adds the last column; dividing by n = 4 gives the mean, 0.04.</desc>
 <defs><marker id="b0201ca" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="b0201c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="s m" x="34" y="28" text-anchor="middle">i</text>
 <text class="s mono" x="94" y="28" text-anchor="middle">y</text>
@@ -310,7 +312,7 @@ np.argmin(losses)   # 3    — the INDEX that achieves it
 ```
 
 <figure class="dg">
-<svg viewBox="0 0 440 284" role="img" aria-label="Bar chart of losses 0.9, 0.3, 0.7, 0.1, 0.5 at index 0 to 4. min is the smallest height, 0.1. argmin is its position, index 3.">
+<svg viewBox="0 0 440 284" role="img" aria-label="Bar chart of losses 0.9, 0.3, 0.7, 0.1, 0.5 at index 0 to 4. min is the smallest height, 0.1. argmin is its position, index 3."><title>Bar chart of losses 0.9, 0.3, 0.7, 0.1, 0.5 at index 0 to 4. min is the smallest height, 0.1. argmin is its position, index 3.</title><desc>min reads the height of the lowest bar (0.1); argmin reads where that bar stands (index 3).</desc>
 <path class="ln" d="M60,40 V200 H410"/>
 <text class="s m" x="20" y="30">loss</text>
 <rect class="bx" x="78" y="56" width="40" height="144"/>
@@ -426,7 +428,7 @@ scores = np.einsum('bqd,bkd->bqk', Q, K)  # 8×10×10
 Last example is core of self-attention. `Q` and `K` share batch dimension `b` (kept in output) and feature dimension `d` (summed over — present in both inputs, absent in output). Result is score matrix for each batch, with one score for every query-key pair. That is `QKᵀ` from attention formula, written as one string.
 
 <figure class="dg">
-<svg viewBox="0 0 480 270" role="img" aria-label="einsum bqd,bkd to bqk: b is in both inputs and the output so it is kept, d is in both inputs but not the output so it is summed, q and k become the result axes.">
+<svg viewBox="0 0 480 270" role="img" aria-label="einsum bqd,bkd to bqk: b is in both inputs and the output so it is kept, d is in both inputs but not the output so it is summed, q and k become the result axes."><title>einsum bqd,bkd to bqk: b is in both inputs and the output so it is kept, d is in both inputs but not the output so it is summed, q and k become the result axes.</title><desc>Letters in both inputs but not the output (d) are summed away; letters in the output (b, q, k) stay.</desc>
 <text class="s mono" x="20" y="22">einsum('bqd,bkd-&gt;bqk', Q, K)</text>
 <text class="h" x="26" y="58" text-anchor="middle">Q</text>
 <rect class="bxo" x="48" y="36" width="64" height="32" rx="4"/>
@@ -499,7 +501,7 @@ L = -(1/n) Σᵢ [yᵢ ln(pᵢ) + (1-yᵢ) ln(1-pᵢ)]
 Three names, same thing: minimize negative log-likelihood, minimize cross-entropy, maximize likelihood. Pattern behind most loss functions: write probabilistic model, take likelihood, apply log, negate, average.
 
 <figure class="dg">
-<svg viewBox="0 0 470 300" role="img" aria-label="Recipe: likelihood is a product that underflows; take log to get a sum; negate because optimizers minimize; average to get cross-entropy.">
+<svg viewBox="0 0 470 300" role="img" aria-label="Recipe: likelihood is a product that underflows; take log to get a sum; negate because optimizers minimize; average to get cross-entropy."><title>Recipe: likelihood is a product that underflows; take log to get a sum; negate because optimizers minimize; average to get cross-entropy.</title><desc>Product, then log, then negate, then average: the steps that turn a likelihood into the cross-entropy loss.</desc>
 <defs><marker id="b0201f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b0201fa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bx" x="20" y="20" width="104" height="40" rx="5"/>
 <text class="s" x="72" y="44.2" text-anchor="middle">likelihood</text>
@@ -574,7 +576,7 @@ Attention(Q, K, V) = softmax(QKᵀ / √dₖ) V
 **softmax(…) V** — matrix-multiply attention weights with V. This is weighted sum of value vectors. Each query output is blend of all value vectors, weighted by how much attention query pays to each key.
 
 <figure class="dg">
-<svg viewBox="0 0 480 440" role="img" aria-label="Attention data flow: Q (n by dk) times K transpose (dk by n) gives an n by n score matrix, scaled by root dk, softmax per row, then times V (n by dv) gives the n by dv output.">
+<svg viewBox="0 0 480 440" role="img" aria-label="Attention data flow: Q (n by dk) times K transpose (dk by n) gives an n by n score matrix, scaled by root dk, softmax per row, then times V (n by dv) gives the n by dv output."><title>Attention data flow: Q (n by dk) times K transpose (dk by n) gives an n by n score matrix, scaled by root dk, softmax per row, then times V (n by dv) gives the n by dv output.</title><desc>Follow the shapes: two n × dₖ matrices make an n × n score grid, and multiplying by V brings it back to one row per token.</desc>
 <defs><marker id="b0201ga" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="s m" x="20" y="22">n = number of tokens</text>
 <rect class="bxa" x="50" y="36" width="100" height="46" rx="5"/>

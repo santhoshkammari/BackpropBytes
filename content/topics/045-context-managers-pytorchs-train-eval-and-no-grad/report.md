@@ -26,7 +26,7 @@ Context managers are the protocol: something you *enter* (setup) and *exit* (cle
 - Generator-based: `contextlib.contextmanager` — code before `yield` is setup, after `yield` is cleanup.
 
 <figure class="dg">
-<svg viewBox="0 0 480 330" role="img" aria-label="Flow of a with statement: evaluate the expression, call __enter__ and bind its result to the as name, run the block, then call __exit__ whether the block ends normally or with an exception.">
+<svg viewBox="0 0 480 330" role="img" aria-label="Flow of a with statement: evaluate the expression, call __enter__ and bind its result to the as name, run the block, then call __exit__ whether the block ends normally or with an exception."><title>Flow of a with statement: evaluate the expression, call __enter__ and bind its result to the as name, run the block, then call __exit__ whether the block ends normally or with an exception.</title><desc>Whether the block finishes or raises, the with statement always calls __exit__ after it.</desc>
 <defs><marker id="d062a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="d062b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="d062c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bx" x="140" y="16" width="200" height="34" rx="5"/><text class="mono" x="240" y="38" text-anchor="middle">with expr as x:</text>
 <path class="ln" d="M240,50 V70" marker-end="url(#d062a)"/>
@@ -56,7 +56,7 @@ Context managers are the protocol: something you *enter* (setup) and *exit* (cle
 - A validation loop summing `total += loss` leaks memory (478 MB) unless `no_grad()` is used; `loss.item()` also releases the graph.
 
 <figure class="dg">
-<svg viewBox="0 0 480 170" role="img" aria-label="Bar chart: a normal forward pass of the MLP leaves 67 MB held by the graph; inside torch.no_grad only 0.03 MB.">
+<svg viewBox="0 0 480 170" role="img" aria-label="Bar chart: a normal forward pass of the MLP leaves 67 MB held by the graph; inside torch.no_grad only 0.03 MB."><title>Bar chart: a normal forward pass of the MLP leaves 67 MB held by the graph; inside torch.no_grad only 0.03 MB.</title><desc>The same forward pass keeps 67 MB of graph normally and almost nothing inside torch.no_grad().</desc>
 <text class="h" x="20" y="24">Memory held by the graph</text>
 <text class="s" x="20" y="64">normal pass</text>
 <rect class="bxw" x="130" y="46" width="268" height="28" rx="2"/><text class="mono wa" x="406" y="65">67 MB</text>
@@ -83,7 +83,7 @@ Context managers are the protocol: something you *enter* (setup) and *exit* (cle
 Two different switches, two different jobs: `model.train()`/`model.eval()` changes layer behaviour (dropout, batch norm), while `torch.no_grad()`/`torch.inference_mode()` change the autograd engine (nothing recorded, requires_grad=False, view tracking off). A correct evaluation pass needs both. The class is what makes `with` the context manager protocol: `__enter__` sets up, `__exit__` tears down — guaranteed.
 
 <figure class="dg">
-<svg viewBox="0 0 480 270" role="img" aria-label="Two by two grid. Rows: model.train() and model.eval(). Columns: autograd on and autograd off. train with autograd on is a training step; train with autograd off is wrong for eval because dropout is on; eval with autograd on is wasteful because the graph is kept; eval with autograd off is the correct evaluation pass.">
+<svg viewBox="0 0 480 270" role="img" aria-label="Two by two grid. Rows: model.train() and model.eval(). Columns: autograd on and autograd off. train with autograd on is a training step; train with autograd off is wrong for eval because dropout is on; eval with autograd on is wasteful because the graph is kept; eval with autograd off is the correct evaluation pass."><title>Two by two grid. Rows: model.train() and model.eval(). Columns: autograd on and autograd off. train with autograd on is a training step; train with autograd off is wrong for eval because dropout is on; eval with autograd on is wasteful because the graph is kept; eval with autograd off is the correct evaluation pass.</title><desc>Only model.eval() together with no_grad or inference_mode gives a correct and cheap evaluation pass.</desc>
 <text class="h" x="220" y="28" text-anchor="middle">autograd ON</text><text class="s m" x="220" y="46" text-anchor="middle">default</text>
 <text class="h" x="390" y="28" text-anchor="middle">autograd OFF</text><text class="mono s m" x="390" y="46" text-anchor="middle">no_grad()</text>
 <text class="mono" x="20" y="100">train()</text><text class="s m" x="20" y="120">dropout on</text>

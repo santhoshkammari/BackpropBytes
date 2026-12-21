@@ -20,7 +20,7 @@ Source code — `topics/034-pytorch-dataloader/notes/dataloader-source.md`
 - Weak on: `./_utils/worker.py` isn't in this file.
 
 <figure class="dg">
-<svg viewBox="0 0 480 492" role="img" aria-label="DataLoader data flow with two workers: the sampler makes batches of indices, each worker has its own index_queue, each worker process loads dataset items and collates a batch, results go to worker_result_queue, the pin_memory_thread in the main process copies them to pinned RAM, then data_queue feeds the training loop.">
+<svg viewBox="0 0 480 492" role="img" aria-label="DataLoader data flow with two workers: the sampler makes batches of indices, each worker has its own index_queue, each worker process loads dataset items and collates a batch, results go to worker_result_queue, the pin_memory_thread in the main process copies them to pinned RAM, then data_queue feeds the training loop."><title>DataLoader data flow with two workers: the sampler makes batches of indices, each worker has its own index_queue, each worker process loads dataset items and collates a batch, results go to worker_result_queue, the pin_memory_thread in the main process copies them to pinned RAM, then data_queue feeds the training loop.</title><desc>Indices go out to each worker on its own queue; whole batches come back on one shared queue, get pinned, and reach your loop.</desc>
 <defs><marker id="d043a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bx" x="130" y="16" width="220" height="36" rx="5"/>
 <text x="240" y="39" text-anchor="middle">sampler + batching</text>
@@ -73,7 +73,7 @@ Tutorial — `topics/034-pytorch-dataloader/notes/optimization-tutorial.md`
 - `/dev/shm` exhaustion; `file_system` sharing strategy; `in_order` trade-off.
 
 <figure class="dg">
-<svg viewBox="0 0 500 195" role="img" aria-label="Bar chart of DataLoader tutorial speedups: baseline 1x, adding workers 3.31x, persistent workers 3.73x, batched __getitems__ 11.62x.">
+<svg viewBox="0 0 500 195" role="img" aria-label="Bar chart of DataLoader tutorial speedups: baseline 1x, adding workers 3.31x, persistent workers 3.73x, batched __getitems__ 11.62x."><title>Bar chart of DataLoader tutorial speedups: baseline 1x, adding workers 3.31x, persistent workers 3.73x, batched __getitems__ 11.62x.</title><desc>Workers give 3.31x, persistent workers 3.73x, and fetching a batch at once with __getitems__ reaches 11.62x.</desc>
 <text class="h" x="20" y="24">Tutorial speedup vs baseline</text>
 <text x="140" y="61" text-anchor="end">baseline</text>
 <rect class="bx" x="150" y="44" width="25" height="24"/>
@@ -100,7 +100,7 @@ MinatoLoader paper — `topics/034-pytorch-dataloader/notes/minato-loader-paper.
 - Fix design: per-sample timeout, fast/slow queues, decoupled batch construction. 90.45% GPU utilization vs 46.4%.
 
 <figure class="dg">
-<svg viewBox="0 0 480 352" role="img" aria-label="Two timelines. Standard loader: four samples s0 to s3 load at once, s2 is slow, so the batch is ready only when s2 ends and the GPU is idle until then. MinatoLoader: s2 hits a timeout and goes to a slow queue, the batch is filled with fast samples, and the GPU starts training early. The paper reports GPU use going from 46.4% to 90.45%.">
+<svg viewBox="0 0 480 352" role="img" aria-label="Two timelines. Standard loader: four samples s0 to s3 load at once, s2 is slow, so the batch is ready only when s2 ends and the GPU is idle until then. MinatoLoader: s2 hits a timeout and goes to a slow queue, the batch is filled with fast samples, and the GPU starts training early. The paper reports GPU use going from 46.4% to 90.45%."><title>Two timelines. Standard loader: four samples s0 to s3 load at once, s2 is slow, so the batch is ready only when s2 ends and the GPU is idle until then. MinatoLoader: s2 hits a timeout and goes to a slow queue, the batch is filled with fast samples, and the GPU starts training early. The paper reports GPU use going from 46.4% to 90.45%.</title><desc>One slow sample holds the whole batch and leaves the GPU idle; a per-sample timeout moves it aside so training starts sooner.</desc>
 <text class="h" x="20" y="22">Standard: batch waits for slowest</text>
 <text class="s" x="20" y="46">s0</text>
 <rect class="bxa" x="80" y="34" width="60" height="14"/>

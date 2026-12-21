@@ -19,7 +19,7 @@ The three objects that make up every matplotlib plot and the one hierarchy they 
 - **Artist**: "Basically, everything visible on the Figure is an Artist (even Figure, Axes, and Axis objects). This includes objects, etc. When the Figure is rendered, all of the Artists are drawn to the canvas. Most Artists are tied to an Axes; such an Artist cannot be shared by multiple Axes, or moved from one to another."
 
 <figure class="dg">
-<svg viewBox="0 0 440 316" role="img" aria-label="A Figure holds one Axes plot area. Inside the Axes are a Line2D data line, a Legend and four Spines on the border; a Text title sits above; an XAxis and a YAxis carry the ticks and tick labels.">
+<svg viewBox="0 0 440 316" role="img" aria-label="A Figure holds one Axes plot area. Inside the Axes are a Line2D data line, a Legend and four Spines on the border; a Text title sits above; an XAxis and a YAxis carry the ticks and tick labels."><title>A Figure holds one Axes plot area. Inside the Axes are a Line2D data line, a Legend and four Spines on the border; a Text title sits above; an XAxis and a YAxis carry the ticks and tick labels.</title><desc>Every labelled part is an Artist: the Figure holds the Axes, and the Axes holds the line, legend, spines, title and both axes.</desc>
 <rect class="bx" x="8" y="8" width="424" height="300" rx="6"/>
 <text class="h" x="20" y="30">Figure</text>
 <text class="s" x="230" y="54" text-anchor="middle">Title</text>
@@ -67,7 +67,7 @@ The three objects that make up every matplotlib plot and the one hierarchy they 
 - The XAxis children themselves: `[Text(x label), XTick (×7)]`, and each XTick contains "the lines that form the ticks themselves and the tick labels themselves."
 
 <figure class="dg">
-<svg viewBox="0 0 440 363" role="img" aria-label="Tree: Figure contains Axes; Axes contains Line2D, four Spines, XAxis, YAxis, three Text titles, a Legend and a Rectangle; XAxis contains a Text label and seven XTicks, each with a tick line and a tick label.">
+<svg viewBox="0 0 440 363" role="img" aria-label="Tree: Figure contains Axes; Axes contains Line2D, four Spines, XAxis, YAxis, three Text titles, a Legend and a Rectangle; XAxis contains a Text label and seven XTicks, each with a tick line and a tick label."><title>Tree: Figure contains Axes; Axes contains Line2D, four Spines, XAxis, YAxis, three Text titles, a Legend and a Rectangle; XAxis contains a Text label and seven XTicks, each with a tick line and a tick label.</title><desc>Each box is an Artist; every Artist sits in exactly one parent container.</desc>
 <rect class="bx" x="14" y="8" width="66" height="22" rx="5"/>
 <text x="47.0" y="23.9" text-anchor="middle">Figure</text>
 <rect class="bxa" x="44" y="35" width="50" height="22" rx="5"/>
@@ -137,7 +137,7 @@ The three objects that make up every matplotlib plot and the one hierarchy they 
 - Reusing an Artist across Axes is forbidden: `ax2.lines.append(line)` raises `ValueError: Can not reset the axes. You are probably trying to re-use an artist in more than one Axes which is not supported`; "An Artist, container or primitive, cannot be contained in multiple containers."
 
 <figure class="dg">
-<svg viewBox="0 0 440 322" role="img" aria-label="Figure lists its Axes in fig.axes; each Axes points back to one Figure through ax.figure and to its XAxis and YAxis; the Figure has no link to an Axis. Appending a line from ax1 into ax2 raises ValueError.">
+<svg viewBox="0 0 440 322" role="img" aria-label="Figure lists its Axes in fig.axes; each Axes points back to one Figure through ax.figure and to its XAxis and YAxis; the Figure has no link to an Axis. Appending a line from ax1 into ax2 raises ValueError."><title>Figure lists its Axes in fig.axes; each Axes points back to one Figure through ax.figure and to its XAxis and YAxis; the Figure has no link to an Axis. Appending a line from ax1 into ax2 raises ValueError.</title><desc>Links run one way or the other, never both everywhere; and one Artist can never live in two Axes.</desc>
 <defs><marker id="d166a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="d166b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="d166c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bxa" x="170" y="14" width="100" height="32" rx="5"/>
 <text x="220.0" y="34.9" text-anchor="middle">Figure</text>

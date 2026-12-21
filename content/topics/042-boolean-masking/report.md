@@ -8,7 +8,7 @@
 Boolean masking (NumPy's "Boolean Array Indexing") is the practice of passing a boolean array of the same shape as a data array into `x[boolean_mask]`. The mask (a boolean array as selector) selects (or assigns to) only the elements where it is True. It is one of three forms of advanced indexing — the others are integer array indexing and basic slicing.
 
 <figure class="dg">
-<svg viewBox="0 0 480 296" role="img" aria-label="x = [1., nan, 3., nan, 5.]. The mask ~np.isnan(x) is True, False, True, False, True. nonzero() turns it into indexes 0, 2, 4. x[mask] gathers 1., 3., 5. into a new buffer.">
+<svg viewBox="0 0 480 296" role="img" aria-label="x = [1., nan, 3., nan, 5.]. The mask ~np.isnan(x) is True, False, True, False, True. nonzero() turns it into indexes 0, 2, 4. x[mask] gathers 1., 3., 5. into a new buffer."><title>x = [1., nan, 3., nan, 5.]. The mask ~np.isnan(x) is True, False, True, False, True. nonzero() turns it into indexes 0, 2, 4. x[mask] gathers 1., 3., 5. into a new buffer.</title><desc>A boolean index works like x[mask.nonzero()]: the True positions become integer indexes, and the picked values are copied into a new, shorter array.</desc>
 <defs><marker id="d058a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="d058b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="22">x[mask]: mask → indexes → copy</text>
 <text class="mono s" x="20" y="61">x</text>
@@ -79,7 +79,7 @@ Boolean masking (NumPy's "Boolean Array Indexing") is the practice of passing a 
 6. **ML context:** scikit-learn's `Binarizer` thresholdes features to boolean values for Bernoulli models; preprocessing pipelines use boolean masks to dropout or impute missing values.
 
 <figure class="dg">
-<svg viewBox="0 0 480 336" role="img" aria-label="data = [10, 20, 30, 40]. A bool mask True, False, True, False filters and gives [10, 30], length 2, the count of True. An int array 1, 0, 1, 0 looks up positions and gives [20, 10, 20, 10], length 4, the length of the mask.">
+<svg viewBox="0 0 480 336" role="img" aria-label="data = [10, 20, 30, 40]. A bool mask True, False, True, False filters and gives [10, 30], length 2, the count of True. An int array 1, 0, 1, 0 looks up positions and gives [20, 10, 20, 10], length 4, the length of the mask."><title>data = [10, 20, 30, 40]. A bool mask True, False, True, False filters and gives [10, 30], length 2, the count of True. An int array 1, 0, 1, 0 looks up positions and gives [20, 10, 20, 10], length 4, the length of the mask.</title><desc>A bool mask keeps the True positions; an int array of 0s and 1s is read as positions to look up, so it returns data[1], data[0], data[1], data[0].</desc>
 <defs><marker id="d058c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="d058d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="22">Same 0/1 pattern, two meanings</text>
 <text class="mono s" x="20" y="67">data</text>
@@ -127,7 +127,7 @@ Boolean masking (NumPy's "Boolean Array Indexing") is the practice of passing a 
 </figure>
 
 <figure class="dg">
-<svg viewBox="0 0 480 262" role="img" aria-label="b = arange(9) reshaped 3 by 3, m1 = m2 = True, False, True. b[m1, m2] pairs the nonzero indexes and picks only (0,0) and (2,2), giving [0, 8]. b[np.ix_(m1, m2)] picks every row and column combination, giving [[0, 2], [6, 8]].">
+<svg viewBox="0 0 480 262" role="img" aria-label="b = arange(9) reshaped 3 by 3, m1 = m2 = True, False, True. b[m1, m2] pairs the nonzero indexes and picks only (0,0) and (2,2), giving [0, 8]. b[np.ix_(m1, m2)] picks every row and column combination, giving [[0, 2], [6, 8]]."><title>b = arange(9) reshaped 3 by 3, m1 = m2 = True, False, True. b[m1, m2] pairs the nonzero indexes and picks only (0,0) and (2,2), giving [0, 8]. b[np.ix_(m1, m2)] picks every row and column combination, giving [[0, 2], [6, 8]].</title><desc>Two masks given together are turned into index lists and zipped, so only the diagonal pairs come out; np.ix_ gives the full row-by-column block.</desc>
 <text class="mono s" x="20" y="22">b = np.arange(9).reshape(3,3)</text>
 <text class="mono s" x="20" y="40">m1 = m2 = [True, False, True]</text>
 <text class="mono s" x="20" y="58">nonzero() → [0, 2] for both</text>

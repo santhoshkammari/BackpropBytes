@@ -22,7 +22,7 @@ Where memory lives inside a DataFrame, and how to measure it honestly. `info()` 
 - "The memory usage displayed by the info() method utilizes the memory_usage() method to determine the memory usage of a DataFrame while also formatting the output in human-readable units (base-2 representation; i.e. 1KB = 1024 bytes)."
 
 <figure class="dg">
-<svg viewBox="0 0 460 342" role="img" aria-label="Bar chart of df.memory_usage() for 5000 rows: index 132 bytes, int64, float64, datetime64 and timedelta64 40000 each, complex128 80000, object 40000 for pointers only, bool 5000, categorical 5800. info() shows 284.1+ KB; with memory_usage deep it is 420.8 KB.">
+<svg viewBox="0 0 460 342" role="img" aria-label="Bar chart of df.memory_usage() for 5000 rows: index 132 bytes, int64, float64, datetime64 and timedelta64 40000 each, complex128 80000, object 40000 for pointers only, bool 5000, categorical 5800. info() shows 284.1+ KB; with memory_usage deep it is 420.8 KB."><title>Bar chart of df.memory_usage() for 5000 rows: index 132 bytes, int64, float64, datetime64 and timedelta64 40000 each, complex128 80000, object 40000 for pointers only, bool 5000, categorical 5800. info() shows 284.1+ KB; with memory_usage deep it is 420.8 KB.</title><desc>Each fixed-width column costs rows × bytes per item; the object column counts only its pointers, so deep adds the hidden cell cost.</desc>
 <text class="h" x="20" y="22">memory_usage(): bytes per column</text>
 <text class="s m" x="20" y="40">5000 rows (totals: own scale)</text>
 <text class="s mono" x="20" y="64">Index</text>
@@ -77,7 +77,7 @@ Where memory lives inside a DataFrame, and how to measure it honestly. `info()` 
 - Warning: "Series.values may return a NumPy array or the extension array."
 
 <figure class="dg">
-<svg viewBox="0 0 460 384" role="img" aria-label="Series.array returns the ExtensionArray without a copy; to_numpy returns a NumPy array and may copy. A DataFrame with one dtype gives a view on the same memory, read-only in pandas 3; a frame with int64 and float64 columns gives a copy coerced to float64.">
+<svg viewBox="0 0 460 384" role="img" aria-label="Series.array returns the ExtensionArray without a copy; to_numpy returns a NumPy array and may copy. A DataFrame with one dtype gives a view on the same memory, read-only in pandas 3; a frame with int64 and float64 columns gives a copy coerced to float64."><title>Series.array returns the ExtensionArray without a copy; to_numpy returns a NumPy array and may copy. A DataFrame with one dtype gives a view on the same memory, read-only in pandas 3; a frame with int64 and float64 columns gives a copy coerced to float64.</title><desc>.array never copies; to_numpy() gives a view only when all columns share one dtype, otherwise a coerced copy.</desc>
 <defs><marker id="d153b1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="d153b2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="22">Getting the data out of a Series</text>
 <rect class="bx" x="20" y="52" width="100" height="36" rx="4"/>
@@ -128,7 +128,7 @@ Where memory lives inside a DataFrame, and how to measure it honestly. `info()` 
 - "All values of categorical data are either in categories or np.nan. Order is defined by the order of categories, not lexical order of the values."
 
 <figure class="dg">
-<svg viewBox="0 0 460 234" role="img" aria-label="Bytes for 2000 strings. Two unique values: 22000 plain, 2023 as category. 2000 unique values: 30000 plain, 34250 as category.">
+<svg viewBox="0 0 460 234" role="img" aria-label="Bytes for 2000 strings. Two unique values: 22000 plain, 2023 as category. 2000 unique values: 30000 plain, 34250 as category."><title>Bytes for 2000 strings. Two unique values: 22000 plain, 2023 as category. 2000 unique values: 30000 plain, 34250 as category.</title><desc>With 2 unique values the category is about 11 times smaller; with 2000 unique values it is bigger than the plain column.</desc>
 <text class="h" x="20" y="22">2000 strings: plain vs category</text>
 <text class="s mono" x="20" y="52">[&#x27;foo&#x27;,&#x27;bar&#x27;] * 1000</text>
 <text class="s" x="20" y="73">plain</text>

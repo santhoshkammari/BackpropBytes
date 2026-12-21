@@ -31,7 +31,7 @@ The running minimum at any level depends on (1) the new element being pushed and
 - *Form B — one stack of pairs* (codeanddebug): `stack` of `[value, current_min]` pairs.
 
 <figure class="dg">
-<svg viewBox="0 0 440 268" role="img" aria-label="After push 5, 3, 7, 2. Form A: vals stack 5, 3, 7, 2 beside mins stack 5, 3, 3, 2. Form B: one stack of pairs (5,5), (3,3), (7,3), (2,2). getMin reads the top min, 2. Pop 2 and the top min is 3 again.">
+<svg viewBox="0 0 440 268" role="img" aria-label="After push 5, 3, 7, 2. Form A: vals stack 5, 3, 7, 2 beside mins stack 5, 3, 3, 2. Form B: one stack of pairs (5,5), (3,3), (7,3), (2,2). getMin reads the top min, 2. Pop 2 and the top min is 3 again."><title>After push 5, 3, 7, 2. Form A: vals stack 5, 3, 7, 2 beside mins stack 5, 3, 3, 2. Form B: one stack of pairs (5,5), (3,3), (7,3), (2,2). getMin reads the top min, 2. Pop 2 and the top min is 3 again.</title><desc>Each level stores the minimum of itself and everything below it, so getMin just reads the top.</desc>
 <defs><marker id="d215aa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="14" y="22">push 5, 3, 7, 2: two forms, same data</text>
 <text class="s m" x="14" y="52">Form A: two stacks</text>
@@ -137,7 +137,7 @@ class MinStack:
 - top()→1; getMin()→1
 
 <figure class="dg">
-<svg viewBox="0 0 440 300" role="img" aria-label="AlgoMonster trace. Start: stk1 empty, stk2 holds inf. push 4: stk2 inf, 4. push 7: stk2 inf, 4, 4. push 2: stk2 inf, 4, 4, 2, min 2. pop: both stacks drop their top, min back to 4. push 1: stk2 inf, 4, 4, 1, min 1.">
+<svg viewBox="0 0 440 300" role="img" aria-label="AlgoMonster trace. Start: stk1 empty, stk2 holds inf. push 4: stk2 inf, 4. push 7: stk2 inf, 4, 4. push 2: stk2 inf, 4, 4, 2, min 2. pop: both stacks drop their top, min back to 4. push 1: stk2 inf, 4, 4, 1, min 1."><title>AlgoMonster trace. Start: stk1 empty, stk2 holds inf. push 4: stk2 inf, 4. push 7: stk2 inf, 4, 4. push 2: stk2 inf, 4, 4, 2, min 2. pop: both stacks drop their top, min back to 4. push 1: stk2 inf, 4, 4, 1, min 1.</title><desc>Both stacks grow and shrink together; the inf sentinel makes the first push work, and after a pop the min reverts by itself.</desc>
 <text class="h" x="14" y="22">Two stacks in step (inf sentinel)</text>
 <text class="s m" x="90" y="50">stk1 (values)</text>
 <text class="s m" x="222" y="50">stk2 (running min)</text>
@@ -246,7 +246,7 @@ class MinStack:
 "Record the *difference* between the pushed value and the current minimum. Whenever a new minimum is pushed, we store a **negative encoded value**, which signals that the minimum has changed. Later, when popping such a value, we can decode it to restore the previous minimum." (NeetCode.) This trades the second stack's O(n) for a single `min` int, at the cost of the encoding logic (and the overflow caveat, below).
 
 <figure class="dg">
-<svg viewBox="0 0 440 322" role="img" aria-label="Encoded-difference trace for push 3, 5, 2, 1, 4. Stored values: 0, 2, -1, -1, 3 and min goes 3, 3, 2, 1, 1. Pop 3: it is not negative, min stays 1. Pop -1: it is negative, so min becomes 1 minus -1, which is 2.">
+<svg viewBox="0 0 440 322" role="img" aria-label="Encoded-difference trace for push 3, 5, 2, 1, 4. Stored values: 0, 2, -1, -1, 3 and min goes 3, 3, 2, 1, 1. Pop 3: it is not negative, min stays 1. Pop -1: it is negative, so min becomes 1 minus -1, which is 2."><title>Encoded-difference trace for push 3, 5, 2, 1, 4. Stored values: 0, 2, -1, -1, 3 and min goes 3, 3, 2, 1, 1. Pop 3: it is not negative, min stays 1. Pop -1: it is negative, so min becomes 1 minus -1, which is 2.</title><desc>A negative stored value marks a new minimum; popping it rebuilds the old minimum as min - p.</desc>
 <text class="h" x="14" y="22">Encoded stack: store val - min</text>
 <text class="s m" x="70" y="48">stack (stored)</text>
 <text class="s m" x="270" y="48">min</text>

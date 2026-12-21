@@ -26,7 +26,7 @@ Starting with the 3.13 release, CPython supports a build of Python called free t
 - "The GIL may also automatically be enabled when importing a C-API extension module that is not explicitly marked as supporting free threading. A warning will be printed in this case."
 
 <figure class="dg">
-<svg viewBox="0 0 480 244" role="img" aria-label="The free-threaded build starts with the GIL off. On import of a C extension: if it is marked free-thread safe the GIL stays off; if not, the GIL is turned on and a warning is printed. -X gil or PYTHON_GIL can also force it on.">
+<svg viewBox="0 0 480 244" role="img" aria-label="The free-threaded build starts with the GIL off. On import of a C extension: if it is marked free-thread safe the GIL stays off; if not, the GIL is turned on and a warning is printed. -X gil or PYTHON_GIL can also force it on."><title>The free-threaded build starts with the GIL off. On import of a C extension: if it is marked free-thread safe the GIL stays off; if not, the GIL is turned on and a warning is printed. -X gil or PYTHON_GIL can also force it on.</title><desc>One old extension is enough to bring the GIL back for the whole process.</desc>
 <defs><marker id="d106a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bxa" x="20" y="14" width="440" height="34" rx="6"/><text x="240" y="36" text-anchor="middle">free-threaded build: GIL off</text>
 <path class="ln" d="M240,48 V78" marker-end="url(#d106a)"/>
@@ -59,7 +59,7 @@ Starting with the 3.13 release, CPython supports a build of Python called free t
 - "Third, single-threaded is 6% slower (12.8s vs 13.6s), aligned with the 5-10% regression PEP 703 documents. If your production code is mostly single-threaded batch work, switching makes you slower."
 
 <figure class="dg">
-<svg viewBox="0 0 480 330" role="img" aria-label="Bar chart of the Linpolly benchmark. GIL build: 12.8, 12.5, 12.6, 12.7 seconds at 1, 4, 8, 16 workers. No-GIL build: 13.6, 3.7, 2.1, 2.0 seconds.">
+<svg viewBox="0 0 480 330" role="img" aria-label="Bar chart of the Linpolly benchmark. GIL build: 12.8, 12.5, 12.6, 12.7 seconds at 1, 4, 8, 16 workers. No-GIL build: 13.6, 3.7, 2.1, 2.0 seconds."><title>Bar chart of the Linpolly benchmark. GIL build: 12.8, 12.5, 12.6, 12.7 seconds at 1, 4, 8, 16 workers. No-GIL build: 13.6, 3.7, 2.1, 2.0 seconds.</title><desc>Lower is faster: extra threads do nothing with the GIL, and help up to the core count without it.</desc>
 <rect class="bx" x="60" y="10" width="14" height="12"/><text class="s" x="80" y="20">3.13 (GIL)</text>
 <rect class="bxo" x="200" y="10" width="14" height="12"/><text class="s" x="220" y="20">3.13t (no GIL)</text>
 <line class="gr" x1="60" y1="168.6" x2="460" y2="168.6"/><line class="gr" x1="60" y1="97.1" x2="460" y2="97.1"/>
@@ -88,7 +88,7 @@ Starting with the 3.13 release, CPython supports a build of Python called free t
 - "No free-threading (with the GIL) - reported 99% CPU usage: Free-threading (no GIL) - reported 258.8% CPU usage."
 
 <figure class="dg">
-<svg viewBox="0 0 480 160" role="img" aria-label="CPU use in Simon Willison's test: 99 percent with the GIL, 258.8 percent without it, where 100 percent is one core busy.">
+<svg viewBox="0 0 480 160" role="img" aria-label="CPU use in Simon Willison's test: 99 percent with the GIL, 258.8 percent without it, where 100 percent is one core busy."><title>CPU use in Simon Willison's test: 99 percent with the GIL, 258.8 percent without it, where 100 percent is one core busy.</title><desc>With the GIL the threads share about one core; without it they spread over more than two.</desc>
 <text class="h" x="16" y="20">CPU use (100% = one core busy)</text>
 <line class="gr" x1="220" y1="32" x2="220" y2="130"/><line class="gr" x1="340" y1="32" x2="340" y2="130"/><line class="gr" x1="460" y1="32" x2="460" y2="130"/>
 <text x="16" y="58">with GIL</text><rect class="bxw" x="100" y="40" width="118.8" height="26"/><text class="s" x="225" y="58">99%</text>

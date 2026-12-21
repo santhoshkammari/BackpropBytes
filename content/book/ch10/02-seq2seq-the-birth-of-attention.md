@@ -8,6 +8,8 @@ Seq2seq uses two RNNs: an encoder reads the input and a decoder writes the outpu
 ## Picture
 ```mermaid
 flowchart LR
+    accTitle: Seq2Seq & the Birth of Attention
+    accDescr: Flowchart: Spanish tokens; Encoder RNN; One final context vector; Vanilla decoder; Hidden state at every position; Decoder state = query; ...
   A["Spanish tokens"] --> B["Encoder RNN"]
   B --> C["One final context vector"]
   C -->|"bottleneck"| D["Vanilla decoder"]
@@ -84,7 +86,7 @@ Encoder reads "corta las cebollas," compresses into vector. Decoder takes vector
 Trace through: encoder processes "corta" → hidden state holds representation of "corta." After "las" → state blends in "las." After "cebollas" → final hidden state (vector of 256 numbers) supposed to represent "chop the onions." Decoder starts from that vector, predicts next English word at each step.
 
 <figure class="dg">
-<svg viewBox="0 0 480 290" role="img" aria-label="Seq2seq: the encoder reads corta, las, cebollas; its final state of 256 numbers is the context vector; the decoder starts from it and writes chop, the, onions, end token, feeding each word back in.">
+<svg viewBox="0 0 480 290" role="img" aria-label="Seq2seq: the encoder reads corta, las, cebollas; its final state of 256 numbers is the context vector; the decoder starts from it and writes chop, the, onions, end token, feeding each word back in."><title>Seq2seq: the encoder reads corta, las, cebollas; its final state of 256 numbers is the context vector; the decoder starts from it and writes chop, the, onions, end token, feeding each word back in.</title><desc>The encoder squeezes the whole Spanish input into one context vector; the decoder starts from it and writes English one word at a time.</desc>
 <defs><marker id="b1002aa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b1002ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="b1002ac" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="s m" x="20" y="82">encoder</text>
 <text class="s" x="130" y="30" text-anchor="middle">corta</text>
@@ -136,7 +138,7 @@ Flaw: context vector is fixed-size. Maybe 256 dimensions. Maybe 1024. Doesn't ma
 For three-word cooking instructions, fine. 256 dims enough to represent "chop the onions." But 50-word recipe paragraph? All 50 words, relationships, which ingredients match which verbs, step order — crammed into same 256-dim vector. 200-word recipe? Same vector size.
 
 <figure class="dg">
-<svg viewBox="0 0 480 240" role="img" aria-label="Inputs of 3, 50 and 200 words, drawn to scale, all go into the same fixed context vector of 256 numbers.">
+<svg viewBox="0 0 480 240" role="img" aria-label="Inputs of 3, 50 and 200 words, drawn to scale, all go into the same fixed context vector of 256 numbers."><title>Inputs of 3, 50 and 200 words, drawn to scale, all go into the same fixed context vector of 256 numbers.</title><desc>The context vector never grows: a 3-word line fits, but a 200-word recipe must squeeze into the same 256 numbers.</desc>
 <defs><marker id="b1002ba" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b1002bb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="22">Any length in, same 256 out</text>
 <text class="s" x="20" y="60">3 words</text>
@@ -177,7 +179,7 @@ Fix = **teacher forcing**. During training, ignore model's own predictions. Feed
 But teacher forcing creates subtle problem. Training = decoder always sees perfect previous tokens. Inference = sees own imperfect predictions. Model practiced translating in world where it never makes mistakes, then dropped into world where it makes mistakes constantly. This train/inference mismatch = **exposure bias**. Especially damaging for long outputs where single early error derails entire sequence.
 
 <figure class="dg">
-<svg viewBox="0 0 480 310" role="img" aria-label="Training with teacher forcing feeds the true words SOS, chop, the into each step even when step 1 guessed wrong. At inference the wrong guess onions is fed back and the next steps go wrong too.">
+<svg viewBox="0 0 480 310" role="img" aria-label="Training with teacher forcing feeds the true words SOS, chop, the into each step even when step 1 guessed wrong. At inference the wrong guess onions is fed back and the next steps go wrong too."><title>Training with teacher forcing feeds the true words SOS, chop, the into each step even when step 1 guessed wrong. At inference the wrong guess onions is fed back and the next steps go wrong too.</title><desc>Teacher forcing always hands the decoder the right previous word; at inference one early mistake is fed back and spreads.</desc>
 <defs><marker id="b1002ca" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b1002cb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker><marker id="b1002cc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="20">Training: feed the true word</text>
 <text class="s wa" x="110" y="46" text-anchor="middle">onions ✗</text>
@@ -250,7 +252,7 @@ Most obvious: **greedy decoding** — each step pick highest-probability token. 
 Step 1: model predicts first word probabilities. "chop" = 0.6, "cook" = 0.3. Keep both — two beams. Step 2: expand each beam to all possible next words. "chop the" = 0.6 × 0.8 = 0.48, "chop a" = 0.6 × 0.1 = 0.06, "cook the" = 0.3 × 0.7 = 0.21. Three candidates total, keep top 2: "chop the" (0.48), "cook the" (0.21). Continue expanding + pruning until both beams produce end token. Highest cumulative score wins.
 
 <figure class="dg">
-<svg viewBox="0 0 480 260" role="img" aria-label="Beam search with width 2: SOS branches to chop 0.6 and cook 0.3. Chop the scores 0.48, chop a 0.06, cook the 0.21. The two best, chop the and cook the, are kept; chop a is pruned.">
+<svg viewBox="0 0 480 260" role="img" aria-label="Beam search with width 2: SOS branches to chop 0.6 and cook 0.3. Chop the scores 0.48, chop a 0.06, cook the 0.21. The two best, chop the and cook the, are kept; chop a is pruned."><title>Beam search with width 2: SOS branches to chop 0.6 and cook 0.3. Chop the scores 0.48, chop a 0.06, cook the 0.21. The two best, chop the and cook the, are kept; chop a is pruned.</title><desc>With beam width 2, both first words stay alive; after step 2 only "chop the" (0.48) and "cook the" (0.21) survive.</desc>
 <defs><marker id="b1002da" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b1002db" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bx" x="20" y="108" width="64" height="34" rx="5"/><text x="52" y="130" text-anchor="middle">&lt;SOS&gt;</text>
 <rect class="bxa" x="130" y="54" width="100" height="34" rx="5"/><text x="180" y="76" text-anchor="middle">chop 0.6</text>
@@ -343,7 +345,7 @@ class BahdanauAttention(nn.Module):
 ```
 
 <figure class="dg">
-<svg viewBox="0 0 480 370" role="img" aria-label="Bahdanau attention: decoder state s t-1 goes through W1, encoder states h1 to h3 go through W2, they are added, passed through tanh and v to give one score per position, softmax gives weights 0.85, 0.05, 0.10, and the weighted sum of the encoder states is the context vector c t.">
+<svg viewBox="0 0 480 370" role="img" aria-label="Bahdanau attention: decoder state s t-1 goes through W1, encoder states h1 to h3 go through W2, they are added, passed through tanh and v to give one score per position, softmax gives weights 0.85, 0.05, 0.10, and the weighted sum of the encoder states is the context vector c t."><title>Bahdanau attention: decoder state s t-1 goes through W1, encoder states h1 to h3 go through W2, they are added, passed through tanh and v to give one score per position, softmax gives weights 0.85, 0.05, 0.10, and the weighted sum of the encoder states is the context vector c t.</title><desc>Score every encoder state against the decoder state, turn the scores into weights with softmax, and blend the states into a fresh context vector.</desc>
 <defs><marker id="b1002ea" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b1002eb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="b1002ec" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="s m" x="90" y="30" text-anchor="middle">decoder</text>
 <text class="s m" x="275" y="30" text-anchor="middle">corta</text>
@@ -403,7 +405,7 @@ That's it. Multiply decoder state and encoder state element-wise, sum products. 
 Concrete example. Decoder step 2: sₜ = [0.3, -0.5, 0.8, 0.1], encoder state for "cebollas" h₃ = [0.2, -0.4, 0.9, 0.0]. Dot product = (0.3×0.2) + (-0.5×-0.4) + (0.8×0.9) + (0.1×0.0) = 0.06 + 0.20 + 0.72 + 0.0 = 0.98. High score — decoder considers "cebollas" highly relevant. Compare h₂ for "las" scoring 0.15. After softmax, "cebollas" gets most attention weight. Same pattern: score, normalize, weighted sum.
 
 <figure class="dg">
-<svg viewBox="0 0 480 240" role="img" aria-label="Dot product of decoder state 0.3, -0.5, 0.8, 0.1 with h3 0.2, -0.4, 0.9, 0.0: products 0.06, 0.20, 0.72, 0.0 sum to 0.98. h2 for las scores only 0.15.">
+<svg viewBox="0 0 480 240" role="img" aria-label="Dot product of decoder state 0.3, -0.5, 0.8, 0.1 with h3 0.2, -0.4, 0.9, 0.0: products 0.06, 0.20, 0.72, 0.0 sum to 0.98. h2 for las scores only 0.15."><title>Dot product of decoder state 0.3, -0.5, 0.8, 0.1 with h3 0.2, -0.4, 0.9, 0.0: products 0.06, 0.20, 0.72, 0.0 sum to 0.98. h2 for las scores only 0.15.</title><desc>The dot product multiplies matching entries and adds them: 0.98 for "cebollas" beats 0.15 for "las", so softmax favours "cebollas".</desc>
 <defs><marker id="b1002fa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b1002fb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="22">Luong dot score: sₜ · h₃</text>
 <text x="20" y="57">sₜ</text>
@@ -442,7 +444,7 @@ Luong proposed three scoring variants:
 Second structural difference (easy to miss): Bahdanau computes attention *before* RNN step using previous state sₜ₋₁. Luong computes *after* RNN step using current state sₜ. Luong decoder: run RNN → get sₜ → attend over encoder → combine context with sₜ → predict. Both orderings work. Luong approach slightly more common in modern implementations because dot product scoring integrates cleanly with RNN output.
 
 <figure class="dg">
-<svg viewBox="0 0 480 230" role="img" aria-label="Bahdanau order: previous state, attend, RNN, new state, predict. Luong order: previous state, RNN, new state, attend, predict.">
+<svg viewBox="0 0 480 230" role="img" aria-label="Bahdanau order: previous state, attend, RNN, new state, predict. Luong order: previous state, RNN, new state, attend, predict."><title>Bahdanau order: previous state, attend, RNN, new state, predict. Luong order: previous state, RNN, new state, attend, predict.</title><desc>Bahdanau attends before the RNN step using sₜ₋₁; Luong runs the RNN first and attends with the fresh state sₜ.</desc>
 <defs><marker id="b1002ga" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="22">Bahdanau: attend, then RNN</text>
 <rect class="bx" x="20" y="36" width="70" height="34" rx="5"/><text x="55" y="58" text-anchor="middle">sₜ₋₁</text>
@@ -534,7 +536,7 @@ alignment = np.array([
 ```
 
 <figure class="dg">
-<svg viewBox="0 0 480 300" role="img" aria-label="Alignment map for corta las cebollas to chop the onions: weights 0.88, 0.82 and 0.90 lie on the diagonal. Two small grids show bad patterns: all cells equal means the model gave up, one bright column means it is stuck repeating.">
+<svg viewBox="0 0 480 300" role="img" aria-label="Alignment map for corta las cebollas to chop the onions: weights 0.88, 0.82 and 0.90 lie on the diagonal. Two small grids show bad patterns: all cells equal means the model gave up, one bright column means it is stuck repeating."><title>Alignment map for corta las cebollas to chop the onions: weights 0.88, 0.82 and 0.90 lie on the diagonal. Two small grids show bad patterns: all cells equal means the model gave up, one bright column means it is stuck repeating.</title><desc>Each row shows where the decoder looked for one English word; a sharp diagonal is healthy, flat rows or one bright column signal trouble.</desc>
 <text class="h" x="20" y="22">Alignment map</text>
 <text class="s" x="145" y="40" text-anchor="middle">corta</text>
 <text class="s" x="215" y="40" text-anchor="middle">las</text>

@@ -8,6 +8,8 @@ Scikit-learn works because every estimator follows one contract: `fit`, `predict
 ## Picture
 ```mermaid
 flowchart LR
+    accTitle: Scikit-learn
+    accDescr: Flowchart: Raw DataFrame; ColumnTransformer; Numeric track: impute, scale; Categorical track: impute, one-hot; Model; Pipeline: one object; ...
   X["Raw DataFrame"] --> CT["ColumnTransformer"]
   CT --> NUM["Numeric track: impute, scale"]
   CT --> CAT["Categorical track: impute, one-hot"]
@@ -48,7 +50,7 @@ model.predict(X_new)   # array([270000.])
 ```
 
 <figure class="dg">
-<svg viewBox="0 0 480 270" role="img" aria-label="Price against square feet. Three training houses at 1200, 2400 and 3600 square feet sell for 180k, 360k and 540k dollars. fit finds the line with slope 150 dollars per square foot. predict reads the new 1800 square foot house off the line at 270k dollars.">
+<svg viewBox="0 0 480 270" role="img" aria-label="Price against square feet. Three training houses at 1200, 2400 and 3600 square feet sell for 180k, 360k and 540k dollars. fit finds the line with slope 150 dollars per square foot. predict reads the new 1800 square foot house off the line at 270k dollars."><title>Price against square feet. Three training houses at 1200, 2400 and 3600 square feet sell for 180k, 360k and 540k dollars. fit finds the line with slope 150 dollars per square foot. predict reads the new 1800 square foot house off the line at 270k dollars.</title><desc>fit learns the line through the three houses; predict reads the new 1,800 sq ft house off that line at $270k.</desc>
 <defs><marker id="b0407a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
 <path class="ln" d="M60,40 V210 H450"/>
 <text class="s m" x="60" y="30" text-anchor="middle">price</text>
@@ -85,7 +87,7 @@ X_scaled = scaler.transform(X_train)  # centers and scales
 ```
 
 <figure class="dg">
-<svg viewBox="0 0 480 252" role="img" aria-label="StandardScaler. fit reads 1200, 2400 and 3600 and stores mean 2400 and std about 980. transform maps each value with z equals x minus 2400 over 980, giving minus 1.22, 0 and 1.22.">
+<svg viewBox="0 0 480 252" role="img" aria-label="StandardScaler. fit reads 1200, 2400 and 3600 and stores mean 2400 and std about 980. transform maps each value with z equals x minus 2400 over 980, giving minus 1.22, 0 and 1.22."><title>StandardScaler. fit reads 1200, 2400 and 3600 and stores mean 2400 and std about 980. transform maps each value with z equals x minus 2400 over 980, giving minus 1.22, 0 and 1.22.</title><desc>fit only measures the data; transform then uses the stored mean and std to center and scale each value.</desc>
 <defs><marker id="b0407b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="22">fit learns, transform applies</text>
 <text class="s ac" x="20" y="44">fit stores: mean_ = 2400, scale_ ≈ 980</text>
@@ -147,7 +149,7 @@ fresh = clone(original)
 ```
 
 <figure class="dg">
-<svg viewBox="0 0 480 222" role="img" aria-label="clone copies the fitted forest's hyperparameter n_estimators equals 100, which has no underscore, and drops the learned attributes feature_importances_ and estimators_, which end with an underscore.">
+<svg viewBox="0 0 480 222" role="img" aria-label="clone copies the fitted forest's hyperparameter n_estimators equals 100, which has no underscore, and drops the learned attributes feature_importances_ and estimators_, which end with an underscore."><title>clone copies the fitted forest's hyperparameter n_estimators equals 100, which has no underscore, and drops the learned attributes feature_importances_ and estimators_, which end with an underscore.</title><desc>clone keeps what you set and throws away what was learned, so every grid-search trial starts from a clean estimator.</desc>
 <defs><marker id="b0407c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="120" y="24" text-anchor="middle">original (fitted)</text>
 <text class="h" x="360" y="24" text-anchor="middle">fresh (unfitted)</text>
@@ -210,7 +212,7 @@ pipe.predict(X_new)           # scaler transforms → poly transforms → model 
 When you call `pipe.fit(X_train, y_train)`, pipeline calls `fit_transform` on each transformer in sequence, passing transformed output to next step. Final estimator gets `fit` only (no transform—it is predictor, not transformer). When you call `pipe.predict(X_new)`, each transformer calls `transform` (not fit—it uses what it already learned), and final estimator calls `predict`.
 
 <figure class="dg">
-<svg viewBox="0 0 480 262" role="img" aria-label="Pipeline fit runs fit_transform on scaler and poly, then fit on the model. Pipeline predict runs transform on scaler and poly using the learned state, then predict on the model.">
+<svg viewBox="0 0 480 262" role="img" aria-label="Pipeline fit runs fit_transform on scaler and poly, then fit on the model. Pipeline predict runs transform on scaler and poly using the learned state, then predict on the model."><title>Pipeline fit runs fit_transform on scaler and poly, then fit on the model. Pipeline predict runs transform on scaler and poly using the learned state, then predict on the model.</title><desc>On fit every transformer learns and passes data on; on predict they only apply what they learned, and the model predicts.</desc>
 <defs><marker id="b0407d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="b0407e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b0407f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="22">pipe.fit(X_train, y_train)</text>
 <rect class="bxa" x="40" y="34" width="112" height="48" rx="5"/><text x="96" y="54" text-anchor="middle">scaler</text><text class="s" x="96" y="72" text-anchor="middle">fit_transform</text>
@@ -268,7 +270,7 @@ preprocessor = ColumnTransformer([
 ```
 
 <figure class="dg">
-<svg viewBox="0 0 480 326" role="img" aria-label="ColumnTransformer sends sqft and bedrooms down a numeric track (median impute, StandardScaler) and neighborhood and condition down a categorical track (most frequent impute, OneHotEncoder). The outputs join into 2 scaled columns plus 3 plus 3 one-hot columns, 8 in all, which feed the model.">
+<svg viewBox="0 0 480 326" role="img" aria-label="ColumnTransformer sends sqft and bedrooms down a numeric track (median impute, StandardScaler) and neighborhood and condition down a categorical track (most frequent impute, OneHotEncoder). The outputs join into 2 scaled columns plus 3 plus 3 one-hot columns, 8 in all, which feed the model."><title>ColumnTransformer sends sqft and bedrooms down a numeric track (median impute, StandardScaler) and neighborhood and condition down a categorical track (most frequent impute, OneHotEncoder). The outputs join into 2 scaled columns plus 3 plus 3 one-hot columns, 8 in all, which feed the model.</title><desc>Two parallel tracks clean their own columns, then the results are glued side by side into one 8-column matrix for the model.</desc>
 <defs><marker id="b0407g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="s m" x="40" y="22">input DataFrame: 4 columns</text>
 <rect class="bxa" x="40" y="30" width="100" height="28"/><text class="s" x="90" y="49" text-anchor="middle">sqft</text>
@@ -373,7 +375,7 @@ Fix: fit transformers on training data only and apply them to test data. Easy to
 When you pass pipeline to `cross_val_score`, this happens inside each fold: pipeline gets cloned (fresh copy, same hyperparameters, no learned state), then `fit` runs on that fold's training split. Every transformer inside pipeline fits on only training-split data. Then `predict` runs on validation split—transformers `transform` using what they learned from training, and model predicts. No leakage. Automatic.
 
 <figure class="dg">
-<svg viewBox="0 0 480 254" role="img" aria-label="Leaky way: the scaler is fit on all rows, including the test rows, before the split. Pipeline in cross-validation: in each fold the fresh clone fits only on the training folds, then transforms and predicts on the validation fold.">
+<svg viewBox="0 0 480 254" role="img" aria-label="Leaky way: the scaler is fit on all rows, including the test rows, before the split. Pipeline in cross-validation: in each fold the fresh clone fits only on the training folds, then transforms and predicts on the validation fold."><title>Leaky way: the scaler is fit on all rows, including the test rows, before the split. Pipeline in cross-validation: in each fold the fresh clone fits only on the training folds, then transforms and predicts on the validation fold.</title><desc>Fitting the scaler before the split lets test rows shape the features; a pipeline inside CV fits only on each fold's training part.</desc>
 <text class="h wa" x="20" y="22">Leaky: fit scaler, then split</text>
 <text class="s wa" x="240" y="42" text-anchor="middle">mean and std from ALL rows</text>
 <path class="lw" d="M40,58 V50 H440 V58"/>
@@ -435,7 +437,7 @@ search.best_estimator_   # the pipeline refitted on all training data with best 
 ```
 
 <figure class="dg">
-<svg viewBox="0 0 480 300" role="img" aria-label="GridSearchCV loop. For each of the 3 times 3 times 2 equals 18 combinations it clones the pipeline, calls set_params, runs 5-fold cross-validation and records the mean score. The best combination goes to best_params_, the pipeline is refit on all training data, and becomes best_estimator_.">
+<svg viewBox="0 0 480 300" role="img" aria-label="GridSearchCV loop. For each of the 3 times 3 times 2 equals 18 combinations it clones the pipeline, calls set_params, runs 5-fold cross-validation and records the mean score. The best combination goes to best_params_, the pipeline is refit on all training data, and becomes best_estimator_."><title>GridSearchCV loop. For each of the 3 times 3 times 2 equals 18 combinations it clones the pipeline, calls set_params, runs 5-fold cross-validation and records the mean score. The best combination goes to best_params_, the pipeline is refit on all training data, and becomes best_estimator_.</title><desc>Grid search is a loop of clone, set_params and cross-validation; only the winning settings are refit on all the training data.</desc>
 <defs><marker id="b0407h" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="b0407i" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b0407j" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="22">param_grid: 3 × 3 × 2 = 18 combos</text>
 <rect class="bx dash" x="20" y="36" width="440" height="110" rx="8"/>
@@ -464,7 +466,7 @@ search.best_estimator_   # the pipeline refitted on all training data with best 
 Notice parameter naming: `model__n_estimators` means "go into step named 'model', then set its `n_estimators` parameter." Double underscore is path separator. For nested pipelines inside `ColumnTransformer`, path gets deeper: `prep__num__simpleimputer__strategy` navigates into preprocessor, then numeric sub-pipeline, then `SimpleImputer` step.
 
 <figure class="dg">
-<svg viewBox="0 0 480 372" role="img" aria-label="The pipeline as a tree. prep holds num and cat; num holds simpleimputer and standardscaler; simpleimputer has the parameter strategy. The highlighted path prep, num, simpleimputer, strategy is written prep__num__simpleimputer__strategy. The path model, n_estimators is written model__n_estimators.">
+<svg viewBox="0 0 480 372" role="img" aria-label="The pipeline as a tree. prep holds num and cat; num holds simpleimputer and standardscaler; simpleimputer has the parameter strategy. The highlighted path prep, num, simpleimputer, strategy is written prep__num__simpleimputer__strategy. The path model, n_estimators is written model__n_estimators."><title>The pipeline as a tree. prep holds num and cat; num holds simpleimputer and standardscaler; simpleimputer has the parameter strategy. The highlighted path prep, num, simpleimputer, strategy is written prep__num__simpleimputer__strategy. The path model, n_estimators is written model__n_estimators.</title><desc>Each double underscore steps one level down the tree of steps until it reaches the parameter to set.</desc>
 <path class="la" d="M32,45 V66 H50"/>
 <path class="la" d="M62,77 V98 H80"/>
 <path class="la" d="M92,109 V130 H110"/>

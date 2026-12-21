@@ -6,6 +6,8 @@
 
 ```mermaid
 flowchart TD
+    accTitle: In one picture
+    accDescr: Flowchart: EngineCore.step(); Executor.execute_model() / sample_tokens(); UniProcExecutor: direct call, same process; MultiprocExecutor: collective_rpc(); RayExecutorV2: same MQ, ...
     EC["EngineCore.step()"] --> EX["Executor.execute_model() / sample_tokens()"]
     EX --> UNI["UniProcExecutor: direct call, same process"]
     EX --> MP["MultiprocExecutor: collective_rpc()"]
@@ -119,7 +121,7 @@ The base class keeps almost no logic. Each public method is one `collective_rpc(
 6. `_get_output_rank()` returns `world_size - tp_size * pcp_size`. That is the first TP rank of the last PP stage. Only this rank sends the `ModelRunnerOutput` for `execute_model` and `sample_tokens`.
 
 <figure class="dg">
-<svg viewBox="0 0 480 398" role="img" aria-label="MultiprocExecutor with 4 ranks, TP 2 and PP 2. The executor writes each call into one broadcast queue that all 4 worker processes read. Each worker has its own response queue. Only rank 2, the first TP rank of the last PP stage, replies to execute_model and sample_tokens.">
+<svg viewBox="0 0 480 398" role="img" aria-label="MultiprocExecutor with 4 ranks, TP 2 and PP 2. The executor writes each call into one broadcast queue that all 4 worker processes read. Each worker has its own response queue. Only rank 2, the first TP rank of the last PP stage, replies to execute_model and sample_tokens."><title>MultiprocExecutor with 4 ranks, TP 2 and PP 2. The executor writes each call into one broadcast queue that all 4 worker processes read. Each worker has its own response queue. Only rank 2, the first TP rank of the last PP stage, replies to execute_model and sample_tokens.</title><desc>One shared-memory queue carries each call to every worker; replies come back on one queue per worker, and step results come only from the output rank.</desc>
 <defs><marker id="vl05a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="vl05b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker><marker id="vl05c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="24">MultiprocExecutor, TP 2 × PP 2 (example)</text>
 <rect class="bxa" x="140" y="42" width="200" height="34" rx="5"/><text class="s mono" x="240" y="64" text-anchor="middle">collective_rpc()</text>
@@ -153,6 +155,8 @@ Each worker runs `WorkerProc.worker_busy_loop()`:
 
 ```mermaid
 flowchart LR
+    accTitle: 4. The RPC path and the shared-memory message queue
+    accDescr: Flowchart: Executor.collective_rpc(); rpc_broadcast_mq.enqueue(call_id, method, args, kwargs, output_rank); each WorkerProc: rpc_mq.dequeue(); _execute_worker_rpc(): ...
     A["Executor.collective_rpc()"] --> B["rpc_broadcast_mq.enqueue(call_id, method, args, kwargs, output_rank)"]
     B --> C["each WorkerProc: rpc_mq.dequeue()"]
     C --> D["_execute_worker_rpc(): getattr(worker, method)"]
@@ -220,7 +224,7 @@ The engine core (`EngineCore._initialize_kv_caches()` in `vllm/v1/engine/core.py
 7. Result: `available_kv_cache_memory_bytes = requested_memory - non_kv_cache_memory - cudagraph_memory_estimate`.
 
 <figure class="dg">
-<svg viewBox="0 0 480 268" role="img" aria-label="GPU memory budget. requested_memory is total memory times gpu_memory_utilization. It splits into non-KV memory for weights and the profile peak, the CUDA graph estimate, and the rest, which is available for the KV cache.">
+<svg viewBox="0 0 480 268" role="img" aria-label="GPU memory budget. requested_memory is total memory times gpu_memory_utilization. It splits into non-KV memory for weights and the profile peak, the CUDA graph estimate, and the rest, which is available for the KV cache."><title>GPU memory budget. requested_memory is total memory times gpu_memory_utilization. It splits into non-KV memory for weights and the profile peak, the CUDA graph estimate, and the rest, which is available for the KV cache.</title><desc>Profiling measures everything that is not KV cache; what is left of the requested memory becomes KV blocks.</desc>
 <text class="h" x="20" y="24">KV cache budget from profiling</text>
 <text class="s mono" x="20" y="46">requested = total × gpu_memory_utilization</text>
 <rect class="bxa" x="20" y="54" width="390" height="30"/><text class="s" x="215" y="74" text-anchor="middle">requested_memory</text>
@@ -286,7 +290,7 @@ scheduler.update_from_output(scheduler_output, model_output)
 So one step is **two RPCs**. `execute_model` runs the forward pass and keeps the hidden states in `GPUModelRunner.execute_model_state`. It returns `None` on the last PP rank. The grammar bitmask is computed on the CPU while the GPU runs the forward. `sample_tokens` then computes logits, applies the bitmask, samples, and returns the output.
 
 <figure class="dg">
-<svg viewBox="0 0 480 356" role="img" aria-label="Time goes down. The engine schedules, sends RPC 1 execute_model, and builds the grammar bitmask on the CPU while the GPU runs the forward pass. RPC 1 returns None. RPC 2 sample_tokens computes logits, masks and samples, and its ModelRunnerOutput goes to update_from_output.">
+<svg viewBox="0 0 480 356" role="img" aria-label="Time goes down. The engine schedules, sends RPC 1 execute_model, and builds the grammar bitmask on the CPU while the GPU runs the forward pass. RPC 1 returns None. RPC 2 sample_tokens computes logits, masks and samples, and its ModelRunnerOutput goes to update_from_output."><title>Time goes down. The engine schedules, sends RPC 1 execute_model, and builds the grammar bitmask on the CPU while the GPU runs the forward pass. RPC 1 returns None. RPC 2 sample_tokens computes logits, masks and samples, and its ModelRunnerOutput goes to update_from_output.</title><desc>The forward pass and the CPU grammar work overlap; sampling waits for the bitmask in the second call.</desc>
 <defs><marker id="vl05d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="vl05e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="vl05f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="24">One engine step = two RPCs</text>
 <text class="s m" x="110" y="48" text-anchor="middle">EngineCore (CPU)</text>
@@ -319,6 +323,8 @@ This is the core loop. The real code is in `vllm/v1/worker/gpu/model_runner.py`,
 
 ```mermaid
 flowchart TD
+    accTitle: 11. GPUModelRunner.executemodel() in detail
+    accDescr: Flowchart: execute_model(scheduler_output); kv_connector.handle_preemptions(); update_pp_decode_requests(); finish_requests(): free rows of finished and preempted requests; ...
     S["execute_model(scheduler_output)"] --> A["kv_connector.handle_preemptions()"]
     A --> B["update_pp_decode_requests()"]
     B --> C["finish_requests(): free rows of finished and preempted requests"]
@@ -364,7 +370,7 @@ The design doc shows the race fix as "copy to a temporary pinned tensor each ste
 `gather_batch_req_state()` sorts the request IDs with `sort_batch_req_ids()`: requests with drafts first, then decode-length requests, then the rest by length. Attention backends that split decodes and prefills rely on this order. It builds `idx_mapping_np` (batch position to slot), `is_prefilling_np`, and `decode_graph_eligible`. It also returns the uniform per-request token count when every request runs the same number of tokens (a **uniform decode**).
 
 <figure class="dg">
-<svg viewBox="0 0 480 296" role="img" aria-label="Persistent RequestState rows: slot 0 C, slot 1 A, slot 2 free, slot 3 B, slot 4 free, slot 5 D. This step's sorted batch is B, A, D, C, so idx_mapping is 3, 1, 5, 0.">
+<svg viewBox="0 0 480 296" role="img" aria-label="Persistent RequestState rows: slot 0 C, slot 1 A, slot 2 free, slot 3 B, slot 4 free, slot 5 D. This step's sorted batch is B, A, D, C, so idx_mapping is 3, 1, 5, 0."><title>Persistent RequestState rows: slot 0 C, slot 1 A, slot 2 free, slot 3 B, slot 4 free, slot 5 D. This step's sorted batch is B, A, D, C, so idx_mapping is 3, 1, 5, 0.</title><desc>Each live request keeps one fixed row; every step sorts the scheduled requests and maps batch positions to rows with idx_mapping.</desc>
 <defs><marker id="vl05g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="24">Persistent rows, per-step batch</text>
 <text class="s m" x="20" y="46">RequestState rows (slots)</text>
@@ -392,7 +398,7 @@ The design doc shows the race fix as "copy to a temporary pinned tensor each ste
 Step 6 is the key to async scheduling. The token sampled in step N is read from `last_sampled_tokens` on the GPU in step N+1. The CPU never needs that token to build the next input. So the scheduler can plan step N+1 before step N has finished.
 
 <figure class="dg">
-<svg viewBox="0 0 480 344" role="img" aria-label="Worked example with two decodes and one 4-token prompt. input_ids is L1, L2, p0 to p3. positions is 9, 5, 0, 1, 2, 3. query_start_loc is 0, 1, 2, 6. seq_lens is 10, 6, 4. logits_indices is 0, 1, 5.">
+<svg viewBox="0 0 480 344" role="img" aria-label="Worked example with two decodes and one 4-token prompt. input_ids is L1, L2, p0 to p3. positions is 9, 5, 0, 1, 2, 3. query_start_loc is 0, 1, 2, 6. seq_lens is 10, 6, 4. logits_indices is 0, 1, 5."><title>Worked example with two decodes and one 4-token prompt. input_ids is L1, L2, p0 to p3. positions is 9, 5, 0, 1, 2, 3. query_start_loc is 0, 1, 2, 6. seq_lens is 10, 6, 4. logits_indices is 0, 1, 5.</title><desc>Six tokens are flattened into one batch; decode inputs come from last_sampled_tokens on the GPU, so the CPU never needs the last token.</desc>
 <text class="h" x="20" y="24">Inputs for one step (3 requests)</text>
 <text class="s m" x="20" y="44">D1: decode, computed 9. D2: decode, computed 5.</text>
 <text class="s m" x="20" y="62">P: new prompt, computed 0, 4 tokens.</text>
@@ -452,7 +458,7 @@ The main stream continues at once with `postprocess_sampled()` and the speculato
 `AsyncOutput.get_output()` calls `copy_event.synchronize()`, converts the arrays to Python lists, cuts each row to its `num_sampled` length, and fills the `ModelRunnerOutput`.
 
 <figure class="dg">
-<svg viewBox="0 0 480 272" role="img" aria-label="Three lanes over time. The main stream runs sample, post_update and the speculator without waiting. The copy stream waits for sampling, then copies results to the CPU and records copy_event. The CPU side waits on copy_event in get_output and then builds the ModelRunnerOutput.">
+<svg viewBox="0 0 480 272" role="img" aria-label="Three lanes over time. The main stream runs sample, post_update and the speculator without waiting. The copy stream waits for sampling, then copies results to the CPU and records copy_event. The CPU side waits on copy_event in get_output and then builds the ModelRunnerOutput."><title>Three lanes over time. The main stream runs sample, post_update and the speculator without waiting. The copy stream waits for sampling, then copies results to the CPU and records copy_event. The CPU side waits on copy_event in get_output and then builds the ModelRunnerOutput.</title><desc>The device-to-host copy runs on its own stream; only get_output() waits for it, on the copy thread or in the future.</desc>
 <defs><marker id="vl05h" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="vl05i" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="24">Async output copy</text>
 <text class="s" x="20" y="79">main</text>

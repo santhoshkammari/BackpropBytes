@@ -6,6 +6,8 @@ These are recognition tools, not everyday features. Knowing the silent gotchas, 
 ## Picture
 ```mermaid
 flowchart TD
+    accTitle: Nice to Know
+    accDescr: Flowchart: Tiny ML experiment tracker; Gotchas mutable defaults, late binding, is vs ==, shallow copy; Decorators wraps, factories, stacking; Context managers enter/exit, ...
   A["Tiny ML experiment tracker"] --> B["Gotchas<br/>mutable defaults, late binding,<br/>is vs ==, shallow copy"]
   A --> C["Decorators<br/>wraps, factories, stacking"]
   A --> D["Context managers<br/>enter/exit, contextmanager, ExitStack"]
@@ -40,7 +42,7 @@ print(log_run("run_b"))  # {'name': 'run_b', 'tags': ['v1', 'v1']}  ← wait, wh
 Second call inherits tags from first. Default list `[]` gets created *once* — when Python reads function definition, not each call. Every call without `tags` shares same list object in memory. Like giving everyone in restaurant same plate — first person adds food, next person gets it too.
 
 <figure class="dg">
-<svg viewBox="0 0 480 226" role="img" aria-label="The def line creates one list object once. Both calls log_run('run_a') and log_run('run_b') append to that same list, which ends as ['v1', 'v1'].">
+<svg viewBox="0 0 480 226" role="img" aria-label="The def line creates one list object once. Both calls log_run('run_a') and log_run('run_b') append to that same list, which ends as ['v1', 'v1']."><title>The def line creates one list object once. Both calls log_run('run_a') and log_run('run_b') append to that same list, which ends as ['v1', 'v1'].</title><desc>The default list is made once at def time, so every call without tags appends to the same object.</desc>
 <defs><marker id="b0109aa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b0109ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bx" x="10" y="14" width="260" height="30" rx="5"/>
 <text class="s mono" x="140" y="33.2" text-anchor="middle">def log_run(name, tags=[])</text>
@@ -104,7 +106,7 @@ callbacks[0]()  # Recording loss ✓
 `m=m` trick captures value *at that moment* by binding it to default parameter. Looks odd. Standard pattern.
 
 <figure class="dg">
-<svg viewBox="0 0 480 300" role="img" aria-label="Top: three callbacks all look up the same loop variable m, which is 'f1' after the loop, so all print f1. Bottom: with m=m each callback stores its own value: loss, accuracy, f1.">
+<svg viewBox="0 0 480 300" role="img" aria-label="Top: three callbacks all look up the same loop variable m, which is 'f1' after the loop, so all print f1. Bottom: with m=m each callback stores its own value: loss, accuracy, f1."><title>Top: three callbacks all look up the same loop variable m, which is 'f1' after the loop, so all print f1. Bottom: with m=m each callback stores its own value: loss, accuracy, f1.</title><desc>A plain lambda reads m when it runs, after the loop ended; m=m copies the value when the lambda is made.</desc>
 <defs><marker id="b0109ba" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker><marker id="b0109bb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h mono" x="10" y="20">lambda: print(m)</text>
 <rect class="bx" x="10" y="34" width="120" height="28" rx="5"/>
@@ -187,7 +189,7 @@ print(config["params"]["lr"])           # 0.001 ✓ original untouched
 `deepcopy` walks whole object tree and makes independent copies at every level. Slower, but only safe choice for nested mutable structures.
 
 <figure class="dg">
-<svg viewBox="0 0 480 300" role="img" aria-label="Shallow copy: config and config_v2 are two outer dicts that point to one shared params dict, so setting lr to 0.01 changes both. Deep copy: each has its own params dict; the original keeps lr 0.001.">
+<svg viewBox="0 0 480 300" role="img" aria-label="Shallow copy: config and config_v2 are two outer dicts that point to one shared params dict, so setting lr to 0.01 changes both. Deep copy: each has its own params dict; the original keeps lr 0.001."><title>Shallow copy: config and config_v2 are two outer dicts that point to one shared params dict, so setting lr to 0.01 changes both. Deep copy: each has its own params dict; the original keeps lr 0.001.</title><desc>copy.copy makes a new outer dict but shares the inner one; copy.deepcopy copies every level.</desc>
 <defs><marker id="b0109ca" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker><marker id="b0109cb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h mono" x="10" y="20">copy.copy (shallow)</text>
 <rect class="bx" x="10" y="34" width="120" height="30" rx="5"/>
@@ -307,7 +309,7 @@ def train(epochs): ...
 Three levels deep. Outermost function (`timer`) takes arguments and returns real decorator. Middle function (`decorator`) takes function. Innermost (`wrapper`) does work. I still double-check this nesting every time. Makes sense once you trace it. Feels confusing every time you write from scratch.
 
 <figure class="dg">
-<svg viewBox="0 0 480 284" role="img" aria-label="Three nested functions: timer takes threshold and returns decorator; decorator takes func and returns wrapper; wrapper times func and prints if elapsed is over threshold.">
+<svg viewBox="0 0 480 284" role="img" aria-label="Three nested functions: timer takes threshold and returns decorator; decorator takes func and returns wrapper; wrapper times func and prints if elapsed is over threshold."><title>Three nested functions: timer takes threshold and returns decorator; decorator takes func and returns wrapper; wrapper times func and prints if elapsed is over threshold.</title><desc>The outer function takes the settings, the middle one takes the function, and the inner wrapper does the work and sees both.</desc>
 <text class="h mono" x="10" y="18">@timer(threshold=0.5) on train</text>
 <rect class="bx" x="10" y="30" width="460" height="200" rx="5"/>
 <text class="s mono ac" x="22" y="50">timer(threshold)</text>
@@ -339,7 +341,7 @@ def train(epochs): ...
 Equivalent to `train = authenticate(timer(train))`. At definition time, `timer` wraps `train` first, then `authenticate` wraps result. On call, `authenticate`'s wrapper runs first (outermost layer), then `timer`'s, then original function. Like Russian dolls — build inside out, open outside in.
 
 <figure class="dg">
-<svg viewBox="0 0 480 252" role="img" aria-label="Nested boxes: authenticate's wrapper holds timer's wrapper, which holds train. timer is applied first, authenticate second. A call enters authenticate's wrapper first, then timer's, then train.">
+<svg viewBox="0 0 480 252" role="img" aria-label="Nested boxes: authenticate's wrapper holds timer's wrapper, which holds train. timer is applied first, authenticate second. A call enters authenticate's wrapper first, then timer's, then train."><title>Nested boxes: authenticate's wrapper holds timer's wrapper, which holds train. timer is applied first, authenticate second. A call enters authenticate's wrapper first, then timer's, then train.</title><desc>Decorators build inside out (timer first) and a call opens them outside in (authenticate first).</desc>
 <defs><marker id="b0109ea" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bxa" x="60" y="30" width="360" height="170" rx="5"/>
 <text class="s ac" x="70" y="48">authenticate's wrapper</text>
@@ -380,7 +382,7 @@ with DatabaseConnection() as conn:
 If INSERT fails, `__exit__` still runs and closes connection. No leaked handles. No `finally` blocks to remember. Cleanup baked into structure.
 
 <figure class="dg">
-<svg viewBox="0 0 440 300" role="img" aria-label="Flow of a with block: __enter__ connects, the body runs, then __exit__ closes the connection whether the body finished or raised. With return False an exception goes on after cleanup.">
+<svg viewBox="0 0 440 300" role="img" aria-label="Flow of a with block: __enter__ connects, the body runs, then __exit__ closes the connection whether the body finished or raised. With return False an exception goes on after cleanup."><title>Flow of a with block: __enter__ connects, the body runs, then __exit__ closes the connection whether the body finished or raised. With return False an exception goes on after cleanup.</title><desc>__exit__ runs on both paths, so the connection always closes; returning False lets the error go on.</desc>
 <defs><marker id="b0109fa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="b0109fb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker><marker id="b0109fc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker><marker id="b0109fd" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bx" x="60" y="10" width="320" height="30" rx="5"/>
 <text class="s mono" x="220" y="29.2" text-anchor="middle">with DatabaseConnection() as conn</text>
@@ -463,7 +465,7 @@ Subtle point. Python separates **data descriptors** (define `__set__` or `__dele
 Lookup order (data descriptor → instance dict → non-data descriptor) takes time to internalize. I still draw it on paper when debugging weird behavior. No need to memorize it. But know it exists. Next time attribute access acts strange, you know where to look.
 
 <figure class="dg">
-<svg viewBox="0 0 480 290" role="img" aria-label="Lookup order for t.x: first a data descriptor on the class, such as a property; then the instance __dict__; then a non-data descriptor or class attribute, such as a method; else AttributeError.">
+<svg viewBox="0 0 480 290" role="img" aria-label="Lookup order for t.x: first a data descriptor on the class, such as a property; then the instance __dict__; then a non-data descriptor or class attribute, such as a method; else AttributeError."><title>Lookup order for t.x: first a data descriptor on the class, such as a property; then the instance __dict__; then a non-data descriptor or class attribute, such as a method; else AttributeError.</title><desc>Python checks data descriptors before the instance dict, and the instance dict before methods; that is why a property cannot be shadowed but a method can.</desc>
 <defs><marker id="b0109ga" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker><marker id="b0109gb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="10" y="22">t.x: Python checks in this order</text>
 <rect class="bx" x="10" y="36" width="250" height="44" rx="5"/>
@@ -513,7 +515,7 @@ class Article(models.Model):
 You are not writing normal class. Metaclass `ModelBase` intercepts class definition and does big work: inspects every attribute, builds database column mappings from field objects, registers model with Django app registry, sets up query managers, wires signal handlers. All before single instance exists. That is why `Article.objects.filter(published=True)` works — metaclass created `objects` for you.
 
 <figure class="dg">
-<svg viewBox="0 0 480 260" role="img" aria-label="ModelBase, the metaclass, makes the class Article when the class is defined. Article makes instances when called. At definition ModelBase maps fields to database columns, registers the model and adds Article.objects.">
+<svg viewBox="0 0 480 260" role="img" aria-label="ModelBase, the metaclass, makes the class Article when the class is defined. Article makes instances when called. At definition ModelBase maps fields to database columns, registers the model and adds Article.objects."><title>ModelBase, the metaclass, makes the class Article when the class is defined. Article makes instances when called. At definition ModelBase maps fields to database columns, registers the model and adds Article.objects.</title><desc>A metaclass makes classes the way a class makes objects; Django's ModelBase does its work once, when Article is defined.</desc>
 <defs><marker id="b0109ha" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="b0109hb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b0109hc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bxa" x="10" y="20" width="170" height="46" rx="5"/>
 <text class="mono" x="95" y="38.9" text-anchor="middle">ModelBase</text>

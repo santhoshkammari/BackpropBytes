@@ -17,7 +17,7 @@ What Copy-on-Write *is* in pandas 3.0 (every index operation and method result a
 - CoW works at *setitem* time: "the setitem operation ... would check if the data that is being modified is a view on another dataframe (or is being viewed by another dataframe). If it is, then we would copy the data before mutating."
 
 <figure class="dg">
-<svg viewBox="0 0 440 224" role="img" aria-label="Left: df and the column s point to one shared data block. Right: after writing 99 into s, s gets its own copied block and df keeps its old values.">
+<svg viewBox="0 0 440 224" role="img" aria-label="Left: df and the column s point to one shared data block. Right: after writing 99 into s, s gets its own copied block and df keeps its old values."><title>Left: df and the column s point to one shared data block. Right: after writing 99 into s, s gets its own copied block and df keeps its old values.</title><desc>A column taken from df shares data until the first write; the write copies the data, so df never changes.</desc>
 <defs><marker id="d161a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="24">s = df['A']</text>
 <text class="h" x="240" y="24">s.iloc[0] = 99</text>
@@ -56,7 +56,7 @@ What Copy-on-Write *is* in pandas 3.0 (every index operation and method result a
 - Chained assignment will *never* work under this proposal ("`df[df['B'] > 3]['B'] = 10`"), which is why the `SettingWithCopyWarning` can be dropped.
 
 <figure class="dg">
-<svg viewBox="0 0 440 240" role="img" aria-label="Chained assignment makes a temporary copy in step one and writes to it in step two, so df stays the same. One loc call writes into df itself.">
+<svg viewBox="0 0 440 240" role="img" aria-label="Chained assignment makes a temporary copy in step one and writes to it in step two, so df stays the same. One loc call writes into df itself."><title>Chained assignment makes a temporary copy in step one and writes to it in step two, so df stays the same. One loc call writes into df itself.</title><desc>Chained assignment writes into a throw-away copy; one .loc call (m is a row mask) is the only way to change df.</desc>
 <defs><marker id="d161b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="d161c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="10" y="22">Two steps: df[m]['B'] = 10</text>
 <rect class="bx" x="10" y="36" width="80" height="34" rx="5"/>
@@ -93,7 +93,7 @@ What Copy-on-Write *is* in pandas 3.0 (every index operation and method result a
 - The `warn` mode is gone: "In pandas 2.x, a warning mode was available via `pd.options.mode.copy_on_write = "warn"`. This option is deprecated in pandas 3.0 and has no effect, as Copy-on-Write is now always enabled."
 
 <figure class="dg">
-<svg viewBox="0 0 480 166" role="img" aria-label="Timeline: opt-in from pandas 1.5, most speed-ups in 2.0, all in 2.1, upgrade through 2.3, default and only mode in 3.0 (January 2026), option to be removed in 4.0.">
+<svg viewBox="0 0 480 166" role="img" aria-label="Timeline: opt-in from pandas 1.5, most speed-ups in 2.0, all in 2.1, upgrade through 2.3, default and only mode in 3.0 (January 2026), option to be removed in 4.0."><title>Timeline: opt-in from pandas 1.5, most speed-ups in 2.0, all in 2.1, upgrade through 2.3, default and only mode in 3.0 (January 2026), option to be removed in 4.0.</title><desc>Copy-on-Write moved from an opt-in option (1.5 to 2.x) to the only mode in 3.0.</desc>
 <text class="h" x="240" y="20" text-anchor="middle">Copy-on-Write across pandas versions</text>
 <path class="ln" d="M20,62 H350"/>
 <path class="la" d="M350,62 H460"/>
@@ -133,7 +133,7 @@ What Copy-on-Write *is* in pandas 3.0 (every index operation and method result a
 - Lazy copy example: `df2 = df.reset_index(drop=True)` returns "a lazy copy with CoW"; modifying `df2` triggers a copy of only the data it shares with `df`. But if you reassign `df = df.reset_index(drop=True)`, "the initial object gets out of scope as soon as the result of `reset_index` is reassigned and hence `df` does not share data with any other object. No copy is necessary when modifying the object."
 
 <figure class="dg">
-<svg viewBox="0 0 440 250" role="img" aria-label="Left: df2 from reset_index shares data with df, so a write to df2 copies the data. Right: reassigning the result to df drops the old object, so a write needs no copy.">
+<svg viewBox="0 0 440 250" role="img" aria-label="Left: df2 from reset_index shares data with df, so a write to df2 copies the data. Right: reassigning the result to df drops the old object, so a write needs no copy."><title>Left: df2 from reset_index shares data with df, so a write to df2 copies the data. Right: reassigning the result to df drops the old object, so a write needs no copy.</title><desc>A lazy copy only turns into a real copy if another object still shares the data.</desc>
 <defs><marker id="d161d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="110" y="22" text-anchor="middle">New name</text>
 <text class="h" x="330" y="22" text-anchor="middle">Same name</text>

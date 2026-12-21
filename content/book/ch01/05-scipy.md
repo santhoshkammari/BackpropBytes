@@ -8,6 +8,8 @@ SciPy is a Python wrapper around old, well-tested FORTRAN and C libraries (LAPAC
 ## Picture
 ```mermaid
 flowchart TD
+    accTitle: SciPy
+    accDescr: Flowchart: Python call; SciPy translator; FORTRAN / C LAPACK, BLAS, ARPACK; scipy.sparse CSR, CSC, COO; Truncated SVD svds via ARPACK; scipy.optimize L-BFGS-B, curve_fit; ...
   A["Python call"] --> B["SciPy translator"]
   B --> C["FORTRAN / C<br/>LAPACK, BLAS, ARPACK"]
   B --> D["scipy.sparse<br/>CSR, CSC, COO"]
@@ -30,7 +32,7 @@ Big surprise from SciPy source: huge chunk is not Python. Call `scipy.linalg.svd
 SciPy acts like translator between Python and grizzled FORTRAN engineers. You say goal in Python. Translator converts terms. Engineers do heavy lifting in compiled, optimized code. Translator returns clean NumPy array. Reason SciPy feels fast: you write Python, hot loops run in compiled FORTRAN or C.
 
 <figure class="dg">
-<svg viewBox="0 0 480 296" role="img" aria-label="Two calls go down through layers: scipy.linalg.svd goes through the SciPy wrapper to LAPACK dgesdd, and sparse.linalg.eigsh goes through the wrapper to ARPACK. Both are compiled FORTRAN and return a NumPy array.">
+<svg viewBox="0 0 480 296" role="img" aria-label="Two calls go down through layers: scipy.linalg.svd goes through the SciPy wrapper to LAPACK dgesdd, and sparse.linalg.eigsh goes through the wrapper to ARPACK. Both are compiled FORTRAN and return a NumPy array."><title>Two calls go down through layers: scipy.linalg.svd goes through the SciPy wrapper to LAPACK dgesdd, and sparse.linalg.eigsh goes through the wrapper to ARPACK. Both are compiled FORTRAN and return a NumPy array.</title><desc>You write one Python call; SciPy hands it to old, tuned FORTRAN code and gives back a NumPy array.</desc>
 <defs><marker id="b0105aa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="b0105ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="s m" x="16" y="16">you write Python</text>
 <rect class="bxa" x="16" y="24" width="200" height="32" rx="5"/>
@@ -107,7 +109,7 @@ Walk through it. `data` holds each non-zero value, scanned left-to-right, top-to
 Whole trick. Three arrays. No stored zeros.
 
 <figure class="dg">
-<svg viewBox="0 0 480 330" role="img" aria-label="The 4 by 5 ratings matrix has 5 non-zero values. CSR keeps data 5, 4, 3, 4, 2, indices 0, 4, 2, 1, 3 for their columns, and indptr 0, 2, 3, 4, 5 marking where each row starts in data. Row 0 is data from 0 to 2: 5 and 4.">
+<svg viewBox="0 0 480 330" role="img" aria-label="The 4 by 5 ratings matrix has 5 non-zero values. CSR keeps data 5, 4, 3, 4, 2, indices 0, 4, 2, 1, 3 for their columns, and indptr 0, 2, 3, 4, 5 marking where each row starts in data. Row 0 is data from 0 to 2: 5 and 4."><title>The 4 by 5 ratings matrix has 5 non-zero values. CSR keeps data 5, 4, 3, 4, 2, indices 0, 4, 2, 1, 3 for their columns, and indptr 0, 2, 3, 4, 5 marking where each row starts in data. Row 0 is data from 0 to 2: 5 and 4.</title><desc>indptr marks where each row starts in data; indices gives each value its column. No zeros are stored.</desc>
 <defs><marker id="b0105ba" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="s m" x="16" y="20">dense 4×5: 20 cells, 5 non-zero</text>
 <rect class="bxa" x="36" y="30" width="36" height="30"/>
@@ -207,7 +209,7 @@ Whole trick. Three arrays. No stored zeros.
 For 4×5 example, savings stay modest — 5 values plus overhead versus 20 cells. Scale up. TF-IDF matrix for 100,000 documents with 50,000-word vocabulary has 5 billion cells. At 8 bytes each, dense array costs 40 GB. If average document uses 200 unique words, only 20 million cells are non-zero — about 160 MB in CSR. Reduction: 250×. Reason `scikit-learn`'s `TfidfVectorizer` returns CSR by default.
 
 <figure class="dg">
-<svg viewBox="0 0 480 196" role="img" aria-label="Bar chart: a dense TF-IDF matrix of 100,000 documents by 50,000 words needs 40 GB. CSR with 20 million non-zero values needs about 160 MB, 250 times less.">
+<svg viewBox="0 0 480 196" role="img" aria-label="Bar chart: a dense TF-IDF matrix of 100,000 documents by 50,000 words needs 40 GB. CSR with 20 million non-zero values needs about 160 MB, 250 times less."><title>Bar chart: a dense TF-IDF matrix of 100,000 documents by 50,000 words needs 40 GB. CSR with 20 million non-zero values needs about 160 MB, 250 times less.</title><desc>Same TF-IDF matrix: the dense bar is 40 GB, the CSR bar is almost too thin to see.</desc>
 <text class="h" x="16" y="22">TF-IDF: 100,000 docs × 50,000 words</text>
 <text class="s m" x="16" y="46">5 billion cells; ~200 words/doc → 20M non-zero</text>
 <text class="s" x="16" y="90">dense</text>
@@ -258,7 +260,7 @@ print(np.round(predicted, 1))
 ```
 
 <figure class="dg">
-<svg viewBox="0 0 480 196" role="img" aria-label="ratings 4 by 5 is approximated by U 4 by 2 times Sigma 2 by 2 times V transpose 2 by 5. The product is a full 4 by 5 matrix where the empty cells now have predicted values.">
+<svg viewBox="0 0 480 196" role="img" aria-label="ratings 4 by 5 is approximated by U 4 by 2 times Sigma 2 by 2 times V transpose 2 by 5. The product is a full 4 by 5 matrix where the empty cells now have predicted values."><title>ratings 4 by 5 is approximated by U 4 by 2 times Sigma 2 by 2 times V transpose 2 by 5. The product is a full 4 by 5 matrix where the empty cells now have predicted values.</title><desc>With k = 2, three thin matrices multiply back to a full 4 × 5 grid, so empty cells get scores.</desc>
 <rect class="bxa" x="16" y="40" width="18" height="18"/>
 <text class="s mono" x="25" y="53.2" text-anchor="middle">5</text>
 <rect class="bx" x="34" y="40" width="18" height="18"/>
@@ -427,7 +429,7 @@ print(result.nit)     # number of iterations it took
 **L-BFGS-B** means "Limited-memory Broyden-Fletcher-Goldfarb-Shanno with Bounds." It is quasi-Newton method, so it approximates Hessian (second-derivative matrix) without computing it explicitly. Full BFGS stores n×n matrix for n parameters, which gets expensive fast. L-BFGS-B keeps only last 3 to 20 gradient updates and reconstructs Hessian approximation on fly. "B" means it can enforce parameter bounds — useful when parameter must stay positive.
 
 <figure class="dg">
-<svg viewBox="0 0 480 270" role="img" aria-label="Left: full BFGS keeps an n by n matrix; for n equal to 10,000 that is 100 million numbers. Right: L-BFGS-B keeps only the last m pairs of length-n vectors; for m equal to 10 that is 200,000 numbers.">
+<svg viewBox="0 0 480 270" role="img" aria-label="Left: full BFGS keeps an n by n matrix; for n equal to 10,000 that is 100 million numbers. Right: L-BFGS-B keeps only the last m pairs of length-n vectors; for m equal to 10 that is 200,000 numbers."><title>Left: full BFGS keeps an n by n matrix; for n equal to 10,000 that is 100 million numbers. Right: L-BFGS-B keeps only the last m pairs of length-n vectors; for m equal to 10 that is 200,000 numbers.</title><desc>Full BFGS stores an n × n matrix; L-BFGS-B stores only a few recent vector pairs.</desc>
 <text class="h" x="16" y="22">BFGS: full n × n</text>
 <rect class="bxw" x="30" y="36" width="150" height="150"/>
 <text class="wa" x="105" y="116" text-anchor="middle">n × n</text>
@@ -497,7 +499,7 @@ print(f"p = {p_value:.4f}")
 Notice use of `ttest_rel` (paired), not `ttest_ind` (independent). Folds are same for both models, so measurements are paired. Wrong test is one of most common ML evaluation mistakes. Interviewers notice.
 
 <figure class="dg">
-<svg viewBox="0 0 480 262" role="img" aria-label="Slope chart of 5 cross-validation folds. Old scores 0.81, 0.83, 0.82, 0.80, 0.84 connect to new scores 0.85, 0.84, 0.86, 0.83, 0.87. Every fold goes up, by 0.04, 0.01, 0.04, 0.03 and 0.03.">
+<svg viewBox="0 0 480 262" role="img" aria-label="Slope chart of 5 cross-validation folds. Old scores 0.81, 0.83, 0.82, 0.80, 0.84 connect to new scores 0.85, 0.84, 0.86, 0.83, 0.87. Every fold goes up, by 0.04, 0.01, 0.04, 0.03 and 0.03."><title>Slope chart of 5 cross-validation folds. Old scores 0.81, 0.83, 0.82, 0.80, 0.84 connect to new scores 0.85, 0.84, 0.86, 0.83, 0.87. Every fold goes up, by 0.04, 0.01, 0.04, 0.03 and 0.03.</title><desc>Each line is one fold: same data, old score to new score, so the pairs are compared.</desc>
 <line class="gr" x1="76" y1="210" x2="300" y2="210"/>
 <text class="s m" x="70" y="214" text-anchor="end">0.80</text>
 <line class="gr" x1="76" y1="170" x2="300" y2="170"/>
@@ -555,7 +557,7 @@ if p_value < 0.01:
 This exact pattern shows up in production monitoring pipelines doing daily drift checks through Airflow. SciPy call is one line. Real engineering work sits around it — thresholds, false alarms, retraining triggers.
 
 <figure class="dg">
-<svg viewBox="0 0 480 272" role="img" aria-label="Two S-shaped CDF curves: training feature, normal with mean 0 and sd 1, and production feature, normal with mean 0.3 and sd 1.2. The KS statistic is the biggest vertical gap between them, about 0.13 near x 0.7.">
+<svg viewBox="0 0 480 272" role="img" aria-label="Two S-shaped CDF curves: training feature, normal with mean 0 and sd 1, and production feature, normal with mean 0.3 and sd 1.2. The KS statistic is the biggest vertical gap between them, about 0.13 near x 0.7."><title>Two S-shaped CDF curves: training feature, normal with mean 0 and sd 1, and production feature, normal with mean 0.3 and sd 1.2. The KS statistic is the biggest vertical gap between them, about 0.13 near x 0.7.</title><desc>The KS test measures the biggest vertical gap between the two cumulative curves.</desc>
 <line class="ln" x1="60" y1="220" x2="450" y2="220"/>
 <line class="ln" x1="60" y1="220" x2="60" y2="40"/>
 <text class="s m" x="60" y="238" text-anchor="middle">-4</text>
@@ -610,7 +612,7 @@ distances, indices = tree.query(user_vectors[0], k=5)
 Works beautifully in low dimensions. Breakdown starts above about 20 dimensions — favorite interviewer probe. Reason: **curse of dimensionality**. In high-dimensional space, gap between nearest and farthest points shrinks, so tree cannot prune search effectively. It ends up checking nearly every point. No better than brute force.
 
 <figure class="dg">
-<svg viewBox="0 0 480 270" role="img" aria-label="Plot of nearest distance divided by farthest distance against dimension, for 1000 random points. It rises from about 0.02 at 2 dimensions to 0.40 at 20 and 0.87 at 768, so near and far points look alike and a KD tree cannot prune.">
+<svg viewBox="0 0 480 270" role="img" aria-label="Plot of nearest distance divided by farthest distance against dimension, for 1000 random points. It rises from about 0.02 at 2 dimensions to 0.40 at 20 and 0.87 at 768, so near and far points look alike and a KD tree cannot prune."><title>Plot of nearest distance divided by farthest distance against dimension, for 1000 random points. It rises from about 0.02 at 2 dimensions to 0.40 at 20 and 0.87 at 768, so near and far points look alike and a KD tree cannot prune.</title><desc>As dimensions grow, the nearest point is almost as far as the farthest, so the tree stops pruning.</desc>
 <rect class="bxo" x="60" y="40" width="169.1" height="170"/>
 <rect class="bxw" x="229.1" y="40" width="220.9" height="170"/>
 <line class="ln" x1="60" y1="210" x2="450" y2="210"/>

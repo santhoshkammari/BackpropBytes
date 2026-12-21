@@ -8,6 +8,8 @@ Two simple, fast classifiers. k-NN predicts by letting the nearest training poin
 ## Picture
 ```mermaid
 flowchart TD
+    accTitle: Simple Classifiers
+    accDescr: Flowchart: New fruit: 150 g, redness 7; k-NN: which fruits look most similar?; Naive Bayes: which class is most probable?; Standardize features; Distance: Euclidean or Manhattan; ...
   A["New fruit: 150 g, redness 7"] --> B["k-NN: which fruits look most similar?"]
   A --> C["Naive Bayes: which class is most probable?"]
   B --> D["Standardize features"]
@@ -77,7 +79,7 @@ Fruit C distance (lemon): `sqrt((115 − 150)² + (2 − 7)²) = sqrt(35² + 5²
 Fruit B closest. With k=1, predict **orange**. Mystery fruit is most similar to orange in weight-redness space.
 
 <figure class="dg">
-<svg viewBox="0 0 480 290" role="img" aria-label="Scatter of weight against redness. The mystery fruit at 150 grams, redness 7, is 32.0 from apple A, 20.0 from orange B and 35.4 from lemon C, so with k equal 1 it is called orange.">
+<svg viewBox="0 0 480 290" role="img" aria-label="Scatter of weight against redness. The mystery fruit at 150 grams, redness 7, is 32.0 from apple A, 20.0 from orange B and 35.4 from lemon C, so with k equal 1 it is called orange."><title>Scatter of weight against redness. The mystery fruit at 150 grams, redness 7, is 32.0 from apple A, 20.0 from orange B and 35.4 from lemon C, so with k equal 1 it is called orange.</title><desc>The mystery fruit is closest to orange B (20.0), so 1-NN predicts orange.</desc>
 <defs><marker id="b0502an" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <path class="ln" d="M56,234 H346" marker-end="url(#b0502an)"/>
 <path class="ln" d="M56,234 V24" marker-end="url(#b0502an)"/>
@@ -114,7 +116,7 @@ Fruit B closest. With k=1, predict **orange**. Mystery fruit is most similar to 
 Another common option: **Manhattan distance** (L1 distance), named for city-grid travel where you cannot cut through buildings. Add absolute difference on each axis instead of taking hypotenuse: `|a₁ − b₁| + |a₂ − b₂|`. For mystery fruit, Manhattan distances are 33 (apple), 21 (orange), 40 (lemon) — same ranking as Euclidean. Both are **Minkowski distance** cases: Euclidean uses p=2, Manhattan uses p=1. Sklearn exposes this with `p`. Euclidean is usual default. Manhattan can be more robust to extreme outliers because squaring amplifies them, while Manhattan treats them linearly.
 
 <figure class="dg">
-<svg viewBox="0 0 480 250" role="img" aria-label="From the mystery fruit to lemon C the straight line is about 35.4 but the grid path is 35 plus 5 equals 40. A table shows both distances to A, B and C give the same ranking.">
+<svg viewBox="0 0 480 250" role="img" aria-label="From the mystery fruit to lemon C the straight line is about 35.4 but the grid path is 35 plus 5 equals 40. A table shows both distances to A, B and C give the same ranking."><title>From the mystery fruit to lemon C the straight line is about 35.4 but the grid path is 35 plus 5 equals 40. A table shows both distances to A, B and C give the same ranking.</title><desc>Euclidean cuts across; Manhattan walks the grid. Different numbers, same nearest fruit.</desc>
 <text class="s m" x="20" y="24">Mystery → lemon C, axes at true scale</text>
 <line class="gr" x1="40" y1="50" x2="40" y2="80"/>
 <line class="gr" x1="70" y1="50" x2="70" y2="80"/>
@@ -164,7 +166,7 @@ Voronoi diagram makes model visible. You can see prediction for every possible i
 Catch: with k=1, boundaries are jagged. They snake around individual training points. If one apple was mislabeled "orange" during data collection, its Voronoi territory cuts small orange island inside apple region. Future points in that island get misclassified. Model memorized noise — high *variance*, high sensitivity to quirks of training set.
 
 <figure class="dg">
-<svg viewBox="0 0 480 250" role="img" aria-label="Points on a line: apples at 1, 2, 3 and 5, a mislabeled orange at 4, oranges at 7, 8, 9. With k equal 1 the mislabeled point makes an orange island from 3.5 to 4.5. With k equal 3 the island is gone and one boundary sits near 5.">
+<svg viewBox="0 0 480 250" role="img" aria-label="Points on a line: apples at 1, 2, 3 and 5, a mislabeled orange at 4, oranges at 7, 8, 9. With k equal 1 the mislabeled point makes an orange island from 3.5 to 4.5. With k equal 3 the island is gone and one boundary sits near 5."><title>Points on a line: apples at 1, 2, 3 and 5, a mislabeled orange at 4, oranges at 7, 8, 9. With k equal 1 the mislabeled point makes an orange island from 3.5 to 4.5. With k equal 3 the island is gone and one boundary sits near 5.</title><desc>With k = 1 one mislabeled point carves its own island; with k = 3 its neighbors outvote it and the map gets smoother.</desc>
 <defs><marker id="b0502cw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker></defs>
 <circle class="fa" cx="30" cy="22" r="6"/>
 <text class="s" x="42" y="26">apple</text>
@@ -218,7 +220,7 @@ Silent bug could wreck fruit classifier. Weight ranges about 100 to 250 grams. R
 Actual numbers show it. Weight term contributed (32)² = 1024 to squared distance between mystery fruit and Fruit A. Redness term contributed (1)² = 1. Weight dominated by factor of thousand. Redness was functionally invisible. We did not build "nearest fruit" classifier. We built "nearest weight" classifier that accepts redness and ignores it.
 
 <figure class="dg">
-<svg viewBox="0 0 480 300" role="img" aria-label="Drawn with the same unit on both axes, the fruit plot is a thin strip: weight spans about 70 grams, redness only 6 points. In the squared distance from mystery to apple A, weight gives 1024 and redness 1. After standardizing, weight gives about 1.24 and redness about 0.16.">
+<svg viewBox="0 0 480 300" role="img" aria-label="Drawn with the same unit on both axes, the fruit plot is a thin strip: weight spans about 70 grams, redness only 6 points. In the squared distance from mystery to apple A, weight gives 1024 and redness 1. After standardizing, weight gives about 1.24 and redness about 0.16."><title>Drawn with the same unit on both axes, the fruit plot is a thin strip: weight spans about 70 grams, redness only 6 points. In the squared distance from mystery to apple A, weight gives 1024 and redness 1. After standardizing, weight gives about 1.24 and redness about 0.16.</title><desc>Raw units let weight drown out redness; after standardizing, redness gets a real share of the distance.</desc>
 <text class="s m" x="20" y="24">Raw units, same scale on both axes</text>
 <line class="ln" x1="40" y1="80" x2="440" y2="80"/>
 <line class="ln" x1="40" y1="80" x2="40" y2="40"/>
@@ -259,7 +261,7 @@ Picture nearest-neighbor search in studio apartment. Everyone close. Move to ten
 Math makes it concrete. Suppose you want neighborhood large enough to contain 10% of training data. In 1D, cover 10% of range. In 2D, each axis must cover `0.10^(1/2) ≈ 32%`. In 10D, each axis must cover `0.10^(1/10) ≈ 79%`. By ten features, "local" neighborhood spans most of feature space. Locality assumption behind KNN mostly dissolves. In practice, KNN starts struggling around 20 features and is usually hopeless past 50 unless you apply dimensionality reduction — PCA, UMAP, feature selection — first.
 
 <figure class="dg">
-<svg viewBox="0 0 480 270" role="img" aria-label="Edge length a cube needs to hold 10 percent of uniform data: 10 percent in 1D, 32 percent in 2D, 79 percent in 10D. Inset: in 2D a square with side 32 percent holds 10 percent of the area.">
+<svg viewBox="0 0 480 270" role="img" aria-label="Edge length a cube needs to hold 10 percent of uniform data: 10 percent in 1D, 32 percent in 2D, 79 percent in 10D. Inset: in 2D a square with side 32 percent holds 10 percent of the area."><title>Edge length a cube needs to hold 10 percent of uniform data: 10 percent in 1D, 32 percent in 2D, 79 percent in 10D. Inset: in 2D a square with side 32 percent holds 10 percent of the area.</title><desc>To catch 10% of the data, a neighborhood must span 32% of each axis in 2D and 79% in 10D: nothing is local anymore.</desc>
 <defs><marker id="b0502en" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <path class="ln" d="M54,224 H334" marker-end="url(#b0502en)"/>
 <path class="ln" d="M54,224 V24" marker-end="url(#b0502en)"/>
@@ -341,7 +343,7 @@ Walk through fruit example. Suppose market training data contains 40% apples, 35
 Now mystery fruit arrives: weight 150 g, redness 7. Need P(features | class) — likelihood of these measurements under each class. For continuous features, model with Gaussian bell curve. For each class, track mean and standard deviation of weight and redness across training examples. Suppose training apples average 180 g with standard deviation 15 g, and redness averages 8.0 with standard deviation 1.0. Weight 150 g sits two standard deviations below apple mean — low Gaussian density. Redness 7 sits one standard deviation below — moderate density. Multiply those per-feature likelihoods to get P(features | apple), then multiply by prior 0.40. Repeat for orange and lemon. Largest product wins. That is Gaussian Naive Bayes.
 
 <figure class="dg">
-<svg viewBox="0 0 480 300" role="img" aria-label="Two bell curves for apples. Weight: mean 180, std 15; 150 grams is 2 std below, low density. Redness: mean 8, std 1; 7 is 1 std below, moderate density. Apple score multiplies both densities and the prior 0.40.">
+<svg viewBox="0 0 480 300" role="img" aria-label="Two bell curves for apples. Weight: mean 180, std 15; 150 grams is 2 std below, low density. Redness: mean 8, std 1; 7 is 1 std below, moderate density. Apple score multiplies both densities and the prior 0.40."><title>Two bell curves for apples. Weight: mean 180, std 15; 150 grams is 2 std below, low density. Redness: mean 8, std 1; 7 is 1 std below, moderate density. Apple score multiplies both densities and the prior 0.40.</title><desc>Gaussian NB reads one density per feature from each class bell curve, then multiplies them with the class prior.</desc>
 <text class="s" x="123" y="24" text-anchor="middle">apple weight (g)</text>
 <line class="ln" x1="30" y1="160" x2="216" y2="160"/>
 <path class="la" d="M30,160 L32.3,159.9 L34.6,159.9 L37,159.9 L39.3,159.8 L41.6,159.8 L44,159.7 L46.3,159.6 L48.6,159.4 L50.9,159.2 L53.2,158.9 L55.6,158.5 L57.9,158 L60.2,157.3 L62.5,156.5 L64.9,155.5 L67.2,154.3 L69.5,152.8 L71.8,150.9 L74.2,148.8 L76.5,146.2 L78.8,143.2 L81.2,139.8 L83.5,136 L85.8,131.7 L88.1,126.9 L90.5,121.8 L92.8,116.2 L95.1,110.4 L97.4,104.4 L99.8,98.2 L102.1,92.1 L104.4,86 L106.7,80.3 L109,74.9 L111.4,70.1 L113.7,66 L116,62.6 L118.3,60.2 L120.7,58.7 L123,58.1 L125.3,58.7 L127.7,60.2 L130,62.6 L132.3,66 L134.6,70.1 L136.9,74.9 L139.3,80.3 L141.6,86 L143.9,92.1 L146.2,98.2 L148.6,104.4 L150.9,110.4 L153.2,116.2 L155.6,121.8 L157.9,126.9 L160.2,131.7 L162.5,136 L164.8,139.8 L167.2,143.2 L169.5,146.2 L171.8,148.8 L174.2,150.9 L176.5,152.8 L178.8,154.3 L181.1,155.5 L183.4,156.5 L185.8,157.3 L188.1,158 L190.4,158.5 L192.8,158.9 L195.1,159.2 L197.4,159.4 L199.7,159.6 L202.1,159.7 L204.4,159.8 L206.7,159.8 L209,159.9 L211.3,159.9 L213.7,159.9 L216,160"/>
@@ -410,7 +412,7 @@ P(word | class) = (count(word, class) + α) / (total_words_in_class + α × |voc
 With α = 1, every vocabulary word gets count at least 1 in every class, even if it never appeared in training. Denominator adjusts to keep probabilities normalized. Larger α smooths more aggressively, pushing word probabilities toward uniform and trusting training data less. Smaller α stays closer to raw counts. Default α = 1 works in almost every case. Sometimes slight cross-validation tuning helps on unusual datasets.
 
 <figure class="dg">
-<svg viewBox="0 0 480 230" role="img" aria-label="Without smoothing, one word never seen with ham has probability 0 and makes the whole ham product 0. With alpha equal 1, its count becomes 0 plus 1 and the product stays small but above 0.">
+<svg viewBox="0 0 480 230" role="img" aria-label="Without smoothing, one word never seen with ham has probability 0 and makes the whole ham product 0. With alpha equal 1, its count becomes 0 plus 1 and the product stays small but above 0."><title>Without smoothing, one word never seen with ham has probability 0 and makes the whole ham product 0. With alpha equal 1, its count becomes 0 plus 1 and the product stays small but above 0.</title><desc>One zero factor wipes out the whole product; adding α to every count keeps every factor above zero.</desc>
 <defs><marker id="b0502hn" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="s ac" x="20" y="26">No smoothing</text>
 <rect class="bx" x="20" y="36" width="92" height="44" rx="5"/>
@@ -463,7 +465,7 @@ log P(class | features) ∝ log P(class) + Σᵢ log P(xᵢ | class)
 Because logarithm is monotonically increasing, class with highest sum of log-probabilities is exactly class that would have highest product of probabilities. Ranking stays same. Numbers stay representable — `log(0.0002) ≈ −8.5`. Sum fifty thousand numbers near −8.5 and you get about −425,000, still ordinary floating-point value. Sklearn handles this internally, so you do not write it yourself. But knowing this explains why `predict_proba()` still returns sensible numbers when raw products would underflow to zero.
 
 <figure class="dg">
-<svg viewBox="0 0 480 230" role="img" aria-label="Multiplying 50,000 probabilities of about 0.0002 gives about 10 to the minus 184,949, far below the smallest float64, so it rounds to 0.0. Adding their logs, each about minus 8.5, gives about minus 425,000, an ordinary number.">
+<svg viewBox="0 0 480 230" role="img" aria-label="Multiplying 50,000 probabilities of about 0.0002 gives about 10 to the minus 184,949, far below the smallest float64, so it rounds to 0.0. Adding their logs, each about minus 8.5, gives about minus 425,000, an ordinary number."><title>Multiplying 50,000 probabilities of about 0.0002 gives about 10 to the minus 184,949, far below the smallest float64, so it rounds to 0.0. Adding their logs, each about minus 8.5, gives about minus 425,000, an ordinary number.</title><desc>Multiplying 50,000 small probabilities underflows to 0.0; adding their logs gives an ordinary number with the same ranking.</desc>
 <defs><marker id="b0502in" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b0502io" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker><marker id="b0502iw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="24">Multiply</text>
 <rect class="bx" x="20" y="36" width="196" height="44" rx="5"/>

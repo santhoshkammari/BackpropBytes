@@ -38,7 +38,7 @@ CPython's three fundamental containers — `list` (dynamic array), `dict` (compa
 - A CPython `list` = dynamic array: `PyObject **ob_item` + `allocated`, grow `n + n/8 + 6` rounded to 4, O(1) amortized appends, O(n) insert/delete by shift.
 
 <figure class="dg">
-<svg viewBox="0 0 480 390" role="img" aria-label="A list struct holds ob_size 5 and allocated 8 and points to an array of 8 pointer slots, 5 used and 3 spare. A step chart shows allocated jumping to 4, 8, 16, 24 and 32 while len grows one by one.">
+<svg viewBox="0 0 480 390" role="img" aria-label="A list struct holds ob_size 5 and allocated 8 and points to an array of 8 pointer slots, 5 used and 3 spare. A step chart shows allocated jumping to 4, 8, 16, 24 and 32 while len grows one by one."><title>A list struct holds ob_size 5 and allocated 8 and points to an array of 8 pointer slots, 5 used and 3 spare. A step chart shows allocated jumping to 4, 8, 16, 24 and 32 while len grows one by one.</title><desc>Spare slots make append cheap: allocated jumps to 4, 8, 16, 24, 32 while len grows by one, so most appends need no resize.</desc>
 <defs><marker id="d015a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="24">list = struct + pointer array</text>
 <rect class="bx" x="20" y="40" width="150" height="92" rx="6"/>
@@ -86,7 +86,7 @@ CPython's three fundamental containers — `list` (dynamic array), `dict` (compa
 - A CPython `dict` = open-addressed hash table: split indices array (8-bit→16-bit widening) + dense `entries` array; queries are `hash & mask` then probe `5*j+1 + perturb` (Tim Peters, `PERTURB_SHIFT=5`); dicts resize at 2/3 load.
 
 <figure class="dg">
-<svg viewBox="0 0 480 376" role="img" aria-label="Dict with keys 3 and 11 and 8 index slots. Key 3 hashes to slot 3 and is entry 0. Key 11 also lands on slot 3, so the probe moves to slot 0, which points to entry 1.">
+<svg viewBox="0 0 480 376" role="img" aria-label="Dict with keys 3 and 11 and 8 index slots. Key 3 hashes to slot 3 and is entry 0. Key 11 also lands on slot 3, so the probe moves to slot 0, which points to entry 1."><title>Dict with keys 3 and 11 and 8 index slots. Key 3 hashes to slot 3 and is entry 0. Key 11 also lands on slot 3, so the probe moves to slot 0, which points to entry 1.</title><desc>The dict keeps a small index array and a dense entries array; key 11 collides with key 3 at slot 3, and the probe sends it to slot 0.</desc>
 <defs><marker id="d015b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="d015c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="22">d = {3: 'a', 11: 'b'}</text>
 <text class="s m" x="20" y="42">8 index slots (mask 7), room for 5 entries</text>
@@ -132,7 +132,7 @@ CPython's three fundamental containers — `list` (dynamic array), `dict` (compa
 - In both, `del` posts a **tombstone** (dict: `DKIX_DUMMY`; set: `dummy` with hash -1) so probe sequences stay valid.
 
 <figure class="dg">
-<svg viewBox="0 0 480 256" role="img" aria-label="After del d[3], a lookup of 11 starts at slot 3. If slot 3 were EMPTY the search would stop with KeyError. Because slot 3 holds DUMMY, the search goes on to slot 0 and finds 'b'.">
+<svg viewBox="0 0 480 256" role="img" aria-label="After del d[3], a lookup of 11 starts at slot 3. If slot 3 were EMPTY the search would stop with KeyError. Because slot 3 holds DUMMY, the search goes on to slot 0 and finds 'b'."><title>After del d[3], a lookup of 11 starts at slot 3. If slot 3 were EMPTY the search would stop with KeyError. Because slot 3 holds DUMMY, the search goes on to slot 0 and finds 'b'.</title><desc>Delete must leave a DUMMY marker: an EMPTY slot would end the search early and hide key 11.</desc>
 <defs><marker id="d015d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker><marker id="d015e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="22">del d[3], then look up d[11]</text>
 <text class="s m" x="20" y="44">start slot: 11 &amp; 7 = 3 (it held key 3)</text>

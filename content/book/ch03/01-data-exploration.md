@@ -8,6 +8,8 @@ Before you build any model, look hard at the data. Summary numbers can hide big 
 ## Picture
 ```mermaid
 flowchart LR
+    accTitle: Data Exploration
+    accDescr: Flowchart: Raw dataset; 30-second scan shape, dtypes, sample; Data types and file formats; Summary statistics describe(); Distributions skew, peaks, spikes; Missing data MCAR, ...
   A["Raw dataset"] --> B["30-second scan<br/>shape, dtypes, sample"]
   B --> C["Data types and<br/>file formats"]
   C --> D["Summary statistics<br/>describe()"]
@@ -30,7 +32,7 @@ Then: plot.
 One showed clean linear relationship. One showed perfect curve. One showed perfect line with single outlier yanking regression away. One had x-values stacked at same point except one lonely outlier making fake trend. Four datasets. Same numbers. Completely different stories. This is **Anscombe's Quartet**. Reason EDA exists.
 
 <figure class="dg">
-<svg viewBox="0 0 480 370" role="img" aria-label="Four small scatter plots of Anscombe's Quartet: a noisy line, a smooth curve, a line with one outlier, and stacked points with one far point. All share the same summary numbers and fit line.">
+<svg viewBox="0 0 480 370" role="img" aria-label="Four small scatter plots of Anscombe's Quartet: a noisy line, a smooth curve, a line with one outlier, and stacked points with one far point. All share the same summary numbers and fit line."><title>Four small scatter plots of Anscombe's Quartet: a noisy line, a smooth curve, a line with one outlier, and stacked points with one far point. All share the same summary numbers and fit line.</title><desc>Four datasets, one set of summary numbers: only the plot shows the real shape.</desc>
 <text class="h" x="240" y="22" text-anchor="middle">Same mean, variance, r = 0.816</text>
 <text class="s m" x="240" y="42" text-anchor="middle">and same fit line y = 3 + 0.5x</text>
 <rect class="bx" x="30" y="60" width="190" height="120" rx="4"/>
@@ -152,7 +154,7 @@ CSV is familiar and painful. No type information — everything starts as string
 **Parquet** is columnar format that fixes this. Stores type metadata, so "02134" stays string. Compresses data (10 GB CSV becomes 1-2 GB). Supports **column pruning** — read only asked-for columns — and **predicate pushdown** — filter rows in storage before Python memory sees them. Switching CSV → Parquet is highest-impact, lowest-effort upgrade most teams can make.
 
 <figure class="dg">
-<svg viewBox="0 0 480 300" role="img" aria-label="CSV stores each row as text with all columns mixed, so every read scans everything. Parquet stores each column together with its type, so a read can take only the age and churned columns.">
+<svg viewBox="0 0 480 300" role="img" aria-label="CSV stores each row as text with all columns mixed, so every read scans everything. Parquet stores each column together with its type, so a read can take only the age and churned columns."><title>CSV stores each row as text with all columns mixed, so every read scans everything. Parquet stores each column together with its type, so a read can take only the age and churned columns.</title><desc>Parquet keeps each column together, so you read only the columns you ask for, with types intact.</desc>
 <text class="h" x="16" y="24">CSV: row by row</text>
 <text class="h" x="256" y="24">Parquet: by column</text>
 <rect class="bxw" x="16" y="44" width="208" height="26" rx="3"/>
@@ -234,7 +236,7 @@ print(df.describe(include="all"))     # adds categorical columns: unique, top, f
 Back to e-commerce customers. `describe()` for `purchase_amount` shows mean $142 and median (50th percentile) $87. Gap — $142 vs $87 — is first clue. Mean far above median means right-skewed distribution. Few high spenders pull average up while most spend modestly. Use mean as "typical" customer, you overestimate most customers and underestimate whales.
 
 <figure class="dg">
-<svg viewBox="0 0 480 230" role="img" aria-label="A right-skewed curve of purchase amounts. The peak sits on the left, the median is at 87 dollars, and the long right tail drags the mean to 142 dollars.">
+<svg viewBox="0 0 480 230" role="img" aria-label="A right-skewed curve of purchase amounts. The peak sits on the left, the median is at 87 dollars, and the long right tail drags the mean to 142 dollars."><title>A right-skewed curve of purchase amounts. The peak sits on the left, the median is at 87 dollars, and the long right tail drags the mean to 142 dollars.</title><desc>In a right-skewed column the long tail pulls the mean past the median, away from the typical customer.</desc>
 <line class="ln" x1="40" y1="170" x2="460" y2="170"/>
 <line class="ln" x1="40" y1="170" x2="40" y2="30"/>
 <path class="la" d="M40.5,170.0 L42.5,165.5 L44.5,152.5 L46.5,135.6 L48.5,118.4 L50.5,102.6 L52.5,88.8 L54.5,77.1 L56.5,67.5 L58.5,59.7 L60.5,53.6 L62.5,48.9 L64.5,45.3 L66.5,42.8 L68.5,41.2 L70.5,40.3 L72.5,40.0 L74.5,40.2 L76.5,40.8 L78.5,41.8 L80.5,43.0 L82.5,44.5 L84.5,46.2 L86.5,48.0 L88.5,50.0 L90.5,52.0 L92.5,54.1 L94.5,56.3 L96.5,58.5 L98.5,60.7 L100.5,62.9 L102.5,65.2 L104.5,67.4 L106.5,69.6 L108.5,71.8 L110.5,73.9 L112.5,76.0 L114.5,78.1 L116.5,80.2 L118.5,82.2 L120.5,84.2 L122.5,86.1 L124.5,88.0 L126.5,89.9 L128.5,91.7 L130.5,93.5 L132.5,95.2 L134.5,96.9 L136.5,98.6 L138.5,100.2 L140.5,101.8 L142.5,103.3 L144.5,104.8 L146.5,106.3 L148.5,107.7 L150.5,109.1 L152.5,110.5 L154.5,111.8 L156.5,113.1 L158.5,114.3 L160.5,115.5 L162.5,116.7 L164.5,117.9 L166.5,119.0 L168.5,120.1 L170.5,121.2 L172.5,122.2 L174.5,123.2 L176.5,124.2 L178.5,125.2 L180.5,126.1 L182.5,127.1 L184.5,128.0 L186.5,128.8 L188.5,129.7 L190.5,130.5 L192.5,131.3 L194.5,132.1 L196.5,132.9 L198.5,133.6 L200.5,134.3 L202.5,135.1 L204.5,135.8 L206.5,136.4 L208.5,137.1 L210.5,137.7 L212.5,138.4 L214.5,139.0 L216.5,139.6 L218.5,140.2 L220.5,140.7 L222.5,141.3 L224.5,141.9 L226.5,142.4 L228.5,142.9 L230.5,143.4 L232.5,143.9 L234.5,144.4 L236.5,144.9 L238.5,145.3 L240.5,145.8 L242.5,146.2 L244.5,146.7 L246.5,147.1 L248.5,147.5 L250.5,147.9 L252.5,148.3 L254.5,148.7 L256.5,149.1 L258.5,149.4 L260.5,149.8 L262.5,150.1 L264.5,150.5 L266.5,150.8 L268.5,151.2 L270.5,151.5 L272.5,151.8 L274.5,152.1 L276.5,152.4 L278.5,152.7 L280.5,153.0 L282.5,153.3 L284.5,153.6 L286.5,153.8 L288.5,154.1 L290.5,154.4 L292.5,154.6 L294.5,154.9 L296.5,155.1 L298.5,155.4 L300.5,155.6 L302.5,155.8 L304.5,156.1 L306.5,156.3 L308.5,156.5 L310.5,156.7 L312.5,156.9 L314.5,157.1 L316.5,157.3 L318.5,157.5 L320.5,157.7 L322.5,157.9 L324.5,158.1 L326.5,158.3 L328.5,158.5 L330.5,158.6 L332.5,158.8 L334.5,159.0 L336.5,159.1 L338.5,159.3 L340.5,159.5 L342.5,159.6 L344.5,159.8 L346.5,159.9 L348.5,160.1 L350.5,160.2 L352.5,160.4 L354.5,160.5 L356.5,160.7 L358.5,160.8 L360.5,160.9 L362.5,161.1 L364.5,161.2 L366.5,161.3 L368.5,161.4 L370.5,161.6 L372.5,161.7 L374.5,161.8 L376.5,161.9 L378.5,162.0 L380.5,162.1 L382.5,162.2 L384.5,162.3 L386.5,162.5 L388.5,162.6 L390.5,162.7 L392.5,162.8 L394.5,162.9 L396.5,163.0 L398.5,163.1 L400.5,163.1 L402.5,163.2 L404.5,163.3 L406.5,163.4 L408.5,163.5 L410.5,163.6 L412.5,163.7 L414.5,163.8 L416.5,163.8 L418.5,163.9 L420.5,164.0 L422.5,164.1 L424.5,164.2 L426.5,164.2 L428.5,164.3 L430.5,164.4 L432.5,164.5 L434.5,164.5 L436.5,164.6 L438.5,164.7 L440.5,164.7 L442.5,164.8 L444.5,164.9 L446.5,164.9 L448.5,165.0 L450.5,165.1 L452.5,165.1 L454.5,165.2 L456.5,165.2 L458.5,165.3"/>
@@ -295,7 +297,7 @@ When you stare at histogram, hunt four things.
 **Spikes** — unexpected pileup at one value. If 40% of customers have `purchase_amount` exactly zero, spike is not random quirk — likely sentinel value ("no purchase" encoded as 0 instead of null) or real subgroup (signed up, never bought). Either way, modeling it as "regular number that happens to be zero" is mistake. Separate it.
 
 <figure class="dg">
-<svg viewBox="0 0 480 330" role="img" aria-label="Four sketch histograms: a right-skewed shape with a long tail, two peaks from two groups, a shape cut off with a pile at a cap of 500,000 dollars, and a tall spike at zero.">
+<svg viewBox="0 0 480 330" role="img" aria-label="Four sketch histograms: a right-skewed shape with a long tail, two peaks from two groups, a shape cut off with a pile at a cap of 500,000 dollars, and a tall spike at zero."><title>Four sketch histograms: a right-skewed shape with a long tail, two peaks from two groups, a shape cut off with a pile at a cap of 500,000 dollars, and a tall spike at zero.</title><desc>Four shapes to hunt for: skew, two peaks, a hard cap, and a spike at one value.</desc>
 <text class="h" x="20" y="22">Skew</text>
 <line class="ln" x1="20" y1="130" x2="220" y2="130"/>
 <rect class="bxa" x="24" y="100" width="14" height="30" rx="1"/>
@@ -394,7 +396,7 @@ Three missingness mechanisms, formalized by Rubin and Little. Walk through each 
 **Missing Not At Random (MNAR)** is hardest. Missingness probability depends on missing value itself. High-income customers hide income. Severely ill patients leave clinical trials. Data is missing *because* of what value would have been. You usually cannot detect MNAR from data alone — need domain knowledge. No standard imputation fully fixes it, because needed information is… missing values. I still trip over MAR vs MNAR in practice. Honest move in ambiguous cases: document assumption, use best available imputation, test whether conclusions change under different assumptions. That is **sensitivity analysis**. Experienced practitioners do this when certainty is unavailable.
 
 <figure class="dg">
-<svg viewBox="0 0 480 276" role="img" aria-label="A tree asks what missingness depends on. Nothing gives MCAR, fixed by mean or median. Observed columns give MAR, fixed by KNN or iterative imputation. The value itself gives MNAR, handled with a sensitivity test.">
+<svg viewBox="0 0 480 276" role="img" aria-label="A tree asks what missingness depends on. Nothing gives MCAR, fixed by mean or median. Observed columns give MAR, fixed by KNN or iterative imputation. The value itself gives MNAR, handled with a sensitivity test."><title>A tree asks what missingness depends on. Nothing gives MCAR, fixed by mean or median. Observed columns give MAR, fixed by KNN or iterative imputation. The value itself gives MNAR, handled with a sensitivity test.</title><desc>Ask why a value is missing: the answer picks the mechanism and the fix.</desc>
 <defs><marker id="b0301a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bxa" x="120" y="12" width="240" height="34" rx="5"/><text class="s" x="240" y="33.2" text-anchor="middle">Missing depends on what?</text>
 <path class="ln" d="M240,46 V60 H86 V84" marker-end="url(#b0301a)"/>
@@ -454,7 +456,7 @@ We looked at columns alone. Real EDA power comes from column interactions. Stand
 **Spearman correlation** fixes monotonic relationships. It ignores linearity. It only asks whether one variable tends to rise or fall as other rises. If relationship is curved but still one-directional, Spearman catches what Pearson misses. Use Spearman as default unless you specifically need Pearson.
 
 <figure class="dg">
-<svg viewBox="0 0 480 252" role="img" aria-label="Left: points on y equals x squared, a clear shape, yet Pearson and Spearman are both zero. Right: a curved rising line where Pearson is below one but Spearman is exactly one.">
+<svg viewBox="0 0 480 252" role="img" aria-label="Left: points on y equals x squared, a clear shape, yet Pearson and Spearman are both zero. Right: a curved rising line where Pearson is below one but Spearman is exactly one."><title>Left: points on y equals x squared, a clear shape, yet Pearson and Spearman are both zero. Right: a curved rising line where Pearson is below one but Spearman is exactly one.</title><desc>Pearson sees only straight lines; Spearman sees any one-way rise; a U shape fools both, so plot it.</desc>
 <text class="h" x="20" y="22">y = x²</text>
 <rect class="bx" x="20" y="32" width="200" height="150" rx="4"/>
 <circle class="fa" cx="32" cy="44" r="3.2"/>
@@ -514,7 +516,7 @@ Now trap. Correlation does not imply causation — everyone knows phrase. Fewer 
 **Simpson's Paradox** is most unsettling. Trend seen in several subgroups can *reverse* when groups combine. Classic example: UC Berkeley faced gender-bias lawsuit because overall admission rate was higher for men. Researchers broke data down by department and found women were admitted at higher rate in most departments. Overall trend reversed because women applied more often to more competitive departments. Aggregated correlation said opposite of truth.
 
 <figure class="dg">
-<svg viewBox="0 0 480 256" role="img" aria-label="Two clusters of points. Inside each cluster the trend goes down. Pooled together, the trend goes up.">
+<svg viewBox="0 0 480 256" role="img" aria-label="Two clusters of points. Inside each cluster the trend goes down. Pooled together, the trend goes up."><title>Two clusters of points. Inside each cluster the trend goes down. Pooled together, the trend goes up.</title><desc>Simpson's Paradox: each group trends down, but pooled data trends up.</desc>
 <rect class="bx" x="30" y="30" width="420" height="190" rx="4"/>
 <circle class="fm" cx="60" cy="150" r="3.6"/>
 <circle class="fm" cx="80" cy="160" r="3.6"/>
@@ -589,7 +591,7 @@ print(f"Target skewness: {df['purchase_amount'].skew():.2f}")
 **Target leakage** is more dangerous because it hides behind great metrics. I once spent week debugging churn model with AUC 0.99. Every metric looked amazing. Problem: one feature — "days since last login" — was computed from data *after* churn event. Model was not predicting churn. Model was reading answer key.
 
 <figure class="dg">
-<svg viewBox="0 0 480 250" role="img" aria-label="A time line with a prediction point and a later churn event. The feature days since last login was built from data after the churn event, so it leaks the answer.">
+<svg viewBox="0 0 480 250" role="img" aria-label="A time line with a prediction point and a later churn event. The feature days since last login was built from data after the churn event, so it leaks the answer."><title>A time line with a prediction point and a later churn event. The feature days since last login was built from data after the churn event, so it leaks the answer.</title><desc>A leaky feature is built from data after the moment you predict.</desc>
 <defs><marker id="b0301c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker><marker id="b0301d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bxo" x="30" y="70" width="190" height="30" rx="3"/>
 <text class="s ok" x="125" y="90" text-anchor="middle">known before</text>

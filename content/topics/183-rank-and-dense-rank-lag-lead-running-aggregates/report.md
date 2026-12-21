@@ -21,7 +21,7 @@ A window function that assigns ranks or walks a sequence of rows is the tool for
 - Performance: "Consider filtering your data first with a subquery or a CTE (Common Table Expression) to reduce the dataset size before applying window functions."
 
 <figure class="dg">
-<svg viewBox="0 0 440 244" role="img" aria-label="Scores 90, 88, 85, 85, 80, 78 ranked by score descending. RANK gives 1, 2, 3, 3, 5, 6 and skips 4. DENSE_RANK gives 1, 2, 3, 3, 4, 5 with no gap.">
+<svg viewBox="0 0 440 244" role="img" aria-label="Scores 90, 88, 85, 85, 80, 78 ranked by score descending. RANK gives 1, 2, 3, 3, 5, 6 and skips 4. DENSE_RANK gives 1, 2, 3, 3, 4, 5 with no gap."><title>Scores 90, 88, 85, 85, 80, 78 ranked by score descending. RANK gives 1, 2, 3, 3, 5, 6 and skips 4. DENSE_RANK gives 1, 2, 3, 3, 4, 5 with no gap.</title><desc>The two 85s tie at 3; after the tie RANK jumps to 5, while DENSE_RANK goes on with 4.</desc>
 <text x="220" y="20" text-anchor="middle" class="s mono m">ORDER BY score DESC</text>
 <rect class="bxa" x="20" y="106" width="290" height="24" rx="0"/>
 <rect class="bxa" x="20" y="130" width="290" height="24" rx="0"/>
@@ -74,7 +74,7 @@ A window function that assigns ranks or walks a sequence of rows is the tool for
 - Running metrics: "window functions ... provide running totals, moving averages, and other cumulative metrics without altering the granularity of the query result."
 
 <figure class="dg">
-<svg viewBox="0 0 440 246" role="img" aria-label="Daily sales 100, 120, 90, 150. For the row of 2026-01-02, LAG gives 100 from the row before and LEAD gives 90 from the row after. LAG is NULL on the first row and LEAD is NULL on the last row.">
+<svg viewBox="0 0 440 246" role="img" aria-label="Daily sales 100, 120, 90, 150. For the row of 2026-01-02, LAG gives 100 from the row before and LEAD gives 90 from the row after. LAG is NULL on the first row and LEAD is NULL on the last row."><title>Daily sales 100, 120, 90, 150. For the row of 2026-01-02, LAG gives 100 from the row before and LEAD gives 90 from the row after. LAG is NULL on the first row and LEAD is NULL on the last row.</title><desc>For the current row (highlighted), LAG reads one row back and LEAD reads one row ahead; off the edge the answer is NULL.</desc>
 <defs><marker id="d182bo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker><marker id="d182ba" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text x="220" y="20" text-anchor="middle" class="s mono m">LAG(sales) OVER (ORDER BY date)</text>
 <text x="220" y="36" text-anchor="middle" class="s mono m">LEAD(sales) OVER (ORDER BY date)</text>
@@ -136,7 +136,7 @@ A window function that assigns ranks or walks a sequence of rows is the tool for
 **`RANK()` skips ranks on ties and `DENSE_RANK()` does not; `LAG()` and `LEAD()` fetch the value of the previous or next row in a partition by offset; running totals and moving averages are aggregate functions (SUM/AVG) called with `OVER` and an explicit `ROWS BETWEEN` window frame.**
 
 <figure class="dg">
-<svg viewBox="0 0 470 290" role="img" aria-label="Five days of sales 100, 120, 90, 150, 110. Running SUM is 100, 220, 310, 460, 570. The 3-row moving AVG is 100, 110, 103.33, 120, 116.67. For day 4 the SUM frame covers rows 1 to 4 and the AVG frame covers rows 2 to 4.">
+<svg viewBox="0 0 470 290" role="img" aria-label="Five days of sales 100, 120, 90, 150, 110. Running SUM is 100, 220, 310, 460, 570. The 3-row moving AVG is 100, 110, 103.33, 120, 116.67. For day 4 the SUM frame covers rows 1 to 4 and the AVG frame covers rows 2 to 4."><title>Five days of sales 100, 120, 90, 150, 110. Running SUM is 100, 220, 310, 460, 570. The 3-row moving AVG is 100, 110, 103.33, 120, 116.67. For day 4 the SUM frame covers rows 1 to 4 and the AVG frame covers rows 2 to 4.</title><desc>For day 4, SUM adds every row from the start, while the ROWS BETWEEN 2 PRECEDING frame averages only the last three rows.</desc>
 <text x="20" y="20" class="s mono m">SUM(sales) OVER (ORDER BY day)</text>
 <text x="20" y="38" class="s mono m">AVG(sales) OVER (ORDER BY day</text>
 <text x="34" y="54" class="s mono m">ROWS BETWEEN 2 PRECEDING AND CURRENT ROW)</text>

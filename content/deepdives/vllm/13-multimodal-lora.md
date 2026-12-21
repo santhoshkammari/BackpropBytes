@@ -13,6 +13,8 @@ The two features meet in one place: "tower/connector LoRA", where a LoRA also ch
 
 ```mermaid
 flowchart TD
+    accTitle: In one picture
+    accDescr: Flowchart: Chat message with image_url; MediaConnector.fetch_image(); Chat template adds placeholder text; Tokenizer gives token ids; BaseMultiModalProcessor.apply(); ...
     A["Chat message with image_url"] --> B["MediaConnector.fetch_image()"]
     B --> C["Chat template adds placeholder text"]
     C --> D["Tokenizer gives token ids"]
@@ -205,7 +207,7 @@ PromptReplacement(
 `num_image_tokens` comes from `info.get_num_image_tokens(width, height)`. For LLaVA-1.5 with CLIP 336px, this is 576 (24 × 24).
 
 <figure class="dg">
-<svg viewBox="0 0 480 336" role="img" aria-label="The prompt holds one image token. PromptReplacement turns it into 576 image tokens, and PlaceholderRange records offset 2 and length 576. The 576 comes from a 24 by 24 grid of CLIP features.">
+<svg viewBox="0 0 480 336" role="img" aria-label="The prompt holds one image token. PromptReplacement turns it into 576 image tokens, and PlaceholderRange records offset 2 and length 576. The 576 comes from a 24 by 24 grid of CLIP features."><title>The prompt holds one image token. PromptReplacement turns it into 576 image tokens, and PlaceholderRange records offset 2 and length 576. The 576 comes from a 24 by 24 grid of CLIP features.</title><desc>The single placeholder is grown to as many tokens as the encoder will make vectors, so KV cache, positions and attention count it correctly.</desc>
 <defs><marker id="vl13a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="24">LLaVA-1.5: one &lt;image&gt; becomes 576</text>
 <text class="s m" x="20" y="48">token ids after the chat template</text>
@@ -268,7 +270,7 @@ These rules are used two times: to split HF output into per-item `MultiModalKwar
 The `lru` design is clever. P0 keeps only the item size, so its LRU order matches P1 exactly. When P0 sees a hit, it sends `data=None` over IPC. P1 (`EngineCore`, `v1/engine/core.py` → `mm_receiver_cache.get_and_update_features()`) fills the data back from its own cache. This saves IPC bytes for repeated images.
 
 <figure class="dg">
-<svg viewBox="0 0 500 360" role="img" aria-label="The lru processor cache. On the first request P0 misses, runs the HF processor, keeps only the item size, and sends the full data to P1, which stores it. On a repeat of the same image P0 hits and sends data=None, and P1 fills the data from its own cache.">
+<svg viewBox="0 0 500 360" role="img" aria-label="The lru processor cache. On the first request P0 misses, runs the HF processor, keeps only the item size, and sends the full data to P1, which stores it. On a repeat of the same image P0 hits and sends data=None, and P1 fills the data from its own cache."><title>The lru processor cache. On the first request P0 misses, runs the HF processor, keeps only the item size, and sends the full data to P1, which stores it. On a repeat of the same image P0 hits and sends data=None, and P1 fills the data from its own cache.</title><desc>Both sides evict in the same LRU order, so a hit on P0 means P1 still has the data and the repeat image costs no IPC bytes.</desc>
 <defs><marker id="vl13b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="vl13c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bx" x="10" y="10" width="230" height="46" rx="6"/><text class="s" x="125" y="29" text-anchor="middle">P0: API process</text><text class="mono s" x="125" y="47" text-anchor="middle">LruKeyReplicatedSenderCache</text>
 <rect class="bx" x="260" y="10" width="230" height="46" rx="6"/><text class="s" x="375" y="29" text-anchor="middle">P1: EngineCore</text><text class="mono s" x="375" y="47" text-anchor="middle">LruKeyReplicatedReceiverCache</text>
@@ -338,7 +340,7 @@ In the GPU model runner V2 (`v1/worker/gpu/model_runner.py`), when the model use
 Chunked prefill works because the slice uses token positions. A 576-token image can be split across two steps. The encoder runs once; the two steps read different rows of the same cached tensor.
 
 <figure class="dg">
-<svg viewBox="0 0 500 300" role="img" aria-label="A prompt with 10 text tokens, a 576-token image at offset 10, then more text. Step 1 covers tokens 0 to 300 and step 2 covers 300 to 600. The encoder runs once in step 1. Step 1 reads rows 0 to 289 of the cached output and step 2 reads rows 290 to 575.">
+<svg viewBox="0 0 500 300" role="img" aria-label="A prompt with 10 text tokens, a 576-token image at offset 10, then more text. Step 1 covers tokens 0 to 300 and step 2 covers 300 to 600. The encoder runs once in step 1. Step 1 reads rows 0 to 289 of the cached output and step 2 reads rows 290 to 575."><title>A prompt with 10 text tokens, a 576-token image at offset 10, then more text. Step 1 covers tokens 0 to 300 and step 2 covers 300 to 600. The encoder runs once in step 1. Step 1 reads rows 0 to 289 of the cached output and step 2 reads rows 290 to 575.</title><desc>Example numbers: the step boundary cuts the image, the encoder still runs once, and each step slices its own rows of the cached output.</desc>
 <defs><marker id="vl13d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="24">One 576-token image over two steps</text>
 <text class="s" x="140" y="46" text-anchor="middle">step 1: tokens [0, 300)</text>
@@ -461,7 +463,7 @@ Then `LoRAModelManager._add_adapter()` calls `_create_merged_loras_inplace()`. I
 `LRUCacheLoRAModelManager.activate_adapter()`: if all GPU slots are full, evict the oldest active adapter (`_deactivate_adapter()` frees its slot). Then `LoRAModelManager.activate_adapter()` finds the first free slot `index`, and for each wrapped module calls `module.set_lora(index, lora_a, lora_b)`. `set_lora()` zeroes the slot (`reset_lora()`), slices A/B for tensor parallelism, and copies into `lora_a_stacked[0][index, 0, :rank, :in]` and `lora_b_stacked[0][index, 0, :out, :rank]`. A lower-rank adapter fills only the top-left part; the rest stays zero, so it adds nothing. Modules with no weights in this adapter get `reset_lora(index)`.
 
 <figure class="dg">
-<svg viewBox="0 0 480 290" role="img" aria-label="Example lora_a_stacked with 3 slots and max_lora_rank 16. Slot 0 holds adapter id 7 at rank 16 and is full. Slot 1 holds adapter id 3 at rank 8 and fills only the top half; the rest stays zero. Slot 2 is free. lora_index_to_id is 7, 3, None.">
+<svg viewBox="0 0 480 290" role="img" aria-label="Example lora_a_stacked with 3 slots and max_lora_rank 16. Slot 0 holds adapter id 7 at rank 16 and is full. Slot 1 holds adapter id 3 at rank 8 and fills only the top half; the rest stays zero. Slot 2 is free. lora_index_to_id is 7, 3, None."><title>Example lora_a_stacked with 3 slots and max_lora_rank 16. Slot 0 holds adapter id 7 at rank 16 and is full. Slot 1 holds adapter id 3 at rank 8 and fills only the top half; the rest stays zero. Slot 2 is free. lora_index_to_id is 7, 3, None.</title><desc>Buffers are allocated once; a lower-rank adapter fills only the top rows, and the zero rows add nothing to the output.</desc>
 <text class="h" x="20" y="24">lora_a_stacked[0]: one slot per adapter</text>
 <text class="mono s m" x="20" y="46">(max_loras=3, 1, max_lora_rank=16, in)</text>
 <text class="s" x="85" y="72" text-anchor="middle">slot 0</text>
@@ -519,7 +521,7 @@ self._set_active_loras(*lora_inputs)
 This is the key idea of batching: **group tokens by adapter, then run one GEMM tile set per adapter**, all in one kernel launch.
 
 <figure class="dg">
-<svg viewBox="0 0 480 374" role="img" aria-label="Worked example of LoRAKernelMeta. Seven tokens have adapter ids 3,3,7,7,0,3,3. convert_mapping turns them into slots 1,1,0,0,-1,1,1. A stable sort by slot gives positions 4 | 2,3 | 0,1,5,6. active_lora_ids is -1,0,1, num_tokens_per_lora is 1,2,4 and lora_token_start_loc is 0,1,3,7.">
+<svg viewBox="0 0 480 374" role="img" aria-label="Worked example of LoRAKernelMeta. Seven tokens have adapter ids 3,3,7,7,0,3,3. convert_mapping turns them into slots 1,1,0,0,-1,1,1. A stable sort by slot gives positions 4 | 2,3 | 0,1,5,6. active_lora_ids is -1,0,1, num_tokens_per_lora is 1,2,4 and lora_token_start_loc is 0,1,3,7."><title>Worked example of LoRAKernelMeta. Seven tokens have adapter ids 3,3,7,7,0,3,3. convert_mapping turns them into slots 1,1,0,0,-1,1,1. A stable sort by slot gives positions 4 | 2,3 | 0,1,5,6. active_lora_ids is -1,0,1, num_tokens_per_lora is 1,2,4 and lora_token_start_loc is 0,1,3,7.</title><desc>Example batch: tokens are grouped by slot, so slot k reads rows start[k] to start[k+1] of the sorted list, and the no-LoRA group is skipped.</desc>
 <defs><marker id="vl13e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="22">Group tokens by slot (slot of id 7 = 0, id 3 = 1)</text>
 <text class="s m" x="20" y="44">position</text>
@@ -585,7 +587,7 @@ This is the key idea of batching: **group tokens by adapter, then run one GEMM t
 3. `add_expand()` → Triton `lora_expand`: `y[:, off_s : off_s + size_s] += buffer[s] @ B[slot]ᵀ`. "Expand" goes from rank to output size. Slices write side by side (q, then k, then v).
 
 <figure class="dg">
-<svg viewBox="0 0 480 400" role="img" aria-label="A QKV linear layer with LoRA. x of shape T by input_size goes to the base matmul, which writes the output, and to lora_shrink, which makes a float32 buffer of shape 3 by T by rank. lora_expand then adds buffer times B into the q, k and v slices of the output.">
+<svg viewBox="0 0 480 400" role="img" aria-label="A QKV linear layer with LoRA. x of shape T by input_size goes to the base matmul, which writes the output, and to lora_shrink, which makes a float32 buffer of shape 3 by T by rank. lora_expand then adds buffer times B into the q, k and v slices of the output."><title>A QKV linear layer with LoRA. x of shape T by input_size goes to the base matmul, which writes the output, and to lora_shrink, which makes a float32 buffer of shape 3 by T by rank. lora_expand then adds buffer times B into the q, k and v slices of the output.</title><desc>The base matmul and the LoRA path read the same x; expand writes each slice side by side into the same output.</desc>
 <defs><marker id="vl13f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="vl13g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="22">QKV layer with LoRA (3 slices)</text>
 <rect class="bx" x="160" y="34" width="160" height="42" rx="6"/><text x="240" y="52" text-anchor="middle">x</text><text class="mono s" x="240" y="69" text-anchor="middle">(T, input_size)</text>
@@ -860,6 +862,8 @@ The real kernels do the loop over `slots` as grid axis 2, inside one launch for 
 
 ```mermaid
 sequenceDiagram
+    accTitle: How it connects
+    accDescr: Sequence: resolve or load LoRARequest by model name; EngineCoreRequest with lora_request and mm_features; schedule: max_loras check, encoder budget; SchedulerOutput with ...
     participant API as API server
     participant Core as EngineCore and Scheduler
     participant W as GPU worker

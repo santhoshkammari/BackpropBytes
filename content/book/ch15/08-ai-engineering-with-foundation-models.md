@@ -6,6 +6,8 @@ With foundation models you integrate instead of train. The hard part moves to re
 ## Picture
 ```mermaid
 flowchart LR
+    accTitle: AI Engineering with Foundation Models
+    accDescr: Flowchart: Question; Input safety; Classify; Cache check; Answer; Retrieve docs RAG; ...
   A["Question"] --> B["Input safety"]
   B --> C["Classify"]
   C --> D["Cache check"]
@@ -98,7 +100,7 @@ def ask_acme_v1(question: str) -> str:
 AskAcme v1 makes single LLM call, has retrieval step in front. Model no longer improvising — reading actual documents, composing answers from them. Chef now has recipe book, cooking from it.
 
 <figure class="dg">
-<svg viewBox="0 0 480 300" role="img" aria-label="v0: the question goes straight to the LLM, which makes up a policy. v1: the question first searches the knowledge base for the top 3 documents; the documents and question form the prompt; the LLM gives a grounded answer.">
+<svg viewBox="0 0 480 300" role="img" aria-label="v0: the question goes straight to the LLM, which makes up a policy. v1: the question first searches the knowledge base for the top 3 documents; the documents and question form the prompt; the LLM gives a grounded answer."><title>v0: the question goes straight to the LLM, which makes up a policy. v1: the question first searches the knowledge base for the top 3 documents; the documents and question form the prompt; the LLM gives a grounded answer.</title><desc>RAG puts the right documents into the prompt, so the model reads instead of guessing.</desc>
 <defs><marker id="b1508a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b1508b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="b1508c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="16" y="22">v0: one call</text>
 <rect class="bx" x="16" y="36" width="100" height="40" rx="6"/><text class="s" x="66" y="61" text-anchor="middle">question</text>
@@ -140,7 +142,7 @@ RAG is most common LLM application pattern in production. Over 60% of enterprise
 **Agent loop**: model decides *what* to do next. Reasons, picks tool, observes result, decides if needs more info, iterates to answer. Most powerful and most dangerous — agent can get stuck in loops, call tools with wrong params, or take unintended actions.
 
 <figure class="dg">
-<svg viewBox="0 0 480 390" role="img" aria-label="Five LLM patterns from simple to complex: single call, RAG, chain of classify then retrieve then generate, tool use where the LLM calls an HR database and gets a result back, and an agent loop of reason, pick tool, observe, repeated.">
+<svg viewBox="0 0 480 390" role="img" aria-label="Five LLM patterns from simple to complex: single call, RAG, chain of classify then retrieve then generate, tool use where the LLM calls an HR database and gets a result back, and an agent loop of reason, pick tool, observe, repeated."><title>Five LLM patterns from simple to complex: single call, RAG, chain of classify then retrieve then generate, tool use where the LLM calls an HR database and gets a result back, and an agent loop of reason, pick tool, observe, repeated.</title><desc>The patterns add steps and control one at a time, ending with a loop where the model chooses its own next step.</desc>
 <defs><marker id="b1508d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b1508e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="b1508f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="16" y="22">Five patterns, simple to complex</text>
 <text x="16" y="65">single</text>
@@ -235,7 +237,7 @@ REGRESSION_CASES = [
 Every prompt change: run these cases. Any break → don’t ship. Boring. Also difference between demo that impresses executives and product that doesn’t embarrass you at 3 AM.
 
 <figure class="dg">
-<svg viewBox="0 0 480 300" role="img" aria-label="A prompt at version 1.4.2 runs through the regression suite of normal, no-answer and injection cases. If all pass it ships; if any fails it does not ship. A bad shipped prompt is rolled back to the previous version.">
+<svg viewBox="0 0 480 300" role="img" aria-label="A prompt at version 1.4.2 runs through the regression suite of normal, no-answer and injection cases. If all pass it ships; if any fails it does not ship. A bad shipped prompt is rolled back to the previous version."><title>A prompt at version 1.4.2 runs through the regression suite of normal, no-answer and injection cases. If all pass it ships; if any fails it does not ship. A bad shipped prompt is rolled back to the previous version.</title><desc>Prompts get versions, tests and rollback like code, because one edit can change answers you did not touch.</desc>
 <defs><marker id="b1508g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b1508h" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker><marker id="b1508i" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="16" y="22">A prompt change goes through tests</text>
 <rect class="bxa" x="16" y="40" width="140" height="52" rx="6"/>
@@ -283,7 +285,7 @@ Third layer: **human evaluation**. Real people read and rate outputs. Gold stand
 AskAcme practical evaluation: run automated checks on every code change (cheap, fast). Run LLM-as-Judge weekly against golden dataset of 100 verified question-answer pairs. Sample 50 production responses monthly, have two team members rate. Monitor production signals: thumbs up/down, rephrasing and re-asking (signals bad first answer), escalation rates to human support.
 
 <figure class="dg">
-<svg viewBox="0 0 480 262" role="img" aria-label="An evaluation pyramid. Base: automated checks on every change, cheap but miss nuance. Middle: LLM-as-judge weekly on 100 golden question-answer pairs, with biases. Top: human rating monthly on 50 answers, slow, and raters disagree 20 to 30 percent of the time.">
+<svg viewBox="0 0 480 262" role="img" aria-label="An evaluation pyramid. Base: automated checks on every change, cheap but miss nuance. Middle: LLM-as-judge weekly on 100 golden question-answer pairs, with biases. Top: human rating monthly on 50 answers, slow, and raters disagree 20 to 30 percent of the time."><title>An evaluation pyramid. Base: automated checks on every change, cheap but miss nuance. Middle: LLM-as-judge weekly on 100 golden question-answer pairs, with biases. Top: human rating monthly on 50 answers, slow, and raters disagree 20 to 30 percent of the time.</title><desc>Cheap checks run on everything, deeper and slower checks run on fewer answers, and each layer catches what the others miss.</desc>
 <text class="h" x="16" y="22">Three layers of evaluation</text>
 <polygon class="bxo" points="150,40 195,100 105,100"/>
 <text class="s" x="150" y="92" text-anchor="middle">human</text>
@@ -343,7 +345,7 @@ Exact-match caching: obvious limitation. “What’s the holiday schedule?” an
 Risk: cached answer for question similar but not identical in intent. “Reset password” and “change password” — embeddings close enough to match, answers different. Threshold tuning essential. Monitor semantic cache hits to catch bad matches.
 
 <figure class="dg">
-<svg viewBox="0 0 480 342" role="img" aria-label="Exact-match cache: two phrasings of the holiday question give different hashes, so it misses. Semantic cache: in embedding space, the second holiday phrasing falls inside the similarity circle of the cached one, a correct hit; change password falls inside the circle of reset password, a wrong hit.">
+<svg viewBox="0 0 480 342" role="img" aria-label="Exact-match cache: two phrasings of the holiday question give different hashes, so it misses. Semantic cache: in embedding space, the second holiday phrasing falls inside the similarity circle of the cached one, a correct hit; change password falls inside the circle of reset password, a wrong hit."><title>Exact-match cache: two phrasings of the holiday question give different hashes, so it misses. Semantic cache: in embedding space, the second holiday phrasing falls inside the similarity circle of the cached one, a correct hit; change password falls inside the circle of reset password, a wrong hit.</title><desc>Exact hashes miss rephrased questions; similarity matching catches them, but can also match a question that only looks alike.</desc>
 <defs><marker id="b1508j" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="16" y="22">Exact match vs semantic cache</text>
 <rect class="bx" x="16" y="36" width="240" height="32" rx="6"/><text class="s" x="28" y="57">"What's the holiday schedule?"</text>
@@ -411,7 +413,7 @@ class AskAcmeRouter:
 Routing is biggest cost lever in production. 70% of AskAcme queries are simple policy lookups, all routed to GPT-4o — 15x overspend. Route to GPT-4o-mini: identical answers, fraction of cost.
 
 <figure class="dg">
-<svg viewBox="0 0 480 290" role="img" aria-label="The app sends every request to the gateway, which handles auth, rate limits, retries with backoff and circuit breaking. The router inside sends lookups to the fast gpt-4o-mini, complex questions to the strong gpt-4o, and falls back to a Claude Sonnet backup if OpenAI fails.">
+<svg viewBox="0 0 480 290" role="img" aria-label="The app sends every request to the gateway, which handles auth, rate limits, retries with backoff and circuit breaking. The router inside sends lookups to the fast gpt-4o-mini, complex questions to the strong gpt-4o, and falls back to a Claude Sonnet backup if OpenAI fails."><title>The app sends every request to the gateway, which handles auth, rate limits, retries with backoff and circuit breaking. The router inside sends lookups to the fast gpt-4o-mini, complex questions to the strong gpt-4o, and falls back to a Claude Sonnet backup if OpenAI fails.</title><desc>Apps talk to one gateway; its router picks the cheapest model that can answer and switches provider when one fails.</desc>
 <defs><marker id="b1508k" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b1508l" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="b1508m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="16" y="22">Gateway and router</text>
 <rect class="bx" x="16" y="124" width="70" height="44" rx="6"/>
@@ -460,7 +462,7 @@ Add **RAG** when model needs knowledge it doesn’t have. AskAcme needed company
 Reach for **fine-tuning** when prompting hits quality ceiling. Common reasons: model needs specific output format consistently, needs tone/style prompt engineering can’t reliably achieve, or need to distill large model’s behavior into smaller cheaper one. Fine-tuning changes model’s *behavior*, not its *knowledge*. Problem is “model doesn’t know our products” → RAG, not fine-tuning.
 
 <figure class="dg">
-<svg viewBox="0 0 480 330" role="img" aria-label="Decision ladder. Start with prompt engineering. If good enough, ship. If not, ask what is missing: knowledge such as private docs or recent data means add RAG; behaviour such as format, tone or distilling a big model means fine-tune.">
+<svg viewBox="0 0 480 330" role="img" aria-label="Decision ladder. Start with prompt engineering. If good enough, ship. If not, ask what is missing: knowledge such as private docs or recent data means add RAG; behaviour such as format, tone or distilling a big model means fine-tune."><title>Decision ladder. Start with prompt engineering. If good enough, ship. If not, ask what is missing: knowledge such as private docs or recent data means add RAG; behaviour such as format, tone or distilling a big model means fine-tune.</title><desc>RAG fixes what the model does not know; fine-tuning changes how it behaves, and both come after a good prompt.</desc>
 <defs><marker id="b1508n" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b1508o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="16" y="22">Prompt, then RAG, then fine-tune</text>
 <rect class="bxa" x="130" y="36" width="220" height="44" rx="6"/>
@@ -522,7 +524,7 @@ MLOps **evaluation**: well-defined — test sets with ground truth, compute metr
 MLOps **cost**: dominated by training (GPU hours), front-loaded — pay to train, serving is cheap. LLMOps: dominated by inference, scales linearly with traffic. Every request costs money. Cost management is runtime concern, not training concern.
 
 <figure class="dg">
-<svg viewBox="0 0 480 262" role="img" aria-label="Sketch of total cost over time. Classic MLOps pays a large training cost up front, then cheap serving. LLMOps starts near zero but every request costs money, so cost grows in a straight line with traffic.">
+<svg viewBox="0 0 480 262" role="img" aria-label="Sketch of total cost over time. Classic MLOps pays a large training cost up front, then cheap serving. LLMOps starts near zero but every request costs money, so cost grows in a straight line with traffic."><title>Sketch of total cost over time. Classic MLOps pays a large training cost up front, then cheap serving. LLMOps starts near zero but every request costs money, so cost grows in a straight line with traffic.</title><desc>Classic ML spends most money once on training; LLM apps spend it on every request, so cost tracks traffic.</desc>
 <text class="h" x="16" y="22">Where the money goes (sketch)</text>
 <path class="ln" d="M60,36 V210 H462"/>
 <text class="s m" x="52" y="50" text-anchor="end">cost</text>

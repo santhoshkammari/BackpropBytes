@@ -13,7 +13,7 @@ Research covered 12 areas across 25 sources (documented notes in `notes/`). The 
 - `unittest.TestCase` — the runner finds classes via `dir()` and calls methods starting with `test`. Without subclassing, there is nothing to discover and no `run()` protocol to drive.
 
 <figure class="dg">
-<svg viewBox="0 0 440 380" role="img" aria-label="The unittest loader runs dir on the module, keeps only classes that subclass TestCase, then runs dir on each class and runs only the methods whose names start with test.">
+<svg viewBox="0 0 440 380" role="img" aria-label="The unittest loader runs dir on the module, keeps only classes that subclass TestCase, then runs dir on each class and runs only the methods whose names start with test."><title>The unittest loader runs dir on the module, keeps only classes that subclass TestCase, then runs dir on each class and runs only the methods whose names start with test.</title><desc>The loader keeps only TestCase subclasses, then runs only the methods whose names start with "test".</desc>
 <defs><marker id="d024a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="d024b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="22">How unittest finds tests</text>
 <rect class="bx" x="20" y="36" width="260" height="34" rx="5"/><text x="150" y="58" text-anchor="middle">module: test_cart.py</text>
@@ -49,7 +49,7 @@ Research covered 12 areas across 25 sources (documented notes in `notes/`). The 
 - `super()` is **not** "call my parent" — it is "call the next method in the MRO." This is the famous confusion (Hettinger, fuhm.net). Raymond Hettinger's `LoggingOD` example shows no source change needed to alter which class gets called by `super()`.
 
 <figure class="dg">
-<svg viewBox="0 0 500 540" role="img" aria-label="MyView inherits from LoginRequiredMixin, PermissionRequiredMixin and View; both mixins inherit AccessMixin. The MRO is MyView, LoginRequiredMixin, PermissionRequiredMixin, AccessMixin, View, object, and each super().dispatch() call goes to the next class in that list.">
+<svg viewBox="0 0 500 540" role="img" aria-label="MyView inherits from LoginRequiredMixin, PermissionRequiredMixin and View; both mixins inherit AccessMixin. The MRO is MyView, LoginRequiredMixin, PermissionRequiredMixin, AccessMixin, View, object, and each super().dispatch() call goes to the next class in that list."><title>MyView inherits from LoginRequiredMixin, PermissionRequiredMixin and View; both mixins inherit AccessMixin. The MRO is MyView, LoginRequiredMixin, PermissionRequiredMixin, AccessMixin, View, object, and each super().dispatch() call goes to the next class in that list.</title><desc>super() in LoginRequiredMixin goes to PermissionRequiredMixin, the next class in MyView's MRO, not to its own parent AccessMixin.</desc>
 <defs><marker id="d024c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="d024d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="s mono" x="10" y="20">class MyView(LoginRequiredMixin,</text>
 <text class="s mono" x="104" y="36">PermissionRequiredMixin, View)</text>
@@ -90,7 +90,7 @@ Research covered 12 areas across 25 sources (documented notes in `notes/`). The 
 - Every class in a cooperative chain must call `super()`, and the arguments must match (Hettinger; "super considered harmful"). If one class forgets, the rest of the chain silently skips.
 
 <figure class="dg">
-<svg viewBox="0 0 480 270" role="img" aria-label="Class X with MRO X, A, B, C. Left: every __init__ calls super() and all four run. Right: A forgets super(), so B and C never run and no error is raised.">
+<svg viewBox="0 0 480 270" role="img" aria-label="Class X with MRO X, A, B, C. Left: every __init__ calls super() and all four run. Right: A forgets super(), so B and C never run and no error is raised."><title>Class X with MRO X, A, B, C. Left: every __init__ calls super() and all four run. Right: A forgets super(), so B and C never run and no error is raised.</title><desc>One missing super() call silently cuts the chain: every class after it in the MRO never runs.</desc>
 <defs><marker id="d024e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="s ok" x="20" y="24">every class calls super()</text>
 <rect class="bxo" x="20" y="40" width="160" height="30" rx="5"/><text class="mono" x="100" y="60" text-anchor="middle">X.__init__</text>

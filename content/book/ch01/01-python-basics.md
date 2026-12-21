@@ -8,6 +8,8 @@ Computers store only bytes. This section shows how text and numbers become bytes
 ## Picture
 ```mermaid
 flowchart LR
+    accTitle: Python Basics
+    accDescr: Flowchart: Bits and bytes; UTF-8 text; IEEE 754 floats; PyObject on heap; Names point to objects; list, set, dict, tuple; ...
   A["Bits and bytes"] --> B["UTF-8 text"]
   A --> C["IEEE 754 floats"]
   B --> D["PyObject on heap"]
@@ -57,7 +59,7 @@ Bytes:       1110 0010 | 10 000010 | 10 101100
 Peel off framing bits (`1110`, `10`, `10`) and you recover original code point. That's all text editor, HTTP server, Python runtime do when handling non-ASCII text.
 
 <figure class="dg">
-<svg viewBox="0 0 480 262" role="img" aria-label="The 16 bits of U+20AC split into 4, 6 and 6 bits. Each group goes into one byte after the frame bits 1110, 10 and 10, giving 0xE2 0x82 0xAC.">
+<svg viewBox="0 0 480 262" role="img" aria-label="The 16 bits of U+20AC split into 4, 6 and 6 bits. Each group goes into one byte after the frame bits 1110, 10 and 10, giving 0xE2 0x82 0xAC."><title>The 16 bits of U+20AC split into 4, 6 and 6 bits. Each group goes into one byte after the frame bits 1110, 10 and 10, giving 0xE2 0x82 0xAC.</title><desc>The € code point is cut into 4 + 6 + 6 payload bits; each byte adds its frame bits in front.</desc>
 <defs><marker id="b0101aa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="30" y="24">€ = U+20AC = 0010 0000 1010 1100</text>
 <rect class="bxa" x="60" y="44" width="70" height="32" rx="5"/>
@@ -113,7 +115,7 @@ b.decode("ascii")          # UnicodeDecodeError: byte 0xc3 out of range
 `len()` discrepancy — 4 chars but 5 bytes — source of ML preprocessing bugs. Naive `text[:max_len]` truncation operates on bytes, not chars. Can cut multi-byte sequence in half → invalid UTF-8. Always decode to `str` first, operate on code points, encode back if needed.
 
 <figure class="dg">
-<svg viewBox="0 0 480 250" role="img" aria-label="The str cafe-acute has 4 code points. UTF-8 turns them into 5 bytes because e-acute needs 2 bytes. Cutting the bytes after 4 leaves 0xC3 alone, which is invalid.">
+<svg viewBox="0 0 480 250" role="img" aria-label="The str cafe-acute has 4 code points. UTF-8 turns them into 5 bytes because e-acute needs 2 bytes. Cutting the bytes after 4 leaves 0xC3 alone, which is invalid."><title>The str cafe-acute has 4 code points. UTF-8 turns them into 5 bytes because e-acute needs 2 bytes. Cutting the bytes after 4 leaves 0xC3 alone, which is invalid.</title><desc>One é is one code point but two bytes, so a cut by bytes can split a character.</desc>
 <defs><marker id="b0101ba" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="22">str: code points</text>
 <rect class="bxa" x="40" y="32" width="56" height="34" rx="5"/>
@@ -192,6 +194,8 @@ Integers are clean — every integer has exact binary representation. Floats are
 
 ```mermaid
 flowchart LR
+    accTitle: Floating-Point — Where Things Get Weird
+    accDescr: Flowchart: S: sign 1 bit; EXPONENT 8 bits biased by 127; MANTISSA (fraction) 23 bits implicit leading 1; value = (-1)^S × 2^(E-127) × 1.mantissa
   S["S: sign<br/>1 bit"] --> E["EXPONENT<br/>8 bits<br/>biased by 127"] --> M["MANTISSA (fraction)<br/>23 bits<br/>implicit leading 1"]
   M --> V["value = (-1)^S × 2^(E-127) × 1.mantissa"]
 ```
@@ -203,7 +207,7 @@ Concrete example: **6.5** in float32:
 6.5 in binary: `110.1` (4 + 2 + 0.5). Normalized: `1.101 × 2^2`. Sign bit: 0 (positive). Exponent: 2 + 127 = 129 = `10000001` (127 bias lets negative exponents work without separate sign). Mantissa: `10100000000000000000000` (`101` after implicit leading 1, padded with zeros).
 
 <figure class="dg">
-<svg viewBox="0 0 500 196" role="img" aria-label="Float32 bits of 6.5: sign 0, exponent 10000001 which is 129, mantissa 101 followed by zeros. Value is 2 to the power 2 times 1.625, which is 6.5.">
+<svg viewBox="0 0 500 196" role="img" aria-label="Float32 bits of 6.5: sign 0, exponent 10000001 which is 129, mantissa 101 followed by zeros. Value is 2 to the power 2 times 1.625, which is 6.5."><title>Float32 bits of 6.5: sign 0, exponent 10000001 which is 129, mantissa 101 followed by zeros. Value is 2 to the power 2 times 1.625, which is 6.5.</title><desc>6.5 is 1.101 × 2² in binary: sign 0, exponent 2 + 127 = 129, mantissa 101 then zeros.</desc>
 <text class="h" x="26" y="22">6.5 = 110.1₂ = 1.101₂ × 2²</text>
 <rect class="bx" x="26" y="54" width="14" height="28"/>
 <text class="s mono" x="33" y="73" text-anchor="middle">0</text>
@@ -304,7 +308,7 @@ Common float types in ML:
 `bfloat16` — Google Brain invented for deep learning. Same exponent range as `float32` (same magnitudes, critical for gradient spikes), but fewer mantissa bits (less precision). Tradeoff: lose small-digit precision but almost never overflow. Standard `float16` overflows at 65,504 — gradient spike pushes past that, loss becomes `inf`, then `NaN`, training run dead.
 
 <figure class="dg">
-<svg viewBox="0 0 500 312" role="img" aria-label="Bars of sign, exponent and mantissa bits for float16, bfloat16, float32 and float64. Bfloat16 and float32 share an 8-bit exponent, so they share the same range.">
+<svg viewBox="0 0 500 312" role="img" aria-label="Bars of sign, exponent and mantissa bits for float16, bfloat16, float32 and float64. Bfloat16 and float32 share an 8-bit exponent, so they share the same range."><title>Bars of sign, exponent and mantissa bits for float16, bfloat16, float32 and float64. Bfloat16 and float32 share an 8-bit exponent, so they share the same range.</title><desc>Exponent bits set the range, mantissa bits set the precision; bfloat16 keeps the float32 exponent.</desc>
 <rect class="bx" x="16" y="12" width="14" height="14"/>
 <text class="s" x="36" y="24">sign</text>
 <rect class="bxa" x="86" y="12" width="14" height="14"/>
@@ -417,6 +421,8 @@ No copy. No new `PyListObject`. Name `b` points to same object as `a`. List's `o
 
 ```mermaid
 flowchart LR
+    accTitle: Names Are Post-It Notes, Not Boxes
+    accDescr: Flowchart: NAMES (namespace dict); a; b; c; OBJECTS (heap); [1, 2] refcnt: 2 | id: 0x7f3...; ...
   subgraph N["NAMES (namespace dict)"]
     a["a"]
     b["b"]
@@ -491,6 +497,8 @@ Four core container types. Choice isn't stylistic — real performance consequen
 
 ```mermaid
 flowchart TD
+    accTitle: Data Structures — What's Actually Happening Inside the Four Containers
+    accDescr: Flowchart: PYTHON CONTAINERS — WHAT LIVES INSIDE; LIST dynamic array [ptr, ptr, ptr, ...] index O(1) · append amortized O(1) search O(n) · insert O(n); DICT compact hash table ...
   T["PYTHON CONTAINERS — WHAT LIVES INSIDE"]
   T --> LIST["LIST<br/>dynamic array<br/>[ptr, ptr, ptr, ...]<br/>index O(1) · append amortized O(1)<br/>search O(n) · insert O(n)"]
   T --> DICT["DICT<br/>compact hash table<br/>hash(key) → index → value<br/>get / set / del O(1) avg<br/>preserves insertion order (3.7+)"]
@@ -540,7 +548,7 @@ Set uses hashing for O(1) lookup. Maintains array of slots (8 to start). Add ele
 Collision (two elements same slot): Python uses **open addressing** — probes next slots until empty found. Table stays under 2/3 full (CPython resizes then). Expected probes constant → average lookup O(1).
 
 <figure class="dg">
-<svg viewBox="0 0 480 320" role="img" aria-label="Top: checking x in a list compares x with every item, one by one, O(n). Bottom: checking x in a set hashes x to 738291, takes it mod 8 to get slot 3, and checks only that slot, O(1) on average.">
+<svg viewBox="0 0 480 320" role="img" aria-label="Top: checking x in a list compares x with every item, one by one, O(n). Bottom: checking x in a set hashes x to 738291, takes it mod 8 to get slot 3, and checks only that slot, O(1) on average."><title>Top: checking x in a list compares x with every item, one by one, O(n). Bottom: checking x in a set hashes x to 738291, takes it mod 8 to get slot 3, and checks only that slot, O(1) on average.</title><desc>A list compares x with every item; a set computes one slot from hash(x) and looks only there.</desc>
 <defs><marker id="b0101ea" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker><marker id="b0101eb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="22">x in my_list: compare every item</text>
 <rect class="bxw" x="20" y="34" width="48" height="30" rx="5"/>
@@ -640,7 +648,7 @@ Two arrays: **hash table** (sparse array of indices) and **dense array** of `(ha
 Compact design uses ~25% less memory than pre-3.6: sparse table stores small integers (indices) not full entries, dense array has no gaps.
 
 <figure class="dg">
-<svg viewBox="0 0 480 310" role="img" aria-label="d lookup of key lr: hash gives 2847291, which picks slot 5 of the sparse index table. Slot 5 holds 0, which points to entry 0 of the dense array: hash, key lr, value 0.01.">
+<svg viewBox="0 0 480 310" role="img" aria-label="d lookup of key lr: hash gives 2847291, which picks slot 5 of the sparse index table. Slot 5 holds 0, which points to entry 0 of the dense array: hash, key lr, value 0.01."><title>d lookup of key lr: hash gives 2847291, which picks slot 5 of the sparse index table. Slot 5 holds 0, which points to entry 0 of the dense array: hash, key lr, value 0.01.</title><desc>The sparse table holds only small indices; the dense array holds the real entries in insertion order.</desc>
 <defs><marker id="b0101fa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="b0101fb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bxa" x="16" y="14" width="80" height="32" rx="5"/>
 <text class="s mono" x="56" y="34.2" text-anchor="middle">d["lr"]</text>
@@ -774,6 +782,8 @@ for features, targets in loader:
 
 ```mermaid
 flowchart LR
+    accTitle: What Happens Inside the DataLoader
+    accDescr: Flowchart: 1 Sampler Generates indices: [2, 0, 1] (shuffled) or [0, 1, 2] (sequential); 2 BatchSampler Groups into batches: [[2, 0], [1]] batch_size=2; 3 Fetch Calls dataset[2], ...
   S1["1 Sampler<br/>Generates indices:<br/>[2, 0, 1] (shuffled)<br/>or [0, 1, 2] (sequential)"] --> S2["2 BatchSampler<br/>Groups into batches:<br/>[[2, 0], [1]]<br/>batch_size=2"]
   S2 --> S3["3 Fetch<br/>Calls dataset[2], dataset[0]<br/>for each index in the batch"]
   S3 --> S4["4 Collate<br/>Stacks samples into tensors:<br/>torch.stack(samples)"]
@@ -807,7 +817,7 @@ Four stages per batch: **Sampler** generates index permutation (shuffled for tra
 `prefetch_factor` (default: 2): batches each worker prepares ahead. 4 workers + prefetch\_factor=2 → up to 8 batches queued while GPU processes current. Called **double buffering** (multi-buffering). Key to hiding data loading latency behind GPU computation.
 
 <figure class="dg">
-<svg viewBox="0 0 480 322" role="img" aria-label="Timeline. With num_workers 0 the main process loads a batch, then the GPU runs it, so the GPU waits during every load. With 4 workers, each worker loads a different batch at the same time, so after a first wait the GPU runs one batch after another.">
+<svg viewBox="0 0 480 322" role="img" aria-label="Timeline. With num_workers 0 the main process loads a batch, then the GPU runs it, so the GPU waits during every load. With 4 workers, each worker loads a different batch at the same time, so after a first wait the GPU runs one batch after another."><title>Timeline. With num_workers 0 the main process loads a batch, then the GPU runs it, so the GPU waits during every load. With 4 workers, each worker loads a different batch at the same time, so after a first wait the GPU runs one batch after another.</title><desc>Workers load the next batches while the GPU runs the current one, so the GPU stops waiting.</desc>
 <text class="h" x="10" y="20">num_workers=0: GPU waits</text>
 <text class="s" x="10" y="46">load</text>
 <text class="s" x="10" y="76">GPU</text>
@@ -1057,7 +1067,7 @@ for threshold in [0.7, 0.8, 0.9]:
 ```
 
 <figure class="dg">
-<svg viewBox="0 0 480 246" role="img" aria-label="Left: three lambdas all point to one variable threshold, which ends the loop at 0.9, so f0 with accuracy 0.75 gives False. Right: each lambda keeps its own default t, 0.7, 0.8 and 0.9, so f0 gives True.">
+<svg viewBox="0 0 480 246" role="img" aria-label="Left: three lambdas all point to one variable threshold, which ends the loop at 0.9, so f0 with accuracy 0.75 gives False. Right: each lambda keeps its own default t, 0.7, 0.8 and 0.9, so f0 gives True."><title>Left: three lambdas all point to one variable threshold, which ends the loop at 0.9, so f0 with accuracy 0.75 gives False. Right: each lambda keeps its own default t, 0.7, 0.8 and 0.9, so f0 gives True.</title><desc>Late binding shares one variable; a default argument freezes the value at definition time.</desc>
 <defs><marker id="b0101ha" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="16" y="22">Late binding</text>
 <text class="h" x="256" y="22">t=threshold default</text>

@@ -16,7 +16,7 @@ The item's two subjects differ in **how many links each node has**:
 The three basic forms are **singly**, **doubly**, and **circular** (head and tail connected, so you can cycle forever / start from any node) (W3Schools: https://www.w3schools.com/python/python_dsa_linkedlists.asp).
 
 <figure class="dg">
-<svg viewBox="0 0 440 306" role="img" aria-label="A singly list: nodes A, B, C each hold data and one next pointer, from head to null. A doubly list: each node holds prev, data and next, with head and tail handles, and links go both ways.">
+<svg viewBox="0 0 440 306" role="img" aria-label="A singly list: nodes A, B, C each hold data and one next pointer, from head to null. A doubly list: each node holds prev, data and next, with head and tail handles, and links go both ways."><title>A singly list: nodes A, B, C each hold data and one next pointer, from head to null. A doubly list: each node holds prev, data and next, with head and tail handles, and links go both ways.</title><desc>A singly node has one link forward; a doubly node has a link each way, so it costs one more pointer per node.</desc>
 <defs><marker id="d206a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="20">Singly: data + next</text>
 <text class="s m" x="20" y="72">head</text>
@@ -83,7 +83,7 @@ This is the whole "vs." in one sentence. The Wikipedia tradeoff subsection says 
 **Why doubly can:** the doubly `remove(node)` rewires `node.prev.next` and `node.next.prev` — it reaches both neighbors *from the node itself*. The Wikipedia doubly page: "One subtle consequence ... we also don't need separate 'removeBefore' or 'removeAfter' methods, **because in a doubly linked list we can just use remove(node.prev) or remove(node.next)**." A single `remove(node)` works for **any** node, first/last included.
 
 <figure class="dg">
-<svg viewBox="0 0 440 372" role="img" aria-label="Singly: to remove B you must change A.next, but B has no link to A, so you walk from head in O(n). Doubly: B.prev.next is set to B.next and B.next.prev is set to B.prev, so A and C skip B in O(1).">
+<svg viewBox="0 0 440 372" role="img" aria-label="Singly: to remove B you must change A.next, but B has no link to A, so you walk from head in O(n). Doubly: B.prev.next is set to B.next and B.next.prev is set to B.prev, so A and C skip B in O(1)."><title>Singly: to remove B you must change A.next, but B has no link to A, so you walk from head in O(n). Doubly: B.prev.next is set to B.next and B.next.prev is set to B.prev, so A and C skip B in O(1).</title><desc>Removing B: the singly list must search for A first; the doubly node reaches both neighbours itself and rewires two links.</desc>
 <defs><marker id="d206b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="d206bo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker><marker id="d206bk" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="20">Singly: remove B, you hold only B</text>
 <text class="s m" x="20" y="69">head</text>
@@ -164,7 +164,7 @@ Insertion and deletion are **O(1) from any node** because the node knows both ne
 - **Neither / array** when you need random access or small data (characters/bools) — "linked lists allow only sequential access... another disadvantage is the extra storage needed for references, which often makes them impractical for lists of small data items such as characters or Boolean values, because the storage overhead for the links may exceed by a factor of two or more the size of the data." (Wikipedia). The complexity table: linked list insert/delete at a *known* point = Θ(1), but peek/index = Θ(n), excess space Θ(n) — vs. dynamic array O(1) peek, O(1) amortized end-append, O(n) middle insert + O(1) space.
 
 <figure class="dg">
-<svg viewBox="0 0 460 226" role="img" aria-label="List 1 is X, Y, C, D. List 2 is P, C, D. Both lists share the tail C, D. In a doubly list, C.prev could point to only one of Y or P.">
+<svg viewBox="0 0 460 226" role="img" aria-label="List 1 is X, Y, C, D. List 2 is P, C, D. Both lists share the tail C, D. In a doubly list, C.prev could point to only one of Y or P."><title>List 1 is X, Y, C, D. List 2 is P, C, D. Both lists share the tail C, D. In a doubly list, C.prev could point to only one of Y or P.</title><desc>Tail-sharing: two singly lists can end in the same nodes, which a doubly list cannot do.</desc>
 <defs><marker id="d206c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="s m" x="20" y="34">list 1</text>
 <path class="ln" d="M66,29 H88" marker-end="url(#d206c)"/>
@@ -200,7 +200,7 @@ A **doubly linked list** costs an extra pointer per node. A **XOR linked list** 
 Plus: debuggers can't follow the chain, GC doesn't work (no literal pointers), pointer↔int XOR isn't legal in many languages, and "storage overhead is not generally an overriding issue outside specialized embedded systems" where **unrolling** is the practical alternative. **The lesson:** the doubly extra pointer is not free — it buys *both* two-way movement *and* O(1) address-based insert/delete. A compressed-doubly list keeps the movement but throws away the O(1) ops.
 
 <figure class="dg">
-<svg viewBox="0 0 450 282" role="img" aria-label="An XOR list with nodes A, B, C, D at example addresses 0x10, 0x20, 0x30, 0x40. Each link field is prev xor next: 0x20, 0x20, 0x60, 0x30. Walking forward, next equals link xor prev. Holding only C is not enough to find its neighbours.">
+<svg viewBox="0 0 450 282" role="img" aria-label="An XOR list with nodes A, B, C, D at example addresses 0x10, 0x20, 0x30, 0x40. Each link field is prev xor next: 0x20, 0x20, 0x60, 0x30. Walking forward, next equals link xor prev. Holding only C is not enough to find its neighbours."><title>An XOR list with nodes A, B, C, D at example addresses 0x10, 0x20, 0x30, 0x40. Each link field is prev xor next: 0x20, 0x20, 0x60, 0x30. Walking forward, next equals link xor prev. Holding only C is not enough to find its neighbours.</title><desc>An XOR list keeps one field per node and still walks both ways, but only if you know the node you came from.</desc>
 <text class="s m" x="20" y="18">link = address of prev ⊕ address of next</text>
 <text class="s m" x="60" y="46" text-anchor="middle">@0x10</text>
 <rect class="bxa" x="20" y="52" width="80" height="46" rx="4"/>

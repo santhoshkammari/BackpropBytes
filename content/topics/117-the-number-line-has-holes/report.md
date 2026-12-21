@@ -10,7 +10,7 @@
 The number line is not continuous: the representable numbers are spaced by ULPs that grow logarithmically with magnitude. The gap between 1 and the next representable number is epsilon_mach = β^(1-p); for binary double precision that is 2^{-52} ≈ 2.22×10^{-16}. Rounding to nearest bounds the relative error by half the gap — the critical convention distinction between the full-gap and the half-gap definitions. The gap is not constant: around 1.0 float32 next is +1.0000001, around 10,000,000 next is +8 — so relative precision is constant, absolute precision is not, and you cannot measure tiny changes in large values. Near zero ULPs are tiny, far from zero ULPs become huge. The edge cases: subnormals have fewer significant digits than normals, so rounding near zero is not exact; the underflow level (UFL) is the smallest normal number. IEEE-754 offers four rounding modes: round-to-nearest-even (the preferred default), round-toward-zero, round-up, round-down. The consequence: 1 + 1e-8 == 1 in float32 because the difference is invisible under the local ULP. Conclusion: the number line has holes everywhere, and the hole size varies with magnitude.
 
 <figure class="dg">
-<svg viewBox="0 0 460 200" role="img" aria-label="A toy float with 2 fraction bits has 4 numbers in each range from 1 to 2, 2 to 4 and 4 to 8. The gap doubles from 0.25 to 0.5 to 1, but gap divided by value stays the same.">
+<svg viewBox="0 0 460 200" role="img" aria-label="A toy float with 2 fraction bits has 4 numbers in each range from 1 to 2, 2 to 4 and 4 to 8. The gap doubles from 0.25 to 0.5 to 1, but gap divided by value stays the same."><title>A toy float with 2 fraction bits has 4 numbers in each range from 1 to 2, 2 to 4 and 4 to 8. The gap doubles from 0.25 to 0.5 to 1, but gap divided by value stays the same.</title><desc>The gap doubles each time the number doubles, so the gap compared to the number stays the same: that ratio is machine epsilon.</desc>
 <text class="h" x="20" y="24">Toy float: 2 fraction bits</text>
 <text class="s m" x="20" y="44">gap between neighbours</text>
 <path class="la" d="M31,76 V68 H86 V76"/><text class="s ac" x="58" y="62" text-anchor="middle">0.25</text>
@@ -42,7 +42,7 @@ The number line is not continuous: the representable numbers are spaced by ULPs 
 - "Some numerical-analysis references use 'machine epsilon' for this half-sized bound instead, so the convention must be checked when comparing formulas."
 
 <figure class="dg">
-<svg viewBox="0 0 460 200" role="img" aria-label="Zoom on float32 between 1 and 1 plus epsilon. The value 1 plus 1e-8 lies below the halfway point, so it rounds back to 1. The largest rounding error is half the gap.">
+<svg viewBox="0 0 460 200" role="img" aria-label="Zoom on float32 between 1 and 1 plus epsilon. The value 1 plus 1e-8 lies below the halfway point, so it rounds back to 1. The largest rounding error is half the gap."><title>Zoom on float32 between 1 and 1 plus epsilon. The value 1 plus 1e-8 lies below the halfway point, so it rounds back to 1. The largest rounding error is half the gap.</title><desc>1 + 1e-8 falls inside the first half of the gap, so float32 stores it as 1: rounding to nearest can be off by at most half the gap.</desc>
 <defs><marker id="d126a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="24">Zoom: float32 from 1 to the next number</text>
 <text class="s wa" x="89" y="58" text-anchor="middle">1 + 1e-8</text>
@@ -72,7 +72,7 @@ The number line is not continuous: the representable numbers are spaced by ULPs 
 - "This is how gradient updates vanish. It's how optimizers stall."
 
 <figure class="dg">
-<svg viewBox="0 0 460 184" role="img" aria-label="Measured float32 gaps: next to 1 the gap is 1.19e-7, next to 10,000 it is 9.77e-4, next to 10,000,000 it is 1, next to 100,000,000 it is 8.">
+<svg viewBox="0 0 460 184" role="img" aria-label="Measured float32 gaps: next to 1 the gap is 1.19e-7, next to 10,000 it is 9.77e-4, next to 10,000,000 it is 1, next to 100,000,000 it is 8."><title>Measured float32 gaps: next to 1 the gap is 1.19e-7, next to 10,000 it is 9.77e-4, next to 10,000,000 it is 1, next to 100,000,000 it is 8.</title><desc>Gaps measured with NumPy: the gap grows in step with x, so near 10,000,000 it is 1 and only near 100,000,000 does it reach 8.</desc>
 <text class="h" x="20" y="22">float32: the next number after x</text>
 <text class="s m" x="20" y="46">x</text><text class="s m" x="128" y="46">next float32</text><text class="s m" x="250" y="46">gap (log scale)</text>
 <text class="s mono" x="20" y="74">1</text><text class="s mono" x="128" y="74">1.00000012</text>

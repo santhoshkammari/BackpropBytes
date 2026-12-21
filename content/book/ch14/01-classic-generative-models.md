@@ -8,6 +8,8 @@ Generative models learn how training data is spread out, so they can make new da
 ## Picture
 ```mermaid
 flowchart TD
+    accTitle: Classic Generative Models
+    accDescr: Flowchart: Goal: learn data distribution, sample new data; Autoencoder: compress to latent code; VAE: encode to a distribution + KL; GAN: generator vs discriminator; WGAN: ...
   A["Goal: learn data distribution, sample new data"] --> B["Autoencoder: compress to latent code"]
   B -->|"latent space has gaps"| C["VAE: encode to a distribution + KL"]
   A --> D["GAN: generator vs discriminator"]
@@ -34,7 +36,7 @@ Training objective: make output match input as closely as possible. Loss is usua
 Why interesting? Bottleneck tiny. 784 dimensions in, 20 in middle, 784 out. Network *cannot* memorize inputs; not enough room. It must learn which face features matter — angle, expression, glasses — and drop rest. Bottleneck *forces* compressed representation. Representation learning.
 
 <figure class="dg">
-<svg viewBox="0 0 480 266" role="img" aria-label="An autoencoder: a 784-number image goes into an encoder, is squeezed to a 20-number latent code z, and a decoder rebuilds a 784-number image. The loss is the mean squared error between input and output.">
+<svg viewBox="0 0 480 266" role="img" aria-label="An autoencoder: a 784-number image goes into an encoder, is squeezed to a 20-number latent code z, and a decoder rebuilds a 784-number image. The loss is the mean squared error between input and output."><title>An autoencoder: a 784-number image goes into an encoder, is squeezed to a 20-number latent code z, and a decoder rebuilds a 784-number image. The loss is the mean squared error between input and output.</title><desc>784 numbers go in, only 20 fit through the middle, and the decoder must rebuild all 784 from them.</desc>
 <defs><marker id="b1401a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="24">Autoencoder: squeeze, then rebuild</text>
 <rect class="bxa" x="20" y="50" width="44" height="150" rx="4"/><text x="42" y="130" text-anchor="middle">x</text>
@@ -130,7 +132,7 @@ Result: structured latent space. Nearby points decode to similar images. Paths b
 Portrait studio analogy: vanilla autoencoder was filing system — each photo in arbitrary drawer. VAE is map. Similar photos sit nearby. Walk from "smiling woman" to "smiling man," images morph smoothly. Pick random map location, still find reasonable face.
 
 <figure class="dg">
-<svg viewBox="0 0 480 282" role="img" aria-label="Left: an autoencoder latent space with scattered clusters and empty gaps; the origin decodes to static. Right: a VAE latent space where Gaussian blobs overlap near the origin inside N(0, I), so a random point decodes to a face.">
+<svg viewBox="0 0 480 282" role="img" aria-label="Left: an autoencoder latent space with scattered clusters and empty gaps; the origin decodes to static. Right: a VAE latent space where Gaussian blobs overlap near the origin inside N(0, I), so a random point decodes to a face."><title>Left: an autoencoder latent space with scattered clusters and empty gaps; the origin decodes to static. Right: a VAE latent space where Gaussian blobs overlap near the origin inside N(0, I), so a random point decodes to a face.</title><desc>Autoencoder codes sit in islands with empty gaps; VAE codes are overlapping blobs kept near the origin by the KL term.</desc>
 <text class="h" x="20" y="24">Autoencoder latent</text>
 <line class="gr" x1="20" y1="130" x2="220" y2="130"/><line class="gr" x1="120" y1="40" x2="120" y2="220"/>
 <circle class="fa" cx="48" cy="60" r="3"/><circle class="fa" cx="56" cy="70" r="3"/><circle class="fa" cx="62" cy="58" r="3"/><circle class="fa" cx="50" cy="74" r="3"/><circle class="fa" cx="66" cy="68" r="3"/>
@@ -175,7 +177,7 @@ z = mu + std * eps               # z = μ + σ ⊙ ε — differentiable in μ, 
 ```
 
 <figure class="dg">
-<svg viewBox="0 0 480 324" role="img" aria-label="Reparameterization graph: the encoder outputs mu and log sigma squared; sigma is exp of half log sigma squared; epsilon comes from N(0, I) outside the graph; z equals mu plus sigma times epsilon and goes to the decoder. Gradients flow back through mu and sigma, not epsilon.">
+<svg viewBox="0 0 480 324" role="img" aria-label="Reparameterization graph: the encoder outputs mu and log sigma squared; sigma is exp of half log sigma squared; epsilon comes from N(0, I) outside the graph; z equals mu plus sigma times epsilon and goes to the decoder. Gradients flow back through mu and sigma, not epsilon."><title>Reparameterization graph: the encoder outputs mu and log sigma squared; sigma is exp of half log sigma squared; epsilon comes from N(0, I) outside the graph; z equals mu plus sigma times epsilon and goes to the decoder. Gradients flow back through mu and sigma, not epsilon.</title><desc>Randomness enters only through ε, so z is a plain sum of μ and σ·ε and gradients reach the encoder through μ and σ.</desc>
 <defs><marker id="b1401b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b1401b2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text x="70" y="38" text-anchor="middle">x</text>
 <path class="la" d="M70,44 V58" marker-end="url(#b1401b2)"/>
@@ -254,7 +256,7 @@ In theory, game has **Nash equilibrium**: generator matches data distribution an
 One practical detail matters. Generator loss is often changed from log(1 − D(G(z))) to −log D(G(z)). Reason: early in training, generator output is obvious garbage. Discriminator says D(G(z)) ≈ 0 with high confidence. Then gradient of log(1 − D(G(z))) becomes tiny, so generator gets almost no learning signal. −log D(G(z)) gives steeper gradients near zero. Generator gets usable signal and starts improving. Small math change. Huge training difference.
 
 <figure class="dg">
-<svg viewBox="0 0 480 282" role="img" aria-label="Plot of two generator losses against D(G(z)) from 0 to 1. log(1 − D) is almost flat near 0, so it gives weak gradients early. −log D is steep near 0, so it gives a strong signal when fakes are easy to catch.">
+<svg viewBox="0 0 480 282" role="img" aria-label="Plot of two generator losses against D(G(z)) from 0 to 1. log(1 − D) is almost flat near 0, so it gives weak gradients early. −log D is steep near 0, so it gives a strong signal when fakes are easy to catch."><title>Plot of two generator losses against D(G(z)) from 0 to 1. log(1 − D) is almost flat near 0, so it gives weak gradients early. −log D is steep near 0, so it gives a strong signal when fakes are easy to catch.</title><desc>Both losses fall as fakes improve, but only −log D has a steep slope where training starts, near D(G(z)) ≈ 0.</desc>
 <text class="h" x="20" y="18">Generator loss vs D(G(z))</text>
 <rect class="bxw" x="60" y="46" width="38" height="188"/>
 <text class="s wa" x="104" y="42">early training: fakes caught</text>
@@ -302,7 +304,7 @@ for each training batch:
 `.detach()` is critical. When training D, gradients must not flow back into G. Only detective improves. When training G, gradients must pass through D because G learns what D finds convincing.
 
 <figure class="dg">
-<svg viewBox="0 0 480 300" role="img" aria-label="GAN training in two steps. Step 1: z goes through G to a fake image, detach cuts the gradient, D sees fake and real images and only D is updated. Step 2: D is frozen, the gradient of the loss flows back through D into G, and only G is updated.">
+<svg viewBox="0 0 480 300" role="img" aria-label="GAN training in two steps. Step 1: z goes through G to a fake image, detach cuts the gradient, D sees fake and real images and only D is updated. Step 2: D is frozen, the gradient of the loss flows back through D into G, and only G is updated."><title>GAN training in two steps. Step 1: z goes through G to a fake image, detach cuts the gradient, D sees fake and real images and only D is updated. Step 2: D is frozen, the gradient of the loss flows back through D into G, and only G is updated.</title><desc>Plain boxes are frozen in that step: D learns on detached fakes, then G learns from gradients that pass through a frozen D.</desc>
 <defs><marker id="b1401c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b1401c2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="24">Step 1: train D</text>
 <rect class="bx" x="20" y="44" width="44" height="30" rx="4"/><text x="42" y="64" text-anchor="middle">z</text>
@@ -354,7 +356,7 @@ Big fix arrived in 2017: **Wasserstein GAN** (WGAN). Original GAN loss is closel
 **Wasserstein distance**, or earth mover's distance, fixes this. Think of real distribution as one dirt pile and generated distribution as another. Wasserstein distance measures minimum work — dirt times distance moved — needed to reshape one pile into other. Crucially, this distance stays smooth and meaningful even when piles do not overlap. Gradient still points generator toward real data.
 
 <figure class="dg">
-<svg viewBox="0 0 480 272" role="img" aria-label="Top: a real pile and a fake pile of dirt that do not overlap, separated by distance theta. Bottom: as theta grows, JS divergence stays flat so it gives no gradient, while Wasserstein distance grows with theta so it always points the generator toward the real data.">
+<svg viewBox="0 0 480 272" role="img" aria-label="Top: a real pile and a fake pile of dirt that do not overlap, separated by distance theta. Bottom: as theta grows, JS divergence stays flat so it gives no gradient, while Wasserstein distance grows with theta so it always points the generator toward the real data."><title>Top: a real pile and a fake pile of dirt that do not overlap, separated by distance theta. Bottom: as theta grows, JS divergence stays flat so it gives no gradient, while Wasserstein distance grows with theta so it always points the generator toward the real data.</title><desc>When the piles do not overlap, JS divergence is the same for every distance, but Wasserstein distance still says which way to move.</desc>
 <defs><marker id="b1401d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b1401d2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="22">Two piles that do not overlap</text>
 <line class="gr" x1="40" y1="90" x2="440" y2="90"/>
@@ -431,7 +433,7 @@ x_b = (y_b - t(y_a)) ⊙ exp(-s(y_a))
 Jacobian here is *triangular*, so determinant is product of diagonal elements — sum of s(x_a) in log space. No expensive matrix operations. Stack many coupling layers, alternate which half gets transformed, and composition stays invertible. Total log-determinant is sum of per-layer log-determinants.
 
 <figure class="dg">
-<svg viewBox="0 0 480 312" role="img" aria-label="A coupling layer: x_a is copied to y_a and also feeds networks s and t; x_b is scaled by exp(s) and shifted by t to give y_b. The Jacobian has identity, zero, a lower block and a diagonal block, so it is triangular and log det is the sum of s(x_a).">
+<svg viewBox="0 0 480 312" role="img" aria-label="A coupling layer: x_a is copied to y_a and also feeds networks s and t; x_b is scaled by exp(s) and shifted by t to give y_b. The Jacobian has identity, zero, a lower block and a diagonal block, so it is triangular and log det is the sum of s(x_a)."><title>A coupling layer: x_a is copied to y_a and also feeds networks s and t; x_b is scaled by exp(s) and shifted by t to give y_b. The Jacobian has identity, zero, a lower block and a diagonal block, so it is triangular and log det is the sum of s(x_a).</title><desc>Half the input passes through untouched, so the Jacobian has a zero block and its log-determinant is just the sum of s(x_a).</desc>
 <defs><marker id="b1401e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b1401e2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="22">Coupling layer</text>
 <rect class="bxa" x="20" y="40" width="80" height="32" rx="5"/><text x="60" y="61" text-anchor="middle">x_a</text>
@@ -490,7 +492,7 @@ x_(t+1) = x_t + (ε/2) ∇ₓ log p(x_t) + √ε · noise
 Each step nudges x toward higher probability by following score, while adding random noise. Over many steps, x moves from peaks down into valleys where real data lives. Like rolling ball downhill on energy landscape, with random bumps preventing traps in shallow dips.
 
 <figure class="dg">
-<svg viewBox="0 0 480 266" role="img" aria-label="A one-dimensional energy landscape with two valleys where real data lives and a peak between them. A sample starts high on the left as noise and takes small noisy Langevin steps down into a valley.">
+<svg viewBox="0 0 480 266" role="img" aria-label="A one-dimensional energy landscape with two valleys where real data lives and a peak between them. A sample starts high on the left as noise and takes small noisy Langevin steps down into a valley."><title>A one-dimensional energy landscape with two valleys where real data lives and a peak between them. A sample starts high on the left as noise and takes small noisy Langevin steps down into a valley.</title><desc>Langevin dynamics follows the score downhill in small steps, and the added noise lets the sample jiggle out of shallow dips.</desc>
 <defs><marker id="b1401f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="22">Energy landscape E(x)</text>
 <text class="s ac" x="270" y="30">score = −∇ₓE(x): downhill</text>

@@ -8,6 +8,8 @@ Every prediction error splits into bias, variance, and noise. If you know which 
 ## Picture
 ```mermaid
 flowchart TD
+    accTitle: Bias-Variance & Overfitting
+    accDescr: Flowchart: Expected error; Bias squared: model too simple; Variance: model too sensitive to data; Irreducible noise: error floor; Underfitting: both errors high, small gap; ...
   E["Expected error"] --> B["Bias squared: model too simple"]
   E --> V["Variance: model too sensitive to data"]
   E --> N["Irreducible noise: error floor"]
@@ -47,7 +49,7 @@ Third error source stays out of reach: **irreducible noise**. Tomorrow's tempera
 Powerful part. Frustrating part. Bias and variance pull in opposite directions. Make model more complex to reduce bias, variance usually rises. Simplify model to reduce variance, bias usually rises. Every model sits somewhere on this lever. Every choice — architecture, features, regularization, training duration — pushes lever one way or other. Trick: know which end you are on before pushing.
 
 <figure class="dg">
-<svg viewBox="0 0 480 266" role="img" aria-label="Sketch of error against model complexity. Bias squared falls, variance rises, noise is a flat floor, and total error is a U with its low point in the middle.">
+<svg viewBox="0 0 480 266" role="img" aria-label="Sketch of error against model complexity. Bias squared falls, variance rises, noise is a flat floor, and total error is a U with its low point in the middle."><title>Sketch of error against model complexity. Bias squared falls, variance rises, noise is a flat floor, and total error is a U with its low point in the middle.</title><desc>As the model grows, bias falls and variance rises; total error is lowest where the two balance, never below the noise floor.</desc>
 <line class="ln" x1="60" y1="28" x2="60" y2="214"/>
 <line class="ln" x1="60" y1="214" x2="456" y2="214"/>
 <text class="s m" x="20" y="22">error</text>
@@ -77,7 +79,7 @@ Model A (constant) throws all darts into tight little cluster... two feet left o
 Model C's darts cluster tightly around bullseye. Low bias. Low variance. Dream case.
 
 <figure class="dg">
-<svg viewBox="0 0 480 244" role="img" aria-label="Three dartboards. Model A darts form a tight cluster away from the bullseye. Model B darts scatter widely around the bullseye. Model C darts form a tight cluster on the bullseye.">
+<svg viewBox="0 0 480 244" role="img" aria-label="Three dartboards. Model A darts form a tight cluster away from the bullseye. Model B darts scatter widely around the bullseye. Model C darts form a tight cluster on the bullseye."><title>Three dartboards. Model A darts form a tight cluster away from the bullseye. Model B darts scatter widely around the bullseye. Model C darts form a tight cluster on the bullseye.</title><desc>Bias is where the cluster sits; variance is how wide it spreads.</desc>
 <circle class="bx" cx="80" cy="100" r="62"/>
 <circle class="gr" cx="80" cy="100" r="42"/>
 <circle class="gr" cx="80" cy="100" r="22"/>
@@ -206,7 +208,7 @@ Polynomial (degree=15)    Bias²=0.0005  Var=0.1253  σ²=0.0625  Total=0.1258
 ```
 
 <figure class="dg">
-<svg viewBox="0 0 480 248" role="img" aria-label="Stacked bars of bias squared and variance from 300 retrainings: degree 1 total 0.2035, mostly bias; degree 5 total 0.0185; degree 15 total 0.1258, mostly variance.">
+<svg viewBox="0 0 480 248" role="img" aria-label="Stacked bars of bias squared and variance from 300 retrainings: degree 1 total 0.2035, mostly bias; degree 5 total 0.0185; degree 15 total 0.1258, mostly variance."><title>Stacked bars of bias squared and variance from 300 retrainings: degree 1 total 0.2035, mostly bias; degree 5 total 0.0185; degree 15 total 0.1258, mostly variance.</title><desc>Degree 1 loses to bias, degree 15 loses to variance, degree 5 keeps both small.</desc>
 <text class="h" x="20" y="22">Error parts after 300 retrainings</text>
 <rect class="bxa" x="20" y="34" width="14" height="12" rx="2"/>
 <text class="s" x="40" y="45">bias²</text>
@@ -290,7 +292,7 @@ Training error keeps dropping because model is memorizing. Validation error drop
 > - **Both errors low, small gap** → Ship it.
 
 <figure class="dg">
-<svg viewBox="0 0 480 236" role="img" aria-label="Three small learning-curve sketches. High bias: both errors high and close. High variance: training error low, validation error rises, big gap. Ship it: both errors low and close.">
+<svg viewBox="0 0 480 236" role="img" aria-label="Three small learning-curve sketches. High bias: both errors high and close. High variance: training error low, validation error rises, big gap. Ship it: both errors low and close."><title>Three small learning-curve sketches. High bias: both errors high and close. High variance: training error low, validation error rises, big gap. Ship it: both errors low and close.</title><desc>Read the two curves: both high means more model, a big gap means more constraints, both low means ship.</desc>
 <text class="h wa" x="20" y="22">high bias</text>
 <line class="ln" x1="20" y1="34" x2="20" y2="134"/>
 <line class="ln" x1="20" y1="134" x2="154" y2="134"/>
@@ -333,7 +335,7 @@ For **underfitting** (high bias, both errors high), remedies remove constraints.
 Notice symmetry. Overfitting remedies are brakes. Underfitting remedies are accelerators. Hitting brakes when you need acceleration makes things worse. Diagnosis comes first.
 
 <figure class="dg">
-<svg viewBox="0 0 480 262" role="img" aria-label="A lever from too simple to too complex. Underfitting fixes push the model toward more complexity; overfitting fixes push it back toward less.">
+<svg viewBox="0 0 480 262" role="img" aria-label="A lever from too simple to too complex. Underfitting fixes push the model toward more complexity; overfitting fixes push it back toward less."><title>A lever from too simple to too complex. Underfitting fixes push the model toward more complexity; overfitting fixes push it back toward less.</title><desc>Fixes for underfitting push right, fixes for overfitting push left; push the wrong way and it gets worse.</desc>
 <defs><marker id="b0402e1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="b0402e2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bxw" x="20" y="20" width="140" height="30" rx="5"/>
 <text class="s" x="90" y="38.4" text-anchor="middle">underfit</text>
@@ -381,7 +383,7 @@ L1 regularization adds sum of absolute weights: Loss + α·Σ|wᵢ|. Same geomet
 Because loss contours are smooth ellipses and diamond has pointy corners, first contact point is much more likely at corner. Some weights get pushed to precisely zero. Features get eliminated entirely. L1 performs automatic feature selection. This is not vague tendency — it is literal geometry. Shape of constraint region determines whether you get sparsity or shrinkage.
 
 <figure class="dg">
-<svg viewBox="0 0 480 306" role="img" aria-label="Two plots of weights w1 and w2. Loss ellipses around the best fit first touch the L2 circle at a point where both weights are small but not zero, and touch the L1 diamond at a corner where w1 is exactly zero.">
+<svg viewBox="0 0 480 306" role="img" aria-label="Two plots of weights w1 and w2. Loss ellipses around the best fit first touch the L2 circle at a point where both weights are small but not zero, and touch the L1 diamond at a corner where w1 is exactly zero."><title>Two plots of weights w1 and w2. Loss ellipses around the best fit first touch the L2 circle at a point where both weights are small but not zero, and touch the L1 diamond at a corner where w1 is exactly zero.</title><desc>The ellipse touches the round L2 region off the axes, but hits the L1 diamond at a corner, where one weight is exactly zero.</desc>
 <text class="h" x="20" y="22">L2: circle</text>
 <text class="s m" x="20" y="40">shrinks weights</text>
 <line class="ln" x1="20" y1="196" x2="200" y2="196"/>
@@ -487,7 +489,7 @@ Test Error ->
 The classical U-shape peaks at the interpolation threshold, then a second descent brings test error down again as model size keeps growing. This is why GPT-scale models don't collapse under their own complexity.
 
 <figure class="dg">
-<svg viewBox="0 0 480 262" role="img" aria-label="Sketch of test error against model complexity. A classical U shape rises to a sharp peak at the interpolation threshold, then test error falls again in the overparameterized regime.">
+<svg viewBox="0 0 480 262" role="img" aria-label="Sketch of test error against model complexity. A classical U shape rises to a sharp peak at the interpolation threshold, then test error falls again in the overparameterized regime."><title>Sketch of test error against model complexity. A classical U shape rises to a sharp peak at the interpolation threshold, then test error falls again in the overparameterized regime.</title><desc>Test error peaks where the model can just fit the training data, then falls again as the model keeps growing.</desc>
 <line class="ln" x1="60" y1="30" x2="60" y2="212"/>
 <line class="ln" x1="60" y1="212" x2="456" y2="212"/>
 <text class="s m" x="20" y="24">test error</text>
@@ -528,7 +530,7 @@ Exact reason SGD does this remains open — for me and for field. Implicit regul
 Related phenomenon worth knowing: **grokking** (Power et al., 2022). On certain algorithmic tasks, neural networks first memorize training data entirely, then — after vastly more training — suddenly snap into generalization. Validation accuracy jumps from chance to near-perfect, long after training loss hit zero. It is as if network needed to memorize first, then slowly discovered underlying rule buried in memorized patterns. Weight decay accelerates this transition, suggesting it helps network find generalizing solution faster. This is still active research, but it reinforces theme: relationship between memorization and generalization is far more nuanced than "memorization bad, generalization good."
 
 <figure class="dg">
-<svg viewBox="0 0 480 250" role="img" aria-label="Sketch of accuracy against training steps. Training accuracy reaches 100 percent early. Validation accuracy stays at chance for a long time, then jumps to near perfect.">
+<svg viewBox="0 0 480 250" role="img" aria-label="Sketch of accuracy against training steps. Training accuracy reaches 100 percent early. Validation accuracy stays at chance for a long time, then jumps to near perfect."><title>Sketch of accuracy against training steps. Training accuracy reaches 100 percent early. Validation accuracy stays at chance for a long time, then jumps to near perfect.</title><desc>Grokking: the network memorizes first, then much later suddenly generalizes.</desc>
 <line class="ln" x1="60" y1="30" x2="60" y2="200"/>
 <line class="ln" x1="60" y1="200" x2="456" y2="200"/>
 <text class="s m" x="20" y="24">accuracy</text>

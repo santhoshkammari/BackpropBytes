@@ -8,6 +8,8 @@ Pick only the features that help, and split data so the test score is honest. If
 ## Picture
 ```mermaid
 flowchart TD
+    accTitle: Feature Selection & Data Splitting
+    accDescr: Flowchart: All engineered features; Filter methods variance, correlation, mutual information; Wrapper methods RFE with CV; Embedded methods tree importance, Lasso; Selected ...
   A["All engineered features"] --> B["Filter methods<br/>variance, correlation, mutual information"]
   B --> C["Wrapper methods<br/>RFE with CV"]
   B --> D["Embedded methods<br/>tree importance, Lasso"]
@@ -80,7 +82,7 @@ redundant = [col for col in upper_triangle.columns
 We scan upper triangle of correlation matrix to avoid self-comparisons and double-counting, then flag anything above 0.90. From each highly correlated pair, drop one — usually feature with lower individual correlation to target.
 
 <figure class="dg">
-<svg viewBox="0 0 480 244" role="img" aria-label="A 4 by 4 correlation grid for usd, cents, age and hour. Only the upper triangle is read. The usd and cents cell is 1.00, above 0.90, so one of the pair is dropped.">
+<svg viewBox="0 0 480 244" role="img" aria-label="A 4 by 4 correlation grid for usd, cents, age and hour. Only the upper triangle is read. The usd and cents cell is 1.00, above 0.90, so one of the pair is dropped."><title>A 4 by 4 correlation grid for usd, cents, age and hour. Only the upper triangle is read. The usd and cents cell is 1.00, above 0.90, so one of the pair is dropped.</title><desc>Read only the upper triangle; any pair above 0.90 is a copycat, so drop one of them (example values).</desc>
 <text class="h" x="20" y="22">|corr|, upper triangle only</text>
 <text class="s m" x="122" y="42" text-anchor="middle">usd</text>
 <text class="s m" x="186" y="42" text-anchor="middle">cents</text>
@@ -203,7 +205,7 @@ for idx in top_10:
 This is computationally free — you already planned to train model, and importance scores come as byproduct. Limitation: scores are specific to model that made them. Feature Random Forest ignores may matter a lot to neural network with different inductive biases.
 
 <figure class="dg">
-<svg viewBox="0 0 480 304" role="img" aria-label="Filter methods score features with statistics and no model. Wrapper methods like RFE loop: train with CV, drop the weakest, repeat, about 1,000 models. Embedded methods train once and read importances or Lasso zeros.">
+<svg viewBox="0 0 480 304" role="img" aria-label="Filter methods score features with statistics and no model. Wrapper methods like RFE loop: train with CV, drop the weakest, repeat, about 1,000 models. Embedded methods train once and read importances or Lasso zeros."><title>Filter methods score features with statistics and no model. Wrapper methods like RFE loop: train with CV, drop the weakest, repeat, about 1,000 models. Embedded methods train once and read importances or Lasso zeros.</title><desc>Filters skip the model, wrappers retrain in a loop, embedded methods get selection free from one training run.</desc>
 <defs><marker id="b0303a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b0303b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="24">Filter</text>
 <text class="s ok" x="460" y="24" text-anchor="end">ms, no model</text>
@@ -244,7 +246,7 @@ In 2D, L1 constraint region is diamond — square rotated 45 degrees. L2 constra
 Whole trick. Sharp corners of L1 diamond act like feature guillotine.
 
 <figure class="dg">
-<svg viewBox="0 0 480 318" role="img" aria-label="Two panels with axes w1 and w2. Loss ellipses grow from the unconstrained best fit. They first touch the L1 diamond at a corner on the w2 axis, so w1 is zero. They touch the L2 circle on its smooth edge, so both weights stay nonzero.">
+<svg viewBox="0 0 480 318" role="img" aria-label="Two panels with axes w1 and w2. Loss ellipses grow from the unconstrained best fit. They first touch the L1 diamond at a corner on the w2 axis, so w1 is zero. They touch the L2 circle on its smooth edge, so both weights stay nonzero."><title>Two panels with axes w1 and w2. Loss ellipses grow from the unconstrained best fit. They first touch the L1 diamond at a corner on the w2 axis, so w1 is zero. They touch the L2 circle on its smooth edge, so both weights stay nonzero.</title><desc>The loss ellipse hits the diamond at a corner, where one weight is exactly zero; the circle has no corners.</desc>
 <text class="h" x="20" y="22">L1 (Lasso): diamond</text>
 <line class="ln" x1="30" y1="190" x2="230" y2="190"/>
 <line class="ln" x1="100" y1="246" x2="100" y2="50"/>
@@ -317,7 +319,7 @@ X_train, X_val, y_train, y_val = train_test_split(
 Notice two-step process. First extract test set — seal envelope. Then split remainder into train and validation. 0.176 looks strange because 17.6% of remaining 85% is about 15% of total. We pass `stratify=y` to preserve fraud/legitimate ratio in each set. More soon.
 
 <figure class="dg">
-<svg viewBox="0 0 480 206" role="img" aria-label="A bar of 100,000 rows. Step 1 seals 15 percent as test. Step 2 splits the other 85,000 with 0.176, giving a validation set of about 15 percent and a train set of about 70 percent.">
+<svg viewBox="0 0 480 206" role="img" aria-label="A bar of 100,000 rows. Step 1 seals 15 percent as test. Step 2 splits the other 85,000 with 0.176, giving a validation set of about 15 percent and a train set of about 70 percent."><title>A bar of 100,000 rows. Step 1 seals 15 percent as test. Step 2 splits the other 85,000 with 0.176, giving a validation set of about 15 percent and a train set of about 70 percent.</title><desc>Seal the test set first, then split the rest; 0.176 of the 85% is about 15% of all rows.</desc>
 <text class="h" x="20" y="22">100,000 transactions</text>
 <rect class="bx" x="20" y="36" width="374" height="34" rx="0"/>
 <text class="s" x="207" y="58" text-anchor="middle">temp: 85,000</text>
@@ -362,7 +364,7 @@ Back to fraud detection dataset: suppose 2% of transactions are fraud. In random
 **Stratified splitting** ensures every partition preserves original class distribution. If full dataset is 2% fraud, training is 2% fraud, validation is 2% fraud, test is 2% fraud. No accidents.
 
 <figure class="dg">
-<svg viewBox="0 0 480 214" role="img" aria-label="Two grids of 200 test rows. A random split by bad luck holds only 1 fraud row. A stratified split holds exactly 4, the expected 2 percent.">
+<svg viewBox="0 0 480 214" role="img" aria-label="Two grids of 200 test rows. A random split by bad luck holds only 1 fraud row. A stratified split holds exactly 4, the expected 2 percent."><title>Two grids of 200 test rows. A random split by bad luck holds only 1 fraud row. A stratified split holds exactly 4, the expected 2 percent.</title><desc>A random 200-row test set can end up with 1 fraud case; stratifying locks in the expected 4.</desc>
 <text class="h" x="20" y="22">Test set: 200 rows, 2% fraud</text>
 <text class="s wa" x="20" y="46">random split</text>
 <rect class="bx" x="20" y="56" width="7" height="7" rx="1"/>
@@ -815,7 +817,7 @@ I still dislike this emotionally. You put recent data — most relevant data —
 For cross-validation on temporal data, sklearn provides `TimeSeriesSplit`. It uses expanding window. Each later fold trains on all data up to cutoff and validates on data immediately after. No fold trains on future data.
 
 <figure class="dg">
-<svg viewBox="0 0 480 256" role="img" aria-label="Five folds along a time axis. Each fold trains on all data up to a cutoff and validates on the next block. The train window grows each fold and never includes later data.">
+<svg viewBox="0 0 480 256" role="img" aria-label="Five folds along a time axis. Each fold trains on all data up to a cutoff and validates on the next block. The train window grows each fold and never includes later data."><title>Five folds along a time axis. Each fold trains on all data up to a cutoff and validates on the next block. The train window grows each fold and never includes later data.</title><desc>Expanding window: every fold trains on the past and validates on the block just after it.</desc>
 <defs><marker id="b0303c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="22">TimeSeriesSplit(n_splits=5)</text>
 <text class="s m" x="20" y="57">fold 0</text>
@@ -866,7 +868,7 @@ In medical studies, one patient can contribute dozens of data points — lab res
 **Group-based splitting** keeps all records from same entity in same partition. If patient 42 is in training set, all records for patient 42 stay in training set.
 
 <figure class="dg">
-<svg viewBox="0 0 480 222" role="img" aria-label="Eight records from patients A, B and C. A random split puts patients A and C in both train and test. GroupKFold keeps each patient whole: A and C in train, B in test.">
+<svg viewBox="0 0 480 222" role="img" aria-label="Eight records from patients A, B and C. A random split puts patients A and C in both train and test. GroupKFold keeps each patient whole: A and C in train, B in test."><title>Eight records from patients A, B and C. A random split puts patients A and C in both train and test. GroupKFold keeps each patient whole: A and C in train, B in test.</title><desc>Random splits leak a patient into both sides; group splits keep each patient on one side.</desc>
 <text class="h" x="20" y="22">Records of 3 patients: A, B, C</text>
 <text class="h" x="20" y="52">random split</text>
 <text class="s m" x="20" y="72">train</text>
@@ -934,7 +936,7 @@ With small dataset, any single train/validation split is noisy. Move few example
 **K-fold cross-validation** fixes this by making K different splits, each time using different chunk as validation set and averaging results. Every example serves as validation exactly once. Estimate variance drops. Performance picture gets much more stable.
 
 <figure class="dg">
-<svg viewBox="0 0 480 264" role="img" aria-label="Five rows, one per fold. Each row holds five chunks; a different chunk is the validation set each time, giving scores s1 to s5 that are averaged.">
+<svg viewBox="0 0 480 264" role="img" aria-label="Five rows, one per fold. Each row holds five chunks; a different chunk is the validation set each time, giving scores s1 to s5 that are averaged."><title>Five rows, one per fold. Each row holds five chunks; a different chunk is the validation set each time, giving scores s1 to s5 that are averaged.</title><desc>Each chunk takes one turn as validation; the five scores give a mean and a spread.</desc>
 <text class="h" x="20" y="22">5-fold cross-validation</text>
 <text class="s m" x="20" y="57">fold 1</text>
 <rect class="bxo" x="90" y="40" width="68" height="20" rx="2"/>

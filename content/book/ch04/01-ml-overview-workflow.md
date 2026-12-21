@@ -8,6 +8,8 @@ ML finds rules from data, not from hand-written code. This section shows the kin
 ## Picture
 ```mermaid
 flowchart LR
+    accTitle: ML Overview & Workflow
+    accDescr: Flowchart: Business pain; Problem formulation; Data collection and preparation; Feature engineering; Split: train / validation / test; Model training; ...
   A["Business pain"] --> B["Problem formulation"]
   B --> C["Data collection and preparation"]
   C --> D["Feature engineering"]
@@ -50,7 +52,7 @@ Spam detective had labeled evidence — each email came with verdict. Remove lab
 Every ML problem lands in one of three families. Divider = kind of evidence you have.
 
 <figure class="dg">
-<svg viewBox="0 0 480 320" role="img" aria-label="A decision tree: labeled data leads to supervised learning, unlabeled data to unsupervised learning, rewards from an environment to reinforcement learning, each with its main tasks.">
+<svg viewBox="0 0 480 320" role="img" aria-label="A decision tree: labeled data leads to supervised learning, unlabeled data to unsupervised learning, rewards from an environment to reinforcement learning, each with its main tasks."><title>A decision tree: labeled data leads to supervised learning, unlabeled data to unsupervised learning, rewards from an environment to reinforcement learning, each with its main tasks.</title><desc>The kind of evidence you have picks the family; the type of answer then picks the task.</desc>
 <defs><marker id="b0401a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bxa" x="120" y="12" width="240" height="36" rx="5"/>
 <text x="240" y="33.9" text-anchor="middle">What evidence do you have?</text>
@@ -139,7 +141,7 @@ Agent takes actions in **environment**. Environment returns **reward** — numbe
 Smallest RL example. Spam startup gives support bot customer complaints. Bot can apologize, offer discount, or escalate to human. Customer rates satisfaction 1 to 5 after each action. That rating = reward. Over thousands of interactions, bot learns which action fits which situation — learned strategy is policy.
 
 <figure class="dg">
-<svg viewBox="0 0 480 236" role="img" aria-label="Reinforcement learning loop: the support bot agent picks an action, the customer environment returns a rating from 1 to 5 as reward, and the bot learns a policy.">
+<svg viewBox="0 0 480 236" role="img" aria-label="Reinforcement learning loop: the support bot agent picks an action, the customer environment returns a rating from 1 to 5 as reward, and the bot learns a policy."><title>Reinforcement learning loop: the support bot agent picks an action, the customer environment returns a rating from 1 to 5 as reward, and the bot learns a policy.</title><desc>The agent acts, the environment answers with a reward, and over many rounds the agent learns a policy.</desc>
 <defs><marker id="b0401b1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="b0401b2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bxa" x="30" y="84" width="140" height="60" rx="5"/>
 <text x="100" y="109.4" text-anchor="middle">Agent</text>
@@ -184,7 +186,7 @@ That is why GPT can exist without humans labeling trillions of tokens. Data labe
 Difference from semi-supervised: semi-supervised needs *some* human labels. Self-supervised needs none. Supervision comes from data structure itself.
 
 <figure class="dg">
-<svg viewBox="0 0 480 290" role="img" aria-label="Three rows: supervised data has a human label on every example; semi-supervised has 200 labeled and 50,000 unlabeled emails; self-supervised takes the label from the text itself, the next word.">
+<svg viewBox="0 0 480 290" role="img" aria-label="Three rows: supervised data has a human label on every example; semi-supervised has 200 labeled and 50,000 unlabeled emails; self-supervised takes the label from the text itself, the next word."><title>Three rows: supervised data has a human label on every example; semi-supervised has 200 labeled and 50,000 unlabeled emails; self-supervised takes the label from the text itself, the next word.</title><desc>Labels go from all human-made, to a few human-made, to none: in self-supervised learning the data makes its own label.</desc>
 <defs><marker id="b0401c1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="22">Supervised</text>
 <rect class="bxa" x="20" y="32" width="30" height="28" rx="5"/>
@@ -272,7 +274,7 @@ Every ML algorithm has inductive bias. Built into its DNA.
 **Decision trees** assume world can be split by axis-aligned cuts. "If income > 50K and age &lt; 30, approve." Each split runs parallel to one axis. If true boundary is diagonal across features, tree needs many splits to approximate it — like staircase drawing of diagonal line.
 
 <figure class="dg">
-<svg viewBox="0 0 480 290" role="img" aria-label="Two plots with the same points split by a diagonal boundary. A linear model fits it with one straight line. A decision tree needs a staircase of many axis-aligned cuts.">
+<svg viewBox="0 0 480 290" role="img" aria-label="Two plots with the same points split by a diagonal boundary. A linear model fits it with one straight line. A decision tree needs a staircase of many axis-aligned cuts."><title>Two plots with the same points split by a diagonal boundary. A linear model fits it with one straight line. A decision tree needs a staircase of many axis-aligned cuts.</title><desc>Same data, two biases: one straight line fits a diagonal boundary; a tree must build it as a staircase.</desc>
 <text class="h" x="20" y="22">Linear model</text>
 <text class="h" x="260" y="22">Decision tree</text>
 <text class="s m" x="20" y="40">assumes a straight line</text>
@@ -404,7 +406,7 @@ Before code, run three feasibility checks. Any "no" means stop and fix. First: d
 Set baseline before any ML. Dumbest credible churn strategy: predict "no churn" for everyone. At 5% churn rate, that gives 95% accuracy and catches zero churners. Slightly smarter rule: flag anyone whose usage dropped more than 50% last month. Maybe 40% recall, 30% precision. ML model must beat these to deserve existence.
 
 <figure class="dg">
-<svg viewBox="0 0 480 226" role="img" aria-label="Bar chart of two baselines. Predicting no churn for everyone gives 95% accuracy but 0% recall. Flagging a usage drop over 50% gives about 40% recall and 30% precision.">
+<svg viewBox="0 0 480 226" role="img" aria-label="Bar chart of two baselines. Predicting no churn for everyone gives 95% accuracy but 0% recall. Flagging a usage drop over 50% gives about 40% recall and 30% precision."><title>Bar chart of two baselines. Predicting no churn for everyone gives 95% accuracy but 0% recall. Flagging a usage drop over 50% gives about 40% recall and 30% precision.</title><desc>The do-nothing baseline looks 95% accurate yet catches no churner; the simple rule catches some.</desc>
 <text class="h" x="20" y="22">Baselines the model must beat</text>
 <text class="s m" x="20" y="48">Predict "no churn" for everyone</text>
 <text class="s" x="20" y="70">accuracy</text>
@@ -498,7 +500,7 @@ X_train, X_val, y_train, y_val = train_test_split(
 `stratify=y` keeps roughly same 7% churn rate in each split. Without it, random chance can dump most churners into one split and starve another. Evaluation becomes meaningless.
 
 <figure class="dg">
-<svg viewBox="0 0 480 246" role="img" aria-label="One table is split 80/20 into temp and test, then temp is split 75/25 into train and validation, giving 60%, 20% and 20%.">
+<svg viewBox="0 0 480 246" role="img" aria-label="One table is split 80/20 into temp and test, then temp is split 75/25 into train and validation, giving 60%, 20% and 20%."><title>One table is split 80/20 into temp and test, then temp is split 75/25 into train and validation, giving 60%, 20% and 20%.</title><desc>Two calls to train_test_split turn one table into 60% train, 20% validation and 20% test.</desc>
 <defs><marker id="b0401f1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="22">Two splits give three sets</text>
 <rect class="bx" x="20" y="34" width="440" height="30" rx="5"/>
@@ -555,7 +557,7 @@ Logistic regression needs scaled features because magnitude differences matter t
 For iterative models like gradient boosting, watch loss curves. Plot training loss and validation loss over iterations. If training loss keeps falling while validation loss rises, model is memorizing training set instead of learning general patterns. That is overfitting — central enemy. Stop earlier or cut complexity.
 
 <figure class="dg">
-<svg viewBox="0 0 480 256" role="img" aria-label="Sketch of loss against iterations. Training loss keeps falling. Validation loss falls, reaches a low point, then rises: that rise is overfitting, so stop at the low point.">
+<svg viewBox="0 0 480 256" role="img" aria-label="Sketch of loss against iterations. Training loss keeps falling. Validation loss falls, reaches a low point, then rises: that rise is overfitting, so stop at the low point."><title>Sketch of loss against iterations. Training loss keeps falling. Validation loss falls, reaches a low point, then rises: that rise is overfitting, so stop at the low point.</title><desc>When training loss keeps falling but validation loss turns up, the model is memorizing: stop at the low point.</desc>
 <line class="ln" x1="60" y1="30" x2="60" y2="212"/>
 <line class="ln" x1="60" y1="212" x2="456" y2="212"/>
 <text class="s m" x="20" y="24">loss</text>
@@ -687,7 +689,7 @@ X_test_scaled  = scaler.transform(X_test)
 ```
 
 <figure class="dg">
-<svg viewBox="0 0 480 296" role="img" aria-label="Top: the scaler is fit on all rows, so test rows leak their mean and spread into training. Bottom: split first, fit the scaler on train only, then use the same numbers to transform test.">
+<svg viewBox="0 0 480 296" role="img" aria-label="Top: the scaler is fit on all rows, so test rows leak their mean and spread into training. Bottom: split first, fit the scaler on train only, then use the same numbers to transform test."><title>Top: the scaler is fit on all rows, so test rows leak their mean and spread into training. Bottom: split first, fit the scaler on train only, then use the same numbers to transform test.</title><desc>Fit preprocessing on the training part only; the test part is only transformed.</desc>
 <defs><marker id="b0401h1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h wa" x="20" y="22">Wrong: fit before split</text>
 <text class="s mono" x="240" y="44" text-anchor="middle">fit_transform(X) sees all rows</text>

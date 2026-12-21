@@ -9,7 +9,7 @@
 Before you open the internals, the DataFrame is a concept: pandas defines it as a 2-dimensional labeled data structure with columns of potentially different types. You can think of it like a spreadsheet or SQL table, or a dict of Series objects. It is not a 2D NumPy ndarray: unlike ndarray, the DataFrame's rows and columns are labeled, and — critically — data alignment is intrinsic, meaning operations between two DataFrames (or a Series and a DataFrame) automatically align on both the index and the columns, with the result carrying the union of the labels. A DataFrame can be created from a dict of 1D ndarrays, lists, dicts, or Series, a 2-D numpy.ndarray, a structured or record ndarray, a Series, or another DataFrame, with optional index and columns arguments. It is generally the most commonly used pandas object. When you need its raw values, `Series.to_numpy()` / `np.asarray(df)` converts it to an ndarray — labels discarded.
 
 <figure class="dg">
-<svg viewBox="0 0 510 330" role="img" aria-label="A DataFrame drawn as a table: an index of row labels 0 to 2 on the left, six named columns A to F, each with its own dtype. np.asarray turns it into a plain grid with no labels.">
+<svg viewBox="0 0 510 330" role="img" aria-label="A DataFrame drawn as a table: an index of row labels 0 to 2 on the left, six named columns A to F, each with its own dtype. np.asarray turns it into a plain grid with no labels."><title>A DataFrame drawn as a table: an index of row labels 0 to 2 on the left, six named columns A to F, each with its own dtype. np.asarray turns it into a plain grid with no labels.</title><desc>Each column keeps its own dtype and every row has a label; np.asarray(df) keeps only the raw grid.</desc>
 <defs><marker id="d143an" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="22">DataFrame: labels + typed columns</text>
 <rect class="bx" x="12" y="40" width="48" height="24" rx="4"/>
@@ -88,7 +88,7 @@ Before you open the internals, the DataFrame is a concept: pandas defines it as 
 - "Data alignment between DataFrame objects automatically align on both the columns and the index (row labels). Again, the resulting object will have the union of the column and row labels."
 
 <figure class="dg">
-<svg viewBox="0 0 480 272" role="img" aria-label="df1 has rows a, b, c and column x. df2 has rows b, c, d and columns x and y. Their sum has rows a to d and columns x and y; only b and c in column x get numbers, every other cell is NaN.">
+<svg viewBox="0 0 480 272" role="img" aria-label="df1 has rows a, b, c and column x. df2 has rows b, c, d and columns x and y. Their sum has rows a to d and columns x and y; only b and c in column x get numbers, every other cell is NaN."><title>df1 has rows a, b, c and column x. df2 has rows b, c, d and columns x and y. Their sum has rows a to d and columns x and y; only b and c in column x get numbers, every other cell is NaN.</title><desc>Addition matches rows and columns by label; the result has the union of both, and cells with no partner become NaN.</desc>
 <text class="h" x="20" y="22">df1 + df2 aligns on labels</text>
 <text class="s mono" x="66" y="52" text-anchor="middle">df1</text>
 <rect class="bxa" x="44" y="60" width="44" height="22" rx="4"/>

@@ -57,7 +57,7 @@ CPython's str internals: PEP 393 flexible representation (1-byte, 2-byte, 4-byte
 - [checked]
 
 <figure class="dg">
-<svg viewBox="0 0 480 220" role="img" aria-label="Bar chart: 10 GB of ASCII text takes 10 GB. Add one BMP character and it takes 20 GB. Add one emoji and it takes 40 GB.">
+<svg viewBox="0 0 480 220" role="img" aria-label="Bar chart: 10 GB of ASCII text takes 10 GB. Add one BMP character and it takes 20 GB. Add one emoji and it takes 40 GB."><title>Bar chart: 10 GB of ASCII text takes 10 GB. Add one BMP character and it takes 20 GB. Add one emoji and it takes 40 GB.</title><desc>Memory scales with the widest character: one emoji in 10 GB of ASCII makes the whole string four times larger.</desc>
 <text class="h" x="20" y="22">10 GB of ASCII text, then one more char</text>
 <text class="s m" x="20" y="62">ASCII only</text>
 <rect class="bxo" x="150" y="46" width="75" height="26"/><text class="s" x="233" y="64">10 GB</text>
@@ -97,7 +97,7 @@ PyUnicodeObject (CPython 3.11+)
 ```
 
 <figure class="dg">
-<svg viewBox="0 0 480 270" role="img" aria-label="Three strings of three characters. 'hi!' uses 1 byte per character, 3 bytes. 'hi€' uses 2 bytes per character, 6 bytes, because € is U+20AC. 'hi' plus U+1F600 uses 4 bytes per character, 12 bytes.">
+<svg viewBox="0 0 480 270" role="img" aria-label="Three strings of three characters. 'hi!' uses 1 byte per character, 3 bytes. 'hi€' uses 2 bytes per character, 6 bytes, because € is U+20AC. 'hi' plus U+1F600 uses 4 bytes per character, 12 bytes."><title>Three strings of three characters. 'hi!' uses 1 byte per character, 3 bytes. 'hi€' uses 2 bytes per character, 6 bytes, because € is U+20AC. 'hi' plus U+1F600 uses 4 bytes per character, 12 bytes.</title><desc>PEP 393 picks one width for the whole string: the widest code point decides, so plain 'h' and 'i' grow too.</desc>
 <text class="h" x="20" y="22">One wide char sets the kind for all</text>
 <text class="s m" x="20" y="50">'hi!': all &lt; 0x100, 1-byte kind</text>
 <rect class="bxo" x="20" y="58" width="30" height="32"/><text class="mono" x="35" y="79" text-anchor="middle">h</text>
@@ -135,7 +135,7 @@ PyUnicodeObject (CPython 3.11+)
 - `surrogateescape` → round-trip file names
 
 <figure class="dg">
-<svg viewBox="0 0 480 340" role="img" aria-label="The int 233 becomes the str 'é' with chr and back with ord. The str becomes the bytes C3 A9 with encode utf-8 and back with decode utf-8. Inside the str, CPython stores the single byte E9 in the 1-byte kind.">
+<svg viewBox="0 0 480 340" role="img" aria-label="The int 233 becomes the str 'é' with chr and back with ord. The str becomes the bytes C3 A9 with encode utf-8 and back with decode utf-8. Inside the str, CPython stores the single byte E9 in the 1-byte kind."><title>The int 233 becomes the str 'é' with chr and back with ord. The str becomes the bytes C3 A9 with encode utf-8 and back with decode utf-8. Inside the str, CPython stores the single byte E9 in the 1-byte kind.</title><desc>chr and ord move between int and str; encode and decode move between str and bytes, and the inner 1-byte form never reaches a file.</desc>
 <defs><marker id="d017a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="d017b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="22">One character, three forms</text>
 <rect class="bx" x="160" y="40" width="160" height="46" rx="6"/>

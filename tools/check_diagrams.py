@@ -4,10 +4,12 @@ Usage: python tools/check_diagrams.py FILE_OR_DIR [...]
 Each diagram is a block like:
     <figure class="dg"><svg viewBox="0 0 W H" role="img" aria-label="...">...</svg>
     <figcaption>Plain words.</figcaption></figure>
-Rules checked: well-formed XML, viewBox width <= 600, role/aria-label, figcaption,
-no blank line inside the block (markdown would break it), no hard-coded colors
-(use the classes in assets/diagrams.css), no <style>/<script>/event attributes,
-unique ids per page, every url(#id) resolves, font-size >= 11.
+Rules checked: well-formed XML, viewBox width <= 600, role/aria-label,
+<title> and <desc> for screen readers, figcaption, no blank line inside the
+block (markdown would break it), no hard-coded colors (use the classes in
+assets/diagrams.css), no <style>/<script>/event attributes, unique ids per page,
+every url(#id) resolves, font-size >= 11. Every mermaid block needs an
+accTitle: line and an accDescr: (or accDescr { ... }) line.
 Exit code 1 if any problem.
 """
 import os, re, sys
@@ -17,6 +19,7 @@ SVGNS = "{http://www.w3.org/2000/svg}"
 COLOR_ATTRS = ("fill", "stroke", "color", "stop-color", "flood-color")
 OK_COLORS = {"none", "currentcolor", "inherit", "transparent", "context-stroke", "context-fill"}
 FIG = re.compile(r'<figure class="dg">(.*?)</figure>', re.S)
+MERMAID = re.compile(r'^```mermaid[ \t]*\n(.*?)^```[ \t]*$', re.M | re.S)
 
 
 def check_file(path):
@@ -55,6 +58,12 @@ def check_file(path):
             errs.append(f"{where}: viewBox width {vb[2]} > 600 (too small on a phone)")
         if root.get("role") != "img" or not root.get("aria-label"):
             errs.append(f"{where}: <svg> needs role=\"img\" and aria-label")
+        title = root.find(SVGNS + "title")
+        if title is None or not "".join(title.itertext()).strip():
+            errs.append(f"{where}: <svg> needs a non-empty <title> for screen readers")
+        desc = root.find(SVGNS + "desc")
+        if desc is None or not "".join(desc.itertext()).strip():
+            errs.append(f"{where}: <svg> needs a non-empty <desc> for screen readers")
         local_ids = set()
         for el in root.iter():
             tag = el.tag.replace(SVGNS, "")
@@ -87,6 +96,14 @@ def check_file(path):
         for kind, ref in local_ids:
             if kind == "ref" and ("id", ref) not in local_ids:
                 errs.append(f"{where}: url(#{ref}) has no matching id in this <svg>")
+    for m in MERMAID.finditer(text):
+        n += 1
+        block = m.group(1)
+        where = f"{path}:{text.count(chr(10), 0, m.start()) + 1}"
+        if not re.search(r"^[ \t]*accTitle[ \t]*:[ \t]*\S", block, re.M):
+            errs.append(f'{where}: mermaid diagram needs a line "accTitle: <title>"')
+        if not re.search(r"^[ \t]*accDescr[ \t]*(:[ \t]*\S|\{)", block, re.M):
+            errs.append(f'{where}: mermaid diagram needs a line "accDescr: <description>" or accDescr {{ ... }}')
     return n, errs
 
 

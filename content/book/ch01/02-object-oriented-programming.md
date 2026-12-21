@@ -6,6 +6,8 @@ OOP gives structure to ML code. This section grows a tiny training framework ste
 ## Picture
 ```mermaid
 flowchart LR
+    accTitle: Object-Oriented Programming
+    accDescr: Flowchart: Spaghetti script globals everywhere; Class encapsulation; Contract ABC or Protocol; Inheritance when framework says so; Composition trainer has optimizer; Patterns ...
   A["Spaghetti script<br/>globals everywhere"] --> B["Class<br/>encapsulation"]
   B --> C["Contract<br/>ABC or Protocol"]
   C --> D["Inheritance<br/>when framework says so"]
@@ -116,7 +118,7 @@ trainer_b.fit(X_train, y_train)
 Each trainer carries own weights, own history, own learning rate. Sealed envelope idea = **encapsulation**. Data and methods live in same place. Bug in `trainer_a`'s history? Problem is in `MiniTrainer`'s methods, not random function three files away.
 
 <figure class="dg">
-<svg viewBox="0 0 500 236" role="img" aria-label="Left: three functions all read and change one shared set of globals. Right: trainer_a and trainer_b each hold their own learning rate, weights and history next to their own methods.">
+<svg viewBox="0 0 500 236" role="img" aria-label="Left: three functions all read and change one shared set of globals. Right: trainer_a and trainer_b each hold their own learning rate, weights and history next to their own methods."><title>Left: three functions all read and change one shared set of globals. Right: trainer_a and trainer_b each hold their own learning rate, weights and history next to their own methods.</title><desc>Globals let every function touch every value; each class instance keeps its own state with its own methods.</desc>
 <defs><marker id="b0102aa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="12" y="20">Script: shared globals</text>
 <rect class="bx" x="12" y="44" width="96" height="32" rx="5"/>
@@ -162,7 +164,7 @@ Entire argument for classes, stripped to bone. Not inheritance, not polymorphism
 **Mutable class attribute trap.** `class Model: layers = []` means every instance shares *same list*. Append in one instance → shows up in all. Always initialize mutable state in `__init__` as `self.layers = []`. Same trap with mutable default arguments — `def __init__(self, items=[])` reuses same list object across calls. Fix: `items=None`, then `self.items = items or []`.
 
 <figure class="dg">
-<svg viewBox="0 0 480 210" role="img" aria-label="Left: layers defined on the class is one list, so m1 and m2 both point to it and an append through m1 shows in m2. Right: self.layers made in __init__ gives each instance its own list.">
+<svg viewBox="0 0 480 210" role="img" aria-label="Left: layers defined on the class is one list, so m1 and m2 both point to it and an append through m1 shows in m2. Right: self.layers made in __init__ gives each instance its own list."><title>Left: layers defined on the class is one list, so m1 and m2 both point to it and an append through m1 shows in m2. Right: self.layers made in __init__ gives each instance its own list.</title><desc>A list on the class is one shared object; a list made in __init__ is new for each instance.</desc>
 <defs><marker id="b0102ba" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="12" y="20">class Model: layers = []</text>
 <rect class="bx" x="16" y="46" width="92" height="32" rx="5"/>
@@ -255,7 +257,7 @@ def evaluate(model: Predictor, X_test, y_test):
 **ABC vs Protocol:** ABC → runtime `isinstance()` checks or base class with default implementations. Protocol → max flexibility, especially third-party classes you can't modify. Newer codebases → Protocol is default.
 
 <figure class="dg">
-<svg viewBox="0 0 500 222" role="img" aria-label="Time runs left to right: write code, mypy check, create the instance, call predict hours later. A Protocol is caught at the mypy check, an ABC when the instance is made, and no contract only when predict is called.">
+<svg viewBox="0 0 500 222" role="img" aria-label="Time runs left to right: write code, mypy check, create the instance, call predict hours later. A Protocol is caught at the mypy check, an ABC when the instance is made, and no contract only when predict is called."><title>Time runs left to right: write code, mypy check, create the instance, call predict hours later. A Protocol is caught at the mypy check, an ABC when the instance is made, and no contract only when predict is called.</title><desc>A Protocol fails at type-check time, an ABC when you build the object, no contract only hours later.</desc>
 <defs><marker id="b0102ca" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="b0102cb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="12" y="22">When is a missing predict() caught?</text>
 <text class="s mono" x="120" y="50" text-anchor="middle">write</text>
@@ -347,7 +349,7 @@ model = TinyNet(784, 256, 10)
 Behind scenes, `nn.Module` uses custom `__setattr__` to intercept every attribute assignment in `__init__`. Write `self.net = nn.Sequential(...)` → detects Module, registers as child. That's how `model.parameters()` recurses into nested modules, finds every learnable weight without manual listing.
 
 <figure class="dg">
-<svg viewBox="0 0 480 318" role="img" aria-label="TinyNet holds net, a Sequential with three children: Linear 784 to 256 with weight 256 by 784 and bias 256, ReLU with no parameters, and Linear 256 to 10 with weight 10 by 256 and bias 10. In total 203,530 numbers.">
+<svg viewBox="0 0 480 318" role="img" aria-label="TinyNet holds net, a Sequential with three children: Linear 784 to 256 with weight 256 by 784 and bias 256, ReLU with no parameters, and Linear 256 to 10 with weight 10 by 256 and bias 10. In total 203,530 numbers."><title>TinyNet holds net, a Sequential with three children: Linear 784 to 256 with weight 256 by 784 and bias 256, ReLU with no parameters, and Linear 256 to 10 with weight 10 by 256 and bias 10. In total 203,530 numbers.</title><desc>__setattr__ registers each child module, so parameters() walks the tree and finds all four tensors.</desc>
 <defs><marker id="b0102da" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bxa" x="16" y="12" width="150" height="34" rx="5"/>
 <text class="mono" x="91" y="33.9" text-anchor="middle">TinyNet</text>
@@ -417,7 +419,7 @@ print(D.__mro__)
 Every class appears once in MRO, always before its parents. `class SGDClassifier(BaseSGD, ClassifierMixin)` in sklearn — this machinery makes it work without ambiguity.
 
 <figure class="dg">
-<svg viewBox="0 0 480 280" role="img" aria-label="Left: the diamond, D inherits from B and C, both inherit from A. Right: the MRO is D, B, C, A, object; each super call goes to the next class in this list, so B calls C, not A.">
+<svg viewBox="0 0 480 280" role="img" aria-label="Left: the diamond, D inherits from B and C, both inherit from A. Right: the MRO is D, B, C, A, object; each super call goes to the next class in this list, so B calls C, not A."><title>Left: the diamond, D inherits from B and C, both inherit from A. Right: the MRO is D, B, C, A, object; each super call goes to the next class in this list, so B calls C, not A.</title><desc>super() follows the MRO line on the right, so B hands over to C, not to its parent A.</desc>
 <defs><marker id="b0102ea" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b0102eb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="b0102ec" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="12" y="22">Inheritance</text>
 <rect class="bx" x="90" y="40" width="60" height="30" rx="5"/>
@@ -546,7 +548,7 @@ trainer_adam = Trainer(AdamOptimizer(lr=0.001))
 No new subclass. No copy-paste. Trainer doesn't know or care which optimizer — calls `self.optimizer.step()`, trusts result. "has-a" relationship: trainer *has* optimizer. *Isn't* optimizer.
 
 <figure class="dg">
-<svg viewBox="0 0 480 360" role="img" aria-label="Top: with inheritance, each optimizer and each data idea needs a new subclass of MiniTrainer. Bottom: with composition, one Trainer holds an optimizer object, and SGDOptimizer or AdamOptimizer plug in through the same step method.">
+<svg viewBox="0 0 480 360" role="img" aria-label="Top: with inheritance, each optimizer and each data idea needs a new subclass of MiniTrainer. Bottom: with composition, one Trainer holds an optimizer object, and SGDOptimizer or AdamOptimizer plug in through the same step method."><title>Top: with inheritance, each optimizer and each data idea needs a new subclass of MiniTrainer. Bottom: with composition, one Trainer holds an optimizer object, and SGDOptimizer or AdamOptimizer plug in through the same step method.</title><desc>Inheritance needs a class per combination; composition swaps one object behind one step() call.</desc>
 <defs><marker id="b0102fa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b0102fb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="12" y="22">Inherit: one class per combo</text>
 <rect class="bx" x="170" y="34" width="140" height="30" rx="5"/>
@@ -596,7 +598,7 @@ Design patterns sound like enterprise Java, but you already use them — every `
 Pattern behind every framework that says "implement this one method, we handle rest." PyTorch `nn.Module`: framework defines `__call__` → runs pre-forward hooks, calls your `forward()`, runs post-forward hooks, manages autograd. You only write `forward()`. Template (skeleton of algorithm) = fixed. You fill variable part.
 
 <figure class="dg">
-<svg viewBox="0 0 480 258" role="img" aria-label="model(x) enters nn.Module __call__, which runs pre-forward hooks, then your forward, then forward hooks, and returns the output. Calling model.forward(x) goes straight to forward and skips the hooks.">
+<svg viewBox="0 0 480 258" role="img" aria-label="model(x) enters nn.Module __call__, which runs pre-forward hooks, then your forward, then forward hooks, and returns the output. Calling model.forward(x) goes straight to forward and skips the hooks."><title>model(x) enters nn.Module __call__, which runs pre-forward hooks, then your forward, then forward hooks, and returns the output. Calling model.forward(x) goes straight to forward and skips the hooks.</title><desc>The framework fixes the order of steps; you only fill in forward(). Calling forward() directly skips the hooks.</desc>
 <defs><marker id="b0102ga" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="b0102gb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker><marker id="b0102gc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bx" x="150" y="10" width="320" height="210" rx="5"/>
 <text class="s m" x="162" y="30">nn.Module.__call__: fixed steps</text>
@@ -659,7 +661,7 @@ Pattern HuggingFace built empire on. `AutoModel.from_pretrained("bert-base-uncas
 Dictionary = **registry**. `from_pretrained()` classmethod = **factory**. Together → load any of hundreds of architectures through single uniform interface. Same pattern powers `AutoTokenizer`, `AutoConfig`. See "Auto" in HuggingFace → think "registry mapping config strings to concrete classes."
 
 <figure class="dg">
-<svg viewBox="0 0 480 326" role="img" aria-label="AutoModel.from_pretrained with bert-base-uncased loads the config, reads model_type bert, looks it up in a registry dict that maps names to classes, gets BertModel, builds it and loads the weights.">
+<svg viewBox="0 0 480 326" role="img" aria-label="AutoModel.from_pretrained with bert-base-uncased loads the config, reads model_type bert, looks it up in a registry dict that maps names to classes, gets BertModel, builds it and loads the weights."><title>AutoModel.from_pretrained with bert-base-uncased loads the config, reads model_type bert, looks it up in a registry dict that maps names to classes, gets BertModel, builds it and loads the weights.</title><desc>The factory reads one string from the config and looks up the class in a dict registry.</desc>
 <defs><marker id="b0102ha" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bxa" x="16" y="12" width="360" height="34" rx="5"/>
 <text class="s mono" x="196" y="33.2" text-anchor="middle">AutoModel.from_pretrained("bert-base-uncased")</text>

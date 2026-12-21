@@ -6,6 +6,8 @@ A model learns from the past. If the past was unfair, the model is unfair too. T
 ## Picture
 ```mermaid
 flowchart LR
+    accTitle: Fairness & Bias Detection
+    accDescr: Flowchart: Biased past decisions (bank spreadsheet); Bias enters data historical, representation, measurement, label, sampling; Model learns bias; Remove protected column? No: ...
   A["Biased past decisions<br/>(bank spreadsheet)"] --> B["Bias enters data<br/>historical, representation,<br/>measurement, label, sampling"]
   B --> C["Model learns bias"]
   C --> D["Remove protected column?<br/>No: proxies remain"]
@@ -70,7 +72,7 @@ Think thermometer reading five degrees low, but only in some rooms. You can cali
 Each entry point needs different fix. Rebalancing training data helps representation bias but not measurement bias. Reweighing samples helps historical bias but not broken labels. No single "debias" button. First step: find where contamination entered. Next: clean that point.
 
 <figure class="dg">
-<svg viewBox="0 0 480 352" role="img" aria-label="The ML pipeline from the past world to the model, with six bias types entering at different stages: historical, sampling and representation, measurement, label and aggregation.">
+<svg viewBox="0 0 480 352" role="img" aria-label="The ML pipeline from the past world to the model, with six bias types entering at different stages: historical, sampling and representation, measurement, label and aggregation."><title>The ML pipeline from the past world to the model, with six bias types entering at different stages: historical, sampling and representation, measurement, label and aggregation.</title><desc>Each bias type enters at a different stage, so each needs a fix at that stage.</desc>
 <defs><marker id="b1601a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="b1601b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="s m" x="90" y="12" text-anchor="middle">pipeline</text>
 <text class="s m" x="345" y="12" text-anchor="middle">where bias enters</text>
@@ -130,7 +132,7 @@ baseline = y.value_counts(normalize=True).max()
 In bank example, proxy model predicts neighborhood with 94% accuracy using only income, credit score, and zip code. Removing neighborhood column did not remove information. Information spread across remaining features, where it is harder to see and harder to audit.
 
 <figure class="dg">
-<svg viewBox="0 0 480 290" role="img" aria-label="The neighborhood column is removed, but income, credit score and zip code feed a proxy model that predicts neighborhood with 94 percent accuracy against a 50 percent baseline.">
+<svg viewBox="0 0 480 290" role="img" aria-label="The neighborhood column is removed, but income, credit score and zip code feed a proxy model that predicts neighborhood with 94 percent accuracy against a 50 percent baseline."><title>The neighborhood column is removed, but income, credit score and zip code feed a proxy model that predicts neighborhood with 94 percent accuracy against a 50 percent baseline.</title><desc>Income, credit score and zip code still carry the neighborhood: a small model recovers it 94% of the time.</desc>
 <defs><marker id="b1601c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b1601d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="22">Remove the column...</text>
 <rect class="bxw dash" x="20" y="36" width="104" height="36" rx="4"/><text class="s m" x="72" y="59" text-anchor="middle">neighborhood</text>
@@ -197,7 +199,7 @@ Neighborhood B (100 applicants, 30 actually qualified):
 TPR gap (0.85 vs 0.60) means qualified applicants from B are much less likely to be approved than equally qualified applicants from A. FPR gap (0.10 vs 0.03) means unqualified applicants from A slip through more often. Equalized odds says both gaps should be zero.
 
 <figure class="dg">
-<svg viewBox="0 0 480 300" role="img" aria-label="Confusion matrices for neighborhoods A and B. A: 51 true positives, 9 false negatives, 4 false positives, 36 true negatives. B: 18, 12, 2, 68. TPR 0.85 vs 0.60, FPR 0.10 vs 0.03.">
+<svg viewBox="0 0 480 300" role="img" aria-label="Confusion matrices for neighborhoods A and B. A: 51 true positives, 9 false negatives, 4 false positives, 36 true negatives. B: 18, 12, 2, 68. TPR 0.85 vs 0.60, FPR 0.10 vs 0.03."><title>Confusion matrices for neighborhoods A and B. A: 51 true positives, 9 false negatives, 4 false positives, 36 true negatives. B: 18, 12, 2, 68. TPR 0.85 vs 0.60, FPR 0.10 vs 0.03.</title><desc>Same model, two neighborhoods: qualified people in B are approved far less often (TPR 0.60 vs 0.85).</desc>
 <text class="s" x="150" y="18" text-anchor="middle">A: 60 of 100 qualified</text>
 <text class="s" x="390" y="18" text-anchor="middle">B: 30 of 100 qualified</text>
 <text class="s m" x="115" y="42" text-anchor="middle">approve</text><text class="s m" x="185" y="42" text-anchor="middle">reject</text>
@@ -259,7 +261,7 @@ Suppose neighborhood A has 15% actual default rate and neighborhood B has 30% ac
 Catch: higher base rate in B forces calibrated model to assign higher risk scores to B applicants on average. More B applicants land above any fixed threshold. Result: more B applicants who *won't* default get flagged high-risk (higher FPR for B). More A applicants who *will* default slip below threshold (higher FNR for A).
 
 <figure class="dg">
-<svg viewBox="0 0 480 300" role="img" aria-label="Sketch of calibrated risk scores: group B, with a 30 percent default rate, sits higher on the score axis than group A, with 15 percent. One threshold flags more of B, raising B's false positives and A's false negatives.">
+<svg viewBox="0 0 480 300" role="img" aria-label="Sketch of calibrated risk scores: group B, with a 30 percent default rate, sits higher on the score axis than group A, with 15 percent. One threshold flags more of B, raising B's false positives and A's false negatives."><title>Sketch of calibrated risk scores: group B, with a 30 percent default rate, sits higher on the score axis than group A, with 15 percent. One threshold flags more of B, raising B's false positives and A's false negatives.</title><desc>A sketch: calibrated scores sit higher for B, so one cut-off flags more of B and lets more A defaulters through.</desc>
 <text class="h" x="20" y="22">One threshold, two score spreads</text>
 <path class="la" d="M50,207 L60,205 L70,201 L80,195 L90,187 L100,176 L110,163 L120,147 L130,131 L140,115 L150,102 L160,93 L170,90 L180,93 L190,102 L200,115 L210,131 L220,147 L230,163 L240,176 L250,187 L260,195 L270,201 L280,205 L290,207 L300,208 L310,209 L320,210 L450,210"/>
 <path class="lw" d="M50,210 L70,210 L80,209 L90,209 L100,208 L110,206 L120,203 L130,200 L140,195 L150,189 L160,181 L170,171 L180,160 L190,148 L200,136 L210,126 L220,117 L230,111 L240,108 L250,109 L260,114 L270,122 L280,132 L290,143 L300,155 L310,167 L320,177 L330,186 L340,193 L350,198 L360,202 L370,205 L380,207 L390,208 L400,209 L420,210 L450,210"/>
@@ -294,7 +296,7 @@ If you force calibration and equal FPR, false negative rates must differ. You ca
 This is exactly what happened in COMPAS debate. ProPublica showed Black defendants who *did not* reoffend were nearly twice as likely to be labeled high-risk as white defendants who did not reoffend. That is unequal false positive rates. Northpointe answered that scores were calibrated — score 7 meant same thing for every race. Both were right. Impossibility theorem says disagreement on at least one metric was guaranteed. Real question was never "is COMPAS fair?" Real question was "which fairness definition matters most when deciding whether someone stays in jail?" That is value judgment, not technical judgment.
 
 <figure class="dg">
-<svg viewBox="0 0 480 290" role="img" aria-label="Triangle of calibration, equal false positive rate and equal false negative rate. When base rates differ you can keep any two corners, never all three. Northpointe checked calibration, ProPublica checked false positive rates.">
+<svg viewBox="0 0 480 290" role="img" aria-label="Triangle of calibration, equal false positive rate and equal false negative rate. When base rates differ you can keep any two corners, never all three. Northpointe checked calibration, ProPublica checked false positive rates."><title>Triangle of calibration, equal false positive rate and equal false negative rate. When base rates differ you can keep any two corners, never all three. Northpointe checked calibration, ProPublica checked false positive rates.</title><desc>COMPAS met calibration but not equal false positive rates; with different base rates it could not meet all three.</desc>
 <line class="ln" x1="222" y1="68" x2="102" y2="208"/>
 <line class="ln" x1="258" y1="68" x2="378" y2="208"/>
 <line class="ln" x1="160" y1="228" x2="320" y2="228"/>
@@ -363,7 +365,7 @@ Two terms first. **Disparate treatment** means intentionally using protected att
 Apply four-fifths rule to bank. Neighborhood A: 70% approval rate. Neighborhood B: 10% approval rate. Ratio = 10% / 70% = 0.14. Threshold = 0.80. Bank fails by landslide.
 
 <figure class="dg">
-<svg viewBox="0 0 480 250" role="img" aria-label="Approval rates: neighborhood A 70 percent, B 10 percent. The four-fifths line sits at 56 percent. The ratio 10 over 70 is 0.14, far below 0.80.">
+<svg viewBox="0 0 480 250" role="img" aria-label="Approval rates: neighborhood A 70 percent, B 10 percent. The four-fifths line sits at 56 percent. The ratio 10 over 70 is 0.14, far below 0.80."><title>Approval rates: neighborhood A 70 percent, B 10 percent. The four-fifths line sits at 56 percent. The ratio 10 over 70 is 0.14, far below 0.80.</title><desc>B's rate must reach at least 80% of A's (56%); at 10% the ratio is only 0.14.</desc>
 <text class="h" x="20" y="22">Four-fifths rule check</text>
 <line class="ln" x1="40" y1="210" x2="260" y2="210"/>
 <rect class="bxa" x="60" y="84" width="70" height="126"/><text class="s ac" x="95" y="78" text-anchor="middle">70%</text>
@@ -459,7 +461,7 @@ Post-processing is most pragmatic option. It works on any model, even one you ca
 My current intuition: in-processing works best when you build from scratch and care about specific fairness definition, pre-processing is safest when you do not control model, and post-processing is emergency lever for deployed systems where disparity is discovered and retraining cannot happen fast enough.
 
 <figure class="dg">
-<svg viewBox="0 0 480 320" role="img" aria-label="Pipeline data, training, model, predictions. Pre-processing reweighs the data, in-processing adds a fairness constraint to training, post-processing sets per-group thresholds on predictions.">
+<svg viewBox="0 0 480 320" role="img" aria-label="Pipeline data, training, model, predictions. Pre-processing reweighs the data, in-processing adds a fairness constraint to training, post-processing sets per-group thresholds on predictions."><title>Pipeline data, training, model, predictions. Pre-processing reweighs the data, in-processing adds a fairness constraint to training, post-processing sets per-group thresholds on predictions.</title><desc>Three places to fix bias: change the data, change the training, or change the decision threshold per group.</desc>
 <defs><marker id="b1601e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="b1601f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bxa" x="20" y="24" width="120" height="44" rx="5"/><text x="80" y="51" text-anchor="middle">data</text>
 <rect class="bxa" x="20" y="112" width="120" height="44" rx="5"/><text x="80" y="139" text-anchor="middle">training</text>
@@ -498,7 +500,7 @@ Gender Shades study shows this vividly. Buolamwini and Gebru tested facial recog
 In practice, intersectional auditing means building combined group labels — "neighborhood B × female × age over 50" — and computing metrics for each combination.
 
 <figure class="dg">
-<svg viewBox="0 0 480 280" role="img" aria-label="Two by two grid of skin tone and gender. Lighter-skinned males have below 1 percent error, darker-skinned females up to 34.7 percent. Single-axis averages show only moderate gaps.">
+<svg viewBox="0 0 480 280" role="img" aria-label="Two by two grid of skin tone and gender. Lighter-skinned males have below 1 percent error, darker-skinned females up to 34.7 percent. Single-axis averages show only moderate gaps."><title>Two by two grid of skin tone and gender. Lighter-skinned males have below 1 percent error, darker-skinned females up to 34.7 percent. Single-axis averages show only moderate gaps.</title><desc>The harm shows only in the combined cell: below 1% error for lighter-skinned men, up to 34.7% for darker-skinned women.</desc>
 <text class="h" x="20" y="22">Gender Shades: error rate by subgroup</text>
 <text class="s m" x="200" y="50" text-anchor="middle">male</text><text class="s m" x="320" y="50" text-anchor="middle">female</text>
 <text class="s m" x="134" y="96" text-anchor="end">lighter</text><text class="s m" x="134" y="166" text-anchor="end">darker</text>

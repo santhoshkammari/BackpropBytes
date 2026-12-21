@@ -19,7 +19,7 @@ Copy-on-Write (CoW) was first introduced in pandas 1.5.0, most optimizations lan
 - New behavior: "Copy-on-Write solves accidentally modifying more than one object, it explicitly disallows this. df is unchanged."
 
 <figure class="dg">
-<svg viewBox="0 0 480 316" role="img" aria-label="Without Copy-on-Write, df foo and subset share one buffer, so setting subset at 0 to 100 also shows 100 in df. With Copy-on-Write, subset is copied on its first write; subset holds 100, 2, 3 and df still holds 1, 2, 3.">
+<svg viewBox="0 0 480 316" role="img" aria-label="Without Copy-on-Write, df foo and subset share one buffer, so setting subset at 0 to 100 also shows 100 in df. With Copy-on-Write, subset is copied on its first write; subset holds 100, 2, 3 and df still holds 1, 2, 3."><title>Without Copy-on-Write, df foo and subset share one buffer, so setting subset at 0 to 100 also shows 100 in df. With Copy-on-Write, subset is copied on its first write; subset holds 100, 2, 3 and df still holds 1, 2, 3.</title><desc>Without CoW one write changes both names; with CoW the write first gives subset its own copy.</desc>
 <defs><marker id="d157a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="d157a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="s mono" x="20" y="22">subset = df[&#x27;foo&#x27;]; subset.iloc[0] = 100</text>
 <text class="h" x="20" y="52">Without CoW</text>
@@ -68,7 +68,7 @@ Copy-on-Write (CoW) was first introduced in pandas 1.5.0, most optimizations lan
 - "In pandas 2.x, a warning mode was available via pd.options.mode.copy_on_write = 'warn'. This option is deprecated in pandas 3.0 and has no effect."
 
 <figure class="dg">
-<svg viewBox="0 0 460 200" role="img" aria-label="Timeline. Copy-on-Write was added as opt-in in 1.5, got most optimizations in 2.0 and all in 2.1, and is the only mode in 3.0. The new string dtype was opt-in in 2.3 via infer_string and is the default in 3.0.">
+<svg viewBox="0 0 460 200" role="img" aria-label="Timeline. Copy-on-Write was added as opt-in in 1.5, got most optimizations in 2.0 and all in 2.1, and is the only mode in 3.0. The new string dtype was opt-in in 2.3 via infer_string and is the default in 3.0."><title>Timeline. Copy-on-Write was added as opt-in in 1.5, got most optimizations in 2.0 and all in 2.1, and is the only mode in 3.0. The new string dtype was opt-in in 2.3 via infer_string and is the default in 3.0.</title><desc>Both changes were opt-in first; 3.0 made CoW the only mode and the str dtype the default.</desc>
 <text class="h" x="20" y="22">From opt-in to only mode</text>
 <text class="s m" x="20" y="52">Copy-on-Write</text>
 <text class="s m" x="20" y="178">string dtype</text>
@@ -110,7 +110,7 @@ Copy-on-Write (CoW) was first introduced in pandas 1.5.0, most optimizations lan
 - "These methods return views when Copy-on-Write is enabled, which provides a significant performance improvement compared to the regular execution."
 
 <figure class="dg">
-<svg viewBox="0 0 460 302" role="img" aria-label="Top: df2 equals df.reset_index keeps df alive, both share the data, so a write to df2 must copy first. Bottom: rebinding df to df.reset_index drops the old df, only one owner is left, so a write needs no copy.">
+<svg viewBox="0 0 460 302" role="img" aria-label="Top: df2 equals df.reset_index keeps df alive, both share the data, so a write to df2 must copy first. Bottom: rebinding df to df.reset_index drops the old df, only one owner is left, so a write needs no copy."><title>Top: df2 equals df.reset_index keeps df alive, both share the data, so a write to df2 must copy first. Bottom: rebinding df to df.reset_index drops the old df, only one owner is left, so a write needs no copy.</title><desc>A lazy copy shares data until a write; it only has to copy if another live object still shares that data.</desc>
 <defs><marker id="d157c1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="d157c2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="22">Lazy copy: who still holds the data?</text>
 <text class="s mono" x="20" y="48">df2 = df.reset_index(drop=True)</text>

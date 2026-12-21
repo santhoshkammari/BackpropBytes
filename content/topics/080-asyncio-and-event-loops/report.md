@@ -22,7 +22,7 @@ The event loop is the heart of asyncio: it holds a collection of jobs, takes one
 - "If there are no more jobs pending execution, the event loop is smart enough to rest and avoid needlessly wasting CPU cycles, and will come back when there's more work to be done, such as when I/O operations complete or timers expire."
 
 <figure class="dg">
-<svg viewBox="0 0 480 284" role="img" aria-label="The event loop takes one ready job and runs it until it pauses at an await or completes. A paused job waits on I/O or a timer. With nothing ready, the loop rests in select until the OS reports a socket ready, then the waiting job is resumed into the ready queue.">
+<svg viewBox="0 0 480 284" role="img" aria-label="The event loop takes one ready job and runs it until it pauses at an await or completes. A paused job waits on I/O or a timer. With nothing ready, the loop rests in select until the OS reports a socket ready, then the waiting job is resumed into the ready queue."><title>The event loop takes one ready job and runs it until it pauses at an await or completes. A paused job waits on I/O or a timer. With nothing ready, the loop rests in select until the OS reports a socket ready, then the waiting job is resumed into the ready queue.</title><desc>One job runs at a time; a job gives control back only when it pauses, and the loop sleeps in select() when nothing is ready.</desc>
 <defs><marker id="d103a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="d103b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="s m" x="20" y="32">ready jobs</text>
 <rect class="bx" x="20" y="40" width="200" height="50" rx="5"/>
@@ -62,7 +62,7 @@ The event loop is the heart of asyncio: it holds a collection of jobs, takes one
   3. `asyncio.create_task()` — concurrent execution as Tasks: "Note that expected output now shows that the snippet runs 1 second faster than before."
 
 <figure class="dg">
-<svg viewBox="0 0 480 228" role="img" aria-label="Timeline of the docs example with a 1 second and a 2 second sleep. Awaiting them one after the other takes 3 seconds. Making both tasks first lets them sleep at the same time, so it takes 2 seconds.">
+<svg viewBox="0 0 480 228" role="img" aria-label="Timeline of the docs example with a 1 second and a 2 second sleep. Awaiting them one after the other takes 3 seconds. Making both tasks first lets them sleep at the same time, so it takes 2 seconds."><title>Timeline of the docs example with a 1 second and a 2 second sleep. Awaiting them one after the other takes 3 seconds. Making both tasks first lets them sleep at the same time, so it takes 2 seconds.</title><desc>Two awaits in a row add their sleeps; two tasks sleep at the same time, so the run is 1 s shorter.</desc>
 <text class="h" x="20" y="22">await one, then the other</text><text class="s wa" x="460" y="22" text-anchor="end">total 3 s</text>
 <text class="s" x="20" y="47">1 s job</text><rect class="bxa" x="100" y="32" width="120" height="22"/><text class="s" x="160" y="47" text-anchor="middle">hello</text>
 <text class="s" x="20" y="75">2 s job</text><rect class="bxa" x="220" y="60" width="240" height="22"/><text class="s" x="340" y="75" text-anchor="middle">world</text>
@@ -92,7 +92,7 @@ The event loop is the heart of asyncio: it holds a collection of jobs, takes one
 - "The future is set to done, the task that added itself before with `add_done_callback()` rises up back to life, and calls `.send()` on the coroutine which resumes the inner-most coroutine (because of the `await` chain)."
 
 <figure class="dg">
-<svg viewBox="0 0 480 330" role="img" aria-label="Sequence: the coroutine finds no data on recv and awaits a new future. The loop adds the socket to rlist and calls select, which waits. When the socket is ready the loop sets the future to done, and the done callback calls send on the coroutine, which resumes.">
+<svg viewBox="0 0 480 330" role="img" aria-label="Sequence: the coroutine finds no data on recv and awaits a new future. The loop adds the socket to rlist and calls select, which waits. When the socket is ready the loop sets the future to done, and the done callback calls send on the coroutine, which resumes."><title>Sequence: the coroutine finds no data on recv and awaits a new future. The loop adds the socket to rlist and calls select, which waits. When the socket is ready the loop sets the future to done, and the done callback calls send on the coroutine, which resumes.</title><desc>Time runs down: a socket that is not ready parks the coroutine on a future, and select() is what wakes it.</desc>
 <defs><marker id="d103c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bx" x="15" y="10" width="130" height="30" rx="5"/><text class="s" x="80" y="30" text-anchor="middle">task + coroutine</text>
 <rect class="bx" x="175" y="10" width="130" height="30" rx="5"/><text class="s" x="240" y="30" text-anchor="middle">event loop</text>

@@ -68,7 +68,7 @@ Codec errors: `UnicodeDecodeError`, `UnicodeEncodeError`. The 6 error handlers. 
 | `surrogateescape` | U+DC80–U+DCFF | Raw bytes |
 
 <figure class="dg">
-<svg viewBox="0 0 480 278" role="img" aria-label="'café' encoded to ASCII with each error handler: strict raises UnicodeEncodeError, ignore gives b'caf', replace gives b'caf?', backslashreplace gives b'caf\xe9', xmlcharrefreplace gives b'caf&amp;#233;', namereplace gives the character name escape.">
+<svg viewBox="0 0 480 278" role="img" aria-label="'café' encoded to ASCII with each error handler: strict raises UnicodeEncodeError, ignore gives b'caf', replace gives b'caf?', backslashreplace gives b'caf\xe9', xmlcharrefreplace gives b'caf&amp;#233;', namereplace gives the character name escape."><title>'café' encoded to ASCII with each error handler: strict raises UnicodeEncodeError, ignore gives b'caf', replace gives b'caf?', backslashreplace gives b'caf\xe9', xmlcharrefreplace gives b'caf&amp;#233;', namereplace gives the character name escape.</title><desc>The same unencodable é under each handler: only strict stops; the others drop it, swap it, or write an escape.</desc>
 <defs><marker id="d018a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="22">'café'.encode('ascii', errors=…)</text>
 <text class="s m" x="20" y="44">é is U+00E9: not in ASCII</text>
@@ -95,7 +95,7 @@ codecs.decode(obj, encoding, errors)
 ```
 
 <figure class="dg">
-<svg viewBox="0 0 480 320" role="img" aria-label="The bytes 63 61 66 E9 decoded as UTF-8. E9 starts a 3-byte sequence but the data ends. strict raises UnicodeDecodeError, ignore gives 'caf', replace gives 'caf' plus U+FFFD, backslashreplace gives 'caf\xe9', surrogateescape gives 'caf\udce9', and xmlcharrefreplace and namereplace raise TypeError.">
+<svg viewBox="0 0 480 320" role="img" aria-label="The bytes 63 61 66 E9 decoded as UTF-8. E9 starts a 3-byte sequence but the data ends. strict raises UnicodeDecodeError, ignore gives 'caf', replace gives 'caf' plus U+FFFD, backslashreplace gives 'caf\xe9', surrogateescape gives 'caf\udce9', and xmlcharrefreplace and namereplace raise TypeError."><title>The bytes 63 61 66 E9 decoded as UTF-8. E9 starts a 3-byte sequence but the data ends. strict raises UnicodeDecodeError, ignore gives 'caf', replace gives 'caf' plus U+FFFD, backslashreplace gives 'caf\xe9', surrogateescape gives 'caf\udce9', and xmlcharrefreplace and namereplace raise TypeError.</title><desc>Decoding the same broken bytes: replace marks the hole with U+FFFD, surrogateescape keeps the raw byte, and the two XML/name handlers do not work for decoding at all.</desc>
 <defs><marker id="d018b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="22">b'caf\xe9'.decode('utf-8', errors=…)</text>
 <rect class="bx" x="20" y="34" width="40" height="28"/><text class="s mono" x="40" y="53" text-anchor="middle">63</text>
@@ -134,7 +134,7 @@ path = os.fsdecode(b'/tmp/\xff'.decode('utf-8', errors='surrogateescape'))
 Unpaired surrogates are illegal in UTF-8. `surrogateescape` uses U+DC80–U+DCFF as the escape hatch for file names.
 
 <figure class="dg">
-<svg viewBox="0 0 480 320" role="img" aria-label="The bytes /tmp/ plus FF decode with surrogateescape to the str /tmp/ plus U+DCFF. os.fsencode turns it back into the same bytes. A strict UTF-8 encode of that str fails with surrogates not allowed.">
+<svg viewBox="0 0 480 320" role="img" aria-label="The bytes /tmp/ plus FF decode with surrogateescape to the str /tmp/ plus U+DCFF. os.fsencode turns it back into the same bytes. A strict UTF-8 encode of that str fails with surrogates not allowed."><title>The bytes /tmp/ plus FF decode with surrogateescape to the str /tmp/ plus U+DCFF. os.fsencode turns it back into the same bytes. A strict UTF-8 encode of that str fails with surrogates not allowed.</title><desc>surrogateescape hides each bad byte as a lone surrogate so the exact bytes come back on encode; a plain UTF-8 encode refuses it.</desc>
 <defs><marker id="d018c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="d018d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="22">surrogateescape round trip</text>
 <rect class="bx" x="20" y="38" width="200" height="40" rx="6"/><text class="mono" x="120" y="63" text-anchor="middle">b'/tmp/\xff'</text>

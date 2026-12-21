@@ -39,7 +39,7 @@ What kills Python codebases is rarely a single bug — it's a cluster of small d
 - [checked]
 
 <figure class="dg">
-<svg viewBox="0 0 480 266" role="img" aria-label="High coupling: five modules all linked to each other, so a change in A can break B, C, D and E. Low coupling: modules talk only through one interface, so a change in A stays in A.">
+<svg viewBox="0 0 480 266" role="img" aria-label="High coupling: five modules all linked to each other, so a change in A can break B, C, D and E. Low coupling: modules talk only through one interface, so a change in A stays in A."><title>High coupling: five modules all linked to each other, so a change in A can break B, C, D and E. Low coupling: modules talk only through one interface, so a change in A stays in A.</title><desc>With many links a change ripples to every module; behind one interface it stays put.</desc>
 <text class="h" x="20" y="24">High coupling</text>
 <path class="ln" d="M125,65 L50,135 M125,65 L200,135 M125,65 L70,205 M125,65 L180,205 M50,135 L200,135 M50,135 L70,205 M50,135 L180,205 M200,135 L70,205 M200,135 L180,205 M70,205 L180,205"/>
 <rect class="fb" x="95" y="50" width="60" height="30" rx="4"/><rect class="bxw" x="95" y="50" width="60" height="30" rx="4"/><text x="125" y="70" text-anchor="middle">A</text>
@@ -76,7 +76,7 @@ What kills Python codebases is rarely a single bug — it's a cluster of small d
 - [checked]
 
 <figure class="dg">
-<svg viewBox="0 0 480 272" role="img" aria-label="Class variable: a1 and a2 both find items on class A, so they share one list and a1.items.append('x') shows up in a2.items. Instance variable set in __init__: a1 and a2 each have their own list.">
+<svg viewBox="0 0 480 272" role="img" aria-label="Class variable: a1 and a2 both find items on class A, so they share one list and a1.items.append('x') shows up in a2.items. Instance variable set in __init__: a1 and a2 each have their own list."><title>Class variable: a1 and a2 both find items on class A, so they share one list and a1.items.append('x') shows up in a2.items. Instance variable set in __init__: a1 and a2 each have their own list.</title><desc>A list set on the class is one object every instance reaches; a list set in __init__ is one per instance.</desc>
 <defs><marker id="d033a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="18" y="24">Class variable</text>
 <text class="s mono m" x="18" y="44">class A: items = []</text>
@@ -120,7 +120,7 @@ What kills Python codebases is rarely a single bug — it's a cluster of small d
 - [checked]
 
 <figure class="dg">
-<svg viewBox="0 0 480 290" role="img" aria-label="def f(arg=[]) makes one list when def runs and stores it in f.__defaults__. Each call appends to that same list: call 1 returns [1], call 2 returns [1, 1], call 3 returns [1, 1, 1]. With arg=None and a new list inside, every call returns [1].">
+<svg viewBox="0 0 480 290" role="img" aria-label="def f(arg=[]) makes one list when def runs and stores it in f.__defaults__. Each call appends to that same list: call 1 returns [1], call 2 returns [1, 1], call 3 returns [1, 1, 1]. With arg=None and a new list inside, every call returns [1]."><title>def f(arg=[]) makes one list when def runs and stores it in f.__defaults__. Each call appends to that same list: call 1 returns [1], call 2 returns [1, 1], call 3 returns [1, 1, 1]. With arg=None and a new list inside, every call returns [1].</title><desc>The default list is built once, at def time, so every call keeps adding to the same list.</desc>
 <defs><marker id="d033b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="s mono" x="18" y="22">def f(arg=[]): arg.append(1); return arg</text>
 <rect class="bx" x="18" y="36" width="170" height="50" rx="5"/><text x="103" y="56" text-anchor="middle">function f</text><text class="s mono" x="103" y="76" text-anchor="middle">__defaults__</text>

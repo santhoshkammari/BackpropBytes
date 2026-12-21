@@ -8,6 +8,8 @@ High dimensions break distances, speed and plots. Real data lives on a lower-dim
 ## Picture
 ```mermaid
 flowchart TD
+    accTitle: Dimensionality Reduction
+    accDescr: Flowchart: Too many features curse of dimensionality; Manifold hypothesis data lives on a low-D surface; PCA linear: rotate, keep top variance; t-SNE 2D pictures only; UMAP ...
   A["Too many features<br/>curse of dimensionality"] --> B["Manifold hypothesis<br/>data lives on a low-D surface"]
   B --> C["PCA<br/>linear: rotate, keep top variance"]
   B --> D["t-SNE<br/>2D pictures only"]
@@ -55,7 +57,7 @@ for d in [2, 10, 100, 1000]:
 Run code. Watch std/mean shrink toward zero. In 1000 dimensions, farthest pair and nearest pair are almost same distance. This is **distance concentration**. Pattern clean: relative spread of distances scales roughly as 1/√d. More dimensions. Less discrimination.
 
 <figure class="dg">
-<svg viewBox="0 0 480 300" role="img" aria-label="Two bar charts. Corner to corner distance of the unit cube grows as square root of d: 1, 1.41, 1.73 and 10 for d equal 1, 2, 3 and 100. Spread over mean of all pairwise distances shrinks: 0.47, 0.19, 0.06 and 0.02 for d equal 2, 10, 100 and 1000.">
+<svg viewBox="0 0 480 300" role="img" aria-label="Two bar charts. Corner to corner distance of the unit cube grows as square root of d: 1, 1.41, 1.73 and 10 for d equal 1, 2, 3 and 100. Spread over mean of all pairwise distances shrinks: 0.47, 0.19, 0.06 and 0.02 for d equal 2, 10, 100 and 1000."><title>Two bar charts. Corner to corner distance of the unit cube grows as square root of d: 1, 1.41, 1.73 and 10 for d equal 1, 2, 3 and 100. Spread over mean of all pairwise distances shrinks: 0.47, 0.19, 0.06 and 0.02 for d equal 2, 10, 100 and 1000.</title><desc>Distances grow with d, but their spread shrinks, so in 1000-D every point is about equally far from every other.</desc>
 <text class="h" x="20" y="24">Corner-to-corner distance = √d</text>
 <text class="s m" x="20" y="52">d=1</text>
 <rect class="bxa" x="84" y="41" width="34" height="14"/>
@@ -103,7 +105,7 @@ Answer is **manifold hypothesis**. Name sounds fancy. Idea simple. Real high-dim
 Picture Swiss roll. Take flat 2D sheet and curl it in 3D space. Data points live in 3D, but *real* structure — relationships between points — is 2D. Two points far apart in 3D — one outside roll, one inside — may be close when you unroll sheet. 2D surface is manifold.
 
 <figure class="dg">
-<svg viewBox="0 0 480 290" role="img" aria-label="A Swiss roll seen from the side as a spiral. Points A and B sit on neighbor layers, close in 3D. Unrolled into a flat strip, A and B are far apart along the sheet.">
+<svg viewBox="0 0 480 290" role="img" aria-label="A Swiss roll seen from the side as a spiral. Points A and B sit on neighbor layers, close in 3D. Unrolled into a flat strip, A and B are far apart along the sheet."><title>A Swiss roll seen from the side as a spiral. Points A and B sit on neighbor layers, close in 3D. Unrolled into a flat strip, A and B are far apart along the sheet.</title><desc>In 3D, A and B look like neighbors; on the unrolled sheet they are far apart. The sheet is the 2D manifold.</desc>
 <defs><marker id="b0602b1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker><marker id="b0602b2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <path class="la" d="M135,150 L135.5,149.4 L135.9,148.7 L136.2,148 L136.6,147.2 L136.8,146.4 L137,145.5 L137.2,144.6 L137.3,143.7 L137.3,142.7 L137.2,141.8 L137.1,140.8 L136.9,139.8 L136.6,138.7 L136.2,137.7 L135.8,136.7 L135.3,135.7 L134.6,134.7 L133.9,133.8 L133.2,132.8 L132.3,131.9 L131.4,131.1 L130.4,130.3 L129.3,129.5 L128.2,128.9 L126.9,128.2 L125.7,127.7 L124.3,127.2 L122.9,126.8 L121.5,126.5 L120,126.3 L118.5,126.2 L116.9,126.2 L115.4,126.2 L113.8,126.4 L112.2,126.7 L110.5,127.1 L108.9,127.6 L107.3,128.2 L105.8,129 L104.2,129.8 L102.7,130.8 L101.2,131.8 L99.8,133 L98.4,134.3 L97.1,135.7 L95.9,137.2 L94.7,138.8 L93.7,140.4 L92.7,142.2 L91.8,144 L91.1,146 L90.4,147.9 L89.9,150 L89.5,152.1 L89.2,154.3 L89,156.5 L89,158.7 L89.1,161 L89.4,163.2 L89.8,165.5 L90.4,167.8 L91.1,170 L91.9,172.3 L92.9,174.5 L94.1,176.7 L95.4,178.8 L96.8,180.8 L98.4,182.8 L100.1,184.7 L101.9,186.5 L103.9,188.2 L106,189.9 L108.2,191.3 L110.6,192.7 L113,194 L115.5,195.1 L118.1,196 L120.8,196.8 L123.6,197.4 L126.4,197.9 L129.3,198.2 L132.2,198.3 L135.2,198.3 L138.1,198.1 L141.1,197.7 L144.1,197.1 L147,196.3 L150,195.3 L152.9,194.1 L155.7,192.8 L158.5,191.3 L161.2,189.6 L163.8,187.7 L166.3,185.6 L168.8,183.4 L171.1,181 L173.2,178.5 L175.2,175.8 L177.1,173 L178.8,170 L180.4,166.9 L181.7,163.7 L182.9,160.4 L183.9,157 L184.7,153.5 L185.3,150 L185.6,146.4 L185.8,142.8 L185.7,139.1 L185.4,135.4 L184.9,131.7 L184.2,128 L183.2,124.4 L182,120.7 L180.6,117.2 L178.9,113.7 L177,110.3 L175,106.9 L172.7,103.7 L170.2,100.6 L167.5,97.7 L164.6,94.9 L161.5,92.2 L158.2,89.7 L154.8,87.5 L151.2,85.4 L147.5,83.5 L143.6,81.8 L139.7,80.4 L135.6,79.1 L131.4,78.2 L127.2,77.4 L122.8,77 L118.5,76.7 L114.1,76.8 L109.7,77.1 L105.2,77.7 L100.8,78.5 L96.5,79.7 L92.1,81 L87.9,82.7 L83.7,84.6 L79.6,86.8 L75.7,89.2 L71.8,91.9 L68.1,94.8 L64.6,98 L61.3,101.3 L58.1,104.9 L55.1,108.7 L52.4,112.7 L49.9,116.9 L47.6,121.3 L45.6,125.8 L43.8,130.4 L42.3,135.1 L41.1,140 L40.2,145 L39.6,150"/>
 <circle class="fa" cx="125" cy="77.2" r="6"/>
@@ -222,7 +224,7 @@ print(np.round(eigenvectors[:, 0], 4))
 Look at eigenvalues. First one (2966.2) crushes other two (2.0 and 0.05). So 99.93% of variance in this 3-feature dataset lives along one direction. Data cloud is not sphere. Data cloud is cigar. We started with 3 features. Data screams: one dimension.
 
 <figure class="dg">
-<svg viewBox="0 0 480 300" role="img" aria-label="The four centered products plotted by page time and purchases lie almost on one line. PC1 runs along that line; PC2 is short and perpendicular.">
+<svg viewBox="0 0 480 300" role="img" aria-label="The four centered products plotted by page time and purchases lie almost on one line. PC1 runs along that line; PC2 is short and perpendicular."><title>The four centered products plotted by page time and purchases lie almost on one line. PC1 runs along that line; PC2 is short and perpendicular.</title><desc>The cloud is a cigar, not a ball: one direction, PC1, holds almost all the spread.</desc>
 <defs><marker id="b0602d1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="b0602d2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker></defs>
 <line class="gr" x1="120" y1="150" x2="370" y2="150"/>
 <line class="gr" x1="240" y1="30" x2="240" y2="270"/>
@@ -265,7 +267,7 @@ print("PC1 scores:", np.round(pc1, 1))
 That is PCA. Center data. Compute covariance matrix. Find eigenvectors. Project onto top k. Everything else is optimization, numerics, and practical advice.
 
 <figure class="dg">
-<svg viewBox="0 0 480 400" role="img" aria-label="PCA in four steps with shapes: X of 4 products by 3 features is centered, giving a 4 by 3 matrix whose values are shown; covariance C is 3 by 3; eigh gives V 3 by 3 and sorted eigenvalues; projecting on the first eigenvector gives 4 scores, negative for A and B, positive for C and D.">
+<svg viewBox="0 0 480 400" role="img" aria-label="PCA in four steps with shapes: X of 4 products by 3 features is centered, giving a 4 by 3 matrix whose values are shown; covariance C is 3 by 3; eigh gives V 3 by 3 and sorted eigenvalues; projecting on the first eigenvector gives 4 scores, negative for A and B, positive for C and D."><title>PCA in four steps with shapes: X of 4 products by 3 features is centered, giving a 4 by 3 matrix whose values are shown; covariance C is 3 by 3; eigh gives V 3 by 3 and sorted eigenvalues; projecting on the first eigenvector gives 4 scores, negative for A and B, positive for C and D.</title><desc>Center, covariance, eigenvectors, project: the 4×3 table turns into one score per product.</desc>
 <defs><marker id="b0602c1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="b0602c2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bx" x="20" y="16" width="220" height="54" rx="5"/>
 <text class="s" x="130" y="38.8" text-anchor="middle">X: 4 products</text>
@@ -358,7 +360,7 @@ print(np.round(Vt[0], 4))
 Right singular vectors — rows of Vᵀ — are principal component directions. Singular values σᵢ relate to eigenvalues by λᵢ = σᵢ² / (n − 1). Same answer. Better numerics. No covariance matrix build.
 
 <figure class="dg">
-<svg viewBox="0 0 480 300" role="img" aria-label="SVD shapes for the 4 by 3 centered data: X equals U of shape 4 by 3 times diagonal Sigma 3 by 3 times V transpose 3 by 3. Rows of V transpose are the PC directions, and eigenvalue i equals sigma i squared over n minus 1. Building X transpose X for 20,000 features would need 400 million entries.">
+<svg viewBox="0 0 480 300" role="img" aria-label="SVD shapes for the 4 by 3 centered data: X equals U of shape 4 by 3 times diagonal Sigma 3 by 3 times V transpose 3 by 3. Rows of V transpose are the PC directions, and eigenvalue i equals sigma i squared over n minus 1. Building X transpose X for 20,000 features would need 400 million entries."><title>SVD shapes for the 4 by 3 centered data: X equals U of shape 4 by 3 times diagonal Sigma 3 by 3 times V transpose 3 by 3. Rows of V transpose are the PC directions, and eigenvalue i equals sigma i squared over n minus 1. Building X transpose X for 20,000 features would need 400 million entries.</title><desc>SVD works on X itself; the rows of Vᵀ are the PC directions and λᵢ = σᵢ² / (n − 1).</desc>
 <defs><marker id="b0602e1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bxa" x="30" y="60" width="14" height="14"/>
 <rect class="bxa" x="44" y="60" width="14" height="14"/>
@@ -466,7 +468,7 @@ print(f"Reconstruction MSE: {mse:.4f}")
 Pragmatic rule: **keep enough components to reach 90–95% cumulative explained variance**. Then validate on real downstream task. If classification accuracy holds, compression worked. If not, raise threshold.
 
 <figure class="dg">
-<svg viewBox="0 0 480 290" role="img" aria-label="Sketch of a scree plot: bars of explained variance ratio fall fast and flatten after an elbow; the cumulative line rises and crosses the 95 percent line at the number of components to keep.">
+<svg viewBox="0 0 480 290" role="img" aria-label="Sketch of a scree plot: bars of explained variance ratio fall fast and flatten after an elbow; the cumulative line rises and crosses the 95 percent line at the number of components to keep."><title>Sketch of a scree plot: bars of explained variance ratio fall fast and flatten after an elbow; the cumulative line rises and crosses the 95 percent line at the number of components to keep.</title><desc>Bars fall then flatten at the elbow; keep the first k where the cumulative line crosses 90 to 95%.</desc>
 <line class="ln" x1="56" y1="240" x2="456" y2="240"/>
 <line class="ln" x1="56" y1="240" x2="56" y2="34"/>
 <text class="s m" x="62" y="38">variance</text>
@@ -617,7 +619,7 @@ In 100 dimensions, one point can have dozens of roughly equidistant neighbors. H
 Student's t-distribution has **heavier tails** than Gaussian. Points moderately far apart in high-D get pushed much farther apart in 2D embedding. This creates breathing room — clusters separate, local neighborhoods survive, blob collapse stops. Heavy tails add extra lanes to highway.
 
 <figure class="dg">
-<svg viewBox="0 0 480 280" role="img" aria-label="Two kernels plotted against distance, both 1 at distance 0. The Gaussian drops to almost 0 by distance 3. The Student t with one degree of freedom, 1 over 1 plus d squared, is still 0.1 at distance 3, about nine times higher than the Gaussian.">
+<svg viewBox="0 0 480 280" role="img" aria-label="Two kernels plotted against distance, both 1 at distance 0. The Gaussian drops to almost 0 by distance 3. The Student t with one degree of freedom, 1 over 1 plus d squared, is still 0.1 at distance 3, about nine times higher than the Gaussian."><title>Two kernels plotted against distance, both 1 at distance 0. The Gaussian drops to almost 0 by distance 3. The Student t with one degree of freedom, 1 over 1 plus d squared, is still 0.1 at distance 3, about nine times higher than the Gaussian.</title><desc>The t kernel keeps weight far out, so moderately far points can sit much farther apart in 2D without a big penalty.</desc>
 <line class="ln" x1="56" y1="230" x2="452" y2="230"/>
 <line class="ln" x1="56" y1="230" x2="56" y2="40"/>
 <text class="s m" x="56" y="248" text-anchor="middle">0</text>
@@ -766,7 +768,7 @@ Imagine two point clouds in 2D — class A and class B. You must project them on
 PCA chooses direction of maximum overall variance. That direction may have total class overlap — big spread, but all within-class spread. LDA does better: find direction where class **means** are far apart — high **between-class scatter**, S\_B — and points inside each class stay tight — low **within-class scatter**, S\_W.
 
 <figure class="dg">
-<svg viewBox="0 0 480 330" role="img" aria-label="Two long thin class clouds lying side by side. PCA picks the long direction, where the two classes overlap when projected. LDA picks the short direction across them, where the projected classes are fully separated.">
+<svg viewBox="0 0 480 330" role="img" aria-label="Two long thin class clouds lying side by side. PCA picks the long direction, where the two classes overlap when projected. LDA picks the short direction across them, where the projected classes are fully separated."><title>Two long thin class clouds lying side by side. PCA picks the long direction, where the two classes overlap when projected. LDA picks the short direction across them, where the projected classes are fully separated.</title><desc>PCA keeps the direction with most spread, where classes overlap; LDA keeps the direction that splits the class means.</desc>
 <defs><marker id="b0602h1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker><marker id="b0602h2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="24">Project two classes onto one line</text>
 <ellipse class="bxa" cx="190" cy="100" rx="120" ry="18"/>

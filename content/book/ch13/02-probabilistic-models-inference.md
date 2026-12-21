@@ -8,6 +8,8 @@ Graphical models draw which variables directly affect which, so a huge probabili
 ## Picture
 ```mermaid
 flowchart TD
+    accTitle: Probabilistic Models & Inference
+    accDescr: Flowchart: Giant joint table grows exponentially; Graphical model; Bayesian network directed, causal story; Markov random field undirected, potentials; Inference question; Exact ...
   J["Giant joint table<br/>grows exponentially"] --> G["Graphical model"]
   G --> BN["Bayesian network<br/>directed, causal story"]
   G --> MRF["Markov random field<br/>undirected, potentials"]
@@ -64,7 +66,7 @@ P(Cold, Flu, Allergies, Fever, Cough, Runny, Fatigue)
 ```
 
 <figure class="dg">
-<svg viewBox="0 0 480 324" role="img" aria-label="Clinic Bayesian network: Cold points to Cough and Runny nose; Flu points to Cough, Fever and Fatigue; Allergies point to Fatigue and Runny nose. Each node holds a small table given its parents.">
+<svg viewBox="0 0 480 324" role="img" aria-label="Clinic Bayesian network: Cold points to Cough and Runny nose; Flu points to Cough, Fever and Fatigue; Allergies point to Fatigue and Runny nose. Each node holds a small table given its parents."><title>Clinic Bayesian network: Cold points to Cough and Runny nose; Flu points to Cough, Fever and Fatigue; Allergies point to Fatigue and Runny nose. Each node holds a small table given its parents.</title><desc>Each arrow goes from cause to effect, and each node only needs a small table given its own parents.</desc>
 <defs><marker id="b1302aa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bxa" x="10" y="20" width="100" height="46" rx="5"/>
 <text x="60" y="39.5" text-anchor="middle">Cold</text>
@@ -123,7 +125,7 @@ Each ψ_c is potential function over a **clique** — group of variables all con
 Trouble starts at Z. To compute Z, sum product of all potentials over every possible configuration of every variable. For n binary variables, that’s 2^n terms. Exact probabilities in an MRF are generally intractable — reason we need approximate inference later.
 
 <figure class="dg">
-<svg viewBox="0 0 480 270" role="img" aria-label="A 3 by 3 grid of binary pixels joined to their neighbors by undirected edges. Each edge has a potential psi. The normalizer Z sums over 2 to the 9, which is 512, settings.">
+<svg viewBox="0 0 480 270" role="img" aria-label="A 3 by 3 grid of binary pixels joined to their neighbors by undirected edges. Each edge has a potential psi. The normalizer Z sums over 2 to the 9, which is 512, settings."><title>A 3 by 3 grid of binary pixels joined to their neighbors by undirected edges. Each edge has a potential psi. The normalizer Z sums over 2 to the 9, which is 512, settings.</title><desc>Each edge carries a score ψ for its two neighbors; Z must add up every setting of every pixel, which grows as 2ⁿ.</desc>
 <path class="la" d="M66,60 H104"/>
 <path class="ln" d="M50,76 V114"/>
 <path class="ln" d="M66,130 H104"/>
@@ -209,7 +211,7 @@ Three fundamental connection patterns. Everything else builds from these three. 
 Collider intuition: when you see effect with multiple possible causes, ruling out one cause makes other causes more likely. Reason conditioning on collider, or any descendant of collider, can introduce bias in statistical analyses — critical insight for causal inference.
 
 <figure class="dg">
-<svg viewBox="0 0 480 302" role="img" aria-label="Three patterns. Chain Flu to Fever to Visit and fork Cough from Cold to Runny: information flows when the middle is hidden and is blocked when the middle is seen. Collider Cold to Cough from Flu: blocked when hidden, flows when seen.">
+<svg viewBox="0 0 480 302" role="img" aria-label="Three patterns. Chain Flu to Fever to Visit and fork Cough from Cold to Runny: information flows when the middle is hidden and is blocked when the middle is seen. Collider Cold to Cough from Flu: blocked when hidden, flows when seen."><title>Three patterns. Chain Flu to Fever to Visit and fork Cough from Cold to Runny: information flows when the middle is hidden and is blocked when the middle is seen. Collider Cold to Cough from Flu: blocked when hidden, flows when seen.</title><desc>Seeing the middle node blocks a chain or a fork, but opens a collider: that is explaining away.</desc>
 <defs><marker id="b1302ca" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="s m" x="310" y="24" text-anchor="middle">middle</text>
 <text class="s m" x="310" y="40" text-anchor="middle">hidden</text>
@@ -317,7 +319,7 @@ If θ′ is higher (more probable), move there. Always. If θ′ is lower, you *
 Acceptance probability: α = min(1, p(θ′|D) / p(θ|D)). Key part: this ratio *cancels normalizing constant*. You never compute intractable denominator in Bayes’ theorem. Ratio of unnormalized posteriors is enough.
 
 <figure class="dg">
-<svg viewBox="0 0 480 330" role="img" aria-label="Metropolis-Hastings: from the current point at height 0.5, a proposal uphill at height 0.9 is always accepted; a proposal downhill at height 0.25 is accepted with probability 0.5.">
+<svg viewBox="0 0 480 330" role="img" aria-label="Metropolis-Hastings: from the current point at height 0.5, a proposal uphill at height 0.9 is always accepted; a proposal downhill at height 0.25 is accepted with probability 0.5."><title>Metropolis-Hastings: from the current point at height 0.5, a proposal uphill at height 0.9 is always accepted; a proposal downhill at height 0.25 is accepted with probability 0.5.</title><desc>Uphill moves are always taken; a downhill move is taken with chance equal to the height ratio, so P(D) never needs computing.</desc>
 <defs><marker id="b1302da" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker><marker id="b1302db" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker></defs>
 <path class="ln" d="M30,190 H450"/>
 <path class="la" d="M30.0,189.6 L33.0,189.5 L36.0,189.4 L39.0,189.4 L42.0,189.3 L45.0,189.1 L48.0,189.0 L51.0,188.9 L54.0,188.7 L57.0,188.5 L60.0,188.3 L63.0,188.0 L66.0,187.8 L69.0,187.5 L72.0,187.1 L75.0,186.7 L78.0,186.3 L81.0,185.8 L84.0,185.3 L87.0,184.7 L90.0,184.1 L93.0,183.4 L96.0,182.6 L99.0,181.8 L102.0,180.9 L105.0,179.9 L108.0,178.8 L111.0,177.6 L114.0,176.3 L117.0,174.9 L120.0,173.4 L123.0,171.8 L126.0,170.1 L129.0,168.2 L132.0,166.2 L135.0,164.1 L138.0,161.9 L141.0,159.5 L144.0,157.1 L147.0,154.4 L150.0,151.7 L153.0,148.8 L156.0,145.7 L159.0,142.6 L162.0,139.3 L165.0,135.9 L168.0,132.4 L171.0,128.8 L174.0,125.1 L177.0,121.3 L180.0,117.5 L183.0,113.5 L186.0,109.5 L189.0,105.5 L192.0,101.5 L195.0,97.4 L198.0,93.3 L201.0,89.3 L204.0,85.3 L207.0,81.4 L210.0,77.5 L213.0,73.8 L216.0,70.1 L219.0,66.6 L222.0,63.2 L225.0,60.1 L228.0,57.0 L231.0,54.2 L234.0,51.6 L237.0,49.3 L240.0,47.1 L243.0,45.3 L246.0,43.7 L249.0,42.4 L252.0,41.3 L255.0,40.6 L258.0,40.1 L261.0,40.0 L264.0,40.1 L267.0,40.6 L270.0,41.3 L273.0,42.4 L276.0,43.7 L279.0,45.3 L282.0,47.1 L285.0,49.3 L288.0,51.6 L291.0,54.2 L294.0,57.0 L297.0,60.1 L300.0,63.2 L303.0,66.6 L306.0,70.1 L309.0,73.8 L312.0,77.5 L315.0,81.4 L318.0,85.3 L321.0,89.3 L324.0,93.3 L327.0,97.4 L330.0,101.5 L333.0,105.5 L336.0,109.5 L339.0,113.5 L342.0,117.5 L345.0,121.3 L348.0,125.1 L351.0,128.8 L354.0,132.4 L357.0,135.9 L360.0,139.3 L363.0,142.6 L366.0,145.7 L369.0,148.8 L372.0,151.7 L375.0,154.4 L378.0,157.1 L381.0,159.5 L384.0,161.9 L387.0,164.1 L390.0,166.2 L393.0,168.2 L396.0,170.1 L399.0,171.8 L402.0,173.4 L405.0,174.9 L408.0,176.3 L411.0,177.6 L414.0,178.8 L417.0,179.9 L420.0,180.9 L423.0,181.8 L426.0,182.6 L429.0,183.4 L432.0,184.1 L435.0,184.7 L438.0,185.3 L441.0,185.8 L444.0,186.3 L447.0,186.7 L450.0,187.1"/>
@@ -407,7 +409,7 @@ Hamilton's equations:
 Gradient — slope of posterior surface — makes HMC dramatically more efficient than random-walk methods. In 100 dimensions, random walk does not know which direction to go. HMC follows gradient, rolling along posterior contours like marble in bowl.
 
 <figure class="dg">
-<svg viewBox="0 0 480 280" role="img" aria-label="Two copies of a narrow tilted ridge. Left: Gibbs moves only along one axis at a time and zigzags slowly. Right: HMC rolls along the ridge with the gradient and travels far in one step.">
+<svg viewBox="0 0 480 280" role="img" aria-label="Two copies of a narrow tilted ridge. Left: Gibbs moves only along one axis at a time and zigzags slowly. Right: HMC rolls along the ridge with the gradient and travels far in one step."><title>Two copies of a narrow tilted ridge. Left: Gibbs moves only along one axis at a time and zigzags slowly. Right: HMC rolls along the ridge with the gradient and travels far in one step.</title><desc>On a narrow tilted ridge, Gibbs zigzags in tiny axis steps while HMC uses the gradient to glide far along it.</desc>
 <defs><marker id="b1302ea" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="120" y="24" text-anchor="middle">Gibbs</text>
 <ellipse class="gr" cx="120" cy="140" rx="100" ry="26" transform="rotate(-45 120 140)"/>
@@ -464,7 +466,7 @@ Left side is fixed constant (it doesn’t depend on q). KL divergence on right i
 Trick: since log p(D) is constant, maximizing ELBO is *exactly equivalent* to minimizing KL(q || p). We can’t compute KL divergence directly, but we can maximize ELBO and get same target.
 
 <figure class="dg">
-<svg viewBox="0 0 480 290" role="img" aria-label="Two bars of the same height log p(D). In the first, ELBO is small and KL is large. In the second, after optimizing q, ELBO is large and KL is small.">
+<svg viewBox="0 0 480 290" role="img" aria-label="Two bars of the same height log p(D). In the first, ELBO is small and KL is large. In the second, after optimizing q, ELBO is large and KL is small."><title>Two bars of the same height log p(D). In the first, ELBO is small and KL is large. In the second, after optimizing q, ELBO is large and KL is small.</title><desc>log p(D) is fixed, so every bit the ELBO rises is a bit the KL gap shrinks.</desc>
 <defs><marker id="b1302fa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <path class="ln dash" d="M40,50 H440"/>
 <text class="s m" x="440" y="42" text-anchor="end">log p(D): fixed</text>
@@ -514,7 +516,7 @@ This is crude. True posterior might have strong correlations between parameters 
 Deeper problem: KL(q || p) is **mode-seeking**. When true posterior has multiple peaks (modes), q tends to collapse onto single peak and pretend others don’t exist. It finds one good explanation and ignores alternatives. For multimodal posterior — common in mixture models, multi-layer neural networks, and symmetric models — mean-field VI gives misleadingly simple picture of uncertainty.
 
 <figure class="dg">
-<svg viewBox="0 0 480 280" role="img" aria-label="Left: the true posterior is a tilted ellipse; the mean-field q is an axis-aligned ellipse at the same center but too narrow. Right: the true posterior has two humps and q sits on only one.">
+<svg viewBox="0 0 480 280" role="img" aria-label="Left: the true posterior is a tilted ellipse; the mean-field q is an axis-aligned ellipse at the same center but too narrow. Right: the true posterior has two humps and q sits on only one."><title>Left: the true posterior is a tilted ellipse; the mean-field q is an axis-aligned ellipse at the same center but too narrow. Right: the true posterior has two humps and q sits on only one.</title><desc>Mean-field q drops correlation and shrinks; KL(q || p) makes q hug one hump of a two-hump posterior.</desc>
 <text class="h" x="116" y="24" text-anchor="middle">correlated p</text>
 <ellipse class="ln" cx="116" cy="140" rx="90" ry="26" transform="rotate(-40 116 140)"/>
 <ellipse class="la" cx="116" cy="140" rx="22" ry="20"/>
@@ -561,7 +563,7 @@ Every time you train VAE, you’re doing amortized variational inference. Encode
 One technical detail makes this trainable: **reparameterization trick**. We can’t backpropagate through sampling operation (sampling z from q(z|x) is non-differentiable). Rewrite sampling as: z = μ(x) + σ(x) × ε, where ε is random noise sampled from standard Gaussian N(0,1). Now ε is independent of network parameters, and we can backpropagate through μ(x) and σ(x). Randomness is factored out. Gradient flows through.
 
 <figure class="dg">
-<svg viewBox="0 0 480 424" role="img" aria-label="VAE: image x goes into the encoder, which outputs mu and sigma. Noise epsilon from N(0,1) is drawn on the side, z equals mu plus sigma times epsilon, and the decoder rebuilds x hat. The gradient flows back through mu and sigma, not through epsilon.">
+<svg viewBox="0 0 480 424" role="img" aria-label="VAE: image x goes into the encoder, which outputs mu and sigma. Noise epsilon from N(0,1) is drawn on the side, z equals mu plus sigma times epsilon, and the decoder rebuilds x hat. The gradient flows back through mu and sigma, not through epsilon."><title>VAE: image x goes into the encoder, which outputs mu and sigma. Noise epsilon from N(0,1) is drawn on the side, z equals mu plus sigma times epsilon, and the decoder rebuilds x hat. The gradient flows back through mu and sigma, not through epsilon.</title><desc>The random part ε sits off to the side, so the gradient can flow back through μ and σ into the encoder.</desc>
 <defs><marker id="b1302ha" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="b1302hb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b1302hc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bx" x="150" y="14" width="120" height="34" rx="5"/>
 <text x="210" y="36" text-anchor="middle">image x</text>

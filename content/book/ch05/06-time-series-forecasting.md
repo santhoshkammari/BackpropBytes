@@ -8,6 +8,8 @@ In a time series, order matters and the data has memory. You check autocorrelati
 ## Picture
 ```mermaid
 flowchart LR
+    accTitle: Time Series Forecasting
+    accDescr: Flowchart: Daily sales series; Plot, ACF and PACF; Stationary? ADF and KPSS; Difference or log transform; Choose model; ARIMA or SARIMA; ...
   A["Daily sales series"] --> B["Plot, ACF and PACF"]
   B --> C["Stationary? ADF and KPSS"]
   C -->|"no"| D["Difference or log transform"]
@@ -56,7 +58,7 @@ Measure it exactly. **Autocorrelation function** (ACF) gives correlation between
 Truth: ACF vs PACF confused me for embarrassingly long time. Click point: ACF asks "how similar is today to 7 days ago?" PACF asks "how similar is today to 7 days ago, above what days 1 through 6 already told us?" PACF strips correlation chain. Shows unique lag contribution.
 
 <figure class="dg">
-<svg viewBox="0 0 480 290" role="img" aria-label="Days t minus 7 to t in a row. ACF at lag 7 measures how similar today is to 7 days ago in total, including the chain of links through days t minus 6 to t minus 1. PACF at lag 7 keeps only the direct link, after removing what lags 1 to 6 already explain.">
+<svg viewBox="0 0 480 290" role="img" aria-label="Days t minus 7 to t in a row. ACF at lag 7 measures how similar today is to 7 days ago in total, including the chain of links through days t minus 6 to t minus 1. PACF at lag 7 keeps only the direct link, after removing what lags 1 to 6 already explain."><title>Days t minus 7 to t in a row. ACF at lag 7 measures how similar today is to 7 days ago in total, including the chain of links through days t minus 6 to t minus 1. PACF at lag 7 keeps only the direct link, after removing what lags 1 to 6 already explain.</title><desc>ACF at lag 7 counts every route from 7 days ago to today; PACF keeps only the direct route.</desc>
 <defs><marker id="b0506ba" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="b0506bn" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b0506bo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="32">ACF</text>
 <text class="s m" x="57" y="32">total link: direct + through the chain</text>
@@ -158,7 +160,7 @@ Autoregression alone misses piece. What about mistakes? Predict +4 yesterday, ac
 Put together, ARIMA(p, d, q) gives model with p autoregressive lags, d differencing steps, q moving average terms. Seasonal version, **SARIMA**, adds second parameter set (P, D, Q, m) for repeating patterns — like coffee shop's weekly cycle with m=7.
 
 <figure class="dg">
-<svg viewBox="0 0 480 330" role="img" aria-label="ARIMA pipeline: raw cups are differenced once, d equal 1, into daily changes plus 5, minus 3, plus 8, minus 2, plus 6. The AR part with phi 1 equal 0.6 and phi 2 equal 0.2 predicts 0.6 times 6 plus 0.2 times minus 2 equals 3.2. The MA part adds theta times past errors. The predicted change is added back to today.">
+<svg viewBox="0 0 480 330" role="img" aria-label="ARIMA pipeline: raw cups are differenced once, d equal 1, into daily changes plus 5, minus 3, plus 8, minus 2, plus 6. The AR part with phi 1 equal 0.6 and phi 2 equal 0.2 predicts 0.6 times 6 plus 0.2 times minus 2 equals 3.2. The MA part adds theta times past errors. The predicted change is added back to today."><title>ARIMA pipeline: raw cups are differenced once, d equal 1, into daily changes plus 5, minus 3, plus 8, minus 2, plus 6. The AR part with phi 1 equal 0.6 and phi 2 equal 0.2 predicts 0.6 times 6 plus 0.2 times minus 2 equals 3.2. The MA part adds theta times past errors. The predicted change is added back to today.</title><desc>Difference to get stable changes, predict the next change from past changes (AR) and past errors (MA), then undo the difference.</desc>
 <defs><marker id="b0506da" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bx" x="14" y="20" width="98" height="44" rx="5"/>
 <text class="s" x="63" y="38.2" text-anchor="middle">raw cups</text>
@@ -231,7 +233,7 @@ Think about coffee shop owner. She predicts tomorrow's cups by checking today's 
 We do same mechanically. Take historical time series. For each time step, create columns for what we know then: yesterday's sales, last week's sales, rolling average of past 7 days, day of week, month. Each row becomes standard tabular data point with features and target. Target = value to predict. Features come only from past.
 
 <figure class="dg">
-<svg viewBox="0 0 480 320" role="img" aria-label="The week of sales 142, 137, 145, 139, 168, 210, 195 becomes a table. Each row has lag 1 and lag 2 as features and that day as the target, for example day 5: lag 1 is 139, lag 2 is 145, target 168.">
+<svg viewBox="0 0 480 320" role="img" aria-label="The week of sales 142, 137, 145, 139, 168, 210, 195 becomes a table. Each row has lag 1 and lag 2 as features and that day as the target, for example day 5: lag 1 is 139, lag 2 is 145, target 168."><title>The week of sales 142, 137, 145, 139, 168, 210, 195 becomes a table. Each row has lag 1 and lag 2 as features and that day as the target, for example day 5: lag 1 is 139, lag 2 is 145, target 168.</title><desc>Shift the series to make lag columns; each day becomes one tabular row whose features come only from the past.</desc>
 <text class="s m" x="20" y="22">series: cups per day</text>
 <rect class="bx" x="20" y="30" width="56" height="40" rx="5"/>
 <text class="s m" x="48" y="46.2" text-anchor="middle">day 1</text>
@@ -312,7 +314,7 @@ Lags capture exact past values. Rolling statistics capture recent *behavior*. Ro
 Trap here still bites me sometimes. When computing rolling mean, make sure current day stays out — current day IS target. That `.shift(1)` is mandatory. Without it, answer leaks into features. Model looks magical in development, fails in production when current day's value is unavailable.
 
 <figure class="dg">
-<svg viewBox="0 0 480 220" role="img" aria-label="Days t minus 8 to t. Rolling 7 without shift covers t minus 6 to t and so includes the target day t: leakage. Shift 1 then rolling 7 covers t minus 7 to t minus 1: past only.">
+<svg viewBox="0 0 480 220" role="img" aria-label="Days t minus 8 to t. Rolling 7 without shift covers t minus 6 to t and so includes the target day t: leakage. Shift 1 then rolling 7 covers t minus 7 to t minus 1: past only."><title>Days t minus 8 to t. Rolling 7 without shift covers t minus 6 to t and so includes the target day t: leakage. Shift 1 then rolling 7 covers t minus 7 to t minus 1: past only.</title><desc>Without .shift(1) the 7-day window includes the target day itself; with it, the window ends yesterday.</desc>
 <rect class="bx" x="22" y="30" width="46" height="30" rx="5"/>
 <text class="s" x="45" y="49.2" text-anchor="middle">t−8</text>
 <rect class="bx" x="72" y="30" width="46" height="30" rx="5"/>
@@ -377,7 +379,7 @@ for k in range(1, 4):  # 3 harmonics
 Beauty of Fourier features: they place December 31 and January 1 next to each other in feature space, which raw month integers never do. Downside: too many harmonics overfit seasonality. Start with 3–5. Adjust.
 
 <figure class="dg">
-<svg viewBox="0 0 480 280" role="img" aria-label="Left: day of year mapped around a circle with sine and cosine; December 31 and January 1 sit next to each other. Right: month as an integer on a line; December, 12, and January, 1, are 11 apart.">
+<svg viewBox="0 0 480 280" role="img" aria-label="Left: day of year mapped around a circle with sine and cosine; December 31 and January 1 sit next to each other. Right: month as an integer on a line; December, 12, and January, 1, are 11 apart."><title>Left: day of year mapped around a circle with sine and cosine; December 31 and January 1 sit next to each other. Right: month as an integer on a line; December, 12, and January, 1, are 11 apart.</title><desc>sin and cos put the year on a circle, so Dec 31 and Jan 1 are neighbors; a month number puts them at opposite ends.</desc>
 <circle class="ln" cx="120" cy="140" r="90"/>
 <line class="gr" x1="16" y1="140" x2="224" y2="140"/>
 <line class="gr" x1="120" y1="36" x2="120" y2="244"/>
@@ -431,7 +433,7 @@ For coffee shop with two years of data, pattern might look like this: train on m
 This is **expanding window** validation because training set grows each fold. Alternative: **sliding window**, where training window stays fixed — train on most recent 12 months, always. Use sliding when older data has become irrelevant. Consumer behavior shifts. Markets evolve. Sometimes last year's data hurts more than helps.
 
 <figure class="dg">
-<svg viewBox="0 0 480 300" role="img" aria-label="Months 1 to 16 across. Expanding window: train on 1 to 12, test 13; train 1 to 13, test 14; train 1 to 14, test 15. Sliding window: train on the latest 12 months each time, 1 to 12, then 2 to 13, then 3 to 14. Test is always after train.">
+<svg viewBox="0 0 480 300" role="img" aria-label="Months 1 to 16 across. Expanding window: train on 1 to 12, test 13; train 1 to 13, test 14; train 1 to 14, test 15. Sliding window: train on the latest 12 months each time, 1 to 12, then 2 to 13, then 3 to 14. Test is always after train."><title>Months 1 to 16 across. Expanding window: train on 1 to 12, test 13; train 1 to 13, test 14; train 1 to 14, test 15. Sliding window: train on the latest 12 months each time, 1 to 12, then 2 to 13, then 3 to 14. Test is always after train.</title><desc>Each fold trains only on the past and tests on the next month; expanding keeps all history, sliding keeps the latest 12 months.</desc>
 <text class="s m" x="64" y="22">month →</text>
 <text class="s m" x="76" y="40" text-anchor="middle">1</text>
 <text class="s m" x="340" y="40" text-anchor="middle">12</text>
@@ -571,7 +573,7 @@ Not bug. Fundamental decision-tree property. Tree partitions feature space into 
 Seen senior engineers lose days to this. Fix: split problem in two. Let simple model handle trend — linear regression works well. Remove trend from data (subtract linear fit). Then let LightGBM handle rest: seasonality, day-of-week effects, holiday spikes, complex nonlinear patterns. At prediction time, add trend back.
 
 <figure class="dg">
-<svg viewBox="0 0 480 290" role="img" aria-label="Daily cups over years 1 to 3 rise from about 150 to 200 to 260. In year 4 a tree model alone stays flat near the old top, while a linear trend plus a tree on the detrended values keeps rising.">
+<svg viewBox="0 0 480 290" role="img" aria-label="Daily cups over years 1 to 3 rise from about 150 to 200 to 260. In year 4 a tree model alone stays flat near the old top, while a linear trend plus a tree on the detrended values keeps rising."><title>Daily cups over years 1 to 3 rise from about 150 to 200 to 260. In year 4 a tree model alone stays flat near the old top, while a linear trend plus a tree on the detrended values keeps rising.</title><desc>Trees can only repeat values they saw, so the forecast flattens; fitting the trend first lets the forecast keep climbing.</desc>
 <defs><marker id="b0506in" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <path class="ln" d="M56,224 H446" marker-end="url(#b0506in)"/>
 <path class="ln" d="M56,224 V24" marker-end="url(#b0506in)"/>
@@ -648,7 +650,7 @@ Fix: retrain regularly. Monitor prediction error over time. When error climbs �
 Tomorrow's cup count is much easier than next month's. Accuracy degrades as forecast horizon extends, and degradation is non-linear. Model that's 95% accurate at 1-day ahead might fall to 70% at 7-day ahead and 50% at 30-day ahead. Always report performance per horizon, not one averaged number. Stakeholders need full truth: model predicts well — for how far out?
 
 <figure class="dg">
-<svg viewBox="0 0 480 230" role="img" aria-label="Example accuracy by forecast horizon: 95 percent at 1 day ahead, 70 percent at 7 days, 50 percent at 30 days.">
+<svg viewBox="0 0 480 230" role="img" aria-label="Example accuracy by forecast horizon: 95 percent at 1 day ahead, 70 percent at 7 days, 50 percent at 30 days."><title>Example accuracy by forecast horizon: 95 percent at 1 day ahead, 70 percent at 7 days, 50 percent at 30 days.</title><desc>Accuracy falls as the horizon grows, and not in a straight line; report it per horizon.</desc>
 <text class="s m" x="20" y="24">Example from the text: accuracy by horizon</text>
 <text class="s" x="122" y="64" text-anchor="end">1 day ahead</text>
 <rect class="bxo" x="130" y="44" width="285" height="30" rx="3"/>

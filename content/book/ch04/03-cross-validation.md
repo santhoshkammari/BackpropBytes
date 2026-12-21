@@ -8,6 +8,8 @@ One train/test split gives a lucky or unlucky number. Cross-validation tests the
 ## Picture
 ```mermaid
 flowchart TD
+    accTitle: Cross-Validation
+    accDescr: Flowchart: Which CV to use?; Data has time order?; Time Series Split; Data has groups?; Group K-Fold; Classification?; ...
   S["Which CV to use?"] --> T{"Data has time order?"}
   T -->|"yes"| TS["Time Series Split"]
   T -->|"no"| G{"Data has groups?"}
@@ -35,7 +37,7 @@ Then colleague shuffles data differently and runs same experiment. She gets 91.2
 Model didn't change. *Data partition* changed. Five-point swing between worst and best split says nothing about model. Says luck of draw — which spam emails land in test set, which legitimate ones land in training.
 
 <figure class="dg">
-<svg viewBox="0 0 480 170" role="img" aria-label="Dot plot of accuracy for the same model on three shuffles: 91.2, 94.5 and 96.1 percent, a swing of about five points.">
+<svg viewBox="0 0 480 170" role="img" aria-label="Dot plot of accuracy for the same model on three shuffles: 91.2, 94.5 and 96.1 percent, a swing of about five points."><title>Dot plot of accuracy for the same model on three shuffles: 91.2, 94.5 and 96.1 percent, a swing of about five points.</title><desc>Only the shuffle changed, yet the score moved by about five points.</desc>
 <text class="h" x="20" y="22">Same model, three shuffles</text>
 <text class="s wa" x="258.143" y="44" text-anchor="middle">≈5-point swing</text>
 <path class="lw" d="M125.1,58 V50 H391.1 V58"/>
@@ -82,7 +84,7 @@ Folds: 1 [A, B]. 2 [C, D]. 3 [E, F]. 4 [G, H]. 5 [I, J].
 Now run five rounds. Round 1: hold out Fold 1 as test set, train on Folds 2 through 5 (eight emails). Measure accuracy on Fold 1. Round 2: hold out Fold 2, train on rest. Keep going until every fold serves as test set once.
 
 <figure class="dg">
-<svg viewBox="0 0 480 276" role="img" aria-label="Five rounds of 5-fold cross-validation on emails A to J. In each round a different fold of two emails is the test set and the other eight emails train the model; the five scores are averaged.">
+<svg viewBox="0 0 480 276" role="img" aria-label="Five rounds of 5-fold cross-validation on emails A to J. In each round a different fold of two emails is the test set and the other eight emails train the model; the five scores are averaged."><title>Five rounds of 5-fold cross-validation on emails A to J. In each round a different fold of two emails is the test set and the other eight emails train the model; the five scores are averaged.</title><desc>Each round tests on a new fold; every email is tested once and trains four times.</desc>
 <text class="s m" x="120" y="36" text-anchor="middle">fold 1</text>
 <text class="s m" x="186" y="36" text-anchor="middle">fold 2</text>
 <text class="s m" x="252" y="36" text-anchor="middle">fold 3</text>
@@ -196,7 +198,7 @@ When k is large — say k = n, Leave-One-Out Cross-Validation (LOOCV) — each f
 Sweet spot sits between extremes. Kohavi's 1995 empirical study — still heavily cited — found k=10 usually gives best tradeoff: low enough bias (train on 90% of data per fold) and enough diversity between folds to keep variance manageable. k=5 is nearly as good and takes half time. Reason 5 and 10 became community defaults.
 
 <figure class="dg">
-<svg viewBox="0 0 480 226" role="img" aria-label="Bar chart of training share per fold: k=2 trains on 50 percent, k=5 on 80, k=10 on 90, and leave-one-out on all but one row, with the bias and variance trade for each.">
+<svg viewBox="0 0 480 226" role="img" aria-label="Bar chart of training share per fold: k=2 trains on 50 percent, k=5 on 80, k=10 on 90, and leave-one-out on all but one row, with the bias and variance trade for each."><title>Bar chart of training share per fold: k=2 trains on 50 percent, k=5 on 80, k=10 on 90, and leave-one-out on all but one row, with the bias and variance trade for each.</title><desc>Small k trains on too little (pessimistic); k = n gives near-identical folds (jumpy); 5 and 10 sit between.</desc>
 <text class="h" x="20" y="22">Training share per fold</text>
 <text class="s" x="20" y="54">k = 2</text>
 <rect class="bxw" x="100" y="38" width="130" height="22" rx="2"/>
@@ -251,7 +253,7 @@ When fold with 90 spam emails becomes test set, model trained on fewer spam exam
 **Stratified K-Fold** fixes this. Each fold gets about same class proportions as full dataset. If full dataset is 15% spam, each fold stays near 15% spam. Mechanics stay same as regular K-Fold — five rounds, hold one out, average scores — but example-to-fold assignment is constrained to preserve class ratios.
 
 <figure class="dg">
-<svg viewBox="0 0 480 244" role="img" aria-label="Spam emails per fold of 400. A random split can give folds 90, 30, 60, 60 and 60 spam. Stratified K-Fold gives every fold 60, which is 15 percent.">
+<svg viewBox="0 0 480 244" role="img" aria-label="Spam emails per fold of 400. A random split can give folds 90, 30, 60, 60 and 60 spam. Stratified K-Fold gives every fold 60, which is 15 percent."><title>Spam emails per fold of 400. A random split can give folds 90, 30, 60, 60 and 60 spam. Stratified K-Fold gives every fold 60, which is 15 percent.</title><desc>A random split can pile spam into one fold; stratified folds each keep the same 15% spam.</desc>
 <text class="h" x="20" y="22">K-Fold, random</text>
 <text class="s m" x="20" y="40">spam per fold of 400</text>
 <line class="ln" x1="24" y1="170" x2="222" y2="170"/>
@@ -345,7 +347,7 @@ for i, (train_idx, test_idx) in enumerate(tscv.split(np.arange(n_samples))):
 ```
 
 <figure class="dg">
-<svg viewBox="0 0 480 244" role="img" aria-label="TimeSeriesSplit with 5 splits on 1000 rows: the training window grows from 166 to 834 rows and each test chunk of about 167 rows always comes right after it in time.">
+<svg viewBox="0 0 480 244" role="img" aria-label="TimeSeriesSplit with 5 splits on 1000 rows: the training window grows from 166 to 834 rows and each test chunk of about 167 rows always comes right after it in time."><title>TimeSeriesSplit with 5 splits on 1000 rows: the training window grows from 166 to 834 rows and each test chunk of about 167 rows always comes right after it in time.</title><desc>The training window only grows forward, and the test chunk always comes after it in time.</desc>
 <text class="h" x="20" y="22">TimeSeriesSplit(n_splits=5), 1000 rows</text>
 <text class="s" x="20" y="53">fold 0</text>
 <rect class="bxa" x="80" y="38" width="63.08" height="20" rx="2"/>
@@ -400,7 +402,7 @@ This is **group leakage**. Model learned source, not pattern. Shows up everywher
 **Group K-Fold** keeps all data from same group in same fold. All of Alice's emails stay together — either all in training or all in testing, never split across both. You provide `groups` array telling splitter which rows belong together.
 
 <figure class="dg">
-<svg viewBox="0 0 480 232" role="img" aria-label="Four users with five emails each. Plain K-Fold puts some of Alice's emails in test and the rest in train. Group K-Fold puts all of Alice's emails in test and none in train.">
+<svg viewBox="0 0 480 232" role="img" aria-label="Four users with five emails each. Plain K-Fold puts some of Alice's emails in test and the rest in train. Group K-Fold puts all of Alice's emails in test and none in train."><title>Four users with five emails each. Plain K-Fold puts some of Alice's emails in test and the rest in train. Group K-Fold puts all of Alice's emails in test and none in train.</title><desc>Group K-Fold keeps each user whole: all of Alice's emails sit on one side.</desc>
 <text class="h" x="20" y="22">K-Fold by row</text>
 <text class="s" x="20" y="55">Alice</text>
 <rect class="fa" x="80" y="42" width="18" height="18" rx="3"/>
@@ -567,7 +569,7 @@ print(f"Unbiased estimate: {nested_scores.mean():.4f} ± {nested_scores.std():.4
 When do you need this? Whenever you tune hyperparameters *and* report final performance in same experiment. If you have completely separate held-out test set that you never use for decisions, single-level CV for tuning is fine. But if paper or dashboard quotes CV score as "expected performance," that number must come from outer loop. Cost is computational — 5 outer folds × 3 inner folds × 12 hyperparameter combos = 180 model fits. Worth it for honesty.
 
 <figure class="dg">
-<svg viewBox="0 0 480 310" role="img" aria-label="Nested cross-validation: the outer loop has 5 folds. Inside each outer training part, an inner 3-fold grid search tries 12 combinations, refits the best one, and the outer test fold scores it. That is 180 fits.">
+<svg viewBox="0 0 480 310" role="img" aria-label="Nested cross-validation: the outer loop has 5 folds. Inside each outer training part, an inner 3-fold grid search tries 12 combinations, refits the best one, and the outer test fold scores it. That is 180 fits."><title>Nested cross-validation: the outer loop has 5 folds. Inside each outer training part, an inner 3-fold grid search tries 12 combinations, refits the best one, and the outer test fold scores it. That is 180 fits.</title><desc>The inner loop tunes on the outer training part only; the outer test fold never sees the tuning.</desc>
 <defs><marker id="b0403g1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b0403g2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="22">Nested CV: tune inside, score outside</text>
 <text class="s m" x="20" y="48">outer loop: 5 folds</text>
@@ -661,7 +663,7 @@ If one or two folds are **dramatically worse** than rest, data likely contains s
 If fold scores are **suspiciously uniform** and mean is **suspiciously high**, check for data leakage. When information leaks from test to train, model performs consistently well everywhere — too well. Scariest pattern because it looks like success.
 
 <figure class="dg">
-<svg viewBox="0 0 480 252" role="img" aria-label="Three dot plots of five fold scores each. Wide spread means small noisy data. Four folds at 0.95 and one at 0.82 means a subgroup or shift. All folds equal and very high means check for leakage.">
+<svg viewBox="0 0 480 252" role="img" aria-label="Three dot plots of five fold scores each. Wide spread means small noisy data. Four folds at 0.95 and one at 0.82 means a subgroup or shift. All folds equal and very high means check for leakage."><title>Three dot plots of five fold scores each. Wide spread means small noisy data. Four folds at 0.95 and one at 0.82 means a subgroup or shift. All folds equal and very high means check for leakage.</title><desc>Look at the five dots, not only their mean: the pattern tells you what to fix.</desc>
 <text class="s ac" x="20" y="26">wide spread → get more data</text>
 <line class="gr" x1="120" y1="34" x2="120" y2="74"/>
 <line class="gr" x1="200" y1="34" x2="200" y2="74"/>

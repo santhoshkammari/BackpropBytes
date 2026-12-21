@@ -25,7 +25,7 @@ How Python stores text (str), how encodings convert it to bytes, and why knowing
 - **The 32-bit integer encoding** is not portable (different processors order bytes differently) and wasteful (most commonly used chars are < 127). (checked)
 
 <figure class="dg">
-<svg viewBox="0 0 480 232" role="img" aria-label="The letter A, U+0041, in three encodings. UTF-32 big-endian is 00 00 00 41, UTF-32 little-endian is 41 00 00 00, UTF-8 is one byte 41. The 32-bit form wastes three zero bytes and needs a byte order; UTF-8 does not.">
+<svg viewBox="0 0 480 232" role="img" aria-label="The letter A, U+0041, in three encodings. UTF-32 big-endian is 00 00 00 41, UTF-32 little-endian is 41 00 00 00, UTF-8 is one byte 41. The 32-bit form wastes three zero bytes and needs a byte order; UTF-8 does not."><title>The letter A, U+0041, in three encodings. UTF-32 big-endian is 00 00 00 41, UTF-32 little-endian is 41 00 00 00, UTF-8 is one byte 41. The 32-bit form wastes three zero bytes and needs a byte order; UTF-8 does not.</title><desc>The 32-bit form spends four bytes on an ASCII letter and depends on byte order; UTF-8 spends one and has no order issue.</desc>
 <text class="h" x="20" y="24">'A' (U+0041) in three encodings</text>
 <text x="20" y="62">UTF-32 BE</text>
 <rect class="bxw" x="130" y="42" width="40" height="30"/><text class="mono" x="150" y="62" text-anchor="middle">00</text>
@@ -82,7 +82,7 @@ How Python stores text (str), how encodings convert it to bytes, and why knowing
 - **BOM** (0xEF 0xBB 0xBF) is optional/unrecommended in UTF-8; required only when trans-coding from other encodings. [checked]
 
 <figure class="dg">
-<svg viewBox="0 0 480 318" role="img" aria-label="UTF-8 byte patterns. U+0000 to 007F: one byte 0xxxxxxx, for example A is 41. U+0080 to 07FF: 110xxxxx 10xxxxxx, for example e acute is c3 a9. U+0800 to FFFF: 1110xxxx then two 10xxxxxx bytes, for example U+6841 is e6 a1 81. U+10000 to 10FFFF: 11110xxx then three 10xxxxxx bytes, for example U+1F600 is f0 9f 98 80.">
+<svg viewBox="0 0 480 318" role="img" aria-label="UTF-8 byte patterns. U+0000 to 007F: one byte 0xxxxxxx, for example A is 41. U+0080 to 07FF: 110xxxxx 10xxxxxx, for example e acute is c3 a9. U+0800 to FFFF: 1110xxxx then two 10xxxxxx bytes, for example U+6841 is e6 a1 81. U+10000 to 10FFFF: 11110xxx then three 10xxxxxx bytes, for example U+1F600 is f0 9f 98 80."><title>UTF-8 byte patterns. U+0000 to 007F: one byte 0xxxxxxx, for example A is 41. U+0080 to 07FF: 110xxxxx 10xxxxxx, for example e acute is c3 a9. U+0800 to FFFF: 1110xxxx then two 10xxxxxx bytes, for example U+6841 is e6 a1 81. U+10000 to 10FFFF: 11110xxx then three 10xxxxxx bytes, for example U+1F600 is f0 9f 98 80.</title><desc>The first bits of the lead byte count the bytes; every following byte starts with 10, so a decoder can always find the next character.</desc>
 <text class="h" x="20" y="24">UTF-8: the lead byte tells the length</text>
 <text class="s mono" x="20" y="58">U+0000–007F</text>
 <rect class="bxa" x="130" y="40" width="76" height="26"/><text class="s mono" x="168" y="58" text-anchor="middle">0xxxxxxx</text>
@@ -123,7 +123,7 @@ How Python stores text (str), how encodings convert it to bytes, and why knowing
 | Encoding error | What happens when the guessing is wrong |
 
 <figure class="dg">
-<svg viewBox="0 0 480 262" role="img" aria-label="Encoding U+6841: its 16 bits 0110 1000 0100 0001 split into groups of 4, 6 and 6 bits: 0110, 100001, 000001. Each group fills the free bits of the 3-byte pattern 1110xxxx 10xxxxxx 10xxxxxx, giving 11100110 10100001 10000001, which is e6 a1 81.">
+<svg viewBox="0 0 480 262" role="img" aria-label="Encoding U+6841: its 16 bits 0110 1000 0100 0001 split into groups of 4, 6 and 6 bits: 0110, 100001, 000001. Each group fills the free bits of the 3-byte pattern 1110xxxx 10xxxxxx 10xxxxxx, giving 11100110 10100001 10000001, which is e6 a1 81."><title>Encoding U+6841: its 16 bits 0110 1000 0100 0001 split into groups of 4, 6 and 6 bits: 0110, 100001, 000001. Each group fills the free bits of the 3-byte pattern 1110xxxx 10xxxxxx 10xxxxxx, giving 11100110 10100001 10000001, which is e6 a1 81.</title><desc>Encoding is bit-copying: the code point's bits are cut into 4, 6 and 6 and dropped into the 3-byte pattern.</desc>
 <defs><marker id="d004a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="24">桁 = U+6841 → 3 bytes</text>
 <text class="mono" x="240" y="54" text-anchor="middle">0x6841 = 0110 1000 0100 0001</text>

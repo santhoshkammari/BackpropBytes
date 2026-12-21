@@ -30,7 +30,7 @@ def reverse_list(head):
 Step by step: (1) `prev = None`, `cur = head`; (2) while `cur` is not None, save `nxt = cur.next`; (3) flip `cur.next = prev`; (4) `prev = cur`, `cur = nxt`; (5) when `cur` is None, `prev` is the new head. "At each iteration, we assign the current node's `next` pointer to the node at `prev` (reversing the reference). We then iterate forward by pointing `prev` to the current node and `curr` to the original `next` node." (Interviewing.io.)
 
 <figure class="dg">
-<svg viewBox="0 0 460 320" role="img" aria-label="Trace of the three-pointer flip on 1, 2, 3. Start: prev is None, cur is 1. After step 1, 1 points to null, prev is 1, cur is 2. After step 2, 2 points to 1, prev is 2, cur is 3. After step 3, 3 points to 2, prev is 3, cur is None. Return 3.">
+<svg viewBox="0 0 460 320" role="img" aria-label="Trace of the three-pointer flip on 1, 2, 3. Start: prev is None, cur is 1. After step 1, 1 points to null, prev is 1, cur is 2. After step 2, 2 points to 1, prev is 2, cur is 3. After step 3, 3 points to 2, prev is 3, cur is None. Return 3."><title>Trace of the three-pointer flip on 1, 2, 3. Start: prev is None, cur is 1. After step 1, 1 points to null, prev is 1, cur is 2. After step 2, 2 points to 1, prev is 2, cur is 3. After step 3, 3 points to 2, prev is 3, cur is None. Return 3.</title><desc>Each step flips one arrow to point back; prev always holds the head of the reversed part, so at the end it is the new head.</desc>
 <defs><marker id="d207a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="d207ak" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="s" x="20" y="34">start</text>
 <rect class="bxa" x="190" y="14" width="40" height="30" rx="4"/>
@@ -114,7 +114,7 @@ def reverse_list(head):
 Worked on `1 -> 2 -> 3`: iter 1 → `dummy -> 1`; iter 2 → `dummy -> 2 -> 1`; iter 3 → `dummy -> 3 -> 2 -> 1`; return `dummy.next` = node 3. The dummy node "eliminates edge cases. We don't need special handling for an empty list or the first node — `dummy.next` always points to the current head of our reversed portion." Complexity O(n) time, O(1) space.
 
 <figure class="dg">
-<svg viewBox="0 0 460 308" role="img" aria-label="Head insertion on 1, 2, 3. Iteration 1: dummy points to 1. Iteration 2: 2 is put in front, dummy to 2 to 1. Iteration 3: dummy to 3 to 2 to 1. First set cur.next to dummy.next, then set dummy.next to cur.">
+<svg viewBox="0 0 460 308" role="img" aria-label="Head insertion on 1, 2, 3. Iteration 1: dummy points to 1. Iteration 2: 2 is put in front, dummy to 2 to 1. Iteration 3: dummy to 3 to 2 to 1. First set cur.next to dummy.next, then set dummy.next to cur."><title>Head insertion on 1, 2, 3. Iteration 1: dummy points to 1. Iteration 2: 2 is put in front, dummy to 2 to 1. Iteration 3: dummy to 3 to 2 to 1. First set cur.next to dummy.next, then set dummy.next to cur.</title><desc>Each node is pushed to the front, right after dummy; the link from the new node is set first, then dummy is moved to it.</desc>
 <defs><marker id="d207b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="d207bk" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="s" x="20" y="36">iter 1</text>
 <rect class="bx" x="80" y="16" width="62" height="30" rx="4"/>
@@ -182,7 +182,7 @@ def reverse_list(head):
 ```
 
 <figure class="dg">
-<svg viewBox="0 0 460 400" role="img" aria-label="reverse(1) calls reverse(2), which calls reverse(3), the base case, which returns 3. On the unwind in reverse(2), 3.next is set to 2 and 2.next to None. In reverse(1), 2.next is set to 1 and 1.next to None. The list is now 3, 2, 1.">
+<svg viewBox="0 0 460 400" role="img" aria-label="reverse(1) calls reverse(2), which calls reverse(3), the base case, which returns 3. On the unwind in reverse(2), 3.next is set to 2 and 2.next to None. In reverse(1), 2.next is set to 1 and 1.next to None. The list is now 3, 2, 1."><title>reverse(1) calls reverse(2), which calls reverse(3), the base case, which returns 3. On the unwind in reverse(2), 3.next is set to 2 and 2.next to None. In reverse(1), 2.next is set to 1 and 1.next to None. The list is now 3, 2, 1.</title><desc>The recursion reaches the tail first; each frame then flips one arrow on the way back up and passes node 3 back as the new head.</desc>
 <defs><marker id="d207c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="d207ck" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="20">Calls go down the list</text>
 <rect class="bx" x="20" y="32" width="110" height="32" rx="4"/>
@@ -240,7 +240,7 @@ The mistakes cluster around the same root — **rewriting a pointer before you c
 3. **Return the wrong head / miss the tail null:** "Returning `head` at the end; after reversal the old head is the tail, and the new head is `prev`." (BitBootcamp mistake #2.) And in the recursive version, "forgetting `head.next = None`, which leaves a two-node cycle at the end of the list." (BitBootcamp mistake #3.)
 
 <figure class="dg">
-<svg viewBox="0 0 460 360" role="img" aria-label="Bug 1: the loop sets 1.next to None before saving the rest, so nodes 2 and 3 are lost and only 1 is returned. Bug 2: setting dummy.next to 2 first, then 2.next to dummy.next, makes 2 point to itself, and node 1 is lost.">
+<svg viewBox="0 0 460 360" role="img" aria-label="Bug 1: the loop sets 1.next to None before saving the rest, so nodes 2 and 3 are lost and only 1 is returned. Bug 2: setting dummy.next to 2 first, then 2.next to dummy.next, makes 2 point to itself, and node 1 is lost."><title>Bug 1: the loop sets 1.next to None before saving the rest, so nodes 2 and 3 are lost and only 1 is returned. Bug 2: setting dummy.next to 2 first, then 2.next to dummy.next, makes 2 point to itself, and node 1 is lost.</title><desc>Both bugs overwrite a link before reading where it led: the rest of the list is cut off, or a node ends up pointing to itself.</desc>
 <defs><marker id="d207d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="d207dw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="20">Bug 1: flip before saving the rest</text>
 <rect class="bx" x="110" y="40" width="40" height="30" rx="4"/>

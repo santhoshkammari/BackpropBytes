@@ -10,6 +10,8 @@ A model reads numbers, not words. This section shows the classic pipeline that c
 
 ```mermaid
 flowchart LR
+    accTitle: Text Pipeline: From Raw Text to Features
+    accDescr: Flowchart: Raw email text; Normalize lowercase, NFKC; Tokenize words and punctuation; Stop words remove or keep; Stem or lemmatize; Bag of Words word counts; ...
   A["Raw email text"] --> B["Normalize<br/>lowercase, NFKC"]
   B --> C["Tokenize<br/>words and punctuation"]
   C --> D["Stop words<br/>remove or keep"]
@@ -72,7 +74,7 @@ print(s1_nfc == s2_nfc)          # True — now they match
 **NFC** means Canonical Decomposition followed by Canonical Composition. It recomposes decomposed characters into single-codepoint form. **NFKC** goes further: flattens compatibility characters like fullwidth letters ("ａ" → "a") and ligatures ("ﬀ" → "ff"). For NLP pipelines, NFKC is usually safest. Normalize early. Takes microseconds. Prevents silent bugs.
 
 <figure class="dg">
-<svg viewBox="0 0 480 290" role="img" aria-label="The string cafe with an accent stored two ways: one code point U+00E9, or e plus combining accent U+0301. Lengths 4 and 5, so equality is False. After NFC both become the same 4 code points and equality is True.">
+<svg viewBox="0 0 480 290" role="img" aria-label="The string cafe with an accent stored two ways: one code point U+00E9, or e plus combining accent U+0301. Lengths 4 and 5, so equality is False. After NFC both become the same 4 code points and equality is True."><title>The string cafe with an accent stored two ways: one code point U+00E9, or e plus combining accent U+0301. Lengths 4 and 5, so equality is False. After NFC both become the same 4 code points and equality is True.</title><desc>One é can be one code point or two. NFC turns both forms into the same code points, so the strings compare equal.</desc>
 <defs><marker id="b1101a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="24">Same pixels, different code points</text>
 <text class="mono" x="20" y="62">s1</text>
@@ -176,7 +178,7 @@ print("NLTK:", word_tokenize(text))
 Both split "didn't" into "did" + "n't", separate dollar sign, keep "U.S.A." as one token, and detach exclamation mark. NLTK's `word_tokenize` follows Penn Treebank rules refined for decades. spaCy uses rule-based system with exception lists and prefix/suffix/infix patterns.
 
 <figure class="dg">
-<svg viewBox="0 0 480 280" role="img" aria-label="Whitespace split of the tricky sentence gives 9 tokens with didn't, $3.50 and trip! stuck together. spaCy and NLTK give 12 tokens: did and n't, dollar sign and 3.50, trip and exclamation mark split, U.S.A. kept whole.">
+<svg viewBox="0 0 480 280" role="img" aria-label="Whitespace split of the tricky sentence gives 9 tokens with didn't, $3.50 and trip! stuck together. spaCy and NLTK give 12 tokens: did and n't, dollar sign and 3.50, trip and exclamation mark split, U.S.A. kept whole."><title>Whitespace split of the tricky sentence gives 9 tokens with didn't, $3.50 and trip! stuck together. spaCy and NLTK give 12 tokens: did and n't, dollar sign and 3.50, trip and exclamation mark split, U.S.A. kept whole.</title><desc>A space split leaves punctuation glued to words. Library tokenizers split "didn't", "$3.50" and "trip!" but keep "U.S.A." whole.</desc>
 <text class="h" x="20" y="24">text.split(): 9 tokens</text>
 <text class="s m" x="20" y="44">splits only on spaces</text>
 <rect class="bx" x="20" y="58" width="35.6" height="28" rx="4"/>
@@ -248,7 +250,7 @@ NLTK ships about 179 English stop words. spaCy has about 326. Reason to remove t
 For years, I removed stop words from every pipeline. Then sentiment classifier labeled "this movie is not good" as positive. Problem: "not" was on stop word list. Remove it, "not good" becomes "good". Meaning flips.
 
 <figure class="dg">
-<svg viewBox="0 0 480 250" role="img" aria-label="The review this movie is not good. The stop word list removes this, is and not. What is left is movie good, which the model reads as positive.">
+<svg viewBox="0 0 480 250" role="img" aria-label="The review this movie is not good. The stop word list removes this, is and not. What is left is movie good, which the model reads as positive."><title>The review this movie is not good. The stop word list removes this, is and not. What is left is movie good, which the model reads as positive.</title><desc>Removing stop words also removes "not", so a negative review turns into "movie good".</desc>
 <defs><marker id="b1101c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="24">Input: negative review</text>
 <rect class="bx" x="20" y="44" width="53.6" height="30" rx="4"/>
@@ -360,7 +362,7 @@ for word, pos in test_words:
 Differences are stark. Stemmer returns fragments like "oper", "studi", "fli". Lemmatizer returns real English words, but needs POS hint. "Better" → "good" requires vocabulary knowledge, not string chopping.
 
 <figure class="dg">
-<svg viewBox="0 0 480 306" role="img" aria-label="Left: a stemmer maps buying and buys to buy, but maps university and universal both to univers, and keeps alumnus and alumni apart. Right: a lemmatizer with part of speech maps better to good, mice to mouse, saw as a verb to see and saw as a noun to saw.">
+<svg viewBox="0 0 480 306" role="img" aria-label="Left: a stemmer maps buying and buys to buy, but maps university and universal both to univers, and keeps alumnus and alumni apart. Right: a lemmatizer with part of speech maps better to good, mice to mouse, saw as a verb to see and saw as a noun to saw."><title>Left: a stemmer maps buying and buys to buy, but maps university and universal both to univers, and keeps alumnus and alumni apart. Right: a lemmatizer with part of speech maps better to good, mice to mouse, saw as a verb to see and saw as a noun to saw.</title><desc>The stemmer cuts strings and can merge or split the wrong words. The lemmatizer looks words up and uses the part of speech.</desc>
 <defs><marker id="b1101d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b1101d2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="10" y="22">Stemmer: chop suffix</text>
 <text class="h" x="260" y="22">Lemmatizer: dictionary</text>
@@ -421,7 +423,7 @@ Across five emails, suppose unique tokens are {buy, cheap, pills, now, meeting, 
 **Bag of Words** fills each slot with count of how many times word appears in email. Email 5 ("discount pills buy buy buy") gets 3 in "buy", 1 in "pills", 1 in "discount", zeros elsewhere. Email 2 ("meeting at 3pm tomorrow") — after stop word and number removal — might get 1 in "meeting" and 1 in "tomorrow", zeros elsewhere.
 
 <figure class="dg">
-<svg viewBox="0 0 480 288" role="img" aria-label="A grid with 5 email rows and 14 vocabulary columns. Each cell holds a word count. Email 5 has 3 in the buy column. Most cells are zero.">
+<svg viewBox="0 0 480 288" role="img" aria-label="A grid with 5 email rows and 14 vocabulary columns. Each cell holds a word count. Email 5 has 3 in the buy column. Most cells are zero."><title>A grid with 5 email rows and 14 vocabulary columns. Each cell holds a word count. Email 5 has 3 in the buy column. Most cells are zero.</title><desc>Each email becomes one row of word counts. Most cells are zero, and word order is gone.</desc>
 <text class="h" x="20" y="22">Bag of Words: 5 emails × 14 words</text>
 <text class="s" x="77.0" y="94" transform="rotate(-60 77.0 94)">buy</text>
 <text class="s" x="103.0" y="94" transform="rotate(-60 103.0 94)">cheap</text>
@@ -647,7 +649,7 @@ If word appears in all five emails, df = 5 and IDF = log(5/5) = 0. Weight goes t
 If word appears in only one email — say "quarterly" in Email 4 — then df("quarterly") = 1 and IDF = log(5/1) ≈ 1.609. Highest weight. Makes sense: "quarterly" uniquely identifies Email 4.
 
 <figure class="dg">
-<svg viewBox="0 0 480 316" role="img" aria-label="Bar chart of IDF against document frequency for N = 5: df 1 gives 1.609, df 2 gives 0.916, df 3 gives 0.511, df 4 gives 0.223, df 5 gives 0.">
+<svg viewBox="0 0 480 316" role="img" aria-label="Bar chart of IDF against document frequency for N = 5: df 1 gives 1.609, df 2 gives 0.916, df 3 gives 0.511, df 4 gives 0.223, df 5 gives 0."><title>Bar chart of IDF against document frequency for N = 5: df 1 gives 1.609, df 2 gives 0.916, df 3 gives 0.511, df 4 gives 0.223, df 5 gives 0.</title><desc>The rarer the word, the higher its IDF. A word in every email gets weight zero.</desc>
 <text class="h" x="20" y="22">IDF(t) = log(5 / df), N = 5 emails</text>
 <path class="ln" d="M70,230 H470 M70,230 V44"/>
 <text class="s m" x="64" y="234" text-anchor="end">0</text>
@@ -735,7 +737,7 @@ With TF-IDF vectors, we can measure document similarity. Standard metric: **cosi
 Why cosine, not Euclidean distance? Cosine ignores length. A 5,000-word article and 50-word abstract on same topic have different magnitudes but similar direction. Cosine captures direction. Euclidean says far apart because one vector is longer. In spam filter, short "buy pills" and long "buy cheap pills now buy them today" should look similar. Cosine does that.
 
 <figure class="dg">
-<svg viewBox="0 0 480 276" role="img" aria-label="Two vectors point the same way, one short and one long. The angle between them is zero, so cosine is 1, but the Euclidean distance between their tips is large. A third vector points another way, with a wide angle.">
+<svg viewBox="0 0 480 276" role="img" aria-label="Two vectors point the same way, one short and one long. The angle between them is zero, so cosine is 1, but the Euclidean distance between their tips is large. A third vector points another way, with a wide angle."><title>Two vectors point the same way, one short and one long. The angle between them is zero, so cosine is 1, but the Euclidean distance between their tips is large. A third vector points another way, with a wide angle.</title><desc>Cosine looks only at direction, so a short and a long email on the same topic still match.</desc>
 <defs><marker id="b1101g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="b1101g2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker><marker id="b1101g3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="22">Same topic, different length</text>
 <path class="ln" d="M60,250 H460 M60,250 V40"/>
@@ -803,7 +805,7 @@ print(f"  Uni + Bi + Tri: {X3.shape[1]} features")
 ```
 
 <figure class="dg">
-<svg viewBox="0 0 480 318" role="img" aria-label="The sentence buy cheap pills now has 4 unigrams, 3 bigrams and 2 trigrams. For the 3 example emails the feature count grows from 10 with unigrams to 18 with bigrams to 23 with trigrams.">
+<svg viewBox="0 0 480 318" role="img" aria-label="The sentence buy cheap pills now has 4 unigrams, 3 bigrams and 2 trigrams. For the 3 example emails the feature count grows from 10 with unigrams to 18 with bigrams to 23 with trigrams."><title>The sentence buy cheap pills now has 4 unigrams, 3 bigrams and 2 trigrams. For the 3 example emails the feature count grows from 10 with unigrams to 18 with bigrams to 23 with trigrams.</title><desc>Each larger n adds overlapping windows, so the vocabulary grows fast: 10, then 18, then 23 features here.</desc>
 <text class="h" x="20" y="22">Windows over "buy cheap pills now"</text>
 <rect class="bx" x="20" y="36" width="90" height="28" rx="4"/><text class="s" x="65" y="54" text-anchor="middle">buy</text>
 <rect class="bx" x="120" y="36" width="90" height="28" rx="4"/><text class="s" x="165" y="54" text-anchor="middle">cheap</text>

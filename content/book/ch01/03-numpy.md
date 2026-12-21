@@ -6,6 +6,8 @@ A NumPy array is one block of raw numbers plus metadata (data pointer, shape, dt
 ## Picture
 ```mermaid
 flowchart LR
+    accTitle: NumPy
+    accDescr: Flowchart: Python list pointers to objects; ndarray contiguous block; Four ingredients pointer, shape, dtype, strides; Strides; Views vs copies; Transpose: swap strides; ...
   A["Python list<br/>pointers to objects"] --> B["ndarray<br/>contiguous block"]
   B --> C["Four ingredients<br/>pointer, shape, dtype, strides"]
   C --> D["Strides"]
@@ -77,7 +79,7 @@ print(ratings.data)     # <memory at 0x...>
 And **strides**. This unlocks everything.
 
 <figure class="dg">
-<svg viewBox="0 0 480 252" role="img" aria-label="An ndarray is a small header (data pointer, shape 3 by 4, dtype float32, strides 16 and 4) that points to one flat block of 12 numbers. Rows start at bytes 0, 16 and 32.">
+<svg viewBox="0 0 480 252" role="img" aria-label="An ndarray is a small header (data pointer, shape 3 by 4, dtype float32, strides 16 and 4) that points to one flat block of 12 numbers. Rows start at bytes 0, 16 and 32."><title>An ndarray is a small header (data pointer, shape 3 by 4, dtype float32, strides 16 and 4) that points to one flat block of 12 numbers. Rows start at bytes 0, 16 and 32.</title><desc>The header is tiny metadata; the numbers sit in one flat block that the data pointer marks.</desc>
 <defs><marker id="b0103aa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bxa" x="16" y="12" width="250" height="104" rx="5"/>
 <text class="s mono" x="141" y="35.2" text-anchor="middle">data: pointer</text>
@@ -147,7 +149,7 @@ print(ratings[1, 2])  # 3.0 — Bob's rating of movie #3
 ```
 
 <figure class="dg">
-<svg viewBox="0 0 480 252" role="img" aria-label="The 3 by 4 ratings grid with each cell byte offset. Moving right adds 4 bytes, moving down adds 16 bytes. Element row 1, column 2 is at 1 times 16 plus 2 times 4, which is 24 bytes, value 3.0.">
+<svg viewBox="0 0 480 252" role="img" aria-label="The 3 by 4 ratings grid with each cell byte offset. Moving right adds 4 bytes, moving down adds 16 bytes. Element row 1, column 2 is at 1 times 16 plus 2 times 4, which is 24 bytes, value 3.0."><title>The 3 by 4 ratings grid with each cell byte offset. Moving right adds 4 bytes, moving down adds 16 bytes. Element row 1, column 2 is at 1 times 16 plus 2 times 4, which is 24 bytes, value 3.0.</title><desc>Each step right adds 4 bytes, each step down adds 16, so [1, 2] sits at byte 24.</desc>
 <defs><marker id="b0103ba" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="s m" x="125" y="32" text-anchor="middle">col 0</text>
 <text class="s m" x="195" y="32" text-anchor="middle">col 1</text>
@@ -230,7 +232,7 @@ print(ratings[0, 0])              # still 5.0 — original untouched
 ```
 
 <figure class="dg">
-<svg viewBox="0 0 480 272" role="img" aria-label="alice equals ratings row 0 is a view that points at the first 4 numbers of the same block. ratings row 0 copy makes a new block of 4 numbers, so writing 999 there leaves ratings unchanged.">
+<svg viewBox="0 0 480 272" role="img" aria-label="alice equals ratings row 0 is a view that points at the first 4 numbers of the same block. ratings row 0 copy makes a new block of 4 numbers, so writing 999 there leaves ratings unchanged."><title>alice equals ratings row 0 is a view that points at the first 4 numbers of the same block. ratings row 0 copy makes a new block of 4 numbers, so writing 999 there leaves ratings unchanged.</title><desc>A view points into the same bytes; .copy() makes new bytes that change on their own.</desc>
 <defs><marker id="b0103ca" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="b0103cb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="s m" x="16" y="22">ratings: one block of 12 numbers</text>
 <rect class="bxa" x="36" y="30" width="34" height="30"/>
@@ -294,7 +296,7 @@ print(np.shares_memory(ratings, ratings.T))  # True — same data, different str
 ```
 
 <figure class="dg">
-<svg viewBox="0 0 480 276" role="img" aria-label="One block of 12 numbers read two ways. ratings is 3 by 4 with strides 16 and 4. ratings.T is 4 by 3 with strides 4 and 16. No number moves.">
+<svg viewBox="0 0 480 276" role="img" aria-label="One block of 12 numbers read two ways. ratings is 3 by 4 with strides 16 and 4. ratings.T is 4 by 3 with strides 4 and 16. No number moves."><title>One block of 12 numbers read two ways. ratings is 3 by 4 with strides 16 and 4. ratings.T is 4 by 3 with strides 4 and 16. No number moves.</title><desc>Transpose reads the same 12 numbers with swapped strides; nothing is copied.</desc>
 <defs><marker id="b0103da" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b0103db" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bx" x="36" y="20" width="34" height="30"/>
 <text class="mono" x="53" y="39.9" text-anchor="middle">5</text>
@@ -418,7 +420,7 @@ Trace our example:
 ```
 
 <figure class="dg">
-<svg viewBox="0 0 480 286" role="img" aria-label="ratings 3 by 4 minus user_means 3 by 1. The single column 3.25, 3.5, 3.0 is read four times with stride 0. The result centered is 3 by 4.">
+<svg viewBox="0 0 480 286" role="img" aria-label="ratings 3 by 4 minus user_means 3 by 1. The single column 3.25, 3.5, 3.0 is read four times with stride 0. The result centered is 3 by 4."><title>ratings 3 by 4 minus user_means 3 by 1. The single column 3.25, 3.5, 3.0 is read four times with stride 0. The result centered is 3 by 4.</title><desc>The (3, 1) column is reused along axis 1 with stride 0, so no copy is made.</desc>
 <text class="s mono" x="16" y="24">ratings (3, 4)</text>
 <text class="s mono" x="232" y="24">user_means (3, 1)</text>
 <rect class="bx" x="16" y="34" width="44" height="30"/>
@@ -580,7 +582,7 @@ print(np.shares_memory(reshaped, ratings))  # True — still a view
 ```
 
 <figure class="dg">
-<svg viewBox="0 0 480 292" role="img" aria-label="The same 12 numbers, numbered 0 to 11 in memory. reshape(12) reads them with stride 4. reshape(3, 4) groups them in rows of 4 with strides 16 and 4. reshape(4, 3) groups them in rows of 3 with strides 12 and 4.">
+<svg viewBox="0 0 480 292" role="img" aria-label="The same 12 numbers, numbered 0 to 11 in memory. reshape(12) reads them with stride 4. reshape(3, 4) groups them in rows of 4 with strides 16 and 4. reshape(4, 3) groups them in rows of 3 with strides 12 and 4."><title>The same 12 numbers, numbered 0 to 11 in memory. reshape(12) reads them with stride 4. reshape(3, 4) groups them in rows of 4 with strides 16 and 4. reshape(4, 3) groups them in rows of 3 with strides 12 and 4.</title><desc>Reshape keeps the flat order and only picks new strides, so the result is a view.</desc>
 <text class="s mono" x="16" y="24">reshape(12): strides (4,)</text>
 <rect class="bx" x="36" y="32" width="34" height="28"/>
 <text class="s mono" x="53" y="50.2" text-anchor="middle">0</text>
@@ -729,7 +731,7 @@ scores = np.einsum('bid,bjd->bij', Q, K)   # (8, 10, 10)
 ```
 
 <figure class="dg">
-<svg viewBox="0 0 480 240" role="img" aria-label="Q has shape 8, 10, 64 with letters b i d. K has shape 8, 10, 64 with letters b j d. The output scores has shape 8, 10, 10 with letters b i j. The letter d is only in the inputs, so it is summed.">
+<svg viewBox="0 0 480 240" role="img" aria-label="Q has shape 8, 10, 64 with letters b i d. K has shape 8, 10, 64 with letters b j d. The output scores has shape 8, 10, 10 with letters b i j. The letter d is only in the inputs, so it is summed."><title>Q has shape 8, 10, 64 with letters b i d. K has shape 8, 10, 64 with letters b j d. The output scores has shape 8, 10, 10 with letters b i j. The letter d is only in the inputs, so it is summed.</title><desc>In 'bid,bjd-&gt;bij' the letter d is missing from the output, so it is summed; b, i, j stay.</desc>
 <text class="s m" x="16" y="22">8 stacked slices (one per batch b)</text>
 <rect class="bx" x="28" y="46" width="128" height="44" rx="2"/>
 <rect class="bx" x="24" y="50" width="128" height="44" rx="2"/>
@@ -799,7 +801,7 @@ result = np.array(results, dtype=np.float32)
 ```
 
 <figure class="dg">
-<svg viewBox="0 0 480 244" role="img" aria-label="Left: np.append copies the whole array each step, so step k copies k values and the total is about n squared over 2. Right: list append adds one value each step, then np.array copies the n values once.">
+<svg viewBox="0 0 480 244" role="img" aria-label="Left: np.append copies the whole array each step, so step k copies k values and the total is about n squared over 2. Right: list append adds one value each step, then np.array copies the n values once."><title>Left: np.append copies the whole array each step, so step k copies k values and the total is about n squared over 2. Right: list append adds one value each step, then np.array copies the n values once.</title><desc>np.append re-copies everything each step; a list plus one np.array at the end copies once.</desc>
 <text class="h" x="16" y="22">np.append in loop</text>
 <rect class="bxw" x="24" y="155" width="20" height="15"/>
 <rect class="bxw" x="48" y="140" width="20" height="30"/>

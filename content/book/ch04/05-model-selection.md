@@ -6,6 +6,8 @@ No model wins every problem, so model selection is a process: start from a dumb 
 ## Picture
 ```mermaid
 flowchart LR
+    accTitle: Model Selection
+    accDescr: Flowchart: Dummy baseline; Simple model: logistic regression; Complex models: RF, gradient boosting; Tune: random search or Optuna TPE; Honest validation: nested CV; Deployment ...
   A["Dummy baseline"] --> B["Simple model: logistic regression"]
   B --> C["Complex models: RF, gradient boosting"]
   C --> D["Tune: random search or Optuna TPE"]
@@ -80,7 +82,7 @@ print(f"Logistic Regression accuracy: {accuracy_score(y_test, y_pred):.3f}")
 From 0.650 to 0.742. Real improvement. Model learns something. Next question: can we do better, and is extra cost worth it?
 
 <figure class="dg">
-<svg viewBox="0 0 440 256" role="img" aria-label="Bar chart: the dummy baseline gets 0.650 accuracy, logistic regression gets 0.742, a gain of 0.092 above the floor.">
+<svg viewBox="0 0 440 256" role="img" aria-label="Bar chart: the dummy baseline gets 0.650 accuracy, logistic regression gets 0.742, a gain of 0.092 above the floor."><title>Bar chart: the dummy baseline gets 0.650 accuracy, logistic regression gets 0.742, a gain of 0.092 above the floor.</title><desc>The baseline sets the floor at 0.650; only the 0.092 above it is what logistic regression really learned.</desc>
 <defs><marker id="b0405a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="24">Accuracy on the 5,000 houses</text>
 <text class="s m" x="420" y="42" text-anchor="end">axis starts at 0.60</text>
@@ -148,7 +150,7 @@ In 2012, Bergstra and Bengio published result that surprised many people: sampli
 Reason is simple. If only learning rate matters much, and you run 60 random trials, you get 60 different learning rate values. Grid search with same budget may give only 4 or 5 unique learning rate values, because rest of budget gets burned on unimportant parameters. Random search does not waste trials on grid. It covers important dimensions more thoroughly by accident.
 
 <figure class="dg">
-<svg viewBox="0 0 480 306" role="img" aria-label="Two panels with 9 trials each. Grid search puts 9 points on a 3 by 3 grid, so the important horizontal knob gets only 3 unique values. Random search puts 9 points at random, so the important knob gets 9 unique values.">
+<svg viewBox="0 0 480 306" role="img" aria-label="Two panels with 9 trials each. Grid search puts 9 points on a 3 by 3 grid, so the important horizontal knob gets only 3 unique values. Random search puts 9 points at random, so the important knob gets 9 unique values."><title>Two panels with 9 trials each. Grid search puts 9 points on a 3 by 3 grid, so the important horizontal knob gets only 3 unique values. Random search puts 9 points at random, so the important knob gets 9 unique values.</title><desc>Same budget of 9 trials: the grid tests only 3 values of the knob that matters, random search tests 9.</desc>
 <text class="h" x="30" y="24">Grid: 9 trials</text>
 <text class="h" x="270" y="24">Random: 9 trials</text>
 <rect class="bx" x="30" y="40" width="180" height="180"/>
@@ -210,7 +212,7 @@ What if each trial taught search where to go next? That is **Bayesian optimizati
 Most popular practical flavor is **TPE** — Tree-structured Parzen Estimators. It splits observed trials into two groups: good ones, usually top 20%, and bad ones. Then it fits density estimate for each group. Candidate configuration looks promising if it resembles good trials and not bad ones. Mathematically, it picks candidate that maximizes ratio l(x)/g(x), where l(x) is density of good trials and g(x) is density of bad ones.
 
 <figure class="dg">
-<svg viewBox="0 0 480 330" role="img" aria-label="TPE: past trials are split by score into the top 20 percent (good) and the rest (bad). A density l of x is fit to good trials and g of x to bad trials. The next trial goes where l of x divided by g of x is largest.">
+<svg viewBox="0 0 480 330" role="img" aria-label="TPE: past trials are split by score into the top 20 percent (good) and the rest (bad). A density l of x is fit to good trials and g of x to bad trials. The next trial goes where l of x divided by g of x is largest."><title>TPE: past trials are split by score into the top 20 percent (good) and the rest (bad). A density l of x is fit to good trials and g of x to bad trials. The next trial goes where l of x divided by g of x is largest.</title><desc>TPE splits past trials into good and bad, fits a density to each, and tries next where good is likely and bad is not.</desc>
 <defs><marker id="b0405b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="s m" x="50" y="40">score</text>
 <path class="ln" d="M50,44 V160 H440"/>
@@ -290,7 +292,7 @@ AIC for full model: 2(13) − 2(−1,420) = 26 + 2,840 = 2,866. AIC for reduced 
 **Bayesian Information Criterion (BIC)** uses harsher penalty that grows with sample size: BIC = ln(n)·k − 2 ln(L). With n = 5,000, ln(5000) ≈ 8.5, so each parameter costs 8.5 instead of 2. BIC punishes complexity more aggressively, especially on large datasets. It usually prefers simpler models, which helps when goal is finding true underlying model, not squeezing out last bit of predictive accuracy.
 
 <figure class="dg">
-<svg viewBox="0 0 480 300" role="img" aria-label="Worked AIC and BIC for the full logistic model with k 13 and the reduced model with k 5. AIC: 26 plus 2840 is 2866 against 10 plus 2890 is 2900, so the full model wins. BIC with ln 5000 about 8.5: about 111 plus 2840 is about 2951 against about 43 plus 2890 is about 2933, so the reduced model wins.">
+<svg viewBox="0 0 480 300" role="img" aria-label="Worked AIC and BIC for the full logistic model with k 13 and the reduced model with k 5. AIC: 26 plus 2840 is 2866 against 10 plus 2890 is 2900, so the full model wins. BIC with ln 5000 about 8.5: about 111 plus 2840 is about 2951 against about 43 plus 2890 is about 2933, so the reduced model wins."><title>Worked AIC and BIC for the full logistic model with k 13 and the reduced model with k 5. AIC: 26 plus 2840 is 2866 against 10 plus 2890 is 2900, so the full model wins. BIC with ln 5000 about 8.5: about 111 plus 2840 is about 2951 against about 43 plus 2890 is about 2933, so the reduced model wins.</title><desc>Same two models, same fit: AIC's small penalty keeps the 8 extra features, BIC's bigger penalty drops them.</desc>
 <text class="h" x="20" y="22">Full vs reduced logistic model</text>
 <text class="s m" x="20" y="46">model</text><text class="s m" x="150" y="46">penalty</text><text class="s m" x="300" y="46">fit −2lnL</text><text class="s m" x="433" y="46" text-anchor="middle">total</text>
 <text class="s ac" x="20" y="72">AIC: penalty 2 per parameter</text>
@@ -332,7 +334,7 @@ How read it. If training and validation scores are both low and converge close t
 If training score is high but validation score is much lower — visible gap between curves — model is **overfitting**. It memorized training data but cannot generalize. Fix: more data if validation curve still climbs as you add samples, more regularization, or simpler model.
 
 <figure class="dg">
-<svg viewBox="0 0 480 262" role="img" aria-label="Two learning curves. Underfit: train and validation scores are both low and close together. Overfit: train score is high, validation score is much lower and still rising, with a big gap.">
+<svg viewBox="0 0 480 262" role="img" aria-label="Two learning curves. Underfit: train and validation scores are both low and close together. Overfit: train score is high, validation score is much lower and still rising, with a big gap."><title>Two learning curves. Underfit: train and validation scores are both low and close together. Overfit: train score is high, validation score is much lower and still rising, with a big gap.</title><desc>Two low curves that meet mean underfitting; a high train curve far above validation means overfitting.</desc>
 <text class="h" x="40" y="26">Underfit</text>
 <text class="h" x="280" y="26">Overfit</text>
 <path class="ln" d="M40,40 V190 H220"/>
@@ -399,7 +401,7 @@ Outer scores are honest estimate of how entire pipeline — including hyperparam
 Limit: nested CV is expensive. With 5 outer folds and 3 inner folds, you fit 15x as many models. For quick iteration, regular cross-validation is fine. For final reported numbers — paper, manager, production justification — nested CV is honest answer.
 
 <figure class="dg">
-<svg viewBox="0 0 480 300" role="img" aria-label="Nested cross-validation for one outer fold. The outer loop holds out one of 5 folds as test. The other 4 folds are split 3 ways by the inner loop to tune hyperparameters. The best params are refit and scored once on the outer test fold.">
+<svg viewBox="0 0 480 300" role="img" aria-label="Nested cross-validation for one outer fold. The outer loop holds out one of 5 folds as test. The other 4 folds are split 3 ways by the inner loop to tune hyperparameters. The best params are refit and scored once on the outer test fold."><title>Nested cross-validation for one outer fold. The outer loop holds out one of 5 folds as test. The other 4 folds are split 3 ways by the inner loop to tune hyperparameters. The best params are refit and scored once on the outer test fold.</title><desc>The inner loop tunes on the 4 training folds only; the outer test fold scores the whole tuning process once.</desc>
 <defs><marker id="b0405c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b0405d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="s m" x="20" y="44">outer loop (cv=5): one fold shown</text>
 <rect class="bxo" x="20" y="52" width="88" height="30"/><text class="s" x="64" y="72" text-anchor="middle">test</text>
@@ -439,7 +441,7 @@ In our context, "players" are features and "outcome" is model prediction. For Ma
 Additivity property — baseline + sum of SHAP values = prediction — makes SHAP powerful. Not approximation. Exact decomposition. Every piece of prediction gets accounted for.
 
 <figure class="dg">
-<svg viewBox="0 0 480 256" role="img" aria-label="SHAP waterfall for the Maple Street house. From the baseline, listing price adds 0.15 toward slow sale, school rating subtracts 0.08 toward fast sale, distance to downtown adds 0.06, other features add more. Baseline plus all bars equals the prediction.">
+<svg viewBox="0 0 480 256" role="img" aria-label="SHAP waterfall for the Maple Street house. From the baseline, listing price adds 0.15 toward slow sale, school rating subtracts 0.08 toward fast sale, distance to downtown adds 0.06, other features add more. Baseline plus all bars equals the prediction."><title>SHAP waterfall for the Maple Street house. From the baseline, listing price adds 0.15 toward slow sale, school rating subtracts 0.08 toward fast sale, distance to downtown adds 0.06, other features add more. Baseline plus all bars equals the prediction.</title><desc>Each feature pushes the Maple Street prediction left or right from the average; the pushes add up exactly to the prediction.</desc>
 <text class="s m" x="140" y="28" text-anchor="middle">baseline</text>
 <path class="ln dash" d="M140,34 V170"/>
 <text class="s" x="20" y="54">listing price</text>

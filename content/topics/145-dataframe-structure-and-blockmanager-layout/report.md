@@ -18,7 +18,7 @@ Inside what looks like a dict of columns, the DataFrame's memory layout is inste
 - "df._data: BlockManager. Items: Index(['int64_1', 'int64_2', 'int32_1', 'float64_1'], dtype='object'). Axis 1: RangeIndex(start=0, stop=3, step=1). FloatBlock: slice(3, 4, 1), 1 x 3, dtype: float64. IntBlock: slice(0, 2, 1), 2 x 3, dtype: int64. IntBlock: slice(2, 3, 1), 1 x 3, dtype: int32."
 
 <figure class="dg">
-<svg viewBox="0 0 500 300" role="img" aria-label="Four DataFrame columns at positions 0 to 3. The two int64 columns go into one IntBlock with slice(0, 2, 1) and shape 2 x 3; int32_1 goes to an IntBlock with slice(2, 3, 1); float64_1 goes to a FloatBlock with slice(3, 4, 1).">
+<svg viewBox="0 0 500 300" role="img" aria-label="Four DataFrame columns at positions 0 to 3. The two int64 columns go into one IntBlock with slice(0, 2, 1) and shape 2 x 3; int32_1 goes to an IntBlock with slice(2, 3, 1); float64_1 goes to a FloatBlock with slice(3, 4, 1)."><title>Four DataFrame columns at positions 0 to 3. The two int64 columns go into one IntBlock with slice(0, 2, 1) and shape 2 x 3; int32_1 goes to an IntBlock with slice(2, 3, 1); float64_1 goes to a FloatBlock with slice(3, 4, 1).</title><desc>The BlockManager stores one block per dtype; each slice records which column positions the block holds.</desc>
 <defs><marker id="d144aa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="d144an" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="10" y="22">df._data: one block per dtype</text>
 <text class="s m" x="67" y="46" text-anchor="middle">position 0</text>
@@ -71,7 +71,7 @@ Inside what looks like a dict of columns, the DataFrame's memory layout is inste
 - "df = pd.DataFrame({'int64_1': ..., 'int64_2': ..., 'int32_1': ..., 'float64_1': ...}). To find how the DataFrame is stored in memory, we look at `df['int64_1'].values.base` — the same base for both int64 columns."
 
 <figure class="dg">
-<svg viewBox="0 0 480 300" role="img" aria-label="The int64 block is a 2 by 3 array: row 0 holds int64_1 values 1, 2, 3 and row 1 holds int64_2 values 10, 20, 30. In memory the six numbers sit side by side, and both columns are views whose base is this one array.">
+<svg viewBox="0 0 480 300" role="img" aria-label="The int64 block is a 2 by 3 array: row 0 holds int64_1 values 1, 2, 3 and row 1 holds int64_2 values 10, 20, 30. In memory the six numbers sit side by side, and both columns are views whose base is this one array."><title>The int64 block is a 2 by 3 array: row 0 holds int64_1 values 1, 2, 3 and row 1 holds int64_2 values 10, 20, 30. In memory the six numbers sit side by side, and both columns are views whose base is this one array.</title><desc>Each column of the block is one row of the 2 x 3 array, so both columns are views into one memory region.</desc>
 <defs><marker id="d144bn" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="22">Two int64 columns, one ndarray</text>
 <text class="s m" x="218" y="52" text-anchor="middle">row 0</text>
@@ -122,7 +122,7 @@ Inside what looks like a dict of columns, the DataFrame's memory layout is inste
 - "If you add a column of the same type though and consolidation is triggered, a new block of the size of `n + 1` is created. Afterwards, the data from the existing columns and the data from the new column is copied in."
 
 <figure class="dg">
-<svg viewBox="0 0 480 330" role="img" aria-label="Start with an int64 block of 2 columns. Adding an int64 column makes a separate one-column block with no copy. Later an operation such as groupby consolidates: a new block of 3 columns is made and the old data is copied in.">
+<svg viewBox="0 0 480 330" role="img" aria-label="Start with an int64 block of 2 columns. Adding an int64 column makes a separate one-column block with no copy. Later an operation such as groupby consolidates: a new block of 3 columns is made and the old data is copied in."><title>Start with an int64 block of 2 columns. Adding an int64 column makes a separate one-column block with no copy. Later an operation such as groupby consolidates: a new block of 3 columns is made and the old data is copied in.</title><desc>Adding a column is cheap; the copy into one n + 1 block happens later, when an operation needs it.</desc>
 <defs><marker id="d144cn" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="d144cw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="22">Consolidation is delayed</text>
 <rect class="bxa" x="170" y="40" width="140" height="16"/>
@@ -178,7 +178,7 @@ Inside what looks like a dict of columns, the DataFrame's memory layout is inste
   ```
 
 <figure class="dg">
-<svg viewBox="0 0 480 260" role="img" aria-label="Columns c1 and c3 are int64 and c2 is object. c1 at position 0 and c3 at position 2 go into one IntBlock with slice(0, 4, 2); c2 at position 1 goes into an ObjectBlock with slice(1, 2, 1).">
+<svg viewBox="0 0 480 260" role="img" aria-label="Columns c1 and c3 are int64 and c2 is object. c1 at position 0 and c3 at position 2 go into one IntBlock with slice(0, 4, 2); c2 at position 1 goes into an ObjectBlock with slice(1, 2, 1)."><title>Columns c1 and c3 are int64 and c2 is object. c1 at position 0 and c3 at position 2 go into one IntBlock with slice(0, 4, 2); c2 at position 1 goes into an ObjectBlock with slice(1, 2, 1).</title><desc>Columns that are not neighbours still share a block; the step in slice(0, 4, 2) picks positions 0 and 2.</desc>
 <defs><marker id="d144da" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="d144dn" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="22">Same dtype, not neighbours</text>
 <text class="s m" x="100" y="46" text-anchor="middle">position 0</text>

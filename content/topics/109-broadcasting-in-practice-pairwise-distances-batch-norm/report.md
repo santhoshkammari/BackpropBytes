@@ -10,7 +10,7 @@
 The batch norm pattern: a mean of shape `(C,)` against an `(N, C, H, W)` tensor — NumPy aligns from the right, so the mean must be written as `(1, C, 1, 1)` explicitly, and the misalignment is the #1 normalization bug. Boolean thresholding `(data - mean) > 2*std` follows the same right-to-left rules. The pairwise distance pattern — `A[:, None, :] - B[None, :, :]` — is the outer operation: shape `(M,1,D) - (1,N,D)` becomes the `(M,N,D)` difference table, and reducing over the last axis gives the `(M,N)` distance matrix. It underlies KNN, attention scores, and "everything-vs-everything" formulas. The cost: NumPy materializes the `(M,N,D)` intermediate, so for large inputs the binomial matmul rewrite (`||A-B||² = ||A||² + ||B||² - 2A·B`) or `np.linalg.norm` with newaxis is the memory alternative. The take-home: always verify shapes with `.shape` before broadcasting, and use `np.newaxis` or `reshape` to control the alignment.
 
 <figure class="dg">
-<svg viewBox="0 0 420 264" role="img" aria-label="Top: x of shape (N, C, H, W) with a mean of shape (C,). Lined up from the right, C sits under W, the wrong axis; it errors, or silently gives wrong numbers if W equals C. Bottom: mean reshaped to (1, C, 1, 1) puts C under C.">
+<svg viewBox="0 0 420 264" role="img" aria-label="Top: x of shape (N, C, H, W) with a mean of shape (C,). Lined up from the right, C sits under W, the wrong axis; it errors, or silently gives wrong numbers if W equals C. Bottom: mean reshaped to (1, C, 1, 1) puts C under C."><title>Top: x of shape (N, C, H, W) with a mean of shape (C,). Lined up from the right, C sits under W, the wrong axis; it errors, or silently gives wrong numbers if W equals C. Bottom: mean reshaped to (1, C, 1, 1) puts C under C.</title><desc>A (C,) mean lines up with W, the last axis; reshaping it to (1, C, 1, 1) puts it under the channel axis.</desc>
 <text class="h" x="20" y="22">Mean per channel on (N, C, H, W)</text>
 <text class="s wa" x="150" y="50">mean shape (C,)</text>
 <text class="s mono" x="20" y="75">x</text>
@@ -78,7 +78,7 @@ The batch norm pattern: a mean of shape `(C,)` against an `(N, C, H, W)` tensor 
 - "```diffs = A[:, None, :] - B[None, :, :]; dists = np.linalg.norm(diffs, axis=-1)  # reduce over the D axis. Output: (3, 2)```"
 
 <figure class="dg">
-<svg viewBox="0 0 420 268" role="img" aria-label="A has 3 points a0 a1 a2 and B has 2 points b0 b1, each with D 2. A[:, None] (3,1,2) minus B[None] (1,2,2) makes a 3 by 2 table of difference vectors, shape (3,2,2). The norm over the last axis turns each cell into one distance, shape (3,2).">
+<svg viewBox="0 0 420 268" role="img" aria-label="A has 3 points a0 a1 a2 and B has 2 points b0 b1, each with D 2. A[:, None] (3,1,2) minus B[None] (1,2,2) makes a 3 by 2 table of difference vectors, shape (3,2,2). The norm over the last axis turns each cell into one distance, shape (3,2)."><title>A has 3 points a0 a1 a2 and B has 2 points b0 b1, each with D 2. A[:, None] (3,1,2) minus B[None] (1,2,2) makes a 3 by 2 table of difference vectors, shape (3,2,2). The norm over the last axis turns each cell into one distance, shape (3,2).</title><desc>The outer op builds every a minus b pair as a table, then the norm over the last axis turns each pair into one distance.</desc>
 <defs><marker id="d121ba" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bxa" x="100" y="40" width="60" height="30"/>
 <text class="s mono" x="130" y="59.32" text-anchor="middle">b0</text>
@@ -139,7 +139,7 @@ The batch norm pattern: a mean of shape `(C,)` against an `(N, C, H, W)` tensor 
 - "threeSums = np.sum(np.square(A)[:,np.newaxis,:], axis=2) - 2 * A.dot(B.T) + np.sum(np.square(B), axis=1)"
 
 <figure class="dg">
-<svg viewBox="0 0 440 326" role="img" aria-label="Top: broadcasting A[:, None] minus B[None] builds an M by N by D block before summing over D. Bottom: the rewrite adds a column of squared norms of A (M,1), a row of squared norms of B (1,N), and minus 2 A times B transposed (M,N), giving the (M,N) result without the M by N by D block.">
+<svg viewBox="0 0 440 326" role="img" aria-label="Top: broadcasting A[:, None] minus B[None] builds an M by N by D block before summing over D. Bottom: the rewrite adds a column of squared norms of A (M,1), a row of squared norms of B (1,N), and minus 2 A times B transposed (M,N), giving the (M,N) result without the M by N by D block."><title>Top: broadcasting A[:, None] minus B[None] builds an M by N by D block before summing over D. Bottom: the rewrite adds a column of squared norms of A (M,1), a row of squared norms of B (1,N), and minus 2 A times B transposed (M,N), giving the (M,N) result without the M by N by D block.</title><desc>The matmul rewrite never builds the (M, N, D) block; its biggest array is the (M, N) answer.</desc>
 <text class="s mono wa" x="20" y="24">broadcast: A[:, None] − B[None]</text>
 <path class="bxw" d="M40,58 L70,40 L170,40 L140,58 Z"/>
 <path class="bxw" d="M140,58 L170,40 L170,120 L140,138 Z"/>

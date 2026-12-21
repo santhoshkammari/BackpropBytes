@@ -6,6 +6,8 @@
 
 ```mermaid
 flowchart TD
+    accTitle: In one picture
+    accDescr: Flowchart: ParallelConfig (config/parallel.py); init_distributed_environment(); World group (all ranks); initialize_model_parallel(); _TP group; _PP group; ...
     CFG["ParallelConfig (config/parallel.py)"] --> INIT["init_distributed_environment()"]
     INIT --> WORLD["World group (all ranks)"]
     WORLD --> IMP["initialize_model_parallel()"]
@@ -132,7 +134,7 @@ TP ranks are neighbors. The docstring says the caller should keep neighbor ranks
 The groups are built by `init_model_parallel_group()`, which makes a `GroupCoordinator`. Only `_TP` and `_DCP` get a shared-memory `MessageQueue` broadcaster (`use_message_queue_broadcaster=True`). Only `_EP` asks for an all-to-all manager (`use_all2all=parallel_config.use_all2all`).
 
 <figure class="dg">
-<svg viewBox="0 0 500 380" role="img" aria-label="Eight ranks for tp 2, pp 2, dp 2. Each DP engine holds a 2 by 2 grid: TP pairs side by side, PP stages top to bottom. Rank equals dp times 4 plus pp times 2 plus tp. The lists below give the TP, PP, DP and EP groups.">
+<svg viewBox="0 0 500 380" role="img" aria-label="Eight ranks for tp 2, pp 2, dp 2. Each DP engine holds a 2 by 2 grid: TP pairs side by side, PP stages top to bottom. Rank equals dp times 4 plus pp times 2 plus tp. The lists below give the TP, PP, DP and EP groups."><title>Eight ranks for tp 2, pp 2, dp 2. Each DP engine holds a 2 by 2 grid: TP pairs side by side, PP stages top to bottom. Rank equals dp times 4 plus pp times 2 plus tp. The lists below give the TP, PP, DP and EP groups.</title><desc>The page's tp=2, pp=2 example with dp=2 added: one reshape of the rank list gives every group. TP pairs are neighbours, PP arrows carry hidden states down a stage, the dashed arc is one DP group.</desc>
 <defs><marker id="vl10aa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="20">tp=2, pp=2, dp=2 → 8 ranks</text>
 <text class="s m" x="228" y="44" text-anchor="middle">DP group [0, 4]</text>
@@ -184,6 +186,8 @@ With `tp=2`, `pp=2`, `dp=1`, `pcp=1`: `all_ranks[0, 0, pp, 0, tp] = pp * 2 + tp`
 
 ```mermaid
 flowchart LR
+    accTitle: 1.2 Example: TP=2 x PP=2 on 4 GPUs
+    accDescr: Flowchart: PP stage 0: layers 0 to L/2-1; GPU 0: TP rank 0, PP rank 0; GPU 1: TP rank 1, PP rank 0; PP stage 1: layers L/2 to L-1; GPU 2: TP rank 0, PP rank 1; GPU 3: TP rank 1, ...
     subgraph S0["PP stage 0: layers 0 to L/2-1"]
         G0["GPU 0: TP rank 0, PP rank 0"]
         G1["GPU 1: TP rank 1, PP rank 0"]
@@ -247,7 +251,7 @@ TP splits each weight matrix over the TP ranks. The model code uses two layer ty
 So one transformer MLP is: column-parallel up-projection → activation (local) → row-parallel down-projection → one all-reduce. Attention is the same: column-parallel QKV (each rank owns `num_heads / tp` heads) → local attention → row-parallel output projection → one all-reduce. `VocabParallelEmbedding` splits the vocabulary and also ends with an all-reduce.
 
 <figure class="dg">
-<svg viewBox="0 0 500 420" role="img" aria-label="Tensor-parallel MLP on 2 ranks. Both ranks get x of shape T by H. Each computes h with its column half of W_up, shape T by I over 2, applies silu locally, multiplies by its row half of W_down to get a partial T by H sum. Rank 0 adds the bias. One all-reduce sums the partials into y on every rank.">
+<svg viewBox="0 0 500 420" role="img" aria-label="Tensor-parallel MLP on 2 ranks. Both ranks get x of shape T by H. Each computes h with its column half of W_up, shape T by I over 2, applies silu locally, multiplies by its row half of W_down to get a partial T by H sum. Rank 0 adds the bias. One all-reduce sums the partials into y on every rank."><title>Tensor-parallel MLP on 2 ranks. Both ranks get x of shape T by H. Each computes h with its column half of W_up, shape T by I over 2, applies silu locally, multiplies by its row half of W_down to get a partial T by H sum. Rank 0 adds the bias. One all-reduce sums the partials into y on every rank.</title><desc>The column-parallel up-projection needs no talk; the row-parallel down-projection leaves partial sums that one all-reduce adds up.</desc>
 <defs><marker id="vl10ba" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="vl10bb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bx" x="170" y="12" width="160" height="30" rx="5"/><text class="mono" x="250" y="32" text-anchor="middle">x  [T, H]</text>
 <text class="s m" x="340" y="32">copy on each rank</text>
@@ -320,7 +324,7 @@ The step on a PP rank (`Worker.execute_model()` in `v1/worker/gpu_worker.py`):
 `CopyEngineTransport` (`pp_transport/copy_engine.py`) uses a shared receive buffer per rank and two GPU flags, `full` and `empty`. The sender waits for `empty >= N-1`, copies with the GPU copy engine into the receiver's buffer, then writes `full = N`. The receiver waits for `full >= N`, copies into its persistent tensors, then writes `empty = N`. The waits are GPU stream memory operations, so no SM and no CPU thread waits.
 
 <figure class="dg">
-<svg viewBox="0 0 500 360" role="img" aria-label="CopyEngineTransport for step N. The sender waits for empty at least N minus 1, copies into the receiver buffer with the copy engine, and writes full equals N. The receiver waits for full at least N, copies into its persistent tensors, and writes empty equals N, which lets the sender start step N plus 1.">
+<svg viewBox="0 0 500 360" role="img" aria-label="CopyEngineTransport for step N. The sender waits for empty at least N minus 1, copies into the receiver buffer with the copy engine, and writes full equals N. The receiver waits for full at least N, copies into its persistent tensors, and writes empty equals N, which lets the sender start step N plus 1."><title>CopyEngineTransport for step N. The sender waits for empty at least N minus 1, copies into the receiver buffer with the copy engine, and writes full equals N. The receiver waits for full at least N, copies into its persistent tensors, and writes empty equals N, which lets the sender start step N plus 1.</title><desc>Two counters in GPU memory hand the buffer back and forth: full says data is in, empty says the buffer is free again.</desc>
 <defs><marker id="vl10ca" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="vl10cb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="108" y="26" text-anchor="middle">sender, stage i</text>
 <text class="s m" x="250" y="26" text-anchor="middle">GPU flags</text>
@@ -385,7 +389,7 @@ Three pieces keep the DP ranks in step:
 If the synced CUDA graph mode is not `NONE`, or micro-batching is on, every rank pads to the largest token count. Then all ranks run the same graph shape, and the all-to-all buffers have equal sizes. With `disable_nccl_for_dp_synchronization`, the all-reduce runs on the CPU (Gloo) group to avoid a GPU sync.
 
 <figure class="dg">
-<svg viewBox="0 0 500 326" role="img" aria-label="Worked example of coordinate_batch_across_dp with 3 DP ranks. After the SUM all-reduce the 4 by 3 tensor holds every rank's column. Row 0 min is 3, row 1 max is 16, row 2 is all 1 so micro-batching is on, row 3 min is 1, piecewise. So every rank pads to 16 tokens.">
+<svg viewBox="0 0 500 326" role="img" aria-label="Worked example of coordinate_batch_across_dp with 3 DP ranks. After the SUM all-reduce the 4 by 3 tensor holds every rank's column. Row 0 min is 3, row 1 max is 16, row 2 is all 1 so micro-batching is on, row 3 min is 1, piecewise. So every rank pads to 16 tokens."><title>Worked example of coordinate_batch_across_dp with 3 DP ranks. After the SUM all-reduce the 4 by 3 tensor holds every rank's column. Row 0 min is 3, row 1 max is 16, row 2 is all 1 so micro-batching is on, row 3 min is 1, piecewise. So every rank pads to 16 tokens.</title><desc>One tiny all-reduce per step lets all DP ranks agree on token count, micro-batching and graph mode before the forward.</desc>
 <text class="s" x="16" y="24">each rank: [4, dp_size] zeros, fills its own column</text>
 <text class="s ac" x="16" y="44">all-reduce SUM on DP group = gather of columns</text>
 <rect class="bx" x="16" y="66" width="314" height="150"/>
@@ -458,7 +462,7 @@ An MoE layer with EP does:
 `auto` resolves in `_resolve_all2all_backend()` (`config/parallel.py`): `flashinfer_nvlink_one_sided` on supported Blackwell systems and dtypes, else `allgather_reducescatter`.
 
 <figure class="dg">
-<svg viewBox="0 0 500 340" role="img" aria-label="MoE with the all-gather and reduce-scatter manager on 2 ranks. Rank 0 owns tokens t0 and t1 and experts E0 and E1; rank 1 owns t2, t3 and E2, E3. all_gatherv gives every rank all four tokens. Each rank runs only its own experts on the tokens routed to them. reduce_scatterv sums the rows and sends each token back to its home rank.">
+<svg viewBox="0 0 500 340" role="img" aria-label="MoE with the all-gather and reduce-scatter manager on 2 ranks. Rank 0 owns tokens t0 and t1 and experts E0 and E1; rank 1 owns t2, t3 and E2, E3. all_gatherv gives every rank all four tokens. Each rank runs only its own experts on the tokens routed to them. reduce_scatterv sums the rows and sends each token back to its home rank."><title>MoE with the all-gather and reduce-scatter manager on 2 ranks. Rank 0 owns tokens t0 and t1 and experts E0 and E1; rank 1 owns t2, t3 and E2, E3. all_gatherv gives every rank all four tokens. Each rank runs only its own experts on the tokens routed to them. reduce_scatterv sums the rows and sends each token back to its home rank.</title><desc>With the all-gather / reduce-scatter manager, dispatch copies all tokens to all ranks, and combine sums each token's expert output back to its home rank.</desc>
 <defs><marker id="vl10ea" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="130" y="26" text-anchor="middle">rank 0 (E0, E1)</text><text class="h" x="370" y="26" text-anchor="middle">rank 1 (E2, E3)</text>
 <rect class="bx" x="36" y="40" width="44" height="32" rx="4"/><text class="mono s" x="58" y="61" text-anchor="middle">t0</text>
@@ -566,7 +570,7 @@ Worker-side hooks (called from `ActiveKVConnector` in `v1/worker/gpu/kv_connecto
 | `build_connector_worker_meta()` | `post_forward()`. Extra data for the scheduler side. |
 
 <figure class="dg">
-<svg viewBox="0 0 500 486" role="img" aria-label="Worker-side KV connector hooks in one step. pre_forward binds metadata and starts sync loads. In the forward, each attention layer waits for its layer load, runs attention and calls save_kv_layer. After the forward, async loads start, then wait_for_save and get_transfer_results build the KVConnectorOutput. A background transfer lane moves the bytes.">
+<svg viewBox="0 0 500 486" role="img" aria-label="Worker-side KV connector hooks in one step. pre_forward binds metadata and starts sync loads. In the forward, each attention layer waits for its layer load, runs attention and calls save_kv_layer. After the forward, async loads start, then wait_for_save and get_transfer_results build the KVConnectorOutput. A background transfer lane moves the bytes."><title>Worker-side KV connector hooks in one step. pre_forward binds metadata and starts sync loads. In the forward, each attention layer waits for its layer load, runs attention and calls save_kv_layer. After the forward, async loads start, then wait_for_save and get_transfer_results build the KVConnectorOutput. A background transfer lane moves the bytes.</title><desc>The connector hooks wrap the forward pass; inside it, each attention layer waits for its own KV layer and hands its new KV to the sender.</desc>
 <defs><marker id="vl10fa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="vl10fb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bx" x="130" y="40" width="210" height="30" rx="5"/><text class="mono s" x="235" y="60" text-anchor="middle">bind_connector_metadata()</text>
 <path class="ln" d="M235,70 V82" marker-end="url(#vl10fa)"/>
@@ -612,6 +616,8 @@ Worker-side hooks (called from `ActiveKVConnector` in `v1/worker/gpu/kv_connecto
 
 ```mermaid
 sequenceDiagram
+    accTitle: 8.2 The NIXL pull flow, end to end
+    accDescr: Sequence: completion request; same prompt, max_tokens=1, do_remote_decode=True; SchedulerOutput (normal prefill); forward pass writes KV into P GPU blocks; request_finished() ...
     participant C as Client
     participant X as Proxy
     participant PS as P Scheduler
@@ -696,6 +702,8 @@ The size is the total over all TP ranks.
 
 ```mermaid
 flowchart TD
+    accTitle: 9.1 Native offload layers (v1/kvoffload/)
+    accDescr: Flowchart: Scheduler and KVCacheManager; OffloadingConnectorScheduler; OffloadingSpec (CPUOffloadingSpec, TieringOffloadingSpec, FSOffloadingSpec); OffloadingManager: lookup, ...
     S["Scheduler and KVCacheManager"] --> OCS["OffloadingConnectorScheduler"]
     OCS --> SPEC["OffloadingSpec (CPUOffloadingSpec, TieringOffloadingSpec, FSOffloadingSpec)"]
     SPEC --> MGR["OffloadingManager: lookup, commit_hits, prepare_load, prepare_store"]

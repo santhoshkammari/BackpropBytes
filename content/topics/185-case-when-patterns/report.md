@@ -19,7 +19,7 @@ A CASE expression is SQL's if/else, and it is the workhorse for turning raw valu
 - Examples: voter eligibility (`WHEN age >= 18 THEN 'Allowed' ELSE 'Not Allowed'`), discount calculation.
 
 <figure class="dg">
-<svg viewBox="0 0 440 380" role="img" aria-label="Searched CASE on amount: if amount is at least 10000 the result is Large Order and evaluation stops; else if amount is under 10000 it is Small Order; with no ELSE the result is NULL. Rows 12000 and 10000 give Large Order, 450 gives Small Order, a NULL amount gives NULL.">
+<svg viewBox="0 0 440 380" role="img" aria-label="Searched CASE on amount: if amount is at least 10000 the result is Large Order and evaluation stops; else if amount is under 10000 it is Small Order; with no ELSE the result is NULL. Rows 12000 and 10000 give Large Order, 450 gives Small Order, a NULL amount gives NULL."><title>Searched CASE on amount: if amount is at least 10000 the result is Large Order and evaluation stops; else if amount is under 10000 it is Small Order; with no ELSE the result is NULL. Rows 12000 and 10000 give Large Order, 450 gives Small Order, a NULL amount gives NULL.</title><desc>Each row walks the WHEN tests top to bottom and stops at the first true one; a NULL amount passes no test and, with no ELSE, gets NULL.</desc>
 <defs><marker id="d184am" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="d184ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker><marker id="d184aw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker></defs>
 <text x="20" y="20" class="s mono m">CASE WHEN amount &gt;= 10000 THEN &#x27;Large Order&#x27;</text>
 <text x="56" y="36" class="s mono m">WHEN amount &lt; 10000 THEN &#x27;Small Order&#x27;</text>
@@ -77,7 +77,7 @@ A CASE expression is SQL's if/else, and it is the workhorse for turning raw valu
 - A wider set of examples: changing a status column, formatting a value, computing a grade.
 
 <figure class="dg">
-<svg viewBox="0 0 440 196" role="img" aria-label="Simple CASE on status: A gives active, P gives paused, X gives other, and NULL also gives other because NULL equals A is not true.">
+<svg viewBox="0 0 440 196" role="img" aria-label="Simple CASE on status: A gives active, P gives paused, X gives other, and NULL also gives other because NULL equals A is not true."><title>Simple CASE on status: A gives active, P gives paused, X gives other, and NULL also gives other because NULL equals A is not true.</title><desc>Simple CASE reads status once and compares it with each WHEN value; X and NULL match nothing and take the ELSE.</desc>
 <rect class="bx" x="16" y="16" width="214" height="92" rx="4"/>
 <text x="26" y="38" class="s mono">CASE status</text>
 <text x="40" y="56" class="s mono">WHEN &#x27;A&#x27; THEN &#x27;active&#x27;</text>
@@ -114,7 +114,7 @@ A CASE expression is SQL's if/else, and it is the workhorse for turning raw valu
 - Companion conditional expressions: COALESCE, NULLIF, GREATEST, LEAST.
 
 <figure class="dg">
-<svg viewBox="0 0 460 240" role="img" aria-label="Two CASE orders on scores 95, 70, 30. Testing score &gt;= 50 first labels 95 as pass and never reaches top. Testing score &gt;= 90 first labels 95 as top, 70 as pass, 30 as fail.">
+<svg viewBox="0 0 460 240" role="img" aria-label="Two CASE orders on scores 95, 70, 30. Testing score &gt;= 50 first labels 95 as pass and never reaches top. Testing score &gt;= 90 first labels 95 as top, 70 as pass, 30 as fail."><title>Two CASE orders on scores 95, 70, 30. Testing score &gt;= 50 first labels 95 as pass and never reaches top. Testing score &gt;= 90 first labels 95 as top, 70 as pass, 30 as fail.</title><desc>CASE stops at the first true WHEN, so the narrow test must come first; in the left order no row can ever get top.</desc>
 <text x="120" y="20" text-anchor="middle" class="s wa">wide test first</text>
 <rect class="bx" x="15" y="30" width="210" height="62" rx="4"/>
 <text x="25" y="50" class="s mono">WHEN score&gt;=50 THEN &#x27;pass&#x27;</text>

@@ -30,7 +30,7 @@ return None
 Both phases are O(n) time, O(1) space; phase 2 uses only a third pointer (`start`/`ans`).
 
 <figure class="dg">
-<svg viewBox="0 0 450 236" role="img" aria-label="List 1 to 4 where 4 links back to 2. Phase 1: slow and fast are at 1,1 then 2,3 then 3,2 then 4,4, so they meet at 4. Phase 2: start from head and slow from 4 each move 1 step and meet at 2, the cycle start.">
+<svg viewBox="0 0 450 236" role="img" aria-label="List 1 to 4 where 4 links back to 2. Phase 1: slow and fast are at 1,1 then 2,3 then 3,2 then 4,4, so they meet at 4. Phase 2: start from head and slow from 4 each move 1 step and meet at 2, the cycle start."><title>List 1 to 4 where 4 links back to 2. Phase 1: slow and fast are at 1,1 then 2,3 then 3,2 then 4,4, so they meet at 4. Phase 2: start from head and slow from 4 each move 1 step and meet at 2, the cycle start.</title><desc>Phase 1 meets inside the loop at node 4; phase 2 walks from head and from 4 and meets at node 2, the cycle start.</desc>
 <defs><marker id="d224a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="s m" x="40" y="48" text-anchor="middle">head</text>
 <path class="ln" d="M58,84 L92,84" marker-end="url(#d224a)"/>
@@ -67,7 +67,7 @@ The same argument appears in three variable sets across the sources — each mak
 **AlgoMonster 142 (x, y, z, k):** x = head→cycle start, y = start→meeting, z = meeting→start, cycle length = y+z. Slow traveled `x + y`; fast traveled `x + y + k(y+z)`; `2(x+y) = x + y + k(y+z)` ⇒ **`x = (k-1)(y+z) + z`**. "the distance from the head to the cycle start (x) equals the distance from the meeting point to the cycle start (z) plus some number of complete loops ... they will meet exactly at the cycle's starting node - because they'll both travel the same distance x to get there." (AlgoMonster.)
 
 <figure class="dg">
-<svg viewBox="0 0 450 214" role="img" aria-label="On the list 1 to 4 with 4 linking to 2: x = 1 from head to start, y = 2 from start to meeting node 4, z = 1 from meeting node back to start. Loop length 3. 2(x+y) = x+y+k(y+z) gives k = 1, so x = z = 1.">
+<svg viewBox="0 0 450 214" role="img" aria-label="On the list 1 to 4 with 4 linking to 2: x = 1 from head to start, y = 2 from start to meeting node 4, z = 1 from meeting node back to start. Loop length 3. 2(x+y) = x+y+k(y+z) gives k = 1, so x = z = 1."><title>On the list 1 to 4 with 4 linking to 2: x = 1 from head to start, y = 2 from start to meeting node 4, z = 1 from meeting node back to start. Loop length 3. 2(x+y) = x+y+k(y+z) gives k = 1, so x = z = 1.</title><desc>On the example, x and z are both 1, so a pointer from head and a pointer from the meeting node reach the start together.</desc>
 <defs><marker id="d224b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="d224c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="s m" x="40" y="48" text-anchor="middle">head</text>
 <path class="la" d="M58,84 L92,84" marker-end="url(#d224b)"/>
@@ -107,7 +107,7 @@ The same argument appears in three variable sets across the sources — each mak
 Floyd's also runs on **arrays**. "Treat the array like a **linked list**, where each index points to the next index given by its value. Because one number is duplicated, two indices will point into the **same chain**, creating a **cycle** — exactly like a linked list with a loop." (NeetCode: https://neetcode.io/solutions/find-the-duplicate-number.) The array is an n+1 list of values in [1,n] with exactly one duplicate; reading index→nums[index] builds a functional graph with a cycle whose entry is the duplicate. The same two-phase algorithm:
 
 <figure class="dg">
-<svg viewBox="0 0 460 236" role="img" aria-label="Example nums = 1, 3, 4, 2, 2. Read index i to nums[i]: 0 to 1, 1 to 3, 3 to 2, 2 to 4, 4 back to 2. Indexes 3 and 4 both point to 2, so 2 is the cycle entry and the duplicate.">
+<svg viewBox="0 0 460 236" role="img" aria-label="Example nums = 1, 3, 4, 2, 2. Read index i to nums[i]: 0 to 1, 1 to 3, 3 to 2, 2 to 4, 4 back to 2. Indexes 3 and 4 both point to 2, so 2 is the cycle entry and the duplicate."><title>Example nums = 1, 3, 4, 2, 2. Read index i to nums[i]: 0 to 1, 1 to 3, 3 to 2, 2 to 4, 4 back to 2. Indexes 3 and 4 both point to 2, so 2 is the cycle entry and the duplicate.</title><desc>Reading each value as a next pointer turns the array into a list with a loop; the loop entry is the repeated value.</desc>
 <defs><marker id="d224d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="d224e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="s" x="20" y="20">example: nums = [1, 3, 4, 2, 2]</text>
 <text class="s m mono" x="42" y="42" text-anchor="middle">0</text>

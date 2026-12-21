@@ -22,7 +22,7 @@ The core fact: "Each closing bracket must match the **most recent** unmatched op
 The naive "just count opens and closes" **fails** (Hello Interview: https://www.hellointerview.com/learn/code/stack/valid-parentheses): "You might wonder if we can avoid the stack and just count brackets. **We can't — counting only tells us that the *number* of opens and closes match, not that they're *properly nested*.** For example, `([)]` has equal opens and closes, but the brackets **interleave instead of nesting. Only a stack can catch that, which is why this problem requires O(n) space.**" Wikipedia's typed-Dyck section says it formally: well-parenthesized words "one can read the word from left to right, **push every opening delimiter on the stack, and whenever we reach a closing delimiter then we must be able to pop the matching opening delimiter from the top of the stack**," and explicitly: "**the counting algorithm above does not generalise**" to multiple delimiters. So the stack is *required*, not just convenient — and so is O(n) space.
 
 <figure class="dg">
-<svg viewBox="0 0 440 262" role="img" aria-label="The string ([)] checked two ways. A counter sees 2 opens and 2 closes and wrongly says valid. A stack holds ( then [ ; when ) arrives the top is [ , not ( , so it reports invalid.">
+<svg viewBox="0 0 440 262" role="img" aria-label="The string ([)] checked two ways. A counter sees 2 opens and 2 closes and wrongly says valid. A stack holds ( then [ ; when ) arrives the top is [ , not ( , so it reports invalid."><title>The string ([)] checked two ways. A counter sees 2 opens and 2 closes and wrongly says valid. A stack holds ( then [ ; when ) arrives the top is [ , not ( , so it reports invalid.</title><desc>Counts match in ([)], so a counter is fooled; the stack sees that ) meets [ on top and rejects.</desc>
 <defs><marker id="d214aw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="14" y="22">Why a counter is not enough: &quot;([)]&quot;</text>
 <rect class="bx" x="152" y="38" width="30" height="30" rx="4"/>
@@ -107,7 +107,7 @@ NeetCode's Python: `closeToOpen = { ")" : "(", "]" : "[", "}" : "{" }` then `if 
 - final: `not stk` → **True** (valid).
 
 <figure class="dg">
-<svg viewBox="0 0 440 266" role="img" aria-label="Trace of {[()]}. Push {, push [, push (; then ) pops (, ] pops [, } pops {. Stack sizes are 1, 2, 3, 2, 1, 0. The stack ends empty, so the string is valid.">
+<svg viewBox="0 0 440 266" role="img" aria-label="Trace of {[()]}. Push {, push [, push (; then ) pops (, ] pops [, } pops {. Stack sizes are 1, 2, 3, 2, 1, 0. The stack ends empty, so the string is valid."><title>Trace of {[()]}. Push {, push [, push (; then ) pops (, ] pops [, } pops {. Stack sizes are 1, 2, 3, 2, 1, 0. The stack ends empty, so the string is valid.</title><desc>Each closer pops its own opener off the top; the stack size is the nesting depth and ends at 0, so the string is valid.</desc>
 <text class="h" x="14" y="22">Trace of &quot;{[()]}&quot;</text>
 <rect class="bxa" x="32" y="36" width="34" height="30" rx="4"/>
 <text class="mono" x="49" y="56" text-anchor="middle">{</text>
@@ -170,7 +170,7 @@ The failure example (AlgoMonster, `"([)]"`): `'('` push → `['(']`; `'['` push 
 NeetCode (https://neetcode.io/solutions/valid-parentheses) gives an O(n²) baseline: "repeatedly **remove** all occurrences of `'()'`, `'{}'`, `'[]'` until none remain; if the string is empty, return true." Python: `while '()' in s or '{}' in s or '[]' in s: s = s.replace('()',''); s = s.replace('{}',''); s = s.replace('[]','') ; return s == ''`. Hint 1: "This would result in an **O(n^2)** solution. Can we think of a better approach? Perhaps a data structure could help." The stack is that data structure — O(n) time, O(n) space.
 
 <figure class="dg">
-<svg viewBox="0 0 440 232" role="img" aria-label="Brute force on ([{}]). Loop 1 removes {} to get ([]), then removes [] to get (). Loop 2 removes () to get the empty string, so it is valid. Each replace scans the whole string again.">
+<svg viewBox="0 0 440 232" role="img" aria-label="Brute force on ([{}]). Loop 1 removes {} to get ([]), then removes [] to get (). Loop 2 removes () to get the empty string, so it is valid. Each replace scans the whole string again."><title>Brute force on ([{}]). Loop 1 removes {} to get ([]), then removes [] to get (). Loop 2 removes () to get the empty string, so it is valid. Each replace scans the whole string again.</title><desc>The brute force deletes inner pairs and rescans the string each time; deep nesting needs many rescans, so it is O(n²).</desc>
 <text class="h" x="14" y="22">Brute force: delete pairs until none left</text>
 <rect class="bx" x="60" y="40" width="30" height="30" rx="4"/>
 <text class="mono" x="75" y="60" text-anchor="middle">(</text>

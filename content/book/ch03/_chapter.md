@@ -5,6 +5,8 @@ After it, you can explore a new dataset, prepare it without leakage, and set up 
 
 ```mermaid
 flowchart LR
+    accTitle: Chapter 3: Data Fundamentals
+    accDescr: Flowchart: 1. Data Exploration; 2. Data Cleaning and Feature Engineering; 3. Feature Selection and Data Splitting; 4. Preprocessing Pipelines; 5. Data Quality and Preparation; 6. ...
   S1["1. Data Exploration"] --> S2["2. Data Cleaning and<br/>Feature Engineering"]
   S2 --> S3["3. Feature Selection and<br/>Data Splitting"]
   S3 --> S4["4. Preprocessing Pipelines"]
@@ -19,7 +21,7 @@ flowchart LR
 ```
 
 <figure class="dg">
-<svg viewBox="0 0 480 476" role="img" aria-label="Sections 1 to 5 run top to bottom: explore, clean and build features, select and split, pipelines, quality in production. A bracket marks sections 2 to 4 as the leakage guard. A dashed arrow loops from production drift back to explore. Section 6 hangs below as tools around production.">
+<svg viewBox="0 0 480 476" role="img" aria-label="Sections 1 to 5 run top to bottom: explore, clean and build features, select and split, pipelines, quality in production. A bracket marks sections 2 to 4 as the leakage guard. A dashed arrow loops from production drift back to explore. Section 6 hangs below as tools around production."><title>Sections 1 to 5 run top to bottom: explore, clean and build features, select and split, pipelines, quality in production. A bracket marks sections 2 to 4 as the leakage guard. A dashed arrow loops from production drift back to explore. Section 6 hangs below as tools around production.</title><desc>The chapter is one path from first look to production, with leakage guarded in the middle and drift looping back to the start.</desc>
 <defs><marker id="b0300a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="b0300b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="20">How the six sections connect</text>
 <rect class="bxa" x="110" y="34" width="230" height="42" rx="6"/>

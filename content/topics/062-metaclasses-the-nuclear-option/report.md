@@ -31,7 +31,7 @@ A metaclass is a class that creates classes, per exactly the same logic that a c
 - `class Foo(metaclass=Meta): pass` → `Foo.attr` → `100`. Any other class with `metaclass=Meta` inherits the behavior.
 
 <figure class="dg">
-<svg viewBox="0 0 480 318" role="img" aria-label="foo is an instance of Foo; Foo, with attr 100 set by Meta.__new__, is an instance of Meta; Meta is an instance of type and also a subclass of type; type is an instance of itself.">
+<svg viewBox="0 0 480 318" role="img" aria-label="foo is an instance of Foo; Foo, with attr 100 set by Meta.__new__, is an instance of Meta; Meta is an instance of type and also a subclass of type; type is an instance of itself."><title>foo is an instance of Foo; Foo, with attr 100 set by Meta.__new__, is an instance of Meta; Meta is an instance of type and also a subclass of type; type is an instance of itself.</title><desc>Follow the solid arrows (instance of) upward: object, class, metaclass, type, and type loops back to itself; the dashed arrow is plain subclassing.</desc>
 <defs><marker id="d090aam" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="d090am" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="22">Who made whom</text>
 <rect class="bx" x="60" y="38" width="140" height="38" rx="5"/>
@@ -69,7 +69,7 @@ A metaclass is a class that creates classes, per exactly the same logic that a c
 - Using metaclasses: "domain restriction of values, implicit conversion of values to custom classes, enforcing different naming conventions and style guidelines, adding new attributes to a class. The main reason ... is to avoid the code repetition throughout the codebase."
 
 <figure class="dg">
-<svg viewBox="0 0 480 330" role="img" aria-label="The class body fills a namespace with camelCaseVar: 5. SnakeCaseMetaclass.__new__ renames every key to snake case, giving camel_case_var: 5, then calls type(...) to build SomeClass, so SomeClass.camel_case_var is 5.">
+<svg viewBox="0 0 480 330" role="img" aria-label="The class body fills a namespace with camelCaseVar: 5. SnakeCaseMetaclass.__new__ renames every key to snake case, giving camel_case_var: 5, then calls type(...) to build SomeClass, so SomeClass.camel_case_var is 5."><title>The class body fills a namespace with camelCaseVar: 5. SnakeCaseMetaclass.__new__ renames every key to snake case, giving camel_case_var: 5, then calls type(...) to build SomeClass, so SomeClass.camel_case_var is 5.</title><desc>The metaclass edits the namespace dict after the body runs and before the class object exists.</desc>
 <defs><marker id="d090bm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="d090bam" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bx" x="20" y="14" width="440" height="48" rx="5"/>
 <text class="s mono" x="240" y="33.6" text-anchor="middle">class SomeClass(metaclass=SnakeCaseMetaclass):</text>
@@ -104,7 +104,7 @@ A metaclass is a class that creates classes, per exactly the same logic that a c
 - "The main use case for metaclasses is to modify a class at creation time... not at instance creation time." Wrapper: "Don't use metaclasses for something a class decorator can do."
 
 <figure class="dg">
-<svg viewBox="0 0 480 300" role="img" aria-label="For class Foo with metaclass Meta and a decorator: Meta.__prepare__, then the class body runs, then Meta.__new__, Meta.__init__, and finally the decorator. For class Bar(Foo): the same four metaclass steps run again, but no decorator runs.">
+<svg viewBox="0 0 480 300" role="img" aria-label="For class Foo with metaclass Meta and a decorator: Meta.__prepare__, then the class body runs, then Meta.__new__, Meta.__init__, and finally the decorator. For class Bar(Foo): the same four metaclass steps run again, but no decorator runs."><title>For class Foo with metaclass Meta and a decorator: Meta.__prepare__, then the class body runs, then Meta.__new__, Meta.__init__, and finally the decorator. For class Bar(Foo): the same four metaclass steps run again, but no decorator runs.</title><desc>Metaclass hooks run for every class that inherits the metaclass; a decorator runs once, on the finished class it decorates.</desc>
 <defs><marker id="d090cm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="s mono" x="120" y="22" text-anchor="middle">@deco</text>
 <text class="s mono" x="120" y="40" text-anchor="middle">class Foo(metaclass=Meta)</text>

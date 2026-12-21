@@ -11,7 +11,7 @@
 numpy arrays are the baseline. Formula: **nbytes = rows × cols × itemsize**, where `itemsize` is in bytes (float32→4, float64→8, int32→4, bool→1). `numpy.ndarray.nbytes` gives the total: `np.arange(100, 100).nbytes` is 100 × 100 × 4 = 40,000 bytes ≈ 40 KB. A 1,000×1,000 float32 matrix is 4 MB; a 10,000×10,000 float32 is 400 MB; a 10,000×10,000 float64 is 800 MB; a 100,000×100,000 float32 is 40 GB — too big for most machines. That math comes from `numpy.ndarray` docs and the `dtype` doc (`np.dtype('>i4').itemsize` == 4).
 
 <figure class="dg">
-<svg viewBox="0 0 480 232" role="img" aria-label="Bar chart on a log scale of matrix memory: 1000 by 1000 float32 is 4 MB, 10000 by 10000 float32 is 400 MB, 10000 by 10000 float64 is 800 MB, 100000 by 100000 float32 is 40 GB, too big for most machines.">
+<svg viewBox="0 0 480 232" role="img" aria-label="Bar chart on a log scale of matrix memory: 1000 by 1000 float32 is 4 MB, 10000 by 10000 float32 is 400 MB, 10000 by 10000 float64 is 800 MB, 100000 by 100000 float32 is 40 GB, too big for most machines."><title>Bar chart on a log scale of matrix memory: 1000 by 1000 float32 is 4 MB, 10000 by 10000 float32 is 400 MB, 10000 by 10000 float64 is 800 MB, 100000 by 100000 float32 is 40 GB, too big for most machines.</title><desc>Memory grows with rows × cols, so 10× more rows and columns means 100× more bytes: 4 MB becomes 400 MB, then 40 GB.</desc>
 <text class="h" x="20" y="22">bytes = rows × cols × itemsize</text>
 <text class="s mono" x="20" y="54">1k×1k f32</text><rect class="bx" x="150" y="40" width="36.1" height="18"/><text class="s" x="192.1" y="54">4 MB</text>
 <text class="s mono" x="20" y="88">10k×10k f32</text><rect class="bx" x="150" y="74" width="156.1" height="18"/><text class="s" x="312.1" y="88">400 MB</text>
@@ -27,7 +27,7 @@ numpy arrays are the baseline. Formula: **nbytes = rows × cols × itemsize**, w
 What happens: numpy copies nothing on indexing — it uses `strides` (the `strides` attribute: "tuple of bytes to step in each dimension when traversing an array"). The C-layout means the last axis marches fastest. Memory-mapped arrays (`numpy.memmap`) act like regular arrays but live on disk — the answer to "life that doesn't fit in RAM." That's from the numpy docs on Memory-Mapped File Arrays.
 
 <figure class="dg">
-<svg viewBox="0 0 480 272" role="img" aria-label="A 3 by 4 float32 array stored in C order: the 12 values sit in one block row after row. strides are 16 and 4: moving one column steps 4 bytes, moving one row steps 16 bytes.">
+<svg viewBox="0 0 480 272" role="img" aria-label="A 3 by 4 float32 array stored in C order: the 12 values sit in one block row after row. strides are 16 and 4: moving one column steps 4 bytes, moving one row steps 16 bytes."><title>A 3 by 4 float32 array stored in C order: the 12 values sit in one block row after row. strides are 16 and 4: moving one column steps 4 bytes, moving one row steps 16 bytes.</title><desc>Row 0 (highlighted) sits first in memory; strides say how many bytes to jump for one step along each axis.</desc>
 <defs><marker id="d082a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="d082b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="30" y="24">a: 3×4 float32</text>
 <rect class="bxa" x="30" y="36" width="36" height="32"/><text class="mono" x="48" y="57" text-anchor="middle">0</text>
@@ -76,7 +76,7 @@ SciPy `scipy.sparse` documents seven formats (all reachable via `array-from-csr`
 - **CSR (Compressed Sparse Row):** the standard. Three arrays — `data` (the nonzero values), `indices` (column positions), `indptr` (row boundaries: `indptr[i]` is the index where row i's storage begins). Perfect for row slicing + matvec. Creation is slow if you build it entry-by-entry. Duplicate entries are summed together ("This is useful for constructing finite-element stiffness and mass matrices" — scipy docs).
 
 <figure class="dg">
-<svg viewBox="0 0 480 272" role="img" aria-label="A 4 by 4 sparse matrix and its CSR arrays: data 5 1 2 3 4, indices 0 3 2 0 2, indptr 0 2 3 3 5. Row 3 is data from indptr 3 to indptr 4, positions 3 to 5, values 3 and 4 in columns 0 and 2. Row 2 is empty because indptr 2 equals indptr 3.">
+<svg viewBox="0 0 480 272" role="img" aria-label="A 4 by 4 sparse matrix and its CSR arrays: data 5 1 2 3 4, indices 0 3 2 0 2, indptr 0 2 3 3 5. Row 3 is data from indptr 3 to indptr 4, positions 3 to 5, values 3 and 4 in columns 0 and 2. Row 2 is empty because indptr 2 equals indptr 3."><title>A 4 by 4 sparse matrix and its CSR arrays: data 5 1 2 3 4, indices 0 3 2 0 2, indptr 0 2 3 3 5. Row 3 is data from indptr 3 to indptr 4, positions 3 to 5, values 3 and 4 in columns 0 and 2. Row 2 is empty because indptr 2 equals indptr 3.</title><desc>CSR keeps only the 5 nonzeros; indptr marks where each row starts in data, so row 3 (highlighted) is data[3:5].</desc>
 <text class="s m" x="57" y="34" text-anchor="middle">0</text>
 <text class="s m" x="91" y="34" text-anchor="middle">1</text>
 <text class="s m" x="125" y="34" text-anchor="middle">2</text>
@@ -183,7 +183,7 @@ The decision tree: "Use DistributedDataParallel (DDP), if your model fits in a s
 What happens: each step, each process holds a replica (DDP) — the gradients get averaged (all_reduce). OR each shard holds different model parts (FSDP/TP/PP). The communication "through MPI / NCCL" happens on the ring.
 
 <figure class="dg">
-<svg viewBox="0 0 480 292" role="img" aria-label="DDP: each of 4 GPUs holds a full copy of the model, parts 1 to 4, and gradients are averaged with all_reduce. FSDP: each GPU holds one quarter of the parameters. Use DDP if the model fits on one GPU, FSDP2 if it does not, and TP or PP when FSDP2 hits its limits.">
+<svg viewBox="0 0 480 292" role="img" aria-label="DDP: each of 4 GPUs holds a full copy of the model, parts 1 to 4, and gradients are averaged with all_reduce. FSDP: each GPU holds one quarter of the parameters. Use DDP if the model fits on one GPU, FSDP2 if it does not, and TP or PP when FSDP2 hits its limits."><title>DDP: each of 4 GPUs holds a full copy of the model, parts 1 to 4, and gradients are averaged with all_reduce. FSDP: each GPU holds one quarter of the parameters. Use DDP if the model fits on one GPU, FSDP2 if it does not, and TP or PP when FSDP2 hits its limits.</title><desc>DDP copies the whole model to every GPU and averages gradients; FSDP splits the parameters so a model too big for one GPU still fits.</desc>
 <defs><marker id="d082c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="22">DDP: full copy</text><text class="h" x="255" y="22">FSDP: shards</text>
 <text class="s m" x="20" y="57">gpu0</text><text class="s m" x="255" y="57">gpu0</text>

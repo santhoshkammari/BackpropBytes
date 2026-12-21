@@ -17,7 +17,7 @@ Row-wise iteration is the cost item that every DataFrame performance story hits.
 - %prun profile: "617888 function calls (617863 primitive calls) in 0.155 seconds" → 1000 integrate_f (0.089s), 552,423 f, 3000 `series.py:1088(__getitem__)`, 19098 `builtins.isinstance`.
 
 <figure class="dg">
-<svg viewBox="0 0 500 238" role="img" aria-label="Call counts from the profile of apply on 1000 rows: f 552,423 calls, about 552 per row; other calls 42,367; isinstance 19,098; Series getitem 3000, which is 3 per row; integrate_f 1000, one per row.">
+<svg viewBox="0 0 500 238" role="img" aria-label="Call counts from the profile of apply on 1000 rows: f 552,423 calls, about 552 per row; other calls 42,367; isinstance 19,098; Series getitem 3000, which is 3 per row; integrate_f 1000, one per row."><title>Call counts from the profile of apply on 1000 rows: f 552,423 calls, about 552 per row; other calls 42,367; isinstance 19,098; Series getitem 3000, which is 3 per row; integrate_f 1000, one per row.</title><desc>Most calls are your inner math, but each row also pays 3 Series lookups and about 19 type checks.</desc>
 <text class="h" x="20" y="22">%prun: 617,888 calls for 1000 rows</text>
 <text class="s m" x="20" y="44">function</text>
 <text class="s m" x="160" y="44">calls</text>
@@ -53,7 +53,7 @@ Row-wise iteration is the cost item that every DataFrame performance story hits.
 - ndarray: "Looping over an ndarray is faster in Cython than looping over a Series object." `apply_integrate_f(df['a'].to_numpy(), df['b'].to_numpy(), df['N'].to_numpy())` → "775 us +- 1.58 us per loop".
 
 <figure class="dg">
-<svg viewBox="0 0 460 314" role="img" aria-label="Top: apply builds a Series for each row and looks up a, b and N one by one, three lookups of boxed values per row, 50 ms. Bottom: to_numpy gives three raw arrays a, b and N, and a typed Cython loop reads a[i], b[i] and N[i] directly, 775 microseconds.">
+<svg viewBox="0 0 460 314" role="img" aria-label="Top: apply builds a Series for each row and looks up a, b and N one by one, three lookups of boxed values per row, 50 ms. Bottom: to_numpy gives three raw arrays a, b and N, and a typed Cython loop reads a[i], b[i] and N[i] directly, 775 microseconds."><title>Top: apply builds a Series for each row and looks up a, b and N one by one, three lookups of boxed values per row, 50 ms. Bottom: to_numpy gives three raw arrays a, b and N, and a typed Cython loop reads a[i], b[i] and N[i] directly, 775 microseconds.</title><desc>The fix is to stop making a Series per row: pass whole columns as arrays and let compiled code walk index i.</desc>
 <defs><marker id="d156b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="22">Row as Series vs columns as arrays</text>
 <text class="s m" x="20" y="46">apply(axis=1): one Series per row</text>
@@ -130,7 +130,7 @@ Row-wise iteration is the cost item that every DataFrame performance story hits.
 - "If you must use apply(), consider using to_numpy() on each column and looping over the arrays instead" — exactly the fix shown in enhancingperf.html.
 
 <figure class="dg">
-<svg viewBox="0 0 460 312" role="img" aria-label="Decision order: if a vectorized op exists, use it, like df a times 2 at 233 microseconds. Else if it is a lookup or swap, use map or replace. Else if you need a custom loop, use to_numpy plus Cython or Numba, under 1 ms. Only then fall back to apply with axis 1 at 50 ms.">
+<svg viewBox="0 0 460 312" role="img" aria-label="Decision order: if a vectorized op exists, use it, like df a times 2 at 233 microseconds. Else if it is a lookup or swap, use map or replace. Else if you need a custom loop, use to_numpy plus Cython or Numba, under 1 ms. Only then fall back to apply with axis 1 at 50 ms."><title>Decision order: if a vectorized op exists, use it, like df a times 2 at 233 microseconds. Else if it is a lookup or swap, use map or replace. Else if you need a custom loop, use to_numpy plus Cython or Numba, under 1 ms. Only then fall back to apply with axis 1 at 50 ms.</title><desc>Ask the questions top to bottom and stop at the first yes; apply(axis=1) is what is left at the end.</desc>
 <defs><marker id="d156c1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="d156c2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="22">Pick the fix, in this order</text>
 <rect class="bx" x="20" y="40" width="220" height="44" rx="4"/>

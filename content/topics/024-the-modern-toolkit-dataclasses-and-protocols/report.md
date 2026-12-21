@@ -21,7 +21,7 @@
 - **`__init__` generation:** fields in field order, defaults after non-defaults; `@dataclass` assigns to the instance via `setattr`.
 
 <figure class="dg">
-<svg viewBox="0 0 500 250" role="img" aria-label="@dataclass reads the annotated fields x: int and y: int = 0 of class Point and writes __init__(self, x, y=0), a __repr__ giving Point(x=1, y=0), an __eq__ that compares (x, y), and sets __hash__ to None because eq is on and frozen is off.">
+<svg viewBox="0 0 500 250" role="img" aria-label="@dataclass reads the annotated fields x: int and y: int = 0 of class Point and writes __init__(self, x, y=0), a __repr__ giving Point(x=1, y=0), an __eq__ that compares (x, y), and sets __hash__ to None because eq is on and frozen is off."><title>@dataclass reads the annotated fields x: int and y: int = 0 of class Point and writes __init__(self, x, y=0), a __repr__ giving Point(x=1, y=0), an __eq__ that compares (x, y), and sets __hash__ to None because eq is on and frozen is off.</title><desc>Four annotated lines become a full constructor, repr and equality; by default the class is not hashable.</desc>
 <defs><marker id="d031a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bx" x="10" y="60" width="160" height="100" rx="6"/>
 <text class="s mono" x="20" y="84">@dataclass</text>
@@ -63,7 +63,7 @@
 - Designed to complement (not replace) nominal subtyping. [checked]
 
 <figure class="dg">
-<svg viewBox="0 0 480 270" role="img" aria-label="Nominal typing with an ABC: File must inherit from Closer to count as one. Structural typing with a Protocol: File only needs a close method; it never names Closer, and the type checker accepts it because the shape matches.">
+<svg viewBox="0 0 480 270" role="img" aria-label="Nominal typing with an ABC: File must inherit from Closer to count as one. Structural typing with a Protocol: File only needs a close method; it never names Closer, and the type checker accepts it because the shape matches."><title>Nominal typing with an ABC: File must inherit from Closer to count as one. Structural typing with a Protocol: File only needs a close method; it never names Closer, and the type checker accepts it because the shape matches.</title><desc>An ABC asks "did you inherit from me?"; a Protocol asks only "do you have the right methods?".</desc>
 <defs><marker id="d031c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="22">ABC: nominal</text>
 <rect class="bx" x="20" y="36" width="200" height="50" rx="5"/><text class="s mono" x="120" y="56" text-anchor="middle">class Closer(ABC):</text><text class="s mono" x="120" y="74" text-anchor="middle">close() abstract</text>
@@ -87,7 +87,7 @@
 - `@runtime_checkable` = presence-only check.
 
 <figure class="dg">
-<svg viewBox="0 0 480 270" role="img" aria-label="isinstance(obj, Closer) on a runtime_checkable protocol only checks that obj has an attribute named close. F with def close returns True, X with close = 5 also returns True, Y with no close returns False.">
+<svg viewBox="0 0 480 270" role="img" aria-label="isinstance(obj, Closer) on a runtime_checkable protocol only checks that obj has an attribute named close. F with def close returns True, X with close = 5 also returns True, Y with no close returns False."><title>isinstance(obj, Closer) on a runtime_checkable protocol only checks that obj has an attribute named close. F with def close returns True, X with close = 5 also returns True, Y with no close returns False.</title><desc>A runtime-checkable protocol only tests that the names exist, so an int named close still passes.</desc>
 <defs><marker id="d031d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bx" x="120" y="10" width="240" height="34" rx="5"/><text class="s mono" x="240" y="32" text-anchor="middle">isinstance(obj, Closer)</text>
 <path class="ln" d="M240,44 V62" marker-end="url(#d031d)"/>
@@ -188,7 +188,7 @@
 | `__post_init__` | user hook | Validation |
 
 <figure class="dg">
-<svg viewBox="0 0 480 300" role="img" aria-label="How @dataclass sets __hash__: if unsafe_hash is true it writes __hash__; else if eq is false it keeps the inherited hash by id; else if frozen is true it writes __hash__ from the fields; else it sets __hash__ to None.">
+<svg viewBox="0 0 480 300" role="img" aria-label="How @dataclass sets __hash__: if unsafe_hash is true it writes __hash__; else if eq is false it keeps the inherited hash by id; else if frozen is true it writes __hash__ from the fields; else it sets __hash__ to None."><title>How @dataclass sets __hash__: if unsafe_hash is true it writes __hash__; else if eq is false it keeps the inherited hash by id; else if frozen is true it writes __hash__ from the fields; else it sets __hash__ to None.</title><desc>With the default flags the path ends at __hash__ = None; frozen=True or unsafe_hash=True gives a hash.</desc>
 <defs><marker id="d031b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bxa" x="20" y="20" width="200" height="36" rx="5"/><text class="s mono" x="120" y="43" text-anchor="middle">unsafe_hash=True?</text>
 <path class="ln" d="M220,38 H256" marker-end="url(#d031b)"/><text class="s ok" x="226" y="31">yes</text>

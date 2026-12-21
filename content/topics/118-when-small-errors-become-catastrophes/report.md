@@ -20,7 +20,7 @@ Catastrophic cancellation is when you subtract two quantities that agree in thei
 - "The fix is to rearrange the computation so that the subtraction happens before the squaring, on quantities of the size of the answer."
 
 <figure class="dg">
-<svg viewBox="0 0 460 336" role="img" aria-label="Prices 4000, 4001, 4002 have variance 0.667. The textbook formula subtracts 16,008,001 from 16,008,001.67; float32 has a gap of 1 there and returns 0. Subtracting the mean first gives deviations minus 1, 0, 1 and the right answer 0.667.">
+<svg viewBox="0 0 460 336" role="img" aria-label="Prices 4000, 4001, 4002 have variance 0.667. The textbook formula subtracts 16,008,001 from 16,008,001.67; float32 has a gap of 1 there and returns 0. Subtracting the mean first gives deviations minus 1, 0, 1 and the right answer 0.667."><title>Prices 4000, 4001, 4002 have variance 0.667. The textbook formula subtracts 16,008,001 from 16,008,001.67; float32 has a gap of 1 there and returns 0. Subtracting the mean first gives deviations minus 1, 0, 1 and the right answer 0.667.</title><desc>Squaring first makes two huge, almost equal numbers whose difference falls below float32's gap; subtracting first keeps the numbers small.</desc>
 <defs><marker id="d127b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="s m" x="20" y="20">x = 4000, 4001, 4002 (true variance 0.667)</text>
 <text class="h" x="20" y="48">Textbook: square, then subtract</text>
@@ -58,7 +58,7 @@ Catastrophic cancellation is when you subtract two quantities that agree in thei
 - "This loss of significant digits is known as catastrophic cancellation."
 
 <figure class="dg">
-<svg viewBox="0 0 440 262" role="img" aria-label="a equals 1.1011 times 2 to the 1 and b equals 1.1010 times 2 to the 1. In a minus b the first four bits cancel, leaving 0.0001 times 2 to the 1. Normalized it is 1 point four unknown bits times 2 to the minus 3.">
+<svg viewBox="0 0 440 262" role="img" aria-label="a equals 1.1011 times 2 to the 1 and b equals 1.1010 times 2 to the 1. In a minus b the first four bits cancel, leaving 0.0001 times 2 to the 1. Normalized it is 1 point four unknown bits times 2 to the minus 3."><title>a equals 1.1011 times 2 to the 1 and b equals 1.1010 times 2 to the 1. In a minus b the first four bits cancel, leaving 0.0001 times 2 to the 1. Normalized it is 1 point four unknown bits times 2 to the minus 3.</title><desc>The equal leading bits cancel; after normalizing, only one bit carries real information and the rest of the fraction is unknown.</desc>
 <defs><marker id="d127a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="22">4 fraction bits: a − b</text>
 <text x="20" y="59">a</text>

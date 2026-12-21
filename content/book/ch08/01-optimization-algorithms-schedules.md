@@ -6,6 +6,8 @@ The optimizer picks the step direction. The schedule picks the step size over ti
 ## Picture
 ```mermaid
 flowchart LR
+    accTitle: Optimization Algorithms & Schedules
+    accDescr: Flowchart: Vanilla SGD one step, no memory; SGD + Momentum; Adagrad; RMSprop; Adam; AdamW; ...
   A["Vanilla SGD<br/>one step, no memory"] -->|"add velocity"| B["SGD + Momentum"]
   B -->|"per-parameter LR"| C["Adagrad"]
   C -->|"moving average of g squared"| D["RMSprop"]
@@ -52,7 +54,7 @@ For two-parameter toy, you can plot surface directly. Looks like terrain — hil
 Key insight: **flat minima generalize better than sharp ones.** Flat minimum is wide valley — nudge weights slightly, like when evaluating on new data, and loss barely changes. Sharp minimum is narrow spike — perturb weights and loss shoots up. Much of optimizer and schedule design steers model toward wide, flat valleys. Momentum, mini-batch noise, and learning rate schedules help make this happen.
 
 <figure class="dg">
-<svg viewBox="0 0 480 256" role="img" aria-label="Two loss curves. A wide flat valley: moving the weight a little barely changes the loss. A narrow sharp valley: the same small move makes the loss shoot up.">
+<svg viewBox="0 0 480 256" role="img" aria-label="Two loss curves. A wide flat valley: moving the weight a little barely changes the loss. A narrow sharp valley: the same small move makes the loss shoot up."><title>Two loss curves. A wide flat valley: moving the weight a little barely changes the loss. A narrow sharp valley: the same small move makes the loss shoot up.</title><desc>Nudge the weights by the same small amount: a flat valley keeps the loss low, a sharp valley does not.</desc>
 <defs><marker id="b0801a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="30" y="24">Flat minimum</text>
 <text class="h" x="270" y="24">Sharp minimum</text>
@@ -113,7 +115,7 @@ theta = theta - lr * v             # step using velocity, not raw gradient
 `momentum` coefficient is usually `0.9`, so 90% of previous velocity survives. Effect on cat/dog/bird classifier is dramatic: where gradient keeps flipping sign, like ravine walls, velocity averages toward zero and damps oscillation. Where gradient points same way, like valley floor, velocity builds and speeds progress. On toy surface, momentum turns zigzag path into near-straight line toward minimum.
 
 <figure class="dg">
-<svg viewBox="0 0 480 232" role="img" aria-label="Contour lines of a long narrow valley. Vanilla SGD zigzags across the steep walls and moves slowly along the floor. SGD with momentum takes a smooth, almost straight path to the minimum.">
+<svg viewBox="0 0 480 232" role="img" aria-label="Contour lines of a long narrow valley. Vanilla SGD zigzags across the steep walls and moves slowly along the floor. SGD with momentum takes a smooth, almost straight path to the minimum."><title>Contour lines of a long narrow valley. Vanilla SGD zigzags across the steep walls and moves slowly along the floor. SGD with momentum takes a smooth, almost straight path to the minimum.</title><desc>Same narrow valley: plain SGD zigzags, while velocity averages out the side-to-side pushes and speeds up along the floor.</desc>
 <defs><marker id="b0801b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker><marker id="b0801c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="24">Vanilla SGD</text>
 <text class="h" x="260" y="24">SGD + momentum</text>
@@ -189,7 +191,7 @@ theta = theta - (lr / (sqrt(G) + epsilon)) * gradient
 With `decay = 0.99`, gradients from 500 steps ago barely matter in `G`. Effective learning rate can rise again if recent gradients get smaller. Dying-LR problem solved. RMSprop became default adaptive optimizer for a while and still appears in reinforcement learning codebases and RNN training. Next optimizer combined both ideas seen so far — momentum and per-parameter adaptivity — into one algorithm.
 
 <figure class="dg">
-<svg viewBox="0 0 480 280" role="img" aria-label="Effective learning rate over training steps. Adagrad's rate keeps falling toward zero. RMSprop's rate falls, then rises again when recent gradients get small.">
+<svg viewBox="0 0 480 280" role="img" aria-label="Effective learning rate over training steps. Adagrad's rate keeps falling toward zero. RMSprop's rate falls, then rises again when recent gradients get small."><title>Effective learning rate over training steps. Adagrad's rate keeps falling toward zero. RMSprop's rate falls, then rises again when recent gradients get small.</title><desc>Adagrad divides by a sum that never shrinks, so its step dies; RMSprop forgets old gradients, so its step can recover.</desc>
 <text class="s m" x="56" y="34">effective LR</text>
 <path class="ln" d="M50,40 V210 H462"/>
 <text class="s m" x="462" y="228" text-anchor="end">step</text>
@@ -226,7 +228,7 @@ theta = theta - lr * m_hat / (sqrt(v_hat) + epsilon)
 ```
 
 <figure class="dg">
-<svg viewBox="0 0 480 318" role="img" aria-label="Adam data flow: the gradient feeds two moving averages, m for direction and v for size. Both get bias correction. The step divides m_hat by the square root of v_hat.">
+<svg viewBox="0 0 480 318" role="img" aria-label="Adam data flow: the gradient feeds two moving averages, m for direction and v for size. Both get bias correction. The step divides m_hat by the square root of v_hat."><title>Adam data flow: the gradient feeds two moving averages, m for direction and v for size. Both get bias correction. The step divides m_hat by the square root of v_hat.</title><desc>One gradient feeds two running averages: m says which way, v says how big; dividing by √v gives each weight its own step size.</desc>
 <defs><marker id="b0801d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bxa" x="170" y="12" width="140" height="36" rx="6"/><text x="240" y="35" text-anchor="middle">gradient g</text>
 <path class="la" d="M210,48 L130,86" marker-end="url(#b0801d)"/>
@@ -307,7 +309,7 @@ theta = theta - lr * weight_decay * theta           # decay applied separately
 ```
 
 <figure class="dg">
-<svg viewBox="0 0 480 318" role="img" aria-label="Left, Adam plus L2: the decay term joins the gradient, goes through the moments and is divided by the square root of v. Right, AdamW: the clean gradient goes through Adam, and the decay shrinks the weights in a separate step.">
+<svg viewBox="0 0 480 318" role="img" aria-label="Left, Adam plus L2: the decay term joins the gradient, goes through the moments and is divided by the square root of v. Right, AdamW: the clean gradient goes through Adam, and the decay shrinks the weights in a separate step."><title>Left, Adam plus L2: the decay term joins the gradient, goes through the moments and is divided by the square root of v. Right, AdamW: the clean gradient goes through Adam, and the decay shrinks the weights in a separate step.</title><desc>The only change is where the decay goes: inside the gradient (scaled by √v) or applied straight to the weights.</desc>
 <defs><marker id="b0801e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="120" y="24" text-anchor="middle">Adam + L2</text>
 <text class="h" x="360" y="24" text-anchor="middle">AdamW</text>
@@ -384,7 +386,7 @@ At `t=0`, cosine is 1, so `lr_t = lr_max`. At `t=T`, cosine is −1, so `lr_t = 
 Why does this beat older step decay, dropping LR by 10× at fixed epoch milestones? Step decay creates discontinuities — model cruises at one LR, then rug gets pulled. Training dynamics change abruptly, and first few epochs after drop often get wasted while optimizer re-adjusts. Cosine annealing avoids these shocks. Curve stays smooth, model spends more time at intermediate learning rates where updates still matter, and gentle tail gives many steps to settle into flat region of landscape.
 
 <figure class="dg">
-<svg viewBox="0 0 480 270" role="img" aria-label="Learning rate over training. A short linear warmup ramps up to the peak. Cosine decay then falls smoothly to the floor. Step decay, drawn dashed, holds flat and then drops by ten times at fixed points.">
+<svg viewBox="0 0 480 270" role="img" aria-label="Learning rate over training. A short linear warmup ramps up to the peak. Cosine decay then falls smoothly to the floor. Step decay, drawn dashed, holds flat and then drops by ten times at fixed points."><title>Learning rate over training. A short linear warmup ramps up to the peak. Cosine decay then falls smoothly to the floor. Step decay, drawn dashed, holds flat and then drops by ten times at fixed points.</title><desc>Warmup ramps up, then cosine glides down; step decay holds flat and then drops the rug in sudden 10× falls.</desc>
 <text class="s m" x="56" y="34">learning rate</text>
 <path class="ln" d="M50,40 V222 H462"/>
 <text class="s m" x="462" y="240" text-anchor="end">step</text>
@@ -453,7 +455,7 @@ for batch in train_loader:
 **Gotcha that bites everyone once:** `OneCycleLR` counts steps per *batch*. If you call `scheduler.step()` per epoch instead, schedule stretches across whole run, LR peak arrives at wrong time, and performance quietly drops. Bug does not crash. Bug gives mediocre results. You blame model.
 
 <figure class="dg">
-<svg viewBox="0 0 480 356" role="img" aria-label="One-cycle schedule over batch steps. The learning rate ramps up to max_lr 0.01 at 30 percent of steps, then anneals with a cosine to a value far below the start. Momentum moves the other way: lowest when the learning rate is highest.">
+<svg viewBox="0 0 480 356" role="img" aria-label="One-cycle schedule over batch steps. The learning rate ramps up to max_lr 0.01 at 30 percent of steps, then anneals with a cosine to a value far below the start. Momentum moves the other way: lowest when the learning rate is highest."><title>One-cycle schedule over batch steps. The learning rate ramps up to max_lr 0.01 at 30 percent of steps, then anneals with a cosine to a value far below the start. Momentum moves the other way: lowest when the learning rate is highest.</title><desc>LR climbs to its peak at 30% of the batch steps and then anneals; momentum mirrors it.</desc>
 <text class="s m" x="56" y="34">learning rate</text>
 <path class="ln" d="M50,40 V222 H462"/>
 <path class="la" d="M50,200.0 L60,197.6 L70,190.6 L80,179.5 L90,165.0 L100,148.1 L110,130.0 L120,111.9 L130,95.0 L140,80.5 L150,69.4 L160,62.4 L170,60.0 L182,60.7 L193,62.7 L205,65.9 L217,70.5 L228,76.1 L240,82.8 L252,90.5 L263,99.0 L275,108.2 L287,117.8 L298,127.8 L310,138.0 L322,148.2 L333,158.2 L345,167.8 L357,177.0 L368,185.5 L380,193.2 L392,199.9 L403,205.5 L415,210.1 L427,213.3 L438,215.3 L450,216.0"/>
@@ -583,7 +585,7 @@ def lr_finder(model, train_loader, optimizer, criterion,
 Run this. Plot with `plt.plot(lrs, losses); plt.xscale('log')`. Look for steepest downhill segment. That is your learning rate neighborhood.
 
 <figure class="dg">
-<svg viewBox="0 0 480 262" role="img" aria-label="LR finder plot: loss against learning rate on a log scale from 1e-7 to 10. Loss is flat at first, then drops steeply, reaches a minimum, then shoots up. Pick the steepest drop, not the minimum.">
+<svg viewBox="0 0 480 262" role="img" aria-label="LR finder plot: loss against learning rate on a log scale from 1e-7 to 10. Loss is flat at first, then drops steeply, reaches a minimum, then shoots up. Pick the steepest drop, not the minimum."><title>LR finder plot: loss against learning rate on a log scale from 1e-7 to 10. Loss is flat at first, then drops steeply, reaches a minimum, then shoots up. Pick the steepest drop, not the minimum.</title><desc>Raise the LR every batch and watch the loss: the steepest downhill part marks a good LR, the bottom is already too far.</desc>
 <defs><marker id="b0801f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker><marker id="b0801g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="s m" x="56" y="34">loss</text>
 <path class="ln" d="M50,40 V210 H460"/>

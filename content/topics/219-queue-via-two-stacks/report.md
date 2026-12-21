@@ -20,7 +20,7 @@ The design is three sentences (Medium): "we'll use one stack (`stack1`) for enqu
 The same idea, named (codeanddebug): "**in_stack** receives new elements (acts like the back of the queue). **out_stack** gives elements in 'queue order' (the front of the queue). When you need to pop or peek: * If out_stack is empty, dump all elements from in_stack into out_stack (reversing their order). * If out_stack is not empty, use it directly. This **'delayed reversal'** ensures each element is reversed only once, keeping operations efficient on average (amortized O(1) time)."
 
 <figure class="dg">
-<svg viewBox="0 0 440 258" role="img" aria-label="in_stack holds a, b, c with c on top. Pouring pops each item and pushes it to out_stack, which then holds c, b, a with a, the oldest, on top.">
+<svg viewBox="0 0 440 258" role="img" aria-label="in_stack holds a, b, c with c on top. Pouring pops each item and pushes it to out_stack, which then holds c, b, a with a, the oldest, on top."><title>in_stack holds a, b, c with c on top. Pouring pops each item and pushes it to out_stack, which then holds c, b, a with a, the oldest, on top.</title><desc>Pushes go into in_stack; one pour flips the order, so the oldest item sits on top of out_stack.</desc>
 <defs><marker id="d218a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="d218b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="s" x="105" y="22" text-anchor="middle">push(x)</text>
 <path class="ln" d="M105,30 V76" marker-end="url(#d218a)"/>
@@ -51,7 +51,7 @@ The same idea, named (codeanddebug): "**in_stack** receives new elements (acts l
 The invariant (devprep): "the invariant that **pouring into a non-empty outbox would break**." The outbox must always be in reverse-arrival order with the oldest element on top. Pouring fresh in_stack items on top of an already-reversed outbox would put the *newest* item on top, breaking FIFO. So you pour only when the outbox is empty.
 
 <figure class="dg">
-<svg viewBox="0 0 440 240" role="img" aria-label="Start with d in in_stack and c, b in out_stack. If we pour only when out is empty, pop gives b. If we pour d on top of a non-empty out_stack, pop gives d, which is wrong.">
+<svg viewBox="0 0 440 240" role="img" aria-label="Start with d in in_stack and c, b in out_stack. If we pour only when out is empty, pop gives b. If we pour d on top of a non-empty out_stack, pop gives d, which is wrong."><title>Start with d in in_stack and c, b in out_stack. If we pour only when out is empty, pop gives b. If we pour d on top of a non-empty out_stack, pop gives d, which is wrong.</title><desc>Pouring onto a non-empty out_stack puts the newest item on top and breaks FIFO.</desc>
 <text class="s" x="220" y="24" text-anchor="middle">Start: in_stack = [d], out_stack = [c, b], b on top</text>
 <line class="gr" x1="220" y1="40" x2="220" y2="228"/>
 <text class="h ok" x="115" y="58" text-anchor="middle">pour only if empty</text>
@@ -122,7 +122,7 @@ The accounting (solutiongigs, stated three ways):
 Why it's amortized O(1): push is always O(1). A dequeue only pays the O(k) pour when out_stack is empty, and that pour moves exactly the k elements that were pushed since the last pour. So over a sequence of n pushes and n pops, the total pour-cost is ≤ n (each element is moved into out_stack at most once and popped at most once) → n/(2n) → O(1) per op on average. Worst case for a *single* pop is O(n) (the first pop after many pushes, or a pop right after out_stack was emptied).
 
 <figure class="dg">
-<svg viewBox="0 0 440 270" role="img" aria-label="Cost of each operation in the a, b, c, d trace: each enqueue costs 1 step, the first dequeue costs 4 steps (3 moves plus 1 pop), the second dequeue costs 1 step. Total 9 steps for 6 operations.">
+<svg viewBox="0 0 440 270" role="img" aria-label="Cost of each operation in the a, b, c, d trace: each enqueue costs 1 step, the first dequeue costs 4 steps (3 moves plus 1 pop), the second dequeue costs 1 step. Total 9 steps for 6 operations."><title>Cost of each operation in the a, b, c, d trace: each enqueue costs 1 step, the first dequeue costs 4 steps (3 moves plus 1 pop), the second dequeue costs 1 step. Total 9 steps for 6 operations.</title><desc>One dequeue spikes when it pours, but the pour is paid once per item, so the average stays O(1).</desc>
 <text class="s m" x="50" y="46">cost (steps)</text>
 <text class="s wa" x="264" y="56" text-anchor="middle">3 moves + 1 pop</text>
 <line class="gr" x1="50" y1="170" x2="420" y2="170"/>
@@ -170,7 +170,7 @@ print(queue.dequeue())  # Output: 'b'
 The FIFO proof: **a** (oldest) comes out first, then **b** — the **d** that was enqueued last does *not* jump the queue. (The internal state: after a/b/c enqueue, stack1 = [a,b,c]; first dequeue pours c→stack2, b→stack2, a→stack2, so stack2 = [c,b,a] with a on top; pop a. Then enqueue d → stack1 = [d]; stack2 still = [c,b]; second dequeue pops b without pouring. That's why b, not d, comes out.)
 
 <figure class="dg">
-<svg viewBox="0 0 430 296" role="img" aria-label="Trace: after enqueue a, b, c, in_stack is a, b, c. First dequeue pours and returns a, leaving out_stack c, b. Enqueue d puts d in in_stack. Second dequeue returns b with no pour.">
+<svg viewBox="0 0 430 296" role="img" aria-label="Trace: after enqueue a, b, c, in_stack is a, b, c. First dequeue pours and returns a, leaving out_stack c, b. Enqueue d puts d in in_stack. Second dequeue returns b with no pour."><title>Trace: after enqueue a, b, c, in_stack is a, b, c. First dequeue pours and returns a, leaving out_stack c, b. Enqueue d puts d in in_stack. Second dequeue returns b with no pour.</title><desc>The first dequeue pours once; the second just pops b, so d waits its turn.</desc>
 <text class="s m" x="20" y="24">step</text>
 <text class="s m" x="140" y="24">in_stack</text>
 <text class="s m" x="250" y="24">out_stack</text>

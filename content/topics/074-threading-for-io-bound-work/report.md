@@ -10,7 +10,7 @@
 I/O-bound work spends most of its time waiting on external resources — a network response, a disk read, a database query — and the GIL is released while waiting, so threads can overlap while waiting. A thread pool reuses a small fixed number of workers instead of creating and tearing down one thread per task, which matters because creating a thread costs time. The programming model is `submit` → `Future` → `as_completed` or `wait`, or the simpler `map`. The standard library's ThreadPoolExecutor reflects the I/O bias in its default: `max_workers = min(32, os.cpu_count() + 4)`, "preserving at least 5 workers for I/O bound tasks." The caveat is real: on short I/O work a synchronous loop can beat a thread pool — a directory-listing benchmark measured synchronous 47.3 ms, thread pool 92.7 ms, naive multithreaded 160.7 ms — because the start-up overhead dominates the wait time.
 
 <figure class="dg">
-<svg viewBox="0 0 480 254" role="img" aria-label="One thread does three downloads one after another, waiting three times in a row. Three threads send their requests, then all wait at the same time and finish much sooner.">
+<svg viewBox="0 0 480 254" role="img" aria-label="One thread does three downloads one after another, waiting three times in a row. Three threads send their requests, then all wait at the same time and finish much sooner."><title>One thread does three downloads one after another, waiting three times in a row. Three threads send their requests, then all wait at the same time and finish much sooner.</title><desc>One thread waits three times in a row; three threads wait at the same time and finish much sooner.</desc>
 <text class="h" x="20" y="22">3 downloads, one thread</text>
 <text class="s" x="20" y="51">main</text>
 <rect class="bxa" x="60" y="34" width="14" height="26"/><rect class="bx dash" x="74" y="34" width="92" height="26"/><text class="s m" x="120" y="51" text-anchor="middle">wait</text><rect class="bxa" x="166" y="34" width="14" height="26"/>
@@ -56,7 +56,7 @@ I/O-bound work spends most of its time waiting on external resources — a netwo
 - "All threads enqueued to ThreadPoolExecutor will be joined before the interpreter can exit."
 
 <figure class="dg">
-<svg viewBox="0 0 480 268" role="img" aria-label="Four tasks run on four workers and finish at times 1, 3, 4 and 5 for t3, t1, t4 and t2. as_completed yields t3, t1, t4, t2 in finish order; map yields t1, t2, t3, t4 in submit order. wait FIRST_COMPLETED returns at time 1, ALL_COMPLETED at time 5.">
+<svg viewBox="0 0 480 268" role="img" aria-label="Four tasks run on four workers and finish at times 1, 3, 4 and 5 for t3, t1, t4 and t2. as_completed yields t3, t1, t4, t2 in finish order; map yields t1, t2, t3, t4 in submit order. wait FIRST_COMPLETED returns at time 1, ALL_COMPLETED at time 5."><title>Four tasks run on four workers and finish at times 1, 3, 4 and 5 for t3, t1, t4 and t2. as_completed yields t3, t1, t4, t2 in finish order; map yields t1, t2, t3, t4 in submit order. wait FIRST_COMPLETED returns at time 1, ALL_COMPLETED at time 5.</title><desc>as_completed hands back futures as they finish, map keeps submit order, and wait can stop at the first or the last.</desc>
 <text class="s mono ac" x="130" y="22" text-anchor="middle">FIRST_COMPLETED</text><text class="s mono ac" x="370" y="22" text-anchor="middle">ALL_COMPLETED</text>
 <path class="la dash" d="M130,28 V164 M370,28 V164"/>
 <text class="s" x="40" y="51">t1</text><rect class="bx" x="70" y="36" width="180" height="22"/>
@@ -94,7 +94,7 @@ I/O-bound work spends most of its time waiting on external resources — a netwo
 - "This benchmark only takes 50ms in the synchronous version; for a benchmark with a longer running time, I would expect the thread pool to eventually outperform the synchronous implementation."
 
 <figure class="dg">
-<svg viewBox="0 0 480 222" role="img" aria-label="Mean time to list a directory of over 800 files: synchronous 47.3 ms, thread pool with 4 workers 92.7 ms, one thread per file 160.7 ms.">
+<svg viewBox="0 0 480 222" role="img" aria-label="Mean time to list a directory of over 800 files: synchronous 47.3 ms, thread pool with 4 workers 92.7 ms, one thread per file 160.7 ms."><title>Mean time to list a directory of over 800 files: synchronous 47.3 ms, thread pool with 4 workers 92.7 ms, one thread per file 160.7 ms.</title><desc>On this short job the plain loop wins, and a pool of 4 reused threads beats one new thread per file.</desc>
 <text class="h" x="20" y="24">List a dir of 800+ files (mean)</text>
 <text class="s" x="20" y="62">synchronous</text><rect class="bxo" x="140" y="44" width="88" height="26"/><text class="s" x="234" y="62">47.3 ms</text>
 <text class="s" x="20" y="102">pool, 4 workers</text><rect class="bxa" x="140" y="84" width="173" height="26"/><text class="s" x="319" y="102">92.7 ms</text>

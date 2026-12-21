@@ -5,7 +5,7 @@ You learn how bias enters models, how to explain decisions to real people, how t
 After it, you can audit a model for fairness, pick privacy and security defenses, and set up basic governance for a model in production.
 
 <figure class="dg">
-<svg viewBox="0 0 480 420" role="img" aria-label="Map of chapter 16: fairness leads to explainability, privacy leads to security, both pairs feed safety and governance, which leads to the open questions in nice to know.">
+<svg viewBox="0 0 480 420" role="img" aria-label="Map of chapter 16: fairness leads to explainability, privacy leads to security, both pairs feed safety and governance, which leads to the open questions in nice to know."><title>Map of chapter 16: fairness leads to explainability, privacy leads to security, both pairs feed safety and governance, which leads to the open questions in nice to know.</title><desc>Sections 1-2 ask about the model's decisions, 3-4 about data and attackers; all of them feed governance in section 5.</desc>
 <defs><marker id="b1600a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="s m" x="120" y="14" text-anchor="middle">the model's decisions</text>
 <text class="s m" x="360" y="14" text-anchor="middle">the data and the attacker</text>
@@ -42,6 +42,8 @@ After it, you can audit a model for fairness, pick privacy and security defenses
 
 ```mermaid
 flowchart LR
+    accTitle: Chapter 16: Responsible AI & Ethics
+    accDescr: Flowchart: 1. Fairness and Bias bias entry points impossibility theorem pre-, in-, post-processing; 2. Explainability right to explanation four audiences model cards, ...
   S1["1. Fairness and Bias<br/>bias entry points<br/>impossibility theorem<br/>pre-, in-, post-processing"] --> S2["2. Explainability<br/>right to explanation<br/>four audiences<br/>model cards, contestability"]
   S2 --> S3["3. Privacy-Preserving ML<br/>differential privacy<br/>DP-SGD, federated learning<br/>machine unlearning"]
   S3 --> S4["4. ML Security<br/>adversarial attacks<br/>poisoning, model stealing<br/>prompt injection"]

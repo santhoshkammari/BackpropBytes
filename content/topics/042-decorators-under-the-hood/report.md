@@ -10,7 +10,7 @@
 A decorator is a **callable object** that takes a function or class and returns a wrapper. The magic is syntactic sugar: `@decorator` is exactly `say_whee = decorator(say_whee)`. With arguments, it becomes a factory: `@decorator(arg)` is `say_whee = decorator(arg)(say_whee)` — the compiler calls the decorator *first* with the arguments, then calls the result *with the decorated object*. There are two modes, and two implementations of each.
 
 <figure class="dg">
-<svg viewBox="0 0 480 300" role="img" aria-label="Before decoration the name say_whee points to the original function. After say_whee = decorator(say_whee) the name points to wrapper, which keeps the original function in its closure.">
+<svg viewBox="0 0 480 300" role="img" aria-label="Before decoration the name say_whee points to the original function. After say_whee = decorator(say_whee) the name points to wrapper, which keeps the original function in its closure."><title>Before decoration the name say_whee points to the original function. After say_whee = decorator(say_whee) the name points to wrapper, which keeps the original function in its closure.</title><desc>After decoration the name points to the wrapper, and the wrapper keeps the original function in its closure.</desc>
 <defs><marker id="d059a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="d059b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="24">Before</text>
 <rect class="bx" x="20" y="38" width="110" height="34" rx="5"/><text class="mono" x="75" y="60" text-anchor="middle">say_whee</text>
@@ -43,7 +43,7 @@ A decorator is a **callable object** that takes a function or class and returns 
 - Built-ins: `@classmethod`, `@staticmethod`, `@property` are decorators. Class decorators are "a simpler alternative to some use cases of metaclasses."
 
 <figure class="dg">
-<svg viewBox="0 0 480 250" role="img" aria-label="Three nested boxes: the wrapper from a holds the wrapper from b, which holds the wrapper from c, which holds the original f. They are built inside out, c first, and a call goes in from a to f.">
+<svg viewBox="0 0 480 250" role="img" aria-label="Three nested boxes: the wrapper from a holds the wrapper from b, which holds the wrapper from c, which holds the original f. They are built inside out, c first, and a call goes in from a to f."><title>Three nested boxes: the wrapper from a holds the wrapper from b, which holds the wrapper from c, which holds the original f. They are built inside out, c first, and a call goes in from a to f.</title><desc>c wraps f first and a wraps last, so a call to f enters the wrapper from a first and reaches the original f last.</desc>
 <text class="h mono" x="20" y="24">@a @b @c def f()</text>
 <rect class="bx" x="20" y="38" width="272" height="200" rx="6"/><text class="s" x="30" y="56">wrapper from a, made 3rd</text>
 <rect class="bx" x="36" y="66" width="240" height="162" rx="6"/><text class="s" x="46" y="84">wrapper from b, made 2nd</text>
@@ -70,7 +70,7 @@ A decorator is a **callable object** that takes a function or class and returns 
 - Decorating a class wraps the class; a class wrapper must create new instances when the user calls `ClassName()`. A robust "super decorator" must detect the mode *and* the target type (function vs class).
 
 <figure class="dg">
-<svg viewBox="0 0 490 245" role="img" aria-label="Mode 1: decorator(func) gives the wrapper in one call. Mode 2: decorator(arg) gives a factory, then factory(func) gives the wrapper, two calls.">
+<svg viewBox="0 0 490 245" role="img" aria-label="Mode 1: decorator(func) gives the wrapper in one call. Mode 2: decorator(arg) gives a factory, then factory(func) gives the wrapper, two calls."><title>Mode 1: decorator(func) gives the wrapper in one call. Mode 2: decorator(arg) gives a factory, then factory(func) gives the wrapper, two calls.</title><desc>Without arguments the decorator is called once; with arguments the first call returns a factory and the second call returns the wrapper.</desc>
 <defs><marker id="d059c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="d059d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="24">Mode 1: @decorator, one call</text>
 <text class="s m" x="20" y="60">call 1</text>

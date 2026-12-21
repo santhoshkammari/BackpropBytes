@@ -6,6 +6,8 @@ PyTorch, TensorFlow and JAX do the same math but make different contracts betwee
 ## Picture
 ```mermaid
 flowchart TD
+    accTitle: Frameworks: TensorFlow, Keras & JAX
+    accDescr: Flowchart: Contract between programmer and GPU; PyTorch eager execution; TensorFlow graph compilation; JAX function transformation; torch.compile Dynamo + Inductor; @tf.function + ...
   Q["Contract between programmer and GPU"] --> P["PyTorch<br/>eager execution"]
   Q --> T["TensorFlow<br/>graph compilation"]
   Q --> J["JAX<br/>function transformation"]
@@ -34,7 +36,7 @@ Think house build. PyTorch = construction crew following orders in real time —
 Same house. Three very different relationships with process.
 
 <figure class="dg">
-<svg viewBox="0 0 480 248" role="img" aria-label="Three contracts. PyTorch runs each op right away. TensorFlow traces a Python function into a graph, then compiles and runs it. JAX takes a pure function and a transform such as grad, jit or vmap returns a new function.">
+<svg viewBox="0 0 480 248" role="img" aria-label="Three contracts. PyTorch runs each op right away. TensorFlow traces a Python function into a graph, then compiles and runs it. JAX takes a pure function and a transform such as grad, jit or vmap returns a new function."><title>Three contracts. PyTorch runs each op right away. TensorFlow traces a Python function into a graph, then compiles and runs it. JAX takes a pure function and a transform such as grad, jit or vmap returns a new function.</title><desc>Same math, three contracts: run each op now, compile a whole graph first, or transform a function into a new one.</desc>
 <defs><marker id="b0804a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="85" y="24" text-anchor="middle">PyTorch</text><rect class="bxa" x="15" y="40" width="140" height="34" rx="6"/><text class="s" x="85.0" y="61.0" text-anchor="middle">op 1: run now</text><path class="ln" d="M85,74 V90" marker-end="url(#b0804a)"/><rect class="bxa" x="15" y="92" width="140" height="34" rx="6"/><text class="s" x="85.0" y="113.0" text-anchor="middle">op 2: run now</text><path class="ln" d="M85,126 V142" marker-end="url(#b0804a)"/><rect class="bxa" x="15" y="144" width="140" height="34" rx="6"/><text class="s" x="85.0" y="165.0" text-anchor="middle">op 3: run now</text>
 <text class="h" x="240" y="24" text-anchor="middle">TensorFlow</text><rect class="bx" x="170" y="40" width="140" height="34" rx="6"/><text class="s" x="240.0" y="61.0" text-anchor="middle">Python function</text><path class="ln" d="M240,74 V90" marker-end="url(#b0804a)"/><rect class="bx" x="170" y="92" width="140" height="34" rx="6"/><text class="s" x="240.0" y="113.0" text-anchor="middle">trace → graph</text><path class="ln" d="M240,126 V142" marker-end="url(#b0804a)"/><rect class="bxa" x="170" y="144" width="140" height="34" rx="6"/><text class="s" x="240.0" y="165.0" text-anchor="middle">compile + run</text>
@@ -94,7 +96,7 @@ result = compute(x)
 First call to `@tf.function`-decorated function makes TF trace it — special tracer objects flow through function and record every op. Future calls with same input shapes and dtypes skip Python and run compiled graph. Different shapes? TF retraces and compiles again.
 
 <figure class="dg">
-<svg viewBox="0 0 480 300" role="img" aria-label="Calling a tf.function: if this input shape and dtype was seen before, TensorFlow runs the cached graph and skips Python. If not, it traces the function, so Python and print run once, then builds and caches a graph and runs it.">
+<svg viewBox="0 0 480 300" role="img" aria-label="Calling a tf.function: if this input shape and dtype was seen before, TensorFlow runs the cached graph and skips Python. If not, it traces the function, so Python and print run once, then builds and caches a graph and runs it."><title>Calling a tf.function: if this input shape and dtype was seen before, TensorFlow runs the cached graph and skips Python. If not, it traces the function, so Python and print run once, then builds and caches a graph and runs it.</title><desc>Only a new shape or dtype makes TensorFlow trace again; side effects like print() happen during that trace, not on every call.</desc>
 <defs><marker id="b0804b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b0804c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker><marker id="b0804d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bxa" x="150" y="10" width="180" height="32" rx="6"/><text class="s" x="240.0" y="30.0" text-anchor="middle">compute(x) called</text>
 <path class="ln" d="M240,42 V64" marker-end="url(#b0804b)"/>
@@ -148,7 +150,7 @@ predictions = model.predict(x_test)
 `compile` configures optimizer and loss. `fit` runs whole training loop — batching, forward pass, loss computation, backprop, parameter update, metric tracking, validation. `predict` runs inference. Three calls. Whole training pipeline.
 
 <figure class="dg">
-<svg viewBox="0 0 480 290" role="img" aria-label="The Keras MNIST model as bars sized by width: a 28 by 28 image flattens to 784 values, then Dense 128 with 100,480 weights, Dense 64 with 8,256, and Dense 10 with 650. Total 109,386.">
+<svg viewBox="0 0 480 290" role="img" aria-label="The Keras MNIST model as bars sized by width: a 28 by 28 image flattens to 784 values, then Dense 128 with 100,480 weights, Dense 64 with 8,256, and Dense 10 with 650. Total 109,386."><title>The Keras MNIST model as bars sized by width: a 28 by 28 image flattens to 784 values, then Dense 128 with 100,480 weights, Dense 64 with 8,256, and Dense 10 with 650. Total 109,386.</title><desc>Each Dense layer holds in × out weights plus out biases; most of the model sits in the first Dense layer.</desc>
 <defs><marker id="b0804e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="s" x="20" y="56">input</text>
 <text class="s" x="20" y="100">Flatten</text>
@@ -249,7 +251,7 @@ grads = grad_fn(params, x_batch, y_batch)  # x_batch, y_batch are your data arra
 Subtle point: `grads` is dictionary with exact same structure as `params`. JAX can differentiate through nested data structures — dicts, lists, tuples, mixes of all. These nested structures are **pytrees**, and JAX uses them for model parameters. No special `Parameter` class, no `nn.Module` with `.parameters()`. Parameters are data. Gradients are data with same shape.
 
 <figure class="dg">
-<svg viewBox="0 0 480 250" role="img" aria-label="jax.grad takes the function mse_loss and returns a new function grad_fn. Calling grad_fn on params, x and y returns grads, a pytree with the same keys and shapes as params.">
+<svg viewBox="0 0 480 250" role="img" aria-label="jax.grad takes the function mse_loss and returns a new function grad_fn. Calling grad_fn on params, x and y returns grads, a pytree with the same keys and shapes as params."><title>jax.grad takes the function mse_loss and returns a new function grad_fn. Calling grad_fn on params, x and y returns grads, a pytree with the same keys and shapes as params.</title><desc>Put a function in, get a gradient function out; its result has exactly the same pytree structure as params.</desc>
 <defs><marker id="b0804f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b0804g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bx" x="20" y="20" width="120" height="34" rx="6"/><text class="mono" x="80.0" y="41.0" text-anchor="middle">mse_loss</text>
 <path class="la" d="M140,37 H178" marker-end="url(#b0804g)"/>
@@ -300,7 +302,7 @@ predictions = predict_batch(params, x_batch)  # works on entire batch
 ```
 
 <figure class="dg">
-<svg viewBox="0 0 480 250" role="img" aria-label="Left: predict_single takes one vector x of shape 3 and returns one number. Right: vmap with in_axes None, 0 maps the same function over each row of x_batch with shape B by 3 and returns shape B. params are shared, not mapped.">
+<svg viewBox="0 0 480 250" role="img" aria-label="Left: predict_single takes one vector x of shape 3 and returns one number. Right: vmap with in_axes None, 0 maps the same function over each row of x_batch with shape B by 3 and returns shape B. params are shared, not mapped."><title>Left: predict_single takes one vector x of shape 3 and returns one number. Right: vmap with in_axes None, 0 maps the same function over each row of x_batch with shape B by 3 and returns shape B. params are shared, not mapped.</title><desc>Write the function for one example; vmap runs it on every row of the batch and stacks the outputs.</desc>
 <defs><marker id="b0804h" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b0804i" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="24">predict_single</text>
 <rect class="bxa" x="40" y="50" width="24" height="20"/><rect class="bxa" x="64" y="50" width="24" height="20"/><rect class="bxa" x="88" y="50" width="24" height="20"/>
@@ -356,7 +358,7 @@ more_noise = jax.random.normal(subkey, shape=(5,))
 Reuse key without splitting, get same random numbers. By design — reproducibility is built in — but easy footgun.
 
 <figure class="dg">
-<svg viewBox="0 0 480 268" role="img" aria-label="PRNGKey 42 is split into a new key and a subkey; the subkey feeds random.normal for noise of shape 3. The new key is split again into a key and a subkey for more_noise of shape 5.">
+<svg viewBox="0 0 480 268" role="img" aria-label="PRNGKey 42 is split into a new key and a subkey; the subkey feeds random.normal for noise of shape 3. The new key is split again into a key and a subkey for more_noise of shape 5."><title>PRNGKey 42 is split into a new key and a subkey; the subkey feeds random.normal for noise of shape 3. The new key is split again into a key and a subkey for more_noise of shape 5.</title><desc>Each split gives a fresh subkey to spend and a new key to keep; randomness is passed in explicitly, never hidden in global state.</desc>
 <defs><marker id="b0804j" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b0804k" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bxa" x="20" y="20" width="120" height="28" rx="6"/><text class="s" x="80.0" y="38.0" text-anchor="middle">PRNGKey(42)</text>
 <path class="ln" d="M80,48 V108" marker-end="url(#b0804j)"/>
@@ -455,7 +457,7 @@ output = compiled_model(input_batch)
 Key difference from JAX JIT: when Dynamo hits Python code it cannot trace (dynamic condition, unsupported operation), it falls back to eager mode for that section and keeps going. JAX would throw error. So `torch.compile` is more forgiving — optimize what it can, run rest normally. Trade-off: may not reach JAX-level optimization on fully traceable code.
 
 <figure class="dg">
-<svg viewBox="0 0 480 228" role="img" aria-label="Same code with an untraceable part in the middle. torch.compile compiles the parts before and after and runs the middle part in eager mode. jax.jit stops with an error at the untraceable part.">
+<svg viewBox="0 0 480 228" role="img" aria-label="Same code with an untraceable part in the middle. torch.compile compiles the parts before and after and runs the middle part in eager mode. jax.jit stops with an error at the untraceable part."><title>Same code with an untraceable part in the middle. torch.compile compiles the parts before and after and runs the middle part in eager mode. jax.jit stops with an error at the untraceable part.</title><desc>At the same untraceable spot, torch.compile falls back to eager for that piece, while jax.jit refuses to compile.</desc>
 <text class="h" x="120" y="24" text-anchor="middle">torch.compile</text>
 <text class="h" x="360" y="24" text-anchor="middle">jax.jit</text>
 <line class="gr" x1="240" y1="10" x2="240" y2="220"/>

@@ -20,7 +20,7 @@ while left < right:
 **Why it works:** "Sorted data provides **monotonicity**: increasing `left` → larger values, decreasing `right` → smaller values. This allows **guided search** without brute force." (Karthik.) This monotonicity is the whole engine: because the array is sorted, a wrong sum tells you *which direction to move and what you've eliminated for free.*
 
 <figure class="dg">
-<svg viewBox="0 0 460 250" role="img" aria-label="A sorted array with values rising left to right. left starts at index 0 and moves right so the sum grows; right starts at n minus 1 and moves left so the sum shrinks.">
+<svg viewBox="0 0 460 250" role="img" aria-label="A sorted array with values rising left to right. left starts at index 0 and moves right so the sum grows; right starts at n minus 1 and moves left so the sum shrinks."><title>A sorted array with values rising left to right. left starts at index 0 and moves right so the sum grows; right starts at n minus 1 and moves left so the sum shrinks.</title><desc>Because the array is sorted, each pointer move changes the sum in a known direction.</desc>
 <defs><marker id="d219a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="s m" x="55" y="20">sorted: values rise →</text>
 <rect class="fm" x="65" y="94" width="30" height="16"/>
@@ -54,7 +54,7 @@ The worked Two-Sum-sorted example (Hello Interview: https://www.hellointerview.c
 That is the single fact of the pattern: **a pointer move is not a blind step; it discards an entire cone of pairs that the sortedness guarantees are all wrong.**
 
 <figure class="dg">
-<svg viewBox="0 0 460 276" role="img" aria-label="A grid of all pairs (left index, right index) for 6 items. Move 1, sum too big, removes the whole column for right index 5. Move 2, sum too small, removes the rest of row 0. The next pair to test is (1, 4).">
+<svg viewBox="0 0 460 276" role="img" aria-label="A grid of all pairs (left index, right index) for 6 items. Move 1, sum too big, removes the whole column for right index 5. Move 2, sum too small, removes the rest of row 0. The next pair to test is (1, 4)."><title>A grid of all pairs (left index, right index) for 6 items. Move 1, sum too big, removes the whole column for right index 5. Move 2, sum too small, removes the rest of row 0. The next pair to test is (1, 4).</title><desc>One pointer move throws away a full row or column of pairs, so at most n − 1 moves rule out all n(n − 1) / 2 pairs.</desc>
 <text class="s m" x="60" y="30">right index →</text>
 <text class="s m" x="10" y="54">left↓</text>
 <text class="s mono" x="75" y="54" text-anchor="middle">0</text>
@@ -131,7 +131,7 @@ def twoSum(nums, target):
 **3Sum nested form:** sort first, then for each fixed `i`, run opposite-ends on `i+1 .. n-1` with target `-nums[i]`, skipping duplicates. Example `{-1,0,1,2,-1,-4}` → `[[-1,-1,2],[-1,0,1]]`. This is the "sort then two-pointer" recipe Hello Interview points to for 3Sum/3Sum Closest.
 
 <figure class="dg">
-<svg viewBox="0 0 460 336" role="img" aria-label="3Sum on the sorted array -4, -1, -1, 0, 1, 2. i=0 finds no pair. i=1 finds -1, -1, 2 and then -1, 0, 1. i=2 is a duplicate and is skipped. i=3 sums to 3, too big, and stops.">
+<svg viewBox="0 0 460 336" role="img" aria-label="3Sum on the sorted array -4, -1, -1, 0, 1, 2. i=0 finds no pair. i=1 finds -1, -1, 2 and then -1, 0, 1. i=2 is a duplicate and is skipped. i=3 sums to 3, too big, and stops."><title>3Sum on the sorted array -4, -1, -1, 0, 1, 2. i=0 finds no pair. i=1 finds -1, -1, 2 and then -1, 0, 1. i=2 is a duplicate and is skipped. i=3 sums to 3, too big, and stops.</title><desc>Fix i, then run opposite-ends on the rest; the duplicate −1 at i=2 is skipped, giving [[−1,−1,2],[−1,0,1]].</desc>
 <text class="s m" x="20" y="22">sorted: [−4, −1, −1, 0, 1, 2]</text>
 <text class="s mono m" x="38" y="44" text-anchor="middle">0</text>
 <text class="s mono m" x="74" y="44" text-anchor="middle">1</text>
@@ -191,7 +191,7 @@ def twoSum(nums, target):
 Remove Duplicates from Sorted Array (LeetCode 26) is flagged as the **same-direction** variant, for contrast: a slow pointer marks the next-unique slot, a fast pointer scans; copy `nums[fast]` to `nums[slow]` when `nums[fast] != nums[fast-1]`. Same O(n)/O(1), but the two pointers move in the *same* direction (not converging). Dev.to's point is that the opposite-ends pattern is specifically the *converging* one — `while left < right` moving inward — and confusing the two is a named pitfall ("Confusing Two Pointer patterns - Make sure you're using Opposite Ends when appropriate").
 
 <figure class="dg">
-<svg viewBox="0 0 460 210" role="img" aria-label="Opposite ends: left starts at the first cell and right at the last, and they move toward each other. Same direction: slow and fast both move right.">
+<svg viewBox="0 0 460 210" role="img" aria-label="Opposite ends: left starts at the first cell and right at the last, and they move toward each other. Same direction: slow and fast both move right."><title>Opposite ends: left starts at the first cell and right at the last, and they move toward each other. Same direction: slow and fast both move right.</title><desc>Opposite-ends pointers close in from both sides; same-direction pointers both walk right.</desc>
 <defs><marker id="d219b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="d219c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="22">Opposite ends (converging)</text>
 <rect class="bxa" x="20" y="34" width="36" height="30"/>

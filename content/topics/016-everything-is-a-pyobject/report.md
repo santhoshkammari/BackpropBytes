@@ -26,7 +26,7 @@
 - The raw C struct (3.15 non-GIL build) has `ob_refcnt` and `ob_type` at the start, with a padded `ob_flags`/`ob_overflow` union for 64-bit builds.
 
 <figure class="dg">
-<svg viewBox="0 0 480 260" role="img" aria-label="Four C structs side by side: PyObject, PyVarObject, PyFloatObject and PyListObject. All start with ob_refcnt and ob_type; the rest differ: ob_size, ob_fval, ob_item and allocated.">
+<svg viewBox="0 0 480 260" role="img" aria-label="Four C structs side by side: PyObject, PyVarObject, PyFloatObject and PyListObject. All start with ob_refcnt and ob_type; the rest differ: ob_size, ob_fval, ob_item and allocated."><title>Four C structs side by side: PyObject, PyVarObject, PyFloatObject and PyListObject. All start with ob_refcnt and ob_type; the rest differ: ob_size, ob_fval, ob_item and allocated.</title><desc>The first two fields sit at the same offsets in every object struct, which is why one PyObject* cast works for all of them.</desc>
 <text class="h" x="20" y="22">Inheritance by hand: same first fields</text>
 <text class="s" x="72" y="50" text-anchor="middle">PyObject</text>
 <rect class="bxa" x="20" y="58" width="104" height="28"/><text class="s mono" x="72" y="76" text-anchor="middle">ob_refcnt</text>
@@ -64,7 +64,7 @@
 - `PyObject_Repr` returns `<%s object at %p>` when `tp_repr` is NULL — every user class shows the same PyObject footprint.
 
 <figure class="dg">
-<svg viewBox="0 0 480 290" role="img" aria-label="Refcount over time for a new object: x = Foo() gives 1, y = x gives 2, del x gives 1, del y gives 0. At creation _PyObject_Init sets the refcount and type. At 0, _Py_Dealloc calls tp_dealloc, which frees the memory.">
+<svg viewBox="0 0 480 290" role="img" aria-label="Refcount over time for a new object: x = Foo() gives 1, y = x gives 2, del x gives 1, del y gives 0. At creation _PyObject_Init sets the refcount and type. At 0, _Py_Dealloc calls tp_dealloc, which frees the memory."><title>Refcount over time for a new object: x = Foo() gives 1, y = x gives 2, del x gives 1, del y gives 0. At creation _PyObject_Init sets the refcount and type. At 0, _Py_Dealloc calls tp_dealloc, which frees the memory.</title><desc>Each new reference adds one and each del removes one; the moment the count hits 0, the type's tp_dealloc frees the object.</desc>
 <defs><marker id="d022a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="d022b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="22">ob_refcnt over time</text>
 <rect class="bxa" x="55" y="130" width="50" height="40"/><text class="ac" x="80" y="122" text-anchor="middle">1</text>
@@ -122,7 +122,7 @@
 There is no primitive type in Python. `5` is a `PyObject*` on the heap with `refcnt` and `type=PyLong_Type`. `lambda x: x` is a `PyObject*` with `type=PyFunction_Type`. Every pointer to every Python object can be cast to `PyObject*` — and every Python value is only ever accessible as a pointer.
 
 <figure class="dg">
-<svg viewBox="0 0 480 300" role="img" aria-label="The value 5 has ob_type pointing to int, PyLong_Type. A lambda has ob_type pointing to function, PyFunction_Type. Both type objects point to type, PyType_Type, whose ob_type points to itself.">
+<svg viewBox="0 0 480 300" role="img" aria-label="The value 5 has ob_type pointing to int, PyLong_Type. A lambda has ob_type pointing to function, PyFunction_Type. Both type objects point to type, PyType_Type, whose ob_type points to itself."><title>The value 5 has ob_type pointing to int, PyLong_Type. A lambda has ob_type pointing to function, PyFunction_Type. Both type objects point to type, PyType_Type, whose ob_type points to itself.</title><desc>Every value points to its type, every type is itself an object that points to type, and type points to itself, so the chain ends.</desc>
 <defs><marker id="d022c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="22">Follow ob_type: value → type → type</text>
 <rect class="bx" x="40" y="42" width="170" height="50" rx="6"/>

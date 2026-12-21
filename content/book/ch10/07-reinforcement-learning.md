@@ -6,6 +6,8 @@ In reinforcement learning an agent learns from rewards, not from labeled answers
 ## Picture
 ```mermaid
 flowchart LR
+    accTitle: Reinforcement Learning
+    accDescr: Flowchart: Agent; Environment; MDP + Bellman equations; Dynamic programming: model known; Model-free: Monte Carlo, TD; Q-learning and SARSA; ...
   A["Agent"] -->|"action a"| B["Environment"]
   B -->|"state s, reward r"| A
   A --> C["MDP + Bellman equations"]
@@ -83,7 +85,7 @@ Why discount? Two reasons. **Mathematical**: without discounting, sum of rewards
 γ = 0: agent completely myopic — only cares about next reward. γ = 0.99: very far-sighted. Most systems use γ between 0.95 and 0.999.
 
 <figure class="dg">
-<svg viewBox="0 0 480 250" role="img" aria-label="Weight gamma to the power t for rewards t steps ahead. With gamma 0 only t equals 0 counts. With 0.95 the weight is near zero by 100 steps. With 0.99 it is still about 0.37 at 100 steps.">
+<svg viewBox="0 0 480 250" role="img" aria-label="Weight gamma to the power t for rewards t steps ahead. With gamma 0 only t equals 0 counts. With 0.95 the weight is near zero by 100 steps. With 0.99 it is still about 0.37 at 100 steps."><title>Weight gamma to the power t for rewards t steps ahead. With gamma 0 only t equals 0 counts. With 0.95 the weight is near zero by 100 steps. With 0.99 it is still about 0.37 at 100 steps.</title><desc>The discount γ sets how far ahead the agent looks: γ = 0.99 still gives a reward 100 steps away about a third of its weight.</desc>
 <path class="ln" d="M50,200 H440 M50,200 V30"/>
 <text class="s m" x="44" y="204" text-anchor="end">0</text>
 <text class="s m" x="44" y="124" text-anchor="end">0.5</text>
@@ -157,7 +159,7 @@ else:
 ```
 
 <figure class="dg">
-<svg viewBox="0 0 480 272" role="img" aria-label="The 4 by 4 GridWorld. Start at row 0 column 0, goal at row 3 column 3. Actions 0 up, 1 right, 2 down, 3 left; moves off the edge stay in place. Each step costs 0.01 and the goal gives plus 1. The best path takes 6 steps for a return of 0.95.">
+<svg viewBox="0 0 480 272" role="img" aria-label="The 4 by 4 GridWorld. Start at row 0 column 0, goal at row 3 column 3. Actions 0 up, 1 right, 2 down, 3 left; moves off the edge stay in place. Each step costs 0.01 and the goal gives plus 1. The best path takes 6 steps for a return of 0.95."><title>The 4 by 4 GridWorld. Start at row 0 column 0, goal at row 3 column 3. Actions 0 up, 1 right, 2 down, 3 left; moves off the edge stay in place. Each step costs 0.01 and the goal gives plus 1. The best path takes 6 steps for a return of 0.95.</title><desc>GridWorld from the code: a shortest route takes 6 moves, so the best total reward is 0.95.</desc>
 <defs><marker id="b1007ba" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="b1007bb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="s m" x="65" y="32" text-anchor="middle">c=0</text>
 <text class="s m" x="115" y="32" text-anchor="middle">c=1</text>
@@ -245,7 +247,7 @@ Key insight that makes RL tractable: value of state expressed *recursively* in t
 Value of s = expected immediate reward + discounted value of where you end up. Recursive structure is engine of RL. Every algorithm — DP, TD learning, Q-learning — is different way to solve or approximate this equation.
 
 <figure class="dg">
-<svg viewBox="0 0 480 268" role="img" aria-label="Backup tree for the Bellman equation. From state s the policy picks actions a1 or a2 with probability pi of a given s; each action leads to next states s-prime with probability P. Each leaf contributes r plus gamma times V of s-prime, and these values are averaged back up to s.">
+<svg viewBox="0 0 480 268" role="img" aria-label="Backup tree for the Bellman equation. From state s the policy picks actions a1 or a2 with probability pi of a given s; each action leads to next states s-prime with probability P. Each leaf contributes r plus gamma times V of s-prime, and these values are averaged back up to s."><title>Backup tree for the Bellman equation. From state s the policy picks actions a1 or a2 with probability pi of a given s; each action leads to next states s-prime with probability P. Each leaf contributes r plus gamma times V of s-prime, and these values are averaged back up to s.</title><desc>The value of s is an average over actions and next states of the reward plus the discounted value one step later.</desc>
 <defs><marker id="b1007ca" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <circle class="bxa" cx="240" cy="40" r="16"/>
 <text x="240" y="45" text-anchor="middle">s</text>
@@ -399,7 +401,7 @@ TD learning: lower variance than Monte Carlo (bootstraps, no noisy full returns)
 **The bias-variance tradeoff of RL.** Monte Carlo: zero bias, high variance. TD(0): some bias, lower variance. TD(λ) and n-step methods interpolate between the two. GAE (Generalized Advantage Estimation) in PPO applies this idea to advantage function.
 
 <figure class="dg">
-<svg viewBox="0 0 480 262" role="img" aria-label="One episode s0 to s3 then end, with rewards r1 to r4. The Monte Carlo target for s0 uses the whole return G, so it waits until the episode ends. The TD(0) target uses r1 plus gamma times V of s1, so it updates after one step.">
+<svg viewBox="0 0 480 262" role="img" aria-label="One episode s0 to s3 then end, with rewards r1 to r4. The Monte Carlo target for s0 uses the whole return G, so it waits until the episode ends. The TD(0) target uses r1 plus gamma times V of s1, so it updates after one step."><title>One episode s0 to s3 then end, with rewards r1 to r4. The Monte Carlo target for s0 uses the whole return G, so it waits until the episode ends. The TD(0) target uses r1 plus gamma times V of s1, so it updates after one step.</title><desc>Monte Carlo waits for the real return of the whole episode; TD updates after one step using its own estimate of the next state.</desc>
 <defs><marker id="b1007da" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <circle class="bx" cx="50" cy="120" r="18"/>
 <text x="50" y="125" text-anchor="middle">s₀</text>
@@ -526,7 +528,7 @@ Difference from Q-learning: instead of `max_{a'} Q(s', a')`, SARSA uses `Q(s', a
 Classic "cliff walking": Q-learning learns shortest path along cliff edge (optimal but dangerous under exploration). SARSA learns safer path farther from cliff (accounts for ε-greedy occasionally stepping off edge).
 
 <figure class="dg">
-<svg viewBox="0 0 480 284" role="img" aria-label="Cliff walking grid. Start S and goal G sit at the two ends of the bottom row with the cliff between them. Q-learning learns the path just above the cliff; SARSA learns a path along the top row, far from the edge.">
+<svg viewBox="0 0 480 284" role="img" aria-label="Cliff walking grid. Start S and goal G sit at the two ends of the bottom row with the cliff between them. Q-learning learns the path just above the cliff; SARSA learns a path along the top row, far from the edge."><title>Cliff walking grid. Start S and goal G sit at the two ends of the bottom row with the cliff between them. Q-learning learns the path just above the cliff; SARSA learns a path along the top row, far from the edge.</title><desc>Q-learning learns the optimal path right next to the cliff; SARSA, which counts its own random steps, keeps away from the edge.</desc>
 <defs><marker id="b1007ea" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="b1007eb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bx" x="40" y="40" width="40" height="40" rx="0"/>
 <rect class="bx" x="80" y="40" width="40" height="40" rx="0"/>
@@ -592,7 +594,7 @@ Naive deep Q-learning diverges. Network tries to hit moving target while standin
 **2. Target Network.** Separate "target" network (frozen weights θ⁻) computes TD target. Update target network periodically by copying main network weights. Prevents catastrophic feedback loop where target shifts with every gradient step.
 
 <figure class="dg">
-<svg viewBox="0 0 480 340" role="img" aria-label="DQN data flow. The environment sends transitions to a replay buffer of up to 100,000. A random batch of 64 goes to q_net and to target_net. q_net gives Q of s, a; target_net gives r plus gamma max Q of s-prime; their MSE loss updates q_net with Adam. q_net weights are copied into target_net every 100 steps, and q_net picks epsilon-greedy actions.">
+<svg viewBox="0 0 480 340" role="img" aria-label="DQN data flow. The environment sends transitions to a replay buffer of up to 100,000. A random batch of 64 goes to q_net and to target_net. q_net gives Q of s, a; target_net gives r plus gamma max Q of s-prime; their MSE loss updates q_net with Adam. q_net weights are copied into target_net every 100 steps, and q_net picks epsilon-greedy actions."><title>DQN data flow. The environment sends transitions to a replay buffer of up to 100,000. A random batch of 64 goes to q_net and to target_net. q_net gives Q of s, a; target_net gives r plus gamma max Q of s-prime; their MSE loss updates q_net with Adam. q_net weights are copied into target_net every 100 steps, and q_net picks epsilon-greedy actions.</title><desc>Replay gives the network shuffled old transitions, and the frozen target network gives it a target that does not move every step.</desc>
 <defs><marker id="b1007fa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="b1007fb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bx" x="20" y="20" width="120" height="40" rx="5"/>
 <text x="80" y="45" text-anchor="middle">environment</text>
@@ -911,7 +913,7 @@ r\_t > 1: new policy more likely to take a\_t than old. r\_t &lt; 1: less likely
 Effect: "trust region" via clipping, not constrained optimization. No Hessians, no conjugate gradients. Simple clamp on probability ratio. Embarrassingly simple, works astonishingly well.
 
 <figure class="dg">
-<svg viewBox="0 0 480 266" role="img" aria-label="PPO clipped objective L versus probability ratio r with epsilon 0.2. For a positive advantage, L rises with r until 1.2 and then is flat. For a negative advantage, L is flat below 0.8 and falls as r grows above it.">
+<svg viewBox="0 0 480 266" role="img" aria-label="PPO clipped objective L versus probability ratio r with epsilon 0.2. For a positive advantage, L rises with r until 1.2 and then is flat. For a negative advantage, L is flat below 0.8 and falls as r grows above it."><title>PPO clipped objective L versus probability ratio r with epsilon 0.2. For a positive advantage, L rises with r until 1.2 and then is flat. For a negative advantage, L is flat below 0.8 and falls as r grows above it.</title><desc>Past 1 + ε (good action) or below 1 − ε (bad action) the objective goes flat, so the gradient gives no reason to move the policy further.</desc>
 <text class="h" x="30" y="24">A > 0 (good action)</text>
 <path class="ln" d="M30,196 H214 M30,196 V40"/>
 <path class="la" d="M30.0,174.4 L156.0,65.5 L210.0,65.5"/>
@@ -1146,7 +1148,7 @@ def rlhf_step(policy_model, ref_model, reward_model, prompts,
 ```
 
 <figure class="dg">
-<svg viewBox="0 0 480 328" role="img" aria-label="One RLHF step from the code: the policy generates responses, the reward model scores them, the KL between policy and frozen reference log-probs is computed, the reward is reduced by kl_coef times KL, and PPO updates the policy. Then it repeats.">
+<svg viewBox="0 0 480 328" role="img" aria-label="One RLHF step from the code: the policy generates responses, the reward model scores them, the KL between policy and frozen reference log-probs is computed, the reward is reduced by kl_coef times KL, and PPO updates the policy. Then it repeats."><title>One RLHF step from the code: the policy generates responses, the reward model scores them, the KL between policy and frozen reference log-probs is computed, the reward is reduced by kl_coef times KL, and PPO updates the policy. Then it repeats.</title><desc>Each RLHF step scores the policy’s own answers, subtracts a KL penalty for drifting from the SFT model, and runs a PPO update.</desc>
 <defs><marker id="b1007ha" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="b1007hb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bxa" x="120" y="20" width="220" height="32" rx="5"/>
 <text class="s" x="130" y="41">1  policy generates responses</text>

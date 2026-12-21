@@ -18,7 +18,7 @@ The precise ADT core is **two** operations. Wikipedia: "In many implementations,
 The **five operations** every implementation exposes (W3Schools): **Push** (add on top), **Pop** (remove + return top), **Peek** (return top without removing), **isEmpty** (is it empty?), **Size** (how many elements?). In Python: `stack.append(x)` = push, `stack.pop()` = pop, `stack[-1]` = peek; `len(stack) == 0` = isEmpty. All five run in **O(1)** (amortized O(1) on a dynamic array): "Push (add to top), pop (remove from top), and peek are all O(1)." (Interview Cake.) The array-based variant of this is amortized O(1): "adding items to or removing items from the end of a dynamic array requires **amortized O(1)** time." (Wikipedia.)
 
 <figure class="dg">
-<svg viewBox="0 0 440 250" role="img" aria-label="Five operations on one stack: push A, push B, push C, pop returns C, peek returns B. Every operation touches only the top.">
+<svg viewBox="0 0 440 250" role="img" aria-label="Five operations on one stack: push A, push B, push C, pop returns C, peek returns B. Every operation touches only the top."><title>Five operations on one stack: push A, push B, push C, pop returns C, peek returns B. Every operation touches only the top.</title><desc>Push, pop and peek all work on the top cell only, so each one is O(1).</desc>
 <text class="h" x="14" y="22">LIFO: only the top moves</text>
 <rect class="bxa" x="30" y="146" width="50" height="28" rx="4"/>
 <text class="mono" x="55" y="165" text-anchor="middle">A</text>
@@ -93,7 +93,7 @@ pop(stk):      if stk.top = 0: underflow
 A dynamic array removes the fixed-size con: "it is possible to implement a stack that grows or shrinks as needed" (Wikipedia) — this is exactly what Python's list is.
 
 <figure class="dg">
-<svg viewBox="0 0 440 342" role="img" aria-label="Array stack with maxsize 5. Normal: items a, b, c in slots 0 to 2, top is 3, so the next push goes to slot 3. Full: top equals maxsize 5, push gives overflow. Empty: top is 0, pop gives underflow.">
+<svg viewBox="0 0 440 342" role="img" aria-label="Array stack with maxsize 5. Normal: items a, b, c in slots 0 to 2, top is 3, so the next push goes to slot 3. Full: top equals maxsize 5, push gives overflow. Empty: top is 0, pop gives underflow."><title>Array stack with maxsize 5. Normal: items a, b, c in slots 0 to 2, top is 3, so the next push goes to slot 3. Full: top equals maxsize 5, push gives overflow. Empty: top is 0, pop gives underflow.</title><desc>top counts the items and also points at the next free slot; top = maxsize means overflow, top = 0 means underflow.</desc>
 <defs><marker id="d213ba" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="14" y="22">Bounded array: maxsize = 5 (example)</text>
 <text class="s" x="14" y="88">normal</text>
@@ -168,7 +168,7 @@ class Stack:
 W3Schools' trade-off table: linked-list pros = **dynamic size** ("the stack can grow and shrink dynamically, unlike an array"); cons = **extra memory** ("each stack element must hold the address of the next element") + **readability** ("the code can be harder to read and write because it is longer and more complex"). Wikipedia's pseudocode for the linked-list model is a `frame` (`data`, `next`) plus a `stack` (`head`, `size`) with push at the head ("**overflow is impossible in this implementation (unless memory runs out)**") and pop at the head. Interview Cake's one-line op mapping: linked list = push is "insert at head," pop is "remove from head"; dynamic array = push is "append," pop is "remove the last element."
 
 <figure class="dg">
-<svg viewBox="0 0 440 262" role="img" aria-label="Linked-list stack. Before: head points to B, B points to A, A points to None. Push C: new node C points to the old head B, then head points to C. Pop: head moves back to head.next, which is B, and C is returned.">
+<svg viewBox="0 0 440 262" role="img" aria-label="Linked-list stack. Before: head points to B, B points to A, A points to None. Push C: new node C points to the old head B, then head points to C. Pop: head moves back to head.next, which is B, and C is returned."><title>Linked-list stack. Before: head points to B, B points to A, A points to None. Push C: new node C points to the old head B, then head points to C. Pop: head moves back to head.next, which is B, and C is returned.</title><desc>Push and pop both work at the head: one new link and one head move, with no shifting of other nodes.</desc>
 <defs><marker id="d213ca" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="d213cm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="14" y="22">Linked-list stack: work at the head</text>
 <text class="s m" x="14" y="64">before</text>

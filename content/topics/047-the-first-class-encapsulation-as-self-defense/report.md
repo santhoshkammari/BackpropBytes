@@ -24,7 +24,7 @@ Encapsulation is the class's self-defense: bundle data and functionality, hide t
 - A property with only a getter makes a read-only attribute (`AttributeError: can't set attribute`).
 
 <figure class="dg">
-<svg viewBox="0 0 480 236" role="img" aria-label="Inside class Counter, self.__current is stored as _Counter__current. From outside, c.value() returns 0, c.__current raises AttributeError, and c._Counter__current = -999 still works but is impolite.">
+<svg viewBox="0 0 480 236" role="img" aria-label="Inside class Counter, self.__current is stored as _Counter__current. From outside, c.value() returns 0, c.__current raises AttributeError, and c._Counter__current = -999 still works but is impolite."><title>Inside class Counter, self.__current is stored as _Counter__current. From outside, c.value() returns 0, c.__current raises AttributeError, and c._Counter__current = -999 still works but is impolite.</title><desc>Name mangling renames __current inside the class, so the plain name fails from outside, but the mangled name still reaches the data.</desc>
 <defs><marker id="d067a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker><marker id="d067b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker><marker id="d067c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="mono s m" x="20" y="22">inside the class: self.__current = 0</text>
 <rect class="bxa" x="20" y="40" width="170" height="130" rx="6"/><text class="h" x="105" y="64" text-anchor="middle">c: Counter</text>
@@ -48,7 +48,7 @@ Encapsulation is the class's self-defense: bundle data and functionality, hide t
 - Instance attribute lookup wins over class attribute lookup for the same name.
 
 <figure class="dg">
-<svg viewBox="0 0 480 230" role="img" aria-label="Lookup of c.x finds x: 5 in the instance dict first, so the class value x: 1 is hidden. Lookup of c.y finds nothing in the instance dict and goes on to the class dict, which has y: 2.">
+<svg viewBox="0 0 480 230" role="img" aria-label="Lookup of c.x finds x: 5 in the instance dict first, so the class value x: 1 is hidden. Lookup of c.y finds nothing in the instance dict and goes on to the class dict, which has y: 2."><title>Lookup of c.x finds x: 5 in the instance dict first, so the class value x: 1 is hidden. Lookup of c.y finds nothing in the instance dict and goes on to the class dict, which has y: 2.</title><desc>Python looks in the instance first and the class second, so an instance attribute hides a class attribute with the same name.</desc>
 <defs><marker id="d067d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="d067e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="mono" x="20" y="79">c.x</text><path class="la" d="M56,75 H146" marker-end="url(#d067d)"/>
 <text class="mono" x="20" y="169">c.y</text><path class="ln" d="M56,165 H100 V97 H146" marker-end="url(#d067e)"/>
@@ -71,7 +71,7 @@ Encapsulation is the class's self-defense: bundle data and functionality, hide t
 - Methods: "a function that works only with this class. Python always passes the object as the first argument. Convention is to use self."
 
 <figure class="dg">
-<svg viewBox="0 0 480 258" role="img" aria-label="A list object drawn as an outer ring of interface methods such as L[i], len(L), L.pop(), L.append() and L.sort() around a private internal representation. A client uses the interface; reaching straight into the representation may break correct behavior.">
+<svg viewBox="0 0 480 258" role="img" aria-label="A list object drawn as an outer ring of interface methods such as L[i], len(L), L.pop(), L.append() and L.sort() around a private internal representation. A client uses the interface; reaching straight into the representation may break correct behavior."><title>A list object drawn as an outer ring of interface methods such as L[i], len(L), L.pop(), L.append() and L.sort() around a private internal representation. A client uses the interface; reaching straight into the representation may break correct behavior.</title><desc>Clients go through the methods; touching the hidden representation directly can break the object.</desc>
 <defs><marker id="d067f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker><marker id="d067g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bxa" x="150" y="30" width="310" height="196" rx="8"/>
 <rect class="bx dash" x="230" y="90" width="150" height="80" rx="6"/><text class="s" x="305" y="116" text-anchor="middle">internal</text><text class="s" x="305" y="134" text-anchor="middle">representation</text><text class="s m" x="305" y="156" text-anchor="middle">(private)</text>

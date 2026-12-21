@@ -29,7 +29,7 @@ What is an object in CPython? How does the interpreter maintain state, dispatch 
 - **Why all objects are PyObject:** only the object's type pointer matters. All types extend PyObject or PyVarObject. [checked]
 
 <figure class="dg">
-<svg viewBox="0 0 480 296" role="img" aria-label="A float object in memory: ob_refcnt, ob_type and ob_fval 3.14 side by side. The first two fields are the PyObject header; all three are the PyFloatObject. ob_type points to the float type object, which holds tp_name, tp_basicsize and slot functions like tp_dealloc and tp_richcompare.">
+<svg viewBox="0 0 480 296" role="img" aria-label="A float object in memory: ob_refcnt, ob_type and ob_fval 3.14 side by side. The first two fields are the PyObject header; all three are the PyFloatObject. ob_type points to the float type object, which holds tp_name, tp_basicsize and slot functions like tp_dealloc and tp_richcompare."><title>A float object in memory: ob_refcnt, ob_type and ob_fval 3.14 side by side. The first two fields are the PyObject header; all three are the PyFloatObject. ob_type points to the float type object, which holds tp_name, tp_basicsize and slot functions like tp_dealloc and tp_richcompare.</title><desc>Every object starts with the same two-field header; the type pointer leads to a type object full of function slots.</desc>
 <defs><marker id="d006a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="22">x = 3.14 in memory</text>
 <rect class="bxa" x="60" y="54" width="170" height="34"/><text class="s mono" x="70" y="76">ob_refcnt</text>
@@ -91,7 +91,7 @@ What is an object in CPython? How does the interpreter maintain state, dispatch 
 - `type` is its own type; `object` is the base of everything; class and instance are both objects. [checked]
 
 <figure class="dg">
-<svg viewBox="0 0 480 288" role="img" aria-label="The object 3.14 has type float. float has type type. type has type type, itself. Both float and type have object as their base class. Classes and instances are all objects.">
+<svg viewBox="0 0 480 288" role="img" aria-label="The object 3.14 has type float. float has type type. type has type type, itself. Both float and type have object as their base class. Classes and instances are all objects."><title>The object 3.14 has type float. float has type type. type has type type, itself. Both float and type have object as their base class. Classes and instances are all objects.</title><desc>Instances point to their class, classes point to type, type points to itself, and every class inherits from object.</desc>
 <defs><marker id="d006b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="d006c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bx" x="30" y="190" width="100" height="36" rx="5"/><text class="mono" x="80" y="213" text-anchor="middle">3.14</text>
 <rect class="bxa" x="190" y="190" width="100" height="36" rx="5"/><text class="mono" x="240" y="213" text-anchor="middle">float</text>
@@ -128,7 +128,7 @@ What is an object in CPython? How does the interpreter maintain state, dispatch 
 - Rule: "When to use classes? When your functions take the same arguments." [checked]
 
 <figure class="dg">
-<svg viewBox="0 0 480 250" role="img" aria-label="Attribute lookup as a ChainMap. b.hello looks in the instance dict of b, which has name; not found. Then in the class dict of B, which has greet; not found. Then in the class dict of A, which has hello; found, first hit wins.">
+<svg viewBox="0 0 480 250" role="img" aria-label="Attribute lookup as a ChainMap. b.hello looks in the instance dict of b, which has name; not found. Then in the class dict of B, which has greet; not found. Then in the class dict of A, which has hello; found, first hit wins."><title>Attribute lookup as a ChainMap. b.hello looks in the instance dict of b, which has name; not found. Then in the class dict of B, which has greet; not found. Then in the class dict of A, which has hello; found, first hit wins.</title><desc>Read an attribute by searching the instance dict, then the class, then its parents; the first dict that has the name wins.</desc>
 <defs><marker id="d006d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker><marker id="d006e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="s mono" x="20" y="20">class A: def hello  |  class B(A): def greet</text>
 <text class="s mono" x="20" y="40">b = B(); b.name = 'bob'; b.hello</text>

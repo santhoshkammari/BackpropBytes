@@ -8,6 +8,8 @@ BERT and GPT use the same Transformer blocks but a different attention mask. BER
 ## Picture
 ```mermaid
 flowchart TD
+    accTitle: BERT & GPT: The Two Paradigms
+    accDescr: Flowchart: Same Transformer blocks; Attention mask choice; BERT: encoder-only; GPT: decoder-only; MLM with 80/10/10 masking; Fine-tune: swap the head; ...
   A["Same Transformer blocks"] --> B["Attention mask choice"]
   B -->|"see all tokens"| C["BERT: encoder-only"]
   B -->|"see only past tokens"| D["GPT: decoder-only"]
@@ -30,7 +32,7 @@ BERT and GPT start with same Transformer self-attention mechanism. Query, key, v
 Let every token see every other token — past and future, left and right — get BERT. Restrict each token to tokens before it — get GPT. That fork. Training objectives, downstream uses, scaling behavior, generation-vs-understanding divide all flow from attention mask choice.
 
 <figure class="dg">
-<svg viewBox="0 0 480 282" role="img" aria-label="Two 5 by 5 attention masks. BERT: every cell open, so each token sees all tokens. GPT: only the lower triangle is open, so token i sees tokens 1 to i.">
+<svg viewBox="0 0 480 282" role="img" aria-label="Two 5 by 5 attention masks. BERT: every cell open, so each token sees all tokens. GPT: only the lower triangle is open, so token i sees tokens 1 to i."><title>Two 5 by 5 attention masks. BERT: every cell open, so each token sees all tokens. GPT: only the lower triangle is open, so token i sees tokens 1 to i.</title><desc>Same Transformer blocks, different mask: BERT opens the whole grid, GPT opens only the lower triangle.</desc>
 <text class="h" x="135" y="24" text-anchor="middle">BERT</text>
 <text class="s m" x="75" y="44" text-anchor="middle">1</text>
 <text class="s m" x="105" y="44" text-anchor="middle">2</text>
@@ -175,7 +177,7 @@ Unchanged case blocks another shortcut — without it, model could learn "input 
 Loss counts only selected tokens — BERT is not penalized for 85% not selected. But 80/10/10 mix blocks cheap signals.
 
 <figure class="dg">
-<svg viewBox="0 0 480 268" role="img" aria-label="Bar of all tokens: 85 percent not selected and no loss, 15 percent selected. The selected 15 percent split into 80 percent MASK, 10 percent random word, 10 percent unchanged.">
+<svg viewBox="0 0 480 268" role="img" aria-label="Bar of all tokens: 85 percent not selected and no loss, 15 percent selected. The selected 15 percent split into 80 percent MASK, 10 percent random word, 10 percent unchanged."><title>Bar of all tokens: 85 percent not selected and no loss, 15 percent selected. The selected 15 percent split into 80 percent MASK, 10 percent random word, 10 percent unchanged.</title><desc>Only 15% of tokens are predicted; of those, most become [MASK], and a few are swapped or left alone so the model can never relax.</desc>
 <text class="h" x="20" y="22">Which tokens BERT must predict</text>
 <rect class="bx" x="20" y="38" width="374" height="30"/><text class="s" x="207" y="58" text-anchor="middle">85%: not selected, no loss</text>
 <rect class="bxa" x="394" y="38" width="66" height="30"/><text class="s" x="427" y="58" text-anchor="middle">15%</text>
@@ -272,7 +274,7 @@ position  = [    0,      1,      2,      3,     4,     5 ]
 ```
 
 <figure class="dg">
-<svg viewBox="0 0 480 245" role="img" aria-label="For the tokens CLS, The, acting, felt, flat, SEP: token ids 101, 1996, 3772, 2371, 4257, 102, segment A for all, positions 0 to 5. The three embeddings are added into one 768-number vector per token.">
+<svg viewBox="0 0 480 245" role="img" aria-label="For the tokens CLS, The, acting, felt, flat, SEP: token ids 101, 1996, 3772, 2371, 4257, 102, segment A for all, positions 0 to 5. The three embeddings are added into one 768-number vector per token."><title>For the tokens CLS, The, acting, felt, flat, SEP: token ids 101, 1996, 3772, 2371, 4257, 102, segment A for all, positions 0 to 5. The three embeddings are added into one 768-number vector per token.</title><desc>BERT's input at each position is token embedding + segment embedding + position embedding, all 768 numbers wide.</desc>
 <defs><marker id="b1004ca" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="s" x="135" y="30" text-anchor="middle">[CLS]</text>
 <rect class="bxa" x="108" y="40" width="54" height="28" rx="3"/><text class="mono s" x="135" y="58" text-anchor="middle">101</text>
@@ -368,7 +370,7 @@ Learning rate `2e-5` matters. Not arbitrary. Thousands of practitioners converge
 Setup is versatile. Different task — say named entity recognition — swap head. Instead of one classification for whole sequence, add linear layer that classifies *each token*: person, organization, location, or none. Pre-trained body stays same. For extractive question answering, head predicts start and end positions of answer span. Same pre-trained weights, different head, different task.
 
 <figure class="dg">
-<svg viewBox="0 0 480 280" role="img" aria-label="One pre-trained BERT body gives a vector per token. A sentiment head reads the CLS vector with a 768 to 3 linear layer, an NER head labels each token, and a QA head picks start and end positions.">
+<svg viewBox="0 0 480 280" role="img" aria-label="One pre-trained BERT body gives a vector per token. A sentiment head reads the CLS vector with a 768 to 3 linear layer, an NER head labels each token, and a QA head picks start and end positions."><title>One pre-trained BERT body gives a vector per token. A sentiment head reads the CLS vector with a 768 to 3 linear layer, an NER head labels each token, and a QA head picks start and end positions.</title><desc>The pre-trained body stays; only the small head changes: [CLS] for classification, every token for NER, start and end for QA.</desc>
 <defs><marker id="b1004da" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b1004db" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bxo" x="20" y="40" width="140" height="60" rx="6"/><text class="s" x="90" y="60" text-anchor="middle">sentiment</text><text class="s" x="90" y="76" text-anchor="middle">768 → 3</text><text class="s m" x="90" y="92" text-anchor="middle">pos/neg/mixed</text>
 <rect class="bxo" x="170" y="40" width="140" height="60" rx="6"/><text class="s" x="240" y="60" text-anchor="middle">NER</text><text class="s" x="240" y="76" text-anchor="middle">label each token</text><text class="s m" x="240" y="92" text-anchor="middle">PER ORG LOC -</text>
@@ -420,7 +422,7 @@ GPT works that way. It is **decoder-only** Transformer with **causal attention m
 Trace movie review example. Consider review "The acting felt flat and lifeless." When GPT processes "flat" at position 4, it can attend to "The" (position 1), "acting" (position 2), and "felt" (position 3). It does *not* see "and" or "lifeless" — those come later. BERT sees whole sentence at once. When BERT processes "flat," it already knows about "lifeless" on right, giving richer context for what "flat" means.
 
 <figure class="dg">
-<svg viewBox="0 0 480 260" role="img" aria-label="In The acting felt flat and lifeless, GPT lets flat attend only to The, acting and felt; and and lifeless are not written yet. BERT lets flat attend to all other words, including lifeless.">
+<svg viewBox="0 0 480 260" role="img" aria-label="In The acting felt flat and lifeless, GPT lets flat attend only to The, acting and felt; and and lifeless are not written yet. BERT lets flat attend to all other words, including lifeless."><title>In The acting felt flat and lifeless, GPT lets flat attend only to The, acting and felt; and and lifeless are not written yet. BERT lets flat attend to all other words, including lifeless.</title><desc>GPT builds "flat" from the three words before it; BERT also reads "and lifeless" on the right.</desc>
 <defs><marker id="b1004ea" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="34">GPT: "flat" sees only the past</text>
 <rect class="bx" x="32" y="46" width="40" height="30" rx="4"/><text x="52" y="66" text-anchor="middle">The</text>
@@ -497,7 +499,7 @@ Given ["The", "acting", "felt", "flat"] → predict "and"
 ```
 
 <figure class="dg">
-<svg viewBox="0 0 480 220" role="img" aria-label="Inputs The, acting, felt, flat, and go through a causal Transformer; the target at each position is the next word: acting, felt, flat, and, lifeless.">
+<svg viewBox="0 0 480 220" role="img" aria-label="Inputs The, acting, felt, flat, and go through a causal Transformer; the target at each position is the next word: acting, felt, flat, and, lifeless."><title>Inputs The, acting, felt, flat, and go through a causal Transformer; the target at each position is the next word: acting, felt, flat, and, lifeless.</title><desc>One sentence gives a training example at every position: each input word is paired with the word that follows it.</desc>
 <defs><marker id="b1004fa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b1004fb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="s m" x="20" y="24">targets: the same text, moved one step left</text>
 <rect class="bxo" x="26" y="36" width="76" height="30" rx="4"/><text class="s" x="64" y="56" text-anchor="middle">acting</text>
@@ -548,7 +550,7 @@ GPT history shows what happens when straightforward idea gets scaled relentlessl
 Pattern across four generations matters most. GPT-1 proved pre-training works. GPT-2 proved zero-shot works. GPT-3 proved few-shot works. GPT-4 proved multimodal reasoning works. Each generation crossed threshold smaller models could not reach, regardless of clever prompting or engineering.
 
 <figure class="dg">
-<svg viewBox="0 0 480 272" role="img" aria-label="Log-scale bars: GPT-1 117 million parameters in 2018, GPT-2 1.5 billion in 2019, GPT-3 175 billion in 2020, GPT-4 in 2023 with size not published. Each step unlocked fine-tuning, zero-shot, few-shot, then multimodal use.">
+<svg viewBox="0 0 480 272" role="img" aria-label="Log-scale bars: GPT-1 117 million parameters in 2018, GPT-2 1.5 billion in 2019, GPT-3 175 billion in 2020, GPT-4 in 2023 with size not published. Each step unlocked fine-tuning, zero-shot, few-shot, then multimodal use."><title>Log-scale bars: GPT-1 117 million parameters in 2018, GPT-2 1.5 billion in 2019, GPT-3 175 billion in 2020, GPT-4 in 2023 with size not published. Each step unlocked fine-tuning, zero-shot, few-shot, then multimodal use.</title><desc>Each GPT generation grew the model by a large factor and gained a new ability: pre-train plus fine-tune, zero-shot, few-shot, multimodal.</desc>
 <text class="h" x="20" y="22">GPT size (log scale) and what it unlocked</text>
 <line class="ln" x1="70" y1="40" x2="70" y2="210"/>
 <line class="ln" x1="70" y1="210" x2="450" y2="210"/>
@@ -624,7 +626,7 @@ In 2022, DeepMind's Chinchilla paper overturned that. Key finding: **scale data 
 DeepMind proved point by training Chinchilla — 70 billion parameters on 1.4 trillion tokens. It beat Gopher, DeepMind's own 280-billion-parameter model trained on 300 billion tokens. Model 4× smaller won because it saw 4.7× more data. Total training compute was same — allocation changed.
 
 <figure class="dg">
-<svg viewBox="0 0 480 300" role="img" aria-label="Parameters: Gopher 280B, GPT-3 175B, Chinchilla 70B. Training tokens: Gopher 300B, GPT-3 300B but 3.5T needed at 20 tokens per parameter, Chinchilla 1.4T.">
+<svg viewBox="0 0 480 300" role="img" aria-label="Parameters: Gopher 280B, GPT-3 175B, Chinchilla 70B. Training tokens: Gopher 300B, GPT-3 300B but 3.5T needed at 20 tokens per parameter, Chinchilla 1.4T."><title>Parameters: Gopher 280B, GPT-3 175B, Chinchilla 70B. Training tokens: Gopher 300B, GPT-3 300B but 3.5T needed at 20 tokens per parameter, Chinchilla 1.4T.</title><desc>Chinchilla moved compute from parameters to data: a quarter of Gopher's size, about 4.7× the tokens, and better results.</desc>
 <text class="h" x="20" y="22">Parameters vs training tokens</text>
 <text class="s m" x="20" y="46">parameters</text>
 <text class="s" x="20" y="71">Gopher</text><rect class="bx" x="110" y="56" width="240.0" height="20"/><text class="s " x="356.0" y="71">280B</text>

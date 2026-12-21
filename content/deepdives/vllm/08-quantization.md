@@ -6,6 +6,8 @@
 
 ```mermaid
 flowchart TD
+    accTitle: In one picture
+    accDescr: Flowchart: config.json quantization_config; ModelConfig._verify_quantization(); get_quantization_config(name) registry; get_quant_config() builds QuantizationConfig; ...
     A["config.json quantization_config"] --> B["ModelConfig._verify_quantization()"]
     B --> C["get_quantization_config(name) registry"]
     C --> D["get_quant_config() builds QuantizationConfig"]
@@ -43,7 +45,7 @@ A **scale** is a float that maps the small numbers back to real values: `real �
 A scale can cover the whole tensor (**per-tensor**), one output row (**per-channel**), one token (**per-token**), or a block such as 128x128 (**block-wise**) or a group of 32/64/128 input values (**group-wise**).
 
 <figure class="dg">
-<svg viewBox="0 0 480 358" role="img" aria-label="Four scale layouts on a small matrix: per-tensor has one scale for all values; per-channel or per-token has one scale per row; block-wise has one scale per 128 by 128 tile; group-wise has one scale per group of 32, 64 or 128 input values in a row.">
+<svg viewBox="0 0 480 358" role="img" aria-label="Four scale layouts on a small matrix: per-tensor has one scale for all values; per-channel or per-token has one scale per row; block-wise has one scale per 128 by 128 tile; group-wise has one scale per group of 32, 64 or 128 input values in a row."><title>Four scale layouts on a small matrix: per-tensor has one scale for all values; per-channel or per-token has one scale per row; block-wise has one scale per 128 by 128 tile; group-wise has one scale per group of 32, 64 or 128 input values in a row.</title><desc>Rows are output channels (weights) or tokens (activations); columns are input values. Finer scales track the numbers better but cost more scale storage.</desc>
 <text class="h" x="20" y="22">Which values share one scale</text>
 <text class="s m" x="20" y="42">real ≈ quantized × scale; same shade = one scale</text>
 <rect class="bxa" x="70" y="60" width="16" height="16"/>
@@ -376,6 +378,8 @@ The main path for one FP8 linear layer, from load to forward:
 
 ```mermaid
 flowchart TD
+    accTitle: 4. FP8 linear: weights, repacking, kernel choice
+    accDescr: Flowchart: Fp8Config.get_quant_method() returns Fp8LinearMethod; Fp8LinearMethod.create_weights(); register weight fp8 N x K, weight_scale per shard, input_scale if static; ...
     A["Fp8Config.get_quant_method() returns Fp8LinearMethod"] --> B["Fp8LinearMethod.create_weights()"]
     B --> C["register weight fp8 N x K, weight_scale per shard, input_scale if static"]
     B --> D["init_fp8_linear_kernel() picks kernel by platform and capability"]
@@ -420,7 +424,7 @@ flowchart TD
 The transpose is a layout trick. The checkpoint row-major `[N, K]` tensor, viewed with `.t()`, is a column-major `[K, N]` matrix. CUTLASS wants B column-major.
 
 <figure class="dg">
-<svg viewBox="0 0 480 384" role="img" aria-label="A QKV FP8 weight has three shard scales s_q, s_k and s_v. requantize_with_max_scale takes the max scale, dequantizes each shard with its own scale and quantizes again with the max, so the GEMM gets one scale. Then the N by K row-major weight is viewed as K by N column-major with no copy.">
+<svg viewBox="0 0 480 384" role="img" aria-label="A QKV FP8 weight has three shard scales s_q, s_k and s_v. requantize_with_max_scale takes the max scale, dequantizes each shard with its own scale and quantizes again with the max, so the GEMM gets one scale. Then the N by K row-major weight is viewed as K by N column-major with no copy."><title>A QKV FP8 weight has three shard scales s_q, s_k and s_v. requantize_with_max_scale takes the max scale, dequantizes each shard with its own scale and quantizes again with the max, so the GEMM gets one scale. Then the N by K row-major weight is viewed as K by N column-major with no copy.</title><desc>Three shard scales become one by requantizing with the largest; the transpose is only a new view of the same bytes.</desc>
 <defs><marker id="vl08c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="22">requantize_with_max_scale (QKV)</text>
 <text class="s m" x="20" y="42">per-tensor FP8: one scale per shard on disk</text>
@@ -462,6 +466,8 @@ The selection loop, drawn as a flow:
 
 ```mermaid
 flowchart TD
+    accTitle: 4. FP8 linear: weights, repacking, kernel choice
+    accDescr: Flowchart: init_fp8_linear_kernel(config); activation scale per group?; _POSSIBLE_FP8_BLOCK_KERNELS; _POSSIBLE_FP8_KERNELS; take list for current_platform; prioritize_humming() ...
     S["init_fp8_linear_kernel(config)"] --> T{"activation scale per group?"}
     T -->|"yes"| U["_POSSIBLE_FP8_BLOCK_KERNELS"]
     T -->|"no"| V["_POSSIBLE_FP8_KERNELS"]
@@ -502,7 +508,7 @@ DeepGEMM needs `is_deep_gemm_supported()` (Hopper or Blackwell) and BF16 output.
    - Torch: `torch._scaled_mm(A, B, scale_a, scale_b, out_dtype, bias)`.
 
 <figure class="dg">
-<svg viewBox="0 0 480 372" role="img" aria-label="FP8 linear forward with dynamic per-token scales: x of shape M by K in bf16 goes through QuantFP8, giving x_q in fp8 and x_scale of shape M by 1. With the transposed fp8 weight K by N and its scale, cutlass_scaled_mm multiplies with FP32 accumulate and applies both scales in the epilogue, giving y of shape M by N in bf16.">
+<svg viewBox="0 0 480 372" role="img" aria-label="FP8 linear forward with dynamic per-token scales: x of shape M by K in bf16 goes through QuantFP8, giving x_q in fp8 and x_scale of shape M by 1. With the transposed fp8 weight K by N and its scale, cutlass_scaled_mm multiplies with FP32 accumulate and applies both scales in the epilogue, giving y of shape M by N in bf16."><title>FP8 linear forward with dynamic per-token scales: x of shape M by K in bf16 goes through QuantFP8, giving x_q in fp8 and x_scale of shape M by 1. With the transposed fp8 weight K by N and its scale, cutlass_scaled_mm multiplies with FP32 accumulate and applies both scales in the epilogue, giving y of shape M by N in bf16.</title><desc>Activations are quantized per token at run time; the GEMM runs on FP8 inputs and applies both scales in its last stage.</desc>
 <defs><marker id="vl08a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="vl08b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="22">FP8 linear forward (dynamic per-token)</text>
 <rect class="bx" x="40" y="38" width="180" height="32" rx="5"/><text class="s mono" x="130" y="59" text-anchor="middle">x [M, K] bf16</text>
@@ -535,7 +541,7 @@ Inside C++, `cutlass_scaled_mm()` in `csrc/quantization/w8a8/cutlass/scaled_mm_e
 - ≥ 75 → `cutlass_scaled_mm_sm75` (INT8 only)
 
 <figure class="dg">
-<svg viewBox="0 0 480 282" role="img" aria-label="cutlass_scaled_mm picks its code path by SM version: sm75 and sm80 do INT8 only; sm89, sm90, sm100 and sm120 do FP8. For FP8 linears, GPUs below SM89 use the weight-only MarlinFp8 kernel, newer GPUs use the CUTLASS FP8 kernel, and on SM 100 and up a static per-tensor checkpoint uses FlashInfer first.">
+<svg viewBox="0 0 480 282" role="img" aria-label="cutlass_scaled_mm picks its code path by SM version: sm75 and sm80 do INT8 only; sm89, sm90, sm100 and sm120 do FP8. For FP8 linears, GPUs below SM89 use the weight-only MarlinFp8 kernel, newer GPUs use the CUTLASS FP8 kernel, and on SM 100 and up a static per-tensor checkpoint uses FlashInfer first."><title>cutlass_scaled_mm picks its code path by SM version: sm75 and sm80 do INT8 only; sm89, sm90, sm100 and sm120 do FP8. For FP8 linears, GPUs below SM89 use the weight-only MarlinFp8 kernel, newer GPUs use the CUTLASS FP8 kernel, and on SM 100 and up a static per-tensor checkpoint uses FlashInfer first.</title><desc>No FP8 tensor cores before SM89, so older GPUs run FP8 weights through weight-only Marlin.</desc>
 <text class="h" x="12" y="22">cutlass_scaled_mm: path by SM version</text>
 <rect class="bx" x="12" y="40" width="76" height="44"/><text class="s mono" x="50" y="58" text-anchor="middle">sm75</text><text class="s m" x="50" y="76" text-anchor="middle">INT8 only</text>
 <rect class="bx" x="88" y="40" width="76" height="44"/><text class="s mono" x="126" y="58" text-anchor="middle">sm80</text><text class="s m" x="126" y="76" text-anchor="middle">INT8 only</text>
@@ -569,7 +575,7 @@ In Python, `ops.cutlass_scaled_mm()` falls back to `triton_scaled_mm()` on ROCm,
 The weight type is a `ScalarType`. GPTQ symmetric 4-bit is `scalar_types.uint4b8`: an unsigned 4-bit value with bias 8. The real integer is `q - 8`. 8-bit is `uint8b128`. AWQ uses `uint4` with real zero points.
 
 <figure class="dg">
-<svg viewBox="0 0 480 390" role="img" aria-label="GPTQ packs eight 4-bit values along K into one int32, k0 in the lowest bits. So a K by N weight becomes qweight of shape K/8 by N, with scales K/G by N and packed zero points K/G by N/8. The real value is q minus 8, times the scale.">
+<svg viewBox="0 0 480 390" role="img" aria-label="GPTQ packs eight 4-bit values along K into one int32, k0 in the lowest bits. So a K by N weight becomes qweight of shape K/8 by N, with scales K/G by N and packed zero points K/G by N/8. The real value is q minus 8, times the scale."><title>GPTQ packs eight 4-bit values along K into one int32, k0 in the lowest bits. So a K by N weight becomes qweight of shape K/8 by N, with scales K/G by N and packed zero points K/G by N/8. The real value is q minus 8, times the scale.</title><desc>Eight rows of K fold into one int32 row, so qweight has K/8 rows; scales and zero points cover groups of rows.</desc>
 <defs><marker id="vl08d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="22">GPTQ 4-bit: 8 values in one int32</text>
 <text class="s m" x="47" y="60" text-anchor="middle">0–3</text><rect class="bxa" x="20" y="68" width="55" height="34"/><text x="47" y="90" text-anchor="middle">k0</text>
@@ -653,7 +659,7 @@ With `VLLM_USE_TRITON_AWQ`, both calls go to `awq_triton.py`.
 NVFP4 means 4-bit E2M1 values with one FP8 scale per 16 values plus a global FP32 scale (`kNvfp4Static` uses `GroupShape(1, 16)` and a `scale2`). MXFP4/MXFP8 use one E8M0 (power-of-two) scale per 32 values (`GroupShape(1, 32)`). Their linear kernels come from `init_nvfp4_linear_kernel()`, `init_mxfp4_linear_kernel()`, `init_mxfp8_linear_kernel()`. On CUDA, NVFP4 tries FlashInfer CuteDSL, FlashInfer CUTLASS, FlashInfer b12x, then `CutlassNvFp4LinearKernel`. The CUTLASS NVFP4 GEMM in `csrc/quantization/fp4/nvfp4_scaled_mm_entry.cu` needs SM100–119 or SM120–129. When no native kernel fits, `Emulation*` kernels dequantize and run in BF16.
 
 <figure class="dg">
-<svg viewBox="0 0 480 342" role="img" aria-label="NVFP4 stores 16 four-bit E2M1 values with one FP8 scale, plus one FP32 global scale per tensor, about 4.5 bits per value. MXFP4 stores 32 four-bit values with one E8M0 power-of-two scale, about 4.25 bits per value.">
+<svg viewBox="0 0 480 342" role="img" aria-label="NVFP4 stores 16 four-bit E2M1 values with one FP8 scale, plus one FP32 global scale per tensor, about 4.5 bits per value. MXFP4 stores 32 four-bit values with one E8M0 power-of-two scale, about 4.25 bits per value."><title>NVFP4 stores 16 four-bit E2M1 values with one FP8 scale, plus one FP32 global scale per tensor, about 4.5 bits per value. MXFP4 stores 32 four-bit values with one E8M0 power-of-two scale, about 4.25 bits per value.</title><desc>NVFP4 uses smaller blocks with an FP8 scale and a global FP32 scale; MXFP4 uses bigger blocks with a power-of-two scale.</desc>
 <text class="h" x="20" y="22">4-bit floats with block scales</text>
 <text class="h" x="20" y="50">NVFP4</text><text class="s m" x="90" y="50">E2M1 values, FP8 scale per 16</text>
 <rect class="bxa" x="20" y="60" width="18" height="30"/>

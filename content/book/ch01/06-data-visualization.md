@@ -8,6 +8,8 @@ A chart encodes data as position, length and color so your eyes find patterns fa
 ## Picture
 ```mermaid
 flowchart LR
+    accTitle: Data Visualization
+    accDescr: Flowchart: Question first; Pick chart type; matplotlib Figure, Axes, Artist; OO interface fig, ax = plt.subplots(); seaborn pairplot, FacetGrid; Color viridis, coolwarm; ...
   A["Question first"] --> B["Pick chart type"]
   B --> C["matplotlib<br/>Figure, Axes, Artist"]
   C --> D["OO interface<br/>fig, ax = plt.subplots()"]
@@ -55,7 +57,7 @@ print(type(line))  # matplotlib.lines.Line2D
 When matplotlib renders to screen or file, it walks this tree top-down. Figure tells each Axes to draw itself. Each Axes tells its Artists to draw themselves. Actual pixel work happens through **Renderer** (turns abstract shapes into pixels) and **Canvas** (surface pixels land on — screen, PNG, PDF). Different backends supply different Canvas-Renderer pairs, so same code can produce desktop window, PNG on server, or vector PDF for paper.
 
 <figure class="dg">
-<svg viewBox="0 0 480 362" role="img" aria-label="Tree: one Figure holds two Axes; each Axes holds Artists like Line2D, Text and ticks. A Renderer turns them into pixels on a Canvas: screen, PNG or PDF.">
+<svg viewBox="0 0 480 362" role="img" aria-label="Tree: one Figure holds two Axes; each Axes holds Artists like Line2D, Text and ticks. A Renderer turns them into pixels on a Canvas: screen, PNG or PDF."><title>Tree: one Figure holds two Axes; each Axes holds Artists like Line2D, Text and ticks. A Renderer turns them into pixels on a Canvas: screen, PNG or PDF.</title><desc>The Figure holds Axes, each Axes holds Artists, and the backend's Renderer and Canvas turn the tree into a window, a PNG or a PDF.</desc>
 <defs><marker id="b0106aa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b0106ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bxa" x="150" y="14" width="180" height="44" rx="5"/>
 <text x="240" y="31.9" text-anchor="middle">Figure (canvas)</text>
@@ -134,7 +136,7 @@ Same result, no ambiguity. `ax` object IS specific picture frame you draw on. Yo
 Back to studio analogy: pyplot style is yelling commands into room and hoping right assistant hears. OO style is handing instructions directly to person doing work. One scales. Other does not.
 
 <figure class="dg">
-<svg viewBox="0 0 480 330" role="img" aria-label="Top: plt.plot, plt.title and plt.xlabel all go to a hidden current axes, which may be Figure 1 or Figure 2. Bottom: ax1.plot goes to ax1 and ax2.set_title goes to ax2.">
+<svg viewBox="0 0 480 330" role="img" aria-label="Top: plt.plot, plt.title and plt.xlabel all go to a hidden current axes, which may be Figure 1 or Figure 2. Bottom: ax1.plot goes to ax1 and ax2.set_title goes to ax2."><title>Top: plt.plot, plt.title and plt.xlabel all go to a hidden current axes, which may be Figure 1 or Figure 2. Bottom: ax1.plot goes to ax1 and ax2.set_title goes to ax2.</title><desc>pyplot sends every call to a hidden 'current' axes; the OO style sends each call to the exact axes you hold.</desc>
 <defs><marker id="b0106ba" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b0106bb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker><marker id="b0106bc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="24">pyplot: hidden current axes</text>
 <rect class="bx" x="20" y="40" width="130" height="30" rx="5"/>
@@ -219,7 +221,7 @@ plt.close(fig)
 Now we see right skew — most houses cluster in $200k–$400k range, with long tail of expensive outliers. That skew matters. It suggests log-transforming target before feeding it to linear model.
 
 <figure class="dg">
-<svg viewBox="0 0 440 250" role="img" aria-label="Sketch of a histogram of house prices: tall bars in the 200k to 400k dollar range, then a long tail of a few expensive houses to the right.">
+<svg viewBox="0 0 440 250" role="img" aria-label="Sketch of a histogram of house prices: tall bars in the 200k to 400k dollar range, then a long tail of a few expensive houses to the right."><title>Sketch of a histogram of house prices: tall bars in the 200k to 400k dollar range, then a long tail of a few expensive houses to the right.</title><desc>Most prices sit in the $200k–$400k bins; the long right tail is why we log-transform the target.</desc>
 <defs><marker id="b0106ca" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker></defs>
 <path class="ln" d="M50,200 H420 M50,200 V30"/>
 <rect class="bx" x="56" y="180" width="22" height="20"/>
@@ -273,7 +275,7 @@ plt.close(fig)
 Box plot reveals what average would hide: 3-bedroom homes have widest price spread, suggesting bedroom count alone is weak predictor once you are in 3-bedroom category. Outlier dots above whiskers? Those are houses worth investigating one by one.
 
 <figure class="dg">
-<svg viewBox="0 0 480 290" role="img" aria-label="Box plots of price for 2, 3 and 4 bedrooms. The 3-bedroom box is tallest, the widest spread. Labels on the 4-bedroom box show outlier dots, whisker, Q3, median and Q1.">
+<svg viewBox="0 0 480 290" role="img" aria-label="Box plots of price for 2, 3 and 4 bedrooms. The 3-bedroom box is tallest, the widest spread. Labels on the 4-bedroom box show outlier dots, whisker, Q3, median and Q1."><title>Box plots of price for 2, 3 and 4 bedrooms. The 3-bedroom box is tallest, the widest spread. Labels on the 4-bedroom box show outlier dots, whisker, Q3, median and Q1.</title><desc>Each box shows median and middle 50%; whiskers show the range; dots above are outliers worth a look.</desc>
 <path class="ln" d="M60,250 H330 M60,250 V24"/>
 <text class="s m" x="64" y="30">price</text>
 <path class="ln" d="M110,190 V200 M110,220 V232 M98,190 H122 M98,232 H122"/>
@@ -317,7 +319,7 @@ Mental framework: question determines chart.
 | What do all pairwise relationships look like? | Pair plot | Grid of scatter plots and histograms for every combination |
 
 <figure class="dg">
-<svg viewBox="0 0 460 372" role="img" aria-label="Decision chain: ask each question in turn. Yes leads to a chart: histogram or KDE, scatter, box or violin, line, bar, heatmap, pair plot.">
+<svg viewBox="0 0 460 372" role="img" aria-label="Decision chain: ask each question in turn. Yes leads to a chart: histogram or KDE, scatter, box or violin, line, bar, heatmap, pair plot."><title>Decision chain: ask each question in turn. Yes leads to a chart: histogram or KDE, scatter, box or violin, line, bar, heatmap, pair plot.</title><desc>Start from your question and go down until one says yes; the chart on its right answers it.</desc>
 <defs><marker id="b0106ea" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker><marker id="b0106eb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="10" y="22">Start: what do you want to know?</text>
 <rect class="bx" x="10" y="36" width="250" height="34" rx="5"/>
@@ -429,7 +431,7 @@ Old default colormap in matplotlib was **jet** — rainbow spectrum from blue th
 In 2015, matplotlib switched default to **viridis** — colormap designed so equal numerical steps produce equal perceptual steps in color. Change was not cosmetic. It corrected systematic source of visual error.
 
 <figure class="dg">
-<svg viewBox="0 0 460 320" role="img" aria-label="Bars show how much the color seems to change for each equal data step. For jet the bars are uneven: small at cyan, large at yellow-green. For viridis all bars are equal.">
+<svg viewBox="0 0 460 320" role="img" aria-label="Bars show how much the color seems to change for each equal data step. For jet the bars are uneven: small at cyan, large at yellow-green. For viridis all bars are equal."><title>Bars show how much the color seems to change for each equal data step. For jet the bars are uneven: small at cyan, large at yellow-green. For viridis all bars are equal.</title><desc>With jet, equal data steps look unequal (stall at cyan, jump at yellow-green); with viridis they look equal.</desc>
 <text class="h" x="20" y="24">jet (old default)</text>
 <path class="ln" d="M50,120 H410"/>
 <rect class="bxw" x="60" y="92" width="40" height="28"/>
@@ -516,7 +518,7 @@ Visualization in notebook is one thing. Visualization in production pipeline —
 First production lesson, learned hard way: **memory leaks**. Each matplotlib Figure object allocates memory. In notebook, `plt.show()` renders and garbage collector can clean up. In script or training loop, if you create figures without closing them, each one stays around. Generate thousand figures — one per training epoch, say — and process bloats until crash. Fix: always close what you open.
 
 <figure class="dg">
-<svg viewBox="0 0 440 260" role="img" aria-label="Sketch of process memory over 1000 epochs. Without plt.close the memory climbs steadily until the process crashes. With plt.close each epoch it stays flat.">
+<svg viewBox="0 0 440 260" role="img" aria-label="Sketch of process memory over 1000 epochs. Without plt.close the memory climbs steadily until the process crashes. With plt.close each epoch it stays flat."><title>Sketch of process memory over 1000 epochs. Without plt.close the memory climbs steadily until the process crashes. With plt.close each epoch it stays flat.</title><desc>Without plt.close(fig) every epoch adds a Figure and memory climbs to a crash; with it, memory stays flat.</desc>
 <defs><marker id="b0106ga" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker></defs>
 <path class="ln" d="M50,210 H410 M50,210 V36"/>
 <text class="s m" x="56" y="30">process memory</text>
@@ -587,7 +589,7 @@ But dishonest charts are not always about decoration. More dangerous forms are s
 Truncated axis problem is especially common in ML. When reporting accuracy improvement from 96.2% to 97.1%, starting y-axis at 0% makes improvement invisible. Starting it at 95% makes it dramatic. Neither is absolutely "wrong," but second is misleading if audience misses axis. Honest approach: show full axis AND zoomed inset, or explicitly annotate scale.
 
 <figure class="dg">
-<svg viewBox="0 0 480 280" role="img" aria-label="Left: accuracy bars 96.2 and 97.1 percent on an axis from 0 to 100 percent look almost equal. Right: the same numbers on an axis from 95 to 98 percent make the new bar look almost twice as tall.">
+<svg viewBox="0 0 480 280" role="img" aria-label="Left: accuracy bars 96.2 and 97.1 percent on an axis from 0 to 100 percent look almost equal. Right: the same numbers on an axis from 95 to 98 percent make the new bar look almost twice as tall."><title>Left: accuracy bars 96.2 and 97.1 percent on an axis from 0 to 100 percent look almost equal. Right: the same numbers on an axis from 95 to 98 percent make the new bar look almost twice as tall.</title><desc>Same two numbers: from 0% the gain is small and honest; from 95% it looks almost twice as big.</desc>
 <text class="h" x="20" y="20">axis from 0%</text>
 <text class="h" x="260" y="20">axis from 95%</text>
 <path class="ln" d="M50,230 H200 M50,230 V50 M45,50 H50"/>

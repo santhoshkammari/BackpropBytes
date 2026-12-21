@@ -6,6 +6,8 @@
 
 ```mermaid
 flowchart TD
+    accTitle: In one picture
+    accDescr: Flowchart: Model class with @support_torch_compile; TorchCompileWithNoGuardsWrapper; Dynamo trace once, batch dim dynamic; VllmBackend; Compile cache lookup; split_graph at ...
     A["Model class with @support_torch_compile"] --> B["TorchCompileWithNoGuardsWrapper"]
     B --> C["Dynamo trace once, batch dim dynamic"]
     C --> D["VllmBackend"]
@@ -171,7 +173,7 @@ Dynamo hands the FX graph to `VllmBackend.__call__` (`backends.py`). One `VllmBa
 **Why attention stays outside piecewise graphs.** Attention kernels depend on per-batch metadata. Examples are sequence lengths, block tables and the split between prefill and decode. This metadata changes shape and content with each batch. Many attention backends also cannot run inside a CUDA graph for mixed batches. So piecewise mode records graphs only for the dense parts (norms, linear layers, MLP). Attention runs eagerly between them. The pieces between attention calls take only token-shaped tensors. These are safe to pad and replay.
 
 <figure class="dg">
-<svg viewBox="0 0 500 306" role="img" aria-label="split_graph cuts the traced graph at attention ops. Pieces 0, 2 and 4 hold norms, projections and MLP and are compiled and graphed. Pieces 1 and 3 are the attention op, run eagerly, and read their metadata from the ForwardContext.">
+<svg viewBox="0 0 500 306" role="img" aria-label="split_graph cuts the traced graph at attention ops. Pieces 0, 2 and 4 hold norms, projections and MLP and are compiled and graphed. Pieces 1 and 3 are the attention op, run eagerly, and read their metadata from the ForwardContext."><title>split_graph cuts the traced graph at attention ops. Pieces 0, 2 and 4 hold norms, projections and MLP and are compiled and graphed. Pieces 1 and 3 are the attention op, run eagerly, and read their metadata from the ForwardContext.</title><desc>Each attention op starts a new piece and the next node starts another. Only the dense pieces get graphs; attention reads its changing metadata from the forward context.</desc>
 <defs><marker id="vl11aa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="vl11ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="s mono m" x="16" y="41">id 0</text>
 <rect class="bxa" x="60" y="20" width="270" height="32" rx="5"/><text class="s" x="195" y="41" text-anchor="middle">embed, norm, qkv_proj, rope</text>
@@ -205,7 +207,7 @@ vLLM compiles each piece for *compile ranges*, not for one shape. `get_compile_r
 `PiecewiseBackend` compiles all ranges up front (`compile_all_ranges`), or loads them from cache (`load_all_ranges`). At run time it reads the token count from the input at `sym_shape_indices[0]`. Then `find_compile_range` returns the exact-size entry if one exists, else the range that holds the size. For single sizes, Inductor gets concrete example inputs (`create_concrete_args`). Max autotune and coordinate descent tuning are on only for single sizes.
 
 <figure class="dg">
-<svg viewBox="0 0 500 290" role="img" aria-label="A token-count axis from 1 to max_num_batched_tokens, cut at 256 by the RoPE plus KV cache fusion limit into Range A and Range B, with an exact size 4 from compile_sizes. At run time n equal 4 uses the exact entry, n equal 100 uses Range A and n equal 1000 uses Range B.">
+<svg viewBox="0 0 500 290" role="img" aria-label="A token-count axis from 1 to max_num_batched_tokens, cut at 256 by the RoPE plus KV cache fusion limit into Range A and Range B, with an exact size 4 from compile_sizes. At run time n equal 4 uses the exact entry, n equal 100 uses Range A and n equal 1000 uses Range B."><title>A token-count axis from 1 to max_num_batched_tokens, cut at 256 by the RoPE plus KV cache fusion limit into Range A and Range B, with an exact size 4 from compile_sizes. At run time n equal 4 uses the exact entry, n equal 100 uses Range A and n equal 1000 uses Range B.</title><desc>Example settings: a fusion limit splits the token axis into two ranges, and an exact compile size wins over the range that holds it.</desc>
 <text class="s ac" x="129" y="22" text-anchor="middle">RoPE+KV cache fusion on</text>
 <path class="la" d="M40,36 V30 H218 V36"/>
 <rect class="bxa" x="40" y="44" width="178" height="28" rx="4"/><text class="s" x="129" y="63" text-anchor="middle">Range A</text>
@@ -274,7 +276,7 @@ vLLM IR (`vllm/ir/`) is a small set of ops with several kernel providers. The op
 A tuple value means "decode mode, mixed mode". `decode_mode()` and `mixed_mode()` read the parts. `separate_routine()` is true for tuples.
 
 <figure class="dg">
-<svg viewBox="0 0 500 404" role="img" aria-label="A grid of the five CUDAGraphMode values against decode batches and mixed batches: NONE uses none for both, PIECEWISE piecewise for both, FULL full for both, FULL_DECODE_ONLY full then none, FULL_AND_PIECEWISE full then piecewise. Below, strips show a full graph, piecewise graphs with eager attention between, and no graph.">
+<svg viewBox="0 0 500 404" role="img" aria-label="A grid of the five CUDAGraphMode values against decode batches and mixed batches: NONE uses none for both, PIECEWISE piecewise for both, FULL full for both, FULL_DECODE_ONLY full then none, FULL_AND_PIECEWISE full then piecewise. Below, strips show a full graph, piecewise graphs with eager attention between, and no graph."><title>A grid of the five CUDAGraphMode values against decode batches and mixed batches: NONE uses none for both, PIECEWISE piecewise for both, FULL full for both, FULL_DECODE_ONLY full then none, FULL_AND_PIECEWISE full then piecewise. Below, strips show a full graph, piecewise graphs with eager attention between, and no graph.</title><desc>A tuple mode picks one graph kind for uniform decode batches and another for mixed batches; the default uses a full graph for decode and piecewise graphs otherwise.</desc>
 <text class="h" x="285" y="30" text-anchor="middle">decode batch</text><text class="h" x="425" y="30" text-anchor="middle">mixed batch</text>
 <text class="s mono" x="16" y="68">NONE</text>
 <rect class="bx" x="220" y="46" width="130" height="36" rx="5"/><text class="m" x="285" y="69" text-anchor="middle">none</text>
@@ -313,7 +315,7 @@ Graphs are recorded for a fixed list of sizes. The default grids are in `config/
 At run time the real batch rarely matches a captured size. So vLLM *pads*. It picks the smallest captured size that is at least the real token count. It fills the extra rows with dummy data. The extra rows are marked in `is_padding`. The output is sliced back to the real count. The persistent input buffers are large enough for the largest size. So padding is just a wider slice of the same memory.
 
 <figure class="dg">
-<svg viewBox="0 0 500 346" role="img" aria-label="Captured sizes 1, 2, 4, 8, 16, 24, 32. A real batch of 13 tokens uses the 16 graph. Rows 0 to 12 hold real tokens and rows 13 to 15 are padding marked in is_padding. The graph replays all 16 rows and the output is sliced to the first 13.">
+<svg viewBox="0 0 500 346" role="img" aria-label="Captured sizes 1, 2, 4, 8, 16, 24, 32. A real batch of 13 tokens uses the 16 graph. Rows 0 to 12 hold real tokens and rows 13 to 15 are padding marked in is_padding. The graph replays all 16 rows and the output is sliced to the first 13."><title>Captured sizes 1, 2, 4, 8, 16, 24, 32. A real batch of 13 tokens uses the 16 graph. Rows 0 to 12 hold real tokens and rows 13 to 15 are padding marked in is_padding. The graph replays all 16 rows and the output is sliced to the first 13.</title><desc>A 13-token batch rides the 16-token graph: three dummy rows are computed and then sliced away.</desc>
 <defs><marker id="vl11da" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="vl11db" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="s m" x="16" y="22">captured token sizes (start of the grid)</text>
 <rect class="bx" x="16" y="32" width="52" height="28" rx="4"/><text class="mono" x="42" y="51" text-anchor="middle">1</text>
@@ -382,7 +384,7 @@ At run time the real batch rarely matches a captured size. So vLLM *pads*. It pi
 `resolve_current_platform_cls_qualname` works like this. An explicit CPU target wins first. Then it loads out-of-tree (OOT) plugins from the entry point group `vllm.platform_plugins`. If one OOT plugin returns a class, it wins over built-ins. If two or more activate, it raises `RuntimeError`. Then it runs the built-in detectors. If none matches, it uses `UnspecifiedPlatform`. `current_platform` is lazy. The module `__getattr__` builds it on first access. So a plugin can import `Platform` without a cycle.
 
 <figure class="dg">
-<svg viewBox="0 0 500 324" role="img" aria-label="Platform detection. An explicit CPU target gives CpuPlatform. Else, out-of-tree plugins that return a class: one wins, two or more raise RuntimeError. With none, built-in detectors run; one match gives that platform, else UnspecifiedPlatform.">
+<svg viewBox="0 0 500 324" role="img" aria-label="Platform detection. An explicit CPU target gives CpuPlatform. Else, out-of-tree plugins that return a class: one wins, two or more raise RuntimeError. With none, built-in detectors run; one match gives that platform, else UnspecifiedPlatform."><title>Platform detection. An explicit CPU target gives CpuPlatform. Else, out-of-tree plugins that return a class: one wins, two or more raise RuntimeError. With none, built-in detectors run; one match gives that platform, else UnspecifiedPlatform.</title><desc>An out-of-tree plugin beats the built-in detectors, but only one plugin may claim the machine.</desc>
 <defs><marker id="vl11ea" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bx" x="16" y="16" width="264" height="34" rx="5"/><text class="s" x="148" y="37" text-anchor="middle">explicit CPU target?</text>
 <path class="ln" d="M280,33 H328" marker-end="url(#vl11ea)"/><text class="s m" x="304" y="27" text-anchor="middle">yes</text>
@@ -430,7 +432,7 @@ The CPU platform changes compile settings in `check_and_update_config`. It sets 
 `enabled()` reads `compilation_config.custom_ops`. `"+rms_norm"` turns one op on. `"-rms_norm"` turns one off. `"all"` or `"none"` sets the default. With Inductor the default is `"none"`. So under compile most ops use `forward_native` and Inductor generates the kernel. Without Inductor the default is `"all"`.
 
 <figure class="dg">
-<svg viewBox="0 0 500 342" role="img" aria-label="CustomOp dispatch. If the op is not enabled by custom_ops, it uses forward_native and Inductor writes the kernel. If enabled, the platform picks the method: ROCm forward_hip, CPU forward_cpu, TPU forward_tpu, XPU forward_xpu, OOT forward_oot, CUDA and others forward_cuda. forward_hip falls back to forward_cuda, the others to forward_native.">
+<svg viewBox="0 0 500 342" role="img" aria-label="CustomOp dispatch. If the op is not enabled by custom_ops, it uses forward_native and Inductor writes the kernel. If enabled, the platform picks the method: ROCm forward_hip, CPU forward_cpu, TPU forward_tpu, XPU forward_xpu, OOT forward_oot, CUDA and others forward_cuda. forward_hip falls back to forward_cuda, the others to forward_native."><title>CustomOp dispatch. If the op is not enabled by custom_ops, it uses forward_native and Inductor writes the kernel. If enabled, the platform picks the method: ROCm forward_hip, CPU forward_cpu, TPU forward_tpu, XPU forward_xpu, OOT forward_oot, CUDA and others forward_cuda. forward_hip falls back to forward_cuda, the others to forward_native.</title><desc>The choice is made once, when the layer is built. Under Inductor most ops are off, so the native PyTorch code goes into the graph and gets fused.</desc>
 <defs><marker id="vl11fa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="vl11fb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bx" x="120" y="14" width="260" height="46" rx="5"/><text class="h" x="250" y="34" text-anchor="middle">enabled()?</text><text class="s m" x="250" y="52" text-anchor="middle">reads custom_ops</text>
 <path class="ln" d="M170,60 L92,98" marker-end="url(#vl11fa)"/><text class="s m" x="118" y="74" text-anchor="end">no</text>
@@ -822,6 +824,8 @@ The exact signature of the hooks in this example is simplified. Read `vllm/platf
 
 ```mermaid
 sequenceDiagram
+    accTitle: How it connects
+    accDescr: Sequence: "dispatch num_tokens num_reqs"; "BatchExecutionDescriptor padded size and mode"; "copy inputs into static buffers, mark is_padding"; "run_fullgraph desc"; "hidden states ...
     participant Runner as "GPU model runner V2"
     participant Mgr as "CudaGraphManager"
     participant Ctx as "Forward context"

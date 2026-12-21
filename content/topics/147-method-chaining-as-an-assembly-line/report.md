@@ -16,7 +16,7 @@ Method chaining: every pandas method returns the object, so steps compose into a
 - "`df_p.pipe(extract_city_name).pipe(add_country_name, country_name='US')`" is equivalent to the nested call but reads as a sequence of steps.
 
 <figure class="dg">
-<svg viewBox="0 0 480 340" role="img" aria-label="Top: the nested call add_country_name(extract_city_name(df_p), country_name=US) must be read from the inside out. Bottom: the chain df_p.pipe(extract_city_name).pipe(add_country_name, country_name=US) reads top to bottom, and a DataFrame moves from step to step.">
+<svg viewBox="0 0 480 340" role="img" aria-label="Top: the nested call add_country_name(extract_city_name(df_p), country_name=US) must be read from the inside out. Bottom: the chain df_p.pipe(extract_city_name).pipe(add_country_name, country_name=US) reads top to bottom, and a DataFrame moves from step to step."><title>Top: the nested call add_country_name(extract_city_name(df_p), country_name=US) must be read from the inside out. Bottom: the chain df_p.pipe(extract_city_name).pipe(add_country_name, country_name=US) reads top to bottom, and a DataFrame moves from step to step.</title><desc>Nested calls run inside out; the pipe chain runs in reading order, passing the DataFrame down the line.</desc>
 <defs><marker id="d146aa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="22">Nested: read inside out</text>
 <rect class="bx" x="20" y="36" width="440" height="70" rx="6"/>
@@ -51,7 +51,7 @@ Method chaining: every pandas method returns the object, so steps compose into a
 - ".pipe will route the `DataFrame` to the argument specified in the tuple" — the swath where data is the second argument, e.g. `(sm.ols, 'data')`.
 
 <figure class="dg">
-<svg viewBox="0 0 480 260" role="img" aria-label="Plain pipe: df.pipe(f, x) calls f(df, x), so the DataFrame goes into the first argument. Tuple pipe: df.pipe((sm.ols, data), formula) calls sm.ols(formula, data=df), so the DataFrame goes into the argument named data.">
+<svg viewBox="0 0 480 260" role="img" aria-label="Plain pipe: df.pipe(f, x) calls f(df, x), so the DataFrame goes into the first argument. Tuple pipe: df.pipe((sm.ols, data), formula) calls sm.ols(formula, data=df), so the DataFrame goes into the argument named data."><title>Plain pipe: df.pipe(f, x) calls f(df, x), so the DataFrame goes into the first argument. Tuple pipe: df.pipe((sm.ols, data), formula) calls sm.ols(formula, data=df), so the DataFrame goes into the argument named data.</title><desc>pipe puts the DataFrame in the first argument, or in the keyword you name in a (function, name) tuple.</desc>
 <defs><marker id="d146bo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="22">Where pipe puts the DataFrame</text>
 <text class="s mono" x="20" y="50">df.pipe(f, x)</text>
@@ -93,7 +93,7 @@ Method chaining: every pandas method returns the object, so steps compose into a
 - "An operation that is split into multiple steps using built-in GroupBy operations will be more efficient than using the `apply` method with a user-defined Python function."
 
 <figure class="dg">
-<svg viewBox="0 0 480 270" role="img" aria-label="Left: groupby apply with a Python function calls that function once per group, so k groups cost k Python calls. Right: a built-in GroupBy operation such as sum runs one compiled pass over all groups.">
+<svg viewBox="0 0 480 270" role="img" aria-label="Left: groupby apply with a Python function calls that function once per group, so k groups cost k Python calls. Right: a built-in GroupBy operation such as sum runs one compiled pass over all groups."><title>Left: groupby apply with a Python function calls that function once per group, so k groups cost k Python calls. Right: a built-in GroupBy operation such as sum runs one compiled pass over all groups.</title><desc>apply pays a Python call for every group; a built-in GroupBy method does all groups in one compiled pass.</desc>
 <defs><marker id="d146cw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker><marker id="d146co" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="22">apply(udf) vs built-in</text>
 <text class="s mono wa" x="120" y="50" text-anchor="middle">.apply(udf)</text>

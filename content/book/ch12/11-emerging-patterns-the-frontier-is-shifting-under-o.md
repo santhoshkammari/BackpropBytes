@@ -6,6 +6,8 @@ The LLM field is moving fast. This section follows a health assistant, MediPal, 
 ## Picture
 ```mermaid
 flowchart TD
+    accTitle: Emerging Patterns — The Frontier Is Shifting Under Our Feet
+    accDescr: Flowchart: MediPal needs; See, hear, read multimodal models; More training data synthetic data, model collapse risk; Teacher to student distillation, dark knowledge; Small models ...
   A["MediPal needs"] --> B["See, hear, read<br/>multimodal models"]
   A --> C["More training data<br/>synthetic data, model collapse risk"]
   C --> D["Teacher to student<br/>distillation, dark knowledge"]
@@ -63,7 +65,7 @@ answer = unified_model(all_tokens)
 ```
 
 <figure class="dg">
-<svg viewBox="0 0 480 350" role="img" aria-label="Modular multimodal: photo through a vision encoder gives 256 vectors, audio through a Whisper encoder gives 80, both go through projection layers; text gives 5 tokens. They join into one sequence of 341 tokens by d_model for the language model. Unified: photo, audio and text go into one model trained on all of them together.">
+<svg viewBox="0 0 480 350" role="img" aria-label="Modular multimodal: photo through a vision encoder gives 256 vectors, audio through a Whisper encoder gives 80, both go through projection layers; text gives 5 tokens. They join into one sequence of 341 tokens by d_model for the language model. Unified: photo, audio and text go into one model trained on all of them together."><title>Modular multimodal: photo through a vision encoder gives 256 vectors, audio through a Whisper encoder gives 80, both go through projection layers; text gives 5 tokens. They join into one sequence of 341 tokens by d_model for the language model. Unified: photo, audio and text go into one model trained on all of them together.</title><desc>Modular glues separately trained parts with projections; unified learns all three inputs together from the start. Both give 341 tokens.</desc>
 <defs><marker id="b1211a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="22">Modular (duct-tape)</text>
 <rect class="bx" x="20" y="38" width="64" height="40" rx="6"/>
@@ -159,7 +161,7 @@ Tiny example. MediPal watches 3-second video of wound cleaning.
 ```
 
 <figure class="dg">
-<svg viewBox="0 0 480 320" role="img" aria-label="Top: a video model looks at frames 1 to 3 and predicts every pixel of frame 4. Bottom, JEPA: an encoder turns frames 1 to 3 into 512-dimensional vectors z1 to z3, a predictor outputs a guess for z4, and training makes it close to the encoding of the real frame 4.">
+<svg viewBox="0 0 480 320" role="img" aria-label="Top: a video model looks at frames 1 to 3 and predicts every pixel of frame 4. Bottom, JEPA: an encoder turns frames 1 to 3 into 512-dimensional vectors z1 to z3, a predictor outputs a guess for z4, and training makes it close to the encoding of the real frame 4."><title>Top: a video model looks at frames 1 to 3 and predicts every pixel of frame 4. Bottom, JEPA: an encoder turns frames 1 to 3 into 512-dimensional vectors z1 to z3, a predictor outputs a guess for z4, and training makes it close to the encoding of the real frame 4.</title><desc>Pixel prediction must guess millions of pixels; JEPA only predicts a 512-number summary of the next frame.</desc>
 <defs><marker id="b1211b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b1211bo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="22">Predict pixels</text>
 <rect class="bx" x="20" y="40" width="40" height="30" rx="3"/>
@@ -288,7 +290,7 @@ That erosion has name: **model collapse**. Recursive training does it—model A 
 Oxford and Cambridge researchers showed this in 2023. After several recursive generations, models lose distribution tails. Unusual, rare, nuanced patterns fade. What remains: bland, confident, homogeneous output. Model does not crash. Worse: it keeps sounding fluent, so degradation can hide until critical moment.
 
 <figure class="dg">
-<svg viewBox="0 0 480 250" role="img" aria-label="Three bell curves over the same axis. Generation 0, real data, is wide. Generation 2 is narrower and taller. Generation 4 is a thin spike. The rare cases in the tails disappear.">
+<svg viewBox="0 0 480 250" role="img" aria-label="Three bell curves over the same axis. Generation 0, real data, is wide. Generation 2 is narrower and taller. Generation 4 is a thin spike. The rare cases in the tails disappear."><title>Three bell curves over the same axis. Generation 0, real data, is wide. Generation 2 is narrower and taller. Generation 4 is a thin spike. The rare cases in the tails disappear.</title><desc>Each generation trained on the last one's output gets narrower: the rare cases in the tails vanish.</desc>
 <line class="ln" x1="20" y1="190" x2="460" y2="190"/>
 <path class="lo" d="M30.0,189.5 L34.2,189.4 L38.4,189.3 L42.6,189.2 L46.8,189.0 L51.0,188.9 L55.2,188.7 L59.4,188.5 L63.6,188.2 L67.8,187.9 L72.0,187.6 L76.2,187.2 L80.4,186.8 L84.6,186.3 L88.8,185.8 L93.0,185.3 L97.2,184.6 L101.4,183.9 L105.6,183.2 L109.8,182.4 L114.0,181.5 L118.2,180.5 L122.4,179.5 L126.6,178.4 L130.8,177.3 L135.0,176.0 L139.2,174.8 L143.4,173.4 L147.6,172.0 L151.8,170.6 L156.0,169.1 L160.2,167.5 L164.4,166.0 L168.6,164.4 L172.8,162.9 L177.0,161.3 L181.2,159.8 L185.4,158.3 L189.6,156.8 L193.8,155.4 L198.0,154.1 L202.2,152.8 L206.4,151.7 L210.6,150.6 L214.8,149.7 L219.0,148.9 L223.2,148.2 L227.4,147.7 L231.6,147.3 L235.8,147.1 L240.0,147.0 L244.2,147.1 L248.4,147.3 L252.6,147.7 L256.8,148.2 L261.0,148.9 L265.2,149.7 L269.4,150.6 L273.6,151.7 L277.8,152.8 L282.0,154.1 L286.2,155.4 L290.4,156.8 L294.6,158.3 L298.8,159.8 L303.0,161.3 L307.2,162.9 L311.4,164.4 L315.6,166.0 L319.8,167.5 L324.0,169.1 L328.2,170.6 L332.4,172.0 L336.6,173.4 L340.8,174.8 L345.0,176.0 L349.2,177.3 L353.4,178.4 L357.6,179.5 L361.8,180.5 L366.0,181.5 L370.2,182.4 L374.4,183.2 L378.6,183.9 L382.8,184.6 L387.0,185.3 L391.2,185.8 L395.4,186.3 L399.6,186.8 L403.8,187.2 L408.0,187.6 L412.2,187.9 L416.4,188.2 L420.6,188.5 L424.8,188.7 L429.0,188.9 L433.2,189.0 L437.4,189.2 L441.6,189.3 L445.8,189.4 L450.0,189.5"/>
 <path class="la" d="M30.0,190.0 L34.2,190.0 L38.4,190.0 L42.6,190.0 L46.8,190.0 L51.0,190.0 L55.2,190.0 L59.4,190.0 L63.6,190.0 L67.8,190.0 L72.0,190.0 L76.2,190.0 L80.4,190.0 L84.6,190.0 L88.8,189.9 L93.0,189.9 L97.2,189.9 L101.4,189.8 L105.6,189.7 L109.8,189.6 L114.0,189.5 L118.2,189.3 L122.4,189.0 L126.6,188.7 L130.8,188.2 L135.0,187.6 L139.2,186.9 L143.4,185.9 L147.6,184.8 L151.8,183.4 L156.0,181.7 L160.2,179.7 L164.4,177.4 L168.6,174.8 L172.8,171.7 L177.0,168.3 L181.2,164.5 L185.4,160.5 L189.6,156.1 L193.8,151.5 L198.0,146.8 L202.2,142.0 L206.4,137.3 L210.6,132.8 L214.8,128.5 L219.0,124.7 L223.2,121.3 L227.4,118.6 L231.6,116.6 L235.8,115.4 L240.0,115.0 L244.2,115.4 L248.4,116.6 L252.6,118.6 L256.8,121.3 L261.0,124.7 L265.2,128.5 L269.4,132.8 L273.6,137.3 L277.8,142.0 L282.0,146.8 L286.2,151.5 L290.4,156.1 L294.6,160.5 L298.8,164.5 L303.0,168.3 L307.2,171.7 L311.4,174.8 L315.6,177.4 L319.8,179.7 L324.0,181.7 L328.2,183.4 L332.4,184.8 L336.6,185.9 L340.8,186.9 L345.0,187.6 L349.2,188.2 L353.4,188.7 L357.6,189.0 L361.8,189.3 L366.0,189.5 L370.2,189.6 L374.4,189.7 L378.6,189.8 L382.8,189.9 L387.0,189.9 L391.2,189.9 L395.4,190.0 L399.6,190.0 L403.8,190.0 L408.0,190.0 L412.2,190.0 L416.4,190.0 L420.6,190.0 L424.8,190.0 L429.0,190.0 L433.2,190.0 L437.4,190.0 L441.6,190.0 L445.8,190.0 L450.0,190.0"/>
@@ -348,7 +350,7 @@ for prompt, teacher_probs in distillation_dataset:
 **temperature** matters. Temperature 1 gives normal output distribution. Raise to 2 or 3, distribution flattens—low-probability alternatives rise, dark knowledge shows up better. Student sees more teacher uncertainty. Like making teacher think out loud instead of blurting answer.
 
 <figure class="dg">
-<svg viewBox="0 0 480 290" role="img" aria-label="Three small bar charts for the next token. Hard label: fever 1.0 and nothing else. Teacher at temperature 1: fever 0.62, temp 0.20, heat 0.05. Teacher at temperature 2: the same order but flatter. The loss is 0.7 times KL to the teacher plus 0.3 times cross-entropy on the hard label.">
+<svg viewBox="0 0 480 290" role="img" aria-label="Three small bar charts for the next token. Hard label: fever 1.0 and nothing else. Teacher at temperature 1: fever 0.62, temp 0.20, heat 0.05. Teacher at temperature 2: the same order but flatter. The loss is 0.7 times KL to the teacher plus 0.3 times cross-entropy on the hard label."><title>Three small bar charts for the next token. Hard label: fever 1.0 and nothing else. Teacher at temperature 1: fever 0.62, temp 0.20, heat 0.05. Teacher at temperature 2: the same order but flatter. The loss is 0.7 times KL to the teacher plus 0.3 times cross-entropy on the hard label.</title><desc>A hard label says only "fever"; the teacher's soft bars also show the alternatives, and a higher temperature makes them easier to see.</desc>
 <text class="s m" x="20" y="20">teacher 70B → student 3B learns the soft bars</text>
 <text class="s" x="90" y="46" text-anchor="middle">hard label</text>
 <line class="ln" x1="20" y1="180" x2="160" y2="180"/>
@@ -451,7 +453,7 @@ Main tool is **quantization**: store weights with fewer bits. FP32 uses 32 bits,
 ```
 
 <figure class="dg">
-<svg viewBox="0 0 480 268" role="img" aria-label="Bars for a 3 billion parameter model: FP32 needs 12 GB, FP16 6 GB, INT4 1.5 GB. A dashed line marks the 8 GB of a typical phone; only INT4 fits with room to spare. Below, the hybrid design: the phone model handles fast common tasks and escalates hard cases to a 70B cloud model.">
+<svg viewBox="0 0 480 268" role="img" aria-label="Bars for a 3 billion parameter model: FP32 needs 12 GB, FP16 6 GB, INT4 1.5 GB. A dashed line marks the 8 GB of a typical phone; only INT4 fits with room to spare. Below, the hybrid design: the phone model handles fast common tasks and escalates hard cases to a 70B cloud model."><title>Bars for a 3 billion parameter model: FP32 needs 12 GB, FP16 6 GB, INT4 1.5 GB. A dashed line marks the 8 GB of a typical phone; only INT4 fits with room to spare. Below, the hybrid design: the phone model handles fast common tasks and escalates hard cases to a 70B cloud model.</title><desc>Only the 4-bit model fits a phone with room left; hard cases go to the cloud model.</desc>
 <defs><marker id="b1211ew" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="s" x="70" y="50" text-anchor="end">FP32</text>
 <rect class="bxw" x="80" y="30" width="360" height="28"/>
@@ -511,7 +513,7 @@ MediPal runs across 50 hospitals. Each hospital has thousands of patient interac
 ```
 
 <figure class="dg">
-<svg viewBox="0 0 480 296" role="img" aria-label="One federated round: hospitals A, B and C each fine-tune on their own patient data and send only the weight change Delta W up to the server. The server computes W plus one third of the three deltas and sends the new weights back. Raw patient data never leaves a hospital.">
+<svg viewBox="0 0 480 296" role="img" aria-label="One federated round: hospitals A, B and C each fine-tune on their own patient data and send only the weight change Delta W up to the server. The server computes W plus one third of the three deltas and sends the new weights back. Raw patient data never leaves a hospital."><title>One federated round: hospitals A, B and C each fine-tune on their own patient data and send only the weight change Delta W up to the server. The server computes W plus one third of the three deltas and sends the new weights back. Raw patient data never leaves a hospital.</title><desc>Only weight changes travel up and new weights travel down; the patient data stays inside each hospital.</desc>
 <defs><marker id="b1211fa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="b1211f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bxa" x="20" y="20" width="440" height="56" rx="6"/>
 <text x="240" y="43.8" text-anchor="middle">server: FedAvg</text>
@@ -626,7 +628,7 @@ Simplest version is **model soups**, from Wortsman et al. in 2022. Recipe is sim
 Why does this work? All models started from same base model. Fine-tuning moves each one a short distance through weight space from common start. Picture loss landscape as terrain. Fine-tuned models sit in neighboring valleys. Averaging puts you in middle. If landscape is smooth—often true for well-trained large models—middle is also good.
 
 <figure class="dg">
-<svg viewBox="0 0 480 240" role="img" aria-label="Two loss landscapes. Left, same base: two fine-tuned models sit on the floor of one wide valley, and their average is also low. Right, different bases: the models sit in two valleys with a hill between them, and their average lands on the hill with high loss.">
+<svg viewBox="0 0 480 240" role="img" aria-label="Two loss landscapes. Left, same base: two fine-tuned models sit on the floor of one wide valley, and their average is also low. Right, different bases: the models sit in two valleys with a hill between them, and their average lands on the hill with high loss."><title>Two loss landscapes. Left, same base: two fine-tuned models sit on the floor of one wide valley, and their average is also low. Right, different bases: the models sit in two valleys with a hill between them, and their average lands on the hill with high loss.</title><desc>Models from the same base share a valley, so their average stays good; models from different bases average onto a hill.</desc>
 <path class="ln" d="M20,40 C60,200 190,200 230,40"/>
 <path class="ln" d="M250,40 C270,210 320,210 355,100 C390,210 440,210 460,40"/>
 <circle class="fa" cx="95" cy="153" r="6"/>
@@ -680,7 +682,7 @@ Uniform averaging is baseline. Better methods improve on it.
 ```
 
 <figure class="dg">
-<svg viewBox="0 0 480 276" role="img" aria-label="Number line from 0.3 to 0.7 for one weight. Base is 0.50, dermatology pushed it to 0.65 (task vector +0.15), cardiology to 0.38 (task vector minus 0.12). The naive average is 0.515 and the pushes cancel. TIES trims, elects the plus sign, drops minus 0.12 and merges to 0.65.">
+<svg viewBox="0 0 480 276" role="img" aria-label="Number line from 0.3 to 0.7 for one weight. Base is 0.50, dermatology pushed it to 0.65 (task vector +0.15), cardiology to 0.38 (task vector minus 0.12). The naive average is 0.515 and the pushes cancel. TIES trims, elects the plus sign, drops minus 0.12 and merges to 0.65."><title>Number line from 0.3 to 0.7 for one weight. Base is 0.50, dermatology pushed it to 0.65 (task vector +0.15), cardiology to 0.38 (task vector minus 0.12). The naive average is 0.515 and the pushes cancel. TIES trims, elects the plus sign, drops minus 0.12 and merges to 0.65.</title><desc>Plain averaging lands at 0.515 and loses both changes; TIES keeps the sign-consistent push and ends at 0.65.</desc>
 <defs><marker id="b1211ga" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="b1211gw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker></defs>
 <line class="ln" x1="40" y1="70" x2="440" y2="70"/>
 <line class="ln" x1="40" y1="66" x2="40" y2="74"/>

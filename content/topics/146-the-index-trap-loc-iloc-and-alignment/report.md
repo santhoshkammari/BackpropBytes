@@ -16,7 +16,7 @@ The index trap lives in the label-vs-position distinction: `.loc` is label-based
 - "`iloc` is primarily integer position based (from `0` to `length-1` of the axis)... a slice object with ints `1:7`... will raise `IndexError` if a requested indexer is out-of-bounds (this conforms with Python/NumPy slice semantics)."
 
 <figure class="dg">
-<svg viewBox="0 0 480 300" role="img" aria-label="A Series with values 10, 20, 30, 40 at positions 0 to 3 and labels 3, 0, 2, 1. s.loc[0] finds label 0 and returns 20. s.iloc[0] finds position 0 and returns 10. s.loc[3:2] returns 10, 20, 30 with the stop included; s.iloc[0:2] returns 10, 20 with the stop left out.">
+<svg viewBox="0 0 480 300" role="img" aria-label="A Series with values 10, 20, 30, 40 at positions 0 to 3 and labels 3, 0, 2, 1. s.loc[0] finds label 0 and returns 20. s.iloc[0] finds position 0 and returns 10. s.loc[3:2] returns 10, 20, 30 with the stop included; s.iloc[0:2] returns 10, 20 with the stop left out."><title>A Series with values 10, 20, 30, 40 at positions 0 to 3 and labels 3, 0, 2, 1. s.loc[0] finds label 0 and returns 20. s.iloc[0] finds position 0 and returns 10. s.loc[3:2] returns 10, 20, 30 with the stop included; s.iloc[0:2] returns 10, 20 with the stop left out.</title><desc>loc reads the label row, iloc reads the position row; a loc slice keeps its stop label, an iloc slice drops its stop position.</desc>
 <text class="s mono" x="20" y="22">s = pd.Series([10,20,30,40], index=[3,0,2,1])</text>
 <text class="s m" x="150" y="83" text-anchor="end">position</text>
 <rect class="bx" x="160" y="64" width="66" height="30"/>
@@ -66,7 +66,7 @@ The index trap lives in the label-vs-position distinction: `.loc` is label-based
 - "pandas does not align AXES when setting `Series` and `DataFrame` from `.iloc` because `.iloc` operates by position. `df.iloc[:, [1, 0]] = df[['A', 'B']]` DOES modify df."
 
 <figure class="dg">
-<svg viewBox="0 0 480 370" role="img" aria-label="Top: df.loc[:, [B, A]] = df[[A, B]] matches columns by label, so A goes back to A and B to B and df stays A = 1, 2 and B = 3, 4. Bottom: with .to_numpy() or with .iloc the values go by position, so the first source column lands in B and df becomes A = 3, 4 and B = 1, 2.">
+<svg viewBox="0 0 480 370" role="img" aria-label="Top: df.loc[:, [B, A]] = df[[A, B]] matches columns by label, so A goes back to A and B to B and df stays A = 1, 2 and B = 3, 4. Bottom: with .to_numpy() or with .iloc the values go by position, so the first source column lands in B and df becomes A = 3, 4 and B = 1, 2."><title>Top: df.loc[:, [B, A]] = df[[A, B]] matches columns by label, so A goes back to A and B to B and df stays A = 1, 2 and B = 3, 4. Bottom: with .to_numpy() or with .iloc the values go by position, so the first source column lands in B and df becomes A = 3, 4 and B = 1, 2.</title><desc>By label each column goes back to its own name and nothing moves; by position the values really swap.</desc>
 <defs><marker id="d145bw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker><marker id="d145bn" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="d145bo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="s mono" x="20" y="20">df.loc[:, ['B','A']] = df[['A','B']]</text>
 <rect class="bxa" x="20" y="76" width="44" height="24"/>
@@ -160,7 +160,7 @@ The index trap lives in the label-vs-position distinction: `.loc` is label-based
 - "For `DataFrame` objects, likewise, `in` applies to the column axis, testing for membership in the list of column names."
 
 <figure class="dg">
-<svg viewBox="0 0 480 250" role="img" aria-label="A Series with index a to e and values 0 to 4. The in operator looks only at the index: b in s is True, 2 in s is False even though 2 is a value. For a DataFrame, in looks at the column names.">
+<svg viewBox="0 0 480 250" role="img" aria-label="A Series with index a to e and values 0 to 4. The in operator looks only at the index: b in s is True, 2 in s is False even though 2 is a value. For a DataFrame, in looks at the column names."><title>A Series with index a to e and values 0 to 4. The in operator looks only at the index: b in s is True, 2 in s is False even though 2 is a value. For a DataFrame, in looks at the column names.</title><desc>in checks the labels, not the values; on a DataFrame it checks the column names.</desc>
 <defs><marker id="d145co" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="s mono" x="20" y="22">s = pd.Series(range(5), index=list("abcde"))</text>
 <text class="s ac" x="220" y="48" text-anchor="middle">index</text>

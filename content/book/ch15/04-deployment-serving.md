@@ -6,6 +6,8 @@ Deployment puts a trained model where it can answer real requests. This section 
 ## Picture
 ```mermaid
 flowchart LR
+    accTitle: Deployment & Serving
+    accDescr: Flowchart: Trained model; Serialize ONNX, TorchScript, SavedModel; Optimize quantize, prune, distill, compile; Container Docker; Serve Triton, TorchServe, vLLM; Mode batch, ...
   A["Trained model"] --> B["Serialize<br/>ONNX, TorchScript, SavedModel"]
   B --> C["Optimize<br/>quantize, prune, distill, compile"]
   C --> D["Container<br/>Docker"]
@@ -91,7 +93,7 @@ Newer PyTorch tools: `torch.export` and `torch.compile`. They are gradually repl
 If model is built in TensorFlow or Keras, SavedModel is format. It bundles computation graph, weights, and signatures into directory structure that TF Serving, TFLite, and TensorFlow.js can consume. Little reason to use it outside TensorFlow ecosystem. Inside it, integration is seamless.
 
 <figure class="dg">
-<svg viewBox="0 0 480 324" role="img" aria-label="PyTorch exports to ONNX or TorchScript; TensorFlow or Keras exports to SavedModel or ONNX. ONNX runs on ONNX Runtime, TensorRT and OpenVINO. SavedModel runs on TF Serving, TFLite and TensorFlow.js.">
+<svg viewBox="0 0 480 324" role="img" aria-label="PyTorch exports to ONNX or TorchScript; TensorFlow or Keras exports to SavedModel or ONNX. ONNX runs on ONNX Runtime, TensorRT and OpenVINO. SavedModel runs on TF Serving, TFLite and TensorFlow.js."><title>PyTorch exports to ONNX or TorchScript; TensorFlow or Keras exports to SavedModel or ONNX. ONNX runs on ONNX Runtime, TensorRT and OpenVINO. SavedModel runs on TF Serving, TFLite and TensorFlow.js.</title><desc>The format you export to decides which runtimes can serve the model; ONNX reaches the most of them.</desc>
 <defs><marker id="b1504a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b1504b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="s m" x="65" y="20" text-anchor="middle">framework</text>
 <text class="s m" x="235" y="20" text-anchor="middle">file format</text>
@@ -194,7 +196,7 @@ for message in consumer:
 Critical distinction: real-time is request-response. Customer waits at counter. Streaming is fire-and-forget. Sushi goes on belt whether anyone grabs it or not. Streaming fits continuous monitoring, anomaly detection, and anything that maintains running state over time windows.
 
 <figure class="dg">
-<svg viewBox="0 0 480 292" role="img" aria-label="Three serving modes. Batch: a nightly job scores all users into a Redis cache that expires in 24 hours, and a request is just a read. Real-time: a client sends one request, the model runs now, the response comes back under 100 ms while the client waits. Streaming: events flow from the order-events Kafka topic through the model to the fraud-scores topic and no client waits.">
+<svg viewBox="0 0 480 292" role="img" aria-label="Three serving modes. Batch: a nightly job scores all users into a Redis cache that expires in 24 hours, and a request is just a read. Real-time: a client sends one request, the model runs now, the response comes back under 100 ms while the client waits. Streaming: events flow from the order-events Kafka topic through the model to the fraud-scores topic and no client waits."><title>Three serving modes. Batch: a nightly job scores all users into a Redis cache that expires in 24 hours, and a request is just a read. Real-time: a client sends one request, the model runs now, the response comes back under 100 ms while the client waits. Streaming: events flow from the order-events Kafka topic through the model to the fraud-scores topic and no client waits.</title><desc>The modes differ in when the model runs: before the request, during it, or on every event with nobody waiting.</desc>
 <defs><marker id="b1504c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b1504d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="10" y="22">Batch (buffet)</text>
 <rect class="bx" x="10" y="32" width="140" height="40" rx="5"/><text class="s" x="80" y="48" text-anchor="middle">nightly job</text><text class="s m" x="80" y="64" text-anchor="middle">scores all users</text>
@@ -319,7 +321,7 @@ Every optimization technique trades some accuracy for speed or size. Goal: hit l
 Chef measures ingredients with scale showing four decimal places. Does 2.3847 grams of salt versus 2.4 grams matter? Dish tastes same. **Quantization** does same for model weights: reduce numerical precision from 32-bit floating point (FP32, 4 bytes per weight) to 16-bit (FP16, 2 bytes), 8-bit integers (INT8, 1 byte), or even 4-bit (INT4, half a byte).
 
 <figure class="dg">
-<svg viewBox="0 0 480 344" role="img" aria-label="Bytes per weight: FP32 uses 4 bytes, FP16 2 bytes, INT8 1 byte, INT4 half a byte, so INT8 is 4 times smaller than FP32. Two ways to get INT8: post-training quantization with calibration and no retraining, or quantization-aware training with fake quant nodes.">
+<svg viewBox="0 0 480 344" role="img" aria-label="Bytes per weight: FP32 uses 4 bytes, FP16 2 bytes, INT8 1 byte, INT4 half a byte, so INT8 is 4 times smaller than FP32. Two ways to get INT8: post-training quantization with calibration and no retraining, or quantization-aware training with fake quant nodes."><title>Bytes per weight: FP32 uses 4 bytes, FP16 2 bytes, INT8 1 byte, INT4 half a byte, so INT8 is 4 times smaller than FP32. Two ways to get INT8: post-training quantization with calibration and no retraining, or quantization-aware training with fake quant nodes.</title><desc>Fewer bits per weight means a smaller model; PTQ is quick, QAT costs training time but keeps more accuracy.</desc>
 <defs><marker id="b1504e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="10" y="20">Bytes per weight</text>
 <text class="s" x="10" y="57">FP32</text>
@@ -382,7 +384,7 @@ Two flavors, and distinction matters. **Unstructured pruning** zeroes out indivi
 **Structured pruning** removes entire neurons, channels, or attention heads. Compression ratio is lower — maybe 30-50% rather than 90% — but result is regular, dense model that runs faster on **any** hardware. No special sparse libraries needed. Usually what you want for deployment.
 
 <figure class="dg">
-<svg viewBox="0 0 480 342" role="img" aria-label="Unstructured pruning zeroes single weights but keeps the 6 by 6 shape, so the zeros are still multiplied. Structured pruning removes whole rows, such as neurons or channels, leaving a smaller dense 4 by 6 matrix that is fast on any hardware.">
+<svg viewBox="0 0 480 342" role="img" aria-label="Unstructured pruning zeroes single weights but keeps the 6 by 6 shape, so the zeros are still multiplied. Structured pruning removes whole rows, such as neurons or channels, leaving a smaller dense 4 by 6 matrix that is fast on any hardware."><title>Unstructured pruning zeroes single weights but keeps the 6 by 6 shape, so the zeros are still multiplied. Structured pruning removes whole rows, such as neurons or channels, leaving a smaller dense 4 by 6 matrix that is fast on any hardware.</title><desc>Unstructured pruning leaves holes in a same-size matrix; structured pruning cuts whole rows and gives a smaller matrix that really runs faster.</desc>
 <defs><marker id="b1504f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="22">Unstructured</text>
 <text class="h" x="250" y="22">Structured</text>
@@ -445,7 +447,7 @@ Different approach: instead of shrinking existing chef, hire new cheaper chef an
 **Knowledge distillation** trains small "student" model to mimic large "teacher" model. Key insight is what student learns from. Normally, model trains on hard labels: this image is pasta (1), not salad (0), not soup (0). But teacher's output is richer. Teacher might say: this is probably pasta (0.85), but it has some salad-like qualities (0.12), and a tiny bit of soup resemblance (0.03). Those **soft probabilities** carry inter-class relationships that hard labels completely miss.
 
 <figure class="dg">
-<svg viewBox="0 0 480 296" role="img" aria-label="Hard label for a pasta photo is 1, 0, 0. The teacher's soft output is 0.85 pasta, 0.12 salad, 0.03 soup. The student's loss blends both: 0.7 times the KL loss on the teacher's output plus 0.3 times cross-entropy on the hard label.">
+<svg viewBox="0 0 480 296" role="img" aria-label="Hard label for a pasta photo is 1, 0, 0. The teacher's soft output is 0.85 pasta, 0.12 salad, 0.03 soup. The student's loss blends both: 0.7 times the KL loss on the teacher's output plus 0.3 times cross-entropy on the hard label."><title>Hard label for a pasta photo is 1, 0, 0. The teacher's soft output is 0.85 pasta, 0.12 salad, 0.03 soup. The student's loss blends both: 0.7 times the KL loss on the teacher's output plus 0.3 times cross-entropy on the hard label.</title><desc>The teacher's soft scores tell the student which wrong classes are close, something a one-hot label cannot say.</desc>
 <defs><marker id="b1504g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="110" y="22" text-anchor="middle">Hard label</text>
 <text class="h" x="345" y="22" text-anchor="middle">Teacher (soft)</text>
@@ -498,7 +500,7 @@ One more lever: **graph compilation**. Tools like TensorRT, ONNX Runtime, and `t
 Real power comes from stacking techniques. Distill model → quantize to INT8 → compile with TensorRT. Model that started at 2 GB and 200ms per inference can end up at 50 MB and 5ms. That is 40× improvement in both size and speed. Each technique is roughly multiplicative with others, which is why production ML teams routinely apply all three.
 
 <figure class="dg">
-<svg viewBox="0 0 480 332" role="img" aria-label="Top: three separate kernels MatMul, Add and ReLU each read and write memory, while one fused kernel reads once and writes once. Bottom: a 2 GB, 200 ms model is distilled, quantized to INT8 and compiled with TensorRT to 50 MB and 5 ms, 40 times smaller and faster.">
+<svg viewBox="0 0 480 332" role="img" aria-label="Top: three separate kernels MatMul, Add and ReLU each read and write memory, while one fused kernel reads once and writes once. Bottom: a 2 GB, 200 ms model is distilled, quantized to INT8 and compiled with TensorRT to 50 MB and 5 ms, 40 times smaller and faster."><title>Top: three separate kernels MatMul, Add and ReLU each read and write memory, while one fused kernel reads once and writes once. Bottom: a 2 GB, 200 ms model is distilled, quantized to INT8 and compiled with TensorRT to 50 MB and 5 ms, 40 times smaller and faster.</title><desc>Fusing ops cuts memory traffic, and distill, quantize and compile multiply together into a much smaller, faster model.</desc>
 <defs><marker id="b1504h" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker><marker id="b1504i" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker><marker id="b1504j" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="10" y="20">Fusion: fewer trips to memory</text>
 <rect class="bx" x="10" y="36" width="70" height="30" rx="4"/><text class="s" x="45" y="56" text-anchor="middle">MatMul</text>
@@ -648,7 +650,7 @@ We touched this already, but it deserves closer look. GPU processing 1 request t
 Dynamic batcher solves this by holding incoming requests in queue for short window — 5ms is typical — and bundling whatever has accumulated into single batch. Tension is simple: wait longer, get bigger batches and better throughput, but each individual request waits longer. Wait less, get smaller batches and lower throughput, but faster per-request response. `max_wait_ms` parameter is where you dial this tradeoff.
 
 <figure class="dg">
-<svg viewBox="0 0 480 312" role="img" aria-label="One request takes 15 ms on the GPU and a batch of 32 takes 18 ms, so each request in the batch costs about 0.56 ms. The batcher collects requests for up to 5 ms, then sends them as one GPU call.">
+<svg viewBox="0 0 480 312" role="img" aria-label="One request takes 15 ms on the GPU and a batch of 32 takes 18 ms, so each request in the batch costs about 0.56 ms. The batcher collects requests for up to 5 ms, then sends them as one GPU call."><title>One request takes 15 ms on the GPU and a batch of 32 takes 18 ms, so each request in the batch costs about 0.56 ms. The batcher collects requests for up to 5 ms, then sends them as one GPU call.</title><desc>A short wait lets many requests share one GPU pass, which is almost as fast as one request alone.</desc>
 <defs><marker id="b1504k" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="10" y="20">GPU time: 1 request vs 32</text>
 <text class="s" x="10" y="51">1 request</text>
@@ -766,7 +768,7 @@ Route production traffic to both old and new models. Serve old model's response 
 Shadow deployments are particularly valuable for high-stakes models — fraud detection, medical diagnosis — where you want extensive evidence that new model behaves correctly before any user sees its output.
 
 <figure class="dg">
-<svg viewBox="0 0 480 350" role="img" aria-label="Canary: 95 percent of traffic goes to the stable model and 5 percent to the new model, then ramps up. Blue-green: all traffic goes to blue, then flips to green at once. Shadow: every request goes to the old model, whose answer is served, and a copy goes to the new model, whose answer is only logged.">
+<svg viewBox="0 0 480 350" role="img" aria-label="Canary: 95 percent of traffic goes to the stable model and 5 percent to the new model, then ramps up. Blue-green: all traffic goes to blue, then flips to green at once. Shadow: every request goes to the old model, whose answer is served, and a copy goes to the new model, whose answer is only logged."><title>Canary: 95 percent of traffic goes to the stable model and 5 percent to the new model, then ramps up. Blue-green: all traffic goes to blue, then flips to green at once. Shadow: every request goes to the old model, whose answer is served, and a copy goes to the new model, whose answer is only logged.</title><desc>Canary sends a small share to the new model, blue-green flips everything at once, and shadow runs the new model without showing its answers.</desc>
 <defs><marker id="b1504l" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b1504m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="10" y="22">Canary</text>
 <rect class="bx" x="10" y="36" width="80" height="50" rx="5"/><text class="s" x="50" y="66" text-anchor="middle">traffic</text>

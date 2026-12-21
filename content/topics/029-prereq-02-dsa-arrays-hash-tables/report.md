@@ -10,7 +10,7 @@
 Arrays are the flat, cache-friendly storage you index directly; hash tables are the associative structure you solve with a modulus. Python's `list` is a dynamic array (C array of pointers, growth 0→4→8→16→24) and Python's `dict` is an open-addressed hash table whose load factor is kept under 2/3. A hash map turns O(n) searches into O(1) lookups — the single most common acceleration in both data structures and interviews.
 
 <figure class="dg">
-<svg viewBox="0 0 480 290" role="img" aria-label="Chart of a Python list's capacity as items are appended one by one: capacity steps 0, 4, 8, 16, 24 while the length grows by one each time. The gap between the steps and the length line is spare room.">
+<svg viewBox="0 0 480 290" role="img" aria-label="Chart of a Python list's capacity as items are appended one by one: capacity steps 0, 4, 8, 16, 24 while the length grows by one each time. The gap between the steps and the length line is spare room."><title>Chart of a Python list's capacity as items are appended one by one: capacity steps 0, 4, 8, 16, 24 while the length grows by one each time. The gap between the steps and the length line is spare room.</title><desc>Capacity grows in jumps (0→4→8→16→24), so most appends land in a free slot without copying: amortized O(1).</desc>
 <text class="h" x="18" y="22">list capacity as you append</text>
 <line class="gr" x1="70.0" y1="230.0" x2="442.0" y2="230.0"/><text class="s m" x="62.0" y="234.0" text-anchor="end">0</text>
 <line class="gr" x1="70.0" y1="174.0" x2="442.0" y2="174.0"/><text class="s m" x="62.0" y="178.0" text-anchor="end">8</text>
@@ -69,7 +69,7 @@ Arrays are the flat, cache-friendly storage you index directly; hash tables are 
 - **The simplification guard:** the handbook glosses over `hash()` usage, "The hash function in this case is the modulo (%) operation" — a simplification. CPython actually uses open addressing with perturbation probing, NOT chaining.
 
 <figure class="dg">
-<svg viewBox="0 0 480 344" role="img" aria-label="Keys 3, 11 and 5 go into 8 slots by key mod 8, so 3 and 11 both want slot 3. Chaining keeps a linked list in slot 3 holding 3 then 11. Open addressing finds slot 3 taken and puts 11 in the next free slot, 4. A CPython dict uses open addressing and stays at most two thirds full.">
+<svg viewBox="0 0 480 344" role="img" aria-label="Keys 3, 11 and 5 go into 8 slots by key mod 8, so 3 and 11 both want slot 3. Chaining keeps a linked list in slot 3 holding 3 then 11. Open addressing finds slot 3 taken and puts 11 in the next free slot, 4. A CPython dict uses open addressing and stays at most two thirds full."><title>Keys 3, 11 and 5 go into 8 slots by key mod 8, so 3 and 11 both want slot 3. Chaining keeps a linked list in slot 3 holding 3 then 11. Open addressing finds slot 3 taken and puts 11 in the next free slot, 4. A CPython dict uses open addressing and stays at most two thirds full.</title><desc>A collision either grows a list in the bucket (chaining) or moves the key to another free slot (open addressing).</desc>
 <defs><marker id="d037a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="d037b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="18" y="22">Keys 3, 11, 5 into 8 slots</text>
 <text class="s mono m" x="18" y="42">slot = key % 8 → 3, 3, 5</text>
@@ -128,7 +128,7 @@ Arrays are the flat, cache-friendly storage you index directly; hash tables are 
 - **Two Sum** (LeetCode 1): store number and index in a dict, check `target - num` — O(n) time, O(n) space.
 
 <figure class="dg">
-<svg viewBox="0 0 480 270" role="img" aria-label="Two Sum on nums 2, 7, 11, 15 with target 9. Step i = 0: num 2 needs 7, seen is empty, so store 2 at index 0. Step i = 1: num 7 needs 2, which is in seen at index 0, so the answer is [0, 1].">
+<svg viewBox="0 0 480 270" role="img" aria-label="Two Sum on nums 2, 7, 11, 15 with target 9. Step i = 0: num 2 needs 7, seen is empty, so store 2 at index 0. Step i = 1: num 7 needs 2, which is in seen at index 0, so the answer is [0, 1]."><title>Two Sum on nums 2, 7, 11, 15 with target 9. Step i = 0: num 2 needs 7, seen is empty, so store 2 at index 0. Step i = 1: num 7 needs 2, which is in seen at index 0, so the answer is [0, 1].</title><desc>Each number asks the dict for its partner before storing itself, so one pass finds the pair.</desc>
 <text class="h" x="18" y="24">Two Sum: target = 9</text>
 <text class="s mono" x="18" y="66">nums</text><text class="s m" x="18" y="96">index</text>
 <rect class="bxa" x="150" y="44" width="52" height="34"/><text class="mono" x="176" y="66" text-anchor="middle">2</text><text class="s m" x="176" y="96" text-anchor="middle">0</text>

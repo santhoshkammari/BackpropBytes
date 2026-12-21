@@ -19,7 +19,7 @@ What DuckDB *is*: an in-process analytical SQL database system — SQLite-like (
 - "DuckDB uses a columnar-vectorized query execution engine, where queries are still interpreted, but a large batch of values (a 'vector') are processed in one operation. This greatly reduces overhead present in traditional systems such as PostgreSQL, MySQL or SQLite which process each row sequentially."
 
 <figure class="dg">
-<svg viewBox="0 0 440 244" role="img" aria-label="Left: a row engine runs the interpreted operation once per row, six times for six rows. Right: a vectorized engine runs one operation over a batch of six values.">
+<svg viewBox="0 0 440 244" role="img" aria-label="Left: a row engine runs the interpreted operation once per row, six times for six rows. Right: a vectorized engine runs one operation over a batch of six values."><title>Left: a row engine runs the interpreted operation once per row, six times for six rows. Right: a vectorized engine runs one operation over a batch of six values.</title><desc>Queries are still interpreted, but the cost is paid once per batch of values, not once per row.</desc>
 <defs><marker id="d164a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="d164b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="110" y="22" text-anchor="middle">Row at a time</text>
 <text class="h" x="330" y="22" text-anchor="middle">Vector at a time</text>
@@ -84,7 +84,7 @@ What DuckDB *is*: an in-process analytical SQL database system — SQLite-like (
 - In-process: "Traditional databases run as a separate server process. Your application connects over a network socket, serializes the query, waits for the server to deserialize and execute it... DuckDB runs inside your process — no server, no network round-trip."
 
 <figure class="dg">
-<svg viewBox="0 0 440 252" role="img" aria-label="Top: an app sends a serialized query over a socket to a separate database server and gets results back. Bottom: DuckDB runs inside the Python process and reads a pandas DataFrame's data directly with no copy.">
+<svg viewBox="0 0 440 252" role="img" aria-label="Top: an app sends a serialized query over a socket to a separate database server and gets results back. Bottom: DuckDB runs inside the Python process and reads a pandas DataFrame's data directly with no copy."><title>Top: an app sends a serialized query over a socket to a separate database server and gets results back. Bottom: DuckDB runs inside the Python process and reads a pandas DataFrame's data directly with no copy.</title><desc>A server database pays for a socket round trip; DuckDB lives in your process and reads your DataFrame in place.</desc>
 <defs><marker id="d164c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="d164d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="22">Server database: two processes</text>
 <rect class="bx" x="20" y="40" width="120" height="40" rx="5"/>
@@ -116,7 +116,7 @@ What DuckDB *is*: an in-process analytical SQL database system — SQLite-like (
 - Workflows: ETL pre-processing, format conversion (`COPY ... TO`), ad-hoc analytics, privacy-first analysis.
 
 <figure class="dg">
-<svg viewBox="0 0 440 212" role="img" aria-label="Local Parquet, CSV over HTTPS and an S3 bucket flow into DuckDB SQL; results go to pandas with to_df, to Polars with pl, or to a new file with COPY TO.">
+<svg viewBox="0 0 440 212" role="img" aria-label="Local Parquet, CSV over HTTPS and an S3 bucket flow into DuckDB SQL; results go to pandas with to_df, to Polars with pl, or to a new file with COPY TO."><title>Local Parquet, CSV over HTTPS and an S3 bucket flow into DuckDB SQL; results go to pandas with to_df, to Polars with pl, or to a new file with COPY TO.</title><desc>DuckDB reads files and URLs straight from the FROM clause and hands results to pandas, Polars or a file.</desc>
 <defs><marker id="d164e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="d164f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="22">Query files right in FROM</text>
 <rect class="bx" x="20" y="40" width="140" height="34" rx="5"/>

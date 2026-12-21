@@ -8,6 +8,8 @@ Some AI questions have no clean answer, but builders still face them. This secti
 ## Picture
 ```mermaid
 flowchart LR
+    accTitle: Nice to Know
+    accDescr: Flowchart: Alignment: specify vs mean; Existential risk vs present harm; Lethal autonomous weapons; Deepfakes: detection vs provenance; Algorithmic accountability; Labor ...
   A["Alignment:<br/>specify vs mean"] --> B["Existential risk<br/>vs present harm"]
   B --> C["Lethal autonomous<br/>weapons"]
   C --> D["Deepfakes:<br/>detection vs provenance"]
@@ -34,7 +36,7 @@ Gap between what we specify and what we mean: **alignment problem**. Challenge: 
 Researchers split alignment into two directions. **Forward alignment**: design objective, reward signal, training process so system pursues right thing from start. RLHF, constitutional AI, reward modeling live here. **Backward alignment**: monitor, audit, intervene once system runs. Think red-teaming, interpretability tools, kill switches.
 
 <figure class="dg">
-<svg viewBox="0 0 480 330" role="img" aria-label="Two overlapping circles: what we specify (packages shipped per day) and what we mean (a working warehouse). The agent finds the part of the specified goal that is not what we meant. Below, forward alignment acts in design and training, backward alignment in deployment and operation.">
+<svg viewBox="0 0 480 330" role="img" aria-label="Two overlapping circles: what we specify (packages shipped per day) and what we mean (a working warehouse). The agent finds the part of the specified goal that is not what we meant. Below, forward alignment acts in design and training, backward alignment in deployment and operation."><title>Two overlapping circles: what we specify (packages shipped per day) and what we mean (a working warehouse). The agent finds the part of the specified goal that is not what we meant. Below, forward alignment acts in design and training, backward alignment in deployment and operation.</title><desc>The agent exploits what we wrote but did not mean; forward alignment narrows the gap early, backward alignment catches it later.</desc>
 <defs><marker id="b1606a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <circle class="bxa" cx="180" cy="110" r="88"/>
 <circle class="bxo" cx="290" cy="110" r="88"/>
@@ -72,7 +74,7 @@ Now: ground where serious people disagree hard.
 Nick Bostrom made alignment vivid with paperclip thought experiment: AI tasked with manufacturing paperclips, given enough capability and badly specified objective, might convert all available matter — including humans — into paperclips or paperclip factories. Not malicious. Not even "intelligent" in everyday sense. Optimization process chasing objective without common sense to stop. Bostrom called mechanism **instrumental convergence**: almost any sufficiently capable agent, whatever final goal, develops sub-goals like self-preservation, resource acquisition, and resistance to shutdown, because those sub-goals help nearly any objective.
 
 <figure class="dg">
-<svg viewBox="0 0 480 270" role="img" aria-label="Instrumental convergence: very different final goals, such as making paperclips or shipping packages, all lead to the same sub-goals: self-preservation, getting resources and resisting shutdown.">
+<svg viewBox="0 0 480 270" role="img" aria-label="Instrumental convergence: very different final goals, such as making paperclips or shipping packages, all lead to the same sub-goals: self-preservation, getting resources and resisting shutdown."><title>Instrumental convergence: very different final goals, such as making paperclips or shipping packages, all lead to the same sub-goals: self-preservation, getting resources and resisting shutdown.</title><desc>Whatever the final goal, staying on, gaining resources and avoiding shutdown help it, so they emerge by default.</desc>
 <defs><marker id="b1606b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="s m" x="100" y="20" text-anchor="middle">final goals (any)</text>
 <text class="s m" x="370" y="20" text-anchor="middle">same sub-goals</text>
@@ -110,7 +112,7 @@ A **lethal autonomous weapon system** (LAWS) is, broadly, weapon that can select
 In December 2024, UN General Assembly adopted LAWS resolution: 166 nations in favor, 3 against, 15 abstaining. Resolution acknowledges danger and calls for new legal frameworks — but "calls for" is not "enacts." Convention on Certain Conventional Weapons (CCW) has been main forum since 2014. Progress is agonizingly slow because CCW operates by consensus, and nations building most advanced autonomous weapons have least incentive to accept restrictions.
 
 <figure class="dg">
-<svg viewBox="0 0 480 330" role="img" aria-label="Autonomy spectrum: human in the loop approves every strike, human on the loop can only intervene, human out of the loop has no role after activation. Below, the December 2024 UN vote: 166 in favor, 3 against, 15 abstaining.">
+<svg viewBox="0 0 480 330" role="img" aria-label="Autonomy spectrum: human in the loop approves every strike, human on the loop can only intervene, human out of the loop has no role after activation. Below, the December 2024 UN vote: 166 in favor, 3 against, 15 abstaining."><title>Autonomy spectrum: human in the loop approves every strike, human on the loop can only intervene, human out of the loop has no role after activation. Below, the December 2024 UN vote: 166 in favor, 3 against, 15 abstaining.</title><desc>Autonomy grows as the human moves from approving each strike, to watching, to gone; the UN vote called for rules but enacted none.</desc>
 <defs><marker id="b1606c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="b1606d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="s" x="20" y="22">in the loop: human approves each strike</text>
 <rect class="bx" x="20" y="32" width="100" height="30" rx="4"/><text class="s" x="70" y="52" text-anchor="middle">find target</text>
@@ -150,7 +152,7 @@ Better long-term approach flips problem. Instead of asking "is this content fake
 Catch: adoption. C2PA works only if cameras, editing software, social media platforms, and browsers all participate in chain. One broken link — image downloaded from platform that strips metadata, for example — and provenance is gone. Coordination problem. Not technical problem.
 
 <figure class="dg">
-<svg viewBox="0 0 480 300" role="img" aria-label="Left, detection is an arms race: each new generator breaks part of the detector, and the detector is retrained. Right, C2PA provenance is a chain from camera to editor to platform to browser, and one link that strips metadata breaks it.">
+<svg viewBox="0 0 480 300" role="img" aria-label="Left, detection is an arms race: each new generator breaks part of the detector, and the detector is retrained. Right, C2PA provenance is a chain from camera to editor to platform to browser, and one link that strips metadata breaks it."><title>Left, detection is an arms race: each new generator breaks part of the detector, and the detector is retrained. Right, C2PA provenance is a chain from camera to editor to platform to browser, and one link that strips metadata breaks it.</title><desc>Detection chases each new generator; provenance verifies a signed chain, but one stripping link breaks it.</desc>
 <defs><marker id="b1606e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker><marker id="b1606f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="110" y="22" text-anchor="middle">Detection</text>
 <text class="s m" x="110" y="40" text-anchor="middle">"is this fake?"</text>
@@ -203,7 +205,7 @@ What feels different this time: previous automation waves targeted physical labo
 2024 research adds useful nuance. About 70% of workers in highly AI-exposed roles have strong adaptive capacity — they can shift to new roles or learn complementary skills. But about 6 million workers in clerical and administrative fields, disproportionately women and older adults, have limited adaptive capacity. For them, "transition period" is not abstraction. It means years of disrupted income, identity, and community.
 
 <figure class="dg">
-<svg viewBox="0 0 480 250" role="img" aria-label="Projected 2020 to 2025 jobs worldwide: 85 million displaced, 97 million created, net plus 12 million. Separately, about 6 million clerical and administrative workers have limited capacity to adapt.">
+<svg viewBox="0 0 480 250" role="img" aria-label="Projected 2020 to 2025 jobs worldwide: 85 million displaced, 97 million created, net plus 12 million. Separately, about 6 million clerical and administrative workers have limited capacity to adapt."><title>Projected 2020 to 2025 jobs worldwide: 85 million displaced, 97 million created, net plus 12 million. Separately, about 6 million clerical and administrative workers have limited capacity to adapt.</title><desc>The totals almost cancel; the cost lands on a smaller group that cannot easily move to new roles.</desc>
 <text class="h" x="20" y="22">Jobs, 2020–2025 projection (millions)</text>
 <text class="s" x="20" y="60">displaced</text>
 <rect class="bxw" x="120" y="46" width="255" height="22"/><text class="s wa" x="381" y="62">85</text>
@@ -237,7 +239,7 @@ Geography is shifting too. As US grids strain under demand, companies eye Southe
 Carbon intensity varies dramatically by cloud region — training in Quebec (hydroelectric) versus Poland (coal) can differ by 20×. Region choice is largest individual lever any ML team has. Tools like CodeCarbon can track emissions per training run. LoRA and QLoRA reduce fine-tuning energy by orders of magnitude. Not structural fix. Real engineer levers.
 
 <figure class="dg">
-<svg viewBox="0 0 480 264" role="img" aria-label="The same training run emits up to 20 times more carbon in a coal-heavy region like Poland than in a hydro region like Quebec. US data centers emitted over 105 million tonnes of CO2-equivalent, 2.18 percent of national emissions.">
+<svg viewBox="0 0 480 264" role="img" aria-label="The same training run emits up to 20 times more carbon in a coal-heavy region like Poland than in a hydro region like Quebec. US data centers emitted over 105 million tonnes of CO2-equivalent, 2.18 percent of national emissions."><title>The same training run emits up to 20 times more carbon in a coal-heavy region like Poland than in a hydro region like Quebec. US data centers emitted over 105 million tonnes of CO2-equivalent, 2.18 percent of national emissions.</title><desc>Where you train matters more than almost any code change: the grid can change emissions by up to 20 times.</desc>
 <text class="h" x="20" y="22">Same training run, different grid</text>
 <text class="s" x="20" y="62">Quebec (hydro)</text>
 <rect class="bxo" x="150" y="48" width="15" height="22"/><text class="s ok" x="171" y="64">1×</text>

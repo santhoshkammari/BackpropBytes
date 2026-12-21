@@ -5,6 +5,8 @@ After it, you can explain how each family generates samples, what it trades away
 
 ```mermaid
 flowchart LR
+    accTitle: Chapter 14: Generative Models
+    accDescr: Flowchart: 1. Classic Generative Models; 2. Diffusion Models; 3. Modern Breakthroughs; 4. Evaluating Generative Models; 5. Nice to Know; VAE: ELBO, reparameterization; ...
   S1["1. Classic Generative Models"] --> S2["2. Diffusion Models"]
   S2 --> S3["3. Modern Breakthroughs"]
   S3 --> S4["4. Evaluating Generative Models"]
@@ -24,7 +26,7 @@ flowchart LR
 ```
 
 <figure class="dg">
-<svg viewBox="0 0 480 326" role="img" aria-label="Chapter map: 1 classic models (autoencoder, VAE, GAN, flow, EBM) lead to 2 diffusion through score matching and denoising; diffusion with latent space and guidance powers 3 modern image, video, 3D and audio tools; 4 evaluation judges their outputs; 5 adds more methods. Dashed links: the guidance knob in section 2 is the quality-diversity knob in section 4, and score matching from section 1 returns in depth in section 5.">
+<svg viewBox="0 0 480 326" role="img" aria-label="Chapter map: 1 classic models (autoencoder, VAE, GAN, flow, EBM) lead to 2 diffusion through score matching and denoising; diffusion with latent space and guidance powers 3 modern image, video, 3D and audio tools; 4 evaluation judges their outputs; 5 adds more methods. Dashed links: the guidance knob in section 2 is the quality-diversity knob in section 4, and score matching from section 1 returns in depth in section 5."><title>Chapter map: 1 classic models (autoencoder, VAE, GAN, flow, EBM) lead to 2 diffusion through score matching and denoising; diffusion with latent space and guidance powers 3 modern image, video, 3D and audio tools; 4 evaluation judges their outputs; 5 adds more methods. Dashed links: the guidance knob in section 2 is the quality-diversity knob in section 4, and score matching from section 1 returns in depth in section 5.</title><desc>Each section builds on the one before; the dashed links mark ideas that come back later in the chapter.</desc>
 <defs><marker id="b1400a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="b1400b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bxa" x="20" y="20" width="230" height="40" rx="5"/><text x="30" y="37">1 Classic models</text><text class="s m" x="30" y="53">AE, VAE, GAN, flow, EBM</text>
 <rect class="bxa" x="20" y="84" width="230" height="40" rx="5"/><text x="30" y="101">2 Diffusion</text><text class="s m" x="30" y="117">noise, denoise, CFG, latent</text>

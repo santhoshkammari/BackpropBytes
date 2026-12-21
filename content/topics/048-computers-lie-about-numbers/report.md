@@ -33,7 +33,7 @@ Computers lie about numbers: floating point, catastrophic cancellation, precisio
 - [checked]
 
 <figure class="dg">
-<svg viewBox="0 0 480 228" role="img" aria-label="IEEE 754 bit layout. float32: 1 sign bit, 8 exponent bits, 23 fraction bits, 24-bit precision with the hidden bit, about 7 digits. float64: 1 sign bit, 11 exponent bits, 52 fraction bits, 53-bit precision, about 16 digits.">
+<svg viewBox="0 0 480 228" role="img" aria-label="IEEE 754 bit layout. float32: 1 sign bit, 8 exponent bits, 23 fraction bits, 24-bit precision with the hidden bit, about 7 digits. float64: 1 sign bit, 11 exponent bits, 52 fraction bits, 53-bit precision, about 16 digits."><title>IEEE 754 bit layout. float32: 1 sign bit, 8 exponent bits, 23 fraction bits, 24-bit precision with the hidden bit, about 7 digits. float64: 1 sign bit, 11 exponent bits, 52 fraction bits, 53-bit precision, about 16 digits.</title><desc>Each row is drawn the same width; float32 has 23 stored fraction bits, float64 has 52, which sets how many digits survive.</desc>
 <text class="h" x="20" y="22">IEEE 754 bit layout</text>
 <text class="s m" x="60" y="46">32 bits</text>
 <text class="s" x="66" y="62" text-anchor="middle">1</text><text class="s" x="120" y="62" text-anchor="middle">exponent 8</text><text class="s" x="306" y="62" text-anchor="middle">fraction 23</text>
@@ -62,7 +62,7 @@ Computers lie about numbers: floating point, catastrophic cancellation, precisio
 - [checked]
 
 <figure class="dg">
-<svg viewBox="0 0 480 214" role="img" aria-label="Number line of float32 near 262144. Neighbors are 262144.0, +0.03125 and +0.0625. The value 262144 + 0.01 is less than half a gap away, so it rounds back to 262144.">
+<svg viewBox="0 0 480 214" role="img" aria-label="Number line of float32 near 262144. Neighbors are 262144.0, +0.03125 and +0.0625. The value 262144 + 0.01 is less than half a gap away, so it rounds back to 262144."><title>Number line of float32 near 262144. Neighbors are 262144.0, +0.03125 and +0.0625. The value 262144 + 0.01 is less than half a gap away, so it rounds back to 262144.</title><desc>Near 262144 float32 values are 0.03125 apart, so adding 0.01 changes nothing and a running sum gets stuck.</desc>
 <defs><marker id="d068a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="24">float32 near 262144</text>
 <path class="ln" d="M60,76 V70 H240 V76"/><text class="s" x="150" y="62" text-anchor="middle">gap = 0.03125</text>
@@ -144,7 +144,7 @@ sum(0.1,0.1,0.1) = 0.30000000000000004 ≠ 0.3 (double)
 ```
 
 <figure class="dg">
-<svg viewBox="0 0 480 186" role="img" aria-label="Number line near 0.3 showing two neighboring doubles: 0.2999999999999999889..., which is what 0.3 in code stores, and 0.3000000000000000444..., which is what 0.1 + 0.2 gives. The exact 0.3 sits between them, nearer the lower one. They differ by 5.551 × 10⁻¹⁷.">
+<svg viewBox="0 0 480 186" role="img" aria-label="Number line near 0.3 showing two neighboring doubles: 0.2999999999999999889..., which is what 0.3 in code stores, and 0.3000000000000000444..., which is what 0.1 + 0.2 gives. The exact 0.3 sits between them, nearer the lower one. They differ by 5.551 × 10⁻¹⁷."><title>Number line near 0.3 showing two neighboring doubles: 0.2999999999999999889..., which is what 0.3 in code stores, and 0.3000000000000000444..., which is what 0.1 + 0.2 gives. The exact 0.3 sits between them, nearer the lower one. They differ by 5.551 × 10⁻¹⁷.</title><desc>0.3 and 0.1 + 0.2 land on two neighboring doubles, one step apart, so the comparison 0.1 + 0.2 == 0.3 is False.</desc>
 <text class="h" x="20" y="24">Neighboring doubles near 0.3</text>
 <text class="s ok" x="100" y="70" text-anchor="middle">0.3 in code</text><text class="s wa" x="380" y="70" text-anchor="middle">0.1 + 0.2</text>
 <path class="ln" d="M30,100 H450"/>

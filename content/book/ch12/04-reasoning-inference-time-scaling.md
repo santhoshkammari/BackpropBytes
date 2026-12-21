@@ -7,6 +7,8 @@ This "fourth scaling axis" means a smaller model that thinks more can beat a big
 ## Picture
 ```mermaid
 flowchart LR
+    accTitle: Reasoning & Inference-Time Scaling
+    accDescr: Flowchart: Fixed compute per token blitz player; Chain-of-Thought scratchpad; Self-consistency majority vote; Tree of Thoughts search and backtrack; MCTS explore vs exploit; ...
   A["Fixed compute per token<br/>blitz player"] --> B["Chain-of-Thought<br/>scratchpad"]
   B --> C["Self-consistency<br/>majority vote"]
   C --> D["Tree of Thoughts<br/>search and backtrack"]
@@ -70,7 +72,7 @@ Model output:
 ```
 
 <figure class="dg">
-<svg viewBox="0 0 480 274" role="img" aria-label="Direct answer gives 55, wrong. Chain of thought writes 45, minus 12 is 33, plus 30 is 63, minus 18 is 45; each step is added to the context.">
+<svg viewBox="0 0 480 274" role="img" aria-label="Direct answer gives 55, wrong. Chain of thought writes 45, minus 12 is 33, plus 30 is 63, minus 18 is 45; each step is added to the context."><title>Direct answer gives 55, wrong. Chain of thought writes 45, minus 12 is 33, plus 30 is 63, minus 18 is 45; each step is added to the context.</title><desc>Writing each partial result down means the model never has to hold 33 or 63 in its head.</desc>
 <defs><marker id="b1204a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b1204b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="22">Direct</text>
 <rect class="bx" x="20" y="34" width="110" height="28" rx="4"/>
@@ -175,7 +177,7 @@ Majority vote: 45 appears 8 times → answer is 45 ✓
 See result. Attempt 3 made subtraction error. Attempt 8 botched addition. Errors differ, so they do not reinforce each other. Correct answer appears 8 of 10 times. Signal crushes noise.
 
 <figure class="dg">
-<svg viewBox="0 0 480 264" role="img" aria-label="Dot plot of 10 answers: one at 35, one at 44, eight at 45. The majority vote picks 45.">
+<svg viewBox="0 0 480 264" role="img" aria-label="Dot plot of 10 answers: one at 35, one at 44, eight at 45. The majority vote picks 45."><title>Dot plot of 10 answers: one at 35, one at 44, eight at 45. The majority vote picks 45.</title><desc>Errors scatter while correct chains pile up on one value, so voting recovers 45.</desc>
 <text class="h" x="20" y="22">10 sampled chains: final answers</text>
 <path class="ln" d="M30,166 H460"/>
 <circle class="fw" cx="90" cy="154" r="7"/>
@@ -248,7 +250,7 @@ Branch C: 8 ÷ 2 = 4, remaining {3, 7, 4}
 Search found solution through Branch B3: (7 - 3) × (8 - 2) = 4 × 6 = 24. Linear chain-of-thought starting with Branch A or B1 would fail and return wrong answer. Tree allows backtracking.
 
 <figure class="dg">
-<svg viewBox="0 0 480 322" role="img" aria-label="Tree of Thoughts on 3, 7, 8, 2: branch 8 times 3 leaves numbers unused; branch 7 minus 3 leads to sub-branches giving 30, 20 and 24; branch 8 divided by 2 leads to 25. The path 7 minus 3, then 8 minus 2, then 4 times 6 reaches 24.">
+<svg viewBox="0 0 480 322" role="img" aria-label="Tree of Thoughts on 3, 7, 8, 2: branch 8 times 3 leaves numbers unused; branch 7 minus 3 leads to sub-branches giving 30, 20 and 24; branch 8 divided by 2 leads to 25. The path 7 minus 3, then 8 minus 2, then 4 times 6 reaches 24."><title>Tree of Thoughts on 3, 7, 8, 2: branch 8 times 3 leaves numbers unused; branch 7 minus 3 leads to sub-branches giving 30, 20 and 24; branch 8 divided by 2 leads to 25. The path 7 minus 3, then 8 minus 2, then 4 times 6 reaches 24.</title><desc>Search tries several first moves, drops branches that miss 24, and keeps the one that works.</desc>
 <rect class="bxa" x="180" y="20" width="120" height="30" rx="4"/>
 <text class="s mono" x="240" y="40" text-anchor="middle">{3, 7, 8, 2}</text>
 <path class="ln" d="M240,50 L80,94"/>
@@ -324,7 +326,7 @@ question → [96 layers] → think_1 → [96 layers] → think_2 → ...
 ```
 
 <figure class="dg">
-<svg viewBox="0 0 480 268" role="img" aria-label="Passes before the answer on a log scale: 1 for a direct answer, 50 with chain of thought, 500 with thinking tokens. AIME 2024: GPT-4o 13%, o1 83%.">
+<svg viewBox="0 0 480 268" role="img" aria-label="Passes before the answer on a log scale: 1 for a direct answer, 50 with chain of thought, 500 with thinking tokens. AIME 2024: GPT-4o 13%, o1 83%."><title>Passes before the answer on a log scale: 1 for a direct answer, 50 with chain of thought, 500 with thinking tokens. AIME 2024: GPT-4o 13%, o1 83%.</title><desc>Every thinking token is one more full pass through the stack; o1 spends many passes and scores far higher.</desc>
 <text class="h" x="20" y="22">Passes before the answer</text>
 <text class="s" x="20" y="50">direct</text>
 <rect class="fm" x="140" y="36" width="4" height="18" rx="2"/>
@@ -435,7 +437,7 @@ reasoning_chain = [
 ```
 
 <figure class="dg">
-<svg viewBox="0 0 480 278" role="img" aria-label="PRM scores four steps 0.97, 0.95, 0.03, 0.10, flagging step 3 where 5 squared was written as 10. ORM gives one score of 0.0 for the final answer 31.4.">
+<svg viewBox="0 0 480 278" role="img" aria-label="PRM scores four steps 0.97, 0.95, 0.03, 0.10, flagging step 3 where 5 squared was written as 10. ORM gives one score of 0.0 for the final answer 31.4."><title>PRM scores four steps 0.97, 0.95, 0.03, 0.10, flagging step 3 where 5 squared was written as 10. ORM gives one score of 0.0 for the final answer 31.4.</title><desc>The step-level scores show exactly where the chain went wrong; the outcome score only says it failed.</desc>
 <text class="h" x="20" y="22">One chain, two verifiers</text>
 <text class="s m" x="250" y="44">PRM score per step</text>
 <text class="s mono" x="20" y="69">1  A = π × r²</text>
@@ -477,7 +479,7 @@ Same idea applies to reasoning. Each reasoning state is node. Each possible next
 MCTS balances **exploration** — trying branches visited rarely — with **exploitation** — deepening branches that already look promising. It repeats four phases: select promising node, expand with new reasoning step, simulate playout to test where path goes, backpropagate result to update earlier choices.
 
 <figure class="dg">
-<svg viewBox="0 0 480 268" role="img" aria-label="Four MCTS phases on a small tree: select a path from the root to a leaf, expand a new node, simulate from it to get a score, backpropagate the score up the path.">
+<svg viewBox="0 0 480 268" role="img" aria-label="Four MCTS phases on a small tree: select a path from the root to a leaf, expand a new node, simulate from it to get a score, backpropagate the score up the path."><title>Four MCTS phases on a small tree: select a path from the root to a leaf, expand a new node, simulate from it to get a score, backpropagate the score up the path.</title><desc>Each round walks down to a promising leaf, grows it, tests it, and pushes the result back up to guide the next walk.</desc>
 <defs><marker id="b1204c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker><marker id="b1204d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="s ac" x="66" y="24" text-anchor="middle">1 select</text>
 <path class="ln" d="M58,50 L30,90"/>
@@ -599,7 +601,7 @@ model = finetune(model, good_chains)
 Rationalization step is clever. When model fails problem, do not throw example away. Give correct answer and ask model to work backward — "answer is 30, now generate reasoning." That creates training data from problems model could not initially solve, helping it bootstrap past own limits.
 
 <figure class="dg">
-<svg viewBox="0 0 480 302" role="img" aria-label="STaR loop: the model writes a reasoning chain; if the answer is right the chain is kept; if wrong, the model gets the answer as a hint and the chain is kept if it now reaches it; the model is fine-tuned on kept chains and the loop repeats.">
+<svg viewBox="0 0 480 302" role="img" aria-label="STaR loop: the model writes a reasoning chain; if the answer is right the chain is kept; if wrong, the model gets the answer as a hint and the chain is kept if it now reaches it; the model is fine-tuned on kept chains and the loop repeats."><title>STaR loop: the model writes a reasoning chain; if the answer is right the chain is kept; if wrong, the model gets the answer as a hint and the chain is kept if it now reaches it; the model is fine-tuned on kept chains and the loop repeats.</title><desc>Each round turns the model’s own successful reasoning, plus hinted fixes, into training data for the next round.</desc>
 <defs><marker id="b1204e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b1204f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker><marker id="b1204g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="b1204h" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bxa" x="20" y="36" width="180" height="40" rx="4"/>
 <text class="s" x="110" y="61" text-anchor="middle">model writes chain</text>
@@ -647,7 +649,7 @@ for solution, advantage in zip(solutions, advantages):
 ```
 
 <figure class="dg">
-<svg viewBox="0 0 480 270" role="img" aria-label="Eight answers with rewards 1,0,0,1,0,0,0,0. Mean 0.25, std 0.43. The two correct answers get advantage plus 1.73, the six wrong ones minus 0.58.">
+<svg viewBox="0 0 480 270" role="img" aria-label="Eight answers with rewards 1,0,0,1,0,0,0,0. Mean 0.25, std 0.43. The two correct answers get advantage plus 1.73, the six wrong ones minus 0.58."><title>Eight answers with rewards 1,0,0,1,0,0,0,0. Mean 0.25, std 0.43. The two correct answers get advantage plus 1.73, the six wrong ones minus 0.58.</title><desc>GRPO scores each answer against its own group, so the update needs only right or wrong, not a learned judge.</desc>
 <text class="h" x="20" y="22">GRPO on 8 answers (example)</text>
 <text class="s" x="20" y="52">reward</text>
 <rect class="bxo" x="92" y="36" width="36" height="24" rx="3"/>

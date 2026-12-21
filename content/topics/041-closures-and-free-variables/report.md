@@ -10,7 +10,7 @@
 A **free variable** is a name used in a function but defined in an enclosing scope. A **closure** is a function plus the cells it captures: the compiler allocates a *cell* for every name referenced in the inner function, and the closure holds a reference to the cell, **not a value at creation time**.
 
 <figure class="dg">
-<svg viewBox="0 0 480 286" role="img" aria-label="The outer frame's name x and the inner function's __closure__[0] both point to one cell object, whose cell_contents is 1. outer's code lists x in co_cellvars, inner's code lists x in co_freevars.">
+<svg viewBox="0 0 480 286" role="img" aria-label="The outer frame's name x and the inner function's __closure__[0] both point to one cell object, whose cell_contents is 1. outer's code lists x in co_cellvars, inner's code lists x in co_freevars."><title>The outer frame's name x and the inner function's __closure__[0] both point to one cell object, whose cell_contents is 1. outer's code lists x in co_cellvars, inner's code lists x in co_freevars.</title><desc>The closure does not copy the value 1; both sides hold a pointer to the same cell, and the value lives inside it.</desc>
 <defs><marker id="d056a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="22">Both functions reach x through one cell</text>
 <rect class="bx" x="20" y="40" width="190" height="86" rx="5"/>
@@ -48,7 +48,7 @@ A **free variable** is a name used in a function but defined in an enclosing sco
 - `inspect.getclosurevars(func)` buckets: `nonlocals`, `globals`, `builtins`, `unbound`. `getclosurevars(partial)` → `TypeError: functools.partial(...) is not a Python function`. `__defaults__` and `.args` are the other snapshot mechanisms.
 
 <figure class="dg">
-<svg viewBox="0 0 480 316" role="img" aria-label="outer sets x to 1, defines inner, sets x to 2, and returns inner. While outer runs, its frame holds x as a cell and y as 99. After it returns, the frame and y are gone, but the cell with 2 lives on, so inner() returns 2.">
+<svg viewBox="0 0 480 316" role="img" aria-label="outer sets x to 1, defines inner, sets x to 2, and returns inner. While outer runs, its frame holds x as a cell and y as 99. After it returns, the frame and y are gone, but the cell with 2 lives on, so inner() returns 2."><title>outer sets x to 1, defines inner, sets x to 2, and returns inner. While outer runs, its frame holds x as a cell and y as 99. After it returns, the frame and y are gone, but the cell with 2 lives on, so inner() returns 2.</title><desc>inner holds the cell, so it sees x = 2 set after it was made; y, which inner never names, dies with the call.</desc>
 <defs><marker id="d056b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="22">The closure keeps the cell, not the frame</text>
 <rect class="bx" x="20" y="34" width="230" height="120" rx="5"/>
@@ -90,7 +90,7 @@ A **free variable** is a name used in a function but defined in an enclosing sco
 - `TypeError` is raised if `func` is not a Python function or method.
 
 <figure class="dg">
-<svg viewBox="0 0 480 240" role="img" aria-label="inspect.getclosurevars sorts each outside name used in f into a bucket: n goes to nonlocals with value 1, z to globals with value 5, len to builtins, and missing to unbound.">
+<svg viewBox="0 0 480 240" role="img" aria-label="inspect.getclosurevars sorts each outside name used in f into a bucket: n goes to nonlocals with value 1, z to globals with value 5, len to builtins, and missing to unbound."><title>inspect.getclosurevars sorts each outside name used in f into a bucket: n goes to nonlocals with value 1, z to globals with value 5, len to builtins, and missing to unbound.</title><desc>Each outside name used in f lands in one of the four ClosureVars buckets; a name found nowhere goes to unbound.</desc>
 <defs><marker id="d056c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="mono s" x="20" y="22">inspect.getclosurevars(mk()) sorts names</text>
 <rect class="bx" x="20" y="34" width="440" height="96" rx="5"/>

@@ -22,7 +22,7 @@ A coroutine is an object representing a computation that can be paused and resum
 - Example: `async def greet(name): print(f'Hello, {name}!'); await asyncio.sleep(1); print(f'How are you?')`. Calling `greet('Pythonista')` creates the object; `main` awaits it.
 
 <figure class="dg">
-<svg viewBox="0 0 480 410" role="img" aria-label="Life of greet('Pythonista'): the call makes a coroutine object and runs no code. If never awaited, a RuntimeWarning. When awaited it runs and prints Hello, suspends at await asyncio.sleep(1) with its locals kept, resumes 1 second later, prints How are you, and is done.">
+<svg viewBox="0 0 480 410" role="img" aria-label="Life of greet('Pythonista'): the call makes a coroutine object and runs no code. If never awaited, a RuntimeWarning. When awaited it runs and prints Hello, suspends at await asyncio.sleep(1) with its locals kept, resumes 1 second later, prints How are you, and is done."><title>Life of greet('Pythonista'): the call makes a coroutine object and runs no code. If never awaited, a RuntimeWarning. When awaited it runs and prints Hello, suspends at await asyncio.sleep(1) with its locals kept, resumes 1 second later, prints How are you, and is done.</title><desc>Calling a coroutine function only builds the object; the code runs when it is awaited, and it can pause and resume in the middle.</desc>
 <defs><marker id="d104a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bx" x="20" y="14" width="250" height="34" rx="5"/><text class="mono" x="145" y="36" text-anchor="middle">greet('Pythonista')</text>
 <path class="ln" d="M145,48 V74" marker-end="url(#d104a)"/><text class="s m" x="153" y="66">call</text>
@@ -52,7 +52,7 @@ A coroutine is an object representing a computation that can be paused and resum
 - "The last piece of information I want to mention is the Task. A Task is a wrapper for a coroutine and a subclass of Future."
 
 <figure class="dg">
-<svg viewBox="0 0 480 260" role="img" aria-label="Awaitable types: anything with __await__. A native coroutine from async def, a Future whose result is set later, and a generator-based coroutine from types.coroutine are awaitables. Task is a subclass of Future and wraps a coroutine.">
+<svg viewBox="0 0 480 260" role="img" aria-label="Awaitable types: anything with __await__. A native coroutine from async def, a Future whose result is set later, and a generator-based coroutine from types.coroutine are awaitables. Task is a subclass of Future and wraps a coroutine."><title>Awaitable types: anything with __await__. A native coroutine from async def, a Future whose result is set later, and a generator-based coroutine from types.coroutine are awaitables. Task is a subclass of Future and wraps a coroutine.</title><desc>await takes anything with __await__; a Task is a Future that drives a coroutine.</desc>
 <defs><marker id="d104b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bxa" x="120" y="14" width="240" height="44" rx="6"/><text x="240" y="33" text-anchor="middle">awaitable</text><text class="s m mono" x="240" y="50" text-anchor="middle">has __await__</text>
 <path class="ln" d="M85,100 L160,60" marker-end="url(#d104b)"/>
@@ -84,7 +84,7 @@ A coroutine is an object representing a computation that can be paused and resum
 - "Since, internally, coroutines are a special kind of generators, every `await` is suspended by a `yield` somewhere down the chain of `await` calls."
 
 <figure class="dg">
-<svg viewBox="0 0 480 350" role="img" aria-label="The await chain: the Task awaits read_data, which awaits db.fetch, which awaits an awaitable's __await__, which yields. The yield pauses every frame up to the event loop; later send resumes them down the chain.">
+<svg viewBox="0 0 480 350" role="img" aria-label="The await chain: the Task awaits read_data, which awaits db.fetch, which awaits an awaitable's __await__, which yields. The yield pauses every frame up to the event loop; later send resumes them down the chain."><title>The await chain: the Task awaits read_data, which awaits db.fetch, which awaits an awaitable's __await__, which yields. The yield pauses every frame up to the event loop; later send resumes them down the chain.</title><desc>Only the bottom of the chain really yields; every await above it pauses with it and resumes with it.</desc>
 <defs><marker id="d104c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="d104d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bx" x="40" y="14" width="220" height="42" rx="5"/><text x="150" y="40" text-anchor="middle">Task (event loop)</text>
 <path class="ln" d="M150,56 V84" marker-end="url(#d104c)"/><text class="s ac" x="158" y="74">await</text>

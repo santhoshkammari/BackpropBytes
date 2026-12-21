@@ -6,6 +6,8 @@
 
 ```mermaid
 flowchart LR
+    accTitle: In one picture
+    accDescr: Flowchart: Python user: LLM.generate / LLM.chat; OfflineInferenceMixin (common/offline.py); HTTP client: POST /v1/chat/completions; FastAPI router (chat_completion/api_router.py); ...
     U1["Python user: LLM.generate / LLM.chat"] --> OFF["OfflineInferenceMixin (common/offline.py)"]
     U2["HTTP client: POST /v1/chat/completions"] --> RT["FastAPI router (chat_completion/api_router.py)"]
     RT --> SRV["OpenAIServingChat.create_chat_completion"]
@@ -176,6 +178,8 @@ The `vllm` command is `vllm.entrypoints.cli.main:main` (see `pyproject.toml`).
 
 ```mermaid
 flowchart TD
+    accTitle: 1. vllm serve: from the command line to a running server
+    accDescr: Flowchart: vllm serve model --flags; cli/main.py main(); ServeSubcommand.validate(); ServeSubcommand.cmd(); serve_grpc (launchers/grpc_server.py); run_dp_supervisor(); ...
     A["vllm serve model --flags"] --> B["cli/main.py main()"]
     B --> C["ServeSubcommand.validate()"]
     C --> D["ServeSubcommand.cmd()"]
@@ -290,7 +294,7 @@ Stage 3: process_for_engine -> EngineInput  (multimodal processor, placeholders,
 **Threading.** The renderer owns two pools. `_executor` (size `renderer_num_workers`) runs tokenization and template rendering. `_mm_executor` (size 1) runs multimodal processing. The single MM worker keeps order and avoids numba concurrency faults (see comments in `BaseRenderer.__init__`). For HF fast tokenizers, `maybe_make_thread_pool()` gives each thread its own deep copy, because HF tokenizers mutate shared state for truncation.
 
 <figure class="dg">
-<svg viewBox="0 0 480 356" role="img" aria-label="The render pipeline: messages or a prompt go through stage 1 render to a DictPrompt, stage 2 tokenize to a TokPrompt, and stage 3 process_for_engine to an EngineInput. The _executor thread pool runs stages 1 and 2; the single-thread _mm_executor runs multimodal processing in stage 3.">
+<svg viewBox="0 0 480 356" role="img" aria-label="The render pipeline: messages or a prompt go through stage 1 render to a DictPrompt, stage 2 tokenize to a TokPrompt, and stage 3 process_for_engine to an EngineInput. The _executor thread pool runs stages 1 and 2; the single-thread _mm_executor runs multimodal processing in stage 3."><title>The render pipeline: messages or a prompt go through stage 1 render to a DictPrompt, stage 2 tokenize to a TokPrompt, and stage 3 process_for_engine to an EngineInput. The _executor thread pool runs stages 1 and 2; the single-thread _mm_executor runs multimodal processing in stage 3.</title><desc>Three stages turn messages into an EngineInput; a pool runs template and tokenizer work, and one thread runs all multimodal work.</desc>
 <defs><marker id="vl01a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="vl01aa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="vl01ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bx" x="20" y="16" width="270" height="34" rx="5"/>
 <text x="155" y="37.9" text-anchor="middle">messages or prompt</text>
@@ -346,7 +350,7 @@ Stage 3: process_for_engine -> EngineInput  (multimodal processor, placeholders,
 If none exist, it raises `ChatTemplateResolutionError`.
 
 <figure class="dg">
-<svg viewBox="0 0 480 366" role="img" aria-label="resolve_chat_template tries five sources in order: the request or server template, a vLLM override for the model type, the HF AutoProcessor template when no tools are given, the HF AutoTokenizer template, and a vLLM fallback file. The first one found is used. If none exists it raises ChatTemplateResolutionError.">
+<svg viewBox="0 0 480 366" role="img" aria-label="resolve_chat_template tries five sources in order: the request or server template, a vLLM override for the model type, the HF AutoProcessor template when no tools are given, the HF AutoTokenizer template, and a vLLM fallback file. The first one found is used. If none exists it raises ChatTemplateResolutionError."><title>resolve_chat_template tries five sources in order: the request or server template, a vLLM override for the model type, the HF AutoProcessor template when no tools are given, the HF AutoTokenizer template, and a vLLM fallback file. The first one found is used. If none exists it raises ChatTemplateResolutionError.</title><desc>The first template source that exists wins; if all five are missing, the request fails.</desc>
 <defs><marker id="vl01b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="vl01bo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker><marker id="vl01bw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bxa" x="20" y="16" width="300" height="40" rx="5"/>
 <text class="s" x="170" y="40.2" text-anchor="middle">1 request or --chat-template</text>
@@ -412,7 +416,7 @@ The flow has two steps:
 - It returns a `MultiModalInput` with `prompt_token_ids` (expanded), `mm_kwargs` (tensors such as `pixel_values`), `mm_hashes`, and `mm_placeholders`. Each placeholder is a `PlaceholderRange(offset, length, is_embed)`.
 
 <figure class="dg">
-<svg viewBox="0 0 480 352" role="img" aria-label="Step A puts one image placeholder in the text. Step B, mm_processor.apply, expands it to many feature tokens starting at offset 3 and returns a MultiModalInput with expanded token ids, pixel_values tensors and a PlaceholderRange.">
+<svg viewBox="0 0 480 352" role="img" aria-label="Step A puts one image placeholder in the text. Step B, mm_processor.apply, expands it to many feature tokens starting at offset 3 and returns a MultiModalInput with expanded token ids, pixel_values tensors and a PlaceholderRange."><title>Step A puts one image placeholder in the text. Step B, mm_processor.apply, expands it to many feature tokens starting at offset 3 and returns a MultiModalInput with expanded token ids, pixel_values tensors and a PlaceholderRange.</title><desc>One placeholder in the text becomes many feature tokens; PlaceholderRange records where they start and how many there are.</desc>
 <defs><marker id="vl01c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="vl01ca" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="22">Step A: text level (toy tokens)</text>
 <rect class="bx" x="20" y="34" width="50" height="32" rx="5"/>
@@ -506,7 +510,7 @@ Later, `InputProcessor.process_inputs()` sorts the items by position and builds 
 8. If `n == 1`: `output_processor.add_request()`, then `engine_core.add_request_async(request)`. If `n > 1`: `ParentRequest` makes `n` child requests with their own IDs and seeds, and sends each.
 
 <figure class="dg">
-<svg viewBox="0 0 520 444" role="img" aria-label="AsyncLLM.add_request: an async generator takes the streaming-input path; a rendered EngineInput goes straight to process_inputs; raw text or token ids go to process_inputs_async, which is deprecated. The EngineCoreRequest gets an internal id. If n is 1 it is sent once; if n is above 1 a ParentRequest sends n child requests.">
+<svg viewBox="0 0 520 444" role="img" aria-label="AsyncLLM.add_request: an async generator takes the streaming-input path; a rendered EngineInput goes straight to process_inputs; raw text or token ids go to process_inputs_async, which is deprecated. The EngineCoreRequest gets an internal id. If n is 1 it is sent once; if n is above 1 a ParentRequest sends n child requests."><title>AsyncLLM.add_request: an async generator takes the streaming-input path; a rendered EngineInput goes straight to process_inputs; raw text or token ids go to process_inputs_async, which is deprecated. The EngineCoreRequest gets an internal id. If n is 1 it is sent once; if n is above 1 a ParentRequest sends n child requests.</title><desc>A rendered EngineInput takes the fast path; n above 1 is split into child requests in the frontend.</desc>
 <defs><marker id="vl01d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="vl01da" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="vl01do" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker><marker id="vl01dw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bx" x="130" y="14" width="260" height="36" rx="5"/>
 <text class="mono" x="260" y="36.9" text-anchor="middle">AsyncLLM.add_request()</text>
@@ -564,6 +568,8 @@ The `EngineCoreRequest` is a `msgspec.Struct` with `array_like=True`, so it seri
 
 ```mermaid
 sequenceDiagram
+    accTitle: 11. The hand-off: AsyncLLM.addrequest and InputProcessor.processinputs
+    accDescr: Sequence: POST /v1/chat/completions JSON; create_chat_completion(request); render_chat(request); render_chat_async(messages, chat_params, tok_params); parse messages, fetch media, ...
     participant C as Client
     participant R as Router
     participant S as ServingChat
@@ -641,7 +647,7 @@ Many models write "reasoning" (thinking text, often in `<think>...</think>`) bef
 6. If `include_reasoning` is false, reasoning is dropped.
 
 <figure class="dg">
-<svg viewBox="0 0 480 330" role="img" aria-label="Streaming model text, delta by delta, and where Parser.parse_delta sends each part: text inside think tags goes to reasoning, the end marker switches phase, plain text goes to content, and text inside tool_call tags becomes a tool call with first its id and name, then argument fragments.">
+<svg viewBox="0 0 480 330" role="img" aria-label="Streaming model text, delta by delta, and where Parser.parse_delta sends each part: text inside think tags goes to reasoning, the end marker switches phase, plain text goes to content, and text inside tool_call tags becomes a tool call with first its id and name, then argument fragments."><title>Streaming model text, delta by delta, and where Parser.parse_delta sends each part: text inside think tags goes to reasoning, the end marker switches phase, plain text goes to content, and text inside tool_call tags becomes a tool call with first its id and name, then argument fragments.</title><desc>parse_delta walks the deltas through phases and sends each piece to the reasoning, content or tool_calls field.</desc>
 <defs><marker id="vl01e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="vl01ea" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="vl01eo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="s m" x="20" y="22">model text deltas</text>
 <text class="s m" x="290" y="22">DeltaMessage field</text>
@@ -731,7 +737,7 @@ Many models write "reasoning" (thinking text, often in `<think>...</think>`) bef
 `chat_completion_stream_generator()` serializes each chunk to `data: {json}\n\n`. At the end it writes `data: [DONE]\n\n`. If serialization fails, it writes an error chunk. FastAPI streams these strings to the client.
 
 <figure class="dg">
-<svg viewBox="0 0 480 330" role="img" aria-label="The stream of server-sent event chunks for one choice: first a chunk with the role, then one chunk per new output with content, no chunk while the parser holds a partial marker, a chunk with finish_reason, an optional usage chunk, and finally data: [DONE].">
+<svg viewBox="0 0 480 330" role="img" aria-label="The stream of server-sent event chunks for one choice: first a chunk with the role, then one chunk per new output with content, no chunk while the parser holds a partial marker, a chunk with finish_reason, an optional usage chunk, and finally data: [DONE]."><title>The stream of server-sent event chunks for one choice: first a chunk with the role, then one chunk per new output with content, no chunk while the parser holds a partial marker, a chunk with finish_reason, an optional usage chunk, and finally data: [DONE].</title><desc>The client sees a role chunk, content deltas, a finish chunk, optional usage, then [DONE].</desc>
 <text class="h" x="20" y="22">SSE chunks (JSON simplified)</text>
 <rect class="bx" x="20" y="38" width="300" height="30" rx="4"/>
 <text class="s mono" x="30" y="58">data: {"delta":{"role":"assistant"}}</text>

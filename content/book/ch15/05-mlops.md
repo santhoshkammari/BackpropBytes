@@ -6,6 +6,8 @@ MLOps keeps ML systems healthy after launch. Code, data and model all change, an
 ## Picture
 ```mermaid
 flowchart LR
+    accTitle: MLOps
+    accDescr: Flowchart: Notebook on laptop Level 0; Pipeline scripts prep, features, train, evaluate; CI/CD code CI, data CI, model CI; Continuous training calendar, volume, drift, ...
   A["Notebook on laptop<br/>Level 0"] --> B["Pipeline scripts<br/>prep, features, train, evaluate"]
   B --> C["CI/CD<br/>code CI, data CI, model CI"]
   C --> D["Continuous training<br/>calendar, volume, drift, performance"]
@@ -49,7 +51,7 @@ Starting point for nearly every ML team. Works. For a while.
 Three months pass. Transaction patterns shift — holiday shopping, new payment partner, evolving fraud strategies. Model knows nothing of this. Still deciding based on 3-month-old data. Insidious part: nothing breaks. API responds. Latency fine. Health check passes. Fraud approval rate creeps 3% → 7%, silently, like pipe leaking behind wall.
 
 <figure class="dg">
-<svg viewBox="0 0 480 266" role="img" aria-label="Over three months the fraud approval rate climbs from 3 percent to 7 percent while every health check still returns 200 OK.">
+<svg viewBox="0 0 480 266" role="img" aria-label="Over three months the fraud approval rate climbs from 3 percent to 7 percent while every health check still returns 200 OK."><title>Over three months the fraud approval rate climbs from 3 percent to 7 percent while every health check still returns 200 OK.</title><desc>The fraud approval rate more than doubles in three months, but every health check still passes.</desc>
 <text class="h" x="16" y="22">The model rots, the checks stay green</text>
 <text class="s ok" x="60" y="46" text-anchor="middle">200 OK</text>
 <text class="s ok" x="187" y="46" text-anchor="middle">200 OK</text>
@@ -105,7 +107,7 @@ experiment:
 ```
 
 <figure class="dg">
-<svg viewBox="0 0 480 252" role="img" aria-label="Code version, data version and config with environment all feed into one trained model version. Data is the axis teams often do not version.">
+<svg viewBox="0 0 480 252" role="img" aria-label="Code version, data version and config with environment all feed into one trained model version. Data is the axis teams often do not version."><title>Code version, data version and config with environment all feed into one trained model version. Data is the axis teams often do not version.</title><desc>A model in production is the product of code, data and config together, and data is the part most teams forget to version.</desc>
 <defs><marker id="b1505a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="16" y="22">Three things make one model</text>
 <rect class="bx" x="16" y="40" width="210" height="52" rx="6"/>
@@ -234,7 +236,7 @@ jobs:
 ```
 
 <figure class="dg">
-<svg viewBox="0 0 460 420" role="img" aria-label="A push to main or the weekly cron starts code CI, then data CI, then model CI on a GPU runner; CML posts the metrics as a pull request comment.">
+<svg viewBox="0 0 460 420" role="img" aria-label="A push to main or the weekly cron starts code CI, then data CI, then model CI on a GPU runner; CML posts the metrics as a pull request comment."><title>A push to main or the weekly cron starts code CI, then data CI, then model CI on a GPU runner; CML posts the metrics as a pull request comment.</title><desc>Three pipelines run in order: fast code checks, fast data checks, then slow statistical model checks on a GPU.</desc>
 <defs><marker id="b1505b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b1505c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bx" x="110" y="14" width="240" height="38" rx="6"/>
 <text class="s" x="230" y="38" text-anchor="middle">push to main / Monday 06:00 cron</text>
@@ -284,7 +286,7 @@ FraudShield triggers, roughly by sophistication:
 Most teams start with calendar trigger, graduate to drift only when calendar visibly fails. Fine. Important thing: have *any* automated retraining. Alternative — someone remembering to retrain — is most common single point of failure in ML systems.
 
 <figure class="dg">
-<svg viewBox="0 0 480 290" role="img" aria-label="Timeline from Monday to the next Monday. Drift starts Wednesday. The drift trigger fires soon after, the performance trigger later, and the calendar trigger only next Monday, five days late. The volume trigger fires when 100k labels arrive, drift or not.">
+<svg viewBox="0 0 480 290" role="img" aria-label="Timeline from Monday to the next Monday. Drift starts Wednesday. The drift trigger fires soon after, the performance trigger later, and the calendar trigger only next Monday, five days late. The volume trigger fires when 100k labels arrive, drift or not."><title>Timeline from Monday to the next Monday. Drift starts Wednesday. The drift trigger fires soon after, the performance trigger later, and the calendar trigger only next Monday, five days late. The volume trigger fires when 100k labels arrive, drift or not.</title><desc>The drift trigger reacts first, the performance trigger needs time to measure, and the calendar trigger can be days late.</desc>
 <text class="h" x="16" y="22">When each trigger fires after Wednesday drift</text>
 <path class="lw dash" d="M200,40 V246"/>
 <text class="s wa" x="194" y="52" text-anchor="end">drift starts</text>
@@ -329,7 +331,7 @@ Shipped model where training velocity averaged 4.2 and serving velocity averaged
 A **feature store**: single definition per feature, computed once, served to both training and inference. Write logic once. Materializes into two stores: **offline store** (data warehouse or filesystem) for training — needs historical values with point-in-time correctness; **online store** (Redis, DynamoDB) for serving — needs low-latency lookups.
 
 <figure class="dg">
-<svg viewBox="0 0 480 360" role="img" aria-label="Before: velocity is coded twice, in Pandas with a closed window for training (average 4.2) and in Redis with an open window for serving (average 3.8), causing a 6 percent drop. After: one feature definition feeds an offline store for training and an online store for serving.">
+<svg viewBox="0 0 480 360" role="img" aria-label="Before: velocity is coded twice, in Pandas with a closed window for training (average 4.2) and in Redis with an open window for serving (average 3.8), causing a 6 percent drop. After: one feature definition feeds an offline store for training and an online store for serving."><title>Before: velocity is coded twice, in Pandas with a closed window for training (average 4.2) and in Redis with an open window for serving (average 3.8), causing a 6 percent drop. After: one feature definition feeds an offline store for training and an online store for serving.</title><desc>Two hand-written versions of one feature drift apart; a feature store computes it once and serves it to both training and inference.</desc>
 <defs><marker id="b1505d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker><marker id="b1505e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="16" y="22">Before: the same feature, coded twice</text>
 <rect class="bxw" x="16" y="36" width="214" height="52" rx="6"/>
@@ -579,7 +581,7 @@ estimator = Estimator(
 ```
 
 <figure class="dg">
-<svg viewBox="0 0 480 290" role="img" aria-label="Training on spot instance A saves checkpoints. The provider reclaims the instance with two minutes notice, so only the work since the last checkpoint is lost. Instance B resumes from that checkpoint. Spot costs 10 to 40 percent of the on-demand price.">
+<svg viewBox="0 0 480 290" role="img" aria-label="Training on spot instance A saves checkpoints. The provider reclaims the instance with two minutes notice, so only the work since the last checkpoint is lost. Instance B resumes from that checkpoint. Spot costs 10 to 40 percent of the on-demand price."><title>Training on spot instance A saves checkpoints. The provider reclaims the instance with two minutes notice, so only the work since the last checkpoint is lost. Instance B resumes from that checkpoint. Spot costs 10 to 40 percent of the on-demand price.</title><desc>Reclaiming a spot machine only costs the work since the last checkpoint, and the hour price is 60 to 90 percent lower.</desc>
 <defs><marker id="b1505f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="16" y="22">Spot training with checkpoints</text>
 <text x="16" y="66">spot A</text>
@@ -650,7 +652,7 @@ Telling sign of Level 2: data distribution shift Tuesday night → retraining mi
 Honest assessment: ~70% of teams at Level 0, ~25% at Level 1, ~5% genuinely at Level 2. Not failure — Level 0 appropriate for one or two models and small team. Over-investing in MLOps with two models: waste. Under-investing with twenty: chaos. Maturity level should match operational complexity, not conference talk aspiration.
 
 <figure class="dg">
-<svg viewBox="0 0 480 250" role="img" aria-label="Bar chart: about 70 percent of teams are at Level 0, 25 percent at Level 1, 5 percent at Level 2. Level 0 is manual with 1 to 2 models, Level 1 automates training with 3 to 10 models, Level 2 automates the pipeline too with 10 or more models.">
+<svg viewBox="0 0 480 250" role="img" aria-label="Bar chart: about 70 percent of teams are at Level 0, 25 percent at Level 1, 5 percent at Level 2. Level 0 is manual with 1 to 2 models, Level 1 automates training with 3 to 10 models, Level 2 automates the pipeline too with 10 or more models."><title>Bar chart: about 70 percent of teams are at Level 0, 25 percent at Level 1, 5 percent at Level 2. Level 0 is manual with 1 to 2 models, Level 1 automates training with 3 to 10 models, Level 2 automates the pipeline too with 10 or more models.</title><desc>Most teams are at Level 0, and that is fine while they run only one or two models.</desc>
 <text class="h" x="16" y="22">Where teams sit (share of teams)</text>
 <text x="16" y="62">Level 0</text>
 <rect class="bxw" x="110" y="46" width="224" height="22"/>
@@ -738,7 +740,7 @@ monitoring:
 ```
 
 <figure class="dg">
-<svg viewBox="0 0 480 340" role="img" aria-label="The engineer writes a short YAML file saying what they want. The command ml deploy hands it to the platform, which builds the container, registers the model, deploys on Kubernetes, sets up monitoring and writes the model card. Rollout is a canary at 5, then 25, then 100 percent, rolled back if F1 drops below 0.75.">
+<svg viewBox="0 0 480 340" role="img" aria-label="The engineer writes a short YAML file saying what they want. The command ml deploy hands it to the platform, which builds the container, registers the model, deploys on Kubernetes, sets up monitoring and writes the model card. Rollout is a canary at 5, then 25, then 100 percent, rolled back if F1 drops below 0.75."><title>The engineer writes a short YAML file saying what they want. The command ml deploy hands it to the platform, which builds the container, registers the model, deploys on Kubernetes, sets up monitoring and writes the model card. Rollout is a canary at 5, then 25, then 100 percent, rolled back if F1 drops below 0.75.</title><desc>One config file and one command; the platform does the build, rollout, monitoring and paperwork.</desc>
 <defs><marker id="b1505g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="16" y="22">You say what, the platform does how</text>
 <rect class="bxa" x="16" y="38" width="150" height="132" rx="6"/>

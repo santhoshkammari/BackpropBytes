@@ -8,6 +8,8 @@ Each famous vision architecture fixed one wall the previous one hit. Know *why* 
 ## Picture
 ```mermaid
 flowchart LR
+    accTitle: Architecture Evolution
+    accDescr: Flowchart: LeNet-5 1998 Conv-Pool-FC template; AlexNet 2012 ReLU, GPU, dropout; VGG 2014 stacked 3×3 kernels; GoogLeNet 2014 Inception, 1×1 bottleneck; ResNet 2015 skip ...
   A["LeNet-5 1998<br/>Conv-Pool-FC template"] --> B["AlexNet 2012<br/>ReLU, GPU, dropout"]
   B --> C["VGG 2014<br/>stacked 3×3 kernels"]
   B --> D["GoogLeNet 2014<br/>Inception, 1×1 bottleneck"]
@@ -40,7 +42,7 @@ LeNet-5 novelty: no hand-engineered features. Earlier image systems relied on hu
 Template still familiar: **convolution → pooling → convolution → pooling → flatten → fully connected → output**. Extract features at higher abstraction, shrink spatial dimensions, then classify.
 
 <figure class="dg">
-<svg viewBox="0 0 480 318" role="img" aria-label="LeNet-5 shapes from a 32 by 32 grayscale image through two conv and pool pairs to 5 by 5 by 16, then flatten to 400 and fully connected layers of 120, 84 and 10.">
+<svg viewBox="0 0 480 318" role="img" aria-label="LeNet-5 shapes from a 32 by 32 grayscale image through two conv and pool pairs to 5 by 5 by 16, then flatten to 400 and fully connected layers of 120, 84 and 10."><title>LeNet-5 shapes from a 32 by 32 grayscale image through two conv and pool pairs to 5 by 5 by 16, then flatten to 400 and fully connected layers of 120, 84 and 10.</title><desc>LeNet-5 shrinks space and adds channels with conv and pool, then flattens and classifies with three dense layers.</desc>
 <defs><marker id="b0902am" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bx" x="180" y="20" width="120" height="24" rx="4"/>
 <text class="mono s" x="240" y="37" text-anchor="middle">32×32×1</text>
@@ -123,7 +125,7 @@ Simonyan and Zisserman insight: use 3×3 everywhere. AlexNet used 11×11 and 5×
 Not downgrade. Two stacked 3×3 convolutions give same **effective receptive field** as one 5×5 convolution. But parameters drop: 2 × (3 × 3) = 18 weights per channel pair, not 25. You save parameters *and* add extra ReLU between layers, making function more expressive. Three 3×3 layers match 7×7 receptive field with bigger savings.
 
 <figure class="dg">
-<svg viewBox="0 0 480 250" role="img" aria-label="One 5 by 5 kernel has 25 weights; two stacked 3 by 3 kernels with a ReLU between them see the same 5 by 5 area with 18 weights.">
+<svg viewBox="0 0 480 250" role="img" aria-label="One 5 by 5 kernel has 25 weights; two stacked 3 by 3 kernels with a ReLU between them see the same 5 by 5 area with 18 weights."><title>One 5 by 5 kernel has 25 weights; two stacked 3 by 3 kernels with a ReLU between them see the same 5 by 5 area with 18 weights.</title><desc>Two 3×3 layers see the same 5×5 area as one 5×5 layer, with fewer weights and one more ReLU.</desc>
 <defs><marker id="b0902cam" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="22">one 5×5</text>
 <text class="h" x="220" y="22">two 3×3, ReLU between</text>
@@ -200,7 +202,7 @@ Problem obvious: parallel 1×1, 3×3, 5×5 convolutions cost a lot. 5×5 conv on
 1×1 convolution looks odd — one-pixel kernel cannot capture spatial pattern. It mixes channels. Think linear transformation at each spatial position, creating compressed channel set. Put 1×1 conv before expensive 3×3 and 5×5 ops — cut channels from 256 to 64, for example — and later computation drops 4×. Then 3×3 does spatial work on 64 channels, not 256.
 
 <figure class="dg">
-<svg viewBox="0 0 480 262" role="img" aria-label="Inception module: the input goes to four parallel branches, a 1 by 1 conv, a 1 by 1 then 3 by 3 conv, a 1 by 1 then 5 by 5 conv, and a 3 by 3 max pool then 1 by 1 conv, and their outputs are concatenated along channels.">
+<svg viewBox="0 0 480 262" role="img" aria-label="Inception module: the input goes to four parallel branches, a 1 by 1 conv, a 1 by 1 then 3 by 3 conv, a 1 by 1 then 5 by 5 conv, and a 3 by 3 max pool then 1 by 1 conv, and their outputs are concatenated along channels."><title>Inception module: the input goes to four parallel branches, a 1 by 1 conv, a 1 by 1 then 3 by 3 conv, a 1 by 1 then 5 by 5 conv, and a 3 by 3 max pool then 1 by 1 conv, and their outputs are concatenated along channels.</title><desc>Four branches look at the same input at different scales; 1×1 convs shrink channels before the costly 3×3 and 5×5.</desc>
 <defs><marker id="b0902dm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bx" x="20" y="16" width="440" height="30" rx="5"/>
 <text class="s" x="240" y="36" text-anchor="middle">previous layer</text>
@@ -253,7 +255,7 @@ By 2015, everyone agreed deeper networks should be stronger. More layers mean mo
 Not standard overfitting. Overfitting means high training accuracy, low test accuracy. Here, *training accuracy dropped* as layers increased. 56-layer network had higher training error than 20-layer network. More capacity hurt learning itself.
 
 <figure class="dg">
-<svg viewBox="0 0 500 236" role="img" aria-label="Sketch of training error over iterations for plain networks: the 56-layer curve stays above the 20-layer curve.">
+<svg viewBox="0 0 500 236" role="img" aria-label="Sketch of training error over iterations for plain networks: the 56-layer curve stays above the 20-layer curve."><title>Sketch of training error over iterations for plain networks: the 56-layer curve stays above the 20-layer curve.</title><desc>Sketch: with plain stacks, the 56-layer net ends with higher training error than the 20-layer net.</desc>
 <defs><marker id="b0902em" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="s m" x="20" y="22">training error (plain nets)</text>
 <path class="ln" d="M60,30 V190 H420" marker-end="url(#b0902em)"/>
@@ -298,7 +300,7 @@ ResNet uses two block designs, based on depth.
 **Bottleneck Block** (ResNet-50, 101, 152): 1×1 → 3×3 → 1×1, borrowed from GoogLeNet bottleneck idea. First 1×1 reduces channels, say 256 → 64. 3×3 does spatial work at reduced width. Final 1×1 expands back to 256. Savings huge: full 3×3 on 256 channels needs about 590K parameters. Bottleneck version needs about 70K total. Roughly 8× less.
 
 <figure class="dg">
-<svg viewBox="0 0 480 282" role="img" aria-label="Basic block: two 3 by 3 convs with the input added back before the last ReLU. Bottleneck block: 1 by 1 conv 256 to 64, 3 by 3 conv 64 to 64, 1 by 1 conv 64 to 256, with the input added back.">
+<svg viewBox="0 0 480 282" role="img" aria-label="Basic block: two 3 by 3 convs with the input added back before the last ReLU. Bottleneck block: 1 by 1 conv 256 to 64, 3 by 3 conv 64 to 64, 1 by 1 conv 64 to 256, with the input added back."><title>Basic block: two 3 by 3 convs with the input added back before the last ReLU. Bottleneck block: 1 by 1 conv 256 to 64, 3 by 3 conv 64 to 64, 1 by 1 conv 64 to 256, with the input added back.</title><desc>Both blocks add the input x back to the branch output F(x); the bottleneck does its 3×3 work on only 64 channels.</desc>
 <defs><marker id="b0902fm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b0902fam" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="120" y="18" text-anchor="middle">basic</text>
 <text class="mono" x="120" y="38" text-anchor="middle">x</text>
@@ -410,7 +412,7 @@ In DenseNet block, **every layer receives feature maps from all earlier layers a
 **growth rate** k sets how many new feature maps each layer adds. With k=32, each layer adds 32 channels. In 6-layer block starting with k₀ channels, last layer sees k₀ + 32×5 = k₀ + 160 input channels. k stays small on purpose. Each layer does not need hundreds of new channels when it can reuse everything earlier layers made.
 
 <figure class="dg">
-<svg viewBox="0 0 480 240" role="img" aria-label="DenseNet block with growth rate 32: layer 1 gets k0 channels, and each later layer gets 32 more, so layer 6 gets k0 plus 160.">
+<svg viewBox="0 0 480 240" role="img" aria-label="DenseNet block with growth rate 32: layer 1 gets k0 channels, and each later layer gets 32 more, so layer 6 gets k0 plus 160."><title>DenseNet block with growth rate 32: layer 1 gets k0 channels, and each later layer gets 32 more, so layer 6 gets k0 plus 160.</title><desc>Every layer adds 32 new maps and keeps all old ones by concatenation, so the input to layer 6 is k₀ + 160 channels.</desc>
 <text class="h" x="20" y="22">dense block, growth k = 32</text>
 <text class="s" x="20" y="53">into layer 1</text>
 <rect class="bx" x="120" y="38" width="60" height="20"/>
@@ -512,7 +514,7 @@ They formalized **compound scaling** with one coefficient φ that scales all thr
 Constraint α · β² · γ² ≈ 2 means each φ step roughly doubles compute budget. Width and resolution are squared because both affect two spatial dimensions.
 
 <figure class="dg">
-<svg viewBox="0 0 480 270" role="img" aria-label="One compound scaling step multiplies cost by 1.2 times 1.1 squared times 1.15 squared, about 2. EfficientNet-B0 at 224 pixels, 5.3M params, 77.1 percent grows at phi 6 to B7 at 600 pixels, 66M params, 84.3 percent.">
+<svg viewBox="0 0 480 270" role="img" aria-label="One compound scaling step multiplies cost by 1.2 times 1.1 squared times 1.15 squared, about 2. EfficientNet-B0 at 224 pixels, 5.3M params, 77.1 percent grows at phi 6 to B7 at 600 pixels, 66M params, 84.3 percent."><title>One compound scaling step multiplies cost by 1.2 times 1.1 squared times 1.15 squared, about 2. EfficientNet-B0 at 224 pixels, 5.3M params, 77.1 percent grows at phi 6 to B7 at 600 pixels, 66M params, 84.3 percent.</title><desc>Depth, width and resolution grow together: one φ step costs about 2× compute, and φ = 6 turns B0 into B7.</desc>
 <defs><marker id="b0902ham" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bxa" x="20" y="30" width="100" height="44" rx="5"/>
 <text class="s" x="70" y="48" text-anchor="middle">depth α</text>
@@ -613,7 +615,7 @@ class ViT(nn.Module):
 ```
 
 <figure class="dg">
-<svg viewBox="0 0 480 304" role="img" aria-label="A 224 by 224 image cut into a 14 by 14 grid of 16 by 16 patches. Shapes: B,3,224,224 to B,768,14,14 to B,196,768, plus CLS to B,197,768, through 12 encoder layers, CLS row B,768, head to B,1000.">
+<svg viewBox="0 0 480 304" role="img" aria-label="A 224 by 224 image cut into a 14 by 14 grid of 16 by 16 patches. Shapes: B,3,224,224 to B,768,14,14 to B,196,768, plus CLS to B,197,768, through 12 encoder layers, CLS row B,768, head to B,1000."><title>A 224 by 224 image cut into a 14 by 14 grid of 16 by 16 patches. Shapes: B,3,224,224 to B,768,14,14 to B,196,768, plus CLS to B,197,768, through 12 encoder layers, CLS row B,768, head to B,1000.</title><desc>The image becomes 196 patch tokens plus one [CLS] token; the class is read from the [CLS] row after the encoder.</desc>
 <defs><marker id="b0902im" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bx" x="20" y="30" width="140" height="140"/>
 <path class="gr" d="M20,30 h140 M20,40 h140 M20,50 h140 M20,60 h140 M20,70 h140 M20,80 h140 M20,90 h140 M20,100 h140 M20,110 h140 M20,120 h140 M20,130 h140 M20,140 h140 M20,150 h140 M20,160 h140 M20,170 h140 M20,30 v140 M30,30 v140 M40,30 v140 M50,30 v140 M60,30 v140 M70,30 v140 M80,30 v140 M90,30 v140 M100,30 v140 M110,30 v140 M120,30 v140 M130,30 v140 M140,30 v140 M150,30 v140 M160,30 v140"/>

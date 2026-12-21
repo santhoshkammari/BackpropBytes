@@ -37,7 +37,7 @@ The **two subtleties** that sink RPN solutions are (a) **operand order** for the
   All three are correct; the bug is doing the *opposite* argument order (e.g., `op(stack.pop(), stack.pop())` — AlgoMonster: "Python evaluates function arguments left to right, so the first `pop()` runs first and returns the top (right operand); the call becomes `op(right, left)`").
 
 <figure class="dg">
-<svg viewBox="0 0 440 188" role="img" aria-label="For 5 2 minus, the stack holds 5 under 2. The first pop gives 2, the right operand. The second pop gives 5, the left operand. Right: 5 minus 2 is 3. Wrong order gives 2 minus 5, which is -3.">
+<svg viewBox="0 0 440 188" role="img" aria-label="For 5 2 minus, the stack holds 5 under 2. The first pop gives 2, the right operand. The second pop gives 5, the left operand. Right: 5 minus 2 is 3. Wrong order gives 2 minus 5, which is -3."><title>For 5 2 minus, the stack holds 5 under 2. The first pop gives 2, the right operand. The second pop gives 5, the left operand. Right: 5 minus 2 is 3. Wrong order gives 2 minus 5, which is -3.</title><desc>The first pop is the right operand and the second pop is the left one, so "5 2 -" is 5 - 2.</desc>
 <defs><marker id="d216aa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="14" y="22">Operand order: &quot;5 2 -&quot;</text>
 <rect class="bx" x="40" y="82" width="56" height="30" rx="4"/>
@@ -64,7 +64,7 @@ The **two subtleties** that sink RPN solutions are (a) **operand order** for the
   The bug: using `//` (floor) for negatives — "floor division rounds toward negative infinity. For `-7 / 3`, floor division gives `-3`, but truncation toward zero should give `-2`." (AlgoMonster.)
 
 <figure class="dg">
-<svg viewBox="0 0 440 248" role="img" aria-label="Two number lines. -3 / 2 = -1.5: floor division // gives -2, int() truncation gives -1. 8 / -3 is about -2.67: floor gives -3, truncation gives -2. Truncation always moves toward zero.">
+<svg viewBox="0 0 440 248" role="img" aria-label="Two number lines. -3 / 2 = -1.5: floor division // gives -2, int() truncation gives -1. 8 / -3 is about -2.67: floor gives -3, truncation gives -2. Truncation always moves toward zero."><title>Two number lines. -3 / 2 = -1.5: floor division // gives -2, int() truncation gives -1. 8 / -3 is about -2.67: floor gives -3, truncation gives -2. Truncation always moves toward zero.</title><desc>Floor (//) always moves left toward minus infinity; int(a / b) moves toward zero, which is what RPN wants.</desc>
 <defs><marker id="d216bo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker><marker id="d216bw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="14" y="22">Truncate toward zero, not floor</text>
 <path class="ln" d="M30,78 H390"/>
@@ -118,7 +118,7 @@ The **two subtleties** that sink RPN solutions are (a) **operand order** for the
 **sharooq** (`["1","2","+","3","*","4","-"]` → 5): Push 1 → `[1]`; push 2 → `[1,2]`; apply `+` → `[3]`; push 3 → `[3,3]`; apply `*` → `[9]`; push 4 → `[9,4]`; apply `-` → `[5]`. Final **5**.
 
 <figure class="dg">
-<svg viewBox="0 0 440 214" role="img" aria-label="Stack after each token of 1 2 + 3 * 4 -: [1], [1,2], [3], [3,3], [9], [9,4], [5]. Each operator pops two values and pushes one result. Final answer 5.">
+<svg viewBox="0 0 440 214" role="img" aria-label="Stack after each token of 1 2 + 3 * 4 -: [1], [1,2], [3], [3,3], [9], [9,4], [5]. Each operator pops two values and pushes one result. Final answer 5."><title>Stack after each token of 1 2 + 3 * 4 -: [1], [1,2], [3], [3,3], [9], [9,4], [5]. Each operator pops two values and pushes one result. Final answer 5.</title><desc>Numbers grow the stack; each operator turns the top two values into one, and the last value left is the answer.</desc>
 <text class="h" x="14" y="22">&quot;1 2 + 3 * 4 -&quot; step by step</text>
 <rect class="bx" x="23" y="38" width="40" height="28" rx="4"/>
 <text class="mono" x="43" y="57" text-anchor="middle">1</text>
@@ -180,7 +180,7 @@ The **two subtleties** that sink RPN solutions are (a) **operand order** for the
 This stress test is where the two subtleties both bite: the `(9+3)*-11 = -132` makes `6 / -132` a **negative** division that must **truncate toward zero** (→ 0, not −1), and every `*`/`/` must respect the `a op b` left-to-right order.
 
 <figure class="dg">
-<svg viewBox="0 0 440 408" role="img" aria-label="Stack after each of the 13 tokens: 10; 10 6; 10 6 9; 10 6 9 3; then + gives 10 6 12; push -11; * gives 10 6 -132; / gives 10 0 because 6 / -132 truncates to 0; * gives 0; push 17; + gives 17; push 5; + gives 22.">
+<svg viewBox="0 0 440 408" role="img" aria-label="Stack after each of the 13 tokens: 10; 10 6; 10 6 9; 10 6 9 3; then + gives 10 6 12; push -11; * gives 10 6 -132; / gives 10 0 because 6 / -132 truncates to 0; * gives 0; push 17; + gives 17; push 5; + gives 22."><title>Stack after each of the 13 tokens: 10; 10 6; 10 6 9; 10 6 9 3; then + gives 10 6 12; push -11; * gives 10 6 -132; / gives 10 0 because 6 / -132 truncates to 0; * gives 0; push 17; + gives 17; push 5; + gives 22.</title><desc>The stack never holds more than 4 values; the one risky step is 6 / -132, which must truncate to 0, giving 22 at the end.</desc>
 <text class="h" x="14" y="22">The long one: 13 tokens → 22</text>
 <text class="s m" x="14" y="46">token</text>
 <text class="s m" x="84" y="46">stack (bottom → top)</text>

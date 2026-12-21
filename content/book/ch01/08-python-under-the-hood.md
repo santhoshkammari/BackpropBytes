@@ -6,6 +6,8 @@ CPython is a C program: it compiles your code to bytecode, runs it in a loop, ke
 ## Picture
 ```mermaid
 flowchart LR
+    accTitle: Python Under the Hood
+    accDescr: Flowchart: script.py; Parser: AST; Compiler: bytecode; VM loop: ceval.c; PyObject on heap; Refcount frees at zero; ...
   A["script.py"] --> B["Parser: AST"]
   B --> C["Compiler: bytecode"]
   C --> D["VM loop: ceval.c"]
@@ -59,7 +61,7 @@ dis.dis(count_errors)
 Each line = one bytecode instruction. `LOAD_FAST` pushes local variable onto stack. `CALL_FUNCTION` pops arguments from stack, calls callable on top. `STORE_FAST` takes result, binds it to local name. VM does not know variable names at execution time — works with indices into arrays of names and constants, stored in **code object**.
 
 <figure class="dg">
-<svg viewBox="0 0 490 244" role="img" aria-label="Four steps for return len(errors): LOAD_GLOBAL pushes len, LOAD_FAST pushes errors, CALL_FUNCTION 1 pops both and pushes the result, RETURN_VALUE pops the result.">
+<svg viewBox="0 0 490 244" role="img" aria-label="Four steps for return len(errors): LOAD_GLOBAL pushes len, LOAD_FAST pushes errors, CALL_FUNCTION 1 pops both and pushes the result, RETURN_VALUE pops the result."><title>Four steps for return len(errors): LOAD_GLOBAL pushes len, LOAD_FAST pushes errors, CALL_FUNCTION 1 pops both and pushes the result, RETURN_VALUE pops the result.</title><desc>The VM works on a stack: loads push values, CALL_FUNCTION pops the function and its argument and pushes the result.</desc>
 <defs><marker id="b0108ba" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="10" y="20">return len(errors) as stack ops</text>
 <text class="s mono ac" x="65" y="48" text-anchor="middle">LOAD_GLOBAL</text>
@@ -95,7 +97,7 @@ Each line = one bytecode instruction. `LOAD_FAST` pushes local variable onto sta
 That code object gets saved to `.pyc` file in `__pycache__/`. Next import of same module skips parsing and compiling, loads cached bytecode direct. Reason first import slower than later ones.
 
 <figure class="dg">
-<svg viewBox="0 0 480 334" role="img" aria-label="script.py goes to the parser, which makes an AST; the compiler makes bytecode in a code object; the VM loop in ceval.c runs it. The code object is saved to a .pyc file, so the next import skips parsing and compiling.">
+<svg viewBox="0 0 480 334" role="img" aria-label="script.py goes to the parser, which makes an AST; the compiler makes bytecode in a code object; the VM loop in ceval.c runs it. The code object is saved to a .pyc file, so the next import skips parsing and compiling."><title>script.py goes to the parser, which makes an AST; the compiler makes bytecode in a code object; the VM loop in ceval.c runs it. The code object is saved to a .pyc file, so the next import skips parsing and compiling.</title><desc>Source becomes an AST, then bytecode in a code object, which the ceval.c loop runs; the .pyc cache skips the first two steps next time.</desc>
 <defs><marker id="b0108aa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="b0108ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bx" x="120" y="14" width="200" height="34" rx="5"/>
 <text class="mono" x="220" y="35.9" text-anchor="middle">script.py</text>
@@ -145,7 +147,7 @@ typedef struct _object {
 People say "everything in Python is an object." Not philosophy. Literal C struct. Every variable you create in Python is pointer to one of these structs on **heap** — memory region managed by allocator, not stack. Write `a = [1, 2, 3]`, list struct gets allocated on heap and `a` points to it. Write `b = a`, you do not copy list. You create second pointer to same struct. One list, two names.
 
 <figure class="dg">
-<svg viewBox="0 0 490 292" role="img" aria-label="Names a and b both point to one list object on the heap. The list object has ob_refcnt 2, ob_type pointing to the list type, and ob_item pointing to an array of three pointers to int objects 1, 2 and 3.">
+<svg viewBox="0 0 490 292" role="img" aria-label="Names a and b both point to one list object on the heap. The list object has ob_refcnt 2, ob_type pointing to the list type, and ob_item pointing to an array of three pointers to int objects 1, 2 and 3."><title>Names a and b both point to one list object on the heap. The list object has ob_refcnt 2, ob_type pointing to the list type, and ob_item pointing to an array of three pointers to int objects 1, 2 and 3.</title><desc>a and b are two pointers to one list struct on the heap; b = a copies the pointer, not the list.</desc>
 <defs><marker id="b0108ca" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="b0108cb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h mono" x="10" y="24">a = [1, 2, 3];  b = a</text>
 <text class="s m" x="10" y="60">names</text>
@@ -210,7 +212,7 @@ del logs
 ```
 
 <figure class="dg">
-<svg viewBox="0 0 480 230" role="img" aria-label="Four steps: after logs = [...] one name holds the list, after backup = logs two names, after del backup one name, after del logs none and the list is freed. getrefcount prints 2, 3, 2 because it adds one for its own argument.">
+<svg viewBox="0 0 480 230" role="img" aria-label="Four steps: after logs = [...] one name holds the list, after backup = logs two names, after del backup one name, after del logs none and the list is freed. getrefcount prints 2, 3, 2 because it adds one for its own argument."><title>Four steps: after logs = [...] one name holds the list, after backup = logs two names, after del backup one name, after del logs none and the list is freed. getrefcount prints 2, 3, 2 because it adds one for its own argument.</title><desc>Each name adds one to the count; at zero CPython frees the list at once. getrefcount prints one more than the names.</desc>
 <defs><marker id="b0108da" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="s mono ac" x="70" y="24" text-anchor="middle">logs = [...]</text>
 <rect class="bx" x="28" y="120" width="84" height="26" rx="5"/>
@@ -252,7 +254,7 @@ Here CPython's cyclic garbage collector steps in. One job: find and destroy refe
 Collector divides objects into three **generations**. Generation 0 holds new objects. When collector runs and object survives (still reachable), object moves to Generation 1. Survive again, move to Generation 2. Key insight: most objects die young. Temporary list inside function, string built for log message — created and destroyed in milliseconds. So Generation 0 gets collected often (every ~700 allocations by default), while Generation 2 gets collected rarely.
 
 <figure class="dg">
-<svg viewBox="0 0 500 340" role="img" aria-label="Top: objects A and B point to each other, so each count stays at 1 even with no outside names, and only the cyclic GC can free them. Bottom: generation 0 holds new objects and runs often, about every 700 allocations; survivors move to generation 1, then generation 2, which runs rarely.">
+<svg viewBox="0 0 500 340" role="img" aria-label="Top: objects A and B point to each other, so each count stays at 1 even with no outside names, and only the cyclic GC can free them. Bottom: generation 0 holds new objects and runs often, about every 700 allocations; survivors move to generation 1, then generation 2, which runs rarely."><title>Top: objects A and B point to each other, so each count stays at 1 even with no outside names, and only the cyclic GC can free them. Bottom: generation 0 holds new objects and runs often, about every 700 allocations; survivors move to generation 1, then generation 2, which runs rarely.</title><desc>A cycle keeps both counts at 1, so the cyclic GC must free it; it checks young objects often and old ones rarely.</desc>
 <defs><marker id="b0108ea" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker><marker id="b0108eb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="10" y="22">reference cycle</text>
 <rect class="bxw" x="80" y="38" width="110" height="46" rx="5"/>
@@ -316,7 +318,7 @@ Reference counting and garbage collector decide *when* memory gets freed. Alloca
 Architecture has three levels. Bottom: CPython asks operating system for large chunks called **arenas** — each 256 KB. Each arena splits into **pools** of 4 KB. Each pool splits into fixed-size **blocks** tuned for one object size class. Objects up to 512 bytes go through pymalloc. Bigger ones go straight to system allocator.
 
 <figure class="dg">
-<svg viewBox="0 0 480 300" role="img" aria-label="An arena of 256 KB holds 64 pools of 4 KB in an 8 by 8 grid. One pool is shown larger: it is split into blocks of one size, some used and some free. Objects up to 512 bytes use pymalloc; bigger ones use system malloc.">
+<svg viewBox="0 0 480 300" role="img" aria-label="An arena of 256 KB holds 64 pools of 4 KB in an 8 by 8 grid. One pool is shown larger: it is split into blocks of one size, some used and some free. Objects up to 512 bytes use pymalloc; bigger ones use system malloc."><title>An arena of 256 KB holds 64 pools of 4 KB in an 8 by 8 grid. One pool is shown larger: it is split into blocks of one size, some used and some free. Objects up to 512 bytes use pymalloc; bigger ones use system malloc.</title><desc>pymalloc carves 256 KB arenas into 4 KB pools and each pool into same-size blocks; freed blocks stay in the arena for reuse.</desc>
 <text class="s ac" x="10" y="28">arena: 256 KB</text>
 <rect class="bx" x="10" y="40" width="200" height="200" rx="3"/>
 <rect class="bx" x="22" y="52" width="20" height="20" rx="1"/>
@@ -438,7 +440,7 @@ Could CPython use fine-grained per-object locks instead? Theory: yes. Practice: 
 Kitchen analogy goes further. Chef can step away from stove to check delivery (I/O), and while chef waits, another chef uses stove. Same thing here: **GIL gets released during I/O operations**. Network calls, disk reads, database queries — thread doing I/O drops GIL, waits for OS response, reacquires GIL when data arrives. Not loophole. Design. I/O-bound multithreaded Python works well because stove stays free while chefs wait for deliveries.
 
 <figure class="dg">
-<svg viewBox="0 0 480 226" role="img" aria-label="Two thread lanes over time. Thread 1 runs while thread 2 waits; after about 5 ms they switch. When thread 1 starts I/O it drops the GIL and thread 2 runs during the wait. Only one thread runs bytecode at a time.">
+<svg viewBox="0 0 480 226" role="img" aria-label="Two thread lanes over time. Thread 1 runs while thread 2 waits; after about 5 ms they switch. When thread 1 starts I/O it drops the GIL and thread 2 runs during the wait. Only one thread runs bytecode at a time."><title>Two thread lanes over time. Thread 1 runs while thread 2 waits; after about 5 ms they switch. When thread 1 starts I/O it drops the GIL and thread 2 runs during the wait. Only one thread runs bytecode at a time.</title><desc>Only one thread runs bytecode at a time; the GIL changes hands about every 5 ms, and a thread waiting on I/O lets the other run.</desc>
 <defs><marker id="b0108ga" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="s" x="10" y="59">thread 1</text>
 <rect class="bxa" x="90" y="40" width="100" height="28" rx="2"/>
@@ -494,7 +496,7 @@ Practical test: simple. If you profile multi-threaded Python program and CPU usa
 Expand log ingestion pipeline. Now need to process 10,000 log files: download from remote server, parse each file for error patterns (CPU-intensive regex work), push results to database. Three stages. Three bottleneck profiles. Here picking right concurrency tool stops being theory.
 
 <figure class="dg">
-<svg viewBox="0 0 480 280" role="img" aria-label="Three stages: download runs 20 threads inside one process with one GIL; parse runs 8 processes, each with its own GIL; results go to the database.">
+<svg viewBox="0 0 480 280" role="img" aria-label="Three stages: download runs 20 threads inside one process with one GIL; parse runs 8 processes, each with its own GIL; results go to the database."><title>Three stages: download runs 20 threads inside one process with one GIL; parse runs 8 processes, each with its own GIL; results go to the database.</title><desc>I/O-bound downloads share one GIL across 20 threads; CPU-bound parsing needs 8 processes, each with its own GIL.</desc>
 <defs><marker id="b0108ha" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="80" y="24" text-anchor="middle">1 download</text>
 <text class="h" x="250" y="24" text-anchor="middle">2 parse</text>

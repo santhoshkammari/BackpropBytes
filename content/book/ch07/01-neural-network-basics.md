@@ -10,6 +10,8 @@ A neuron = weighted sum + bias, then a nonlinear bend (activation). Stack neuron
 
 ```mermaid
 flowchart LR
+    accTitle: Neural Network Basics
+    accDescr: Flowchart: Inputs x; z = w·x + b; Hidden activation: ReLU or GELU; Hidden layer: new representation; Output activation: sigmoid or softmax; Prediction; ...
   X["Inputs x"] -->|"times weights, plus bias"| Z["z = w·x + b"]
   Z --> A["Hidden activation: ReLU or GELU"]
   A --> H["Hidden layer: new representation"]
@@ -50,7 +52,7 @@ print(neuron(x, w, b))    # 0.80 — looks fairly spammy
 ```
 
 <figure class="dg">
-<svg viewBox="0 0 480 230" role="img" aria-label="Spam neuron: 150 times 0.01 gives 1.5, 1 times 0.9 gives 0.9, plus bias minus 1.0 gives z = 1.4, then sigmoid squashes z into a score between 0 and 1.">
+<svg viewBox="0 0 480 230" role="img" aria-label="Spam neuron: 150 times 0.01 gives 1.5, 1 times 0.9 gives 0.9, plus bias minus 1.0 gives z = 1.4, then sigmoid squashes z into a score between 0 and 1."><title>Spam neuron: 150 times 0.01 gives 1.5, 1 times 0.9 gives 0.9, plus bias minus 1.0 gives z = 1.4, then sigmoid squashes z into a score between 0 and 1.</title><desc>Each input is scaled by its weight, the bias is added, and the sigmoid turns z into a score.</desc>
 <defs><marker id="b0701a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="b0701a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bx" x="10" y="30" width="120" height="44" rx="5"/>
 <text x="70" y="47.4" text-anchor="middle">x₁ = 150</text>
@@ -135,7 +137,7 @@ Plot XOR on 2D grid. (0,0)→0. (0,1)→1. (1,0)→1. (1,1)→0. Positives sit o
 Can't. No line works. XOR is *not linearly separable*.
 
 <figure class="dg">
-<svg viewBox="0 0 480 252" role="img" aria-label="Left: AND points, only (1,1) is positive, and one straight line cuts it off. Right: XOR points, positives on opposite corners, and every straight line leaves a point on the wrong side.">
+<svg viewBox="0 0 480 252" role="img" aria-label="Left: AND points, only (1,1) is positive, and one straight line cuts it off. Right: XOR points, positives on opposite corners, and every straight line leaves a point on the wrong side."><title>Left: AND points, only (1,1) is positive, and one straight line cuts it off. Right: XOR points, positives on opposite corners, and every straight line leaves a point on the wrong side.</title><desc>AND can be split by one line; XOR cannot, because its positives sit on opposite corners.</desc>
 <text class="h" x="20" y="26">AND: one line works</text>
 <line class="gr" x1="60" y1="190" x2="220" y2="190"/>
 <line class="gr" x1="70" y1="198" x2="70" y2="48"/>
@@ -179,7 +181,7 @@ XOR confused me for years. Not the math — the *response*. Fix is obvious in hi
 Think: sheet of paper with two blue dots and two red dots on opposite corners. Can't separate colors with one straight cut. But fold paper in half → both blue dots on one side, both red on other. One cut does it. That fold = what hidden layer does to input space.
 
 <figure class="dg">
-<svg viewBox="0 0 480 272" role="img" aria-label="Input space has XOR positives on opposite corners. After a hidden layer with h1 = ReLU(x1 + x2) and h2 = ReLU(x1 + x2 - 1), both positives land on the same point (1, 0), and one line splits them from (0,0) and (2,1).">
+<svg viewBox="0 0 480 272" role="img" aria-label="Input space has XOR positives on opposite corners. After a hidden layer with h1 = ReLU(x1 + x2) and h2 = ReLU(x1 + x2 - 1), both positives land on the same point (1, 0), and one line splits them from (0,0) and (2,1)."><title>Input space has XOR positives on opposite corners. After a hidden layer with h1 = ReLU(x1 + x2) and h2 = ReLU(x1 + x2 - 1), both positives land on the same point (1, 0), and one line splits them from (0,0) and (2,1).</title><desc>The hidden layer moves points so that the two positives meet; then one straight line is enough.</desc>
 <defs><marker id="b0701c1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="24">input space</text>
 <text class="h" x="270" y="24">hidden space</text>
@@ -244,7 +246,7 @@ print(f"Spam score: {out[0]:.3f}")
 ```
 
 <figure class="dg">
-<svg viewBox="0 0 480 296" role="img" aria-label="A 2 to 4 to 1 network. Input x has shape (2,), W1 is (4, 2), hidden h has shape (4,), W2 is (1, 4), output has shape (1,).">
+<svg viewBox="0 0 480 296" role="img" aria-label="A 2 to 4 to 1 network. Input x has shape (2,), W1 is (4, 2), hidden h has shape (4,), W2 is (1, 4), output has shape (1,)."><title>A 2 to 4 to 1 network. Input x has shape (2,), W1 is (4, 2), hidden h has shape (4,), W2 is (1, 4), output has shape (1,).</title><desc>Every input feeds every hidden neuron, and every hidden neuron feeds the output; the shapes chain as (2,) to (4,) to (1,).</desc>
 <path class="ln" d="M60,120 L240,75"/>
 <path class="ln" d="M60,120 L240,125"/>
 <path class="ln" d="M60,120 L240,175"/>
@@ -298,7 +300,7 @@ But if discomfort of not knowing what's underneath nags, read on.
 Experiment revealing why activation functions aren't optional decoration. Two linear layers: y = W₂(W₁x). Expand: y = (W₂W₁)x = Wx. Two layers collapse into one matrix multiply. Stack hundred linear layers → still single matrix multiply. Proof is one line of algebra, implication devastating: **without nonlinear activation between layers, depth is illusion.**
 
 <figure class="dg">
-<svg viewBox="0 0 480 232" role="img" aria-label="Top: two linear layers with nothing between them equal one matrix W = W2 W1. Bottom: with ReLU between them the layers cannot merge.">
+<svg viewBox="0 0 480 232" role="img" aria-label="Top: two linear layers with nothing between them equal one matrix W = W2 W1. Bottom: with ReLU between them the layers cannot merge."><title>Top: two linear layers with nothing between them equal one matrix W = W2 W1. Bottom: with ReLU between them the layers cannot merge.</title><desc>Without a nonlinearity two layers are one matrix; a ReLU between them stops the merge.</desc>
 <defs><marker id="b0701e1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b0701e2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="10" y="24">No activation: layers merge</text>
 <rect class="bx" x="10" y="40" width="44" height="40" rx="5"/>
@@ -380,7 +382,7 @@ print(F.leaky_relu(x, negative_slope=0.01))
 ```
 
 <figure class="dg">
-<svg viewBox="0 0 480 226" role="img" aria-label="ReLU and Leaky ReLU plotted from x = -3 to 3. Below x = 0, ReLU is flat with gradient 0, so a neuron stuck there is dead. Leaky ReLU has slope 0.01 there, so it can recover. Above 0 both have gradient 1.">
+<svg viewBox="0 0 480 226" role="img" aria-label="ReLU and Leaky ReLU plotted from x = -3 to 3. Below x = 0, ReLU is flat with gradient 0, so a neuron stuck there is dead. Leaky ReLU has slope 0.01 there, so it can recover. Above 0 both have gradient 1."><title>ReLU and Leaky ReLU plotted from x = -3 to 3. Below x = 0, ReLU is flat with gradient 0, so a neuron stuck there is dead. Leaky ReLU has slope 0.01 there, so it can recover. Above 0 both have gradient 1.</title><desc>Below zero ReLU has gradient 0 (dead); Leaky ReLU keeps a small gradient of 0.01 (can recover).</desc>
 <text class="h" x="20" y="24">ReLU</text>
 <line class="gr" x1="20" y1="125" x2="210" y2="125"/>
 <line class="gr" x1="115" y1="138" x2="115" y2="42"/>
@@ -451,7 +453,7 @@ print(F.gelu(x))
 ```
 
 <figure class="dg">
-<svg viewBox="0 0 480 252" role="img" aria-label="GELU and ReLU from x = -3 to 3. GELU follows x for large x, dips slightly below zero for small negatives, lowest marked point GELU(-1) = -0.159, and fades to 0 for large negatives.">
+<svg viewBox="0 0 480 252" role="img" aria-label="GELU and ReLU from x = -3 to 3. GELU follows x for large x, dips slightly below zero for small negatives, lowest marked point GELU(-1) = -0.159, and fades to 0 for large negatives."><title>GELU and ReLU from x = -3 to 3. GELU follows x for large x, dips slightly below zero for small negatives, lowest marked point GELU(-1) = -0.159, and fades to 0 for large negatives.</title><desc>GELU eases the gate shut: near zero it bends smoothly and lets small negatives through a little.</desc>
 <defs><marker id="b0701g1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <line class="gr" x1="50" y1="190" x2="430" y2="190"/>
 <line class="gr" x1="240" y1="222" x2="240" y2="32"/>
@@ -516,7 +518,7 @@ print(F.softmax(logits / 2.0, dim=0))  # flat:   [0.457, 0.278, 0.265]
 ```
 
 <figure class="dg">
-<svg viewBox="0 0 480 266" role="img" aria-label="Softmax of logits 2.0, 1.0, 0.1 at three temperatures. T = 0.5 gives 0.836, 0.113, 0.051. T = 1 gives 0.659, 0.242, 0.099. T = 2 gives 0.457, 0.278, 0.265.">
+<svg viewBox="0 0 480 266" role="img" aria-label="Softmax of logits 2.0, 1.0, 0.1 at three temperatures. T = 0.5 gives 0.836, 0.113, 0.051. T = 1 gives 0.659, 0.242, 0.099. T = 2 gives 0.457, 0.278, 0.265."><title>Softmax of logits 2.0, 1.0, 0.1 at three temperatures. T = 0.5 gives 0.836, 0.113, 0.051. T = 1 gives 0.659, 0.242, 0.099. T = 2 gives 0.457, 0.278, 0.265.</title><desc>Low temperature sharpens the distribution toward the top logit; high temperature flattens it.</desc>
 <text class="h" x="20" y="22">softmax(logits / T)</text>
 <text class="s m" x="220" y="22">logits 2.0, 1.0, 0.1</text>
 <line class="gr" x1="20" y1="200" x2="460" y2="200"/>

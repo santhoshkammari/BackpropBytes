@@ -10,7 +10,7 @@
 `functools.partial(f, *args, **keywords)` returns an object that, when called, behaves like `f(*args, *new_args, **new_kw)` — the memoized arguments are prepended, the new ones appended, the keywords merged (new overrides memoized it is). Parameterize a function without writing a closure.
 
 <figure class="dg">
-<svg viewBox="0 0 500 228" role="img" aria-label="partial merge table. Stored args (1, 2) plus call args (5,) give (1, 2, 5). Stored keywords c=3, d=4 updated with call keyword d=9 give c=3, d=9.">
+<svg viewBox="0 0 500 228" role="img" aria-label="partial merge table. Stored args (1, 2) plus call args (5,) give (1, 2, 5). Stored keywords c=3, d=4 updated with call keyword d=9 give c=3, d=9."><title>partial merge table. Stored args (1, 2) plus call args (5,) give (1, 2, 5). Stored keywords c=3, d=4 updated with call keyword d=9 give c=3, d=9.</title><desc>Stored positional args go first and call args are added after; call keywords update the stored ones, so d=9 wins.</desc>
 <text class="s mono" x="20" y="24">p = partial(f, 1, 2, c=3, d=4)</text>
 <text class="s mono" x="20" y="44">p(5, d=9)  →  f(1, 2, 5, c=3, d=9)</text>
 <text class="s m" x="175" y="78" text-anchor="middle">stored in p</text>
@@ -53,7 +53,7 @@
 - The note that nested partials merge: `partial(partial(f, 1), 2)` → `_partial_new` flattens `tot_args = (1, 2)`.
 
 <figure class="dg">
-<svg viewBox="0 0 480 200" role="img" aria-label="A partial wrapping another partial: the outer one has args (2,) and the inner one has func f and args (1,). CPython flattens them into one partial with func f and args (1, 2).">
+<svg viewBox="0 0 480 200" role="img" aria-label="A partial wrapping another partial: the outer one has args (2,) and the inner one has func f and args (1,). CPython flattens them into one partial with func f and args (1, 2)."><title>A partial wrapping another partial: the outer one has args (2,) and the inner one has func f and args (1,). CPython flattens them into one partial with func f and args (1, 2).</title><desc>Wrapping a partial in a partial does not stack layers: the args merge into one object that calls f directly.</desc>
 <defs><marker id="d044a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="s mono" x="20" y="24">q = partial(partial(f, 1), 2)</text>
 <rect class="bx" x="20" y="44" width="210" height="140" rx="6"/>
@@ -83,7 +83,7 @@
 - **Method support:** `partial.__get__` returns `MethodType(self, obj)` — partial objects work in classes.
 
 <figure class="dg">
-<svg viewBox="0 0 480 212" role="img" aria-label="partial(pow, Placeholder, 2) stores a hole and the value 2. Calling p(5) puts 5 into the hole, so it runs pow(5, 2), which is 25.">
+<svg viewBox="0 0 480 212" role="img" aria-label="partial(pow, Placeholder, 2) stores a hole and the value 2. Calling p(5) puts 5 into the hole, so it runs pow(5, 2), which is 25."><title>partial(pow, Placeholder, 2) stores a hole and the value 2. Calling p(5) puts 5 into the hole, so it runs pow(5, 2), which is 25.</title><desc>Placeholder leaves a hole in the stored args; the first call argument fills it, so p(5) becomes pow(5, 2).</desc>
 <defs><marker id="d044b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="d044c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="s mono" x="20" y="24">p = partial(pow, Placeholder, 2)   # 3.14+</text>
 <text class="s m" x="20" y="69">call</text>

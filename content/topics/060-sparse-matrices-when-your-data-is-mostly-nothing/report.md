@@ -68,7 +68,7 @@ Sparse matrices: when most entries are zero, store only the nonzero ones. CSR (C
 4. All conversions are linear time.
 
 <figure class="dg">
-<svg viewBox="0 0 480 300" role="img" aria-label="A 4 by 4 matrix with 5 nonzeros. COO stores row 0 0 1 2 2, col 0 3 2 1 3, data 5 1 2 3 4. CSR stores indptr 0 2 3 5 5, indices 0 3 2 1 3, data 5 1 2 3 4. Row 2 is highlighted: indptr 3 and 5 mark its entries at k 3 and 4.">
+<svg viewBox="0 0 480 300" role="img" aria-label="A 4 by 4 matrix with 5 nonzeros. COO stores row 0 0 1 2 2, col 0 3 2 1 3, data 5 1 2 3 4. CSR stores indptr 0 2 3 5 5, indices 0 3 2 1 3, data 5 1 2 3 4. Row 2 is highlighted: indptr 3 and 5 mark its entries at k 3 and 4."><title>A 4 by 4 matrix with 5 nonzeros. COO stores row 0 0 1 2 2, col 0 3 2 1 3, data 5 1 2 3 4. CSR stores indptr 0 2 3 5 5, indices 0 3 2 1 3, data 5 1 2 3 4. Row 2 is highlighted: indptr 3 and 5 mark its entries at k 3 and 4.</title><desc>COO keeps one (row, col, value) triple per nonzero; CSR replaces the row list with indptr, so row i is the slice from indptr[i] to indptr[i+1]. Highlighted: row 2.</desc>
 <text class="h" x="20" y="22">One matrix, two formats</text>
 <text class="s m" x="96" y="52" text-anchor="middle">dense 4×4</text>
 <text class="s m" x="28" y="84" text-anchor="middle">0</text>
@@ -197,7 +197,7 @@ Sparse matrices: when most entries are zero, store only the nonzero ones. CSR (C
 
 
 <figure class="dg">
-<svg viewBox="0 0 480 300" role="img" aria-label="Squares drawn to scale by area: a dense 100,000 by 100,000 float32 matrix needs 40 GB; the CSR form with 10 million nonzeros needs about 80 MB: 40 MB data, 40 MB column indices, 0.4 MB indptr.">
+<svg viewBox="0 0 480 300" role="img" aria-label="Squares drawn to scale by area: a dense 100,000 by 100,000 float32 matrix needs 40 GB; the CSR form with 10 million nonzeros needs about 80 MB: 40 MB data, 40 MB column indices, 0.4 MB indptr."><title>Squares drawn to scale by area: a dense 100,000 by 100,000 float32 matrix needs 40 GB; the CSR form with 10 million nonzeros needs about 80 MB: 40 MB data, 40 MB column indices, 0.4 MB indptr.</title><desc>Drawn to scale by area: the dense matrix is about 500 times bigger than its CSR form, and the values are only half of the CSR bytes.</desc>
 <text class="h" x="20" y="22">100,000 × 100,000, nnz = 1e7</text>
 <rect class="bxw" x="20" y="40" width="200" height="200"/>
 <text x="120" y="130" text-anchor="middle">dense</text>
@@ -229,7 +229,7 @@ Sparse matrices: when most entries are zero, store only the nonzero ones. CSR (C
 - `csr @ coo` = CSR (COO counted as CSR under the hood).
 
 <figure class="dg">
-<svg viewBox="0 0 480 306" role="img" aria-label="CSR times x with x = 1 2 3 4, row 2. indptr gives k from 3 to 4. k 3: data 3 times x at index 1, which is 2, gives 6. k 4: data 4 times x at index 3, which is 4, gives 16. y at row 2 is 22; full y is 9 6 22 0.">
+<svg viewBox="0 0 480 306" role="img" aria-label="CSR times x with x = 1 2 3 4, row 2. indptr gives k from 3 to 4. k 3: data 3 times x at index 1, which is 2, gives 6. k 4: data 4 times x at index 3, which is 4, gives 16. y at row 2 is 22; full y is 9 6 22 0."><title>CSR times x with x = 1 2 3 4, row 2. indptr gives k from 3 to 4. k 3: data 3 times x at index 1, which is 2, gives 6. k 4: data 4 times x at index 3, which is 4, gives 16. y at row 2 is 22; full y is 9 6 22 0.</title><desc>The row loop reads only the nonzeros of row 2: two multiplies, not four.</desc>
 <defs><marker id="d088cam" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="22">csr @ x, row 2 (x = [1, 2, 3, 4])</text>
 <text class="s mono m" x="20" y="46">for k in indptr[i] .. indptr[i+1]−1:</text>

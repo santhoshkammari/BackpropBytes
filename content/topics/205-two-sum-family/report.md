@@ -38,7 +38,7 @@ def two_sum(nums, target):
 Worked: `nums = [2, 7, 9], target = 9`. i=0, x=2, y=7, not seen → seen={2:0}. i=1, x=7, y=2, **seen at 0 → return [0, 1]**. Two iterations, O(n). (AlgoMonster.)
 
 <figure class="dg">
-<svg viewBox="0 0 460 236" role="img" aria-label="Two Sum on 2, 7, 9 with target 9. At i = 0, x = 2 needs 7, not in seen, so store 2 at index 0. At i = 1, x = 7 needs 2, which is in seen at index 0, so return [0, 1].">
+<svg viewBox="0 0 460 236" role="img" aria-label="Two Sum on 2, 7, 9 with target 9. At i = 0, x = 2 needs 7, not in seen, so store 2 at index 0. At i = 1, x = 7 needs 2, which is in seen at index 0, so return [0, 1]."><title>Two Sum on 2, 7, 9 with target 9. At i = 0, x = 2 needs 7, not in seen, so store 2 at index 0. At i = 1, x = 7 needs 2, which is in seen at index 0, so return [0, 1].</title><desc>Each step asks the map one question: have I already seen the number that completes the pair?</desc>
 <defs><marker id="d204am" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="24">nums = [2, 7, 9], target = 9</text>
 <text class="s m" x="185" y="48" text-anchor="middle">i=0</text>
@@ -83,7 +83,7 @@ def two_sum_sorted(nums, target):
 ```
 
 <figure class="dg">
-<svg viewBox="0 0 440 248" role="img" aria-label="Two Sum Sorted on 1, 3, 4, 5, 8 with target 8. 1 + 8 = 9 is too big, so right moves left. 1 + 5 = 6 is too small, so left moves right. 3 + 5 = 8 is found at indexes 1 and 3.">
+<svg viewBox="0 0 440 248" role="img" aria-label="Two Sum Sorted on 1, 3, 4, 5, 8 with target 8. 1 + 8 = 9 is too big, so right moves left. 1 + 5 = 6 is too small, so left moves right. 3 + 5 = 8 is found at indexes 1 and 3."><title>Two Sum Sorted on 1, 3, 4, 5, 8 with target 8. 1 + 8 = 9 is too big, so right moves left. 1 + 5 = 6 is too small, so left moves right. 3 + 5 = 8 is found at indexes 1 and 3.</title><desc>Too big moves the right pointer in, too small moves the left pointer in; the pointers only ever move toward each other.</desc>
 <text class="h" x="20" y="22">nums = [1, 3, 4, 5, 8], target = 8</text>
 <rect class="bxa" x="20" y="40" width="44" height="28" rx="0"/>
 <text class="mono" x="42" y="59" text-anchor="middle">1</text>
@@ -188,7 +188,7 @@ Complexity: **O(n²)** time — "sorting takes O(n log n), and the main loop run
 Worked: `[-4, -1, -1, 0, 1, 2]` (sorted). i=0 (−4): pair target = 4; sweep finds none. i=1 (−1): pair target = 1 → `[-1, -1, 2]` (then left skips the duplicate −1), and `[-1, 0, 1]`. i=2 (−1): duplicate of i=1's value → skip. i=3 (0): pair target = 0 → no pair. Result `[[-1, -1, 2], [-1, 0, 1]]`. (AlgoMonster.)
 
 <figure class="dg">
-<svg viewBox="0 0 500 360" role="img" aria-label="Three Sum on sorted -4, -1, -1, 0, 1, 2. i = 0 fixes -4: no pair reaches 4. i = 1 fixes -1: finds [-1, -1, 2] then [-1, 0, 1]. i = 2 is -1 again and is skipped. i = 3 fixes 0: 1 + 2 = 3 is too big and the pointers meet.">
+<svg viewBox="0 0 500 360" role="img" aria-label="Three Sum on sorted -4, -1, -1, 0, 1, 2. i = 0 fixes -4: no pair reaches 4. i = 1 fixes -1: finds [-1, -1, 2] then [-1, 0, 1]. i = 2 is -1 again and is skipped. i = 3 fixes 0: 1 + 2 = 3 is too big and the pointers meet."><title>Three Sum on sorted -4, -1, -1, 0, 1, 2. i = 0 fixes -4: no pair reaches 4. i = 1 fixes -1: finds [-1, -1, 2] then [-1, 0, 1]. i = 2 is -1 again and is skipped. i = 3 fixes 0: 1 + 2 = 3 is too big and the pointers meet.</title><desc>Each fixed value i starts a two-pointer sweep on the cells to its right; a repeated value of i is skipped.</desc>
 <text class="s m" x="80" y="30" text-anchor="middle">0</text>
 <text class="s m" x="120" y="30" text-anchor="middle">1</text>
 <text class="s m" x="160" y="30" text-anchor="middle">2</text>
@@ -292,7 +292,7 @@ Concrete shape:
 - **K-Sum:** K−2 nested fix loops, two-pointer the last two → O(n^(K-1))
 
 <figure class="dg">
-<svg viewBox="0 0 480 270" role="img" aria-label="2-Sum is one pair scan, O(n). 3-Sum wraps it in one loop over i, O(n squared). 4-Sum wraps it in loops over i and j, O(n cubed). K-Sum uses K minus 2 loops around the pair scan.">
+<svg viewBox="0 0 480 270" role="img" aria-label="2-Sum is one pair scan, O(n). 3-Sum wraps it in one loop over i, O(n squared). 4-Sum wraps it in loops over i and j, O(n cubed). K-Sum uses K minus 2 loops around the pair scan."><title>2-Sum is one pair scan, O(n). 3-Sum wraps it in one loop over i, O(n squared). 4-Sum wraps it in loops over i and j, O(n cubed). K-Sum uses K minus 2 loops around the pair scan.</title><desc>Each fixed element adds one loop around the same O(n) pair scan, so each step up in K multiplies the work by n.</desc>
 <text class="h" x="85" y="26" text-anchor="middle">2-Sum</text>
 <rect class="bxa" x="35" y="140" width="100" height="44" rx="6"/>
 <text class="s ac" x="85" y="160" text-anchor="middle">two</text>

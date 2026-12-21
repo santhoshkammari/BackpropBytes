@@ -10,7 +10,7 @@
 einsum turns a contraction into a label string: each letter labels a dimension of an operand, repeated letters multiply the values along that axis, letters omitted from the output are summed, and the output indices define both shape and order. `'ij,jk->ik'` is matmul; `'ii'` is the trace; `'i,j->ij'` is the outer product; `'i->'` is a sum; `'ij->ji'` is a transpose. In implicit mode the output is alphabetical; explicit mode with `->` sets the output order. The ellipsis `...` enables broadcasting (`'...i->...'` is `np.sum(a, axis=-1)`), and a leftmost product is spelled `'ij...,jk...->ik...'`. tensordot is the same operation: `np.tensordot(a,b,axes=([1,0],[0,1]))` matches `np.einsum('ijk,jil->kl', a, b)`. The practical statement: einsum is a compact tensor-contraction language for common operations, suitable for 3+ dimensions where `transpose + reshape + sum` gets hard to read. Performance: built-in einsum without `optimize=True` is not always BLAS-fast; `optimize=True` activates the contraction path via tensordot.
 
 <figure class="dg">
-<svg viewBox="0 0 420 240" role="img" aria-label="The string ij,jk-&gt;ik. j appears in both inputs and not in the output, so values along j are multiplied and summed. i and k stay and give the output shape (i, k). Row 0 of A and column 0 of B combine into C[0,0].">
+<svg viewBox="0 0 420 240" role="img" aria-label="The string ij,jk-&gt;ik. j appears in both inputs and not in the output, so values along j are multiplied and summed. i and k stay and give the output shape (i, k). Row 0 of A and column 0 of B combine into C[0,0]."><title>The string ij,jk-&gt;ik. j appears in both inputs and not in the output, so values along j are multiplied and summed. i and k stay and give the output shape (i, k). Row 0 of A and column 0 of B combine into C[0,0].</title><desc>In 'ij,jk-&gt;ik' the shared letter j is multiplied and summed away; the kept letters i and k name the output axes.</desc>
 <defs><marker id="d122aa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="l mono ac" x="210" y="30" text-anchor="middle">'ij,jk-&gt;ik'</text>
 <text class="s" x="210" y="56" text-anchor="middle">j in both inputs, not in output → sum</text>
@@ -56,7 +56,7 @@ einsum turns a contraction into a label string: each letter labels a dimension o
 - Tensor contraction: "np.einsum('ijk,jil->kl', a, b)" equals "np.tensordot(a,b, axes=([1,0],[0,1]))".
 
 <figure class="dg">
-<svg viewBox="0 0 420 262" role="img" aria-label="a has axes i j k and b has axes j i l. tensordot with axes ([1,0],[0,1]) pairs a&#x27;s axis 1 (j) with b&#x27;s axis 0 (j) and a&#x27;s axis 0 (i) with b&#x27;s axis 1 (i). The paired axes are summed; k and l stay and form the result (k, l). This is einsum ijk,jil-&gt;kl.">
+<svg viewBox="0 0 420 262" role="img" aria-label="a has axes i j k and b has axes j i l. tensordot with axes ([1,0],[0,1]) pairs a&#x27;s axis 1 (j) with b&#x27;s axis 0 (j) and a&#x27;s axis 0 (i) with b&#x27;s axis 1 (i). The paired axes are summed; k and l stay and form the result (k, l). This is einsum ijk,jil-&gt;kl."><title>a has axes i j k and b has axes j i l. tensordot with axes ([1,0],[0,1]) pairs a's axis 1 (j) with b's axis 0 (j) and a's axis 0 (i) with b's axis 1 (i). The paired axes are summed; k and l stay and form the result (k, l). This is einsum ijk,jil-&gt;kl.</title><desc>tensordot names axis numbers to pair; einsum names the same pairs with shared letters; the leftover axes k and l form the result.</desc>
 <defs><marker id="d122ba" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="s mono ac" x="20" y="22">tensordot(a, b, axes=([1,0],[0,1]))</text>
 <text class="mono" x="60" y="72">a</text>
@@ -102,7 +102,7 @@ einsum turns a contraction into a label string: each letter labels a dimension o
 - Rosetta Stone: `('i,i->i', A, B)` = element-wise; `('i,i', A, B)` = inner; `('i,j->ij', A, B)` = outer; `('ii', A)` = trace; `('ij,jk', A, B)` = matmul; `('ii->i', A)` = diag.
 
 <figure class="dg">
-<svg viewBox="0 0 420 200" role="img" aria-label="Left: ii-&gt; on a 3 by 3 matrix picks the diagonal a00 a11 a22 and sums it, the trace. Right: i,j-&gt;ij with vectors a and b has no repeated letter, so nothing is summed; cell (i, j) holds ai times bj, the outer product.">
+<svg viewBox="0 0 420 200" role="img" aria-label="Left: ii-&gt; on a 3 by 3 matrix picks the diagonal a00 a11 a22 and sums it, the trace. Right: i,j-&gt;ij with vectors a and b has no repeated letter, so nothing is summed; cell (i, j) holds ai times bj, the outer product."><title>Left: ii-&gt; on a 3 by 3 matrix picks the diagonal a00 a11 a22 and sums it, the trace. Right: i,j-&gt;ij with vectors a and b has no repeated letter, so nothing is summed; cell (i, j) holds ai times bj, the outer product.</title><desc>A letter repeated inside one operand walks the diagonal; letters that never repeat give every pair, with no sum.</desc>
 <text class="s mono ac" x="105" y="24" text-anchor="middle">'ii-&gt;'  trace</text>
 <rect class="bxa" x="54" y="40" width="34" height="30"/>
 <text class="s mono" x="71" y="59.32" text-anchor="middle">a00</text>

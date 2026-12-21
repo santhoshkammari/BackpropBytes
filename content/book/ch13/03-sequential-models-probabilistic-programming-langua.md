@@ -8,6 +8,8 @@ Sequential models track a hidden state that changes over time, using noisy obser
 ## Picture
 ```mermaid
 flowchart LR
+    accTitle: Sequential Models & Probabilistic Programming Languages
+    accDescr: Flowchart: Predict next state uncertainty grows; Observe noisy data; Correct with Bayes uncertainty shrinks; HMM discrete states forward, Viterbi, Baum-Welch; Kalman filter ...
   P["Predict next state<br/>uncertainty grows"] --> O["Observe noisy data"]
   O --> C["Correct with Bayes<br/>uncertainty shrinks"]
   C -->|"posterior becomes next prior"| P
@@ -64,7 +66,7 @@ Initial distribution π:  Sunny = 0.5, Rainy = 0.5
 ```
 
 <figure class="dg">
-<svg viewBox="0 0 480 330" role="img" aria-label="HMM for the shop: hidden states Sunny and Rainy. Sunny stays sunny 0.7 and turns rainy 0.3; Rainy stays rainy 0.6 and turns sunny 0.4. Sunny emits Low 0.1, Medium 0.3, High 0.6; Rainy emits Low 0.6, Medium 0.3, High 0.1.">
+<svg viewBox="0 0 480 330" role="img" aria-label="HMM for the shop: hidden states Sunny and Rainy. Sunny stays sunny 0.7 and turns rainy 0.3; Rainy stays rainy 0.6 and turns sunny 0.4. Sunny emits Low 0.1, Medium 0.3, High 0.6; Rainy emits Low 0.6, Medium 0.3, High 0.1."><title>HMM for the shop: hidden states Sunny and Rainy. Sunny stays sunny 0.7 and turns rainy 0.3; Rainy stays rainy 0.6 and turns sunny 0.4. Sunny emits Low 0.1, Medium 0.3, High 0.6; Rainy emits Low 0.6, Medium 0.3, High 0.1.</title><desc>Top: the hidden weather and its transition odds. Bottom: the sales each weather tends to produce.</desc>
 <defs><marker id="b1303aa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <circle class="bxa" cx="130" cy="100" r="40"/>
 <circle class="bx" cx="350" cy="100" r="40"/>
@@ -124,7 +126,7 @@ Trace it by hand for three-day sequence: High, Medium, Low.
 Total probability of observation sequence is sum of final forward probabilities: 0.006 + 0.025 = 0.031. That is likelihood of High, Medium, Low under weather model.
 
 <figure class="dg">
-<svg viewBox="0 0 480 290" role="img" aria-label="Forward trellis for High, Medium, Low. Sunny: 0.30, 0.069, 0.006. Rainy: 0.05, 0.036, 0.025. Every state feeds every next state.">
+<svg viewBox="0 0 480 290" role="img" aria-label="Forward trellis for High, Medium, Low. Sunny: 0.30, 0.069, 0.006. Rainy: 0.05, 0.036, 0.025. Every state feeds every next state."><title>Forward trellis for High, Medium, Low. Sunny: 0.30, 0.069, 0.006. Rainy: 0.05, 0.036, 0.025. Every state feeds every next state.</title><desc>Each box sums the arrows coming in, then multiplies by the chance of that day’s sales; Rainy wins by day 3.</desc>
 <defs><marker id="b1303ba" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="s m" x="110" y="24" text-anchor="middle">day 1</text>
 <text class="h" x="110" y="42" text-anchor="middle">High</text>
@@ -191,7 +193,7 @@ Trace weather example with same observations: High, Medium, Low.
 **Trace back:** Day 3 winner is Rainy (0.011 > 0.0044). Best predecessor at day 2 was Sunny. Sunny’s best predecessor at day 1 was Sunny. Most likely weather sequence: **Sunny → Sunny → Rainy**.
 
 <figure class="dg">
-<svg viewBox="0 0 480 290" role="img" aria-label="Viterbi trellis. Sunny: 0.30, 0.063, 0.0044. Rainy: 0.05, 0.027, 0.011. Every best predecessor is Sunny. The best path is Sunny, Sunny, Rainy.">
+<svg viewBox="0 0 480 290" role="img" aria-label="Viterbi trellis. Sunny: 0.30, 0.063, 0.0044. Rainy: 0.05, 0.027, 0.011. Every best predecessor is Sunny. The best path is Sunny, Sunny, Rainy."><title>Viterbi trellis. Sunny: 0.30, 0.063, 0.0044. Rainy: 0.05, 0.027, 0.011. Every best predecessor is Sunny. The best path is Sunny, Sunny, Rainy.</title><desc>Keep only the best arrow into each box, then trace back from the winner: Sunny → Sunny → Rainy.</desc>
 <defs><marker id="b1303ca" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="b1303cb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="s m" x="110" y="24" text-anchor="middle">day 1</text>
 <text class="h" x="110" y="42" text-anchor="middle">High</text>
@@ -291,7 +293,7 @@ Kalman gain, K, is number between 0 and 1 (in 1D case). When K is near 1, trust 
 After update, uncertainty *shrinks*. Bell curve narrows. Then cycle repeats. Predict (uncertainty grows), update (uncertainty shrinks), predict, update. Same predict-observe-correct loop as HMMs, now in continuous domain.
 
 <figure class="dg">
-<svg viewBox="0 0 480 300" role="img" aria-label="Kalman update on a temperature axis. Prediction centered at 22 degrees, measurement at 25 degrees, equal spread. With gain K = 0.5 the update lands at 23.5 degrees with a narrower curve.">
+<svg viewBox="0 0 480 300" role="img" aria-label="Kalman update on a temperature axis. Prediction centered at 22 degrees, measurement at 25 degrees, equal spread. With gain K = 0.5 the update lands at 23.5 degrees with a narrower curve."><title>Kalman update on a temperature axis. Prediction centered at 22 degrees, measurement at 25 degrees, equal spread. With gain K = 0.5 the update lands at 23.5 degrees with a narrower curve.</title><desc>The update sits between prediction and measurement and is narrower than both.</desc>
 <path class="ln" d="M30,190 H450"/>
 <path class="ln" d="M62.3,190 v5"/>
 <text class="s m" x="62.3077" y="210" text-anchor="middle">18</text>
@@ -366,7 +368,7 @@ print(f"Noise reduction:       {(1 - mse_filtered/mse_raw)*100:.0f}%")
 ```
 
 <figure class="dg">
-<svg viewBox="0 0 480 280" role="img" aria-label="Uncertainty P over 8 steps of the code above, with Q 0.25 and R 9. Each predict raises P by 0.25, each update cuts it by a factor 1 minus K. P settles between about 1.35 and 1.6, and K settles near 0.15.">
+<svg viewBox="0 0 480 280" role="img" aria-label="Uncertainty P over 8 steps of the code above, with Q 0.25 and R 9. Each predict raises P by 0.25, each update cuts it by a factor 1 minus K. P settles between about 1.35 and 1.6, and K settles near 0.15."><title>Uncertainty P over 8 steps of the code above, with Q 0.25 and R 9. Each predict raises P by 0.25, each update cuts it by a factor 1 minus K. P settles between about 1.35 and 1.6, and K settles near 0.15.</title><desc>Predict pushes uncertainty up, update pulls it down; with a noisy sensor (R = 9) the gain stays small, about 0.15.</desc>
 <path class="ln" d="M60,40 V200 H456"/>
 <path class="ln" d="M55,178.0 h5"/>
 <text class="s m" x="51" y="182" text-anchor="end">1.0</text>
@@ -416,7 +418,7 @@ Useful analogy: cat in dark warehouse. You can’t see anything, but you have mi
 Over time, particles converge on cat’s true location, even if multiple spots were plausible at start. Posterior can be multimodal, heavy-tailed, whatever. Particles don’t care.
 
 <figure class="dg">
-<svg viewBox="0 0 480 300" role="img" aria-label="Particle filter in four rows: particles spread evenly; particles near the meow get big weights; resampling copies heavy particles and drops light ones; each particle then takes a small random step.">
+<svg viewBox="0 0 480 300" role="img" aria-label="Particle filter in four rows: particles spread evenly; particles near the meow get big weights; resampling copies heavy particles and drops light ones; each particle then takes a small random step."><title>Particle filter in four rows: particles spread evenly; particles near the meow get big weights; resampling copies heavy particles and drops light ones; each particle then takes a small random step.</title><desc>Weight by how well each particle explains the meow, copy the heavy ones, drop the light ones, then move.</desc>
 <text class="s" x="10" y="55">1 scatter</text>
 <path class="gr" d="M104,70 H466"/>
 <text class="s" x="10" y="111">2 weight</text>
@@ -686,7 +688,7 @@ print(f"\nTrue intercept: 10, True slope: 2.5, True noise: 8")
 ```
 
 <figure class="dg">
-<svg viewBox="0 0 480 360" role="img" aria-label="PyMC model. You write the forward story: priors for intercept, slope and noise, then expected sales equals intercept plus slope times temperature, then sales are Normal around it and are observed. pm.sample runs NUTS backward to give posterior draws of intercept, slope and noise.">
+<svg viewBox="0 0 480 360" role="img" aria-label="PyMC model. You write the forward story: priors for intercept, slope and noise, then expected sales equals intercept plus slope times temperature, then sales are Normal around it and are observed. pm.sample runs NUTS backward to give posterior draws of intercept, slope and noise."><title>PyMC model. You write the forward story: priors for intercept, slope and noise, then expected sales equals intercept plus slope times temperature, then sales are Normal around it and are observed. pm.sample runs NUTS backward to give posterior draws of intercept, slope and noise.</title><desc>You write the story forward, from priors to data; pm.sample runs it backward, from data to posterior.</desc>
 <defs><marker id="b1303ga" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="b1303gb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h ac" x="10" y="22">you write (forward)</text>
 <rect class="bxa" x="10" y="36" width="140" height="46" rx="5"/>
@@ -828,7 +830,7 @@ There are two fundamentally different kinds of uncertainty. Confuse them, get ba
 Well-calibrated uncertainty system reports both. It says: “For tomorrow at 20°C, predict 42 ± 8 cones (mostly aleatoric noise), but for next week at 38°C, predict 55 ± 25 cones (mostly epistemic uncertainty because I’ve never seen that temperature).”
 
 <figure class="dg">
-<svg viewBox="0 0 480 320" role="img" aria-label="Predicted cone sales against temperature. Data sits between 10 and 30 degrees, where the band is narrow, about plus or minus 8 at 20 degrees. At 38 degrees, with no data, the band widens to plus or minus 25.">
+<svg viewBox="0 0 480 320" role="img" aria-label="Predicted cone sales against temperature. Data sits between 10 and 30 degrees, where the band is narrow, about plus or minus 8 at 20 degrees. At 38 degrees, with no data, the band widens to plus or minus 25."><title>Predicted cone sales against temperature. Data sits between 10 and 30 degrees, where the band is narrow, about plus or minus 8 at 20 degrees. At 38 degrees, with no data, the band widens to plus or minus 25.</title><desc>Inside the data the band is thin noise (aleatoric); outside it the band balloons because the model is guessing (epistemic).</desc>
 <path class="fa" opacity="0.15" d="M50.0,136.4 L54.6,137.8 L59.1,139.2 L63.7,140.6 L68.2,142.0 L72.8,143.4 L77.3,144.8 L81.9,146.2 L86.4,147.6 L91.0,149.0 L95.6,150.4 L100.1,151.8 L104.7,153.2 L109.2,154.6 L113.8,156.0 L118.3,157.4 L122.9,158.8 L127.4,160.2 L132.0,161.6 L136.6,163.0 L141.1,164.4 L145.7,163.7 L150.2,163.0 L154.8,162.3 L159.3,161.6 L163.9,160.8 L168.4,160.1 L173.0,159.4 L177.6,158.7 L182.1,157.9 L186.7,157.2 L191.2,156.5 L195.8,155.8 L200.3,155.1 L204.9,154.3 L209.4,153.6 L214.0,152.9 L218.6,152.2 L223.1,151.4 L227.7,150.7 L232.2,150.0 L236.8,149.3 L241.3,148.6 L245.9,147.8 L250.4,147.1 L255.0,146.4 L259.6,145.7 L264.1,144.9 L268.7,144.2 L273.2,143.5 L277.8,142.8 L282.3,142.1 L286.9,141.3 L291.4,140.6 L296.0,139.9 L300.6,139.2 L305.1,138.4 L309.7,137.7 L314.2,137.0 L318.8,136.3 L323.3,135.6 L327.9,132.7 L332.4,129.9 L337.0,127.0 L341.6,124.2 L346.1,121.3 L350.7,118.5 L355.2,115.6 L359.8,112.8 L364.3,109.9 L368.9,107.1 L373.4,104.2 L378.0,101.4 L382.6,98.5 L387.1,95.7 L391.7,92.8 L396.2,90.0 L400.8,87.2 L405.3,84.3 L409.9,81.5 L414.4,78.6 L419.0,75.8 L423.6,72.9 L428.1,70.1 L432.7,67.2 L437.2,64.4 L441.8,61.5 L446.3,58.7 L450.9,55.8 L455.4,53.0 L460.0,50.1 L460.0,209.6 L455.4,208.2 L450.9,206.8 L446.3,205.4 L441.8,204.0 L437.2,202.6 L432.7,201.2 L428.1,199.8 L423.6,198.4 L419.0,197.0 L414.4,195.6 L409.9,194.2 L405.3,192.8 L400.8,191.4 L396.2,190.0 L391.7,188.6 L387.1,187.2 L382.6,185.8 L378.0,184.4 L373.4,183.0 L368.9,181.6 L364.3,180.2 L359.8,178.8 L355.2,177.4 L350.7,176.0 L346.1,174.6 L341.6,173.2 L337.0,171.8 L332.4,170.4 L327.9,169.0 L323.3,167.6 L318.8,168.3 L314.2,169.0 L309.7,169.7 L305.1,170.4 L300.6,171.2 L296.0,171.9 L291.4,172.6 L286.9,173.3 L282.3,174.1 L277.8,174.8 L273.2,175.5 L268.7,176.2 L264.1,176.9 L259.6,177.7 L255.0,178.4 L250.4,179.1 L245.9,179.8 L241.3,180.6 L236.8,181.3 L232.2,182.0 L227.7,182.7 L223.1,183.4 L218.6,184.2 L214.0,184.9 L209.4,185.6 L204.9,186.3 L200.3,187.1 L195.8,187.8 L191.2,188.5 L186.7,189.2 L182.1,189.9 L177.6,190.7 L173.0,191.4 L168.4,192.1 L163.9,192.8 L159.3,193.6 L154.8,194.3 L150.2,195.0 L145.7,195.7 L141.1,196.4 L136.6,199.3 L132.0,202.1 L127.4,205.0 L122.9,207.8 L118.3,210.7 L113.8,213.5 L109.2,216.4 L104.7,219.2 L100.1,222.1 L95.6,224.9 L91.0,227.8 L86.4,230.6 L81.9,233.5 L77.3,236.3 L72.8,239.2 L68.2,242.0 L63.7,244.8 L59.1,247.7 L54.6,250.5 L50.0,253.4 Z"/>
 <path class="la" d="M50.0,194.9 L70.5,191.6 L91.0,188.4 L111.5,185.1 L132.0,181.9 L152.5,178.6 L173.0,175.4 L193.5,172.1 L214.0,168.9 L234.5,165.6 L255.0,162.4 L275.5,159.1 L296.0,155.9 L316.5,152.6 L337.0,149.4 L357.5,146.1 L378.0,142.9 L398.5,139.6 L419.0,136.4 L439.5,133.1 L460.0,129.9"/>
 <path class="ln" d="M50,30 V250 H464"/>

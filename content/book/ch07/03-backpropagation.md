@@ -8,6 +8,8 @@ Backprop = chain rule run backward through the network. One backward pass gives 
 
 ```mermaid
 flowchart LR
+    accTitle: Backpropagation
+    accDescr: Flowchart: Inputs x1, x2; z = w·x + b; ReLU gate; z3 = v·h + b3; sigmoid gives ŷ; BCE loss; ...
   X["Inputs x1, x2"] --> Z1["z = w·x + b"]
   Z1 --> H["ReLU gate"]
   H --> Z3["z3 = v·h + b3"]
@@ -39,7 +41,7 @@ GPT-3 has 175 billion parameters. That means 175 billion forward passes per trai
 Backpropagation computes gradient of loss with respect to *every weight in network* in two passes — one forward, one backward. Total cost ≈ 2× one forward pass, whether network has nine parameters or nine billion. Not minor optimization. Reason deep learning exists.
 
 <figure class="dg">
-<svg viewBox="0 0 480 216" role="img" aria-label="Numerical differentiation needs n + 1 forward passes, 175 billion for GPT-3. Backprop needs one forward pass and one backward pass, about 2 times one forward pass, for any n.">
+<svg viewBox="0 0 480 216" role="img" aria-label="Numerical differentiation needs n + 1 forward passes, 175 billion for GPT-3. Backprop needs one forward pass and one backward pass, about 2 times one forward pass, for any n."><title>Numerical differentiation needs n + 1 forward passes, 175 billion for GPT-3. Backprop needs one forward pass and one backward pass, about 2 times one forward pass, for any n.</title><desc>Wiggling weights costs one pass per weight; backprop gets every gradient for about two passes.</desc>
 <defs><marker id="b0703a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="10" y="22">wiggle each weight: n + 1 passes</text>
 <rect class="bxw" x="10" y="36" width="28" height="30" rx="3"/>
@@ -121,7 +123,7 @@ L = −[y·log(ŷ) + (1−y)·log(1−ŷ)] = −log(0.6295) ≈ 0.4629
 Network predicted 0.63 when answer was 1. Not terrible. Still wrong. Loss = 0.4629. Every intermediate value — z₁, z₂, h₁, h₂, z₃, ŷ — matters in backward pass. Forward pass gives prediction and raw material for derivatives.
 
 <figure class="dg">
-<svg viewBox="0 0 480 384" role="img" aria-label="Forward pass of the 2-2-1 network. Inputs 1.0 and 0.5. z1 = 0.3 times 1.0 plus 0.7 times 0.5 plus 0.1 = 0.75, ReLU keeps 0.75. z2 = -0.2 times 1.0 plus 0.5 times 0.5 plus 0 = 0.05, ReLU keeps 0.05. z3 = 0.6 times 0.75 minus 0.4 times 0.05 plus 0.1 = 0.53. Sigmoid gives 0.6295. Loss is 0.4629.">
+<svg viewBox="0 0 480 384" role="img" aria-label="Forward pass of the 2-2-1 network. Inputs 1.0 and 0.5. z1 = 0.3 times 1.0 plus 0.7 times 0.5 plus 0.1 = 0.75, ReLU keeps 0.75. z2 = -0.2 times 1.0 plus 0.5 times 0.5 plus 0 = 0.05, ReLU keeps 0.05. z3 = 0.6 times 0.75 minus 0.4 times 0.05 plus 0.1 = 0.53. Sigmoid gives 0.6295. Loss is 0.4629."><title>Forward pass of the 2-2-1 network. Inputs 1.0 and 0.5. z1 = 0.3 times 1.0 plus 0.7 times 0.5 plus 0.1 = 0.75, ReLU keeps 0.75. z2 = -0.2 times 1.0 plus 0.5 times 0.5 plus 0 = 0.05, ReLU keeps 0.05. z3 = 0.6 times 0.75 minus 0.4 times 0.05 plus 0.1 = 0.53. Sigmoid gives 0.6295. Loss is 0.4629.</title><desc>Every value the forward pass makes (z₁, z₂, h₁, h₂, z₃, ŷ) is kept, because the backward pass needs them.</desc>
 <defs><marker id="b0703b1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <circle class="bx" cx="120" cy="44" r="22"/>
 <text class="s" x="120" y="49" text-anchor="middle">1.0</text>
@@ -262,7 +264,7 @@ b₃          0.100    −0.3705     increase it
 ```
 
 <figure class="dg">
-<svg viewBox="0 0 480 326" role="img" aria-label="Backward pass. The loss gives dL/dz3 = y-hat minus y = -0.3705, so v1 gets -0.2779, v2 gets -0.0185, b3 gets -0.3705. Times v1 = 0.6 gives dh1 = -0.2223; times v2 = -0.4 gives dh2 = +0.1482, the sign flips. ReLU gates are open, so dz equals dh. Weight gradients are dz times input: w11 -0.2223, w12 -0.1112, w21 +0.1482, w22 +0.0741.">
+<svg viewBox="0 0 480 326" role="img" aria-label="Backward pass. The loss gives dL/dz3 = y-hat minus y = -0.3705, so v1 gets -0.2779, v2 gets -0.0185, b3 gets -0.3705. Times v1 = 0.6 gives dh1 = -0.2223; times v2 = -0.4 gives dh2 = +0.1482, the sign flips. ReLU gates are open, so dz equals dh. Weight gradients are dz times input: w11 -0.2223, w12 -0.1112, w21 +0.1482, w22 +0.0741."><title>Backward pass. The loss gives dL/dz3 = y-hat minus y = -0.3705, so v1 gets -0.2779, v2 gets -0.0185, b3 gets -0.3705. Times v1 = 0.6 gives dh1 = -0.2223; times v2 = -0.4 gives dh2 = +0.1482, the sign flips. ReLU gates are open, so dz equals dh. Weight gradients are dz times input: w11 -0.2223, w12 -0.1112, w21 +0.1482, w22 +0.0741.</title><desc>The blame signal starts at the loss, is multiplied by each weight on the way up, and each weight gradient is signal × input.</desc>
 <defs><marker id="b0703d1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="10" y="22">backward: blame flows up from the loss</text>
 <text class="s m" x="10" y="46">weight grad = ∂z × input (x₁ = 1.0, x₂ = 0.5)</text>
@@ -304,7 +306,7 @@ gradient for an input  = (upstream error signal) × (weight connecting to that i
 First line — upstream signal × local input — is *only formula to remember* for backward pass of linear layer. It shows up everywhere because derivative of `z = w·x + b` with respect to w is x, and derivative with respect to x is w. Chain rule packs downstream blame into upstream signal. Local derivative tells how much this weight or input contributed.
 
 <figure class="dg">
-<svg viewBox="0 0 480 218" role="img" aria-label="A linear node z = w times x plus b. Forward: x and w flow into z. Backward: the upstream gradient g = dL/dz flows back; x gets g times w and w gets g times x.">
+<svg viewBox="0 0 480 218" role="img" aria-label="A linear node z = w times x plus b. Forward: x and w flow into z. Backward: the upstream gradient g = dL/dz flows back; x gets g times w and w gets g times x."><title>A linear node z = w times x plus b. Forward: x and w flow into z. Backward: the upstream gradient g = dL/dz flows back; x gets g times w and w gets g times x.</title><desc>For z = w·x + b: the input gets upstream × weight, the weight gets upstream × input.</desc>
 <defs><marker id="b0703e1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b0703e2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bx" x="20" y="40" width="70" height="40" rx="5"/>
 <text x="55" y="63.9" text-anchor="middle">x</text>
@@ -376,7 +378,7 @@ Automatic differentiation has two modes. Choice changes efficiency a lot.
 Neural networks have millions of input parameters and one scalar loss. Forward mode needs millions of passes. Reverse mode needs one. Gap is not 2× or 10×. Gap is *millions*.
 
 <figure class="dg">
-<svg viewBox="0 0 480 262" role="img" aria-label="Forward mode seeds one weight and runs a pass to get that one derivative, so n weights need n passes. Reverse mode seeds the single loss and one backward pass gives the derivative for all n weights.">
+<svg viewBox="0 0 480 262" role="img" aria-label="Forward mode seeds one weight and runs a pass to get that one derivative, so n weights need n passes. Reverse mode seeds the single loss and one backward pass gives the derivative for all n weights."><title>Forward mode seeds one weight and runs a pass to get that one derivative, so n weights need n passes. Reverse mode seeds the single loss and one backward pass gives the derivative for all n weights.</title><desc>Many weights and one loss: forward mode needs a pass per weight, reverse mode (backprop) needs one.</desc>
 <defs><marker id="b0703f1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="10" y="22">forward mode: one weight per pass</text>
 <rect class="bx" x="110" y="40" width="140" height="72" rx="5"/>
@@ -424,7 +426,7 @@ Chain rule computes gradient as product of local derivatives. Products are fragi
 Back to assembly line. Each station has amplification factor — local derivative. If Station A, B, C, and D each have factor 0.25, signal reaching first station is 0.25⁴ = 0.004. 99.6% gone after four layers. After ten layers? 0.25¹⁰ ≈ 0.000001. Early layers get almost no gradient. They cannot learn. This is **vanishing gradient problem**.
 
 <figure class="dg">
-<svg viewBox="0 0 480 222" role="img" aria-label="Gradient signal through four stations with factor 0.25 each: 1, 0.25, 0.0625, 0.0156, 0.0039. After four stations 99.6 percent is gone.">
+<svg viewBox="0 0 480 222" role="img" aria-label="Gradient signal through four stations with factor 0.25 each: 1, 0.25, 0.0625, 0.0156, 0.0039. After four stations 99.6 percent is gone."><title>Gradient signal through four stations with factor 0.25 each: 1, 0.25, 0.0625, 0.0156, 0.0039. After four stations 99.6 percent is gone.</title><desc>Each station multiplies the signal by 0.25, so after four the gradient is 0.004 of what it was.</desc>
 <rect class="bxa" x="30" y="50" width="44" height="100" rx="2"/>
 <text class="s" x="52" y="42" text-anchor="middle">1</text>
 <text class="s m" x="52" y="168" text-anchor="middle">loss</text>
@@ -562,7 +564,7 @@ for i, batch in enumerate(dataloader):
 ```
 
 <figure class="dg">
-<svg viewBox="0 0 480 206" role="img" aria-label="Gradient accumulation over 4 batches. Each backward adds its gradient into .grad, so .grad grows one block per batch; after batch 4 the optimizer steps once and zero_grad clears .grad.">
+<svg viewBox="0 0 480 206" role="img" aria-label="Gradient accumulation over 4 batches. Each backward adds its gradient into .grad, so .grad grows one block per batch; after batch 4 the optimizer steps once and zero_grad clears .grad."><title>Gradient accumulation over 4 batches. Each backward adds its gradient into .grad, so .grad grows one block per batch; after batch 4 the optimizer steps once and zero_grad clears .grad.</title><desc>Four backward calls add into .grad, then one step uses the sum: the effective batch is 4 times bigger.</desc>
 <defs><marker id="b0703i1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="10" y="20">accumulation: 4 backward, 1 step</text>
 <rect class="bx" x="20" y="34" width="76" height="36" rx="5"/>
@@ -624,7 +626,7 @@ During forward pass, PyTorch stores every intermediate activation because backwa
 **Gradient checkpointing** fights this by storing only subset of activations — checkpoints. During backward pass, when missing activation is needed, PyTorch reruns forward pass from nearest checkpoint to recompute it. Memory drops from O(n) to O(√n) at cost of roughly one extra forward pass. In practice, about 30% more compute for 60% less activation memory.
 
 <figure class="dg">
-<svg viewBox="0 0 480 254" role="img" aria-label="Top: every layer activation is stored, memory O(n). Bottom: only checkpoints at layers 1 and 4 are stored; the dropped activations are recomputed from the nearest checkpoint during backward. About 30 percent more compute for 60 percent less activation memory.">
+<svg viewBox="0 0 480 254" role="img" aria-label="Top: every layer activation is stored, memory O(n). Bottom: only checkpoints at layers 1 and 4 are stored; the dropped activations are recomputed from the nearest checkpoint during backward. About 30 percent more compute for 60 percent less activation memory."><title>Top: every layer activation is stored, memory O(n). Bottom: only checkpoints at layers 1 and 4 are stored; the dropped activations are recomputed from the nearest checkpoint during backward. About 30 percent more compute for 60 percent less activation memory.</title><desc>Checkpointing keeps a few activations and recomputes the rest during the backward pass.</desc>
 <defs><marker id="b0703h1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="10" y="22">store all: memory O(n)</text>
 <rect class="bxa" x="20" y="36" width="64" height="36" rx="5"/>

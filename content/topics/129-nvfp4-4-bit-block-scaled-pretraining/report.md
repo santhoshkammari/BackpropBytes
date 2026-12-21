@@ -10,7 +10,7 @@
 NVFP4 is NVIDIA's 4-bit pretraining recipe (arXiv:2509.25149v2, 2025). Every element is encoded as E2M1 (1 sign, 2 exponent, 1 mantissa, one of ±0, ±0.5, ±1, ±1.5, ±2, ±3, ±4, ±6) and each block of 16 consecutive elements shares an FP8 E4M3 scale; a second FP32 per-tensor scale sits on top and sites the E4M3 blocks in range. It makes three changes to the MXFP4 baseline: block size 32 → 16, E8M0 power-of-two scales → E4M3 fractional scales, plus a per-tensor FP32 scale. Quantizing every linear-layer GEMM to NVFP4 with defaults diverges early — four techniques are required for convergence: selective high precision (the first 2 and final 8 of 62 linear layers on the 12B model stay in BF16, ~16% of layers), 16×16 Random Hadamard Transforms (RHT) on Wgrad inputs to smooth outliers, 2D 16×16 block scaling for weights so forward and backward use the same quantized representation, and stochastic rounding applied only to gradients (it is detrimental on forward tensors). It was validated on a 12B Hybrid Mamba-Transformer (62 blocks, hidden dim 5120, FFN dim 20480) on 10 trillion tokens: the validation loss stays within 1% of the FP8 baseline during the stable phase, and at downstream evaluation MMLU Pro 62.58% vs FP8's 62.62%. On Blackwell: FP4 GEMMs run at 4× BF16 throughput on GB200 and 6× on GB300; operand memory is approximately halved compared to FP8. On an 8B hybrid Mamba-Transformer on 1T tokens, NVFP4 reached 1.5% relative loss error vs BF16 vs MXFP4's 2.5% — MXFP4 needed 1.36T tokens (36% more) to catch up.
 
 <figure class="dg">
-<svg viewBox="0 0 480 276" role="img" aria-label="MXFP4 gives a block of 32 four-bit values one power-of-two E8M0 scale. NVFP4 uses blocks of 16 values, each with an E4M3 scale, plus one FP32 scale for the whole tensor.">
+<svg viewBox="0 0 480 276" role="img" aria-label="MXFP4 gives a block of 32 four-bit values one power-of-two E8M0 scale. NVFP4 uses blocks of 16 values, each with an E4M3 scale, plus one FP32 scale for the whole tensor."><title>MXFP4 gives a block of 32 four-bit values one power-of-two E8M0 scale. NVFP4 uses blocks of 16 values, each with an E4M3 scale, plus one FP32 scale for the whole tensor.</title><desc>NVFP4 halves the block to 16 values, gives each block a finer E4M3 scale, and adds one FP32 scale on top.</desc>
 <text class="h" x="20" y="22">MXFP4: one block of 32 values</text>
 <rect class="bx" x="20" y="32" width="11" height="22"/>
 <rect class="bx" x="31" y="32" width="11" height="22"/>
@@ -108,7 +108,7 @@ NVFP4 is NVIDIA's 4-bit pretraining recipe (arXiv:2509.25149v2, 2025). Every ele
 - "Blackwell was the first architecture from NVIDIA to natively support FP4 formats. The massive FP4 FLOPs throughput on GB200 and GB300 enables efficient 4-bit training... a 7x speedup over the Hopper generation."
 
 <figure class="dg">
-<svg viewBox="0 0 480 276" role="img" aria-label="The eight E2M1 magnitudes 0, 0.5, 1, 1.5, 2, 3, 4 and 6 on a number line. Stochastic rounding sends 2.4 to 2 with chance 0.6 and to 3 with chance 0.4, so the average stays 2.4.">
+<svg viewBox="0 0 480 276" role="img" aria-label="The eight E2M1 magnitudes 0, 0.5, 1, 1.5, 2, 3, 4 and 6 on a number line. Stochastic rounding sends 2.4 to 2 with chance 0.6 and to 3 with chance 0.4, so the average stays 2.4."><title>The eight E2M1 magnitudes 0, 0.5, 1, 1.5, 2, 3, 4 and 6 on a number line. Stochastic rounding sends 2.4 to 2 with chance 0.6 and to 3 with chance 0.4, so the average stays 2.4.</title><desc>E2M1 holds only eight magnitudes; stochastic rounding picks the nearer neighbour more often, so the average is not biased.</desc>
 <defs><marker id="d135m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="22">E2M1 magnitudes (sign bit adds ±)</text>
 <path class="ln" d="M36,56 H436"/>
@@ -155,7 +155,7 @@ NVFP4 is NVIDIA's 4-bit pretraining recipe (arXiv:2509.25149v2, 2025). Every ele
 - "MMLU-Pro 62.58% vs 62.62% for the FP8 baseline."
 
 <figure class="dg">
-<svg viewBox="0 0 480 264" role="img" aria-label="Of the 62 blocks of the 12B model, the first 2 and the last 8 stay in BF16 and the middle 52 use NVFP4. On the 10T token run, the forward pass switches to BF16 at 8.2T tokens, which cut relative loss error from 1.5% to 0.5%.">
+<svg viewBox="0 0 480 264" role="img" aria-label="Of the 62 blocks of the 12B model, the first 2 and the last 8 stay in BF16 and the middle 52 use NVFP4. On the 10T token run, the forward pass switches to BF16 at 8.2T tokens, which cut relative loss error from 1.5% to 0.5%."><title>Of the 62 blocks of the 12B model, the first 2 and the last 8 stay in BF16 and the middle 52 use NVFP4. On the 10T token run, the forward pass switches to BF16 at 8.2T tokens, which cut relative loss error from 1.5% to 0.5%.</title><desc>Only the middle 52 of 62 blocks run in NVFP4; switching the forward pass to BF16 for the last 1.8T tokens cuts the loss gap.</desc>
 <text class="h" x="20" y="22">12B model: 62 blocks, first to last</text>
 <rect class="bx" x="23" y="34" width="14" height="34"/>
 <rect class="bxa" x="37" y="34" width="364" height="34"/>

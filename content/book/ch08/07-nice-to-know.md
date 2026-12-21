@@ -6,6 +6,8 @@ These are not day-one tools. Come back here when the basics are not enough: when
 ## Picture
 ```mermaid
 flowchart LR
+    accTitle: Nice to Know
+    accDescr: Flowchart: Basics not enough; Need more accuracy; Model too big or slow; Need smaller model; Lost experiments; SWA, EMA, SAM; ...
   A["Basics not enough"] --> B["Need more accuracy"]
   A --> C["Model too big or slow"]
   A --> D["Need smaller model"]
@@ -43,7 +45,7 @@ EMA is everywhere in modern deep learning. Diffusion models use it (original DDP
 Difference from SWA matters. EMA is online: updated every step, old weights decay exponentially. SWA is offline: average last N checkpoints uniformly. EMA adapts more to recent training. SWA treats all saved checkpoints equally. In practice, EMA runs during training; SWA gets added at end. **When you'll need it:** production models, generative models, or anytime you want more stability without changing training loop.
 
 <figure class="dg">
-<svg viewBox="0 0 480 324" role="img" aria-label="Top: SWA gives equal weight to the checkpoints of the last 5 of 20 epochs and none before. Bottom: EMA gives weight to every step, largest for the newest and shrinking exponentially for older steps.">
+<svg viewBox="0 0 480 324" role="img" aria-label="Top: SWA gives equal weight to the checkpoints of the last 5 of 20 epochs and none before. Bottom: EMA gives weight to every step, largest for the newest and shrinking exponentially for older steps."><title>Top: SWA gives equal weight to the checkpoints of the last 5 of 20 epochs and none before. Bottom: EMA gives weight to every step, largest for the newest and shrinking exponentially for older steps.</title><desc>SWA averages a few late checkpoints equally; EMA updates every step and lets older weights fade away.</desc>
 <text class="h ok" x="20" y="20">SWA: equal weight, last 25%</text>
 <line class="gr" x1="40" y1="109" x2="56" y2="109"/>
 <line class="gr" x1="61" y1="109" x2="77" y2="109"/>
@@ -109,7 +111,7 @@ Key insight: model's soft probability outputs contain more information than hard
 To amplify dark knowledge, use **temperature scaling**. Divide logits by temperature T before softmax: softmax(z_i / T). At T=1, probabilities are normal. At T=3 or T=5, distribution softens: dominant class drops, minor classes rise, inter-class relationships get louder. Teacher and student use same temperature. Student learns teacher's softened outputs.
 
 <figure class="dg">
-<svg viewBox="0 0 480 258" role="img" aria-label="Bar chart of teacher probabilities for cat, tiger and lynx. At T = 1 they are 0.70, 0.20 and 0.10. At T = 3 they become 0.46, 0.30 and 0.24.">
+<svg viewBox="0 0 480 258" role="img" aria-label="Bar chart of teacher probabilities for cat, tiger and lynx. At T = 1 they are 0.70, 0.20 and 0.10. At T = 3 they become 0.46, 0.30 and 0.24."><title>Bar chart of teacher probabilities for cat, tiger and lynx. At T = 1 they are 0.70, 0.20 and 0.10. At T = 3 they become 0.46, 0.30 and 0.24.</title><desc>Dividing the logits by T = 3 flattens 0.70, 0.20, 0.10 into 0.46, 0.30, 0.24, so the hint that a cat looks like a tiger gets louder.</desc>
 <rect class="bxa" x="120" y="12" width="18" height="14" rx="2"/>
 <text class="s" x="144" y="24">T = 1</text>
 <rect class="bxo" x="240" y="12" width="18" height="14" rx="2"/>
@@ -138,7 +140,7 @@ To amplify dark knowledge, use **temperature scaling**. Divide logits by tempera
 Student loss is usually weighted mix: α × KL-divergence between student and teacher soft outputs, plus (1 − α) × standard cross-entropy with hard labels. First term teaches student *how teacher thinks*. Second term keeps training grounded. This is how Apple deploys models on-device, how DistilBERT kept 97% of BERT's performance with 40% fewer parameters, and how smaller LLMs increasingly learn from much larger ones. **When you'll need it:** smaller, faster model that keeps larger-model quality—edge deployment, mobile, latency-critical serving.
 
 <figure class="dg">
-<svg viewBox="0 0 480 330" role="img" aria-label="The same image goes to a frozen teacher and a small student. Both logits pass through softmax with the same temperature T and are compared with KL divergence, weighted by alpha. The student logits are also compared with the hard label by cross-entropy, weighted by one minus alpha. The two parts add up to the student loss.">
+<svg viewBox="0 0 480 330" role="img" aria-label="The same image goes to a frozen teacher and a small student. Both logits pass through softmax with the same temperature T and are compared with KL divergence, weighted by alpha. The student logits are also compared with the hard label by cross-entropy, weighted by one minus alpha. The two parts add up to the student loss."><title>The same image goes to a frozen teacher and a small student. Both logits pass through softmax with the same temperature T and are compared with KL divergence, weighted by alpha. The student logits are also compared with the hard label by cross-entropy, weighted by one minus alpha. The two parts add up to the student loss.</title><desc>The student copies the teacher's softened outputs (KL part) and still learns the true label (CE part).</desc>
 <defs><marker id="b0807a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bx" x="180" y="12" width="120" height="32" rx="6"/><text x="240" y="33" text-anchor="middle">image x</text>
 <path class="ln" d="M210,44 L117,70" marker-end="url(#b0807a)"/><path class="ln" d="M270,44 L333,70" marker-end="url(#b0807a)"/>
@@ -175,7 +177,7 @@ This is curriculum learning for image resolution. Start training on small images
 Economics are strong. 64×64 image has 16× fewer pixels than 256×256 image, so forward pass is much cheaper. Same VRAM fits larger batches, which stabilizes gradients. Early epochs run fast, so iteration is fast. Model learns global structure first—the outline of dog, general color palette—then refines details like fur texture or whiskers.
 
 <figure class="dg">
-<svg viewBox="0 0 480 310" role="img" aria-label="A 64 by 64 image beside a 256 by 256 image that holds 16 tiles of 64 by 64. Below, a training timeline: early epochs use 64 to 128 pixel images with big batches, the final phase uses 224 pixels or more.">
+<svg viewBox="0 0 480 310" role="img" aria-label="A 64 by 64 image beside a 256 by 256 image that holds 16 tiles of 64 by 64. Below, a training timeline: early epochs use 64 to 128 pixel images with big batches, the final phase uses 224 pixels or more."><title>A 64 by 64 image beside a 256 by 256 image that holds 16 tiles of 64 by 64. Below, a training timeline: early epochs use 64 to 128 pixel images with big batches, the final phase uses 224 pixels or more.</title><desc>Train first on small images that cost 16× fewer pixels, then switch to full size to learn fine details.</desc>
 <rect class="bxa" x="40" y="60" width="32" height="32" rx="0"/><text class="s" x="56" y="110" text-anchor="middle">64×64</text>
 <rect class="bxo" x="180" y="40" width="128" height="128" rx="0"/>
 <path class="gr" d="M212,40 V168 M244,40 V168 M276,40 V168 M180,72 H308 M180,104 H308 M180,136 H308"/>
@@ -213,7 +215,7 @@ For years, PyTorch's eager execution—run each operation immediately, one at a 
 `torch.compile` changes this. One line—`model = torch.compile(model)`—and TorchDynamo intercepts Python bytecode, extracts tensor operations into computation graph, and hands graph to TorchInductor for optimization. Inductor fuses adjacent operations into single GPU kernels, optimizes memory layouts, and can generate custom Triton kernels on fly.
 
 <figure class="dg">
-<svg viewBox="0 0 480 292" role="img" aria-label="Top: in eager mode Python launches op1, op2 and op3 as separate GPU kernels and returns to Python after each. Bottom: torch.compile passes the model code through TorchDynamo to get a graph, then TorchInductor fuses the ops into one kernel.">
+<svg viewBox="0 0 480 292" role="img" aria-label="Top: in eager mode Python launches op1, op2 and op3 as separate GPU kernels and returns to Python after each. Bottom: torch.compile passes the model code through TorchDynamo to get a graph, then TorchInductor fuses the ops into one kernel."><title>Top: in eager mode Python launches op1, op2 and op3 as separate GPU kernels and returns to Python after each. Bottom: torch.compile passes the model code through TorchDynamo to get a graph, then TorchInductor fuses the ops into one kernel.</title><desc>Eager mode pays a launch and a Python round trip for every op; torch.compile turns the ops into a graph and fuses them.</desc>
 <defs><marker id="b0807b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b0807c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h wa" x="20" y="20">Eager: one op at a time</text>
 <text class="s m" x="20" y="50">Python</text>
@@ -256,7 +258,7 @@ Typical speedup: 1.5×–3× with no model-code changes. Catch: first forward pa
 Lookahead (Zhang et al., 2019) wraps base optimizer—usually Adam or SGD—and adds second set of "slow weights." Inner optimizer updates "fast weights" normally for k steps (usually 5–10). Then Lookahead moves slow weights toward fast weights: `slow = slow + α × (fast − slow)`, then resets fast weights to match. It periodically checks whether optimization is still heading somewhere useful.
 
 <figure class="dg">
-<svg viewBox="0 0 480 312" role="img" aria-label="The fast weights take 5 zig-zag steps from the start point. The slow weights then move half way along the straight line toward where the fast weights ended, and the fast weights restart from there.">
+<svg viewBox="0 0 480 312" role="img" aria-label="The fast weights take 5 zig-zag steps from the start point. The slow weights then move half way along the straight line toward where the fast weights ended, and the fast weights restart from there."><title>The fast weights take 5 zig-zag steps from the start point. The slow weights then move half way along the straight line toward where the fast weights ended, and the fast weights restart from there.</title><desc>The fast weights wander for k steps; the slow weights then take one calm step part of the way toward them.</desc>
 <defs><marker id="b0807e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
 <ellipse class="gr" cx="430" cy="60" rx="36" ry="20"/><ellipse class="gr" cx="430" cy="60" rx="64" ry="36"/><ellipse class="gr" cx="430" cy="60" rx="92" ry="52"/>
 <text class="s m" x="430" y="64" text-anchor="middle">low</text>
@@ -300,7 +302,7 @@ Two forward-backward passes per step. Main cost of SAM. Generalization gains are
 Microsoft's DeepSpeed exists because 175-billion-parameter model needs roughly 700 GB of fp32 memory for parameters alone, and ~2.8 TB with Adam optimizer states. No single GPU has that memory. DeepSpeed's ZeRO (Zero Redundancy Optimizer) solves this by sharding. Split memory footprint across many GPUs.
 
 <figure class="dg">
-<svg viewBox="0 0 480 238" role="img" aria-label="A bar of four 700 GB blocks for a 175B model in FP32: params, grads, Adam momentum and Adam variance, about 2.8 TB in total. Split by ZeRO-3 across 64 GPUs, each GPU holds about 44 GB.">
+<svg viewBox="0 0 480 238" role="img" aria-label="A bar of four 700 GB blocks for a 175B model in FP32: params, grads, Adam momentum and Adam variance, about 2.8 TB in total. Split by ZeRO-3 across 64 GPUs, each GPU holds about 44 GB."><title>A bar of four 700 GB blocks for a 175B model in FP32: params, grads, Adam momentum and Adam variance, about 2.8 TB in total. Split by ZeRO-3 across 64 GPUs, each GPU holds about 44 GB.</title><desc>Params are only a quarter of the state; sharding all of it across 64 GPUs brings each share down to about 44 GB.</desc>
 <defs><marker id="b0807f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="22">175B model, FP32, with Adam</text>
 <rect class="bxa" x="20" y="34" width="110" height="40" rx="0"/>

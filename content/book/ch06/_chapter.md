@@ -5,6 +5,8 @@ After it, you can pick and tune a clustering method, compress or plot high-dimen
 
 ```mermaid
 flowchart LR
+    accTitle: Chapter 6: Unsupervised Learning
+    accDescr: Flowchart: 1. Clustering; 2. Dimensionality Reduction; 3. Anomaly Detection; 4. EM and Gaussian Mixtures; 5. Nice to Know; K-Means and K-Means++; ...
   S1["1. Clustering"] --> S2["2. Dimensionality Reduction"]
   S2 --> S3["3. Anomaly Detection"]
   S3 --> S4["4. EM and Gaussian Mixtures"]
@@ -27,7 +29,7 @@ flowchart LR
 ```
 
 <figure class="dg">
-<svg viewBox="0 0 480 380" role="img" aria-label="Chapter 6 map. Dimensionality reduction feeds clustering: reduce first. Clustering hands GMM to section 4, which fits it with EM. GMM low likelihood feeds anomaly detection, and so does the autoencoder idea from dimensionality reduction. Section 5 builds on all four, for example BERTopic is UMAP plus HDBSCAN.">
+<svg viewBox="0 0 480 380" role="img" aria-label="Chapter 6 map. Dimensionality reduction feeds clustering: reduce first. Clustering hands GMM to section 4, which fits it with EM. GMM low likelihood feeds anomaly detection, and so does the autoencoder idea from dimensionality reduction. Section 5 builds on all four, for example BERTopic is UMAP plus HDBSCAN."><title>Chapter 6 map. Dimensionality reduction feeds clustering: reduce first. Clustering hands GMM to section 4, which fits it with EM. GMM low likelihood feeds anomaly detection, and so does the autoencoder idea from dimensionality reduction. Section 5 builds on all four, for example BERTopic is UMAP plus HDBSCAN.</title><desc>Numbers give the reading order; each arrow shows an idea one section hands to another.</desc>
 <defs><marker id="b0600a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="b0600a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bxa" x="10" y="40" width="180" height="50" rx="5"/>
 <text x="100" y="61.5" text-anchor="middle">1 Clustering</text>

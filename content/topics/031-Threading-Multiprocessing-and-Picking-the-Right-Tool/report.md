@@ -41,7 +41,7 @@ Is the task I/O bound (wait on disk/network/DB)?
 ```
 
 <figure class="dg">
-<svg viewBox="0 0 480 425" role="img" aria-label="Three timelines. I/O-bound threads run briefly, then wait, and their waits overlap. CPU-bound threads under one GIL take turns, so only one runs at a time. Three processes each have their own GIL and all run at once.">
+<svg viewBox="0 0 480 425" role="img" aria-label="Three timelines. I/O-bound threads run briefly, then wait, and their waits overlap. CPU-bound threads under one GIL take turns, so only one runs at a time. Three processes each have their own GIL and all run at once."><title>Three timelines. I/O-bound threads run briefly, then wait, and their waits overlap. CPU-bound threads under one GIL take turns, so only one runs at a time. Three processes each have their own GIL and all run at once.</title><desc>Threads help when time is spent waiting (the waits overlap); for CPU work only processes run at the same time.</desc>
 <text class="h" x="20" y="24">I/O-bound: 3 threads</text>
 <text class="s m" x="460" y="24" text-anchor="end">time →</text>
 <text class="s" x="20" y="53">T1</text>
@@ -100,7 +100,7 @@ Is the task I/O bound (wait on disk/network/DB)?
 | CPU-bound, 4 threads vs 4 procs (SO test) | 10.19s / 9.58s (worse than serial) | 2.59s | SO 39159438 |
 
 <figure class="dg">
-<svg viewBox="0 0 520 265" role="img" aria-label="Bar chart of fib(45) on 4 cores. Java threads: user 38.5 s, real 9.8 s. CPython threads: user 8.8 s, real 8.8 s. CPython processes: user 7.3 s, real 2.2 s.">
+<svg viewBox="0 0 520 265" role="img" aria-label="Bar chart of fib(45) on 4 cores. Java threads: user 38.5 s, real 9.8 s. CPython threads: user 8.8 s, real 8.8 s. CPython processes: user 7.3 s, real 2.2 s."><title>Bar chart of fib(45) on 4 cores. Java threads: user 38.5 s, real 9.8 s. CPython threads: user 8.8 s, real 8.8 s. CPython processes: user 7.3 s, real 2.2 s.</title><desc>CPython threads finish no sooner than their CPU time (one core works); processes cut wall time from 8.8 s to 2.2 s.</desc>
 <text class="h" x="20" y="24">fib(45) on 4 cores: seconds</text>
 <rect class="bx" x="20" y="36" width="14" height="12"/>
 <text class="s" x="40" y="47">user: CPU time, all cores</text>
@@ -130,7 +130,7 @@ Is the task I/O bound (wait on disk/network/DB)?
 **Note:** the 45-second echo benchmark is the single best-number for showing that **processes are not the answer when data moves** — not when computation does.
 
 <figure class="dg">
-<svg viewBox="0 0 480 420" role="img" aria-label="Echoing 500 MB. A thread pool shares one memory, so main and worker use the same object and nothing is copied: 0.00 s. A process pool pickles the data, sends it through a pipe, unpickles a copy, and sends the result back the same way: 45.03 s. Shared memory lets both processes see one block.">
+<svg viewBox="0 0 480 420" role="img" aria-label="Echoing 500 MB. A thread pool shares one memory, so main and worker use the same object and nothing is copied: 0.00 s. A process pool pickles the data, sends it through a pipe, unpickles a copy, and sends the result back the same way: 45.03 s. Shared memory lets both processes see one block."><title>Echoing 500 MB. A thread pool shares one memory, so main and worker use the same object and nothing is copied: 0.00 s. A process pool pickles the data, sends it through a pipe, unpickles a copy, and sends the result back the same way: 45.03 s. Shared memory lets both processes see one block.</title><desc>A process pool must copy the 500 MB through a pipe both ways; threads and shared memory pass only a reference or a name.</desc>
 <defs><marker id="d039a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="d039c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="26">ThreadPool: one memory</text>
 <text class="ok" x="460" y="26" text-anchor="end">0.00s</text>

@@ -23,7 +23,7 @@ apply() is the Python-level loop wrapped in a pandas API. The basics page define
 - %prun: "617888 function calls (617863 primitive calls) in 0.155 seconds"; 1000 calls integrate_f (0.089s); 552,423 calls f; 3000 calls `series.py:1088(__getitem__)`.
 
 <figure class="dg">
-<svg viewBox="0 0 460 304" role="img" aria-label="For each of 1000 rows, apply builds a new Series, does three getitem lookups for a, b and N, then calls integrate_f, which calls the inner function f. The profile counts 3000 getitem calls, 1000 integrate_f calls and 552,423 f calls: 617,888 calls, 50 ms.">
+<svg viewBox="0 0 460 304" role="img" aria-label="For each of 1000 rows, apply builds a new Series, does three getitem lookups for a, b and N, then calls integrate_f, which calls the inner function f. The profile counts 3000 getitem calls, 1000 integrate_f calls and 552,423 f calls: 617,888 calls, 50 ms."><title>For each of 1000 rows, apply builds a new Series, does three getitem lookups for a, b and N, then calls integrate_f, which calls the inner function f. The profile counts 3000 getitem calls, 1000 integrate_f calls and 552,423 f calls: 617,888 calls, 50 ms.</title><desc>apply(axis=1) runs this whole Python chain once per row, so the call counts grow with the rows.</desc>
 <defs><marker id="d155a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="22">df.apply(..., axis=1) on 1000 rows</text>
 <rect class="bxw" x="40" y="40" width="260" height="36" rx="4"/>
@@ -57,7 +57,7 @@ apply() is the Python-level loop wrapped in a pandas API. The basics page define
 - Vectorized beats are numeric: apply with numba 797us vs `df['a'] * 2` 233us vs `numba.vectorize(df['a'].to_numpy())` 145us.
 
 <figure class="dg">
-<svg viewBox="0 0 470 354" role="img" aria-label="Log-scale bars. For integrate_f on 1000 rows: Python apply 50 ms, plain Cython 46.5 ms, typed Cython 7.07 ms, Cython over ndarrays 775 microseconds, boundscheck off 667, Numba 798. For doubling a column: apply with numba 797 microseconds, df a times 2 233, numba.vectorize 145.">
+<svg viewBox="0 0 470 354" role="img" aria-label="Log-scale bars. For integrate_f on 1000 rows: Python apply 50 ms, plain Cython 46.5 ms, typed Cython 7.07 ms, Cython over ndarrays 775 microseconds, boundscheck off 667, Numba 798. For doubling a column: apply with numba 797 microseconds, df a times 2 233, numba.vectorize 145."><title>Log-scale bars. For integrate_f on 1000 rows: Python apply 50 ms, plain Cython 46.5 ms, typed Cython 7.07 ms, Cython over ndarrays 775 microseconds, boundscheck off 667, Numba 798. For doubling a column: apply with numba 797 microseconds, df a times 2 233, numba.vectorize 145.</title><desc>Each step of the ladder removes one Python cost; the biggest drops come from C types and from looping over ndarrays instead of a Series.</desc>
 <text class="h" x="20" y="22">Time per run, log scale</text>
 <text class="s m" x="20" y="42">integrate_f on 1000 rows</text>
 <text class="s m" x="20" y="216">doubling column a (another job)</text>
@@ -114,7 +114,7 @@ apply() is the Python-level loop wrapped in a pandas API. The basics page define
 - "In general, avoid mutating inside a UDF; it is a common source of hard-to-find bugs."
 
 <figure class="dg">
-<svg viewBox="0 0 460 264" role="img" aria-label="A DataFrame with int column a holding 1, 2, 3 and float column b. Inside apply, f sets row a to 0 (the mixed row holds floats), but the row is a copy, so df after apply still holds 1, 2, 3. With one dtype, pandas 3 makes the row read-only and raises ValueError.">
+<svg viewBox="0 0 460 264" role="img" aria-label="A DataFrame with int column a holding 1, 2, 3 and float column b. Inside apply, f sets row a to 0 (the mixed row holds floats), but the row is a copy, so df after apply still holds 1, 2, 3. With one dtype, pandas 3 makes the row read-only and raises ValueError."><title>A DataFrame with int column a holding 1, 2, 3 and float column b. Inside apply, f sets row a to 0 (the mixed row holds floats), but the row is a copy, so df after apply still holds 1, 2, 3. With one dtype, pandas 3 makes the row read-only and raises ValueError.</title><desc>The row given to your function is not the frame itself, so writing to it never changes df.</desc>
 <defs><marker id="d155c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="22">Mutating the row inside apply()</text>
 <text class="s mono" x="20" y="44">def f(row): row[&#x27;a&#x27;] = 0</text>

@@ -27,7 +27,7 @@ Free-threaded Python: the GIL becomes optional. `--disable-gil` builds (PEP 703)
 - [checked]
 
 <figure class="dg">
-<svg viewBox="0 0 480 320" role="img" aria-label="Object headers. The GIL build has a 16-byte header: ob_refcnt and ob_type. The free-threaded build has 32 bytes: ob_tid, flags, ob_ref_local, ob_ref_shared and ob_type. The owner thread adds to ob_ref_local with a plain add; other threads add to ob_ref_shared with an atomic add.">
+<svg viewBox="0 0 480 320" role="img" aria-label="Object headers. The GIL build has a 16-byte header: ob_refcnt and ob_type. The free-threaded build has 32 bytes: ob_tid, flags, ob_ref_local, ob_ref_shared and ob_type. The owner thread adds to ob_ref_local with a plain add; other threads add to ob_ref_shared with an atomic add."><title>Object headers. The GIL build has a 16-byte header: ob_refcnt and ob_type. The free-threaded build has 32 bytes: ob_tid, flags, ob_ref_local, ob_ref_shared and ob_type. The owner thread adds to ob_ref_local with a plain add; other threads add to ob_ref_shared with an atomic add.</title><desc>Biased refcounting: the owner thread (ob_tid) bumps the local count cheaply, other threads use atomics on the shared count; the header grows from 16 to 32 bytes.</desc>
 <defs><marker id="d041a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="d041b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="40" y="24">GIL build: 16-byte header</text>
 <rect class="bx" x="40" y="34" width="104" height="30"/>
@@ -83,7 +83,7 @@ Free-threaded Python: the GIL becomes optional. `--disable-gil` builds (PEP 703)
 - [checked]
 
 <figure class="dg">
-<svg viewBox="0 0 480 340" role="img" aria-label="Decision flow. A free-threaded build starts with the GIL off. On import of a C extension: if it is marked thread-safe through the Py_mod_gil slot, the GIL stays off. If not, and PYTHON_GIL=0 forces it off, it stays off. Otherwise the GIL is turned on.">
+<svg viewBox="0 0 480 340" role="img" aria-label="Decision flow. A free-threaded build starts with the GIL off. On import of a C extension: if it is marked thread-safe through the Py_mod_gil slot, the GIL stays off. If not, and PYTHON_GIL=0 forces it off, it stays off. Otherwise the GIL is turned on."><title>Decision flow. A free-threaded build starts with the GIL off. On import of a C extension: if it is marked thread-safe through the Py_mod_gil slot, the GIL stays off. If not, and PYTHON_GIL=0 forces it off, it stays off. Otherwise the GIL is turned on.</title><desc>One unmarked C extension turns the GIL back on for the whole process, unless PYTHON_GIL=0 forces it off.</desc>
 <defs><marker id="d041d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="d041c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bxo" x="120" y="16" width="200" height="34" rx="5"/>
 <text x="220" y="38" text-anchor="middle">GIL off at start</text>
@@ -208,7 +208,7 @@ Free-threaded Python: the GIL becomes optional. `--disable-gil` builds (PEP 703)
 | 3.16-3.20 | ? | unknown | default may switch |
 
 <figure class="dg">
-<svg viewBox="0 0 480 225" role="img" aria-label="Range bars of single-thread slowdown against the GIL build: 3.13 experimental, 20 to 40 percent; 3.14 safer and faster, 0 to 10 percent; 3.15 with the stable abi3t ABI, 1 to 8 percent; 3.16 to 3.20 unknown, the default may switch.">
+<svg viewBox="0 0 480 225" role="img" aria-label="Range bars of single-thread slowdown against the GIL build: 3.13 experimental, 20 to 40 percent; 3.14 safer and faster, 0 to 10 percent; 3.15 with the stable abi3t ABI, 1 to 8 percent; 3.16 to 3.20 unknown, the default may switch."><title>Range bars of single-thread slowdown against the GIL build: 3.13 experimental, 20 to 40 percent; 3.14 safer and faster, 0 to 10 percent; 3.15 with the stable abi3t ABI, 1 to 8 percent; 3.16 to 3.20 unknown, the default may switch.</title><desc>Each bar spans the slowdown range in the table: from 20–40% in 3.13 down to 1–8% in 3.15.</desc>
 <text class="h" x="20" y="24">Single-thread slowdown vs GIL build</text>
 <text x="20" y="61">3.13</text>
 <rect class="bxw" x="280" y="44" width="160" height="24"/>

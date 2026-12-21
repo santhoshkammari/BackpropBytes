@@ -10,7 +10,7 @@
 **Container With Most Water (LeetCode 11)** is the canonical *opposite-end* two-pointer problem where the array is **not sorted** — the two-pointer power here comes not from monotonicity of values but from a **geometric elimination argument**. You are given `n` vertical lines; pick two to be walls; the water area is **`min(height[left], height[right]) × (right - left)`** — width × the *shorter* wall, since "water would overflow from the shorter side." "If one wall is height 10 and the other is height 3, water only fills up to height 3 before spilling over." (Hello Interview: https://www.hellointerview.com/learn/code/two-pointers/container-with-most-water). Example: `[1,8,6,2,5,4,8,3,7]` → choose indices 1 and 8 → width 7, height `min(8,7)=7` → area **49** (AlgoMonster: https://algo.monster/liteproblems/11).
 
 <figure class="dg">
-<svg viewBox="0 0 440 280" role="img" aria-label="Bar chart of heights 1, 8, 6, 2, 5, 4, 8, 3, 7. The best container uses lines 1 and 8: width 7, height min(8, 7) = 7, area 49.">
+<svg viewBox="0 0 440 280" role="img" aria-label="Bar chart of heights 1, 8, 6, 2, 5, 4, 8, 3, 7. The best container uses lines 1 and 8: width 7, height min(8, 7) = 7, area 49."><title>Bar chart of heights 1, 8, 6, 2, 5, 4, 8, 3, 7. The best container uses lines 1 and 8: width 7, height min(8, 7) = 7, area 49.</title><desc>Water fills only up to the shorter wall, so the area is width × the shorter height.</desc>
 <text x="220" y="28" text-anchor="middle">area = min(8, 7) × 7 = 49</text>
 <rect class="bxa" x="100" y="80" width="280" height="140"/>
 <rect class="fm" x="53" y="200" width="14" height="20"/>
@@ -58,7 +58,7 @@ Two-pointer is "generally perceived to work on sorted arrays and that's a common
 So `A' < A` in **both** sub-cases — every pair `(i, j-1), (i, j-2), ...` is strictly worse, so discard all of them and move `i`. Case `height[i] > height[j]` is symmetric (move `j`). (EnjoyAlgorithms: https://www.enjoyalgorithms.com/blog/container-with-most-water.) This is the same one-sentence elimination Hello Interview makes concrete by enumeration: "Here are all containers ending at the right pointer ... Notice that every container ending at the right pointer (with smaller width) holds ≤16 units of water. This confirms our intuition: keeping the shorter wall and narrowing the container can't help."
 
 <figure class="dg">
-<svg viewBox="0 0 460 256" role="img" aria-label="Left: keep the short wall i and move the tall wall j inward; the new container is narrower and still capped at h[i], so it is always smaller. Right: move the short wall i inward; the next wall may be taller, so the area can grow.">
+<svg viewBox="0 0 460 256" role="img" aria-label="Left: keep the short wall i and move the tall wall j inward; the new container is narrower and still capped at h[i], so it is always smaller. Right: move the short wall i inward; the next wall may be taller, so the area can grow."><title>Left: keep the short wall i and move the tall wall j inward; the new container is narrower and still capped at h[i], so it is always smaller. Right: move the short wall i inward; the next wall may be taller, so the area can grow.</title><desc>The dashed box is the current area; moving the tall wall can only shrink it, moving the short wall gives a chance to grow.</desc>
 <text class="h wa" x="120" y="22" text-anchor="middle">keep short wall</text>
 <text class="s m" x="120" y="40" text-anchor="middle">(move j inward)</text>
 <rect class="ln dash" x="40" y="130" width="160" height="60"/>
@@ -113,7 +113,7 @@ def max_area(heights):
 - **AlgoMonster** on `[1,3,2,4,2]` → **6** (lines 1 & 4, width 3, height 2): iter1 l0/r4 area4→move l; iter2 l1/r4 area6→move r; iter3 l1/r3 area6→move l; iter4 l2/r3 area2; stop.
 
 <figure class="dg">
-<svg viewBox="0 0 460 284" role="img" aria-label="Trace on 1, 3, 2, 4, 2. Step 1: l=0, r=4, area 4, move l. Step 2: l=1, r=4, area 6, move r. Step 3: l=1, r=3, area 6, move l. Step 4: l=2, r=3, area 2, then l meets r. Best 6.">
+<svg viewBox="0 0 460 284" role="img" aria-label="Trace on 1, 3, 2, 4, 2. Step 1: l=0, r=4, area 4, move l. Step 2: l=1, r=4, area 6, move r. Step 3: l=1, r=3, area 6, move l. Step 4: l=2, r=3, area 2, then l meets r. Best 6."><title>Trace on 1, 3, 2, 4, 2. Step 1: l=0, r=4, area 4, move l. Step 2: l=1, r=4, area 6, move r. Step 3: l=1, r=3, area 6, move l. Step 4: l=2, r=3, area 2, then l meets r. Best 6.</title><desc>Each step computes one area and moves the shorter wall inward; the best area, 6, appears at step 2.</desc>
 <text class="s" x="20" y="20">1: l=0, r=4</text>
 <rect class="bxa" x="40" y="84" width="144" height="16"/>
 <rect class="fa" x="34" y="84" width="12" height="16"/>

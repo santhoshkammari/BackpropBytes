@@ -32,7 +32,7 @@ def mergeTwoLists(self, list1, list2):
 - *Complexity:* Time **O(m+n)** (each node visited once, m+n recursive calls); Space **O(m+n)** for the **recursion stack** in the worst case. (AlgoMonster.)
 
 <figure class="dg">
-<svg viewBox="0 0 440 314" role="img" aria-label="Recursive merge of 1, 3, 5 and 2, 4. The calls pick 1, 2, 3, 4, then reach the base case with 5 and an empty list, which returns 5. On the way back each frame links its node in front: 4 then 5, 3 to 5, 2 to 5, and finally 1, 2, 3, 4, 5.">
+<svg viewBox="0 0 440 314" role="img" aria-label="Recursive merge of 1, 3, 5 and 2, 4. The calls pick 1, 2, 3, 4, then reach the base case with 5 and an empty list, which returns 5. On the way back each frame links its node in front: 4 then 5, 3 to 5, 2 to 5, and finally 1, 2, 3, 4, 5."><title>Recursive merge of 1, 3, 5 and 2, 4. The calls pick 1, 2, 3, 4, then reach the base case with 5 and an empty list, which returns 5. On the way back each frame links its node in front: 4 then 5, 3 to 5, 2 to 5, and finally 1, 2, 3, 4, 5.</title><desc>Each call picks one node and recurses on the rest; the merged list is built as the calls return, one frame per node.</desc>
 <defs><marker id="d211bk" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="d211bo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="s ac" x="20" y="20">calls go down</text>
 <text class="s ok" x="420" y="20" text-anchor="end">returns go up</text>
@@ -100,7 +100,7 @@ return dummy.next
 Complexity: Time **O(n+m)**; Space **O(1)** (the dummy is a constant). (Medium: https://sawdeepa.medium.com/leetcode-21-merge-two-sorted-l-509e3b3c5cae; AlgoMonster.)
 
 <figure class="dg">
-<svg viewBox="0 0 470 312" role="img" aria-label="Merging list1 1, 2, 4 with list2 1, 3, 4. The result is dummy, then 1 from list1, 1 from list2, 2 from list1, 3 from list2, 4 from list1, and the leftover 4 from list2 attached at the end.">
+<svg viewBox="0 0 470 312" role="img" aria-label="Merging list1 1, 2, 4 with list2 1, 3, 4. The result is dummy, then 1 from list1, 1 from list2, 2 from list1, 3 from list2, 4 from list1, and the leftover 4 from list2 attached at the end."><title>Merging list1 1, 2, 4 with list2 1, 3, 4. The result is dummy, then 1 from list1, 1 from list2, 2 from list1, 3 from list2, 4 from list1, and the leftover 4 from list2 attached at the end.</title><desc>Each step splices the smaller head after tail; on a tie the list1 node goes first, and the leftover list is attached in one link.</desc>
 <defs><marker id="d211a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="d211ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="s ac" x="20" y="36">list1</text>
 <rect class="bxa" x="90" y="16" width="40" height="30" rx="4"/>
@@ -189,7 +189,7 @@ def mergeKLists(self, lists):
 - *Alternative:* **divide and conquer** — recursively pair-merge the k lists using the two-list merge; also **O(N log k)** and "often more memory-efficient in languages with heavier heap implementations." (AlgoMap.)
 
 <figure class="dg">
-<svg viewBox="0 0 420 292" role="img" aria-label="Four sorted lists are merged in pairs: L1 with L2 and L3 with L4, then the two results are merged. That is log2 of 4, or 2, rounds, and each round handles all N nodes.">
+<svg viewBox="0 0 420 292" role="img" aria-label="Four sorted lists are merged in pairs: L1 with L2 and L3 with L4, then the two results are merged. That is log2 of 4, or 2, rounds, and each round handles all N nodes."><title>Four sorted lists are merged in pairs: L1 with L2 and L3 with L4, then the two results are merged. That is log2 of 4, or 2, rounds, and each round handles all N nodes.</title><desc>Divide and conquer merges the lists in pairs, so there are only log k rounds of two-list merges.</desc>
 <defs><marker id="d211c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="20">k = 4 sorted lists, N nodes in total</text>
 <rect class="bx" x="20" y="36" width="80" height="30" rx="4"/>

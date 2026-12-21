@@ -18,7 +18,7 @@ Feature engineering is the step where raw tables become model-ready columns. The
 - "the most complex part being the feature engineering piece."
 
 <figure class="dg">
-<svg viewBox="0 0 450 350" role="img" aria-label="Customers table with Ana, Ben, Cy and orders table with four orders are joined and grouped into one feature row per customer: Ana 3 orders total 120 band high, Ben 1 order total 250 band high, Cy 0 orders total 0 band low.">
+<svg viewBox="0 0 450 350" role="img" aria-label="Customers table with Ana, Ben, Cy and orders table with four orders are joined and grouped into one feature row per customer: Ana 3 orders total 120 band high, Ben 1 order total 250 band high, Cy 0 orders total 0 band low."><title>Customers table with Ana, Ben, Cy and orders table with four orders are joined and grouped into one feature row per customer: Ana 3 orders total 120 band high, Ben 1 order total 250 band high, Cy 0 orders total 0 band low.</title><desc>A LEFT JOIN plus GROUP BY turns two related tables into one flat row per customer; CASE turns the total into a label.</desc>
 <defs><marker id="d185am" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="d185aa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text x="70" y="20" text-anchor="middle" class="s m">customers</text>
 <rect class="ln" x="20" y="30" width="100" height="88" rx="3"/>
@@ -110,7 +110,7 @@ Feature engineering is the step where raw tables become model-ready columns. The
 - `lag`/`lead` for lag features; aggregate functions with `OVER` for rolling-window features; `row_number`, `rank`, `dense_rank`, `ntile` for segmentation.
 
 <figure class="dg">
-<svg viewBox="0 0 420 290" role="img" aria-label="Daily sales 50, 70, 90, 80 from 2026-10-29 to 2026-11-01 with three feature columns: lag_1 is NULL, 50, 70, 90; avg_3 is 50, 60, 70, 80; dow is 4, 5, 6, 0.">
+<svg viewBox="0 0 420 290" role="img" aria-label="Daily sales 50, 70, 90, 80 from 2026-10-29 to 2026-11-01 with three feature columns: lag_1 is NULL, 50, 70, 90; avg_3 is 50, 60, 70, 80; dow is 4, 5, 6, 0."><title>Daily sales 50, 70, 90, 80 from 2026-10-29 to 2026-11-01 with three feature columns: lag_1 is NULL, 50, 70, 90; avg_3 is 50, 60, 70, 80; dow is 4, 5, 6, 0.</title><desc>One row per day keeps its raw sales and gains a lag feature, a moving-window feature and a time-based feature.</desc>
 <rect class="bx" x="39" y="40" width="342" height="24" rx="0"/>
 <rect class="bxa" x="189" y="42" width="56" height="20" rx="3"/>
 <rect class="bxa" x="249" y="42" width="60" height="20" rx="3"/>

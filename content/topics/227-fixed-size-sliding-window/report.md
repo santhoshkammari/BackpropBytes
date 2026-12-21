@@ -14,7 +14,7 @@
 The whole item is one observation: **a window and the next window share `k - 1` of their `k` elements**, so to update the window's aggregate (sum, min, max, count) you only need to **remove the element leaving** and **add the element entering**. "Instead of re-computing everything from scratch for each window, you **reuse** information from the previous step to keep your solution efficient." (eXpl0it_32: https://expl0it32.medium.com/mastering-the-sliding-window-technique-fixed-size-explained-with-python-6c8d25f43e85.) For a sum: `current_sum += nums[entering] - nums[leaving]`. "Instead of summing k elements for each window (which would be O(n·k)), we do constant work per window, giving us O(n) time complexity." (Hello Interview: https://www.hellointerview.com/learn/code/sliding-window/maximum-sum-of-subarrays-of-size-k.)
 
 <figure class="dg">
-<svg viewBox="0 0 420 214" role="img" aria-label="Array 1, 4, 2, 10, 23, 3, 1, 0, 20 with k equal 4. The old window 1, 4, 2, 10 sums to 17. Sliding one step drops 1 and adds 23, so the new window 4, 2, 10, 23 sums to 39.">
+<svg viewBox="0 0 420 214" role="img" aria-label="Array 1, 4, 2, 10, 23, 3, 1, 0, 20 with k equal 4. The old window 1, 4, 2, 10 sums to 17. Sliding one step drops 1 and adds 23, so the new window 4, 2, 10, 23 sums to 39."><title>Array 1, 4, 2, 10, 23, 3, 1, 0, 20 with k equal 4. The old window 1, 4, 2, 10 sums to 17. Sliding one step drops 1 and adds 23, so the new window 4, 2, 10, 23 sums to 39.</title><desc>Two neighbour windows share k−1 cells, so the new sum is the old sum minus the cell that leaves plus the cell that enters.</desc>
 <rect class="bx" x="230" y="70" width="40" height="36"/>
 <rect class="bx" x="270" y="70" width="40" height="36"/>
 <rect class="bx" x="310" y="70" width="40" height="36"/>
@@ -120,7 +120,7 @@ Constraints (Hello Interview): `1 <= nums.length <= 100,000`, `-10,000 <= nums[i
 AlgoCademy: `arr = [1, 4, 2, 10, 23, 3, 1, 0, 20]`, `k = 4` → output **39**. Trace: seed window `[1,4,2,10]` = 17. Slide: `+23 - 1 = 39` (window `[4,2,10,23]`) → max 39. `+3 - 4 = 38` (`[2,10,23,3]`) → max stays 39. `+1 - 2 = 37` (`[10,23,3,1]`). `+0 - 10 = 27` (`[23,3,1,0]`). `+20 - 23 = 24` (`[3,1,0,20]`). Max = **39**. (The trace follows from the two sources' array + the algorithm.) devgenius uses a second example, `arr = [1, 4, 2, 10, 2, 3, 1, 0, 20]`, `k = 4` (Java) — same shape.
 
 <figure class="dg">
-<svg viewBox="0 0 420 240" role="img" aria-label="Six windows of size 4 slide over the array. Their sums are 17, 39, 38, 37, 27 and 24. The best is 39 for the window 4, 2, 10, 23.">
+<svg viewBox="0 0 420 240" role="img" aria-label="Six windows of size 4 slide over the array. Their sums are 17, 39, 38, 37, 27 and 24. The best is 39 for the window 4, 2, 10, 23."><title>Six windows of size 4 slide over the array. Their sums are 17, 39, 38, 37, 27 and 24. The best is 39 for the window 4, 2, 10, 23.</title><desc>Each row is one window position; each new sum is the old sum plus the entering value minus the leaving value.</desc>
 <text class="s m" x="330" y="18" text-anchor="middle">sum</text>
 <text class="s m" x="385" y="18" text-anchor="middle">change</text>
 <rect class="bx" x="140" y="28" width="30" height="24"/>
@@ -253,7 +253,7 @@ AlgoCademy: `arr = [1, 4, 2, 10, 23, 3, 1, 0, 20]`, `k = 4` → output **39**. T
 "1. **Fixed-Size Window**: the size of the window remains constant ... subarrays or substrings of a fixed length. 2. **Variable-Size Window**: the size of the window can grow or shrink based on certain conditions." (AlgoCademy.) Fixed-size is the *simpler, first* case — the size is given (`k`), so you slide uniformly with a simple loop (no `while condition` contraction). Variable-size (the next item) keeps the size dynamic, which is where the template's `while condition` contraction lives.
 
 <figure class="dg">
-<svg viewBox="0 0 420 246" role="img" aria-label="Top: a fixed window of 4 cells where the left and right pointers both move one step each time, so the size stays 4. Bottom: a variable window where the right pointer moves every step and the left pointer moves only when the rule breaks, so the size changes.">
+<svg viewBox="0 0 420 246" role="img" aria-label="Top: a fixed window of 4 cells where the left and right pointers both move one step each time, so the size stays 4. Bottom: a variable window where the right pointer moves every step and the left pointer moves only when the rule breaks, so the size changes."><title>Top: a fixed window of 4 cells where the left and right pointers both move one step each time, so the size stays 4. Bottom: a variable window where the right pointer moves every step and the left pointer moves only when the rule breaks, so the size changes.</title><desc>Fixed size moves both ends together; variable size moves the left end only when a condition says so.</desc>
 <defs><marker id="d226b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="24">Fixed size: k = 4</text>
 <rect class="bx" x="20" y="38" width="32" height="32"/>

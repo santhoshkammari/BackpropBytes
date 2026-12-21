@@ -10,7 +10,7 @@
 The naive softmax pi_i = exp(x_i) / sum_j exp(x_j) collapses when logits are large: exp overflows to inf and the ratio becomes nan. The fix is the exp-normalize shift identity pi_i = exp(x_i - b) / sum_j exp(x_j - b) for any b, and choosing b = max_i x_i so the largest exponentiated value is exp(0) = 1 and overflow is impossible. Underflow is equally fatal — exp(-1000) = 0 in double, and the division by zero gives nan. The shifted sum is bounded between 1 and n, so it overflows and underflows simultaneously. In log-space, log p_i = x_i - logsumexp(x), where logsumexp(x) = b + log sum_j exp(x_j - b) with the same b = max choice. LSE is not only a stability trick; it is a smooth surrogate for max with m <= LSE(x) <= m + log n. The torch implementation: avoid inf/nan by normalizing first. exp-normalize computes probabilities; logsumexp computes log probabilities — each is the gradient of the other. The stable sigmoid is a two-term LSE, so sigmoid(x) = 1/(1+exp(-x)) or exp(x)/(exp(x)+1), choosing the form where the exponent is negative.
 
 <figure class="dg">
-<svg viewBox="0 0 480 288" role="img" aria-label="Softmax of 1, minus 10, 1000. Naive: exp gives 2.72, 4.5e-5 and inf, the sum is inf, the result is 0, 0, nan. Shifted by the max 1000: inputs minus 999, minus 1010, 0, exp gives 0, 0, 1, sum 1, result 0, 0, 1.">
+<svg viewBox="0 0 480 288" role="img" aria-label="Softmax of 1, minus 10, 1000. Naive: exp gives 2.72, 4.5e-5 and inf, the sum is inf, the result is 0, 0, nan. Shifted by the max 1000: inputs minus 999, minus 1010, 0, exp gives 0, 0, 1, sum 1, result 0, 0, 1."><title>Softmax of 1, minus 10, 1000. Naive: exp gives 2.72, 4.5e-5 and inf, the sum is inf, the result is 0, 0, nan. Shifted by the max 1000: inputs minus 999, minus 1010, 0, exp gives 0, 0, 1, sum 1, result 0, 0, 1.</title><desc>Subtracting the max before exp keeps every term at most 1, so the sum is finite and the division works.</desc>
 <defs><marker id="d129a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="172" y="24" text-anchor="middle">Naive</text>
 <text class="h" x="380" y="24" text-anchor="middle">Shift by max (1000)</text>
@@ -49,7 +49,7 @@ The naive softmax pi_i = exp(x_i) / sum_j exp(x_j) collapses when logits are lar
 - "Attention Normalization: In scaled dot-product attention, one query produces a score vector s over T keys. Directly computing e^{s_j} can overflow when logits are large, so we use the max-shift form."
 
 <figure class="dg">
-<svg viewBox="0 0 460 236" role="img" aria-label="Number line of z, the input to exp in float64. Below about minus 745 exp gives 0, above 709.8 it gives inf. Inputs 1000, 999, 998 overflow; minus 1000 and minus 1001 underflow. Subtracting the max moves the first group to 0, minus 1, minus 2 and the second to 0, minus 1.">
+<svg viewBox="0 0 460 236" role="img" aria-label="Number line of z, the input to exp in float64. Below about minus 745 exp gives 0, above 709.8 it gives inf. Inputs 1000, 999, 998 overflow; minus 1000 and minus 1001 underflow. Subtracting the max moves the first group to 0, minus 1, minus 2 and the second to 0, minus 1."><title>Number line of z, the input to exp in float64. Below about minus 745 exp gives 0, above 709.8 it gives inf. Inputs 1000, 999, 998 overflow; minus 1000 and minus 1001 underflow. Subtracting the max moves the first group to 0, minus 1, minus 2 and the second to 0, minus 1.</title><desc>Shifting by the max moves every exponent into the safe band at or just below 0, whether the inputs were huge or very negative.</desc>
 <defs><marker id="d129b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="22">Where exp(z) works in float64</text>
 <g transform="translate(0,-30)">
@@ -92,7 +92,7 @@ The naive softmax pi_i = exp(x_i) / sum_j exp(x_j) collapses when logits are lar
 - "Numerically stable sigmoid function: sigmoid(x) = 1/(1+exp(-x)) = exp(x)/(exp(x)+1) — each version covers an extreme case: x=infty and x=-infty, respectively."
 
 <figure class="dg">
-<svg viewBox="0 0 440 196" role="img" aria-label="Stable sigmoid: if x is at least 0 use 1 over 1 plus exp of minus x; otherwise use exp of x over 1 plus exp of x. Either way the exponent is at most 0.">
+<svg viewBox="0 0 440 196" role="img" aria-label="Stable sigmoid: if x is at least 0 use 1 over 1 plus exp of minus x; otherwise use exp of x over 1 plus exp of x. Either way the exponent is at most 0."><title>Stable sigmoid: if x is at least 0 use 1 over 1 plus exp of minus x; otherwise use exp of x over 1 plus exp of x. Either way the exponent is at most 0.</title><desc>Each branch only ever calls exp on a number at most 0, so nothing overflows.</desc>
 <defs><marker id="d129c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="22">Stable sigmoid: pick the form by sign</text>
 <rect class="bxa" x="170" y="36" width="100" height="30" rx="5"/><text class="s" x="220" y="56" text-anchor="middle">x ≥ 0 ?</text>

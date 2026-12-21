@@ -8,6 +8,8 @@ Modern vision moved from one CNN per task to big pre-trained foundation models y
 ## Picture
 ```mermaid
 flowchart LR
+    accTitle: Modern Vision
+    accDescr: Flowchart: ViT 2020 16×16 patches as tokens; Swin 2021 shifted windows, hierarchy; DeiT 2021 distill from CNN teacher; ConvNeXt, CoAtNet CNN and hybrids; Foundation models; CLIP ...
   A["ViT 2020<br/>16×16 patches as tokens"] --> B["Swin 2021<br/>shifted windows, hierarchy"]
   A --> C["DeiT 2021<br/>distill from CNN teacher"]
   B --> D["ConvNeXt, CoAtNet<br/>CNN and hybrids"]
@@ -68,7 +70,7 @@ Two more pieces matter. First, **positional embeddings** — learned vectors add
 Second, special **[CLS] token** is prepended to sequence, borrowed from BERT. This token attends with all 196 patches and aggregates whole-image information. After final transformer layer, [CLS] output goes to classification head. Model says: "summary of this image lives here."
 
 <figure class="dg">
-<svg viewBox="0 0 480 320" role="img" aria-label="A 224 by 224 image is cut into a 14 by 14 grid of 16 by 16 patches. 196 patches of 768 values are projected to D dims, a CLS token is added to make 197 tokens, position embeddings are added, the Transformer encoder runs, and the CLS output goes to the class head.">
+<svg viewBox="0 0 480 320" role="img" aria-label="A 224 by 224 image is cut into a 14 by 14 grid of 16 by 16 patches. 196 patches of 768 values are projected to D dims, a CLS token is added to make 197 tokens, position embeddings are added, the Transformer encoder runs, and the CLS output goes to the class head."><title>A 224 by 224 image is cut into a 14 by 14 grid of 16 by 16 patches. 196 patches of 768 values are projected to D dims, a CLS token is added to make 197 tokens, position embeddings are added, the Transformer encoder runs, and the CLS output goes to the class head.</title><desc>Each 16×16 patch becomes one token: 196 patch tokens plus [CLS] give 197 tokens, and only the [CLS] output is used to classify.</desc>
 <defs><marker id="b0906a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="24">224×224×3 image</text>
 <rect class="bx" x="20" y="44" width="112" height="112"/>
@@ -132,7 +134,7 @@ Give it enough data — ImageNet-21k (14M images) or JFT-300M (300M images) — 
 Self-attention computes N×N attention matrix, where N is token count. For ViT with 196 patches, matrix is 196×196 — manageable. But a 1024×1024 image with 16×16 patches gives 4,096 tokens and 4096×4096 attention matrix. Double image resolution, attention cost quadruples. This quadratic scaling is ViT's core limit. Swin Transformer exists because of it.
 
 <figure class="dg">
-<svg viewBox="0 0 480 280" role="img" aria-label="Attention matrix entries on a log scale. One Swin 7 by 7 window: 2,401. ViT on 224 images: 38,416. ViT on 1024 images: about 16.8 million. 224 pixels as tokens: about 2.5 billion.">
+<svg viewBox="0 0 480 280" role="img" aria-label="Attention matrix entries on a log scale. One Swin 7 by 7 window: 2,401. ViT on 224 images: 38,416. ViT on 1024 images: about 16.8 million. 224 pixels as tokens: about 2.5 billion."><title>Attention matrix entries on a log scale. One Swin 7 by 7 window: 2,401. ViT on 224 images: 38,416. ViT on 1024 images: about 16.8 million. 224 pixels as tokens: about 2.5 billion.</title><desc>Attention cost grows with tokens squared: patches make ViT workable at 224, but 1024 images reach millions of entries, while a Swin window stays fixed.</desc>
 <text class="h" x="20" y="24">Attention matrix size, N × N</text>
 <text class="s m" x="20" y="42">log scale: each tick is 100×</text>
 <text class="s" x="20" y="70">Swin window 7×7</text><text class="mono s m" x="20" y="86">49² = 2,401</text>
@@ -188,7 +190,7 @@ But now global context is gone. Patches in one window cannot see neighboring win
 Building analogy: regular windowed attention lets people talk only inside room. Shifted windows move walls. People separated before end up in same room and carry old information with them.
 
 <figure class="dg">
-<svg viewBox="0 0 480 290" role="img" aria-label="Two 8 by 8 patch grids. Layer L has four 4 by 4 windows; two marked patches sit in different windows. Layer L+1 shifts the window grid by 2 patches; the same two patches now share the center window.">
+<svg viewBox="0 0 480 290" role="img" aria-label="Two 8 by 8 patch grids. Layer L has four 4 by 4 windows; two marked patches sit in different windows. Layer L+1 shifts the window grid by 2 patches; the same two patches now share the center window."><title>Two 8 by 8 patch grids. Layer L has four 4 by 4 windows; two marked patches sit in different windows. Layer L+1 shifts the window grid by 2 patches; the same two patches now share the center window.</title><desc>Shifting the windows by half a window puts neighbors that were split by a border into one window, so information crosses windows layer by layer.</desc>
 <text class="h" x="30" y="24">Layer L</text>
 <text class="h" x="280" y="24">Layer L+1: shift by 2</text>
 <rect class="bx" x="30" y="50" width="160" height="160"/>
@@ -254,7 +256,7 @@ Second innovation: Swin builds multi-scale feature maps like CNN. It starts with
 Same multi-scale structure as ResNet. Result: Swin drops straight into existing detection and segmentation frameworks — Feature Pyramid Networks, Mask R-CNN, UPerNet — anywhere CNN backbones were used. Then it beat CNNs on those benchmarks.
 
 <figure class="dg">
-<svg viewBox="0 0 480 300" role="img" aria-label="Swin builds a pyramid: 56 by 56 tokens with C channels, 28 by 28 with 2C, 14 by 14 with 4C, 7 by 7 with 8C. Patch merging concatenates each 2 by 2 group into 4C and a linear layer maps it to 2C.">
+<svg viewBox="0 0 480 300" role="img" aria-label="Swin builds a pyramid: 56 by 56 tokens with C channels, 28 by 28 with 2C, 14 by 14 with 4C, 7 by 7 with 8C. Patch merging concatenates each 2 by 2 group into 4C and a linear layer maps it to 2C."><title>Swin builds a pyramid: 56 by 56 tokens with C channels, 28 by 28 with 2C, 14 by 14 with 4C, 7 by 7 with 8C. Patch merging concatenates each 2 by 2 group into 4C and a linear layer maps it to 2C.</title><desc>Each stage merges 2×2 tokens into one, so the map halves and channels double, giving the /4 to /32 pyramid detectors expect.</desc>
 <defs><marker id="b0906d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b0906e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="24">Four stages, like a CNN</text>
 <rect class="bxa" x="20" y="40" width="112" height="112"/>
@@ -302,7 +304,7 @@ ViT depended on hundreds of millions of training images. Real barrier. Most team
 Key idea: **knowledge distillation**. Train strong CNN teacher, like RegNet. Then train ViT student to match teacher outputs. DeiT adds special **distillation token** beside [CLS] token. [CLS] token trains against ground-truth labels in standard way. Distillation token trains against teacher soft predictions — learning not only answer, but teacher uncertainty across classes.
 
 <figure class="dg">
-<svg viewBox="0 0 480 240" role="img" aria-label="DeiT input: CLS token, distillation token, then 196 patch tokens go through the ViT student encoder. The CLS output trains with cross-entropy on the true label. The distillation output trains to match the soft predictions of a CNN teacher such as RegNet.">
+<svg viewBox="0 0 480 240" role="img" aria-label="DeiT input: CLS token, distillation token, then 196 patch tokens go through the ViT student encoder. The CLS output trains with cross-entropy on the true label. The distillation output trains to match the soft predictions of a CNN teacher such as RegNet."><title>DeiT input: CLS token, distillation token, then 196 patch tokens go through the ViT student encoder. The CLS output trains with cross-entropy on the true label. The distillation output trains to match the soft predictions of a CNN teacher such as RegNet.</title><desc>DeiT adds a distillation token: [CLS] learns from true labels, [DIST] learns from a CNN teacher's soft outputs.</desc>
 <defs><marker id="b0906f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b0906g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="b0906h" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bxa" x="20" y="30" width="64" height="30" rx="4"/><text class="s" x="52" y="50" text-anchor="middle">[CLS]</text>
 <rect class="bxo" x="92" y="30" width="64" height="30" rx="4"/><text class="s" x="124" y="50" text-anchor="middle">[DIST]</text>
@@ -413,7 +415,7 @@ with torch.no_grad():
 ```
 
 <figure class="dg">
-<svg viewBox="0 0 480 300" role="img" aria-label="Zero-shot CLIP. The bird photo goes through the image encoder; three prompts go through the text encoder. Both embeddings are normalized, multiplied and softmaxed, giving cardinal 0.03, blue jay 0.91, robin 0.06, so the answer is blue jay.">
+<svg viewBox="0 0 480 300" role="img" aria-label="Zero-shot CLIP. The bird photo goes through the image encoder; three prompts go through the text encoder. Both embeddings are normalized, multiplied and softmaxed, giving cardinal 0.03, blue jay 0.91, robin 0.06, so the answer is blue jay."><title>Zero-shot CLIP. The bird photo goes through the image encoder; three prompts go through the text encoder. Both embeddings are normalized, multiplied and softmaxed, giving cardinal 0.03, blue jay 0.91, robin 0.06, so the answer is blue jay.</title><desc>For zero-shot classes, write each class as a text prompt; the prompt whose embedding is closest to the image embedding wins.</desc>
 <defs><marker id="b0906i" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bx" x="20" y="30" width="130" height="34" rx="4"/><text class="s" x="85" y="52" text-anchor="middle">bird photo</text>
 <rect class="bxa" x="180" y="30" width="130" height="34" rx="4"/><text class="s" x="245" y="52" text-anchor="middle">image encoder</text>
@@ -599,7 +601,7 @@ Modern vision shows up constantly in senior ML interviews. Questions separating 
 **The foundation model trade-off.** Do not fine-tune whole backbone for every task because catastrophic forgetting can destroy general features. Linear probing preserves them but limits adaptation. Practical answer usually sits in middle: fine-tune last few layers, or use adapters, or use LoRA. Interviewers want understanding of this spectrum from linear probing to full fine-tuning, and when each choice makes sense.
 
 <figure class="dg">
-<svg viewBox="0 0 480 270" role="img" aria-label="Three ways to adapt a foundation backbone. Linear probe: all layers frozen, only the head trains. Middle: train the last layers, adapters or LoRA. Full fine-tune: every layer trains. Left keeps general features but adapts least; right adapts most but may forget.">
+<svg viewBox="0 0 480 270" role="img" aria-label="Three ways to adapt a foundation backbone. Linear probe: all layers frozen, only the head trains. Middle: train the last layers, adapters or LoRA. Full fine-tune: every layer trains. Left keeps general features but adapts least; right adapts most but may forget."><title>Three ways to adapt a foundation backbone. Linear probe: all layers frozen, only the head trains. Middle: train the last layers, adapters or LoRA. Full fine-tune: every layer trains. Left keeps general features but adapts least; right adapts most but may forget.</title><desc>The more of the backbone you train, the more it adapts and the more it risks forgetting general features; the middle is the usual answer.</desc>
 <rect class="bx" x="20" y="14" width="16" height="12"/><text class="s" x="42" y="25">frozen</text>
 <rect class="bxa" x="110" y="14" width="16" height="12"/><text class="s" x="132" y="25">trained</text>
 <rect class="bxa" x="50" y="44" width="80" height="22" rx="3"/><text class="s" x="90" y="60" text-anchor="middle">head</text>

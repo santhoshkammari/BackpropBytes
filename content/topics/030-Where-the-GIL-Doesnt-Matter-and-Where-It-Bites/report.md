@@ -22,7 +22,7 @@ The GIL doesn't matter for single-threaded performance (that was the design goal
 - Workarounds: multiprocessing (each with own interpreter/GIL), alternative interpreters. [checked]
 
 <figure class="dg">
-<svg viewBox="0 0 480 230" role="img" aria-label="Bar chart of the 50 million countdown: 1 thread 6.20 s, 2 threads 6.92 s, 2 processes 4.06 s.">
+<svg viewBox="0 0 480 230" role="img" aria-label="Bar chart of the 50 million countdown: 1 thread 6.20 s, 2 threads 6.92 s, 2 processes 4.06 s."><title>Bar chart of the 50 million countdown: 1 thread 6.20 s, 2 threads 6.92 s, 2 processes 4.06 s.</title><desc>Splitting CPU work across threads makes it slower; splitting it across processes makes it faster.</desc>
 <text class="h" x="18" y="24">Countdown from 50M (CPU work)</text>
 <text x="18" y="70">1 thread</text>
 <rect class="bx" x="140" y="54" width="232.5" height="24"/>
@@ -52,7 +52,7 @@ The GIL doesn't matter for single-threaded performance (that was the design goal
 - The free-threaded build is indeed the strongest CPU-bound general solution. [checked]
 
 <figure class="dg">
-<svg viewBox="0 0 480 296" role="img" aria-label="Bar chart of pi to 2000 digits on 4 cores: threads with the GIL 2.41 s, free-threaded threads 0.75 s, subinterpreters 0.99 s, multiprocessing 1.57 s.">
+<svg viewBox="0 0 480 296" role="img" aria-label="Bar chart of pi to 2000 digits on 4 cores: threads with the GIL 2.41 s, free-threaded threads 0.75 s, subinterpreters 0.99 s, multiprocessing 1.57 s."><title>Bar chart of pi to 2000 digits on 4 cores: threads with the GIL 2.41 s, free-threaded threads 0.75 s, subinterpreters 0.99 s, multiprocessing 1.57 s.</title><desc>Removing the GIL lets plain threads beat both subinterpreters and processes on this CPU-bound test.</desc>
 <text class="h" x="18" y="24">Pi to 2000 digits, 4 cores</text>
 <text x="18" y="70">threads + GIL</text>
 <rect class="bxw" x="170" y="54" width="216.9" height="24"/>
@@ -108,7 +108,7 @@ The GIL doesn't matter for single-threaded performance (that was the design goal
 - ML libraries bypass the GIL in C. [checked]
 
 <figure class="dg">
-<svg viewBox="0 0 480 252" role="img" aria-label="Thread 1 runs Python while holding the GIL, then calls a C op such as a matmul and releases the GIL. Thread 2 takes the GIL and runs Python while thread 1's C op runs, so both threads are busy at once. Thread 1 takes the GIL back when it returns to Python.">
+<svg viewBox="0 0 480 252" role="img" aria-label="Thread 1 runs Python while holding the GIL, then calls a C op such as a matmul and releases the GIL. Thread 2 takes the GIL and runs Python while thread 1's C op runs, so both threads are busy at once. Thread 1 takes the GIL back when it returns to Python."><title>Thread 1 runs Python while holding the GIL, then calls a C op such as a matmul and releases the GIL. Thread 2 takes the GIL and runs Python while thread 1's C op runs, so both threads are busy at once. Thread 1 takes the GIL back when it returns to Python.</title><desc>Once an op leaves Python for C code it drops the GIL, so another thread can run Python at the same time.</desc>
 <text class="h" x="18" y="24">PyTorch / NumPy op releases the GIL</text>
 <text class="s m" x="18" y="62">thread 1</text>
 <rect class="bxa" x="120" y="44" width="80" height="26"/><text class="s " x="160.0" y="62" text-anchor="middle">Python</text>

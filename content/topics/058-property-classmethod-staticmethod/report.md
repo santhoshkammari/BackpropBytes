@@ -30,7 +30,7 @@ Beyond the plain instance method (self, one object), Python has three decorators
 - Testing benefit: static methods "can help prevent accidental modifications... You don't have to worry about setting up a complete class instance before you can test the static method."
 
 <figure class="dg">
-<svg viewBox="0 0 480 236" role="img" aria-label="For the call obj.m(1): a plain method runs m(obj, 1), a classmethod runs m(type(obj), 1), a staticmethod runs m(1).">
+<svg viewBox="0 0 480 236" role="img" aria-label="For the call obj.m(1): a plain method runs m(obj, 1), a classmethod runs m(type(obj), 1), a staticmethod runs m(1)."><title>For the call obj.m(1): a plain method runs m(obj, 1), a classmethod runs m(type(obj), 1), a staticmethod runs m(1).</title><desc>The decorator decides what Python slips in as the first argument: the object, the class, or nothing.</desc>
 <defs><marker id="d086aam" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="d086am" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="22">What m gets when you call obj.m(1)</text>
 <text class="s m" x="20" y="48">decorator</text>
@@ -69,7 +69,7 @@ Beyond the plain instance method (self, one object), Python has three decorators
 - "You should avoid `@property` when direct access is sufficient or performance is critical."
 
 <figure class="dg">
-<svg viewBox="0 0 480 206" role="img" aria-label="Reading r.area runs the getter, which computes width times height and returns a fresh value. Assigning r.area = 9 finds no setter and raises AttributeError.">
+<svg viewBox="0 0 480 206" role="img" aria-label="Reading r.area runs the getter, which computes width times height and returns a fresh value. Assigning r.area = 9 finds no setter and raises AttributeError."><title>Reading r.area runs the getter, which computes width times height and returns a fresh value. Assigning r.area = 9 finds no setter and raises AttributeError.</title><desc>A read of r.area quietly runs a method; a write fails because only a getter was defined.</desc>
 <defs><marker id="d086bam" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="d086bwm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="22">@property: a read runs code</text>
 <rect class="bx" x="20" y="44" width="110" height="40" rx="5"/>
@@ -109,7 +109,7 @@ Beyond the plain instance method (self, one object), Python has three decorators
   | `@property` | `self` | computed values and validated attributes |
 
 <figure class="dg">
-<svg viewBox="0 0 480 262" role="img" aria-label="Person.from_string returns a Person because cls is Person. Student.from_string returns a Student because cls is Student. If the method body hard-codes Person(...), Student.from_string wrongly returns a Person.">
+<svg viewBox="0 0 480 262" role="img" aria-label="Person.from_string returns a Person because cls is Person. Student.from_string returns a Student because cls is Student. If the method body hard-codes Person(...), Student.from_string wrongly returns a Person."><title>Person.from_string returns a Person because cls is Person. Student.from_string returns a Student because cls is Student. If the method body hard-codes Person(...), Student.from_string wrongly returns a Person.</title><desc>Because the body calls cls(...), a subclass that calls the same alternative constructor gets an object of its own type.</desc>
 <defs><marker id="d086cam" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="d086cwm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="22">cls(...) follows the class you call on</text>
 <text class="s mono m" x="20" y="44">class Student(Person): ...</text>

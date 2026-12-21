@@ -6,6 +6,8 @@ A short map of deeper ideas that explain strange model behavior: high dimensions
 ## Picture
 ```mermaid
 flowchart TD
+    accTitle: Nice to Know
+    accDescr: Flowchart: Assumptions determine outcomes; Curse of dimensionality; Manifold hypothesis; No Free Lunch; Inductive bias; PAC learning and VC dimension; ...
   T["Assumptions determine outcomes"] --> CD["Curse of dimensionality"]
   CD --> MH["Manifold hypothesis"]
   T --> NFL["No Free Lunch"]
@@ -32,7 +34,7 @@ Early trap: build classifier for apples, oranges, bananas from two features: wei
 Feel it this way. In 1D line from 0 to 1, need 10 evenly spaced points so no spot is farther than 0.05 from some point. In 2D, need 100 points. In 3D, 1,000. In 100 dimensions, need 10^100 points. More than atoms in observable universe. Dataset with 10,000 rows becomes ghost in that space. So thin that concept of "nearby" stops meaning much.
 
 <figure class="dg">
-<svg viewBox="0 0 480 262" role="img" aria-label="To keep every spot within 0.05 of a point you need 10 points on a line, 10 by 10 equals 100 in 2D, 1,000 in 3D and 10 to the 100 in 100 dimensions. A bar chart of the number of digits shows 100D dwarfs a 10,000 row dataset.">
+<svg viewBox="0 0 480 262" role="img" aria-label="To keep every spot within 0.05 of a point you need 10 points on a line, 10 by 10 equals 100 in 2D, 1,000 in 3D and 10 to the 100 in 100 dimensions. A bar chart of the number of digits shows 100D dwarfs a 10,000 row dataset."><title>To keep every spot within 0.05 of a point you need 10 points on a line, 10 by 10 equals 100 in 2D, 1,000 in 3D and 10 to the 100 in 100 dimensions. A bar chart of the number of digits shows 100D dwarfs a 10,000 row dataset.</title><desc>Points needed to cover the space grow ten times with each new axis; 10,000 rows is nothing in 100 dimensions.</desc>
 <text class="s" x="20" y="24">1D: 10 points</text>
 <path class="ln" d="M20,42 H170"/>
 <circle class="fa" cx="27.5" cy="42" r="3"/>
@@ -174,7 +176,7 @@ Feel it this way. In 1D line from 0 to 1, need 10 evenly spaced points so no spo
 Real killer: distance metrics break. In high dimensions, gap between nearest and farthest point from reference point shrinks toward zero. Mathematically, ratio (max\_distance − min\_distance) / min\_distance converges to zero as dimensions increase. Every point looks roughly equidistant from every other point. In k-nearest neighbors, "nearest" neighbor is barely closer than farthest. Algorithm mostly guesses.
 
 <figure class="dg">
-<svg viewBox="0 0 480 246" role="img" aria-label="Histogram sketches of distances from one point to all others. In 2 dimensions distances spread widely, so the nearest point is much closer than the farthest. In many dimensions the distances bunch into a narrow spike, so the nearest and farthest are almost the same.">
+<svg viewBox="0 0 480 246" role="img" aria-label="Histogram sketches of distances from one point to all others. In 2 dimensions distances spread widely, so the nearest point is much closer than the farthest. In many dimensions the distances bunch into a narrow spike, so the nearest and farthest are almost the same."><title>Histogram sketches of distances from one point to all others. In 2 dimensions distances spread widely, so the nearest point is much closer than the farthest. In many dimensions the distances bunch into a narrow spike, so the nearest and farthest are almost the same.</title><desc>With few features, near and far points are clearly different; with many, all distances bunch together and "nearest" loses meaning.</desc>
 <text class="h" x="20" y="24">Few dimensions</text>
 <path class="ln" d="M40,90 H460"/>
 <path class="la" d="M60,90 C120,30 210,30 300,90"/>
@@ -208,7 +210,7 @@ Back to fruit. Say each fruit has 100 features. In theory, those define 100-dime
 Reason 64×64 color image has 12,288 pixel values, but space of "photos of actual faces" is vanishingly thin sliver of all possible 12,288-dimensional vectors. Most random pixel combinations look like static. Meaningful images — with eyes, noses, jawlines — are constrained by physics and biology to lie on low-dimensional manifold. Real degrees of freedom are pose, lighting, expression, identity. Few dozen dimensions maybe, not twelve thousand.
 
 <figure class="dg">
-<svg viewBox="0 0 480 252" role="img" aria-label="A box stands for all 12,288-dimensional images. Random pixel vectors are scattered all over and look like static. Real face images lie along a thin curved sheet inside the box, with only a few dozen real degrees of freedom.">
+<svg viewBox="0 0 480 252" role="img" aria-label="A box stands for all 12,288-dimensional images. Random pixel vectors are scattered all over and look like static. Real face images lie along a thin curved sheet inside the box, with only a few dozen real degrees of freedom."><title>A box stands for all 12,288-dimensional images. Random pixel vectors are scattered all over and look like static. Real face images lie along a thin curved sheet inside the box, with only a few dozen real degrees of freedom.</title><desc>Real images use a thin curved sheet of the huge pixel space; most of the space is static nobody ever photographs.</desc>
 <rect class="bx" x="20" y="30" width="280" height="200" rx="4"/>
 <text class="s m" x="28" y="48">all images</text>
 <path class="lo" d="M40,200 C100,40 200,250 280,60"/>
@@ -279,7 +281,7 @@ How much data is enough? For finite candidate model set H, sample complexity bou
 For infinite model classes (like all linear classifiers), need complexity measure that does not rely on counting models. That is **VC dimension**. It measures maximum number of data points model class can **shatter** — classify correctly under every possible labeling. Linear classifier in 2D has VC dimension 3: any labeling of 3 points can be separated by line, but some 4-point configuration cannot.
 
 <figure class="dg">
-<svg viewBox="0 0 480 214" role="img" aria-label="A line in 2D can split 3 points under every labeling: four labelings are shown with a separating line each, and the other four just swap the classes. For 4 points in an XOR pattern no line can split the classes.">
+<svg viewBox="0 0 480 214" role="img" aria-label="A line in 2D can split 3 points under every labeling: four labelings are shown with a separating line each, and the other four just swap the classes. For 4 points in an XOR pattern no line can split the classes."><title>A line in 2D can split 3 points under every labeling: four labelings are shown with a separating line each, and the other four just swap the classes. For 4 points in an XOR pattern no line can split the classes.</title><desc>Three points can be split by a line however you label them; this 4-point pattern cannot, so the VC dimension is 3.</desc>
 <text class="s ok" x="20" y="24">3 points: a line splits every labeling</text>
 <text class="s wa" x="422" y="24" text-anchor="middle">4 points</text>
 <rect class="bx" x="20" y="36" width="84" height="100" rx="4"/>
@@ -321,7 +323,7 @@ Story incomplete.
 In 2019, researchers at OpenAI and other groups documented **double descent**. Shape goes like this: increase model complexity, test error first follows classic U-curve — drops, hits sweet spot, rises as model overfits. Keep going past **interpolation threshold** (point where model can perfectly memorize training data), and unexpected thing happens. Test error drops again. More parameters, *better* generalization.
 
 <figure class="dg">
-<svg viewBox="0 0 480 274" role="img" aria-label="Test error against model size. In the classical regime it follows a U-curve. It peaks at the interpolation threshold, where training error reaches zero, then falls again in the modern regime, below the first minimum.">
+<svg viewBox="0 0 480 274" role="img" aria-label="Test error against model size. In the classical regime it follows a U-curve. It peaks at the interpolation threshold, where training error reaches zero, then falls again in the modern regime, below the first minimum."><title>Test error against model size. In the classical regime it follows a U-curve. It peaks at the interpolation threshold, where training error reaches zero, then falls again in the modern regime, below the first minimum.</title><desc>Past the point where the model can memorize the training set, test error can drop a second time.</desc>
 <path class="ln" d="M50,40 V220 H460"/>
 <text class="s m" x="44" y="40" text-anchor="end" transform="rotate(-90 44 40)">error</text>
 <path class="gr dash" d="M260,40 V220"/>
@@ -357,7 +359,7 @@ Most ML models give point prediction. "House price is $342,000." Or probability.
 Mechanics are simple. Take held-out calibration set. Compute model errors on that set; these are **nonconformity scores**. Pick error at 95th percentile. That becomes interval width. For new prediction, add and subtract that width. Math guarantees 95% coverage on future predictions.
 
 <figure class="dg">
-<svg viewBox="0 0 480 280" role="img" aria-label="Step 1: errors on 20 calibration houses, sorted; the 95th percentile error is 24 thousand dollars. Step 2: the new prediction 342k plus and minus 24k gives the interval 318k to 366k.">
+<svg viewBox="0 0 480 280" role="img" aria-label="Step 1: errors on 20 calibration houses, sorted; the 95th percentile error is 24 thousand dollars. Step 2: the new prediction 342k plus and minus 24k gives the interval 318k to 366k."><title>Step 1: errors on 20 calibration houses, sorted; the 95th percentile error is 24 thousand dollars. Step 2: the new prediction 342k plus and minus 24k gives the interval 318k to 366k.</title><desc>The width comes from the model's own past errors: the 95th-percentile error becomes the ± around each new prediction.</desc>
 <text class="s" x="20" y="20">1. Calibration errors, sorted</text>
 <path class="ln" d="M36,140 H444"/>
 <rect class="bx" x="40" y="137" width="16" height="3"/><rect class="bx" x="60" y="134" width="16" height="6"/><rect class="bx" x="80" y="131" width="16" height="9"/><rect class="bx" x="100" y="128" width="16" height="12"/>
@@ -395,7 +397,7 @@ Economics observation every ML engineer should remember: "When a measure becomes
 Pattern looks like this. Choose metric — say, click-through rate — because it correlates with user engagement. Optimize model to maximize it. Model learns sensational headlines get more clicks. Click-through rate goes up. User satisfaction goes down. Metric improved. Product got worse.
 
 <figure class="dg">
-<svg viewBox="0 0 480 280" role="img" aria-label="As the model is optimized harder on click-through rate, the rate keeps rising. User satisfaction rises with it at first, then falls once the model starts gaming the metric.">
+<svg viewBox="0 0 480 280" role="img" aria-label="As the model is optimized harder on click-through rate, the rate keeps rising. User satisfaction rises with it at first, then falls once the model starts gaming the metric."><title>As the model is optimized harder on click-through rate, the rate keeps rising. User satisfaction rises with it at first, then falls once the model starts gaming the metric.</title><desc>The metric and the real goal move together until the model learns to push the metric by itself; then they split.</desc>
 <path class="ln" d="M50,40 V210 H460"/>
 <text class="s m" x="44" y="40" text-anchor="end" transform="rotate(-90 44 40)">value</text>
 <path class="gr dash" d="M220,40 V210"/>

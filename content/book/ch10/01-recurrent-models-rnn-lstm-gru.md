@@ -8,6 +8,8 @@ An RNN reads a sequence one step at a time and keeps a hidden state as its memor
 ## Picture
 ```mermaid
 flowchart LR
+    accTitle: Recurrent Models: RNN, LSTM, GRU
+    accDescr: Flowchart: Sequence: x1, x2, x3; Vanilla RNN h = tanh(Wx x + Wh h + b); Unroll in time, train with BPTT; Product of many terms: gradient vanishes or explodes; LSTM: additive cell ...
   A["Sequence: x1, x2, x3"] --> B["Vanilla RNN<br/>h = tanh(Wx x + Wh h + b)"]
   B --> C["Unroll in time, train with BPTT"]
   C --> D["Product of many terms:<br/>gradient vanishes or explodes"]
@@ -47,7 +49,7 @@ hₜ = tanh(W_x · xₜ + W_h · hₜ₋₁ + b)
 `xₜ` = input at time step `t` (today's observation). `hₜ₋₁` = hidden state from previous step (yesterday's sticky note). `W_x` = weight matrix transforming input, `W_h` = weight matrix transforming previous hidden state, `b` = bias. **tanh** squashes result into [-1, 1].
 
 <figure class="dg">
-<svg viewBox="0 0 500 250" role="img" aria-label="Vanilla RNN cell: the old hidden state times W_h and the input times W_x are added with a bias, squashed by tanh, and give the new hidden state, which loops back for the next step.">
+<svg viewBox="0 0 500 250" role="img" aria-label="Vanilla RNN cell: the old hidden state times W_h and the input times W_x are added with a bias, squashed by tanh, and give the new hidden state, which loops back for the next step."><title>Vanilla RNN cell: the old hidden state times W_h and the input times W_x are added with a bias, squashed by tanh, and give the new hidden state, which loops back for the next step.</title><desc>One RNN step: mix the old hidden state and the new input, add a bias, squash with tanh, and pass the result on.</desc>
 <defs><marker id="b1001aa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b1001ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <path class="ln dash" d="M474,100 V30 H65 V48" marker-end="url(#b1001aa)"/>
 <text class="s m" x="270" y="22" text-anchor="middle">hₜ becomes the next step's hₜ₋₁</text>
@@ -124,7 +126,7 @@ For three-day weather sequence, unrolled view:
 Every box = same cell with same weights. Arrows between = hidden state passed forward (sticky note traveling through time). Unrolled picture is what we compute in forward pass and backpropagate through during training.
 
 <figure class="dg">
-<svg viewBox="0 0 480 300" role="img" aria-label="Folded RNN: one cell with a loop. Unrolled RNN: three copies of the same cell for hot, hot, cold, passing h from 0 to 0.46 to 0.70 to 0.51.">
+<svg viewBox="0 0 480 300" role="img" aria-label="Folded RNN: one cell with a loop. Unrolled RNN: three copies of the same cell for hot, hot, cold, passing h from 0 to 0.46 to 0.70 to 0.51."><title>Folded RNN: one cell with a loop. Unrolled RNN: three copies of the same cell for hot, hot, cold, passing h from 0 to 0.46 to 0.70 to 0.51.</title><desc>Unrolling copies the same cell once per day; the hidden state carries 0.46, then 0.70, then 0.51 forward.</desc>
 <defs><marker id="b1001ba" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b1001bb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="24">Folded: one cell, one loop</text>
 <rect class="bxa" x="60" y="48" width="100" height="40" rx="6"/><text x="110" y="73" text-anchor="middle">RNN cell</text>
@@ -208,7 +210,7 @@ After 50 steps: 0.9⁵⁰ = 0.0052
 ```
 
 <figure class="dg">
-<svg viewBox="0 0 480 290" role="img" aria-label="Curve of 0.9 to the power n: 0.59 after 5 steps, 0.35 after 10, 0.072 after 25 and 0.0052 after 50 steps.">
+<svg viewBox="0 0 480 290" role="img" aria-label="Curve of 0.9 to the power n: 0.59 after 5 steps, 0.35 after 10, 0.072 after 25 and 0.0052 after 50 steps."><title>Curve of 0.9 to the power n: 0.59 after 5 steps, 0.35 after 10, 0.072 after 25 and 0.0052 after 50 steps.</title><desc>Multiply 0.9 once per step and the learning signal is almost gone after 50 steps.</desc>
 <text class="h" x="20" y="22">Gradient after n steps back: 0.9ⁿ</text>
 <line class="ln" x1="60" y1="44" x2="60" y2="220"/>
 <line class="ln" x1="60" y1="220" x2="450" y2="220"/>
@@ -303,7 +305,7 @@ That plus sign is everything. Compare to vanilla RNN: hidden state update was `t
 Think of it: vanilla RNN forces every piece of information through narrow doorway (matrix multiplication + tanh) at every step. LSTM provides express lane — cell state — that bypasses doorway. Information on express lane travels far without being squeezed. Gates = on-ramps and off-ramps controlling what enters/exits express lane.
 
 <figure class="dg">
-<svg viewBox="0 0 480 250" role="img" aria-label="Top: a vanilla RNN pushes the state through times W_h and tanh at every step, so the gradient shrinks. Bottom: the LSTM cell state runs along an express lane where forget near 1 and add near 0 keep it unchanged.">
+<svg viewBox="0 0 480 250" role="img" aria-label="Top: a vanilla RNN pushes the state through times W_h and tanh at every step, so the gradient shrinks. Bottom: the LSTM cell state runs along an express lane where forget near 1 and add near 0 keep it unchanged."><title>Top: a vanilla RNN pushes the state through times W_h and tanh at every step, so the gradient shrinks. Bottom: the LSTM cell state runs along an express lane where forget near 1 and add near 0 keep it unchanged.</title><desc>The RNN squeezes its state through a matrix and tanh at every step; the LSTM cell state can ride through with only a gate multiply and an add.</desc>
 <defs><marker id="b1001da" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker><marker id="b1001db" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="22">Vanilla RNN: doorway every step</text>
 <rect class="bx" x="20" y="40" width="50" height="34" rx="5"/><text x="45" y="62" text-anchor="middle">h₁</text>
@@ -353,7 +355,7 @@ hₜ = oₜ ⊙ tanh(Cₜ)                     # hidden state: the visible outpu
 ```
 
 <figure class="dg">
-<svg viewBox="0 0 500 330" role="img" aria-label="LSTM cell: the cell state runs along the top. The forget gate multiplies it, the input gate times the candidate is added, and tanh of the cell state times the output gate gives the hidden state. All gates read the concatenation of h t-1 and x t.">
+<svg viewBox="0 0 500 330" role="img" aria-label="LSTM cell: the cell state runs along the top. The forget gate multiplies it, the input gate times the candidate is added, and tanh of the cell state times the output gate gives the hidden state. All gates read the concatenation of h t-1 and x t."><title>LSTM cell: the cell state runs along the top. The forget gate multiplies it, the input gate times the candidate is added, and tanh of the cell state times the output gate gives the hidden state. All gates read the concatenation of h t-1 and x t.</title><desc>The cell state runs along the top: the forget gate scales it, the input gate adds new content, and the output gate picks what becomes hₜ.</desc>
 <defs><marker id="b1001ea" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b1001eb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="b1001ec" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="s m" x="150" y="40" text-anchor="middle">forget</text>
 <text class="s ac" x="265" y="40" text-anchor="middle">add: the key line</text>
@@ -442,7 +444,7 @@ hₜ = (1 - zₜ) ⊙ hₜ₋₁ + zₜ ⊙ h̃ₜ
 Look at last line. `zₜ` ≈ 0 → keep old hidden state (LSTM equivalent: forget=1, input=0). `zₜ` ≈ 1 → replace with candidate (forget everything, write new). `(1 - z)` and `z` coupled — constrained to sum to 1 — so GRU can't independently control forgetting and updating. LSTM can: forget and input gates independent, so it can simultaneously erase old + write new, or keep old + write new. GRU forces trade-off.
 
 <figure class="dg">
-<svg viewBox="0 0 480 310" role="img" aria-label="GRU blends the old state and the candidate with weights 1 minus z and z. Compared with LSTM: one state instead of two, two gates instead of three, coupled keep and write, three weight matrices instead of four.">
+<svg viewBox="0 0 480 310" role="img" aria-label="GRU blends the old state and the candidate with weights 1 minus z and z. Compared with LSTM: one state instead of two, two gates instead of three, coupled keep and write, three weight matrices instead of four."><title>GRU blends the old state and the candidate with weights 1 minus z and z. Compared with LSTM: one state instead of two, two gates instead of three, coupled keep and write, three weight matrices instead of four.</title><desc>The GRU update is a single dial: z near 0 keeps the old state, z near 1 takes the new one, so keeping and writing are tied together.</desc>
 <text class="h" x="20" y="24">GRU: one dial z blends old and new</text>
 <rect class="bx" x="20" y="44" width="70" height="36" rx="5"/><text x="55" y="67" text-anchor="middle">hₜ₋₁</text>
 <rect class="bxa" x="390" y="44" width="70" height="36" rx="5"/><text x="425" y="67" text-anchor="middle">h̃ₜ</text>
@@ -507,7 +509,7 @@ encoder = nn.LSTM(
 ```
 
 <figure class="dg">
-<svg viewBox="0 0 480 300" role="img" aria-label="Bidirectional RNN: a forward RNN reads x1 to x4 left to right, a backward RNN reads right to left, and at each position the two 256-number states are joined into 512 numbers.">
+<svg viewBox="0 0 480 300" role="img" aria-label="Bidirectional RNN: a forward RNN reads x1 to x4 left to right, a backward RNN reads right to left, and at each position the two 256-number states are joined into 512 numbers."><title>Bidirectional RNN: a forward RNN reads x1 to x4 left to right, a backward RNN reads right to left, and at each position the two 256-number states are joined into 512 numbers.</title><desc>The forward and backward RNNs keep separate weights; their states at the same position are joined, so each output sees both past and future.</desc>
 <defs><marker id="b1001ga" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b1001gb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="22">Two RNNs read the same tokens</text>
 <rect class="bxa" x="40" y="44" width="60" height="34" rx="5"/><text x="70" y="66" text-anchor="middle">h₁→</text>
@@ -543,7 +545,7 @@ LSTM and GRU solved vanishing gradient problem. Enormous achievement. But left a
 Look at unrolled RNN. Computing `h₂` requires `h₁`. Computing `h₃` requires `h₂`. Every step depends on previous. Cannot parallelize. Sequence length 500 = 500 sequential ops. On GPU that does thousands of ops simultaneously — heartbreaking. Using fraction of available power.
 
 <figure class="dg">
-<svg viewBox="0 0 480 260" role="img" aria-label="On a time axis, an RNN computes h1, h2, h3 up to h500 one after another, while attention handles all 500 positions in the same step.">
+<svg viewBox="0 0 480 260" role="img" aria-label="On a time axis, an RNN computes h1, h2, h3 up to h500 one after another, while attention handles all 500 positions in the same step."><title>On a time axis, an RNN computes h1, h2, h3 up to h500 one after another, while attention handles all 500 positions in the same step.</title><desc>The RNN must compute its states one by one; attention links every position directly, so the work runs side by side.</desc>
 <defs><marker id="b1001ha" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b1001hb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="22">Work laid out on a time axis</text>
 <text class="s" x="20" y="48">RNN: each step waits for the one before</text>

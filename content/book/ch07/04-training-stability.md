@@ -10,6 +10,8 @@ Deep networks break because each gradient is a product of many per-layer factors
 
 ```mermaid
 flowchart TD
+    accTitle: Training Stability
+    accDescr: Flowchart: Chain rule: gradient = product of per-layer factors; Factors below 1: vanishing; Factors above 1: exploding; Symptom: early plateau, tiny early-layer norms; Symptom: ...
   A["Chain rule: gradient = product of per-layer factors"] --> B["Factors below 1: vanishing"]
   A --> C["Factors above 1: exploding"]
   B --> D["Symptom: early plateau, tiny early-layer norms"]
@@ -38,7 +40,7 @@ Running example: 20-layer network classifying handwritten digits — small enoug
 Every layer uses sigmoid activation. Sigmoid squashes input to (0, 1), derivative is σ'(x) = σ(x) · (1 − σ(x)). Maximum derivative: **0.25** at x = 0. That's the ceiling. Once neuron saturates (output near 0 or 1), local derivative drops toward zero.
 
 <figure class="dg">
-<svg viewBox="0 0 480 246" role="img" aria-label="Top: sigmoid curve from 0 to 1. Bottom: its derivative sigma times one minus sigma, with a peak of 0.25 at x = 0 and near zero where the sigmoid saturates on both sides.">
+<svg viewBox="0 0 480 246" role="img" aria-label="Top: sigmoid curve from 0 to 1. Bottom: its derivative sigma times one minus sigma, with a peak of 0.25 at x = 0 and near zero where the sigmoid saturates on both sides."><title>Top: sigmoid curve from 0 to 1. Bottom: its derivative sigma times one minus sigma, with a peak of 0.25 at x = 0 and near zero where the sigmoid saturates on both sides.</title><desc>The sigmoid slope is never above 0.25, and it is almost 0 once the neuron saturates.</desc>
 <text class="h" x="10" y="22">σ(x)</text>
 <line class="gr" x1="30" y1="110" x2="450" y2="110"/>
 <line class="gr" x1="240" y1="114" x2="240" y2="30"/>
@@ -102,7 +104,7 @@ for factor in [1.5, 2.0, 3.0]:
 Per-layer multiplier of 1.5 — not far from 1 — means first layer's gradient is 638 million times larger than output gradient. Weight updates become enormous, weights jump to absurd values, next forward pass produces `inf` or `NaN`. Training over in one step.
 
 <figure class="dg">
-<svg viewBox="0 0 480 298" role="img" aria-label="Gradient size against depth on a log scale. Factor 0.25 per layer falls to 9.54e-07 at 10 layers, 9.09e-13 at 20 and 7.89e-31 at 50. Factor 1 stays flat. Factors 1.5, 2 and 3 grow to 6.38e+08, 1.13e+15 and 7.18e+23 at 50 layers.">
+<svg viewBox="0 0 480 298" role="img" aria-label="Gradient size against depth on a log scale. Factor 0.25 per layer falls to 9.54e-07 at 10 layers, 9.09e-13 at 20 and 7.89e-31 at 50. Factor 1 stays flat. Factors 1.5, 2 and 3 grow to 6.38e+08, 1.13e+15 and 7.18e+23 at 50 layers."><title>Gradient size against depth on a log scale. Factor 0.25 per layer falls to 9.54e-07 at 10 layers, 9.09e-13 at 20 and 7.89e-31 at 50. Factor 1 stays flat. Factors 1.5, 2 and 3 grow to 6.38e+08, 1.13e+15 and 7.18e+23 at 50 layers.</title><desc>On a log scale a constant per-layer factor is a straight line: below 1 it dives, above 1 it shoots up, only 1 stays flat.</desc>
 <text class="h" x="10" y="20">gradient size vs depth (log scale)</text>
 <line class="gr" x1="50" y1="274" x2="360" y2="274"/>
 <line class="gr" x1="50" y1="274" x2="50" y2="40"/>
@@ -146,7 +148,7 @@ Exploding gradients are much louder. Loss decreasing normally — maybe looking 
 Loss suddenly jumps to `NaN`? Likely exploding gradients. Loss plateaus, early layers barely update? Likely vanishing gradients. Root cause same — chain rule amplifying deviations from 1 — but they fail differently and need different fixes.
 
 <figure class="dg">
-<svg viewBox="0 0 480 220" role="img" aria-label="Two loss curves. Vanishing: loss drops a little then goes flat early and looks converged. Exploding: loss falls normally, then jumps straight up to NaN.">
+<svg viewBox="0 0 480 220" role="img" aria-label="Two loss curves. Vanishing: loss drops a little then goes flat early and looks converged. Exploding: loss falls normally, then jumps straight up to NaN."><title>Two loss curves. Vanishing: loss drops a little then goes flat early and looks converged. Exploding: loss falls normally, then jumps straight up to NaN.</title><desc>Vanishing gradients look like a quiet early plateau; exploding gradients look like a sudden jump to NaN.</desc>
 <text class="h" x="30" y="22">vanishing</text>
 <line class="gr" x1="30" y1="170" x2="220" y2="170"/>
 <line class="gr" x1="30" y1="170" x2="30" y2="36"/>
@@ -208,7 +210,7 @@ Var(W) = 2 / fan_in
 Factor of 2 compensates exactly for ReLU zeroing negative half of distribution. With He init + ReLU: activation variance stays constant across depth. 20-layer digit classifier has signal reaching input to output, gradients flowing all way back.
 
 <figure class="dg">
-<svg viewBox="0 0 480 256" role="img" aria-label="Left: pre-activations are symmetric around zero. Right: after ReLU the negative half becomes 0, so half the signal is gone. Xavier uses variance 2 over fan_in plus fan_out; He uses 2 over fan_in, which doubles it for ReLU.">
+<svg viewBox="0 0 480 256" role="img" aria-label="Left: pre-activations are symmetric around zero. Right: after ReLU the negative half becomes 0, so half the signal is gone. Xavier uses variance 2 over fan_in plus fan_out; He uses 2 over fan_in, which doubles it for ReLU."><title>Left: pre-activations are symmetric around zero. Right: after ReLU the negative half becomes 0, so half the signal is gone. Xavier uses variance 2 over fan_in plus fan_out; He uses 2 over fan_in, which doubles it for ReLU.</title><desc>ReLU throws away the negative half, so He init doubles the weight variance to keep the signal size.</desc>
 <defs><marker id="b0704e1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="22">before ReLU</text>
 <text class="h" x="260" y="22">after ReLU</text>
@@ -308,7 +310,7 @@ out = gamma * x_hat + beta
 Why every transformer uses layer norm. Language models have variable lengths, batch size often 1 during inference, training distributed across GPUs where synchronizing batch stats is expensive. Layer norm sidesteps all of this.
 
 <figure class="dg">
-<svg viewBox="0 0 480 244" role="img" aria-label="An activation matrix with rows for samples in the batch and columns for features. BatchNorm takes mean and variance down one column, across the batch, dim 0. LayerNorm takes them along one row, across features, dim -1, so it works with batch size 1.">
+<svg viewBox="0 0 480 244" role="img" aria-label="An activation matrix with rows for samples in the batch and columns for features. BatchNorm takes mean and variance down one column, across the batch, dim 0. LayerNorm takes them along one row, across features, dim -1, so it works with batch size 1."><title>An activation matrix with rows for samples in the batch and columns for features. BatchNorm takes mean and variance down one column, across the batch, dim 0. LayerNorm takes them along one row, across features, dim -1, so it works with batch size 1.</title><desc>BatchNorm averages down a column (across samples); LayerNorm averages along a row (within one sample).</desc>
 <text class="h" x="30" y="22">BatchNorm</text>
 <text class="h" x="270" y="22">LayerNorm</text>
 <text class="s m" x="10" y="44">rows = samples in batch, columns = features</text>
@@ -369,7 +371,7 @@ Original transformer (2017) placed layer norm after residual connection — **Po
 **Pre-LayerNorm** places normalization before sublayer: x' = x + Sublayer(LayerNorm(x)). Dramatically more stable. Residual path stays clean (no normalization disrupting it), sublayer always receives well-behaved input. GPT-3, Llama, PaLM, most modern LLMs use Pre-LayerNorm.
 
 <figure class="dg">
-<svg viewBox="0 0 480 330" role="img" aria-label="Post-LN: x goes through the sublayer, is added to the skip, then LayerNorm. Pre-LN: x goes through LayerNorm then the sublayer, and the skip from x joins at the add with nothing on it.">
+<svg viewBox="0 0 480 330" role="img" aria-label="Post-LN: x goes through the sublayer, is added to the skip, then LayerNorm. Pre-LN: x goes through LayerNorm then the sublayer, and the skip from x joins at the add with nothing on it."><title>Post-LN: x goes through the sublayer, is added to the skip, then LayerNorm. Pre-LN: x goes through LayerNorm then the sublayer, and the skip from x joins at the add with nothing on it.</title><desc>In Pre-LN the skip path from x to the output has no LayerNorm on it, which keeps deep models stable.</desc>
 <defs><marker id="b0704g1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b0704g2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bx" x="70" y="250" width="100" height="32" rx="5"/>
 <text x="120" y="269.9" text-anchor="middle">x</text>
@@ -442,7 +444,7 @@ Gradient story is where residual connections shine. Without skip connection: gra
 Why ResNets train 152 layers (and 1000+ with proper normalization) where plain networks collapse at ~20. Skip connections create highway for gradients to flow backward without being multiplied through dozens of nonlinear transformations. Every modern deep architecture — ResNets, transformers, U-Nets — uses this.
 
 <figure class="dg">
-<svg viewBox="0 0 480 236" role="img" aria-label="Residual block y = F(x) + x. The skip path carries the gradient back times 1; the path through F carries it times dF/dx, which can vanish. Together dy/dx = dF/dx + 1.">
+<svg viewBox="0 0 480 236" role="img" aria-label="Residual block y = F(x) + x. The skip path carries the gradient back times 1; the path through F carries it times dF/dx, which can vanish. Together dy/dx = dF/dx + 1."><title>Residual block y = F(x) + x. The skip path carries the gradient back times 1; the path through F carries it times dF/dx, which can vanish. Together dy/dx = dF/dx + 1.</title><desc>The skip path adds a +1 to the gradient, so signal gets back even when the block F passes almost none.</desc>
 <defs><marker id="b0704h1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b0704h2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="10" y="22">y = F(x) + x</text>
 <rect class="bx" x="10" y="100" width="60" height="40" rx="5"/>
@@ -489,7 +491,7 @@ max\_norm=1.0 is standard starting point for RNNs and transformers. Deep CNNs: 0
 Alternative: clamp each individual gradient element to range, say [-1, 1]. Simpler but cruder — distorts gradient direction because different elements get clipped differently. Norm-based clipping preferred in nearly every modern setting.
 
 <figure class="dg">
-<svg viewBox="0 0 480 250" role="img" aria-label="Example gradient g = (4, 3) with norm 5. Norm clipping to max_norm 1 scales it to (0.8, 0.6), same direction. Value clipping to the range -1 to 1 gives (1, 1), which points in a different direction.">
+<svg viewBox="0 0 480 250" role="img" aria-label="Example gradient g = (4, 3) with norm 5. Norm clipping to max_norm 1 scales it to (0.8, 0.6), same direction. Value clipping to the range -1 to 1 gives (1, 1), which points in a different direction."><title>Example gradient g = (4, 3) with norm 5. Norm clipping to max_norm 1 scales it to (0.8, 0.6), same direction. Value clipping to the range -1 to 1 gives (1, 1), which points in a different direction.</title><desc>Norm clipping shrinks the whole vector and keeps its direction; value clipping cuts each part and bends it.</desc>
 <defs><marker id="b0704i1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b0704i2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker><marker id="b0704i3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="10" y="22">norm clipping</text>
 <text class="h" x="250" y="22">value clipping</text>

@@ -5,6 +5,8 @@ After it, you can design and debug a CNN, fine-tune a pretrained model on a smal
 
 ```mermaid
 flowchart LR
+    accTitle: Chapter 9: CNNs & Computer Vision
+    accDescr: Flowchart: 1. CNN Building Blocks convolution, stride, padding pooling, receptive field; 2. Architecture Evolution VGG 3×3 kernels ResNet skip connections ViT, ConvNeXt; 3. ...
   S1["1. CNN Building Blocks<br/>convolution, stride, padding<br/>pooling, receptive field"] --> S2["2. Architecture Evolution<br/>VGG 3×3 kernels<br/>ResNet skip connections<br/>ViT, ConvNeXt"]
   S2 --> S3["3. Transfer Learning<br/>feature extraction<br/>gradual unfreezing<br/>frozen BatchNorm"]
   S3 --> S4["4. Image Augmentation<br/>does the label survive?<br/>CutMix, MixUp<br/>RandAugment, TTA"]
@@ -15,7 +17,7 @@ flowchart LR
 ```
 
 <figure class="dg">
-<svg viewBox="0 0 480 360" role="img" aria-label="Map of chapter 9. CNN building blocks lead to architectures. Architectures give backbones to detection and segmentation, pretrained weights to transfer learning, and ViT to modern vision. Modern foundation models are adapted with transfer learning. Transfer learning pairs with augmentation for small data. Detections feed tracking and other topics in nice to know. Modern vision attention maps link to interpretability.">
+<svg viewBox="0 0 480 360" role="img" aria-label="Map of chapter 9. CNN building blocks lead to architectures. Architectures give backbones to detection and segmentation, pretrained weights to transfer learning, and ViT to modern vision. Modern foundation models are adapted with transfer learning. Transfer learning pairs with augmentation for small data. Detections feed tracking and other topics in nice to know. Modern vision attention maps link to interpretability."><title>Map of chapter 9. CNN building blocks lead to architectures. Architectures give backbones to detection and segmentation, pretrained weights to transfer learning, and ViT to modern vision. Modern foundation models are adapted with transfer learning. Transfer learning pairs with augmentation for small data. Detections feed tracking and other topics in nice to know. Modern vision attention maps link to interpretability.</title><desc>Sections 1 and 2 build the network; 3 to 8 reuse it, and the arrows show which idea each section borrows from another.</desc>
 <defs><marker id="b0900a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b0900b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bxa" x="172" y="20" width="136" height="44" rx="5"/><text class="s" x="240" y="38" text-anchor="middle">1 CNN blocks</text><text class="s m" x="240" y="56" text-anchor="middle">conv, pool, RF</text>
 <rect class="bxa" x="172" y="100" width="136" height="44" rx="5"/><text class="s" x="240" y="118" text-anchor="middle">2 Architectures</text><text class="s m" x="240" y="136" text-anchor="middle">VGG→ResNet→ViT</text>
