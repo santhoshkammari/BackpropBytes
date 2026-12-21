@@ -205,7 +205,7 @@ Core LDA assumption — fundamental limitation: documents are bags of words. Wor
 
 Result: fundamentally different topic model. Starting from semantic embeddings groups synonyms together. Short texts — tweets, chat messages, support tickets — work well, where LDA would lack word co-occurrence signal. BERTopic also supports dynamic topics and works across languages with right embedding model.
 
-If you're building topic modeling in 2024, start with BERTopic. If you're maintaining legacy system with LDA pipeline, understanding LDA saves debugging time. Know both. Reasons differ.
+If you're building topic modeling in 2026, start with BERTopic (0.17 stable; 1.0 in beta). If you're maintaining legacy system with LDA pipeline, understanding LDA saves debugging time. Know both. Reasons differ.
 
 ## NMF — When You Want Parts, Not Directions
 

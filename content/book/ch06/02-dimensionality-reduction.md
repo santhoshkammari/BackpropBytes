@@ -671,7 +671,7 @@ tsne = TSNE(
     learning_rate='auto',   # sklearn auto-tunes since v1.2
     init='pca',             # much more stable than random init
     random_state=42,
-    n_iter=1000
+    max_iter=1000           # renamed from n_iter in scikit-learn 1.5
 )
 X_2d = tsne.fit_transform(X)
 

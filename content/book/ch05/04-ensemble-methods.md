@@ -458,7 +458,7 @@ This is why **early stopping is non-negotiable**. Monitor validation loss each r
 
 XGBoost — Extreme Gradient Boosting — came out in 2014 from Tianqi Chen and changed landscape. Not fundamentally different algorithm. Gradient boosting engineered for speed, scale, and regularization — things that matter when moving from Jupyter notebook to production system serving millions of predictions per day.
 
-What makes XGBoost special is not one feature, but many features done right together. Loss function includes L1 and L2 regularization on leaf weights, built directly into objective — tree grows *aware* of its own complexity cost, not as afterthought. It handles missing values natively: during training, it learns which direction (left or right child) to send missing values at each split. No imputation needed. It supports column subsampling — like Random Forest feature subsampling — to decorrelate boosting rounds. And it is fast: histogram-based splitting, GPU support via `tree_method="gpu_hist"`, and distributed training across clusters.
+What makes XGBoost special is not one feature, but many features done right together. Loss function includes L1 and L2 regularization on leaf weights, built directly into objective — tree grows *aware* of its own complexity cost, not as afterthought. It handles missing values natively: during training, it learns which direction (left or right child) to send missing values at each split. No imputation needed. It supports column subsampling — like Random Forest feature subsampling — to decorrelate boosting rounds. And it is fast: histogram-based splitting, GPU support via `device="cuda"` (with `tree_method="hist"`; the old `gpu_hist` tree method was deprecated in XGBoost 2.0, 2023), and distributed training across clusters.
 
 ### Key Hyperparameters
 
@@ -607,13 +607,13 @@ General pattern: if dataset has many high-cardinality categorical features, or y
 | **Missing values** | **Learns direction** | **Native** | **Native** |
 | **Default quality** | Needs tuning | Needs tuning | **Best out of the box** |
 | **Overfitting risk** | Medium | Higher on small data | Lower (ordered boosting) |
-| **GPU support** | Yes (`gpu_hist`) | Yes | Yes (`task_type="GPU"`) |
+| **GPU support** | Yes (`device="cuda"`) | Yes | Yes (`task_type="GPU"`) |
 | **Community** | **Largest** | Large | Smaller |
 | **Inference speed** | Medium | **Fastest** | Medium |
 
 In practice, all three perform within 1–2% of each other on most problems. Choice usually comes down to: speed and scale → LightGBM. Heavy categorical features → CatBoost. Largest ecosystem and documentation → XGBoost. You will not go wrong with any. If starting from scratch on new project, LightGBM is strong default.
 
-2024 benchmarks on 10 million rows tell speed story clearly: LightGBM finishes in about 20 seconds on CPU, XGBoost takes about 40, CatBoost about 70. On GPU, XGBoost edges ahead. Accuracy differences are smaller than noise in most real-world feature-engineering cycles.
+Speed rankings are stable across releases even though exact times are not: on large data LightGBM is fastest on CPU, CatBoost slowest, and XGBoost strongest on GPU. Re-measure on your own data and library versions. Accuracy differences are smaller than noise in most real-world feature-engineering cycles.
 
 ## Stacking: When One Ensemble Isn't Enough
 

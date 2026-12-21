@@ -364,7 +364,7 @@ Standard transforms modify one image. Mixing strategies go further — they comb
 <figcaption>CutMix pastes a patch and MixUp blends whole images; both mix the labels in the same ratio.</figcaption>
 </figure>
 
-For text, augmentation is trickier because language has structure and random perturbation can destroy it. **Back-translation** — translating to another language and back — gives highest-quality paraphrases but is slow. **Synonym replacement** via WordNet is fast but shallow. **LLM paraphrasing** gives best quality-to-effort ratio in 2024, though per-example cost adds up.
+For text, augmentation is trickier because language has structure and random perturbation can destroy it. **Back-translation** — translating to another language and back — gives highest-quality paraphrases but is slow. **Synonym replacement** via WordNet is fast but shallow. **LLM paraphrasing** gives best quality-to-effort ratio as of 2026, though per-example cost adds up.
 
 For tabular data, augmentation is less mature. **SMOTE** synthesizes minority-class examples by interpolating between neighbors — useful for class imbalance. **Gaussian noise injection** adds small random perturbations to numeric features. Both act as regularizers, though neither is as transformative as image augmentation.
 

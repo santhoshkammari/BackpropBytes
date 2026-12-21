@@ -491,17 +491,17 @@ Lighter alternative when you do not need per-prediction explanations is **permut
 
 Reasonable question comes up: if model selection means trying algorithms and tuning hyperparameters, can we automate whole thing?
 
-That is exactly what **AutoML** frameworks do. **Auto-sklearn** combines Bayesian optimization with meta-learning — memory of which algorithms worked on similar datasets before, then uses that to warm-start search. It also builds ensembles of top-performing models automatically. **FLAML** (from Microsoft) follows different philosophy: stay fast and lightweight, find good-enough model quickly instead of chasing last fraction of percent for hours.
+That is exactly what **AutoML** frameworks do. **AutoGluon** (AWS) is the actively maintained general-purpose choice, covering tabular, time-series and multimodal data with stacking and bagging out of the box. **FLAML** (from Microsoft) follows different philosophy: stay fast and lightweight, find good-enough model quickly instead of chasing last fraction of percent for hours. **Auto-sklearn**, the classic example in older tutorials, is effectively unmaintained (last release 0.15.0, 2022).
 
 Current rule of thumb: AutoML is excellent for building strong baseline quickly, exploring model types you might miss, and getting working model fast when team lacks deep ML expertise. Less useful when you must understand exactly why model was chosen, when constraints are unusual — custom loss functions, deployment size limits, latency requirements — or when data needs domain-specific preprocessing AutoML does not understand.
 
-Biggest AutoML trap is black-box thinking. "Auto-sklearn picked stacking ensemble of 7 models" — fine, but do you know why? Can you explain it? Can you debug it when production fails? AutoML automates tedious parts. It does not replace understanding.
+Biggest AutoML trap is black-box thinking. "AutoGluon picked stacking ensemble of 7 models" — fine, but do you know why? Can you explain it? Can you debug it when production fails? AutoML automates tedious parts. It does not replace understanding.
 
 ## When Simpler Models Win
 
 Uncomfortable truth: simpler models win more often than state-of-the-art obsession suggests.
 
-For tabular data — databases, CSV files, business analytics — gradient boosting (XGBoost, LightGBM, CatBoost) has dominated for years. Not controversial. Kaggle competitions, academic benchmarks, production systems — evidence is overwhelming. Deep learning on tabular data is active research area with promising results like TabNet and FT-Transformer, but practical rule stays same: gradient boosting first, neural nets only when you have specific reason like massive scale, multimodal inputs, or transfer learning from pretrained models.
+For tabular data — databases, CSV files, business analytics — gradient boosting (XGBoost, LightGBM, CatBoost) has dominated for years. Not controversial. Kaggle competitions, academic benchmarks, production systems — evidence is overwhelming. Deep learning on tabular data is active research area: **TabPFN v2** (Nature, January 2025) is a pretrained transformer that beats tuned gradient boosting on many small-to-medium datasets, and **TabArena** (NeurIPS 2025) tracks the field with a living benchmark, while older architectures like TabNet and FT-Transformer are now baselines. Practical rule as of 2026: gradient boosting first, try TabPFN on small data, and use neural nets when you have specific reason like massive scale, multimodal inputs, or transfer learning from pretrained models.
 
 Under few thousand rows, even gradient boosting can struggle. Linear models and small ensembles become best options. Logistic regression with good features will often beat neural net starving for data. Lesson worth relearning.
 

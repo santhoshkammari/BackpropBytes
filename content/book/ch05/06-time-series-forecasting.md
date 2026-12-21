@@ -629,6 +629,8 @@ Under hood, Prophet fits these parameters using Stan, probabilistic programming 
 
 Prophet shines on business time series with daily data, strong seasonality, holiday effects, missing values. Handles gaps gracefully. Gives interpretable components for stakeholders. Prophet struggles on high-frequency data (minute-level), multivariate problems (one series at time, no input features), and datasets where well-engineered LightGBM finds nonlinear patterns Prophet's additive structure cannot capture.
 
+Dated note (December 2026): Prophet is in maintenance mode (v1.4.0, August 2026, no new features planned), and the frontier for zero-shot forecasting has moved to time-series foundation models such as Chronos-2 (October 2025), TimesFM and Moirai 2.0.
+
 > **📍 Looking Ahead**
 >
 > Deep learning approaches to time series — including N-BEATS, Temporal Fusion Transformers, and foundation models like TimesFM — build on neural network architectures covered in Chapters 7–10. Finish those chapters first. Then background exists for why attention mechanisms and sequence models became competitive with classical forecasting methods.

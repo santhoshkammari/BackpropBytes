@@ -161,8 +161,9 @@ When columns are correlated — neighborhood and parking tell you something abou
 </figure>
 
 ```python
-from sklearn.experimental import enable_iterative_imputer
-from sklearn.impute import IterativeImputer
+from sklearn.impute import IterativeImputer   # stable since scikit-learn 1.10 (Dec 2026)
+# On older scikit-learn, import this first:
+# from sklearn.experimental import enable_iterative_imputer
 
 mice = IterativeImputer(max_iter=10, random_state=42)
 df[["sqft"]] = mice.fit_transform(df[["sqft", "rent"]])
