@@ -4972,10 +4972,16 @@
        "kind": "topic",
        "id": "t297",
        "title": "Text preprocessing",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/297-text-preprocessing.html",
+       "source": "content/pages/297.md",
+       "deep_dives": [
+        {
+         "title": "297 — Text preprocessing",
+         "url": "topics/t297-text-preprocessing.html",
+         "source": "content/topics/t297-text-preprocessing/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7679,6 +7685,7 @@
   "notes/modern-vision.html",
   "notes/cnns-computer-vision-nice-to-know-cnns-computer-vision.html",
   "notes/interpretability-visualization.html",
+  "learn/297-text-preprocessing.html",
   "notes/text-pipeline-from-raw-text-to-features.html",
   "notes/embeddings-tokenization.html",
   "notes/the-nlp-task-landscape.html",
