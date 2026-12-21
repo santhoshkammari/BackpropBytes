@@ -6824,6 +6824,35 @@
        "url": null,
        "source": null,
        "deep_dives": []
+      },
+      {
+       "kind": "guide",
+       "id": "guide-retrieval-capstone",
+       "title": "Capstone 11: The Evidence Desk",
+       "url": "retrieval-capstone/index.html",
+       "source": "content/deepdives/retrieval-capstone",
+       "pages": [
+        {
+         "title": "01. The dataset and the starter",
+         "url": "retrieval-capstone/01-dataset-and-starter.html"
+        },
+        {
+         "title": "02. Milestones",
+         "url": "retrieval-capstone/02-milestones.html"
+        },
+        {
+         "title": "03. Rubric",
+         "url": "retrieval-capstone/03-rubric.html"
+        },
+        {
+         "title": "04. The reference solution",
+         "url": "retrieval-capstone/04-reference-solution.html"
+        },
+        {
+         "title": "The whole guide on one page",
+         "url": "retrieval-capstone/all.html"
+        }
+       ]
       }
      ]
     }
@@ -7723,6 +7752,11 @@
   "notes/ml-security.html",
   "notes/safety-governance.html",
   "notes/responsible-ai-ethics-nice-to-know-responsible-ai-ethics.html",
+  "retrieval-capstone/index.html",
+  "retrieval-capstone/01-dataset-and-starter.html",
+  "retrieval-capstone/02-milestones.html",
+  "retrieval-capstone/03-rubric.html",
+  "retrieval-capstone/04-reference-solution.html",
   "notes/data-infrastructure.html",
   "notes/model-development.html",
   "notes/version-control-with-git.html",

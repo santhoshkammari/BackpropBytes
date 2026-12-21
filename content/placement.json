@@ -116,6 +116,7 @@
   "ch16/06-nice-to-know": "11 | Trustworthy ML"
  },
  "guides": {
-  "vllm": "09 | Inference & Serving"
+  "vllm": "09 | Inference & Serving",
+  "retrieval-capstone": "11 | Applied Domains"
  }
 }
