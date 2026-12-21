@@ -7,7 +7,13 @@
    "title": "01 Python & Scientific Computing",
    "url": "parts/01-python-scientific-computing.html",
    "syllabus": "syllabus/01-python-scientific-computing.html",
-   "deep_dives": [],
+   "deep_dives": [
+    {
+     "title": "Capstone 02: minisearch - a search engine for a support knowledge base",
+     "url": "topics/02-capstone-minisearch.html",
+     "source": "content/topics/02-capstone-minisearch/report.md"
+    }
+   ],
    "sections": [
     {
      "id": "s1_0",
