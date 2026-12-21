@@ -2071,10 +2071,16 @@
        "kind": "topic",
        "id": "t70",
        "title": "Vectors",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/70-vectors.html",
+       "source": "content/pages/70.md",
+       "deep_dives": [
+        {
+         "title": "70 — Vectors: Where Everything Starts",
+         "url": "topics/t070-vectors.html",
+         "source": "content/topics/t070-vectors/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7615,6 +7621,7 @@
   "learn/45-two-pointers.html",
   "learn/46-sliding-window.html",
   "notes/mathematical-notation.html",
+  "learn/70-vectors.html",
   "notes/linear-algebra.html",
   "notes/calculus.html",
   "notes/optimization.html",
