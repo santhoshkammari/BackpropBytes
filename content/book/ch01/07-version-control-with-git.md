@@ -687,4 +687,7 @@ This keeps main in known-good state. It lets multiple experiments run in paralle
 </details>
 
 ## Related on BackpropBytes
-- None yet.
+- [01 Python & Scientific Computing](../parts/01-python-scientific-computing.html)
+- [Python Basics](../notes/python-basics.html)
+- [Python Under the Hood](../notes/python-under-the-hood.html)
+- [Nice to know: Python & Programming Foundations](../notes/python-programming-foundations-nice-to-know-python-programming-foundations.html)

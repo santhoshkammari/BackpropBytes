@@ -530,3 +530,6 @@ print(f"Information gain: {info_gain(labels, left, right):.3f} bits")
 
 - [03 Mathematical Foundations](../parts/03-mathematical-foundations.html)
 - [03 Mathematical Foundations · Full syllabus](../syllabus/03-mathematical-foundations.html)
+- [Probability & Statistics](../notes/probability-statistics.html)
+- [Optimization](../notes/optimization.html)
+- [Numerical Computing](../notes/numerical-computing.html)

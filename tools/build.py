@@ -523,7 +523,10 @@ def pn_for(url, depth=1):
 
 
 # ---------------- topic pages ----------------
+# Every long read and topic page must end with a Related section of 3 to 6 links to pages that exist (checked at the end).
+related_pages = []
 for t in done_pages:
+    related_pages.append(t["url"])
     body_md = re.sub(r"^#\s+.+\n", "", t["page"], count=1)
     p, s = t["part"], t["section"]
     b = [f"<h1>{esc(t['task'])}</h1><p class='muted'>Topic {t['id']} · {esc(s)}</p>",
@@ -539,6 +542,7 @@ for t in done_pages:
 
 # ---------------- long reads (content/book -> notes/) ----------------
 for r in reads:
+    related_pages.append(r["url"])
     p, s = r["part"], r["section"]
     body = re.sub(r"^#\s+.+\n", "", r["text"], count=1)
     b = [f"<h1>{esc(r['title'])}</h1><p class='muted'>Long read · {esc(p)} › {esc(s)}</p>",
@@ -642,7 +646,8 @@ for pi, p in enumerate(parts):
     nxt = (parts[pi + 1], part_url[parts[pi + 1]]) if pi + 1 < len(parts) else None
     b.append(pn(prev, nxt, 1))
     write(part_url[p], page(p, "".join(b), 1, [("Home", "index.html"), (p, None)]))
-    cards.append(f"<a class='card' href='{part_url[p]}'><span class='ix'>part {pi + 1:02d}</span><h3>{esc(re.sub(r'^\d+\s+', '', p))}</h3>"
+    ptitle = re.sub(r'^\d+\s+', '', p)
+    cards.append(f"<a class='card' href='{part_url[p]}'><span class='ix'>part {pi + 1:02d}</span><h3>{esc(ptitle)}</h3>"
                  f"<div class='muted'>{dn}/{len(ts)} done · {len(sections_of[p])} sections</div><div class='bar'><i style='width:{pct}%'></i></div></a>")
 
 # ---------------- home ----------------
@@ -719,5 +724,23 @@ import shutil
 adir = os.path.join(os.path.dirname(os.path.abspath(SRC)), "assets")
 if os.path.isdir(adir):
     shutil.copytree(adir, os.path.join(OUT, "assets"), dirs_exist_ok=True)
+
+# ---------------- related links check ----------------
+# Each long read and topic page ends with a Related section: 3 to 6 links, every one to a page that was built.
+built = {os.path.relpath(os.path.join(d, f), OUT).replace(os.sep, "/")
+         for d, _, fs in os.walk(OUT) for f in fs if f.endswith(".html")}
+bad = []
+for u in related_pages:
+    h = open(os.path.join(OUT, u), encoding="utf-8").read()
+    m = re.search(r'<h2[^>]*>Related[^<]*</h2>(.*?)</article>', h, re.S)
+    links = re.findall(r'<a href="([^"]+)"', m.group(1)) if m else []
+    gone = [l for l in links if l.startswith(("#", "http:", "https:", "mailto:"))
+            or os.path.normpath(os.path.join(os.path.dirname(u), l.split("#")[0])).replace(os.sep, "/") not in built]
+    if not m or not 3 <= len(links) <= 6 or gone:
+        bad.append(u + ": " + ("no Related section" if not m else "%d links, not pages: %s" % (len(links), gone)))
+if bad:
+    sys.exit("Related check failed for %d of %d long reads and topic pages:\n  %s" % (len(bad), len(related_pages), "\n  ".join(bad)))
+
 print(json.dumps({"parts": len(parts), "topics": tot, "done": dn, "topic_pages": len(done_pages),
-                  "deep_dives": len(dives), "syllabus_parts": len(syllabus), "syllabus_subtopics": subs}))
+                  "deep_dives": len(dives), "syllabus_parts": len(syllabus), "syllabus_subtopics": subs,
+                  "related_pages": len(related_pages)}))

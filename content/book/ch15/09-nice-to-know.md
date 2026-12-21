@@ -332,3 +332,6 @@ Heuristic I keep coming back to: if component would be boring to build — no pr
 ## Related on BackpropBytes
 - [12 MLOps](../parts/12-mlops.html)
 - [12 MLOps · Full syllabus](../syllabus/12-mlops.html)
+- [ML System Design](../notes/ml-system-design.html)
+- [MLOps](../notes/mlops.html)
+- [Monitoring & Observability](../notes/monitoring-observability.html)
