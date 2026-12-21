@@ -3679,10 +3679,16 @@
        "kind": "topic",
        "id": "t193",
        "title": "Performance & memory",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/193-performance-memory.html",
+       "source": "content/pages/193.md",
+       "deep_dives": [
+        {
+         "title": "193 — Performance & memory",
+         "url": "topics/t193-performance-memory.html",
+         "source": "content/topics/t193-performance-memory/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7657,6 +7663,7 @@
   "notes/loss-functions.html",
   "notes/training-stability.html",
   "notes/backpropagation.html",
+  "learn/193-performance-memory.html",
   "notes/pytorch-training.html",
   "notes/frameworks-tensorflow-keras-jax.html",
   "notes/optimization-algorithms-schedules.html",
