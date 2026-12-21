@@ -4003,6 +4003,28 @@
        "source": "content/book/ch08/07-nice-to-know.md"
       }
      ]
+    },
+    {
+     "id": "s5_9",
+     "title": "Graph Neural Networks",
+     "url": "parts/05-deep-learning.html#graph-neural-networks",
+     "nodes": [
+      {
+       "kind": "topic",
+       "id": "t503",
+       "title": "Graph neural networks",
+       "status": "done",
+       "url": "learn/503-graph-neural-networks.html",
+       "source": "content/pages/503.md",
+       "deep_dives": [
+        {
+         "title": "503 — Graph neural networks",
+         "url": "topics/503-graph-neural-networks.html",
+         "source": "content/topics/503-graph-neural-networks/report.md"
+        }
+       ]
+      }
+     ]
     }
    ]
   },
@@ -7664,6 +7686,7 @@
   "notes/training-debugging-stability.html",
   "notes/scaling-efficiency.html",
   "notes/training-deep-networks-nice-to-know-training-deep-networks.html",
+  "learn/503-graph-neural-networks.html",
   "notes/recurrent-models-rnn-lstm-gru.html",
   "notes/seq2seq-the-birth-of-attention.html",
   "notes/self-attention-the-transformer.html",
