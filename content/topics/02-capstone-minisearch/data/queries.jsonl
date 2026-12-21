@@ -1,0 +1,10 @@
+{"query": "refund"}
+{"query": "card AND refund"}
+{"query": "\"API key\""}
+{"query": "(card OR bank) AND NOT invoice"}
+{"query": "429 OR \"rate limit\""}
+{"query": "webhooks AND retries"}
+{"query": "password AND NOT reset"}
+{"query": "\"failed card\""}
+{"query": "backups AND restore"}
+{"query": "NOT billing"}
