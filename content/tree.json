@@ -5372,6 +5372,83 @@
        "url": "notes/llm-training-pretraining-scaling-fundamentals.html",
        "old_url": "book/ch12-01-llm-training-pretraining-scaling-fundamentals.html",
        "source": "content/book/ch12/01-llm-training-pretraining-scaling-fundamentals.md"
+      },
+      {
+       "kind": "guide",
+       "id": "guide-megatron",
+       "title": "Megatron-LM, the whole system: a deep dive from the code",
+       "url": "megatron/index.html",
+       "source": "content/deepdives/megatron",
+       "pages": [
+        {
+         "title": "01. Entry points and the training loop",
+         "url": "megatron/01-entrypoints.html"
+        },
+        {
+         "title": "02. Parallel state: process groups and the rank layout",
+         "url": "megatron/02-parallel-state.html"
+        },
+        {
+         "title": "03. Tensor parallelism: splitting one layer across GPUs",
+         "url": "megatron/03-tensor-parallel.html"
+        },
+        {
+         "title": "04. Pipeline parallelism: stages, micro-batches and the 1F1B schedule",
+         "url": "megatron/04-pipeline-parallel.html"
+        },
+        {
+         "title": "05. Data parallelism: DDP, the distributed optimizer and FSDP",
+         "url": "megatron/05-data-parallel.html"
+        },
+        {
+         "title": "06. Context parallelism and packed sequences",
+         "url": "megatron/06-context-parallel.html"
+        },
+        {
+         "title": "07. The transformer core: block, layer, attention, MLP",
+         "url": "megatron/07-transformer-core.html"
+        },
+        {
+         "title": "08. Attention variants: GQA, sliding window, MLA, DSA, CSA",
+         "url": "megatron/08-attention-variants.html"
+        },
+        {
+         "title": "09. Mixture of Experts and expert parallelism",
+         "url": "megatron/09-mixture-of-experts.html"
+        },
+        {
+         "title": "10. Optimizer, mixed precision and schedules",
+         "url": "megatron/10-optimizer-precision.html"
+        },
+        {
+         "title": "11. Data pipeline and tokenizer",
+         "url": "megatron/11-data-pipeline.html"
+        },
+        {
+         "title": "12. Checkpointing and resharding",
+         "url": "megatron/12-checkpointing.html"
+        },
+        {
+         "title": "13. Memory: activation recompute, offload, CUDA graphs",
+         "url": "megatron/13-memory-cuda-graphs.html"
+        },
+        {
+         "title": "14. Inference and generation",
+         "url": "megatron/14-inference.html"
+        },
+        {
+         "title": "15. Post-training and the Hugging Face bridge",
+         "url": "megatron/15-post-training-bridge.html"
+        },
+        {
+         "title": "16. The full Megatron-LM source tree",
+         "url": "megatron/16-source-tree.html"
+        },
+        {
+         "title": "The whole guide on one page",
+         "url": "megatron/all.html"
+        }
+       ]
       }
      ]
     },
@@ -7685,6 +7762,23 @@
   "notes/text-generation-and-translation.html",
   "notes/natural-language-processing-nice-to-know-natural-language-processing.html",
   "notes/llm-training-pretraining-scaling-fundamentals.html",
+  "megatron/index.html",
+  "megatron/01-entrypoints.html",
+  "megatron/02-parallel-state.html",
+  "megatron/03-tensor-parallel.html",
+  "megatron/04-pipeline-parallel.html",
+  "megatron/05-data-parallel.html",
+  "megatron/06-context-parallel.html",
+  "megatron/07-transformer-core.html",
+  "megatron/08-attention-variants.html",
+  "megatron/09-mixture-of-experts.html",
+  "megatron/10-optimizer-precision.html",
+  "megatron/11-data-pipeline.html",
+  "megatron/12-checkpointing.html",
+  "megatron/13-memory-cuda-graphs.html",
+  "megatron/14-inference.html",
+  "megatron/15-post-training-bridge.html",
+  "megatron/16-source-tree.html",
   "notes/llm-families-architecture.html",
   "notes/alignment-safety.html",
   "notes/efficient-llms-quantization-peft.html",
