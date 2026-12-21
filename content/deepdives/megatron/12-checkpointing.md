@@ -162,6 +162,121 @@ transforms.py   format conversion hooks (e.g. BF16 -> MXFP8)
 - `hybrid_conversion.py`, `gpt_hybrid_conversion.py`, `remap_gpt_dsa_to_mamba.py` – retarget across model families.
 - `weighted_merge.py` – merge checkpoints with weights.
 
+### 8. ShardedTensor in detail
+
+`ShardedBase` (`mapping.py:46`) is the contract every entry in a sharded state dict satisfies: a `key`, some `data`, a `replica_id`, plus `validate_metadata_integrity()` and `without_data()` (which returns the same object with `data=None`, for metadata-only exchange).
+
+`ShardedTensor.validate_metadata_integrity()` (`:108`) is not cosmetic. It raises unless:
+
+- `data.dtype == dtype`, and `data.shape == local_shape` (unless it is a flat tensor).
+- `len(global_shape) == len(global_offset)`.
+- `len(local_shape) + prepend_axis_num == len(global_shape)`.
+- For a regular grid (`axis_fragmentations` set), every global offset is divisible by the local shape on that axis (`:139`).
+- `flattened_range` is not used (`:145`).
+
+A malformed shard therefore fails when it is described, not when it is written.
+
+`from_rank_offsets()` (`:170`) is the constructor most modules use. Each `(axis, rank_offset, fragmentation)` triple says: if this axis is cut into `fragmentation` pieces, my data is piece `rank_offset`. The method fills in `global_shape[axis] = fragmentation × local_axis_shape` and `global_offset[axis] = rank_offset × local_axis_shape`. Axes below `prepend_axis_num` have local shape 1 and exist only to make the global tensor's rank match.
+
+Smaller helpers complete the type: `local_chunk_offset_in_global()` (`:153`) converts an element offset into a chunk coordinate, `narrow(dim, start, length)` (`:242`) is `torch.narrow` lifted to sharded tensors (returning a list, because a flat tensor may need to be split), and `init_data(device, init_fn)` (`:227`) allocates the local buffer when `data` is `None`, which is exactly what the load template needs.
+
+`ReplicaId` is a tuple with one entry per axis, `None` or an integer. `is_main_replica()` (`:302`) is true when every entry is 0. Only the main replica writes on save and reads on load; the other replicas are logical copies.
+
+The two sibling types are `ShardedObject` (`:340`) for non-tensor state (a piece of `args`, RNG state, the common state dict) which is sharded by `global_shape`/`global_offset` like a tensor, and `ShardedTensorFactory` (`:418`) for tensors that only exist in assembled form: `build()` turns local pieces into the object to save, and the merge step runs the reverse on load. `LocalNonpersistentObject` (`:322`) is state that must live in memory but is never written to disk.
+
+### 9. The save and load algorithms
+
+`serialization.save()` (`:364`) documents its seven steps and the code follows them:
+
+1. Apply factories (turn `ShardedTensorFactory` entries into real sharded tensors).
+2. Extract and discard `LocalNonpersistentObject` entries.
+3. Extract every `ShardedBase` into a separate dict.
+4. Everything else is "common" state: rank 0 collects it and it is saved as a single `ShardedObject(key="common_state", replica_id=rank)` (`:453`). In older checkpoints this was a separate `common.pt`; `_legacy_common_state_exists()` (`:208`) still detects that.
+5. Sharded objects are saved with the tensors.
+6. The sharded tensors are handed to the strategy.
+7. `metadata.json` is written with the backend and version (`save_config`).
+
+Two flags change the tail. With `async_sharded_save`, step 6 returns an `AsyncRequest` and the caller schedules it; steps 5 and 7 are appended as finalize functions, so `metadata.json` only appears once the checkpoint is complete (`:461`). With `verify_integrity`, every file is hashed (the hashing is split across ranks, rank 0 writes the manifest, `:469`).
+
+`serialization.load()` (`:78`) is the mirror:
+
+1. Load the common state dict first; it becomes the base of the returned dict.
+2. Apply factories to the template.
+3. Extract `LocalNonpersistentObject` and merge it in.
+4. Optionally load `ShardedObject`s.
+5. Load the `ShardedBase` entries through the strategy, apply the factory merges, and merge into the common dict.
+
+One detail worth knowing: before any of this, FP8 tensors in the template are dequantized (`force_all_tensors_to_non_fp8`, `:156`). Otherwise a high-precision checkpoint loaded into an FP8 model would round-trip through FP8, and delayed-scaling amax history would be corrupted. The inference path can instead stream the dequantization (`stream_ckpt_dequant`), quantizing each destination in place from a per-tensor scratch buffer.
+
+### 10. `torch_dist` on top of torch.distributed.checkpoint
+
+`TorchDistSaveShardedStrategy` (`strategies/torch.py:803`) is a translation layer, not a format of its own:
+
+1. Rename MCore keys to PyTorch checkpoint keys (`_replace_state_dict_keys_with_sharded_keys`), keeping a mapping to rename them back on load.
+2. Convert each MCore `ShardedTensor` into a PyTorch `ShardedTensor` (`sharded_tensor_to_torch_sharded_tensor`).
+3. Save with `torch.distributed.checkpoint.save()` using `MCoreSavePlanner` (a `DefaultSavePlanner` subclass) and a `FileSystemWriterAsync` writer.
+
+The constructor knobs matter in practice: `keep_only_main_replica` (default true) lets MCore's replica-aware deduplication decide what to write, instead of PyTorch's, which cannot see MCore replica ids; `thread_count` multiplies the number of output files (saving ranks × threads); `separation_hint` sends all tensors with a given key prefix to a separate file (useful to isolate optimizer state); `cpu_shm_mode` copies GPU tensors into CPU shared memory in the training process before the async worker sees them, avoiding CUDA IPC handles in the worker; and `cached_metadata` reuses the save plan and global metadata between iterations when the checkpoint structure is stable (`cached_central_plan`, `cached_local_plan`, `cached_global_metadata`, `:847`). `TorchDistLoadShardedStrategy` (`:1035`) does the reverse translation and can cache the checkpoint metadata as well.
+
+### 11. Fully parallel save and load
+
+The naive save has each rank write its own shards, but the shard counts are wildly uneven: a PP stage with more layers, or an EP rank with more experts, writes far more than its peers, while other ranks hold identical replicas and write nothing. The wall clock is set by the slowest writer.
+
+`FullyParallelSaveStrategyWrapper` (`strategies/fully_parallel.py:46`) fixes that without moving tensor data:
+
+1. Every rank exchanges only **metadata** (which shards it holds, and under which replica ids).
+2. A greedy algorithm (`distribute_shards_to_ranks`) assigns each shard to a rank so that the bytes written per rank are as even as possible, exploiting the fact that any replica can write the same content.
+3. The chosen rank gets `replica_id = 0` for its assigned shards and every other replica gets `1`, so the base strategy writes exactly the assigned ones.
+
+The distribution can be cached between saves (`do_cache_distribution`) and even persisted to disk (`pg_cache_path`, `pg_cache_create`), which skips the metadata collective on later runs. On load, `FullyParallelLoadStrategyWrapper` (`:163`) does the same for reads and then exchanges the loaded tensors with one of three algorithms: `broadcast`, `gather_object` or `gather_rounds` (`exchange_algo`, `:194`). Note the docstring's caveat: a load distribution cannot be reused as a save distribution, because the two are not symmetrical.
+
+### 12. Validation, strictness and integrity
+
+`determine_global_metadata()` (`validation.py:480`) strips the data from every local shard and `all_gather_object`s it, producing one global picture. `validate_sharding_integrity()` (`:365`) then checks that every shard of every global tensor is accessed exactly once as a main replica (`:408`), and that sharded objects do not overlap (`:460`). This catches the classic resharding bug: two ranks claiming the same region, and a hole nobody fills.
+
+On load, the requested template and the stored checkpoint are compared key by key. `StrictHandling` (`:47`) decides the response:
+
+| Value | Behavior |
+| - | - |
+| `ASSUME_OK_UNEXPECTED` | Default. No check, no cost; unexpected keys are assumed fine. |
+| `LOG_UNEXPECTED` / `LOG_ALL` | Log unexpected, or both missing and unexpected, keys. |
+| `RAISE_UNEXPECTED` / `RAISE_ALL` | Raise on unexpected, or on any mismatch. |
+| `RETURN_UNEXPECTED` / `RETURN_ALL` | Return the mismatch keys alongside the state dict. |
+| `IGNORE_ALL` | Silently drop mismatches. |
+
+The check is `_determine_missing_and_unexpected_keys()` (`:239`), and `adjust_non_strict_load()` (`:218`) removes the unexpected entries from the template before loading. Separately, if the checkpoint was saved with `verify_integrity`, the manifest of SHA-256 hashes is rechecked on load (`verify_integrity_manifest`, `:689`), which detects bit rot or a partially written file.
+
+### 13. The resharding planner and refit execution
+
+Resharding moves weights between two live models with different parallelism, with no disk in between. The design is deliberately decentralized: every rank all-gathers parameter metadata (name, mesh, partition sizes and strides, dtype, owner rank), replays the same deterministic schedule, and keeps only the ops that involve it. No rank computes the whole plan.
+
+`build_tensor_reshard_specs()` (`planner.py:793`) processes one parameter at a time:
+
+- Destination metadata is grouped by `(resolved_name, mesh)` (`:801`).
+- Stacked experts are handled first (`_build_stacked_expert_specs`, `:810`), so expert weights are transferred as stacks instead of one tensor per expert.
+- The source mesh is chosen among replicas (`select_src_metadata_balanced`, `:840`).
+- Unsupported cases return a reason instead of a wrong plan: GTP shards (`:822`), overlapping source and destination meshes (`:863`), mismatched dtypes (`:867`), fused expert tensors with no global expert index (`:872`), mixed strided/plain TP layouts (`:846`).
+- `_native_parameter_parts()` (`:556`) splits each parameter into contiguous pieces, and `_emit_lcm_block_ops()` (`:119`) emits copies whose block size is the least common multiple of the source and destination shard sizes, so any TP ratio is expressible as whole-block copies.
+
+The public entry points are `build_centralized_reshard_plan()` (`:1184`), `build_local_reshard_plan()` (`:1117`) and `build_plan_from_rosters()` (`:1050`).
+
+`execute_reshard_plan()` (`execution.py:471`) runs it. Ops are grouped into batches by a byte budget (`execution_batch_bytes`, `_get_execution_batches`, `:290`), each batch is submitted to a `CopyService` as sends and receives, and the function supports `src_module=None` (receive only), `dst_module=None` (send only) or both (collocated) (`:485`). Persistent buffers are refit alongside parameters (`:503`), quantized parameters get BF16 staging when needed (`:533`), and after the last batch the destination caches are refreshed and a barrier runs (`:513`).
+
+The copy services are interchangeable transports: `nccl` (GPU P2P through torch.distributed), `nccl_m2n` (hierarchical transfer across groups), `gloo` (CPU staged), `nvshmem` (pipelined GPU-to-GPU) and `nixl`. `transforms.py` adds format conversion on the wire; `MXFP8ReshardTransform` is the main one, and `prepare_swap_model_weights()` (`refit.py:364`) quantizes the destination once while its parameters are still BF16 and caches the transform on the plan, so later `swap_model_weights()` calls pick it up automatically (`:510`).
+
+For disaggregated inference, `num_dst_pools` / `dst_pool_index` let one training model refit several disjoint destination pools: each pool gets one collective pass, and a rank is a pure source during the other pools' passes (`:466`). The failure semantics are explicit and worth repeating: the transfer is **not transactional**. If a backend fails mid-way, earlier batches may already be visible in the destination, so the caller must keep the destination quiesced, discard that weight generation, close the service and retry (`:443`).
+
+### 14. Checkpoint policy: what, when and how long
+
+`training/checkpoint_manager.py` decides *when* to save, `training/checkpointing.py` decides *what*, and the tracker file decides *where to resume from*.
+
+- `CheckpointManager` owns `save_interval` and `save_retain_interval`, and `_should_delete_previous_checkpoint()` removes old iteration directories so the save root does not grow without bound.
+- The tracker `latest_checkpointed_iteration.txt` is read by `read_metadata()` (`:571`) on resume; `release` marks a release checkpoint, which loads the args but not the optimizer.
+- `save_checkpoint()` (`:811`) builds the checkpoint name from iteration, TP rank, PP rank and EP rank, gathers RNG state per rank with a key prefix, and optionally hands the write to `checkpoint.async_save` so training continues while the data drains to disk.
+- Non-persistent checkpoints are a second tier: global ones are rotated (only the last is kept), local ones live on node-local storage and are managed by `LocalCheckpointManager`. The first gives a fast restart after a job crash, the second the fastest after a node failure, at the cost of portability.
+- On resume, `load_args_from_checkpoint()` can restore the model, optimizer and training sections from the stored args, so a run comes back with the same architecture and parallelism even if the CLI is incomplete.
+- `consumed_samples = iteration × global_batch_size` connects the checkpoint to the data pipeline of §11.
+
 ## Key data structures
 
 | Name | File | Main fields |

@@ -146,6 +146,97 @@ After `optimizer.step()`, `_post_optimizer_step()` applies optional transforms t
 - QK-clip rescales Q/K weights when their spectral norm exceeds a bound.
 - Rounding (`rounding.py`) can round main params to a grid (for stochastic rounding experiments).
 
+### 8. The optimizer stack, layer by layer
+
+`get_megatron_optimizer()` (`optimizer/__init__.py:1364`) builds a small stack of wrappers around one torch optimizer. From the outside in:
+
+```text
+ChainedOptimizer                 # one per model chunk (virtual pipeline stages)
+└── Float16OptimizerWithFloat16Params   # or FP32Optimizer
+    └── DistributedOptimizer            # only with --use-distributed-optimizer
+        └── LayerWiseDistributedOptimizer  # only with layer-wise mode
+            └── torch optimizer (FusedAdam, AdamW, SGD, Muon, SOAP, ...)
+```
+
+- **`ChainedOptimizer`** (`optimizer.py:1843`) owns one optimizer per model chunk and steps them in order. Each chunk has its own parameters and its own `main_grad` buffers.
+- **`Float16OptimizerWithFloat16Params`** (`:1243`) is the mixed-precision wrapper (next subsection). `FP32Optimizer` (`:1651`) is the plain path when the model is already fp32.
+- **`DistributedOptimizer`** (`distrib_optimizer.py:196`) shards the optimizer state over DP.
+- **`LayerWiseDistributedOptimizer`** runs the optimizer one layer at a time, so only one layer's optimizer state must be resident; `layer_wise_param_layout` is `padded` or `compact` (`optimizer_config.py:142`).
+- The base optimizer is chosen by `config.optimizer`: `adam` (FusedAdam) by default, plus `sgd`, `muon`, `soap`, `adaptive_muon` and other emerging ones.
+
+Two more facts from the docstring: expert parameters and non-expert parameters get **separate optimizers**, and a MIMO model routes to `get_mimo_optimizer()`.
+
+### 9. Param groups: ParamKey and overrides
+
+A parameter group is a set of parameters that share hyperparameters. `ParamKey` (`optimizer_config.py:69`) identifies one by any combination of:
+
+| Field | Match |
+| - | - |
+| `name` | fnmatch pattern on the parameter name (unix path syntax, e.g. `decoder.layers.*.mlp.*`). |
+| `attr` | A boolean attribute on the parameter. |
+| `predicate` | A callable `(param) -> bool`. |
+| `with_name_predicate` | A callable `(param, name) -> bool`, to exclude matches by name. |
+
+`_get_param_groups()` (`optimizer/__init__.py:325`) walks the model and buckets every parameter. `get_standard_config_overrides()` (`:99`) then returns the default `ParamGroupOverride`s: no weight decay for biases and norms, a separate learning rate for embeddings, a separate optimizer for experts, and so on. `get_mup_config_overrides()` (`:156`) adds the muP rules (a different LR and init per width). `check_config_overrides_consistency()` (`:884`) validates the result.
+
+This is why one run can have several optimizers with different learning rates, weight decay and even different algorithms, without separate code paths.
+
+### 10. Precision: what is stored where
+
+With bf16/fp16 model weights, a training step keeps several copies of each parameter:
+
+| Copy | Dtype | Why |
+| - | - | - |
+| Model parameter | bf16/fp16 (or fp8) | What the forward and backward read. |
+| `main_params` | fp32 (default) | The master copy the optimizer updates, so small updates are not lost. |
+| `main_grads` | fp32 (default) | Accumulated gradient, reduced in fp32 if configured. |
+| `exp_avg`, `exp_avg_sq` | fp32 (default) | Adam's first and second moments. |
+| Loss scale | scalar | fp16 only: multiply the loss so small gradients do not underflow. |
+
+`use_precision_aware_optimizer` lets each of these have its own dtype (`main_grads_dtype`, `main_params_dtype`, `exp_avg_dtype`, `exp_avg_sq_dtype`), and `store_param_remainders` keeps the low bits of the parameter. A bf16 model can therefore keep an fp32 master copy and fp32 moments, or trade precision for memory.
+
+The loss scaler is dynamic: it starts at `initial_loss_scale` (2^32), grows while no overflow is seen for `loss_scale_window` steps, halves on an overflow, and skips the step when it would fall under `min_loss_scale`. `hysteresis` requires several good steps before growing. A skipped step returns `update_successful=False` to the training loop (§01), and the scheduler does not advance.
+
+### 11. Distributed optimizer internals
+
+`DistributedOptimizer` (`distrib_optimizer.py:196`) shards everything the optimizer owns (master params, moments, and the gradient buffer) across the DP group, ZeRO-1 style:
+
+1. Each DP rank owns a contiguous shard of the flat parameter buffer.
+2. In the forward, the full parameters are all-gathered (`start_param_sync`/`finish_param_sync` from §05).
+3. In the backward, gradients are reduce-scattered into each rank's shard (`start_grad_sync`).
+4. The local optimizer steps on the shard only.
+5. Before the next forward, the updated shards are all-gathered again.
+
+With `overlap_param_gather`, step 5 overlaps with the forward. With `num_distributed_optimizer_instances > 1`, the DP domain is split into independent optimizer replicas (partial DistOpt), which reduces the collective size at the cost of duplicating some state. `get_intra_distributed_optimizer_instance_group()` and `get_inter_distributed_optimizer_instance_group()` (§02) return the two relevant groups.
+
+### 12. The learning-rate scheduler
+
+`OptimizerParamScheduler` (`optimizer_param_scheduler.py:145`) sets `lr` and `weight_decay` every step. It supports:
+
+- **Warmup:** linear over `lr_warmup_fraction` of the run.
+- **Decay styles:** `constant`, `linear`, `cosine`, `inverse-square-root`, and `WSD` (warmup-stable-decay). WSD keeps the LR flat, then anneals over `wsd_decay_steps` with a `linear`, `cosine`, `exponential` or `minus_sqrt` shape.
+- **Weight decay schedules:** `constant`, `linear` or `cosine` (`wd_incr_style`).
+- **Decoupled LR:** a separate `decoupled_lr` / `decoupled_min_lr` for groups such as embeddings.
+- **Per-group overrides:** `ParamGroupOverride` can give a group its own schedule.
+- **Step rescaling:** `step_lr_rescale` changes the LR at given step counts.
+- **Checkpoint restore:** with `use_checkpoint_lr_scheduler`, the scheduler state is loaded from the checkpoint, so a resumed run continues the same curve.
+
+`step(increment=...)` can advance by iterations or by samples, which matters when the global batch size changes during a run.
+
+### 13. Muon and the emerging optimizers
+
+`_get_megatron_emerging_optimizer()` (`optimizer/__init__.py:926`) builds the non-Adam optimizers. The main one is **Muon** (`muon.py`):
+
+1. Momentum on the gradient (`muon_momentum`, `muon_nesterov`).
+2. Orthogonalize the update with Newton-Schulz iterations (`muon_num_ns_steps`, default 5; `muon_coefficient_type`, default quintic; `muon_scale_mode`, default spectral).
+3. Apply the result with a scaling factor.
+
+Muon is used for 2D weight matrices; the `muon_scalar_optimizer` (Adam by default) handles 1D parameters such as norms and biases. `muon_tp_mode` and `muon_expert_tp_mode` decide whether the orthogonalization happens over the TP-sharded weight or the full one, `muon_split_qkv` and `muon_split_mla_qkv` decide how fused QKV weights are treated, and `muon_use_syrk`/`muon_ns_batch_size` tune the kernel. `layer_sharded_muon.py` is the variant where each layer's Muon runs on its own shard.
+
+Related optimizers: **SOAP** (`soap_shampoo_beta`, `soap_use_kl_shampoo`), which runs Adam in the eigenbasis of a Shampoo preconditioner, and **AdaptiveMuon** (`adaptive_muon_eps`). QK-clip (`qk_clip.py`) pairs with MuonClip: after the step, it rescales Q/K if their norm exceeds a bound.
+
+`optimizer_cuda_graph` captures the optimizer step in a CUDA graph, and `optimizer_cpu_offload` moves the state to the host.
+
 ## Key data structures
 
 | Name | File | Main fields |

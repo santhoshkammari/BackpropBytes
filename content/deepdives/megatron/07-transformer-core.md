@@ -137,6 +137,71 @@ Because every piece is a slot, you can replace one without touching the others: 
 
 `TransformerConfig` (`transformer_config.py`) is a dataclass that extends `ModelParallelConfig`. It holds the architecture (`num_layers`, `hidden_size`, `num_attention_heads`, `ffn_hidden_size`), the parallelism degrees, precision flags, MoE settings, attention settings, and validation in `__post_init__`. `MLATransformerConfig` adds MLA-specific fields (`kv_lora_rank`, `qk_head_dim`, ...).
 
+### 8. ModuleSpec: how one slot is filled
+
+`ModuleSpec` (`spec_utils.py:10`) is a small recipe: a class (or a `(module_path, attribute)` tuple), constructor `params`, a `submodules` object, `metainfo`, and an optional `build_hook`.
+
+The resolution is recursive:
+
+1. `import_module(("megatron.core.transformer.attention", "SelfAttention"))` imports the class from its path (`:45`).
+2. `build_module(spec_or_module, *args, **kwargs)` (`:86`) constructs the top object with the given args.
+3. For each field of the `submodules` dataclass, `get_submodules(spec)` (`:147`) reads it and `get_module()` (`:72`) resolves it. If it is a `ModuleSpec`, the same process repeats one level down.
+
+Two properties follow:
+
+- **Defaults are inert.** Every slot in `TransformerLayerSubmodules` defaults to `IdentityOp` or `IdentityFuncOp`, so a spec can leave a slot empty and the layer simply skips it.
+- **A spec is a tree, not a string.** You can replace one leaf (the attention, the MLP, the norm) without touching the rest, which is how one `TransformerLayer` becomes a GPT layer, an MLA layer or a MoE layer.
+
+### 9. The layer's slots
+
+`TransformerLayerSubmodules` (`transformer_layer.py:281`) lists what a layer can contain, in execution order:
+
+| Slot | Default | Filled by |
+| - | - | - |
+| `input_layernorm` | `IdentityOp` | LayerNorm or RMSNorm before attention. |
+| `self_attention_hyper_connection` | `IdentityOp` | mHC wrapper around attention. |
+| `self_attention` | `IdentityOp` | `SelfAttention`, `MLASelfAttention`, DSA/CSA attention, ... |
+| `self_attn_bda` | `IdentityFuncOp` | Bias-dropout-add after attention (the residual add). |
+| `pre_cross_attn_layernorm`, `cross_attention`, `cross_attn_bda` | identity | Encoder-decoder cross attention. |
+| `pre_mlp_layernorm` | `IdentityOp` | Norm before the MLP. |
+| `mlp_hyper_connection` | `IdentityOp` | mHC wrapper around the MLP. |
+| `mlp` | `IdentityOp` | `MLP`, `MoE` layer, shared-expert block, ... |
+| `mlp_bda` | `IdentityFuncOp` | Residual add after the MLP. |
+| `sharded_state_dict_keys_map` | `{}` | Renames keys when saving (§12). |
+
+The BDA slots are why the residual add is a module and not a hard-coded `x + y`: a fused kernel or a different residual scheme can replace it.
+
+### 10. How many layers this stage builds
+
+`get_num_layers_to_build(config, vp_stage, pp_rank)` (`transformer_block.py:74`) decides. In order:
+
+1. If `pipeline_model_parallel_layout` is set, ask it (`get_num_layers_to_build(layer_type=decoder, ...)`). This is the general case (§04).
+2. Else, if `num_layers_in_first_pipeline_stage` or `num_layers_in_last_pipeline_stage` is set, take those numbers out first and divide the rest evenly over the middle stages. Uneven stages are how an embedding-heavy first stage is balanced against a loss-heavy last stage.
+3. Else, divide `num_layers` by `pp_size`. If `account_for_embedding_in_pipeline_split` or `account_for_loss_in_pipeline_split` is on, add 1 for the embedding or loss stage before dividing, and subtract it again on that stage.
+4. With interleaving (`vp_size > 1`), divide the stage's layers by `vp_size`; each chunk gets an equal, non-contiguous set (stage 0 of 8 layers with 2 chunks gets `[0,1]` and `[4,5]`, as the docstring example shows).
+
+The layer's global number is `layer_number + get_transformer_layer_offset(...)` (`transformer_layer.py:437`), so layer numbers stay global even though each stage builds only a few.
+
+### 11. Heterogeneous stacks and per-layer configs
+
+A block does not have to be the same layer repeated. `TransformerBlockSubmodules` (`transformer_block.py:205`) can hold one spec per layer, and `_get_block_submodules()` (`:224`) fans a single spec out for all layers or keeps the per-layer list.
+
+Above that, a model can be **hybrid**: different layers with different kinds of attention and even different mixers (attention vs Mamba vs GDN). Each layer reads its own config subclass:
+
+- `AttentionLayerConfig` (`attention_layer_config.py`) for attention layers.
+- `MLALayerConfig` (`mla_layer_config.py`) for MLA layers.
+- `MoELayerConfig` (`moe/moe_layer_config.py`) for MoE layers.
+- `MambaLayerConfig`, `GDNLayerConfig`, `KDALayerConfig` in `core/ssm/`.
+
+The pattern is always the same: a base `TransformerConfig` holds the defaults, and a per-layer config overrides a few fields. `hybrid_layer_allocation` decides which layer gets which type from a pattern string (for example a ratio of attention and Mamba layers). This is how DeepSeek-V4-style stacks mix CSA and DSA layers (§08) and how Mamba hybrids are built.
+
+### 12. Residual streams and multi-token prediction
+
+Two optional structures wrap the plain layer:
+
+- **Residual streams.** `ResidualConnection` (`residual_connection.py:157`) is an abstract module. `ResidualBranchInput` (`:25`) and `ResidualStreamHandoff` (`:46`) describe what a branch receives and what it passes on. `apply_residual_fusion_specs()` (`:81`) and `build_residual_fusion_stack()` (`:121`) let a layer combine several residual adds into one. The two advanced variants are **mHC** (multi-head connection: several residual streams carried in parallel, `supports_mhc_connections`) and **wide residual** (`wide_residual_transformer_layer.py`, `supports_wide_residual_connections`). They change the width of the tensor that crosses pipeline boundaries (§04).
+- **Multi-token prediction (MTP).** `MultiTokenPredictionBlock` (`multi_token_prediction.py:2593`) adds `mtp_num_layers` extra layers, each predicting a token several positions ahead. `MultiTokenPredictionLayer` (`:1550`) mixes the previous hidden state with the next token's embedding (`_mix_hidden_state_history`, `:105`), runs a layer, and applies a shared output head. `MTPLossLoggingHelper` (`:548`) logs the per-depth losses, and `process_mtp_loss` (`:1168`) scales them into the total. The MTP layers use their own layer numbering within each depth, which is why `TransformerLayer` skips the decoder offset for them (`is_mtp_layer`).
+
 ## Key data structures
 
 | Name | File | Main fields |

@@ -144,6 +144,80 @@ Each loop pass then does:
 
 The loop exits on `train_iters`, on a signal (`dist_signal_handler`), or when the rerun state machine asks to stop.
 
+### 6. The entry scripts
+
+Four scripts share the same `pretrain()` skeleton and differ only in the model builder, the data provider and the forward step:
+
+| Script | Model | Data | Notes |
+| - | - | - | - |
+| `pretrain_gpt.py` | `gpt_builder` → `GPTModel` | GPT datasets | Pretrain and SFT for GPT-style models; the default path described in this section. |
+| `pretrain_hybrid.py` | `hybrid_builder` | GPT datasets | Hybrid stacks that mix attention and Mamba/GDN layers (§07, §08). |
+| `pretrain_vlm.py` | LLaVA (`LLaVAModel`, CLIP ViT encoder + GPT decoder) | multimodal datasets | `model_provider` builds an encoder on the first pipeline stage and a decoder after it; needs `mp_padding_needed` for the image tokens. |
+| `train_rl.py` | `gpt_builder` or `hybrid_builder` | RL rollout pipeline instead of a dataset | Reuses the pretraining loop with RL callbacks (§15). |
+
+All of them end with the same call: `pretrain(cfg_container, dataset_provider, model_type, forward_step)`.
+
+### 7. From flags and YAML to one typed config
+
+Three layers turn the command line into the object the rest of the code reads:
+
+1. **`parse_and_validate_args()`** (`training/arguments.py`) defines every flag, reads the YAML file through `yaml_arguments.py` when one is given, applies defaults, and validates the combinations (for example, pipeline size must divide the layers, and a global batch must divide evenly).
+2. **Typed config builders** (`training/argument_utils.py`): `gpt_config_from_args()` makes a `GPTModelConfig`, `gpt_data_config_from_args()` a data config, and `pretrain_cfg_container_from_args()` wraps everything into a `PretrainConfigContainer`. Model, training, data, optimizer, checkpoint, scheduler, distributed, RNG, profiling, validation, logging, RL, inference and distillation each have their own dataclass.
+3. **`set_run_config(cfg)`** stores the container in `global_vars.py`, so any function can call `get_run_config()` later. `cfg.finalize()` then fills derived values once, before anything reads them.
+
+During the refactor both forms exist: migrated settings are read from the typed config, and the rest still from the legacy `args` namespace. `get_args()` and `get_run_config()` live side by side in the same functions.
+
+### 8. initialize_megatron(), step by step
+
+`initialize_megatron()` (`training/initialize.py:76`) is the shared startup for training and inference. In training it does, in order:
+
+| # | Step | What it does |
+| - | - | - |
+| 1 | CUDA check | Asserts `torch.cuda.is_available()` unless `allow_no_cuda`. |
+| 2 | `cfg.finalize()` | Resolves derived config values. |
+| 3 | `initialize_runtime_services()` | Starts logging, the tokenizer and other process-wide services. |
+| 4 | `setup_logging()` | Sets the log level and format. |
+| 5 | Persistent checkpoint worker | Starts a forkserver worker when `async_save` and `use_persistent_ckpt_worker` are set. |
+| 6 | Rerun state machine | `initialize_rerun_state_machine()` with a save/restore hook for the CUDA RNG tracker states and an optional `RerunErrorInjector`. |
+| 7 | Batch-invariant mode | `enable_batch_invariant_mode(backend, collective)` when the model config asks for it. |
+| 8 | Triton tuning policy | `tuning.install(...)` before any Triton kernel runs. |
+| 9 | Distributed init | `_initialize_distributed()`: `torch.distributed.init_process_group`, then every process group (§02), returning the `ProcessGroupCollection`. |
+| 10 | Log ranks | Rank 0, plus the first LLM rank in non-colocated MIMO. |
+| 11 | Random seeds | `_set_random_seed()` with one seed per parallel group and the CUDA RNG tracker; `use_cudagraphable_rng` when CUDA graphs are on. |
+| 12 | MoE aux-loss scale | Creates the `MoEAuxLossAutoScaler` tensor on the current device. |
+| 13 | Autoresume | `_init_autoresume()` finds the latest checkpoint (§12). |
+| 14 | C++ helpers | `_compile_dependencies()` builds the indexed-dataset helpers once (§11). |
+| 15 | TP communicators | `_initialize_tp_communicators()` sets up Transformer Engine user buffers when `tp_comm_overlap` is on (§03). |
+
+With `lazy_mpu_init`, steps 9-15 are deferred: the function returns `finish_mpu_init`, and an external DDP manager calls it after `torch.distributed` exists.
+
+### 9. pretrain(): the program around the loop
+
+`pretrain()` (`training.py:1407`) is the whole program. Its order matters, and several steps exist for fault tolerance:
+
+1. `cfg_container.validate()`, then `normalize_callbacks(callbacks)`.
+2. If this rank was restarted in-process, prefix the distributed store with the iteration number (`torch.distributed.PrefixStore`), so a new incarnation does not read the dead one's keys.
+3. `cfg_container.finalize()`, then `ft_integration.setup(...)` **before** initialization, so the fault-tolerance layer can watch startup too.
+4. `initialize_megatron(training=True, ...)` (step 8 above).
+5. Resolve the `pg_collection`: the caller's, the initialized one, or `ProcessGroupCollection.use_mpu_process_groups()`.
+6. Build the tensor-metric observer, set CPU affinity for fine-grained activation offload (§13), and write "Starting job" to the progress log.
+7. `set_jit_fusion_options()` and `warmup_training_kernels()`: run the kernels once at the real shapes before the first step.
+8. Compute the global earliest start time (an all-reduce MIN), emit OpenTelemetry startup spans, and update `one_logger` metrics.
+9. Build the checkpointing context (local checkpoint manager + replication strategy when `non_persistent_ckpt_type == 'local'`), then fire the `on_setup_start` callback.
+10. Build the model, optimizer and scheduler (§10), the datasets and data iterators (§11), and call `train()`.
+
+Because `pretrain()` takes hooks (`next_train_iterator`, `run_eval`, `callbacks`, `tensor_metric_observer`, `run_train_loop_without_updates`), the RL runner can reuse it without forking the loop.
+
+### 10. Callbacks, fault tolerance and in-process restart
+
+The training loop is written to survive a node failure:
+
+- **Callbacks.** `CallbackManager` (`training/callbacks.py`) fires named events (`on_setup_start`, checkpoint and logging hooks) and holds a shared context (train state, checkpointing context). `train_rl.py` registers `RLCheckpointCallback` and `RLLoggingCallback`.
+- **Fault tolerance.** `ft_integration` (§ `megatron/training/ft_integration.py`) talks to NVIDIA Resiliency Extension and the cluster launcher; `dist_signal_handler` turns SIGTERM into "finish this iteration, save, exit".
+- **In-process restart.** `inprocess_restart.py` can restart the training process group without losing the job, which is why the store is prefixed by iteration.
+- **Rerun state machine.** It can rerun an iteration when a result is rejected (NaN/Inf detector) and can inject errors on purpose in tests (`fault_injector.py`).
+- **Determinism.** `training/determinism.py` applies the deterministic flags from the model config.
+
 ## Key data structures
 
 | Name | Where | Main fields |

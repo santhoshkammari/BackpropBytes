@@ -116,6 +116,51 @@ Every group has a getter, for example `get_tensor_model_parallel_group()`, `get_
 
 `destroy_model_parallel()` (line 3164) clears the globals and destroys the groups, in stages registered by `register_model_parallel_teardown()`. In-process restart (section 12) needs this: the process stays alive but the distributed state is rebuilt.
 
+### 7. The rank math, worked by hand
+
+`generate_masked_orthogonal_rank_groups()` (`parallel_state.py:338`) is pure arithmetic on a mixed-radix index. For `parallel_size = [tp, pp, dp] = [2, 2, 2]` and `order = "tp-pp-dp"`, a global rank is:
+
+```text
+global_rank = tp_rank + pp_rank * tp_size + dp_rank * tp_size * pp_size
+            = tp_rank + pp_rank * 2      + dp_rank * 4
+```
+
+The strides are the prefix products `[1, 2, 4]`.
+
+- To get the **DP group**, mask = `[False, False, True]`. The masked shape is `[2]` (the DP size), the unmasked shape is `[2, 2]` (TP and PP). There are `8 / 2 = 4` groups. Group index `g` decomposes into `(tp_rank, pp_rank)`; rank `r` inside the group is the DP rank. Group 0 is `[0, 4]`, group 1 is `[1, 5]`, group 2 is `[2, 6]`, group 3 is `[3, 7]`. The docstring gives exactly this example.
+- To get the **TP group**, mask = `[True, False, False]`. The masked shape is `[2]`, the unmasked shape is `[2, 2]` (PP and DP), and each group is a pair that differs in the lowest bit: `[0, 1]`, `[2, 3]`, `[4, 5]`, `[6, 7]`.
+- To get the **TP-DP group** (`tp-dp`, used for some reductions), mask = `[True, False, True]`. The group size is 4 and the ranks are `[0, 1, 4, 5]`, `[2, 3, 6, 7]`.
+
+The code does not special-case each group. It computes `masked_shape`, `unmasked_shape`, `masked_stride`, `unmasked_stride`, then for each group index and each rank inside the group it decomposes the index and takes the inner product with the strides (`decompose()` and `inner_product()` at lines 398-443).
+
+### 8. Two grids: model and expert
+
+`RankGenerator` asserts `ep == 1 or cp == 1` (line 573): the expert-parallel grid and the context-parallel grid are not mixed in one generator. `initialize_model_parallel()` therefore builds a **model** rank generator (TP, CP, DP, PP, GTP) and an **expert** rank generator (TP, EP, expt-TP, DP, PP, expert GTP) with the same world but different axes. The expert groups come from the second one: `expt_dp`, `tp_ep`, `ep`, `expt_tp`.
+
+This is why the same rank can be in a 2-way TP group for the dense layers and a 4-way EP group for the MoE layers. The two grids are orthogonal decompositions of the same world, not nested groups.
+
+GTP (`gtp_remat`) is injected into the order string by `_inject_gtp_remat_axis()` (line 674), after `cp` for the dense grid and after `ep` for the expert grid, so its ranks stay close in the NCCL topology. The name means weight *rematerialization*: each weight is sharded and all-gathered before its GEMM, on forward and backward (§03). It is not activation recompute.
+
+### 9. How each group is created
+
+Every group comes from `create_group()` (`parallel_state.py:301`), a thin wrapper over `torch.distributed.new_group(ranks, timeout, backend, pg_options, use_local_synchronization, group_desc)`:
+
+- `ranks`: the list computed by the rank generator. All ranks in the job call `new_group` with the same lists, in the same order, because `new_group` is collective even for non-members.
+- `timeout`: `--distributed-timeout-minutes` (30 by default), raised for slow groups.
+- `pg_options`: NCCL options from `get_nccl_options(pg_name, nccl_comm_cfgs)` (line 237), read from an NCCL config file (`--nccl-communicator-config-path`). This sets things like the number of channels or SHARP for a named group.
+- `use_local_synchronization`: avoids a global barrier per group on very large jobs.
+- `group_desc`: a name for the group, used by newer torch versions in logs.
+
+`create_group()` appends every group it creates to `_global_process_group_list`, so `destroy_model_parallel()` can destroy them all later. The default group is stored as `None` in that list.
+
+Three refinements sit on top:
+
+- **Hierarchical groups** (`create_hierarchical_groups()`, line 447): for a group of 16 ranks and sizes `[2, 2, 4]`, it creates 8 level-1 subgroups, 8 level-2 and 4 level-3, so a collective can be split by NVLink domain first. `--hierarchical-context-parallel-sizes` uses this for CP.
+- **Dynamic CP groups** (`create_dynamic_dp_cp_groups()`, line 520): builds a family of DP×CP subgroups of several sizes, so a batch can pick a CP degree at run time. `get_dynamic_data_context_parallel_group_map()` returns them by size.
+- **SHARP and high-priority streams**: `use_sharp` and `high_priority_stream_groups` change the NCCL options of selected groups (SHARP is NVIDIA's in-network reduction).
+
+The Gloo groups (`create_gloo_process_groups=True`) exist for CPU-side work such as checkpoint metadata exchange, which does not need the GPU.
+
 ## Key data structures
 
 | Name | File | Main fields / methods |

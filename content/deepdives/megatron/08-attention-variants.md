@@ -119,6 +119,72 @@ The compress ratio is set per layer with `--csa-compress-ratios`, for example `"
 3. `get_transformer_layer_with_experimental_attention_variant_spec()` (line 164) puts that attention into a `TransformerLayerSubmodules`.
 4. `get_transformer_block_with_experimental_attention_variant_spec()` (line 286) slices the layers for this pipeline stage.
 
+### 9. MLA in detail
+
+Multi-head latent attention (MLA) shrinks the KV cache by caching a **latent**, not full K and V.
+
+The dimensions (`MLATransformerConfig`):
+
+| Name | Meaning |
+| - | - |
+| `qk_head_dim` | The non-positional part of each query/key head. |
+| `qk_pos_emb_head_dim` | The RoPE part, added on top. `q_head_dim = qk_head_dim + qk_pos_emb_head_dim` (`multi_latent_attention.py:499`). |
+| `v_head_dim` | The value head width. The query projection is `v_head_dim × num_heads` (`:497`). |
+| `q_lora_rank` | If set, queries go down to this rank and up again; if `None`, one direct projection. |
+| `kv_lora_rank` | The KV latent width, plus RoPE. |
+
+The forward path in `MLASelfAttention.__init__` (`:966`):
+
+1. **Query:** `linear_q_down_proj` (`hidden → q_lora_rank`), a norm, then `linear_q_up_proj` (`q_lora_rank → heads × q_head_dim`). Without a LoRA rank, a single `linear_q_proj`.
+2. **KV:** `linear_kv_down_proj` (`hidden → kv_lora_rank`), `kv_layernorm`, then `linear_kv_up_proj` to key and value. The RoPE part is carried separately.
+3. **Cache:** only the latent (plus the RoPE key) is stored per token. At decode time the up-projection can be folded into the attention math ("absorbed MLA"), which avoids materializing full K and V. `resolve_absorbed_mla_decode_kernel()` (`:309`) picks the kernel; `FusedMLASelfAttention` (`:1934`) adds fused Q-up-projection + RoPE + MXFP8 quantization kernels.
+
+`MLASelfAttentionSubmodules` (`:442`) names every slot, so a model can choose fused or plain linears, and QK-norm or no norm, without changing the layer.
+
+### 10. DSA: sparse attention with a learned indexer
+
+DeepSeek Sparse Attention (DSA) keeps full attention only over the `k` keys that an **indexer** scores highest.
+
+- `DSAIndexer` (`dsa.py:2233`) is a small attention-like module. It projects queries and keys to a small index dimension, applies RoPE (`rotate_activation`, `:337`), and computes a score per key (`_compute_index_scores`, `:794`).
+- `DSAttention` (`:2892`) takes `index_topk` (`dsa_indexer_topk`), the top-k `k`, and runs the main MLA attention only on those positions (`_run_sparse_attention`, `:199`).
+- **Index sharing:** with `dsa_indexer_topk_freq > 1`, one layer computes the indices and later layers reuse them (`index_share`, `source_dsa_compute_layer()`, `:134`). `is_dsa_skip_topk_layer()` (`:121`) says which layer skips.
+- **Indexer training:** the indexer is a model, so it needs a loss. `compute_dsa_indexer_loss()` (`:582`) compares the indexer's distribution with the attention distribution as a teacher (`_compute_indexer_teacher_probabilities`, `:720`), and `FusedDSAIndexerLoss` (`:1768`) runs the fused forward and backward. `DSAIndexerLossLoggingHelper` (`:356`) reports it.
+- **Kernels:** `fused_qk_topk_naive()` (`:860`), `fused_qk_topk_kpool()` (`:1219`) and `fused_qk_topk_chunked()` (`:1422`) compute scores and top-k in one pass. "kpool" compresses keys into pools first (`_kpool_compress_keys`, `:920`), so long sequences stay cheap.
+
+The saving is quadratic: cost becomes `O(s·k)` instead of `O(s²)` for the sparse part, plus the indexer's smaller cost.
+
+### 11. CSA: compressed sparse attention
+
+Compressed Sparse Attention (`csa.py:967`) combines two ideas:
+
+1. **Sliding window:** each query always sees the last `csa_window_size` tokens (`get_window_topk_idxs`, `:78`).
+2. **Compression:** the `Compressor` (`:444`) pools blocks of keys and values into fewer compressed entries (`ratio` tokens per entry), so a query can attend to a long past cheaply.
+
+The `compress_ratio` decides what is built:
+
+| `compress_ratio` | What runs |
+| - | - |
+| `<= 1` | Window only; no compressor, no indexer. |
+| `> 1` | Window plus compressed KV from the `Compressor`. |
+| `== 4` and not `csa_dense_mode` | Also `CSAIndexer` (`:757`): learned top-k over the compressed positions. |
+| otherwise | All causally valid compressed positions are attended (dense over the compressed set). |
+
+Two implementation facts: the native SBHD slice supports only TP size 1 (`:1012`), and each head has a learnable attention sink, `attn_sink` (`:1031`), kept in fp32.
+
+### 12. DSv4 hybrid and GDN
+
+- **DSv4 hybrid:** `deepseek_v4_hybrid_attention.py` builds a stack where different layers use CSA or DSA, with `dsv4_layer_config.py` holding the per-layer settings and `deepseek_v4_hybrid_attention_module_specs.py` producing the specs. This is the heterogeneous-layer pattern from §07 applied to attention.
+- **GDN (gated delta net):** a linear attention variant in `core/ssm/gated_delta_net/`. Instead of a growing KV cache it keeps a fixed recurrent state, updated with a delta rule and a gate. Cost is linear in sequence length, so it is used in hybrid stacks next to full attention layers. `gdn_kernel_backend.py` picks the kernel; `kda_layer_config.py` configures the related KDA variant.
+
+### 13. Choosing the backend and the mask
+
+Two different choices are often confused:
+
+- **Which attention variant** (GQA, MLA, DSA, CSA, GDN) is chosen by the model config: `num_query_groups`, `experimental_attention_variant`, and the layer specs. This decides the math.
+- **Which kernel backend** runs that math is `AttnBackend` (`enums.py`): `flash`, `fused` (the fused softmax kernel), `unfused` (plain torch), `local`, or `auto`. `DotProductAttention` (`dot_product_attention.py:29`) reads it and dispatches. `auto` picks by shape, dtype and mask.
+
+The mask type is `AttnMaskType` (`enums.py`): `padding`, `causal`, `no_mask`, `padding_causal` (THD), `arbitrary`, `causal_bottom_right`. Sliding-window masks are built by `is_layer_window_attention()` and `window_size`; `window_attn_skip_freq` lets every n-th layer use full attention instead of a window.
+
 ## Key data structures
 
 | Name | File | Main fields |

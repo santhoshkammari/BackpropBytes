@@ -118,6 +118,40 @@ With `--virtual-pipeline-model-parallel-size V`, each rank holds `V` model chunk
 
 The schedule holds `input_tensors` and `output_tensors` for all in-flight micro-batches. With 1F1B that is at most `num_warmup_microbatches + 1` per stage. `deallocate_output_tensor()` (line 196) keeps only the autograd metadata of an output after it is sent, which saves memory. `num_microbatches_with_partial_activation_checkpoints` chooses which in-flight micro-batches checkpoint all layers.
 
+### 8. Which schedule runs?
+
+`get_forward_backward_func(pp_size, vp_size, schedule_pg_collection)` (`schedules.py:54`) picks it:
+
+| Condition | Function |
+| - | - |
+| `pp_size == 1` | `forward_backward_no_pipelining` |
+| `pp_size > 1`, no virtual pipeline size | `forward_backward_pipelining_without_interleaving` (1F1B) |
+| `pp_size > 1`, `vp_size` set | `forward_backward_pipelining_with_interleaving` |
+| A `MultiModuleProcessGroupCollection` is passed | `forward_backward_pipelining_without_interleaving` (the bridge schedule) |
+
+`vp_size` is the virtual pipeline size, the number of model chunks per rank. When both arguments are `None`, the function reads the global parallel state. The training loop calls it in `_get_forward_backward_func()` (`training.py:4719`), and `combined_1f1b` can replace it when MoE communication overlap is on.
+
+### 9. What crosses a pipeline boundary
+
+A stage sends one tensor per micro-batch in each direction:
+
+- **Forward:** the activation after this stage's last layer, shape `[seq, micro_batch, hidden]`.
+  - `seq` is divided by the CP size (§06) and, with sequence parallelism, by the TP size (§03).
+  - `hidden` is `config.hidden_size`, multiplied by the number of residual streams when multi-head-connection (mHC) layouts are enabled.
+- **Backward:** the gradient of that activation, same shape.
+
+`P2PCommunicator` (`p2p_communication.py:148`) knows the previous and next global ranks from the PP group. It calls batched `isend`/`irecv` (`_batched_p2p_ops`, line 22) or `torch.distributed.ring_exchange` (`use_ring_exchange_p2p`), which sends and receives in one call. It can send to the previous stage and receive from the next at the same time (`send_backward_recv_forward`), so the two directions do not serialize.
+
+When sequence lengths vary, the exact shape is not known in advance. The communicator first exchanges a 3-int64 shape tensor (`_communicate_shapes`, line 194), then allocates and receives the real tensor. With `variable_seq_lengths`, `get_tensor_shapes()` returns `()` and the shapes come from that exchange.
+
+The first stage owns the embedding, the last stage owns the final norm, the LM head and the loss. The loss is computed on the last stage only; the backward of the loss starts there and flows back through the stages.
+
+### 10. The interleaved schedule table
+
+In interleaved mode, each rank owns `vp_size` model chunks, and the pipeline has `pp_size * vp_size` logical stages. `get_schedule_table(num_microbatches, num_model_chunks, microbatch_group_size_per_vp_stage)` (`schedules.py:1027`) returns the list of `(microbatch_id, model_chunk_id)` pairs in execution order: for each group of micro-batches, all chunks run that group, then the next group. This table is what the loop follows.
+
+Interleaving lowers the bubble: a rank can work on chunk 1 of micro-batch 0 while chunk 0 of micro-batch 1 is in flight. The costs are more point-to-point messages, more activation buffers, and a more complex schedule. `pipeline_model_parallel_layout` (§07) decides how many layers each chunk gets.
+
 ## Key data structures
 
 | Name | File | Main fields / methods |

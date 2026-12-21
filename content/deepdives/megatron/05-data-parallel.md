@@ -112,6 +112,59 @@ Some gradients need reductions that DDP does not do. `finalize_model_grads()` (`
 
 `_ParamAndGradBuffer.offload_to_cpu()` and `reload_from_cpu()` move parameters and gradients to the host. `DistributedDataParallel.offload_grad_buffers()` / `restore_grad_buffers()` wrap it. This trades PCIe time for GPU memory.
 
+### 7. The DDP config, field by field
+
+`DistributedDataParallelConfig` (`distributed_data_parallel_config.py:17`) is where the policy lives:
+
+| Field | Default | What it changes |
+| - | - | - |
+| `use_distributed_optimizer` | False | Reduce-scatter instead of all-reduce, and shard optimizer state (§10). |
+| `num_distributed_optimizer_instances` | 1 | Partial DistOpt: shard the DP domain into this many independent optimizer replicas. |
+| `overlap_grad_reduce` | False | Start the gradient collective during backward, not after it. |
+| `overlap_param_gather` | False | Start the next layer's param all-gather during the forward. |
+| `align_param_gather` | False | All PP stages launch their param all-gathers together. |
+| `param_gather_in_forward_order` | False | Dispatch bucket groups in forward order, so the first layer is gathered first. |
+| `bucket_size` / `num_buckets` | None | Communication granularity. The default is `max(40_000_000, 1_000_000 * dp_size)` parameters per bucket, so large DP jobs do not become latency-bound. |
+| `pad_buckets_for_high_nccl_busbw` | False | Pad each bucket to a multiple of 2^16 elements, because NCCL reaches high bus bandwidth when the message size is a large power of two. |
+| `grad_reduce_in_fp32` | False | Accumulate and reduce gradients in fp32. |
+| `reduce_scatter_with_fp32_accumulation` | False | Send low precision over the wire, accumulate in fp32 locally. |
+| `average_in_collective` | False | Divide by the DP size inside the collective instead of afterwards. |
+| `check_for_nan_in_grad`, `check_for_large_grads` | False | Inspect the bucket before communicating; a bad value can abort the step early. |
+| `shard_embedding_grad_allreduce` | False | The tied-embedding gradient all-reduce only covers the DistOpt shard, which is about `1/DP` of the bytes. |
+| `grad_buffer_offload`, `fsdp_double_buffer` | False | Offload the gradient buffer, or double-buffer FSDP gathers. |
+
+### 8. Buckets and the reduce path
+
+A bucket is the unit of communication. `_ParamAndGradBuffer` (`param_and_grad_buffer.py:1063`) holds one flat parameter tensor and one flat gradient tensor for a whole buffer, and cuts them into `_ParamAndGradBucket`s whose `param_data` and `grad_data` are views into the flat tensors. `_ParamAndGradBucketGroup` (`:253`) does the collectives for all buckets that share the same process groups.
+
+The backward flow:
+
+1. Each parameter gets `main_grad`, a view into the bucket's `grad_data`.
+2. A backward hook (`register_grad_ready`, `:910`) marks the parameter's gradient as ready.
+3. When every parameter in a bucket is ready, `start_grad_sync()` (`:655`) launches the reduce-scatter (DistOpt) or all-reduce (plain DDP) for that bucket.
+4. `finish_grad_sync()` (`:830`) waits for the outstanding collectives.
+
+With `overlap_grad_reduce`, the launch happens as soon as a bucket is full, so the network works while the next layers compute. With `overlap_param_gather`, the reverse happens in the forward: the all-gather for layer `k+1` starts while layer `k` runs.
+
+Two details make the buffers fast:
+
+- The gradient tensor can be laid out as optimizer shards (the DistOpt layout), so the reduce-scatter writes directly where the optimizer will read.
+- The buffers understand quantized tensors (MXFP8, NVFP4). `_compute_nvfp4_packed_layout()` (`:1595`) packs them, and `_register_nccl_mem_pool()` registers the buffer with NCCL so collectives use it without a copy.
+
+### 9. Three data-parallel implementations
+
+The same DP group can be used in three ways, chosen by flags:
+
+| Implementation | Flag | What is sharded | Checkpoint format |
+| - | - | - | - |
+| Megatron DDP (+ optional DistOpt) | default | Nothing, or optimizer state with DistOpt | `torch_dist` |
+| Megatron-FSDP | `--use-megatron-fsdp` | Gradients and/or parameters and optimizer state, over one or two DP axes | `fsdp_dtensor` |
+| Torch FSDP2 | `--use-torch-fsdp2` | Parameters and gradients through PyTorch FSDP2 | `torch_dist` |
+
+Megatron-FSDP is a hybrid: `data_parallel_sharding_strategy` takes one value from the ZeRO ladder `no_shard`, `optim`, `optim_grads`, `optim_grads_params`, and `outer_dp_sharding_strategy` does the same for the outer DP axis. That gives HSDP-style sharding: replicate over one axis, shard over the other. It also has its own knobs for main-parameter and gradient dtypes (`megatron_fsdp_main_params_dtype`, `megatron_fsdp_grad_comm_dtype`), fine-grained gather, double buffering and CUDA graph mode. `distributed/fsdp/` holds the adapters (`mcore_adapter_v1.py`, `mcore_adapter_v2.py`, `fsdp_unit_collector.py`) that map Megatron modules onto FSDP units.
+
+Torch FSDP2 is the PyTorch path: it requires `--no-gradient-accumulation-fusion` and `torch_dist` checkpoints. `torch_fully_sharded_data_parallel.py` is the wrapper. The README lists the exact flag sets for both.
+
 ## Key data structures
 
 | Name | File | Main fields |

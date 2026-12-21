@@ -117,6 +117,111 @@ This is where data meets the packed-sequence attention of section 06: a batch of
 
 All implementations subclass `MegatronTokenizerBase`, so the training loop only sees `tokenize`, `detokenize`, `vocab_size`, special-token ids, and `apply_chat_template`. `text/parsers/` holds reasoning and tool-call parsers (DeepSeek-R1, Nemotron-v3, Qwen3-coder) that turn raw generation into `reasoning_content` and tool calls.
 
+### 8. The `.idx` file, byte by byte
+
+The index file is a fixed header followed by three flat arrays. `_IndexWriter` (`indexed_dataset.py:129`) writes it, `_IndexReader` (`:239`) reads it:
+
+| Bytes | Content |
+| - | - |
+| 9 | Magic header (`_INDEX_HEADER`) |
+| 8 | Version, `<Q`, always `1` |
+| 1 | Dtype code, `<B` (see `DType`, `:57`) |
+| 8 | Sequence count, `<Q` |
+| 8 | Document count, `<Q` |
+| `4 × sequences` | Sequence lengths, `int32` |
+| `8 × sequences` | Sequence pointers into the `.bin` file, `int64` |
+| `8 × (documents + 1)` | Document indices, `int64` |
+| `1 × sequences` | Sequence modes, `int8`, only for multimodal datasets |
+
+The dtype codes are `uint8=1, int8=2, int16=3, int32=4, int64=5, float64=6, float32=7, uint16=8`. Token data is usually `uint16` (vocabularies under 65536) or `int32`, which is why `DType.optimal_dtype(cardinality)` (`:114`) returns `uint16` below 65500 and `int32` above it.
+
+Everything is read with `numpy.frombuffer` over a `numpy.memmap` of the `.idx` file (`:286`). Opening a dataset is therefore O(1): nothing is copied, and the OS pages in only the arrays that are touched. `IndexedDataset.__init__` checks the invariants afterwards: `sequence_lengths.shape[0] == document_indices[-1] == len(index) == sequence_count` (`:670`), so a truncated or mismatched pair of files fails at load time, not mid-run.
+
+Access has three shapes (`:786`):
+
+- `dataset[i]` returns sequence `i` as a numpy array (plus its mode if multimodal).
+- `dataset[a:b]` returns a list of sequences. The slice must be contiguous (`step != 1` raises), because it does one big read from `sequence_pointers[a]` and splits it at the cumulative lengths (`:826`).
+- `dataset.get(i, offset, length)` returns a slice of sequence `i`: it adds `offset × dtype_size` to the pointer and reads `length` tokens (`:861`). This is the call `GPTDataset` uses to stitch a sample out of document fragments.
+
+The bin readers are interchangeable: `_MMapBinReader` (`:395`) for local files, `_FileBinReader` (`:433`) for on-demand reads, `_S3BinReader` (`:496`) and `_MultiStorageClientBinReader` (`:582`) for object storage (mmap must be off there). Pickling (`__getstate__`, `:732`) stores the path and flags, not the mapping, so every DataLoader worker re-opens the files in its own process.
+
+### 9. IndexedDatasetBuilder: how a corpus is written
+
+`IndexedDatasetBuilder` (`:933`) is the write side. It keeps `sequence_lengths`, `document_indices` (starting at `[0]`) and the open `.bin` handle, and offers:
+
+| Method | Use |
+| - | - |
+| `add_item(tensor, mode=0)` (`:955`) | Append one sequence. |
+| `add_document(tensor, lengths, modes=None)` (`:969`) | Append a document made of several sequences and record its boundary. |
+| `add_documents(ak.Array, eod_token=...)` (`:989`) | Batched jagged write (needs `awkward`): flattens a chunk of documents, optionally inserts an EOD between them, and extends the index in one go. |
+| `end_document()` (`:1046`) | Close the current document after a series of `add_item` calls. |
+| `add_index(path_prefix)` (`:1050`) | Append an existing dataset whole, for concatenating corpora. |
+| `finalize()` | Write the `.idx` file through `_IndexWriter`. |
+
+The sequence/document split is the important design point: a **sequence** is the unit of random access and the unit stored in `sequence_lengths`, while a **document** groups sequences and is only represented by `document_indices` (document `d` starts at sequence `document_indices[d]`). GPT preprocessing writes one sequence per document, but the format allows a document to contain many sequences, which is what multimodal data uses (each sequence is an image or a text piece, each document a sample).
+
+### 10. From a sample index to a batch tensor
+
+`GPTDataset.__getitem__` (`gpt_dataset.py:282`) is the hot path, and it is worth following the exact order:
+
+1. `idx = shuffle_index[idx]` (`:433`). The three index arrays are loaded lazily with `mmap_mode='r'` when `defer_npy_index_mmap` is set (`:420`).
+2. `sample_index[idx]` and `sample_index[idx + 1]` give the `(document, offset)` of the sample's start and end (`:436`).
+3. If both ends are in the same document, one `dataset.get(doc, offset, length + add_extra_token_to_sequence)` call returns the whole sample (`:443`).
+4. Otherwise the sample spans documents, and the loop (`:460`) reads the first document from its offset to the end, every middle document whole (`length=None`), and the last from 0 to its end offset. Each part's length is kept in `document_lengths`.
+5. The parts are concatenated, then shifted: with `add_extra_token_to_sequence`, `tokens = text[:-1]` and `labels = text[1:]` (`:298`); without it, `labels = roll(text, -1)` and the last label becomes the pad token (`:303`).
+6. `_get_ltor_masks_and_position_ids()` (`:820`) builds the causal mask, the loss mask and the position ids. When `reset_position_ids`, `reset_attention_mask` and `eod_mask_loss` are all off, the result is identical for every sample and is cached (`masks_and_position_ids_are_cacheable`, `:188`); the loss mask is cloned on each access because it is modified in place (`:328`).
+7. Padding is neutralized: `loss_mask[labels == pad] = 0`, and pad ids in `tokens`/`labels` are mapped to 0 so the embedding lookup stays in range (`:332`). The `idx is None` sample, used to pad a batch, gets an all-zero loss mask (`:339`).
+8. With `inter_document_masking` (`:342`), the sample is already THD: `cu_seqlens` is the cumulative sum of `document_lengths` (with the extra token and the padding folded into the last document), `max_seqlen` is its largest gap, position ids are reset per document, and `cu_seqlens` is padded to `sequence_length + 1` entries so samples with different document counts can be stacked by the default collate (`:377`).
+9. The returned dict has one of three shapes: the THD variant (`tokens, labels, loss_mask, position_ids, cu_seqlens, max_seqlen`), the masked variant (adds `attention_mask`), or the minimal variant (`:390`).
+
+Note that `attention_mask` is only materialized when `create_attention_mask` is set. For ordinary causal attention the mask is implicit in the kernel, so building it would be pure waste.
+
+### 11. The three index arrays and their caches
+
+`_build_document_sample_shuffle_indices()` (`:495`) produces exactly three arrays:
+
+| Array | Built by | Meaning |
+| - | - | - |
+| `document_index` | `_build_document_index()` (`:754`) | Ordered document ids for this split, repeated per epoch and shuffled with a `numpy.random.RandomState(seed)`. If the final epoch is short (`< 80%` of a full epoch, `:591`), it is kept separate so its samples do not mix with full epochs. |
+| `sample_index` | `helpers.build_sample_idx()` (`:638`) | `(document, offset)` at each sample boundary, shape `[num_samples + 1, 2]`. The C++ fast path in `helpers.cpp` is used when built; otherwise the Python version runs. |
+| `shuffle_index` | `_build_shuffle_index()` (`:788`) | A permutation of the sample range. The first `num_samples` entries (one epoch) are shuffled, and any remaining entries are shuffled separately, so epoch boundaries are preserved. |
+
+The cache file names are `{unique_description_hash}-{ClassName}-{Split}-{description.txt,document_index.npy,sample_index.npy,shuffle_index.npy}` under `--data-cache-path`, or `<data prefix>/cache/GPTDataset_indices` if no cache path is given (`:525`). The hash comes from the dataset description (paths, split, sequence length, seed, tokenizer), so changing `--seq-length` or the seed invalidates the cache automatically. Only rank 0 builds when the cache misses (`:558`); the other ranks then read the files.
+
+Three cache knobs change the behavior: `fast_cache_load` skips the file-existence check and asserts nothing about index consistency (`:540`, `:669`); `defer_npy_index_mmap` does not build the arrays at all, only records their paths, and `__len__` computes the sample count arithmetically instead (`:259`); and `mmap_bin_files` controls whether the `.bin` file is mapped or read on demand. On a shared filesystem, the first option is what makes a restart of hundreds of ranks cheap.
+
+### 12. Determinism and resume
+
+Data position is part of the checkpoint: `consumed_samples` is stored by §12 and passed to `build_pretraining_data_loader(dataset, consumed_samples)` on restart, so the run continues at the same sample, not just the same step.
+
+- **`single`** (`MegatronPretrainingSampler`, `data_samplers.py:148`): a global batch of `micro_batch_size × dp_size` is consumed in order, and rank `r` takes the `r`-th microbatch slice of it. Contiguous, deterministic, trivially resumable.
+- **`cyclic`** (`MegatronPretrainingRandomSampler`, `:311`): `epoch = consumed_samples // active_total_samples`, and the permutation is `torch.randperm(bucket_size, generator=manual_seed(epoch))` (`:376`). With `data_sharding` each rank shuffles its own bucket (`:369`); without it, the shuffled stream is strided across ranks (`idx_range_active[rank::dp_size]`, `:388`). The last incomplete batch is dropped.
+- **full validation** (`MegatronFullValidationSampler`, `:226`): covers the validation set exactly once, for `--full-validation`.
+
+The `DataLoader` gets its own `torch.Generator` seeded from `torch.initial_seed()` (`:135`). The comment explains why: the default generator would be drawn when the iterator is created, which is after `load_checkpoint()` has restored the RNG state, so the seed would depend on checkpoint timing. With a private generator, worker RNG is reproducible. `_worker_init_fn` (`:22`) also installs exit-signal handling in workers so Ctrl-C does not hang.
+
+### 13. The packing scheduler in detail
+
+Packing exists because a batch of variable-length samples wastes compute on padding. The scheduler concatenates samples into flat THD tensors up to a token budget per DP×CP rank, so every rank does real work on nearly every token.
+
+`BasePackingScheduler` (`data_schedule.py:85`) holds the budget and the grid: `max_seqlen_per_dp_cp_rank`, `cp_size`, `dp_size`, `microbatch_group_size_per_vp_stage`, `pad_sequences` and `max_num_seqs`. Its `get_required_sample_keys()` (`:114`) is the contract with the dataset: `tokens`, `labels`, `loss_mask`, `position_ids`, `original_seq_len`, `padded_seq_len`. `run()` (`:122`) consumes the raw iterator and returns a scheduled one.
+
+- **`DpBalancedScheduler`** (`:155`): the physical capacity is `max_seqlen_per_dp_cp_rank × cp_size` (`:160`). It walks samples in their original order and greedily fills a microbatch while the packed length fits (`:183`), where each sample's cost comes from `get_packed_sequence_length()` (`data_schedule_utils.py:48`): with padding on and `cp_size > 1`, the length is rounded up to a multiple of `2 × cp_size` (zigzag padding). It then moves samples between groups so the number of packed groups is a multiple of `dp_size` (times the VPP group size), because every DP rank must receive the same number of microbatches (`:201`).
+- **`DefaultDynamicCPScheduler`** (`:440`): sorts samples longest first (`:466`), then repeatedly calls `next_dynamic_cp_group_packing_aware()` (`data_schedule_utils.py:699`), which chooses a CP size from the allowed set for each group. Short groups run with a small CP and do not pay for the full one; `align_sample_id_groups()` (`:994`) rebalances the groups when VPP needs them aligned.
+
+`wrap_data_iterator()` (`:503`) builds the scheduler from `--sequence-packing-scheduler` (`dp_balanced` or `default_dynamic_cp`), takes `dp`, `dp_cp`, `tp`, `pp` from the `ProcessGroupCollection`, computes the alignment (`get_packed_sequence_alignment()`, `data_schedule_utils.py:29`: `lcm(2 × sp, 32 × sp)` when MXFP8 is active, plus any user-requested alignment), and shrinks the capacity to a multiple of it (`:553`).
+
+After the scheduler has formed the packed global batch, `get_batch_on_this_rank_for_sequence_packing()` (`:623`) slices it to this rank's CP/TP view, builds `cu_seqlens`, the padded `cu_seqlens_padded` and the THD padding mask (`_build_thd_padding_mask()`, `:43`), and returns `(tokens, labels, loss_mask, attention_mask, position_ids, packed_seq_params, padding_mask)`. When `--cuda-graph-thd-max-packed-sequences` is set, `_pad_packed_graph_metadata()` (`data_schedule_utils.py:56`) pads the metadata to a fixed number of documents and sets `max_seqlen` to a stable upper bound, so CUDA graphs can capture the packed path (§13).
+
+### 14. SFT and varlen data
+
+The SFT path reuses the `MegatronDataset` scaffolding but replaces the token-index logic with conversation handling.
+
+- **`SFTLowLevelDataset`** (`sft_dataset.py:41`) only reads records from disk. Tokenization happens later, in `SFTDataset` workers, so it parallelizes.
+- **`SFTDataset.__getitem__`** (`:137`) takes one record, merges its conversations, splits them at every `system` message (`_split_conversations`, `:102`), and tokenizes each with `tokenize_conversation(return_target=True)`. Several conversations are packed into one `sequence_length` sample, each padded to `padding_divisor` (`_calculate_padding_divisor`, `:117`: TP×2, CP×2, and also ×DP when dynamic CP is on), and `cu_seqlens` records the boundaries. `targets` is the loss mask: 1 on assistant tokens only.
+- **`VarlenDataset`** (`varlen_dataset.py:311`) returns **one conversation per sample, unpadded** (only aligned to the pad granularity), plus `original_seq_len`/`padded_seq_len` for the scheduler. It truncates to `sequence_length + 1` and keeps an EOD at the end (`:400`), so a truncated assistant turn still has a stop token. `varlen_sbhd_validation` mode instead pads to `sequence_length + 1` and returns a conventional masked sample, as a numerical reference for the THD path (`:417`).
+- **Converters** (`:212`) turn the raw record into a messages list: `_alpaca_to_messages`, `_sharegpt_to_messages`, `_messages_passthrough`, or `_raw_text_loader` for plain text.
+
 ## Key data structures
 
 | Name | File | Main fields |

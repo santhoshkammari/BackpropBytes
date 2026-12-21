@@ -109,6 +109,41 @@ With TP, each rank holds a different shard of the weights. Weight initialization
 
 `generalized_tensor_parallelism.py` adds an axis that shards weights along `out_features` across `gtp_remat_size` ranks and all-gathers each weight just before its GEMM, on every forward and backward pass. The name "remat" means weight rematerialization, not activation recomputation. The code says this explicitly in `initialize_model_parallel`'s docstring. It lets a weight-heavy model fit by trading memory for communication.
 
+### 8. Inside the autograd function every linear uses
+
+`ColumnParallelLinear` and `RowParallelLinear` both call `linear_with_grad_accumulation_and_async_allreduce()`, which wraps `LinearWithGradAccumulationAndAsyncCommunication` (`layers.py:751`). It combines four jobs in one autograd function:
+
+- **Gradient accumulation fusion.** When `gradient_accumulation_fusion` is on and the weight has a `main_grad` buffer, the weight GEMM writes straight into `main_grad` instead of producing a separate `weight.grad`. No `[p] += dp` pass is needed (§05).
+- **Sequence-parallel gather.** In the forward, if `sequence_parallel`, the input `[s/tp, b, h]` is all-gathered into a preallocated buffer from `get_global_memory_buffer()` before the GEMM. In the backward, the gradient is reduce-scattered back to `[s/tp, b, h]`.
+- **Async dgrad all-reduce.** For a row-parallel layer, the gradient with respect to the input must be summed over TP. The function starts the all-reduce (or reduce-scatter) on a side stream and returns a handle, so the next layer's GEMM can run meanwhile. `allreduce_dgrad` controls whether it does this.
+- **Deferred weight gradients.** With `grad_output_buffer` and `wgrad_deferral_limit`, the backward can stash the gradient output and compute the weight gradient later. This is used for the final embedding layer, whose weight GEMM is postponed until the pipeline has finished the other work.
+
+The backward also casts `grad_output` back to the input dtype, and re-gathers the weight for GTP (`all_gather_and_prefetch_bwd()`), because the weight shard was all-gathered in the forward and released again.
+
+### 9. Parameters and initialization
+
+A TP weight is not just a tensor. `set_tensor_model_parallel_attributes(tensor, is_parallel, dim, stride)` tags it with:
+
+| Attribute | Meaning |
+| - | - |
+| `tensor_model_parallel` | True if the parameter is split over TP. |
+| `partition_dim` | The dimension that is split (0 for column-parallel output, 0 for embedding rows, 1 for row-parallel input). |
+| `partition_stride` | The stride inside that dimension (for strided shards). |
+
+`param_is_not_tensor_parallel_duplicate()` uses those tags: for a TP-sharded parameter only rank 0 of the TP group is the "owner" for checkpoint saving and for optimizer decisions. The other ranks hold markers, not duplicates.
+
+Initialization has two paths. `_initialize_affine_weight_gpu()` initializes directly on the GPU with `init_method`, and `_initialize_affine_weight_cpu()` builds the full weight on CPU, splits it, then copies the shard to the GPU. The CPU path can keep a master weight for tests. `use_cpu_initialization` selects between them, and `perform_initialization=False` skips it (the weight will be loaded from a checkpoint).
+
+### 10. Vocab-parallel embedding and cross entropy
+
+The vocabulary is the largest dimension in a language model, so it is also split over TP:
+
+- `VocabParallelEmbedding` (`layers.py:349`) owns rows `[vocab_start, vocab_end)` of the embedding table. A token id outside that window is masked out on this rank; the forward then all-reduces the partial embeddings, because exactly one rank holds each token's row. With `reduce_scatter_embeddings`, it reduce-scatters instead, which fuses the sum with the sequence-parallel split.
+- `VocabParallelCrossEntropy` (`core/ops/loss/cross_entropy.py`) computes the loss without ever materializing the full logits. Each rank computes the max over its vocab shard, then an all-reduce MAX gives the global max. Each rank exponentiates and sums its shard, and an all-reduce SUM gives the denominator. The target logit is read only on the rank that owns the target id (`target_mask`). The loss is `log(sum) + max - logit[target]`.
+- The fused variants (`fused_cross_entropy.py`, `liger_cross_entropy.py`, `vocab_sum.py`) do the same math in custom kernels, with a batch-invariant mode when determinism is required.
+
+This is why the LM head is a column-parallel layer: its output shard feeds the vocab-parallel loss directly.
+
 ## Key data structures
 
 | Name | File | Main fields |

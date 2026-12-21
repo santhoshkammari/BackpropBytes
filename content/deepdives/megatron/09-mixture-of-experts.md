@@ -170,6 +170,76 @@ output = self.postprocess(output, shared)
 - **Delayed wgrad** (`--overlap-dispatch-backward-with-experts-wgrad`): `_RegisterDelayedWgradForExperts` and `_RecordExpertDgradCompletion` (`moe_layer.py:961`) put expert wgrad on another stream.
 - **Inference path:** when `InferenceMode.is_active()`, the layer swaps to an inference dispatcher (`NCCLAllGatherDispatcher` or `NVLSAllGatherVDispatcher`) and `InferenceGroupedMLP` (`experts.py:1439`), which can use FlashInfer, vLLM or torch grouped GEMM.
 
+### 8. Inside the router: four names
+
+`TopKRouter` (`router.py:184`) keeps four different tensors, and the docstring is explicit about them:
+
+| Name | What it is |
+| - | - |
+| `logits` | Raw output of the gating linear, `[tokens, num_experts]`. |
+| `scores` | `logits` after the score function (`softmax`, `sigmoid` or `sqrtsoftplus`), used to select and to compute the aux loss. |
+| `probs` | The top-k weights used to combine the experts' outputs (renormalized if configured). |
+| `routing_map` | Boolean map `[tokens, num_experts]`: which experts each token goes to. |
+
+The selection is top-k on `scores`, optionally **group-limited**: `moe_router_num_groups` splits the experts into groups and `moe_router_group_topk` keeps only the top groups before the top-k experts are chosen. That is Node-Limited Routing in DeepSeek terms: a token cannot fan out to every node.
+
+An optional `expert_bias` is added to the scores before top-k (`_apply_expert_bias`, `:1092`), and the bias is updated from the token counts. This is the "aux-loss-free" balancing: shift the scores instead of adding a loss term. `moe_router_enable_expert_bias` turns it on; the bias is kept in fp32 (`_maintain_float32_expert_bias`, `:401`).
+
+**Hash routing** (`_initialize_hash_routing`, `:380`; `_hash_routing`, `:1131`) is a different mode: a precomputed `tid2eid` table maps token ids to experts, so the first `moe_num_hash_layers` layers route by lookup, not by a learned score. `sqrtsoftplus` is the score function used with it.
+
+### 9. Load balancing, method by method
+
+`moe_router_load_balancing_type` selects one or a list of methods:
+
+| Method | Idea | Where |
+| - | - | - |
+| `aux_loss` | Add the classic load-balance loss to the training loss. | `_apply_aux_loss()`, `:663` |
+| `seq_aux_loss` | The same loss, averaged per sequence instead of per batch. | `_apply_seq_aux_loss()`, `:718` |
+| `global_aux_loss` | Accumulate the token counts across all DP ranks before computing the loss. | `_apply_global_aux_loss()`, `:793` |
+| `sinkhorn` | Balance the routing matrix by iterated row and column normalization, no extra loss. | `sinkhorn_load_balancing()`, `:425` |
+| `quantile_balancing` | Fit a per-expert bias from token-count quantiles, so the load is equalized. | `quantile_balancing()`, `:458` |
+| expert bias (any type) | Shift logits by a running bias. | `_apply_expert_bias()`, `:1092` |
+| hash routing | Route by token id. | `_hash_routing()`, `:1131` |
+
+Quantile balancing is special: it must be the only type (`transformer_config.py:3467`), it requires `sigmoid`, it forbids `expert_bias`, and it turns off aux loss (`router.py:282`). It keeps a histogram per expert (`qb_histogram`) and estimates a bias (`qb_beta`) from it. The estimation can be local or over the global batch (`qb_estimation_scope`).
+
+Multiple types can be combined as a list, for example `["aux_loss", "sinkhorn"]`, except where the config forbids it.
+
+### 10. Capacity and token dropping
+
+With `moe_expert_capacity_factor` set, each expert accepts at most `capacity = factor × tokens / experts` tokens. Tokens over the limit are dropped and their output is the residual (or zero). `moe_token_drop_policy` chooses who is dropped: `probs` (lowest probability first) or `position` (last in the batch first).
+
+Capacity is only compatible with `aux_loss`, `seq_aux_loss`, `global_aux_loss` or `none` (`transformer_config.py:3546`), because the other balancers assume no dropping. Padding to the capacity (`moe_pad_expert_input_to_capacity`) makes every expert's batch the same shape, which is better for grouped GEMM and CUDA graphs. The trade is dropped tokens versus a fixed shape.
+
+### 11. The dispatcher zoo
+
+A dispatcher moves tokens from their home rank to the ranks that own their experts, then moves the outputs back. `MoETokenDispatcher` (`token_dispatcher.py:73`) is the base class, and the concrete paths are:
+
+| Class | Mechanism | When |
+| - | - | - |
+| `MoEAllGatherTokenDispatcher` | All-gather every token to every rank, compute local experts, then reduce. | Small EP, inference. |
+| `MoEAlltoAllTokenDispatcher` | All-to-all of tokens with each expert-parallel rank. | The default training path. |
+| `MoEFlexTokenDispatcher` | Pluggable backends through managers. | Large-scale EP. |
+
+The flex dispatcher (`token_dispatcher.py:2246`) delegates to a manager:
+
+- `_HybridEPManager` (`:1057`): hybrid EP, mixing all-to-all and all-gather.
+- `_VirtualExpertHybridEPManager` (`:1370`): adds virtual experts, which decouple the number of experts from the number of ranks (`VirtualExpertLoadBalancer`).
+- `_DeepepManager` (`:1456`) and `_DeepepV2Manager` (`:1715`): DeepEP kernels.
+- `_NCCLEPManager` (`:1825`): NCCL-based EP with symmetric memory.
+
+Which one runs is chosen by the `moe_token_dispatcher_type` and the flex backend flags. The dispatchers are also where the shared experts are run, optionally overlapped.
+
+### 12. Expert MLPs: grouped or sequential
+
+Once tokens arrive, the local experts compute them:
+
+- `TEGroupedMLP` (`experts.py:289`) is the fast path: one grouped GEMM over all local experts at once (`linear_fc1`, `linear_fc2`), then the activation. The grouped GEMM kernels come from Transformer Engine, or from the inference variants.
+- `SequentialMLP` (`experts.py:2041`) loops over experts and runs a normal MLP for each. It is flexible but slow; `_warn_sequential_mlp_deprecated()` says it is not the preferred path.
+- `InferenceGroupedMLP` (`:1439`) is the inference version, with FlashInfer, vLLM or torch grouped GEMM.
+
+`GroupedMLPSubmodules` (`:228`) names the linear interfaces, so quantized or fused implementations can replace the default ones.
+
 ## Key data structures
 
 | Name | File | Main fields |

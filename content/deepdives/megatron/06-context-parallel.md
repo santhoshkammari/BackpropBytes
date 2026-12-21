@@ -89,6 +89,66 @@ With `--dynamic-context-parallel`, the CP group size is chosen **per packed micr
 
 `data_schedule.py` turns a stream of samples into packed micro-batches. It reads global sequence lengths, aligns samples, pads the packed batch before slicing for CP, and routes samples to ranks. With `--sequence-packing-scheduler default_dynamic_cp` it also chooses the dynamic CP group. The scheduler is what makes variable-length training efficient: no padding to a fixed `max_seqlen`, only document boundaries.
 
+### 7. Two layouts: contiguous and zigzag
+
+CP has two ways to assign sequence chunks to ranks:
+
+- **Contiguous:** rank 0 gets tokens 0 to n/CP, rank 1 the next block, and so on. Simple, but causal attention makes it unbalanced: rank 0 attends to few tokens, the last rank to almost all.
+- **Zigzag:** the sequence is cut into 2×CP chunks and rank `r` gets chunk `r` and chunk `2×CP−1−r`. Each rank now gets one early and one late chunk, so the work is balanced.
+
+Both layouts exist in the code and the batch carries both. `get_batches_on_this_cp_rank()` (`context_parallel/utils.py:247`) returns a `ContextParallelBatch` with:
+
+| Field | Meaning |
+| - | - |
+| `boundary_layout` | The layout used at the module boundary (default accessor). |
+| `batches_by_layout` | The sliced batch for each layout (`contiguous`, `zigzag`). |
+| `packed_seq_params_by_layout` | `PackedSeqParams` for each layout. |
+| `thd_plan` | `THDCPLayoutPlan`: how to convert between the two for packed THD data. |
+| `source_token_indices` | CP-rank-major indices into the unsharded packed input; `-1` is padding. |
+
+`_get_batch_on_this_cp_rank_contiguous()` (`:93`) and `_get_batch_on_this_cp_rank_padded_zigzag()` (`:144`) do the slicing. `convert_cp_layout()` (`layout.py:648`) and `convert_cp_partition_mode()` (`:674`) convert one to the other when a module needs a different layout from its neighbour. `contiguous_to_zigzag()` (`:598`) and `zigzag_to_contiguous()` (`:623`) are the two directions. The THD conversion is a redistribution plan: `_build_layout_redistribution_plan()` (`:189`) computes send indices, receive positions and split sizes, and `_redistribute_thd_layout()` (`:547`) executes them.
+
+Not every module wants the same layout. Attention kernels usually consume zigzag, while some MoE or Mamba paths want contiguous. `CPLayoutViews` (`module.py:55`) attaches both views to the parameters, and `prepare_module_cp_input()` (`:133`) picks the right one per module.
+
+### 8. Packed sequences and PackedSeqParams
+
+Instead of padding every document to the longest one, several documents are concatenated into one token stream (THD layout: total, heads, dim). The boundaries are cumulative lengths:
+
+| Field | Meaning |
+| - | - |
+| `cu_seqlens_q`, `cu_seqlens_kv` | Start offset of every document, with a trailing total. |
+| `cu_seqlens_q_padded`, `cu_seqlens_kv_padded` | Same, but each document rounded to the CP chunk size. |
+| `max_seqlen_q`, `max_seqlen_kv` | Longest document, for kernel grid sizes. |
+| `seq_idx` | Document index of every token. `__post_init__` builds it from the cumulative lengths with `repeat_interleave`. |
+| `tokens_per_sample`, `total_tokens`, `pad_between_seqs` | Bookkeeping for slicing and stats. |
+| `local_cp_size`, `cp_group`, `tp_cp_group` | The runtime CP group for this micro-batch, and its TP×CP partner. |
+| `qkv_format` | `thd` for packed, `sbhd`/`bshd` for dense. |
+| `cp_partition_mode` | Which layout the tokens are in (`zigzag` or `contiguous`). |
+| `cp_layout_views` | The acyclic route/metadata views of the other layout. |
+
+`PackedSeqParams` is a dataclass, and `__post_init__` precomputes `seq_idx` (with a clamped diff because padded cumulative lengths can go backwards after CP slicing). MCore-only fields are filtered out before the object is passed to Transformer Engine kernels.
+
+Packing changes the attention math: a token may attend only inside its own document. Kernels use `cu_seqlens` to enforce that, which is why the attention backend must support varlen (`dot_product_attention.py`, §07).
+
+### 9. Dynamic CP, from the group family up
+
+Dynamic CP lets the CP degree change per micro-batch:
+
+1. At startup, `create_dynamic_dp_cp_groups()` (`parallel_state.py:520`) builds every valid DP×CP subgroup. `get_valid_dynamic_context_parallel_group_sizes(total_size)` (`context_parallel/groups.py`) returns the divisors of the DP×CP domain.
+2. The packing scheduler (`DpBalancedScheduler`, `data_schedule.py:155`) packs samples in their original order up to `max_seqlen_per_dp_cp_rank × cp_size` tokens. `DefaultDynamicCPScheduler` (`:440`) also picks the CP group: a batch with few tokens uses a smaller group and frees the other ranks for data parallelism.
+3. The chosen group is written into `PackedSeqParams.local_cp_size` and `cp_group`. `resolve_cp_group()` (`packed_seq_params.py:94`) asserts that they agree.
+4. `PackingSchedulerEnum` selects the scheduler (`--sequence-packing-scheduler`), and `wrap_data_iterator()` (`data_schedule.py:503`) installs it in the training loop.
+5. `get_batch_on_this_rank_for_sequence_packing()` (`:623`) returns the packed batch for this rank.
+
+The lower bound is `--min-dynamic-context-parallel-size`. The scheduler can also pad the packed batch before the CP slice, because the zigzag split needs equal chunks.
+
+### 10. Exchanging boundary tokens
+
+For causal attention, a rank that owns a late chunk needs the keys and values of earlier chunks. Two mechanisms cover this:
+
+- **Ring attention** (§4): K/V chunks rotate around the CP group until each query chunk has seen all of them.
+- **Boundary exchange** (`sequence_roll.py`): `exchange_neighbor_tokens(tokens, group, directions, wrap)` (`:28`) sends tokens to the neighbour ranks, and `roll_contiguous(tensor, dims, cp_group, packed_seq_params)` (`:95`) rolls a tensor along the sequence dimension by the right amount. For packed sequences, `_continuation_mask()` (`:8`) keeps document boundaries intact, so a token from document 2 is never treated as a predecessor of document 3. `_RollLeft` (`:59`) is the autograd function that reverses the roll in the backward.
+
 ## Key data structures
 
 | Name | File | Main fields |

@@ -135,6 +135,93 @@ For `full_iteration`, `StaticBufferLoader` (`full_cuda_graph.py:206`) copies eac
 
 The hard requirement is **static shapes**. That is why THD packed-sequence metadata has a fixed capacity (`cuda_graph_thd_max_packed_sequences`, `:1479`) and why dynamic CP or changing batch sizes force a graph rebuild.
 
+### 6. The recompute driver in code
+
+`checkpointed_forward()` (`recompute.py:19`) is the layer-loop driver. It builds a closure `custom(start, end)` that runs layers `start..end-1` normally, and a `chunk_runner(start, end, use_checkpoint)` that either runs that closure eagerly or wraps it in `precision_aware_checkpoint()` (`:204`). Two loop shapes use it:
+
+- **`uniform`** (`:244`): chunks of `recompute_num_layers`, every chunk checkpointed.
+- **`block`** (`:254`): one layer at a time, checkpointed only for the first `recompute_num_layers` layers. There is an FP8/FP4 twist: while `hidden_states.requires_grad` is False, checkpointing is skipped (`recompute_skip_num_layers`, `:262`), because re-entrant autograd needs at least one input that requires grad.
+
+The closure assembles the full layer kwargs (attention mask, context, padding mask, input ids, and the per-layer FP8/FP4 quantization context from `get_fp8_context()`), so a checkpointed chunk runs exactly the same layer code as an eager one. Two details are pure engineering:
+
+- RoPE is passed as `*rotary_pos_emb` (`:220`), a tuple, because "torch cannot save tuples for backward pass". Dual-RoPE models (two rotary components) are represented by the same tuple interface (`:72`).
+- When DSA index sharing is on (`dsa_indexer_topk_freq > 1` and no packed sequences), a `_DSAIndexShareCarrier` is created once per forward and entered around the whole layer loop (`:195`). Layers put their computed top-k indices into it, so later layers can reuse them even though checkpointing discards everything inside the checkpointed region.
+
+`extract_layer_indices` lets the same loop also return intermediate hidden states, for feature extraction.
+
+### 7. `CheckpointFunction`: what it saves and restores
+
+`CheckpointFunction` (`checkpointing.py:177`) is `torch.utils.checkpoint` plus the fixes a distributed FP8 training run needs. Its forward:
+
+1. Marks checkpointing active (`_set_checkpointing()`), records `run_function`, the TP group and `distribute_saved_activations`.
+2. Saves the **autocast policy** (enabled, dtype, cache) so the replay runs under the same policy instead of whatever is ambient in backward (`:202`).
+3. Saves the TP-aware RNG state (`_tp_random()._get_all_rng_states()`, `:207`), which is restored under `_fork_rng()` in backward (`:251`), so dropout replays identically.
+4. Runs the function under `torch.no_grad()` and saves only the inputs (`save_for_backward(*args)`, `:224`).
+5. If `distribute_saved_activations` is set, replaces input 0 with a 1-D chunk of it (`split_tensor_into_1d_equal_chunks`) so each rank stores only its slice (`:214`).
+
+Backward gathers the distributed input back (`:243`), detaches the inputs, re-runs the function with grad enabled under the recorded autocast policy, then calls `torch.autograd.backward(outputs, args)` and returns the input gradients (`:278`). It also enters `activation_recompute_context()` (so the rest of the framework knows it is recomputing) and `suspend_tensor_observations()`. It refuses to run under `.grad()` unless a CUDA graph is being captured (`:235`).
+
+### 8. `CheckpointWithoutOutput` and the recompute region
+
+Normal checkpointing still keeps the **output** of the checkpointed function alive, because the next module saves it for its own backward. But the output can be regenerated, so keeping it is wasteful. `CheckpointWithoutOutput` (`:632`) releases the output storage after the forward and rebuilds it when backward needs it. The docstring states the precondition: the caller must be sure the discarded outputs are directly saved by the following modules, otherwise the trick saves nothing.
+
+Under the hood, each call is a `_RecomputeRegion` (`:430`) with a strict lifecycle, `_RegionState` (`:317`):
+
+| State | Meaning |
+| - | - |
+| `RECORDED` | The function ran without building a graph; inputs are stashed. |
+| `RELEASED` | The output storages were handed back to the allocator. |
+| `REBUILT` | The function was re-run with grad; the storages hold the new data. |
+| `DONE` | Gradients were delivered; the region holds nothing. |
+
+Three small pieces make it work. `_InputStash` (`:382`) saves the inputs through `save_for_backward` so that saved-tensor hooks (the offload path) and CUDA graph observers see them like any other op. `_ArgLayout` (`:331`) separates tensor arguments (which travel through autograd) from plain values (which stay in the region). `_RegionFunction` (`:405`) is the autograd node that stands in for the checkpointed call and routes backward gradients into `region.backpropagate()`.
+
+`_TERecomputeContext` (`:352`) handles Transformer Engine: the first pass runs with `recompute_phase=False` so TE keeps its FP8 scaling state, and the second pass runs under `fp8_autocast` with the forward recipe and `recompute_phase=True`.
+
+`CheckpointWithoutOutputManager` (`:587`) coordinates several regions inside one block when they depend on each other: `discard_all_outputs_and_register_unified_recompute(final_output)` releases every output and registers one hook on the block output that rebuilds the regions in forward order (`:624`). `checkpoint()` short-circuits to a plain call during CUDA graph warmup or when no input requires grad (`:693`).
+
+One documented quirk: `self.fp8 = fp8 is not None` (`:667`) means the default `fp8=False` still enables the TE recompute path. The docstring explicitly warns not to "fix" it, because several selective modules depend on it for correct FP8 amax bookkeeping.
+
+### 9. Residual-stream recompute
+
+Wide-residual models (hyper-connections) keep several residual streams per layer, so the residual tensor is much larger than a normal hidden state. `residual_recompute.py` plans which layers form a recompute block (`build_recompute_block_end_plan`, `:25`), builds one manager per layer (`build_recompute_layer_managers`, `:96`), and finalizes at the block end (`finalize_recompute_block`, `:112`). The plan is passed as an immutable `ResidualStreamRecomputeContext` (`:121`) rather than the older boolean flag, so nested blocks cannot corrupt each other. `--residual-stream-recompute-num-layers` sizes it.
+
+### 10. Offload internals
+
+`PipelineOffloadManager` (`fine_grained_activation_offload.py:519`) is a singleton with two dedicated streams, `_d2h_stream` and `_h2d_stream` (`:548`), and one pinned CPU pool shared by all chunks (`:551`). It hooks into autograd with `saved_tensors_hooks(on_save_for_backward, on_get_saved_tensor)` (`:578`): every tensor saved inside an offload scope goes through the manager, which can copy it to the host now and fetch it back later.
+
+The first iteration is a **warmup**: groups are recorded with their names and sizes, and `post_warmup_callback` builds the schedule. From then on:
+
+- `_offload_margin` keeps the last groups on the GPU so the reload does not block the compute stream (`:570`).
+- `defer_group_commits` and `_delayed_offload_groups` (`:573`, `flush_delayed_groups`, `:604`) postpone the copies until a better moment; `--delay-offload-until-cuda-graph` uses this to move the work into graph replay.
+- `OffloadTensorPool` (`:154`) and `OffloadTensorGroup` (`:457`) recycle host buffers, so no new pinned allocation happens per step.
+- Group boundaries are autograd functions: `FineGrainedOffloadingGroupStartFunction` (`:1595`) and `FineGrainedOffloadingGroupCommitFunction` (`:1514`) mark where a group starts and where all of its tensors have been consumed, so a buffer is only reused after its last reader.
+
+`PinnedActivationBuffer` (`pinned_activation_buffer.py:40`) is the graph-safe allocator underneath. It pins exactly the requested capacity with `cudaHostAlloc`, not the PyTorch pinned allocator, which rounds to the next power of two (`:96`). Storage is allocated once and never grows; allocations append inside it, and the buffer is reused only after its H2D readers finish (`:43`). Each CUDA graph capture owns a separate address range that stays reserved for the object's lifetime, because captured graphs hold raw addresses and replay does no Python bookkeeping (`:48`). Exhaustion raises instead of growing (`:59`).
+
+### 11. CUDA graph capture mechanics
+
+A graph can only replay ops whose addresses are fixed, so capture turns every input and output into a static buffer:
+
+- `ArgMetadata` (`cuda_graphs.py:359`) records type, shape, dtype, device, `data_ptr` and `requires_grad` of each argument.
+- `CudagraphBufferMetadata` (`:328`) is attached to each tensor and marks it as a graph input or output, or as saved-for-backward (so the forward buffer must outlive the forward graph), and tracks how many times it can be reused across graphs.
+- `alloc_tensor_from_graph_mempool()` (`:388`) allocates these buffers inside the graph's private memory pool (`torch._C._cuda_beginAllocateCurrentThreadToPool`), so graph memory is accounted separately from eager memory.
+
+The graph is spliced into the eager autograd graph by two Functions. `_CudagraphRecordNode` (`:1031`) is a no-op forward whose backward triggers the creation of the backward graph the first time (graphs are recorded lazily and captured together by `create_cudagraphs()`, `:900`). `_CudagraphReplayNode` (`:1063`) does the real work on every call: it copies user inputs into the static input buffers unless they are already the same addresses (`can_skip_replay_copy`, with a special case for a tensor shared by several graphs, `input_use_count`, `:1091`), updates FP8 group/recipe state and the `is_first_microbatch` weight-cache flag (`:1097`), replays the graph (optionally on its own stream), and returns the static outputs. Backward mirrors this for the gradient buffers (`:1128`).
+
+The supporting machinery exists because capture is fragile:
+
+- **RNG:** `_ensure_generator_state_is_cudagraph_safe()` (`:503`) gives each generator a static state buffer that the graph can own.
+- **Constants:** tensors shared by every graph (a mask, for example) are registered with `register_capture_constant()` (`:931`) and kept alive until `release_capture_constants()`.
+- **Gradients:** capturing the backward graph would overwrite real parameter grads, so `_backup_grads_before_capture()` (`:579`) saves and restores them.
+- **GC:** `no_gc_during_capture()` (`:259`) disables Python garbage collection, since a collection during capture invalidates it.
+- **THD:** `_walk_packed_seq_args()` (`:406`) finds `PackedSeqParams` in args and kwargs so their metadata is mapped to static buffers with the packed layout preserved (`tree_map(..., keep_packed_layout=True)`, `:416`).
+- **Lifetime:** outputs are referenced through weakrefs (`make_weakref`, `:526`) while shared buffers take strong references (`create_strong_ref`, `:561`), avoiding reference cycles through the autograd graph.
+
+The Transformer Engine path (`TECudaGraphHelper`, `:2987`) uses TE's `make_graphed_callables()`. It captures **layer pairs**: `_TECudaGraphLayerPair` (`:2588`) captures a Hybrid mixer layer and the feed-forward layer that follows it as one callable, because `HybridStack` runs each block as two layers (attention, then MLP/MoE). At replay the mixer launches the graph and the partner only runs its eager remainder, such as MoE dispatch and experts (`:2594`). The pair is never registered in the model, so parameter names and checkpoints are unchanged. `_keep_class_calls()` (`:2544`) works around a TE capture detail: after `make_graphed_callables`, a subclass such as `MoETransformerLayer` could keep its base class's FP8/FP4 `__call__` wrapper, silently disabling FP8 for later calls.
+
+For `full_iteration`, `FullCudaGraphWrapper` (`full_cuda_graph.py:248`) warms up for `cuda_graph_warmup_steps` iterations, then captures one graph around the entire `forward_backward_func` call and replays it. Everything that runs inside must be static, so `StaticBufferLoader` (`:206`) copies each microbatch's data into buffers ahead of time, and `FullIterationGradCopy` (`:69`) captures the optimizer's gradient conversion (main grads to optimizer grads) in the same memory pool, so the whole forward-backward-convert path replays as one. `get_shared_graph_pool()` and `get_shared_capture_stream()` keep the pool and stream shared across graphs, and `reset_cuda_graph()` (`:384`) tears everything down when shapes change, for example on a new sequence length.
+
 ## Key data structures
 
 | Name | File | Main fields |
