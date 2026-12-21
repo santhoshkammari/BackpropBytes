@@ -3866,10 +3866,16 @@
        "kind": "topic",
        "id": "t207",
        "title": "Precision lineage: FP32 → FP16 → BF16 → FP8 → FP4",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/207-precision-lineage-fp32-fp16-bf16-fp8-fp4.html",
+       "source": "content/pages/207.md",
+       "deep_dives": [
+        {
+         "title": "207 — Precision lineage: FP32 → FP16 → BF16 → FP8 → FP4",
+         "url": "topics/t207-precision-lineage-fp32-fp16-bf16-fp8-fp4.html",
+         "source": "content/topics/t207-precision-lineage-fp32-fp16-bf16-fp8-fp4/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7662,6 +7668,7 @@
   "notes/optimization-algorithms-schedules.html",
   "notes/training-techniques-normalization-regularization-gradients.html",
   "notes/training-debugging-stability.html",
+  "learn/207-precision-lineage-fp32-fp16-bf16-fp8-fp4.html",
   "notes/scaling-efficiency.html",
   "notes/training-deep-networks-nice-to-know-training-deep-networks.html",
   "notes/recurrent-models-rnn-lstm-gru.html",
