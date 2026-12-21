@@ -315,7 +315,7 @@ Status: ✅ Done · 🟡 In progress · ⬜ Todo
 | 307 | 08 NLP & Applications | Text Classification | Shipping it | ⬜ Todo |
 | 308 | 08 NLP & Applications | Sequence Labeling and Information Extraction | Named Entity Recognition — Highlighting the Nouns That Matter | ⬜ Todo |
 | 309 | 08 NLP & Applications | Sequence Labeling and Information Extraction | NER approach lineage | ⬜ Todo |
-| 310 | 08 NLP & Applications | Sequence Labeling and Information Extraction | Beyond entities | ⬜ Todo |
+| 310 | 08 NLP & Applications | Sequence Labeling and Information Extraction | Beyond entities | ✅ Done |
 | 311 | 08 NLP & Applications | Question Answering and Summarization | Question Answering — Pointing vs. Generating | ⬜ Todo |
 | 312 | 08 NLP & Applications | Question Answering and Summarization | Summarization — Pruning vs. Rewriting | ⬜ Todo |
 | 313 | 08 NLP & Applications | Generation and Machine Translation | Decoding | ⬜ Todo |
