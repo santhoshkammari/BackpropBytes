@@ -3149,10 +3149,16 @@
        "kind": "topic",
        "id": "t153",
        "title": "Decision trees",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/153-decision-trees.html",
+       "source": "content/pages/153.md",
+       "deep_dives": [
+        {
+         "title": "Decision trees",
+         "url": "topics/t153-decision-trees.html",
+         "source": "content/topics/t153-decision-trees/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7643,6 +7649,7 @@
   "notes/linear-models.html",
   "notes/simple-classifiers.html",
   "notes/support-vector-machines.html",
+  "learn/153-decision-trees.html",
   "notes/decision-trees.html",
   "notes/ensemble-methods.html",
   "notes/time-series-forecasting.html",
