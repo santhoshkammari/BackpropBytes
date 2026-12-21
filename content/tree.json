@@ -3005,10 +3005,16 @@
        "kind": "topic",
        "id": "t143",
        "title": "Hyperparameter search lineage",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/143-hyperparameter-search-lineage.html",
+       "source": "content/pages/143.md",
+       "deep_dives": [
+        {
+         "title": "143 — Hyperparameter search lineage",
+         "url": "topics/t143-hyperparameter-search-lineage.html",
+         "source": "content/topics/t143-hyperparameter-search-lineage/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7638,6 +7644,7 @@
   "notes/preprocessing-pipelines.html",
   "notes/data-quality-preparation.html",
   "notes/data-fundamentals-nice-to-know-data-fundamentals.html",
+  "learn/143-hyperparameter-search-lineage.html",
   "notes/model-selection.html",
   "notes/ml-fundamentals-core-concepts-nice-to-know-ml-fundamentals-core-concepts.html",
   "notes/linear-models.html",
