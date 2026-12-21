@@ -3652,10 +3652,16 @@
        "kind": "topic",
        "id": "t190",
        "title": "nn.Module",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/190-nn-module.html",
+       "source": "content/pages/190.md",
+       "deep_dives": [
+        {
+         "title": "190 — nn.Module",
+         "url": "topics/t190-nn-module.html",
+         "source": "content/topics/t190-nn-module/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7657,6 +7663,7 @@
   "notes/loss-functions.html",
   "notes/training-stability.html",
   "notes/backpropagation.html",
+  "learn/190-nn-module.html",
   "notes/pytorch-training.html",
   "notes/frameworks-tensorflow-keras-jax.html",
   "notes/optimization-algorithms-schedules.html",
