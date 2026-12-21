@@ -5902,6 +5902,23 @@
        "url": "notes/large-language-models-nice-to-know-the-weird-wild-edges-of-llms.html",
        "old_url": "book/ch12-12-nice-to-know-the-weird-wild-edges-of-llms.html",
        "source": "content/book/ch12/12-nice-to-know-the-weird-wild-edges-of-llms.md"
+      },
+      {
+       "kind": "guide",
+       "id": "guide-llm-capstone",
+       "title": "Capstone: build, align, compress and serve a small language model",
+       "url": "llm-capstone/index.html",
+       "source": "content/deepdives/llm-capstone",
+       "pages": [
+        {
+         "title": "Reference solution: a small language model, end to end",
+         "url": "llm-capstone/01-reference-solution.html"
+        },
+        {
+         "title": "The whole guide on one page",
+         "url": "llm-capstone/all.html"
+        }
+       ]
       }
      ]
     }
@@ -7709,6 +7726,8 @@
   "notes/reasoning-inference-time-scaling.html",
   "notes/emerging-patterns-the-frontier-is-shifting-under-our-feet.html",
   "notes/large-language-models-nice-to-know-the-weird-wild-edges-of-llms.html",
+  "llm-capstone/index.html",
+  "llm-capstone/01-reference-solution.html",
   "notes/agentic-ai.html",
   "notes/rag-semantic-search.html",
   "notes/reinforcement-learning.html",
