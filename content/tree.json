@@ -2176,10 +2176,16 @@
        "kind": "topic",
        "id": "t80",
        "title": "Derivatives (one variable)",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/80-derivatives-one-variable.html",
+       "source": "content/pages/80.md",
+       "deep_dives": [
+        {
+         "title": "080 — Derivatives (one variable)",
+         "url": "topics/080-derivatives-one-variable.html",
+         "source": "content/topics/080-derivatives-one-variable/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7616,6 +7622,7 @@
   "learn/46-sliding-window.html",
   "notes/mathematical-notation.html",
   "notes/linear-algebra.html",
+  "learn/80-derivatives-one-variable.html",
   "notes/calculus.html",
   "notes/optimization.html",
   "notes/probability-statistics.html",
