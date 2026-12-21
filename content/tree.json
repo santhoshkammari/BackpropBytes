@@ -2724,10 +2724,16 @@
        "kind": "topic",
        "id": "t123",
        "title": "Regularization toolkit",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/123-regularization-toolkit.html",
+       "source": "content/pages/123.md",
+       "deep_dives": [
+        {
+         "title": "123 — Regularization toolkit",
+         "url": "topics/t123-regularization-toolkit.html",
+         "source": "content/topics/t123-regularization-toolkit/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7628,6 +7634,7 @@
   "notes/mathematical-foundations-nice-to-know-mathematical-foundations.html",
   "notes/ml-overview-workflow.html",
   "notes/scikit-learn.html",
+  "learn/123-regularization-toolkit.html",
   "notes/bias-variance-overfitting.html",
   "notes/ml-optimization.html",
   "notes/cross-validation.html",
