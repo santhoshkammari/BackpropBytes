@@ -2355,10 +2355,16 @@
        "kind": "topic",
        "id": "t94",
        "title": "Maximum likelihood",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/94-maximum-likelihood.html",
+       "source": "content/pages/94.md",
+       "deep_dives": [
+        {
+         "title": "94 — Maximum likelihood",
+         "url": "topics/t094-maximum-likelihood.html",
+         "source": "content/topics/t094-maximum-likelihood/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7620,6 +7626,7 @@
   "notes/optimization.html",
   "notes/probability-statistics.html",
   "notes/information-theory.html",
+  "learn/94-maximum-likelihood.html",
   "notes/bayesian-fundamentals.html",
   "notes/probabilistic-models-inference.html",
   "notes/sequential-models-probabilistic-programming-languages.html",
