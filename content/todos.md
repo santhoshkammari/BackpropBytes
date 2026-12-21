@@ -303,7 +303,7 @@ Status: ✅ Done · 🟡 In progress · ⬜ Todo
 | 295 | 07 Computer Vision | Shipping Vision Models | Production systems | ⬜ Todo |
 | 296 | 08 NLP & Applications | Text Pipeline: Raw Text to Tokens | Why Computers Can't Read | ⬜ Todo |
 | 297 | 08 NLP & Applications | Text Pipeline: Raw Text to Tokens | Text preprocessing | ⬜ Todo |
-| 298 | 08 NLP & Applications | Text Pipeline: Raw Text to Tokens | Tooling | ⬜ Todo |
+| 298 | 08 NLP & Applications | Text Pipeline: Raw Text to Tokens | Tooling | ✅ Done |
 | 299 | 08 NLP & Applications | Representation Lineage: How Text Becomes Numbers | Word2Vec to transformers | ⬜ Todo |
 | 300 | 08 NLP & Applications | Representation Lineage: How Text Becomes Numbers | Sparse counts | ⬜ Todo |
 | 301 | 08 NLP & Applications | Representation Lineage: How Text Becomes Numbers | Static dense embeddings | ⬜ Todo |

@@ -4981,10 +4981,16 @@
        "kind": "topic",
        "id": "t298",
        "title": "Tooling",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/298-tooling.html",
+       "source": "content/pages/298.md",
+       "deep_dives": [
+        {
+         "title": "Tooling",
+         "url": "topics/t298-tooling.html",
+         "source": "content/topics/t298-tooling/report.md"
+        }
+       ]
       },
       {
        "kind": "read",
@@ -7679,6 +7685,7 @@
   "notes/modern-vision.html",
   "notes/cnns-computer-vision-nice-to-know-cnns-computer-vision.html",
   "notes/interpretability-visualization.html",
+  "learn/298-tooling.html",
   "notes/text-pipeline-from-raw-text-to-features.html",
   "notes/embeddings-tokenization.html",
   "notes/the-nlp-task-landscape.html",
