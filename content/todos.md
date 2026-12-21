@@ -57,7 +57,7 @@ Status: ✅ Done · 🟡 In progress · ⬜ Todo
 | 49 | 02 Data Structures & Algorithms (Coding Interviews) | Sorting, Binary Search & Intervals | Binary search | ⬜ Todo |
 | 50 | 02 Data Structures & Algorithms (Coding Interviews) | Sorting, Binary Search & Intervals | Intervals & sweep line | ⬜ Todo |
 | 51 | 02 Data Structures & Algorithms (Coding Interviews) | Trees → Tries → Heaps | Binary trees & BSTs | ⬜ Todo |
-| 52 | 02 Data Structures & Algorithms (Coding Interviews) | Trees → Tries → Heaps | Tries (prefix trees) | ⬜ Todo |
+| 52 | 02 Data Structures & Algorithms (Coding Interviews) | Trees → Tries → Heaps | Tries (prefix trees) | ✅ Done |
 | 53 | 02 Data Structures & Algorithms (Coding Interviews) | Trees → Tries → Heaps | Heaps & priority queues | ⬜ Todo |
 | 54 | 02 Data Structures & Algorithms (Coding Interviews) | Graphs | Representation & traversal | ⬜ Todo |
 | 55 | 02 Data Structures & Algorithms (Coding Interviews) | Graphs | Ordering & connectivity | ⬜ Todo |
