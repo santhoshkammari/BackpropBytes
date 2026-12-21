@@ -3601,10 +3601,16 @@
        "kind": "topic",
        "id": "t186",
        "title": "Vanishing & exploding gradients — and the fixes",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/186-vanishing-exploding-gradients-and-the-fixes.html",
+       "source": "content/pages/186.md",
+       "deep_dives": [
+        {
+         "title": "186 — Vanishing & Exploding Gradients, and the Fixes",
+         "url": "topics/t186-vanishing-exploding-gradients.html",
+         "source": "content/topics/t186-vanishing-exploding-gradients/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7656,6 +7662,7 @@
   "notes/deep-learning-foundations-nice-to-know-deep-learning-foundations.html",
   "notes/loss-functions.html",
   "notes/training-stability.html",
+  "learn/186-vanishing-exploding-gradients-and-the-fixes.html",
   "notes/backpropagation.html",
   "notes/pytorch-training.html",
   "notes/frameworks-tensorflow-keras-jax.html",
