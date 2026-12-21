@@ -3550,10 +3550,16 @@
        "kind": "topic",
        "id": "t182",
        "title": "Why Nonlinearity Is Everything",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/182-why-nonlinearity-is-everything.html",
+       "source": "content/pages/182.md",
+       "deep_dives": [
+        {
+         "title": "182 — Why Nonlinearity Is Everything",
+         "url": "topics/t182-why-nonlinearity-is-everything.html",
+         "source": "content/topics/t182-why-nonlinearity-is-everything/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7655,6 +7661,7 @@
   "notes/neural-network-basics.html",
   "notes/deep-learning-foundations-nice-to-know-deep-learning-foundations.html",
   "notes/loss-functions.html",
+  "learn/182-why-nonlinearity-is-everything.html",
   "notes/training-stability.html",
   "notes/backpropagation.html",
   "notes/pytorch-training.html",
