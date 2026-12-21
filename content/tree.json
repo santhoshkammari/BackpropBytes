@@ -2451,10 +2451,16 @@
        "kind": "topic",
        "id": "t103",
        "title": "Gaussian processes & Bayesian optimization",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/103-gaussian-processes-bayesian-optimization.html",
+       "source": "content/pages/103.md",
+       "deep_dives": [
+        {
+         "title": "103 — Gaussian Processes & Bayesian Optimization",
+         "url": "topics/t103-gaussian-processes-bayesian-optimization.html",
+         "source": "content/topics/t103-gaussian-processes-bayesian-optimization/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7621,6 +7627,7 @@
   "notes/probability-statistics.html",
   "notes/information-theory.html",
   "notes/bayesian-fundamentals.html",
+  "learn/103-gaussian-processes-bayesian-optimization.html",
   "notes/probabilistic-models-inference.html",
   "notes/sequential-models-probabilistic-programming-languages.html",
   "notes/gaussian-processes-bayesian-optimization.html",
