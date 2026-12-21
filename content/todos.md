@@ -139,7 +139,7 @@ Status: ✅ Done · 🟡 In progress · ⬜ Todo
 | 131 | 04 Classical Machine Learning | Honest Evaluation: Splits, Cross-Validation, Leakage & Metrics | Choosing metrics & honest uncertainty | ⬜ Todo |
 | 132 | 04 Classical Machine Learning | Data Preparation & Feature Engineering | Exploration & distributions | ⬜ Todo |
 | 133 | 04 Classical Machine Learning | Data Preparation & Feature Engineering | Missing data | ⬜ Todo |
-| 134 | 04 Classical Machine Learning | Data Preparation & Feature Engineering | Outliers, scaling & skew | ⬜ Todo |
+| 134 | 04 Classical Machine Learning | Data Preparation & Feature Engineering | Outliers, scaling & skew | ✅ Done |
 | 135 | 04 Classical Machine Learning | Data Preparation & Feature Engineering | Categorical encoding | ⬜ Todo |
 | 136 | 04 Classical Machine Learning | Data Preparation & Feature Engineering | Text features (bag-of-words baseline) | ⬜ Todo |
 | 137 | 04 Classical Machine Learning | Data Preparation & Feature Engineering | Creating features | ⬜ Todo |
