@@ -72,7 +72,7 @@ Status: ✅ Done · 🟡 In progress · ⬜ Todo
 | 64 | 02 Data Structures & Algorithms (Coding Interviews) | Bit Manipulation & Math | Reservoir sampling | ⬜ Todo |
 | 65 | 02 Data Structures & Algorithms (Coding Interviews) | Interview Patterns & Practice | Problem lists (lineage) | ⬜ Todo |
 | 66 | 02 Data Structures & Algorithms (Coding Interviews) | Interview Patterns & Practice | Recognition & execution | ⬜ Todo |
-| 67 | 02 Data Structures & Algorithms (Coding Interviews) | Interview Patterns & Practice | ML-flavored coding | ⬜ Todo |
+| 67 | 02 Data Structures & Algorithms (Coding Interviews) | Interview Patterns & Practice | ML-flavored coding | ✅ Done |
 | 68 | 03 Mathematical Foundations | Notation & Functions | Reading mathematical notation | ⬜ Todo |
 | 69 | 03 Mathematical Foundations | Notation & Functions | Functions | ⬜ Todo |
 | 70 | 03 Mathematical Foundations | Linear Algebra: Vectors, Matrices & Structure | Vectors | ⬜ Todo |
