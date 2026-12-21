@@ -2635,6 +2635,35 @@
        "url": null,
        "source": null,
        "deep_dives": []
+      },
+      {
+       "kind": "guide",
+       "id": "guide-capstone-03",
+       "title": "Capstone project for part 03",
+       "url": "capstone-03/index.html",
+       "source": "content/deepdives/capstone-03",
+       "pages": [
+        {
+         "title": "Milestones",
+         "url": "capstone-03/01-milestones.html"
+        },
+        {
+         "title": "Rubric",
+         "url": "capstone-03/02-rubric.html"
+        },
+        {
+         "title": "Reference solution",
+         "url": "capstone-03/03-reference-solution.html"
+        },
+        {
+         "title": "Stretch goals",
+         "url": "capstone-03/04-stretch-goals.html"
+        },
+        {
+         "title": "The whole guide on one page",
+         "url": "capstone-03/all.html"
+        }
+       ]
       }
      ]
     }
@@ -7626,6 +7655,11 @@
   "notes/gaussian-processes-bayesian-optimization.html",
   "notes/probabilistic-bayesian-ml-nice-to-know-probabilistic-bayesian-ml.html",
   "notes/mathematical-foundations-nice-to-know-mathematical-foundations.html",
+  "capstone-03/index.html",
+  "capstone-03/01-milestones.html",
+  "capstone-03/02-rubric.html",
+  "capstone-03/03-reference-solution.html",
+  "capstone-03/04-stretch-goals.html",
   "notes/ml-overview-workflow.html",
   "notes/scikit-learn.html",
   "notes/bias-variance-overfitting.html",

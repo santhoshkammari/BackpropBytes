@@ -1,0 +1,61 @@
+{
+ "n": 20640,
+ "d": 8,
+ "target_at_cap": 965,
+ "m1": {
+  "k90": 6,
+  "reconstruction_error_k90": 0.180176389863021,
+  "max_eig_minus_svd2": 2.220446049250313e-15,
+  "cond_X": 6.4085080028936465,
+  "cond_XtX": 41.06897482315175
+ },
+ "m2": {
+  "max_abs_normal_minus_qr": 1.5543122344752192e-15,
+  "grad_check": 3.2964428669869793e-09,
+  "max_abs_qr_minus_gd": 8.374685389611614e-10,
+  "lambda": 1.0,
+  "val_rmse_base": 0.6662652785502936,
+  "lambda_expanded": 0.01,
+  "val_rmse_expanded": 0.6005744654850962
+ },
+ "m3": {
+  "sigma2_mle": 0.4618304694130553,
+  "sigma2_unbiased": 0.462166346118083,
+  "loglik": -12788.459346139158,
+  "entropy_nats": 1.0326598309220894,
+  "kl_train_test_gaussian": 0.0010561772554793514,
+  "kl_train_test_hist": 0.004504863187476568,
+  "se_fisher_medinc": 0.00958496473418325,
+  "crlb_medinc": 0.009581481192460281,
+  "se_bootstrap_medinc": 0.01437741706377487
+ },
+ "m4": {
+  "posterior_mean_medinc": 0.8272320434286708,
+  "credible95_medinc": [
+   0.8079583040922038,
+   0.8455722063893752
+  ],
+  "ols_medinc": 0.8272313427101404,
+  "ols_se_medinc": 0.00958496473418325,
+  "predictive_coverage": 0.9464631782945736,
+  "log_evidence_base": -12731.979812404543,
+  "log_evidence_expanded": -11312.039938542091
+ },
+ "m5": {
+  "diff_mse_mean": -0.018613107436910126,
+  "t": -0.6274079747468896,
+  "p_t": 0.5459780781598083,
+  "p_signflip": 0.54852,
+  "cohens_d": -0.19840382223535757,
+  "bootstrap95": [
+   -0.07508989618970109,
+   0.034873982427499256
+  ],
+  "power_at_observed": 0.09133877469446461,
+  "pairs_for_80pct": 200,
+  "test_rmse_base": 0.6917673779572646,
+  "test_rmse_expanded": 0.6187550891981654,
+  "bh_rejected": 8,
+  "bonferroni_rejected": 8
+ }
+}
