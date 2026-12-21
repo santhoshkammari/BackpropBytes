@@ -272,7 +272,7 @@ Status: ✅ Done · 🟡 In progress · ⬜ Todo
 | 264 | 07 Computer Vision | Backbones — the Architecture Lineage | CNN lineage (depth → width → shortcuts → efficiency → modernised) | ⬜ Todo |
 | 265 | 07 Computer Vision | Backbones — the Architecture Lineage | Plug-in modules | ⬜ Todo |
 | 266 | 07 Computer Vision | Backbones — the Architecture Lineage | Transformers enter vision | ⬜ Todo |
-| 267 | 07 Computer Vision | Training With Limited Data — Augmentation & Transfer | Data augmentation | ⬜ Todo |
+| 267 | 07 Computer Vision | Training With Limited Data — Augmentation & Transfer | Data augmentation | ✅ Done |
 | 268 | 07 Computer Vision | Training With Limited Data — Augmentation & Transfer | Transfer learning | ⬜ Todo |
 | 269 | 07 Computer Vision | Object Detection | Object Detection | ⬜ Todo |
 | 270 | 07 Computer Vision | Object Detection | Shared vocabulary (every detector uses these) | ⬜ Todo |
