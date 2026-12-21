@@ -1961,10 +1961,16 @@
        "kind": "topic",
        "id": "t62",
        "title": "Modular arithmetic",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/62-modular-arithmetic.html",
+       "source": "content/pages/62.md",
+       "deep_dives": [
+        {
+         "title": "62 — Modular arithmetic: fast exponentiation",
+         "url": "topics/t062-fast-exponentiation.html",
+         "source": "content/topics/t062-fast-exponentiation/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7614,6 +7620,7 @@
   "learn/44-stacks-queues.html",
   "learn/45-two-pointers.html",
   "learn/46-sliding-window.html",
+  "learn/62-modular-arithmetic.html",
   "notes/mathematical-notation.html",
   "notes/linear-algebra.html",
   "notes/calculus.html",
