@@ -2167,10 +2167,16 @@
        "kind": "topic",
        "id": "t79",
        "title": "PCA & relatives",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/79-pca-relatives.html",
+       "source": "content/pages/79.md",
+       "deep_dives": [
+        {
+         "title": "079 — PCA & relatives",
+         "url": "topics/t079-pca-and-relatives.html",
+         "source": "content/topics/t079-pca-and-relatives/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7616,6 +7622,7 @@
   "learn/46-sliding-window.html",
   "notes/mathematical-notation.html",
   "notes/linear-algebra.html",
+  "learn/79-pca-relatives.html",
   "notes/calculus.html",
   "notes/optimization.html",
   "notes/probability-statistics.html",
