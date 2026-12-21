@@ -2149,10 +2149,16 @@
        "kind": "topic",
        "id": "t77",
        "title": "Eigendecomposition",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/77-eigendecomposition.html",
+       "source": "content/pages/77.md",
+       "deep_dives": [
+        {
+         "title": "Eigendecomposition",
+         "url": "topics/t077-eigendecomposition.html",
+         "source": "content/topics/t077-eigendecomposition/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7616,6 +7622,7 @@
   "learn/46-sliding-window.html",
   "notes/mathematical-notation.html",
   "notes/linear-algebra.html",
+  "learn/77-eigendecomposition.html",
   "notes/calculus.html",
   "notes/optimization.html",
   "notes/probability-statistics.html",
