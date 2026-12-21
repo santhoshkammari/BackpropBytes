@@ -4803,10 +4803,16 @@
        "kind": "topic",
        "id": "t285",
        "title": "The foundation-model paradigm",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/285-the-foundation-model-paradigm.html",
+       "source": "content/pages/285.md",
+       "deep_dives": [
+        {
+         "title": "285 — The foundation-model paradigm",
+         "url": "topics/t285-foundation-model-paradigm.html",
+         "source": "content/topics/t285-foundation-model-paradigm/report.md"
+        }
+       ]
       },
       {
        "kind": "read",
@@ -7676,6 +7682,7 @@
   "notes/transfer-learning.html",
   "notes/image-augmentation.html",
   "notes/detection-segmentation.html",
+  "learn/285-the-foundation-model-paradigm.html",
   "notes/modern-vision.html",
   "notes/cnns-computer-vision-nice-to-know-cnns-computer-vision.html",
   "notes/interpretability-visualization.html",
