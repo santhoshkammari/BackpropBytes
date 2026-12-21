@@ -3756,10 +3756,16 @@
        "kind": "topic",
        "id": "t199",
        "title": "Learning-rate schedules",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/199-learning-rate-schedules.html",
+       "source": "content/pages/199.md",
+       "deep_dives": [
+        {
+         "title": "199 — Learning-rate schedules",
+         "url": "topics/t199-learning-rate-schedules.html",
+         "source": "content/topics/t199-learning-rate-schedules/report.md"
+        }
+       ]
       },
       {
        "kind": "read",
@@ -7659,6 +7665,7 @@
   "notes/backpropagation.html",
   "notes/pytorch-training.html",
   "notes/frameworks-tensorflow-keras-jax.html",
+  "learn/199-learning-rate-schedules.html",
   "notes/optimization-algorithms-schedules.html",
   "notes/training-techniques-normalization-regularization-gradients.html",
   "notes/training-debugging-stability.html",
