@@ -5766,6 +5766,75 @@
        "url": "notes/prompt-engineering.html",
        "old_url": "book/ch12-03-prompt-engineering.html",
        "source": "content/book/ch12/03-prompt-engineering.md"
+      },
+      {
+       "kind": "guide",
+       "id": "guide-dspy",
+       "title": "DSPy, the whole system: a deep dive from the code",
+       "url": "dspy/index.html",
+       "source": "content/deepdives/dspy",
+       "pages": [
+        {
+         "title": "01. Signatures: the typed contract of a task",
+         "url": "dspy/01-signatures.html"
+        },
+        {
+         "title": "02. Modules, Predictions and Examples: the program object model",
+         "url": "dspy/02-modules-and-data.html"
+        },
+        {
+         "title": "03. The Predict call path: from a module call to parsed fields",
+         "url": "dspy/03-predict-call-path.html"
+        },
+        {
+         "title": "04. Adapters: turning signatures into prompts and responses into fields",
+         "url": "dspy/04-adapters.html"
+        },
+        {
+         "title": "05. LM clients: requests, engines, execution and caching",
+         "url": "dspy/05-lm-clients.html"
+        },
+        {
+         "title": "06. Runtime state: settings, callbacks, usage tracking and the cache",
+         "url": "dspy/06-runtime-settings-cache-callbacks.html"
+        },
+        {
+         "title": "07. Teleprompters: the optimizer base and demo-based optimizers",
+         "url": "dspy/07-teleprompters.html"
+        },
+        {
+         "title": "08. Instruction optimizers: COPRO, MIPROv2, SIMBA and the meta-optimizers",
+         "url": "dspy/08-instruction-optimizers.html"
+        },
+        {
+         "title": "09. GEPA: reflective evolutionary prompt search",
+         "url": "dspy/09-gepa-and-evolutionary.html"
+        },
+        {
+         "title": "10. Finetuning and reinforcement learning: BootstrapFinetune and GRPO",
+         "url": "dspy/10-finetune-and-rl.html"
+        },
+        {
+         "title": "11. Evaluation and metrics: scoring a program",
+         "url": "dspy/11-evaluate-metrics.html"
+        },
+        {
+         "title": "12. Tools, ReAct and retrieval: acting on the world",
+         "url": "dspy/12-tools-react-retrieval.html"
+        },
+        {
+         "title": "13. Sandboxed execution, streaming and concurrency",
+         "url": "dspy/13-sandbox-streaming.html"
+        },
+        {
+         "title": "14. The source tree: where everything lives",
+         "url": "dspy/14-source-tree.html"
+        },
+        {
+         "title": "The whole guide on one page",
+         "url": "dspy/all.html"
+        }
+       ]
       }
      ]
     },
@@ -7705,6 +7774,21 @@
   "vllm/13-multimodal-lora.html",
   "vllm/14-source-tree.html",
   "notes/prompt-engineering.html",
+  "dspy/index.html",
+  "dspy/01-signatures.html",
+  "dspy/02-modules-and-data.html",
+  "dspy/03-predict-call-path.html",
+  "dspy/04-adapters.html",
+  "dspy/05-lm-clients.html",
+  "dspy/06-runtime-settings-cache-callbacks.html",
+  "dspy/07-teleprompters.html",
+  "dspy/08-instruction-optimizers.html",
+  "dspy/09-gepa-and-evolutionary.html",
+  "dspy/10-finetune-and-rl.html",
+  "dspy/11-evaluate-metrics.html",
+  "dspy/12-tools-react-retrieval.html",
+  "dspy/13-sandbox-streaming.html",
+  "dspy/14-source-tree.html",
   "notes/llm-evaluation.html",
   "notes/reasoning-inference-time-scaling.html",
   "notes/emerging-patterns-the-frontier-is-shifting-under-our-feet.html",
