@@ -3091,10 +3091,16 @@
        "kind": "topic",
        "id": "t150",
        "title": "Naive Bayes",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/150-naive-bayes.html",
+       "source": "content/pages/150.md",
+       "deep_dives": [
+        {
+         "title": "150 — Naive Bayes",
+         "url": "topics/t150-naive-bayes.html",
+         "source": "content/topics/t150-naive-bayes/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7640,6 +7646,7 @@
   "notes/data-fundamentals-nice-to-know-data-fundamentals.html",
   "notes/model-selection.html",
   "notes/ml-fundamentals-core-concepts-nice-to-know-ml-fundamentals-core-concepts.html",
+  "learn/150-naive-bayes.html",
   "notes/linear-models.html",
   "notes/simple-classifiers.html",
   "notes/support-vector-machines.html",
