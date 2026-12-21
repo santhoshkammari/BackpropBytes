@@ -1,6 +1,7 @@
 """The BackpropBytes mapping tree: one map of every page on the site.
 
-Usage: python tools/tree.py content        writes content/tree.json and checks placement.json
+Usage: python tools/tree.py content        writes content/tree.json, refreshes the status table
+                                          in README.md and checks placement.json
        (tools/build.py imports load() from here, so the site and tree.json never disagree)
 
 Shape of content/tree.json:
@@ -223,10 +224,31 @@ def dump(T, SRC):
         f.write("\n")
 
 
+def readme_status(T, root):
+    """Rewrite the status table in README.md between the status markers."""
+    path = os.path.join(root, "README.md")
+    if not os.path.isfile(path):
+        return
+    text = open(path, encoding="utf-8").read()
+    start, end = "<!-- status:start -->", "<!-- status:end -->"
+    if start not in text or end not in text:
+        return
+    rows = ["| Part | Topics done |", "|:--|--:|"]
+    for p in T["parts"]:
+        ts = [t for t in T["topics"] if t["part"] == p]
+        rows.append("| %s | %d / %d |" % (p, sum(t["status"] == "done" for t in ts), len(ts)))
+    rows.append("| **All parts** | **%d / %d** |" % (sum(t["status"] == "done" for t in T["topics"]), len(T["topics"])))
+    block = start + "\n" + "\n".join(rows) + "\n" + end
+    new = re.sub(re.escape(start) + r".*?" + re.escape(end), lambda m: block, text, flags=re.S)
+    if new != text:
+        open(path, "w", encoding="utf-8").write(new)
+
+
 if __name__ == "__main__":
     src = sys.argv[1] if len(sys.argv) > 1 else "content"
     T = load(src)
     dump(T, src)
+    readme_status(T, os.path.dirname(os.path.abspath(src)))
     print(json.dumps({"parts": len(T["parts"]), "topics": len(T["topics"]), "long_reads": len(T["reads"]),
                       "guides": [g["name"] for g in T["guides"]], "pages_in_order": len(T["order"]),
                       "redirects": len(T["redirects"])}))
