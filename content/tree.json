@@ -3670,10 +3670,16 @@
        "kind": "topic",
        "id": "t192",
        "title": "The training loop",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/192-the-training-loop.html",
+       "source": "content/pages/192.md",
+       "deep_dives": [
+        {
+         "title": "192 — The training loop",
+         "url": "topics/t192-training-loop.html",
+         "source": "content/topics/t192-training-loop/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7657,6 +7663,7 @@
   "notes/loss-functions.html",
   "notes/training-stability.html",
   "notes/backpropagation.html",
+  "learn/192-the-training-loop.html",
   "notes/pytorch-training.html",
   "notes/frameworks-tensorflow-keras-jax.html",
   "notes/optimization-algorithms-schedules.html",
