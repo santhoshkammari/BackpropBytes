@@ -4536,10 +4536,16 @@
        "kind": "topic",
        "id": "t262",
        "title": "The Running Thread: Building a Photo Organizer",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/262-the-running-thread-building-a-photo-organizer.html",
+       "source": "content/pages/262.md",
+       "deep_dives": [
+        {
+         "title": "262 — The Running Thread: Building a Photo Organizer",
+         "url": "topics/262-running-thread-photo-organizer.html",
+         "source": "content/topics/262-running-thread-photo-organizer/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7672,6 +7678,7 @@
   "notes/interpretability-efficient-architectures.html",
   "notes/sequence-models-attention-nice-to-know-the-transformer-variant-zoo.html",
   "notes/cnn-building-blocks.html",
+  "learn/262-the-running-thread-building-a-photo-organizer.html",
   "notes/architecture-evolution.html",
   "notes/transfer-learning.html",
   "notes/image-augmentation.html",
