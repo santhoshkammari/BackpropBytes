@@ -4905,10 +4905,16 @@
        "kind": "topic",
        "id": "t293",
        "title": "Trusting the explanations",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/293-trusting-the-explanations.html",
+       "source": "content/pages/293.md",
+       "deep_dives": [
+        {
+         "title": "Trusting the explanations",
+         "url": "topics/293-trusting-the-explanations.html",
+         "source": "content/topics/293-trusting-the-explanations/report.md"
+        }
+       ]
       },
       {
        "kind": "read",
@@ -7678,6 +7684,7 @@
   "notes/detection-segmentation.html",
   "notes/modern-vision.html",
   "notes/cnns-computer-vision-nice-to-know-cnns-computer-vision.html",
+  "learn/293-trusting-the-explanations.html",
   "notes/interpretability-visualization.html",
   "notes/text-pipeline-from-raw-text-to-features.html",
   "notes/embeddings-tokenization.html",
