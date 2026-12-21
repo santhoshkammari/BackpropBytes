@@ -9,7 +9,7 @@ flowchart LR
   A["Trained model"] --> B["Serialize<br/>ONNX, TorchScript, SavedModel"]
   B --> C["Optimize<br/>quantize, prune, distill, compile"]
   C --> D["Container<br/>Docker"]
-  D --> E["Serve<br/>Triton, TorchServe, vLLM"]
+  D --> E["Serve<br/>Triton, vLLM, BentoML"]
   E --> F["Mode<br/>batch, real-time, streaming"]
   E --> G["Scale<br/>Kubernetes HPA"]
   E --> H["Edge<br/>TFLite, Core ML"]
@@ -53,14 +53,14 @@ torch.onnx.export(
     model,
     sample_image,
     "dish_classifier.onnx",
-    opset_version=17,
+    opset_version=20,
     input_names=["food_image"],
     output_names=["dish_scores"],
     dynamic_axes={"food_image": {0: "batch_size"}}
 )
 ```
 
-Key pieces here. `opset_version` is ONNX operator spec version — recipe-book edition. Version 17 has broad 2024 support. Older opset limits exportable operations. Too-new opset may fail in target runtime. `dynamic_axes` tells ONNX batch dimension can change. Without it, model is locked to one image at a time — restaurant that serves one customer regardless of demand.
+Key pieces here. `opset_version` is ONNX operator spec version — recipe-book edition. As of December 2026 ONNX itself is at opset 29 (ONNX 1.24), but PyTorch's exporter lags: its legacy TorchScript path tops out at opset 20 and the newer dynamo path at 23, so 20 is a safe default ([ONNX concepts](https://onnx.ai/onnx/intro/concepts.html)). ONNX Runtime supports every released opset. Older opset limits exportable operations. Too-new opset may fail in target runtime. `dynamic_axes` tells ONNX batch dimension can change. Without it, model is locked to one image at a time — restaurant that serves one customer regardless of demand.
 
 Now serve model with ONNX Runtime. It applies graph optimizations — fusing operations, eliminating redundant computations, planning memory layouts — to get 2-3× speed of raw PyTorch.
 
@@ -266,9 +266,9 @@ NVIDIA's Triton is Swiss Army knife. It serves models from any framework — PyT
 
 Triton configuration is verbose. Each model lives in directory with `config.pbtxt` file specifying input/output shapes, batching parameters, and scheduling policy. First setup is not afternoon task. Once configured, it is most capable serving infrastructure I've worked with.
 
-### TorchServe — The PyTorch Kitchen
+### TorchServe — The PyTorch Kitchen (retired)
 
-If stack is all PyTorch, TorchServe provides deep integration. You write handler class that defines three steps — preprocess, inference, postprocess — and package everything into `.mar` archive.
+If stack is all PyTorch, TorchServe used to provide deep integration. You write handler class that defines three steps — preprocess, inference, postprocess — and package everything into `.mar` archive. As of December 2026 it is retired: the [pytorch/serve repo](https://github.com/pytorch/serve) was archived in August 2025 and gets no more releases, so do not start a new deployment on it. The handler idea is still worth reading, because other servers borrowed it.
 
 ```python
 from ts.torch_handler.base_handler import BaseHandler
@@ -294,7 +294,7 @@ class DishClassifierHandler(BaseHandler):
         ]
 ```
 
-TorchServe handles batching, model versioning, and health monitoring. Tradeoff versus Triton: it only serves PyTorch models, and it does not do concurrent multi-model GPU sharing as effectively.
+TorchServe handled batching, model versioning, and health monitoring. Tradeoff versus Triton: it only served PyTorch models, and it did not do concurrent multi-model GPU sharing as effectively. For a new PyTorch deployment today: Triton with its PyTorch backend, vLLM for LLMs, BentoML for Python-defined services, or export to ONNX.
 
 ### TF Serving, BentoML, and vLLM
 

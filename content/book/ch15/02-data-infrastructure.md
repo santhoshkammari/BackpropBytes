@@ -496,28 +496,34 @@ Data validation is not optional. It is **quality gate** — checkpoint in pipeli
 
 ```python
 # BiteBridge: data quality gate before feature computation
+# GX 1.x API (1.25 in December 2026)
 import great_expectations as gx
+from great_expectations import expectations as gxe
 
 context = gx.get_context()
 
 # Define what "correct" looks like for our order data
-suite = context.add_expectation_suite("order_data_quality")
+suite = gx.ExpectationSuite(name="order_data_quality")
 suite.add_expectation(
-    gx.expectations.ExpectColumnValuesToNotBeNull(column="user_id")
+    gxe.ExpectColumnValuesToNotBeNull(column="user_id")
 )
 suite.add_expectation(
-    gx.expectations.ExpectColumnValuesToNotBeNull(column="order_total")
+    gxe.ExpectColumnValuesToNotBeNull(column="order_total")
 )
 suite.add_expectation(
-    gx.expectations.ExpectColumnValuesToBeBetween(
+    gxe.ExpectColumnValuesToBeBetween(
         column="order_total", min_value=0.01, max_value=500.0
     )
 )
 suite.add_expectation(
-    gx.expectations.ExpectTableRowCountToBeGreaterThan(value=100)
+    gxe.ExpectTableRowCountToBeGreaterThan(value=100)
 )
-# If any expectation fails, the pipeline halts. No silent corruption.
+context.suites.add(suite)
+# A validation checkpoint runs the suite; if any expectation fails,
+# the pipeline halts. No silent corruption.
 ```
+
+The `0.x` API from older tutorials (`context.add_expectation_suite(...)`) is gone in GX 1.x, so paste-ready snippets from before 2025 need rewriting. Current docs: [organize expectation suites](https://docs.greatexpectations.io/docs/core/define_expectations/organize_expectation_suites).
 
 <figure class="dg">
 <svg viewBox="0 0 480 252" role="img" aria-label="Without a gate, a renamed column makes the pipeline fill nulls, the model sees orders as 0, and recommendations are bad for 3 months. With a gate, the not-null and range checks fail, the pipeline halts and alerts, and the fix takes 30 minutes.">

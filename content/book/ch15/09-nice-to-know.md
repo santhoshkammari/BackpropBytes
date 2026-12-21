@@ -232,7 +232,7 @@ Field is slowly moving toward papers reporting not only accuracy, but also compu
 
 For most of ML history, regulatory environment was basically "ship whatever you want and hope for best." That era is ending. Two frameworks are reshaping production ML now. Understanding them is not optional. It is prerequisite for building systems that do not drag you or company into legal trouble.
 
-**EU AI Act**, formally adopted in 2024, classifies AI systems into four risk tiers. Top tier: **unacceptable risk** — systems banned outright. These include government social scoring, real-time biometric surveillance in public spaces with narrow exceptions, manipulation of vulnerable populations, and some forms of predictive policing. If system lands here, there is no compliance path. Do not build it.
+**EU AI Act**, formally adopted in 2024 and in force since August 2024, classifies AI systems into four risk tiers. Top tier: **unacceptable risk** — systems banned outright. These include government social scoring, real-time biometric surveillance in public spaces with narrow exceptions, manipulation of vulnerable populations, and some forms of predictive policing. If system lands here, there is no compliance path. Do not build it.
 
 Next tier is **high risk**. Most production ML teams need to care here. High-risk systems include AI used in hiring, credit scoring, education, law enforcement, critical infrastructure, and medical devices. If fraud detection system makes automated decisions about access to financial services, it likely qualifies. High-risk systems face mandatory requirements: formal risk assessments, high-quality training data with documented provenance, human oversight, technical documentation sufficient for third-party audit, and ongoing post-deployment monitoring. Noncompliance can cost up to €15 million or 3% of global revenue, whichever is larger.
 
@@ -264,7 +264,7 @@ Across Atlantic, **FDA** has been building regulatory framework for ML in health
 
 Both frameworks share one thread: they do not regulate technology itself. They regulate *impact* on people. Model can use any architecture it wants. But if it makes decisions about health, freedom, employment, or financial access, you must show it works responsibly, transparently, and with accountability.
 
-Regulatory landscape is still genuinely uncertain. EU AI Act passed, but many provisions will not be enforced until 2025-2027, and interpretive guidance is still being written. FDA approach to continuously learning models is evolving in real time. If you build production ML in regulated domain, part of job is tracking regulations themselves, because target keeps moving.
+Regulatory landscape is still genuinely uncertain, but the EU AI Act is now law with a dated schedule, not a promise. As of December 2026: prohibitions applied since 2 February 2025, general-purpose AI model rules since 2 August 2025, most other obligations from 2 August 2026, and high-risk Annex III duties from 2 December 2027 (extended by the AI Omnibus, in force 27 July 2026) ([timeline](https://artificialintelligenceact.eu/implementation-timeline/)). Interpretive guidance is still being written. FDA approach to continuously learning models is evolving in real time. If you build production ML in regulated domain, part of job is tracking regulations themselves, because target keeps moving.
 
 ## ML Team Anti-Patterns
 

@@ -8,7 +8,7 @@ Hardware and cloud choices decide how fast and how cheap a model runs. This sect
 flowchart TD
   A["Model size and precision"] --> B["VRAM estimate<br/>inference vs training"]
   B --> C["Fits on one GPU?"]
-  C -->|"yes"| D["Pick GPU<br/>T4, L4, A100, H100"]
+  C -->|"yes"| D["Pick GPU<br/>T4, L4, A100,<br/>H100, Blackwell"]
   C -->|"no"| E["Multi-GPU<br/>DDP, FSDP, tensor, pipeline"]
   D --> F["Where to run<br/>SageMaker, Vertex AI, Azure ML"]
   E --> F
@@ -84,7 +84,9 @@ Make this concrete. These are GPUs you actually see in cloud ML today, ordered f
 
 **NVIDIA A100** changed ML infrastructure in 2020. Specs: 80 GB HBM2e memory, 312 TF32 TFLOPS, 2,039 GB/s memory bandwidth, about $3–5 per hour in cloud. It became training workhorse. For PetSnap, A100 is overkill for inference. For fine-tuning 7B language model on pet breed descriptions, one A100 can handle QLoRA. Two A100s can handle full fine-tuning up to about 13B parameters.
 
-**NVIDIA H100** (Hopper architecture, 2022) = current frontier. Same 80 GB VRAM as A100, but 1.6× memory bandwidth (3,350 GB/s via HBM3), nearly 3× compute (989 TF32 TFLOPS), native FP8 support. Cloud pricing runs about $8–12 per hour. Benchmarks show H100 training same task 3–4× faster than A100. Finish sooner, and cost per training run can end up *lower* despite higher hourly rate. Math works.
+**NVIDIA H100** (Hopper architecture, 2022) = the workhorse of the 2023–2025 boom, no longer the frontier. Same 80 GB VRAM as A100, but 1.6× memory bandwidth (3,350 GB/s via HBM3), 990 FP16 TFLOPS (495 TF32), native FP8 support. Cloud pricing runs about $8–12 per hour on demand. Benchmarks show H100 training same task 3–4× faster than A100. Finish sooner, and cost per training run can end up *lower* despite higher hourly rate. Math works.
+
+The line kept moving. **H200** (2024, [NVIDIA](https://www.nvidia.com/en-us/data-center/h200/)) keeps Hopper's compute but raises memory to 141 GB of HBM3e at 4.8 TB/s, which is what LLM inference cares about most, since weights stream from memory. **Blackwell** (B200 and GB200, 2024; GB300, 2025) is the next generation, with 192 GB of HBM3e at 8 TB/s and FP4 tensor cores, and it is what NVIDIA sells as the current data-center platform ([specs](https://en.wikipedia.org/wiki/Blackwell_(microarchitecture))). **Vera Rubin** (2026) pairs a Rubin GPU with HBM4 and a Vera CPU; Rubin NVL72 racks went into production in 2026 ([specs](https://en.wikipedia.org/wiki/Rubin_(microarchitecture))). For PetSnap's 7B model none of this is necessary: an L4 still serves it, and an H100 still fine-tunes it. Newest hardware matters when memory bandwidth or trillion-token training is the bottleneck.
 
 <figure class="dg">
 <svg viewBox="0 0 480 236" role="img" aria-label="VRAM bars: T4 16 GB at 0.50 to 1 dollar per hour, L4 24 GB at 0.80 to 1.20, A100 80 GB at 3 to 5, H100 80 GB at 8 to 12. H100 has 3,350 GB/s bandwidth against 2,039 for A100.">
@@ -111,7 +113,7 @@ Make this concrete. These are GPUs you actually see in cloud ML today, ordered f
 <figcaption>Memory size jumps from 16–24 GB on the inference cards to 80 GB on the training cards, and the price per hour jumps with it.</figcaption>
 </figure>
 
-Beyond NVIDIA, know two more players. **Google TPUs** (Tensor Processing Units) are custom silicon for matrix multiplications. TPU v5e offers 16 GB HBM at about $1.20–2.00 per hour. Good pricing, but locked into Google's JAX/TensorFlow ecosystem and XLA compilation. TPU v5p, with 95 GB HBM and 459 TFLOPS, competes with A100 for large GCP training runs. **AWS custom chips** — Trainium2 for training and Inferentia2 for inference — can offer good performance at lower prices, but require Amazon's NeuronSDK, which means rewriting parts of training code.
+Beyond NVIDIA, know two more players. **Google TPUs** (Tensor Processing Units) are custom silicon for matrix multiplications. As of December 2026 the current generations are Trillium (v6e, 2024: 32 GB HBM and 918 BF16 TFLOPS per chip), Ironwood (v7, 2025: 192 GB HBM, built for inference), and the eighth generation announced in April 2026, TPU 8t for training and TPU 8i for inference ([Cloud TPU docs](https://cloud.google.com/tpu)). Good pricing, but locked into Google's JAX/TensorFlow ecosystem and XLA compilation. **AWS custom chips** - Trainium2 and Trainium3 for training, Inferentia2 for inference - can offer good performance at lower prices, but require Amazon's NeuronSDK, which means rewriting parts of training code ([AWS Trainium](https://aws.amazon.com/ai/machine-learning/trainium/)).
 
 Rule of thumb: if team is already deep in GCP with JAX, TPUs make sense. If team is already on AWS and running standard PyTorch, stay with NVIDIA GPUs unless cost pressure forces exploration of alternatives. Lock-in cost matters.
 
@@ -359,9 +361,9 @@ estimator.fit({"train": "s3://petsnap-data/images/"})
 
 Trade-off: SageMaker instances cost 20–40% more than raw EC2 GPU instances. Premium buys cluster management, auto-teardown, integration with rest of AWS ML stack. Teams that want focus on models often accept premium. Teams with strong DevOps skills may save money with raw EC2 plus custom orchestration.
 
-**GCP Vertex AI** has two real differentiators. First: TPU access — Google's custom AI chips exist nowhere else. For teams using JAX, TPUs can be 30–50% cheaper per training-FLOP than equivalent NVIDIA GPUs. Second: Model Garden offers one-click fine-tuning and deployment for foundation models like Gemini, Llama, Mistral. Vertex AI Pipelines run on Kubeflow under hood, which is open-source and somewhat portable across clouds. Feature Store is backed by BigQuery, natural fit when data warehouse already lives there.
+**GCP Vertex AI** has two real differentiators. First: TPU access — Google's custom AI chips are easiest to get on Google Cloud. For teams using JAX, TPUs can be 30–50% cheaper per training-FLOP than equivalent NVIDIA GPUs. Second: Model Garden offers one-click fine-tuning and deployment for foundation models such as Gemini and Mistral. Vertex AI Pipelines run on Kubeflow under hood, which is open-source and somewhat portable across clouds. Feature Store is backed by BigQuery, natural fit when data warehouse already lives there.
 
-**Azure ML** wins on enterprise governance. Responsible AI Dashboard bundles fairness assessment, interpretability, error analysis, counterfactual explanations in one interface. It is most comprehensive of three. Azure OpenAI Service gives enterprise-grade GPT-4o access with data residency guarantees, VNet isolation, content filtering that regulated industries like healthcare and finance require. If PetSnap were veterinary AI company under data regulations, Azure would be strong choice for that reason alone.
+**Azure ML** wins on enterprise governance. Responsible AI Dashboard bundles fairness assessment, interpretability, error analysis, counterfactual explanations in one interface. It is most comprehensive of three. Azure OpenAI Service gives enterprise-grade access to OpenAI's models with data residency guarantees, VNet isolation, content filtering that regulated industries like healthcare and finance require. If PetSnap were veterinary AI company under data regulations, Azure would be strong choice for that reason alone.
 
 Honest assessment: all three platforms can do almost everything. Feature checklists are converging. Real decider is **data gravity** — ML infrastructure orbits data. If PetSnap images already sit in S3, use SageMaker. Moving terabytes to another cloud costs money ($0.09 per GB of egress) and time. If analytics pipeline runs on BigQuery, use Vertex AI. If company is Microsoft shop with Active Directory and Power BI, use Azure ML. That is decision.
 
