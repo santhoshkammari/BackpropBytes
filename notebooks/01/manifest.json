@@ -1,0 +1,17 @@
+{
+ "_about": "Practice notebooks for the sections of one part. tools/build.py reads this and puts an 'Open in Colab' badge under each section on the part page. The section text must match the section title in content/todos.md exactly.",
+ "part": "01 Python & Scientific Computing",
+ "repo": "santhoshkammari/BackpropBytes",
+ "branch": "main",
+ "notebooks": [
+  {"section": "Language Core — Running Code, Text, Control Flow", "file": "01-language-core.ipynb"},
+  {"section": "Objects & the Memory Model", "file": "02-objects-memory-model.ipynb"},
+  {"section": "Functions, Closures, Decorators & Context Managers", "file": "03-functions-closures-decorators.ipynb"},
+  {"section": "Classes, OOP & the Object Protocol", "file": "04-classes-oop.ipynb"},
+  {"section": "Concurrency — GIL, Processes, Async, Free-Threading", "file": "05-concurrency.ipynb"},
+  {"section": "NumPy & the ndarray", "file": "06-numpy-ndarray.ipynb"},
+  {"section": "Numerics & SciPy", "file": "07-numerics-scipy.ipynb"},
+  {"section": "pandas & DataFrames", "file": "08-pandas.ipynb"},
+  {"section": "Visualization, SQL & Postgres", "file": "09-visualization-sql.ipynb"}
+ ]
+}
