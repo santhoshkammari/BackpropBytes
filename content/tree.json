@@ -3971,10 +3971,16 @@
        "kind": "topic",
        "id": "t217",
        "title": "Continual learning (fighting catastrophic forgetting)",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/217-continual-learning-fighting-catastrophic-forgetting.html",
+       "source": "content/pages/217.md",
+       "deep_dives": [
+        {
+         "title": "217 — Continual learning (fighting catastrophic forgetting)",
+         "url": "topics/t217-continual-learning.html",
+         "source": "content/topics/t217-continual-learning/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7663,6 +7669,7 @@
   "notes/training-techniques-normalization-regularization-gradients.html",
   "notes/training-debugging-stability.html",
   "notes/scaling-efficiency.html",
+  "learn/217-continual-learning-fighting-catastrophic-forgetting.html",
   "notes/training-deep-networks-nice-to-know-training-deep-networks.html",
   "notes/recurrent-models-rnn-lstm-gru.html",
   "notes/seq2seq-the-birth-of-attention.html",
