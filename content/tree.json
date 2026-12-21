@@ -2878,10 +2878,16 @@
        "kind": "topic",
        "id": "t135",
        "title": "Categorical encoding",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/135-categorical-encoding.html",
+       "source": "content/pages/135.md",
+       "deep_dives": [
+        {
+         "title": "135 — Categorical Encoding",
+         "url": "topics/135-categorical-encoding.html",
+         "source": "content/topics/135-categorical-encoding/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7632,6 +7638,7 @@
   "notes/ml-optimization.html",
   "notes/cross-validation.html",
   "notes/evaluation-metrics.html",
+  "learn/135-categorical-encoding.html",
   "notes/data-exploration.html",
   "notes/data-cleaning-feature-engineering.html",
   "notes/feature-selection-data-splitting.html",
