@@ -3312,10 +3312,16 @@
        "kind": "topic",
        "id": "t166",
        "title": "EM & Gaussian mixtures",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/166-em-gaussian-mixtures.html",
+       "source": "content/pages/166.md",
+       "deep_dives": [
+        {
+         "title": "166 — EM & Gaussian mixtures",
+         "url": "topics/166-em-gaussian-mixtures.html",
+         "source": "content/topics/166-em-gaussian-mixtures/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7647,6 +7653,7 @@
   "notes/ensemble-methods.html",
   "notes/time-series-forecasting.html",
   "notes/supervised-learning-nice-to-know-supervised-learning.html",
+  "learn/166-em-gaussian-mixtures.html",
   "notes/clustering.html",
   "notes/dimensionality-reduction.html",
   "notes/anomaly-detection.html",
