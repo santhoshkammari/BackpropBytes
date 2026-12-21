@@ -3643,10 +3643,16 @@
        "kind": "topic",
        "id": "t189",
        "title": "Autograd in PyTorch",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/189-autograd-in-pytorch.html",
+       "source": "content/pages/189.md",
+       "deep_dives": [
+        {
+         "title": "233 — Autograd in PyTorch",
+         "url": "topics/233-autograd-in-pytorch.html",
+         "source": "content/topics/233-autograd-in-pytorch/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7657,6 +7663,7 @@
   "notes/loss-functions.html",
   "notes/training-stability.html",
   "notes/backpropagation.html",
+  "learn/189-autograd-in-pytorch.html",
   "notes/pytorch-training.html",
   "notes/frameworks-tensorflow-keras-jax.html",
   "notes/optimization-algorithms-schedules.html",
