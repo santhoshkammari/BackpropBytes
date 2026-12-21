@@ -3962,10 +3962,16 @@
        "kind": "topic",
        "id": "t216",
        "title": "Transfer learning",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/216-transfer-learning.html",
+       "source": "content/pages/216.md",
+       "deep_dives": [
+        {
+         "title": "216 — Transfer learning",
+         "url": "topics/t216-transfer-learning.html",
+         "source": "content/topics/t216-transfer-learning/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7663,6 +7669,7 @@
   "notes/training-techniques-normalization-regularization-gradients.html",
   "notes/training-debugging-stability.html",
   "notes/scaling-efficiency.html",
+  "learn/216-transfer-learning.html",
   "notes/training-deep-networks-nice-to-know-training-deep-networks.html",
   "notes/recurrent-models-rnn-lstm-gru.html",
   "notes/seq2seq-the-birth-of-attention.html",
