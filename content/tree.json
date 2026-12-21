@@ -1970,10 +1970,16 @@
        "kind": "topic",
        "id": "t63",
        "title": "Prime sieve",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/63-prime-sieve.html",
+       "source": "content/pages/63.md",
+       "deep_dives": [
+        {
+         "title": "63 — Prime sieve",
+         "url": "topics/233-prime-sieve.html",
+         "source": "content/topics/233-prime-sieve/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7614,6 +7620,7 @@
   "learn/44-stacks-queues.html",
   "learn/45-two-pointers.html",
   "learn/46-sliding-window.html",
+  "learn/63-prime-sieve.html",
   "notes/mathematical-notation.html",
   "notes/linear-algebra.html",
   "notes/calculus.html",
