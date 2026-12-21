@@ -4785,10 +4785,16 @@
        "kind": "topic",
        "id": "t283",
        "title": "Self-supervised: contrastive → non-contrastive → masked → self-distillation",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/283-self-supervised-contrastive-non-contrastive-masked-self-distillation.html",
+       "source": "content/pages/283.md",
+       "deep_dives": [
+        {
+         "title": "283 — Self-supervised: contrastive → non-contrastive → masked → self-distillation",
+         "url": "topics/t283-self-supervised-contrastive-masked-self-distillation.html",
+         "source": "content/topics/t283-self-supervised-contrastive-masked-self-distillation/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7676,6 +7682,7 @@
   "notes/transfer-learning.html",
   "notes/image-augmentation.html",
   "notes/detection-segmentation.html",
+  "learn/283-self-supervised-contrastive-non-contrastive-masked-self-distillation.html",
   "notes/modern-vision.html",
   "notes/cnns-computer-vision-nice-to-know-cnns-computer-vision.html",
   "notes/interpretability-visualization.html",

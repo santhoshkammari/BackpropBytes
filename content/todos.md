@@ -288,7 +288,7 @@ Status: ✅ Done · 🟡 In progress · ⬜ Todo
 | 280 | 07 Computer Vision | Segmentation | Promptable foundation lineage: SAM | ⬜ Todo |
 | 281 | 07 Computer Vision | Segmentation | Losses & metrics | ⬜ Todo |
 | 282 | 07 Computer Vision | Segmentation | Medical imaging | ⬜ Todo |
-| 283 | 07 Computer Vision | Representation Learning & Foundation Models | Self-supervised: contrastive → non-contrastive → masked → self-distillation | ⬜ Todo |
+| 283 | 07 Computer Vision | Representation Learning & Foundation Models | Self-supervised: contrastive → non-contrastive → masked → self-distillation | ✅ Done |
 | 284 | 07 Computer Vision | Representation Learning & Foundation Models | Language-supervised: CLIP family | ⬜ Todo |
 | 285 | 07 Computer Vision | Representation Learning & Foundation Models | The foundation-model paradigm | ⬜ Todo |
 | 286 | 07 Computer Vision | Beyond the Single Image — Motion, Video & 3D | Motion, tracking & pose | ⬜ Todo |
