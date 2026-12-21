@@ -313,7 +313,7 @@ Status: ✅ Done · 🟡 In progress · ⬜ Todo
 | 305 | 08 NLP & Applications | Text Classification | Text Classification — Sorting Mail into Bins | ⬜ Todo |
 | 306 | 08 NLP & Applications | Text Classification | Approach lineage | ⬜ Todo |
 | 307 | 08 NLP & Applications | Text Classification | Shipping it | ⬜ Todo |
-| 308 | 08 NLP & Applications | Sequence Labeling and Information Extraction | Named Entity Recognition — Highlighting the Nouns That Matter | ⬜ Todo |
+| 308 | 08 NLP & Applications | Sequence Labeling and Information Extraction | Named Entity Recognition — Highlighting the Nouns That Matter | ✅ Done |
 | 309 | 08 NLP & Applications | Sequence Labeling and Information Extraction | NER approach lineage | ⬜ Todo |
 | 310 | 08 NLP & Applications | Sequence Labeling and Information Extraction | Beyond entities | ⬜ Todo |
 | 311 | 08 NLP & Applications | Question Answering and Summarization | Question Answering — Pointing vs. Generating | ⬜ Todo |
