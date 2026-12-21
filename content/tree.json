@@ -4733,10 +4733,16 @@
        "kind": "topic",
        "id": "t278",
        "title": "Panoptic segmentation",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/278-panoptic-segmentation.html",
+       "source": "content/pages/278.md",
+       "deep_dives": [
+        {
+         "title": "278 — Panoptic segmentation",
+         "url": "topics/t278-panoptic-segmentation.html",
+         "source": "content/topics/t278-panoptic-segmentation/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7676,6 +7682,7 @@
   "notes/transfer-learning.html",
   "notes/image-augmentation.html",
   "notes/detection-segmentation.html",
+  "learn/278-panoptic-segmentation.html",
   "notes/modern-vision.html",
   "notes/cnns-computer-vision-nice-to-know-cnns-computer-vision.html",
   "notes/interpretability-visualization.html",
