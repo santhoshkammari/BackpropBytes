@@ -1,6 +1,6 @@
 # State Space Models & Mamba
 
-*Beyond O(n²) · Selective state spaces · The emerging challenger*
+*Beyond O(n²) · Selective state spaces · The hybrid that shipped*
 
 ## Idea
 State space models come from control theory. They act like a linear RNN that can also be trained as a fast convolution. Mamba makes the model choose, per token, what to remember, which gives linear cost in sequence length.
@@ -332,7 +332,7 @@ Without convolution shortcut, stuck with recurrence: x\_k = Ā\_k · x\_{k-1} + 
 
 Mamba's solution: **hardware-aware parallel scan**. Parallel scan (parallel prefix sum) = well-known algorithm from 1980s — computes cumulative operations like running sums in O(log n) parallel steps instead of O(n) sequential. Mamba adapts this to SSM recurrence.
 
-But knowing algorithm isn't enough. Modern GPUs have memory hierarchy — registers (fastest, tiniest), SRAM on each streaming multiprocessor (fast, small, ~20MB total on A100), and HBM/high-bandwidth memory (large, 40–80GB, much slower). Naive parallel scan bounces data between HBM and SRAM repeatedly, wasting time on memory transfers instead of computation.
+But knowing algorithm isn't enough. Modern GPUs have memory hierarchy — registers (fastest, tiniest), SRAM on each streaming multiprocessor (fast, small, ~20MB total on an A100, ~30MB on an H100), and HBM/high-bandwidth memory (large, 40–80GB on an A100 and 80GB on an H100, up to 141GB on an H200 and 192GB on a B200, much slower). Naive parallel scan bounces data between HBM and SRAM repeatedly, wasting time on memory transfers instead of computation.
 
 Tri Dao (co-author of both FlashAttention and Mamba — not coincidence) designed selective scan kernel to keep state in SRAM. Sequence split into chunks fitting in SRAM. Within each chunk, scan runs entirely in fast on-chip memory. Between chunks, only boundary states move to HBM. Computation **fused** — discretization, scan, gating, output projection all happen in one kernel call, minimizing memory round-trips.
 
@@ -340,7 +340,7 @@ Tri Dao (co-author of both FlashAttention and Mamba — not coincidence) designe
 <svg viewBox="0 0 480 300" role="img" aria-label="GPU memory during the Mamba scan. The sequence sits in large slow HBM split into chunks. One chunk at a time is loaded into fast SRAM, where discretize, scan, gate and output run in one fused kernel. Only the boundary state goes back to HBM for the next chunk.">
 <defs><marker id="b1005h" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="b1005i" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bxo" x="40" y="14" width="400" height="104" rx="8"/>
-<text class="s" x="52" y="34">SRAM (on chip): fast, small, ~20 MB</text>
+<text class="s" x="52" y="34">SRAM (on chip): fast, small, ~20 MB on an A100</text>
 <rect class="bxa" x="52" y="52" width="88" height="32" rx="4"/><text class="s" x="96" y="72" text-anchor="middle">discretize</text>
 <rect class="bxa" x="160" y="52" width="64" height="32" rx="4"/><text class="s" x="192" y="72" text-anchor="middle">scan</text>
 <rect class="bxa" x="244" y="52" width="64" height="32" rx="4"/><text class="s" x="276" y="72" text-anchor="middle">gate</text>
@@ -352,7 +352,7 @@ Tri Dao (co-author of both FlashAttention and Mamba — not coincidence) designe
 <text class="s" x="108" y="156">load chunk</text>
 <path class="ln dash" d="M320,118 V150 H200 V220" marker-end="url(#b1005i)"/>
 <text class="s m" x="328" y="154">only boundary state</text>
-<text class="s" x="428" y="200" text-anchor="end">HBM: large (40–80 GB), slow</text>
+<text class="s" x="428" y="200" text-anchor="end">HBM: large (40–192 GB), slow</text>
 <rect class="bxa" x="60" y="222" width="80" height="32" rx="4"/><text x="100" y="243" text-anchor="middle">chunk 1</text>
 <rect class="bx" x="160" y="222" width="80" height="32" rx="4"/><text x="200" y="243" text-anchor="middle">chunk 2</text>
 <rect class="bx" x="260" y="222" width="80" height="32" rx="4"/><text x="300" y="243" text-anchor="middle">chunk 3</text>
@@ -402,11 +402,11 @@ Side-by-side comparison. Not declaring winner — honest answer is "depends" —
 
 **In-context learning.** Transformers remarkably good at learning patterns from prompt examples. Ability seems connected to attention's explicit retrieval and comparison. Mamba can do in-context learning too, but results less studied, sometimes less robust. Active research area.
 
-**Ecosystem.** Transformers have years of accumulated engineering wisdom. HuggingFace, vLLM, TensorRT, quantization tools, RLHF pipelines, distributed training recipes — all built around attention. Mamba's ecosystem growing but young. Shipping to production tomorrow? Transformer ecosystem = significant practical advantage.
+**Ecosystem.** Transformers have years of accumulated engineering wisdom. HuggingFace, vLLM, TensorRT, quantization tools, RLHF pipelines, distributed training recipes — all built around attention first. Mamba's ecosystem started younger, but by 2026 vLLM and SGLang both serve hybrid SSM models, and HuggingFace Transformers ships the major Mamba and Jamba architectures. Shipping to production tomorrow? The transformer ecosystem is still the practical advantage.
 
-**Proven scale.** GPT-4, Claude, Gemini, LLaMA 3 — every frontier model = transformer. Mamba validated convincingly up to ~3B parameters, some results at larger scales. Scaling laws encouraging but not proven at 100B+ where transformers show emergent capabilities.
+**Proven scale.** When Mamba appeared, GPT-4, Claude, Gemini, LLaMA 3 were all transformers, and Mamba was validated convincingly up to ~3B parameters. That picture changed after 2024, as the winning recipe became hybrids: Jamba 1.5 (AI21, 2024) spans 52B and 398B total parameters, MiniMax-01 (2025) is 456B with 45.9B active, and Qwen3-Next/Qwen3.5, NVIDIA Nemotron 3.5, IBM Granite 4, Falcon-H1 and Kimi K3 all mix linear-attention or SSM layers with a few full-attention layers. Pure SSMs stayed niche; hybrids are what shipped at the frontier.
 
-Neither architecture dominates every axis. Transformers better at precise retrieval; Mamba better at long-sequence efficiency. Transformers have battle-tested ecosystem; Mamba has more favorable scaling trajectory. Exactly the situation that leads to hybrids — which is what happened.
+Neither architecture dominates every axis. Transformers better at precise retrieval; Mamba better at long-sequence efficiency. Transformers have battle-tested ecosystem; linear layers scale more cheaply with sequence length. Exactly the situation that leads to hybrids — which is what happened.
 
 ## Mamba-2 and the Duality Theorem
 
@@ -420,17 +420,19 @@ Practical result: Mamba-2 is 2–8× faster than Mamba-1 on typical workloads, s
 
 Full SSD proof involves structured matrices and semi-separable forms — still working through it. High-level takeaway is profound: **attention and state spaces are not rival paradigms. They're different views of same underlying computation.** Debate isn't "which is better?" but "which implementation faster for this setting?"
 
+The line kept going: **Mamba-3** (2026, arXiv:2603.15569) continues the SSD line with an emphasis on inference efficiency.
+
 ## Hybrid Architectures
 
 If SSMs and attention are two views of same thing, obvious question: why not use both?
 
-**Jamba** (AI21 Labs, 2024) = clearest answer. 52B parameter model interleaving Mamba layers with transformer layers, wrapped in Mixture of Experts (MoE). ~12B parameters active per token. 256K-token context window.
+**Jamba** (AI21 Labs, 2024) = clearest answer. The original was a 52B parameter model interleaving Mamba layers with transformer layers, wrapped in Mixture of Experts (MoE), ~12B parameters active per token, with a 256K-token context window. The Jamba 1.5 line (2024) comes as Mini (52B total, 12B active) and Large (398B total, 94B active), both with 256K effective context.
 
 Architecture: ~1 attention layer for every 7 Mamba layers. Mamba layers handle bulk of sequence processing — compressing information, maintaining running state, heavy lifting of "reading" input. Occasional attention layer = precision instrument — when model needs specific fact buried in context, attention's direct token-to-token path handles retrieval.
 
 Back to thermostat one last time. Monitoring building with 1,000 sensors over full year. Most readings follow predictable patterns — SSM layers handle this efficiently, compressing months of routine data. But occasionally need specific answer: "Temperature in room 307 at 2:47 PM on March 15th?" Attention layer reaches back and pulls exact data point.
 
-Jamba isn't only hybrid. Google DeepMind's **Griffin** and **Hawk** use recurrence-based layers competing with transformers on standard benchmarks. **RWKV** takes related approach with linear attention, scaling to 14B+. Trend clear: future isn't "transformers vs. SSMs." Future = architectures using each mechanism where strongest.
+Jamba isn't only hybrid. Google DeepMind's **Griffin** and **Hawk** use recurrence-based layers competing with transformers on standard benchmarks. **RWKV** takes a related approach with linear attention; its 2025 RWKV-7 "Goose" generation is a delta-rule linear RNN with models up to 7.2B parameters. Trend clear: future isn't "transformers vs. SSMs." Future = architectures using each mechanism where strongest.
 
 ```python
 # Conceptual hybrid: Jamba-style interleaving
@@ -457,7 +459,7 @@ class HybridModel:
 ```
 
 <figure class="dg">
-<svg viewBox="0 0 480 336" role="img" aria-label="Layer stack of the HybridModel with attn_every equal to 8: layers 1 to 7 are Mamba layers, layer 8 is attention, and the pattern repeats. Jamba has 52B parameters, about 12B active, and a 256K context.">
+<svg viewBox="0 0 480 336" role="img" aria-label="Layer stack of the HybridModel with attn_every equal to 8: layers 1 to 7 are Mamba layers, layer 8 is attention, and the pattern repeats. Jamba 1.5 Mini has 52B parameters, about 12B active, and a 256K context.">
 <defs><marker id="b1005j" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="s m" x="130" y="28" text-anchor="middle">x = embed(tokens)</text>
 <path class="ln" d="M24,40 V274" marker-end="url(#b1005j)"/>
@@ -477,7 +479,7 @@ class HybridModel:
 <text class="s ac" x="246" y="260">1 attention layer:</text>
 <text class="s ac" x="246" y="278">precise retrieval</text>
 <text class="s m" x="130" y="298" text-anchor="middle">pattern repeats</text>
-<text class="s m" x="20" y="326">Jamba: 52B params, ~12B active (MoE), 256K context</text>
+<text class="s m" x="20" y="326">Jamba 1.5 Mini: 52B params, ~12B active (MoE), 256K context</text>
 </svg>
 <figcaption>With attn_every = 8, every eighth layer is attention and the other seven are Mamba, the 1:7 ratio Jamba uses.</figcaption>
 </figure>
