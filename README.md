@@ -99,7 +99,7 @@ so browsers load the new files after each deploy.
 Preview locally:
 
 ```
-pip install markdown
+pip install -r requirements.txt
 python tools/build.py content _site
 python -m http.server -d _site 8000
 ```

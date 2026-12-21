@@ -1,0 +1,3 @@
+# Python dependencies for building the site and running the PR check.
+# Install with: pip install -r requirements.txt
+markdown==3.11.4
