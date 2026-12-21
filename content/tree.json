@@ -2460,10 +2460,16 @@
        "kind": "topic",
        "id": "t104",
        "title": "Uncertainty & frontier topics",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/104-uncertainty-frontier-topics.html",
+       "source": "content/pages/104.md",
+       "deep_dives": [
+        {
+         "title": "104 — Uncertainty & frontier topics",
+         "url": "topics/t104-uncertainty-frontier-topics.html",
+         "source": "content/topics/t104-uncertainty-frontier-topics/report.md"
+        }
+       ]
       },
       {
        "kind": "read",
@@ -7621,6 +7627,7 @@
   "notes/probability-statistics.html",
   "notes/information-theory.html",
   "notes/bayesian-fundamentals.html",
+  "learn/104-uncertainty-frontier-topics.html",
   "notes/probabilistic-models-inference.html",
   "notes/sequential-models-probabilistic-programming-languages.html",
   "notes/gaussian-processes-bayesian-optimization.html",
