@@ -313,7 +313,7 @@ When y = 1, first term activates: -log(p). When y = 0, second term activates: -l
 
 Log in cross-entropy confused me long time. Looked like arbitrary math convenience. Not so. Logarithm does something deep.
 
-In information theory, -log(p) measures **surprise** — how shocked you should be when event with probability p happens. High-probability event? Little surprise: -log(0.99) ≈ 0.01. Coin flip? Medium surprise: -log(0.5) ≈ 0.69. Nearly impossible event? Huge surprise: -log(0.01) ≈ 4.6.
+In information theory, -log(p) measures **surprise** — how shocked you should be when event with probability p happens. The log here is natural, so these numbers are in **nats** (the information-theory chapter uses log₂ and counts bits: the same coin flip is 1 bit). High-probability event? Little surprise: -log(0.99) ≈ 0.01. Coin flip? Medium surprise: -log(0.5) ≈ 0.69. Nearly impossible event? Huge surprise: -log(0.01) ≈ 4.6.
 
 Surprise function has two critical properties. First, zero when you are perfectly certain and correct (p = 1 → -log(1) = 0). Second, it goes to infinity as confidence in wrong answer goes to infinity (p → 0 → -log(p) → ∞). No upper bound on punishment for confident wrong predictions.
 

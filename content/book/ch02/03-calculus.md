@@ -181,7 +181,7 @@ Tradeoff: if neuron's input stays negative, gradient is always zero and neuron s
 
 **Softmax function** converts vector of raw scores (**logits**) into probability distribution. For vector z of length K: softmax(z)\_i = exp(z\_i) / Σ\_j exp(z\_j). Every output is positive, and outputs sum to one. Jacobian of softmax is dense K×K matrix: ∂softmax\_i/∂z\_j = softmax\_i × (δ\_ij − softmax\_j), where δ\_ij is 1 when i = j and 0 otherwise. In practice, you almost never compute this Jacobian directly, because softmax is usually paired with cross-entropy loss, and combined gradient collapses into something beautifully simple. We derive that later — one of most satisfying results in ML calculus.
 
-One practical hazard: computing exp(z\_i) for large z\_i causes overflow. **Log-sum-exp trick** fixes this by subtracting max before exponentiating: log(Σ exp(z\_i)) = max(z) + log(Σ exp(z\_i − max(z))). After subtraction, largest exponent is zero, so nothing overflows. Every production framework does this internally.
+One practical hazard: computing exp(z\_i) for large z\_i causes overflow. **Log-sum-exp trick** fixes this by subtracting max before exponentiating: log(Σ exp(z\_i)) = max(z) + log(Σ exp(z\_i − max(z))). Here log is the natural log, the same function as `np.log`. After subtraction, largest exponent is zero, so nothing overflows. Every production framework does this internally.
 
 ## Integrals: The Other Half of Calculus
 
@@ -372,7 +372,7 @@ loss = x[0]**2 + 3*x[0]*x[1]
 loss.backward()
 
 print(f"Gradient: {x.grad}")  # tensor([8., 3.]) — both gradients in one pass
-# Analytical: ∂L/∂x₁ = 2(1) + 3(2) = 8, ∂L/∂x₂ = 3(1) = 3
+# Analytical (math is 1-based, so x₁ = x[0]): ∂L/∂x₁ = 2(1) + 3(2) = 8, ∂L/∂x₂ = 3(1) = 3
 
 import torch
 import torch.nn as nn
@@ -398,19 +398,19 @@ for name, param in model.named_parameters():
 ```
 
 <figure class="dg">
-<svg viewBox="0 0 480 310" role="img" aria-label="Graph for L = x0 squared + 3 x0 x1 at x0 = 1, x1 = 2. Forward values: x0 squared = 1, x0 x1 = 2, times 3 = 6, L = 7. Backward: x0 gets 2 from the square path and 6 from the product path, total 8; x1 gets 3.">
+<svg viewBox="0 0 480 310" role="img" aria-label="Graph for L = x1 squared + 3 x1 x2 at x1 = 1, x2 = 2. Forward values: x1 squared = 1, x1 x2 = 2, times 3 = 6, L = 7. Backward: x1 gets 2 from the square path and 6 from the product path, total 8; x2 gets 3.">
 <defs><marker id="b0203fa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bxa" x="20" y="54" width="80" height="44" rx="5"/>
-<text class="mono" x="60" y="71.9" text-anchor="middle">x₀</text>
+<text class="mono" x="60" y="71.9" text-anchor="middle">x₁</text>
 <text class="mono" x="60" y="89.9" text-anchor="middle">= 1</text>
 <rect class="bxa" x="20" y="204" width="80" height="44" rx="5"/>
-<text class="mono" x="60" y="221.9" text-anchor="middle">x₁</text>
+<text class="mono" x="60" y="221.9" text-anchor="middle">x₂</text>
 <text class="mono" x="60" y="239.9" text-anchor="middle">= 2</text>
 <rect class="bx" x="150" y="24" width="100" height="44" rx="5"/>
-<text class="mono" x="200" y="41.9" text-anchor="middle">x₀²</text>
+<text class="mono" x="200" y="41.9" text-anchor="middle">x₁²</text>
 <text class="mono" x="200" y="59.9" text-anchor="middle">= 1</text>
 <rect class="bx" x="150" y="184" width="100" height="44" rx="5"/>
-<text class="mono" x="200" y="201.9" text-anchor="middle">x₀·x₁</text>
+<text class="mono" x="200" y="201.9" text-anchor="middle">x₁·x₂</text>
 <text class="mono" x="200" y="219.9" text-anchor="middle">= 2</text>
 <rect class="bx" x="290" y="184" width="80" height="44" rx="5"/>
 <text class="mono" x="330" y="201.9" text-anchor="middle">× 3</text>
@@ -430,13 +430,13 @@ for name, param in model.named_parameters():
 <text class="s ok" x="320" y="74" text-anchor="middle">1</text>
 <text class="s ok" x="269" y="198" text-anchor="middle">3</text>
 <text class="s ok" x="378" y="158" text-anchor="middle">1</text>
-<text class="s ok" x="20" y="16">∂L/∂x₀ = 2 + 6 = 8</text>
-<text class="s ok" x="20" y="266">∂L/∂x₁ = 3</text>
+<text class="s ok" x="20" y="16">∂L/∂x₁ = 2 + 6 = 8</text>
+<text class="s ok" x="20" y="266">∂L/∂x₂ = 3</text>
 <line class="gr" x1="20" y1="280" x2="460" y2="280"/>
 <text class="s ac" x="20" y="300">boxes: forward values</text>
 <text class="s ok" x="260" y="300">green: backward slopes</text>
 </svg>
-<figcaption>One backward pass sends a slope down every edge; x₀ adds its two paths (2 + 6 = 8), matching x.grad = [8, 3].</figcaption>
+<figcaption>One backward pass sends a slope down every edge; x₁ adds its two paths (2 + 6 = 8), matching x.grad = [8, 3].</figcaption>
 </figure>
 
 ## The Softmax + Cross-Entropy Miracle
