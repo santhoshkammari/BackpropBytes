@@ -89,11 +89,23 @@ def md_html(text):
 
 MERMAID = ('<script src="{up}assets/mermaid.min.js"></script><script>(function(){{if(!window.mermaid)return;'
            "var c=window.BBMERMAID?window.BBMERMAID():{{securityLevel:'strict'}};c.startOnLoad=false;mermaid.initialize(c);"
-           "mermaid.run({{querySelector:'pre.mermaid'}}).then(bbFitMermaid);addEventListener('resize',bbFitMermaid)}})();"
+           "var ns=[].slice.call(document.querySelectorAll('pre.mermaid')),src=ns.map(function(n){{return n.textContent}});"
+           "mermaid.run({{nodes:ns}}).then(function(){{bbFitMermaid();(window.requestIdleCallback||function(f){{setTimeout(f,1500)}})(function(){{bbMermaidPrint(ns,src,c)}})}});addEventListener('resize',bbFitMermaid)}})();"
            # fit wide diagrams to the column, but never shrink below 75% so labels stay readable (wider ones scroll)
            "function bbFitMermaid(){{document.querySelectorAll('pre.mermaid svg').forEach(function(g){{var vb=g.viewBox&&g.viewBox.baseVal;"
            "if(!vb||!vb.width)return;var c=g.parentNode.clientWidth||vb.width,k=Math.max(Math.min(1,c/vb.width),.75);"
-           "g.removeAttribute('height');g.style.width=Math.round(vb.width*k)+'px';g.style.height='auto';g.style.maxWidth='none'}})}}</script>")
+           "g.removeAttribute('height');g.style.width=Math.round(vb.width*k)+'px';g.style.height='auto';g.style.maxWidth='none'}})}}"
+           # print: paper is light, so draw a light copy of every diagram now and swap it in on beforeprint
+           "function bbMermaidPrint(ns,src,c){{if(document.documentElement.getAttribute('data-theme')!=='dark')return;"
+           "var box=document.createElement('div');box.style.cssText='position:absolute;left:-10000px;top:0;width:1200px';document.body.appendChild(box);"
+           "var ds=src.map(function(s){{var d=document.createElement('div');d.className='mermaid';d.textContent=s;box.appendChild(d);return d}});"
+           "mermaid.initialize(window.BBMERMAID?window.BBMERMAID('light'):{{securityLevel:'strict'}});"
+           "mermaid.run({{nodes:ds}}).then(function(){{var light=ds.map(function(d){{return d.innerHTML}}),screen=null;"
+           "function sw(on){{if(on&&screen===null){{screen=ns.map(function(n){{return n.innerHTML}});ns.forEach(function(n,i){{n.innerHTML=light[i]}})}}"
+           "else if(!on&&screen!==null){{ns.forEach(function(n,i){{n.innerHTML=screen[i]}});screen=null}}}}"
+           "box.remove();mermaid.initialize(c);addEventListener('beforeprint',function(){{sw(true)}});addEventListener('afterprint',function(){{sw(false)}});"
+           "var mq=matchMedia('print');if(mq.addEventListener)mq.addEventListener('change',function(e){{sw(e.matches)}})}}).catch(function(){{box.remove()}})}}"
+           "</script>")
 
 
 def write(rel, content):
@@ -331,6 +343,40 @@ article svg,article .dg{max-width:100%}
 footer{margin-top:64px;color:var(--mut);font-size:13px;border-top:1px solid var(--faint);padding-top:14px}
 main.home footer{margin:64px var(--gutter) 0}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:1ms!important;animation-delay:0ms!important;transition-duration:1ms!important;scroll-behavior:auto!important}}
+/* print: paper is always the light theme, the chrome goes away, links show their URL, nothing splits across pages.
+   Mermaid diagrams are re-drawn in light colours by the mermaid script (see MERMAID below) and swapped in on beforeprint. */
+@page{margin:14mm 12mm}
+@media print{
+ :root,:root[data-theme="dark"],:root[data-theme="light"]{--bg:#fff;--fg:#1f1f1f;--mut:#57534e;--faint:#d6cfc0;--band:#f5f1e8;--mark:#a89a80;--ink:#9d3c13;--ok:#5f5c0b;--accbg:rgba(248,127,74,.12);
+  --dots:transparent;--glow1:transparent;--glow2:transparent;--selection:transparent;color-scheme:light}
+ body{background:#fff;color:var(--fg);font-size:10.5pt;line-height:1.5}
+ body::before{display:none}
+ header.top,.skip,#side,#toc,.pn,.inset{display:none!important}
+ .layout,.layout.notoc{display:block;min-height:0}
+ main{padding:0 0 20px!important}
+ h1{font-size:26pt;line-height:1.08;margin:0 0 .3em}
+ h2{font-size:16pt;margin:1.3em 0 .4em}h2::before{width:14px;height:2px;margin-bottom:8px}
+ h3{font-size:9.5pt;margin:1.3em 0 .4em}
+ h1,h2,h3,h4,h5,h6{break-after:avoid;page-break-after:avoid;overflow-wrap:anywhere}
+ article{font-size:10.5pt;line-height:1.55}
+ p,li,dd,blockquote{max-width:none}p,li{orphans:3;widows:3}
+ hr{margin:18px 0}
+ article a[data-abs]::after{content:" (" attr(data-abs) ")";font-size:.8em;color:var(--mut);word-break:break-all}
+ article a[href^="http"]:not([data-abs])::after{content:" (" attr(href) ")";font-size:.8em;color:var(--mut);word-break:break-all}
+ article pre{white-space:pre-wrap;word-break:break-word;overflow:visible;font-size:8.5pt;line-height:1.45;background:none;border:1px solid var(--faint);border-radius:4px;padding:8px 10px}
+ article :not(pre)>code{background:none;padding:0}
+ article table{display:table;width:100%;overflow:visible;font-size:9pt}
+ article th,article td{border:1px solid var(--faint);padding:4px 6px;overflow-wrap:anywhere}
+ article th{background:none;color:var(--fg)}
+ article tr,article img{break-inside:avoid;page-break-inside:avoid}
+ article details{border:1px solid var(--faint);padding:0 10px}
+ figure.dg,.mermaid,pre.mermaid{break-inside:avoid;page-break-inside:avoid;overflow:visible}
+ article svg,figure.dg svg,.mermaid svg{max-width:100%!important;height:auto!important;min-width:0!important}
+ figure.dg figcaption{font-size:8.5pt}
+ .crumb{font-size:8.5pt;margin-bottom:6px}
+ footer{margin-top:24px;padding-top:6px;font-size:8.5pt}
+ .note{border:1px solid var(--faint);border-left:2px solid var(--rule);padding:6px 10px;font-size:9pt}
+}
 """
 
 JS = r"""
@@ -343,7 +389,7 @@ function lab(){if(tb)tb.setAttribute('aria-label',th()==='dark'?'Switch to light
 if(tb)tb.addEventListener('click',function(){var n=th()==='dark'?'light':'dark';document.documentElement.setAttribute('data-theme',n);
  try{localStorage.setItem('bb-theme',n)}catch(e){}lab();document.dispatchEvent(new CustomEvent('bb-theme',{detail:n}));
  if(document.querySelector('.mermaid,pre.mermaid'))location.reload()});
-window.BBMERMAID=function(){var d=th()==='dark';return {startOnLoad:false,securityLevel:'strict',theme:'base',flowchart:{useMaxWidth:false,htmlLabels:true},sequence:{useMaxWidth:false},class:{useMaxWidth:false},state:{useMaxWidth:false},er:{useMaxWidth:false},gantt:{useMaxWidth:false},journey:{useMaxWidth:false},mindmap:{useMaxWidth:false},timeline:{useMaxWidth:false},
+window.BBMERMAID=function(t){var d=(t||th())==='dark';return {startOnLoad:false,securityLevel:'strict',theme:'base',flowchart:{useMaxWidth:false,htmlLabels:true},sequence:{useMaxWidth:false},class:{useMaxWidth:false},state:{useMaxWidth:false},er:{useMaxWidth:false},gantt:{useMaxWidth:false},journey:{useMaxWidth:false},mindmap:{useMaxWidth:false},timeline:{useMaxWidth:false},
  themeVariables:{fontFamily:'"IBM Plex Mono",ui-monospace,monospace',fontSize:'13px',darkMode:d,background:d?'#0c0e12':'#f4eee2',
  primaryColor:d?'#13161c':'#ded5c2',primaryTextColor:d?'#ebdbb2':'#282828',primaryBorderColor:d?'#2c323c':'#bdae93',
  secondaryColor:d?'#1a1e24':'#e3dbc9',tertiaryColor:d?'#13161c':'#ece4d4',lineColor:d?'#928374':'#665c54',textColor:d?'#ebdbb2':'#282828',
@@ -418,6 +464,11 @@ if(cx0&&window.GRAPH){var cx=cx0,W,H,dpr=window.devicePixelRatio||1,P=[],L=[];
   P.forEach(function(p){cx.globalAlpha=p.k<2?.95:.7;cx.fillStyle=p.k<2?col:fgc;cx.beginPath();cx.arc(p.x,p.y,p.k===0?5:p.k===1?3.6:p.k===2?2.2:1.7,0,7);cx.fill()});cx.globalAlpha=1;
   if(!still)requestAnimationFrame(step)}
  var still=matchMedia('(prefers-reduced-motion: reduce)').matches;if(still){for(var s=0;s<300;s++)step()}else step()}
+/* ---- print ---- */
+[].slice.call(document.querySelectorAll('article a[href]')).forEach(function(a){if(a.getAttribute('href').charAt(0)!=='#')a.setAttribute('data-abs',a.href)});
+var pd=null;
+addEventListener('beforeprint',function(){pd=[].slice.call(document.querySelectorAll('details:not([open])'));pd.forEach(function(d){d.open=true})});
+addEventListener('afterprint',function(){if(pd)pd.forEach(function(d){d.open=false});pd=null});
 })();
 """
 
