@@ -5005,10 +5005,16 @@
        "kind": "topic",
        "id": "t299",
        "title": "Word2Vec to transformers",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/299-word2vec-to-transformers.html",
+       "source": "content/pages/299.md",
+       "deep_dives": [
+        {
+         "title": "299 — Word2Vec to transformers",
+         "url": "topics/t299-word2vec-to-transformers.html",
+         "source": "content/topics/t299-word2vec-to-transformers/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7680,6 +7686,7 @@
   "notes/cnns-computer-vision-nice-to-know-cnns-computer-vision.html",
   "notes/interpretability-visualization.html",
   "notes/text-pipeline-from-raw-text-to-features.html",
+  "learn/299-word2vec-to-transformers.html",
   "notes/embeddings-tokenization.html",
   "notes/the-nlp-task-landscape.html",
   "notes/text-generation-and-translation.html",
