@@ -3708,6 +3708,79 @@
        "url": "notes/frameworks-tensorflow-keras-jax.html",
        "old_url": "book/ch08-04-frameworks-tensorflow-keras-jax.html",
        "source": "content/book/ch08/04-frameworks-tensorflow-keras-jax.md"
+      },
+      {
+       "kind": "guide",
+       "id": "guide-pytorch-autograd",
+       "title": "PyTorch autograd, the whole system: a deep dive from the code",
+       "url": "pytorch-autograd/index.html",
+       "source": "content/deepdives/pytorch-autograd",
+       "pages": [
+        {
+         "title": "01. Tensor and AutogradMeta",
+         "url": "pytorch-autograd/01-tensor-and-autograd-meta.html"
+        },
+        {
+         "title": "02. The autograd graph: Node, Edge, Function",
+         "url": "pytorch-autograd/02-autograd-graph.html"
+        },
+        {
+         "title": "03. Recording the graph",
+         "url": "pytorch-autograd/03-recording-the-graph.html"
+        },
+        {
+         "title": "04. Saved tensors and versioning",
+         "url": "pytorch-autograd/04-saved-tensors.html"
+        },
+        {
+         "title": "05. The engine",
+         "url": "pytorch-autograd/05-engine.html"
+        },
+        {
+         "title": "06. AccumulateGrad: the leaf sink",
+         "url": "pytorch-autograd/06-accumulate-grad.html"
+        },
+        {
+         "title": "07. Python bindings and custom Functions",
+         "url": "pytorch-autograd/07-python-and-custom-functions.html"
+        },
+        {
+         "title": "08. Backward API, hooks, anomaly mode and profiler",
+         "url": "pytorch-autograd/08-backward-api-and-debugging.html"
+        },
+        {
+         "title": "09. Grad modes",
+         "url": "pytorch-autograd/09-grad-modes.html"
+        },
+        {
+         "title": "10. Forward-mode AD",
+         "url": "pytorch-autograd/10-forward-mode-ad.html"
+        },
+        {
+         "title": "11. torch.func transforms",
+         "url": "pytorch-autograd/11-torch-func-transforms.html"
+        },
+        {
+         "title": "12. AOTAutograd",
+         "url": "pytorch-autograd/12-aot-autograd.html"
+        },
+        {
+         "title": "13. Min-cut activation checkpointing",
+         "url": "pytorch-autograd/13-min-cut-partitioning.html"
+        },
+        {
+         "title": "14. torch.compile and compiled autograd",
+         "url": "pytorch-autograd/14-torch-compile-and-compiled-autograd.html"
+        },
+        {
+         "title": "15. The source tree that matters",
+         "url": "pytorch-autograd/15-source-tree.html"
+        },
+        {
+         "title": "The whole guide on one page",
+         "url": "pytorch-autograd/all.html"
+        }
+       ]
       }
      ]
     },
@@ -7659,6 +7732,22 @@
   "notes/backpropagation.html",
   "notes/pytorch-training.html",
   "notes/frameworks-tensorflow-keras-jax.html",
+  "pytorch-autograd/index.html",
+  "pytorch-autograd/01-tensor-and-autograd-meta.html",
+  "pytorch-autograd/02-autograd-graph.html",
+  "pytorch-autograd/03-recording-the-graph.html",
+  "pytorch-autograd/04-saved-tensors.html",
+  "pytorch-autograd/05-engine.html",
+  "pytorch-autograd/06-accumulate-grad.html",
+  "pytorch-autograd/07-python-and-custom-functions.html",
+  "pytorch-autograd/08-backward-api-and-debugging.html",
+  "pytorch-autograd/09-grad-modes.html",
+  "pytorch-autograd/10-forward-mode-ad.html",
+  "pytorch-autograd/11-torch-func-transforms.html",
+  "pytorch-autograd/12-aot-autograd.html",
+  "pytorch-autograd/13-min-cut-partitioning.html",
+  "pytorch-autograd/14-torch-compile-and-compiled-autograd.html",
+  "pytorch-autograd/15-source-tree.html",
   "notes/optimization-algorithms-schedules.html",
   "notes/training-techniques-normalization-regularization-gradients.html",
   "notes/training-debugging-stability.html",
