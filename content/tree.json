@@ -3422,10 +3422,16 @@
        "kind": "topic",
        "id": "t172",
        "title": "The Perceptron — A Neuron That Learns",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/172-the-perceptron-a-neuron-that-learns.html",
+       "source": "content/pages/172.md",
+       "deep_dives": [
+        {
+         "title": "172 — The Perceptron: A Neuron That Learns",
+         "url": "topics/172-perceptron-convergence.html",
+         "source": "content/topics/172-perceptron-convergence/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7652,6 +7658,7 @@
   "notes/anomaly-detection.html",
   "notes/em-algorithm-gaussian-mixtures.html",
   "notes/unsupervised-learning-nice-to-know-unsupervised-learning.html",
+  "learn/172-the-perceptron-a-neuron-that-learns.html",
   "notes/neural-network-basics.html",
   "notes/deep-learning-foundations-nice-to-know-deep-learning-foundations.html",
   "notes/loss-functions.html",
