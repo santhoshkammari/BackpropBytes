@@ -7552,6 +7552,52 @@
        "url": "notes/ml-systems-production-nice-to-know-ml-systems-production.html",
        "old_url": "book/ch15-09-nice-to-know.html",
        "source": "content/book/ch15/09-nice-to-know.md"
+      },
+      {
+       "kind": "guide",
+       "id": "guide-mlops-capstone",
+       "title": "Capstone: ship BiteBridge's support triage",
+       "url": "mlops-capstone/index.html",
+       "source": "content/deepdives/mlops-capstone",
+       "pages": [
+        {
+         "title": "Milestones",
+         "url": "mlops-capstone/01-milestones.html"
+        },
+        {
+         "title": "Rubric and submission",
+         "url": "mlops-capstone/02-rubric-and-submission.html"
+        },
+        {
+         "title": "The whole guide on one page",
+         "url": "mlops-capstone/all.html"
+        }
+       ]
+      },
+      {
+       "kind": "guide",
+       "id": "guide-mlops-capstone-reference",
+       "title": "Reference solution: BiteBridge triage capstone",
+       "url": "mlops-capstone-reference/index.html",
+       "source": "content/deepdives/mlops-capstone-reference",
+       "pages": [
+        {
+         "title": "Data and training",
+         "url": "mlops-capstone-reference/01-data-and-training.html"
+        },
+        {
+         "title": "Serving and CI/CD",
+         "url": "mlops-capstone-reference/02-serving-and-cicd.html"
+        },
+        {
+         "title": "Monitoring and LLMOps",
+         "url": "mlops-capstone-reference/03-monitoring-and-llmops.html"
+        },
+        {
+         "title": "The whole guide on one page",
+         "url": "mlops-capstone-reference/all.html"
+        }
+       ]
       }
      ]
     }
@@ -7732,7 +7778,14 @@
   "notes/monitoring-observability.html",
   "notes/ai-engineering-with-foundation-models.html",
   "notes/ml-system-design.html",
-  "notes/ml-systems-production-nice-to-know-ml-systems-production.html"
+  "notes/ml-systems-production-nice-to-know-ml-systems-production.html",
+  "mlops-capstone/index.html",
+  "mlops-capstone/01-milestones.html",
+  "mlops-capstone/02-rubric-and-submission.html",
+  "mlops-capstone-reference/index.html",
+  "mlops-capstone-reference/01-data-and-training.html",
+  "mlops-capstone-reference/02-serving-and-cicd.html",
+  "mlops-capstone-reference/03-monitoring-and-llmops.html"
  ],
  "redirects": {
   "book/ch01-01-python-basics.html": "notes/python-basics.html",
