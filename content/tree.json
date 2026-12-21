@@ -1927,10 +1927,16 @@
        "kind": "topic",
        "id": "t59",
        "title": "Greedy",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/59-greedy.html",
+       "source": "content/pages/59.md",
+       "deep_dives": [
+        {
+         "title": "Greedy",
+         "url": "topics/t059-greedy.html",
+         "source": "content/topics/t059-greedy/report.md"
+        }
+       ]
       }
      ]
     },
@@ -7614,6 +7620,7 @@
   "learn/44-stacks-queues.html",
   "learn/45-two-pointers.html",
   "learn/46-sliding-window.html",
+  "learn/59-greedy.html",
   "notes/mathematical-notation.html",
   "notes/linear-algebra.html",
   "notes/calculus.html",

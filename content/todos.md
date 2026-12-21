@@ -64,7 +64,7 @@ Status: ✅ Done · 🟡 In progress · ⬜ Todo
 | 56 | 02 Data Structures & Algorithms (Coding Interviews) | Graphs | Shortest paths | ⬜ Todo |
 | 57 | 02 Data Structures & Algorithms (Coding Interviews) | Recursion → Backtracking → Dynamic Programming → Greedy | Backtracking | ⬜ Todo |
 | 58 | 02 Data Structures & Algorithms (Coding Interviews) | Recursion → Backtracking → Dynamic Programming → Greedy | Dynamic programming | ⬜ Todo |
-| 59 | 02 Data Structures & Algorithms (Coding Interviews) | Recursion → Backtracking → Dynamic Programming → Greedy | Greedy | ⬜ Todo |
+| 59 | 02 Data Structures & Algorithms (Coding Interviews) | Recursion → Backtracking → Dynamic Programming → Greedy | Greedy | ✅ Done |
 | 60 | 02 Data Structures & Algorithms (Coding Interviews) | Bit Manipulation & Math | Bitwise operators | ⬜ Todo |
 | 61 | 02 Data Structures & Algorithms (Coding Interviews) | Bit Manipulation & Math | GCD and LCM | ⬜ Todo |
 | 62 | 02 Data Structures & Algorithms (Coding Interviews) | Bit Manipulation & Math | Modular arithmetic | ⬜ Todo |
