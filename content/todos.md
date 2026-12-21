@@ -204,7 +204,7 @@ Status: ✅ Done · 🟡 In progress · ⬜ Todo
 | 196 | 05 Deep Learning | Optimization — Optimizers & Learning-Rate Schedules | Stochastic gradient descent | ⬜ Todo |
 | 197 | 05 Deep Learning | Optimization — Optimizers & Learning-Rate Schedules | Moving averages — the primitive inside momentum and Adam | ⬜ Todo |
 | 198 | 05 Deep Learning | Optimization — Optimizers & Learning-Rate Schedules | Optimizer lineage: SGD → Momentum/Nesterov → AdaGrad/RMSprop → Adam → AdamW → Muon | ⬜ Todo |
-| 199 | 05 Deep Learning | Optimization — Optimizers & Learning-Rate Schedules | Learning-rate schedules | ⬜ Todo |
+| 199 | 05 Deep Learning | Optimization — Optimizers & Learning-Rate Schedules | Learning-rate schedules | ✅ Done |
 | 200 | 05 Deep Learning | Making Training Work — Regularization, Debugging, Monitoring, Tuning | Regularization | ⬜ Todo |
 | 201 | 05 Deep Learning | Making Training Work — Regularization, Debugging, Monitoring, Tuning | Generalization phenomena | ⬜ Todo |
 | 202 | 05 Deep Learning | Making Training Work — Regularization, Debugging, Monitoring, Tuning | Debugging & stability | ⬜ Todo |
