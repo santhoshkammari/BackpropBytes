@@ -407,7 +407,7 @@ Original transformer (2017) placed layer norm after residual connection — **Po
 <figcaption>In Pre-LN the skip path from x to the output has no LayerNorm on it, which keeps deep models stable.</figcaption>
 </figure>
 
-Newer variant: **RMSNorm** drops mean subtraction, normalizes using only root mean square of activations. Computationally cheaper, empirically performs as well. Llama 2 and many recent LLMs use RMSNorm — sign that mean centering in standard layer norm may not be pulling its weight.
+Newer variant: **RMSNorm** drops mean subtraction, normalizes using only root mean square of activations. Computationally cheaper, empirically performs as well. Llama 2, Llama 3, Mistral, Gemma, Qwen and DeepSeek all use RMSNorm — sign that mean centering in standard layer norm may not be pulling its weight.
 
 #### 💡 Which Normalization When
 
@@ -524,7 +524,7 @@ ReLU solved vanishing gradients for active neurons — but introduced new failur
 
 Detection straightforward: after forward pass, check fraction of activations exactly zero. Consistently above 50% in a layer (more than expected ~50% from ReLU's negative half) → dying neurons.
 
-**Leaky ReLU** fixes this: outputs small slope (typically 0.01x) for negative inputs instead of zero. Neuron still has gradient when inactive, can recover. **GELU** — used in BERT and most modern transformers — takes smoother approach, gradually transitioning between linear and near-zero. Neither universally better than ReLU, but both eliminate dead neuron problem entirely.
+**Leaky ReLU** fixes this: outputs small slope (typically 0.01x) for negative inputs instead of zero. Neuron still has gradient when inactive, can recover. **GELU** — used in BERT and many transformers (modern LLMs such as Llama, Qwen and Mistral use SwiGLU instead) — takes smoother approach, gradually transitioning between linear and near-zero. Neither universally better than ReLU, but both eliminate dead neuron problem entirely.
 
 ## Putting It All Together: The Stability Diagnostic
 

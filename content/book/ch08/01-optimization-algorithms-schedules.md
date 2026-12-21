@@ -332,7 +332,7 @@ optimizer = torch.optim.AdamW(
 )
 ```
 
-If someone says “Adam” in modern context, they usually mean AdamW. It is default optimizer for transformers, large language models, and most modern architectures. Virtually every GPT, BERT, and Vision Transformer paper uses AdamW. Use `torch.optim.AdamW`, not `torch.optim.Adam`.
+If someone says “Adam” in modern context, they usually mean AdamW. It is default optimizer for transformers, large language models, and most modern architectures. BERT and GPT-2/3 originally used Adam with L2 weight decay; the decoupled AdamW is now the standard (Llama 3, Qwen, Mistral). Use `torch.optim.AdamW`, not `torch.optim.Adam`.
 
 ## Learning Rate Schedules: Why They Matter
 
@@ -477,7 +477,7 @@ Smith found that one-cycle policy can reach same final accuracy in far fewer epo
 
 Three more optimizers worth knowing, even if you do not use them daily.
 
-**LARS** (Layer-wise Adaptive Rate Scaling) and **LAMB** (Layer-wise Adaptive Moments optimizer for Batch training) solve specific problem: with very large batch sizes in distributed training, effective learning rate becomes too aggressive for some layers and too timid for others. LARS, used with SGD, and LAMB, used with Adam, compute separate trust ratio for each layer, scaling learning rate by ratio of layer weight norm to gradient norm. This keeps relative update magnitude consistent across layers regardless of batch size. Google’s BERT famously used LAMB on batches of 65,536 sequences. If you are not doing large-batch distributed training, you usually do not need these. But they appear in large-scale ML system design interviews.
+**LARS** (Layer-wise Adaptive Rate Scaling) and **LAMB** (Layer-wise Adaptive Moments optimizer for Batch training) solve specific problem: with very large batch sizes in distributed training, effective learning rate becomes too aggressive for some layers and too timid for others. LARS, used with SGD, and LAMB, used with Adam, compute separate trust ratio for each layer, scaling learning rate by ratio of layer weight norm to gradient norm. This keeps relative update magnitude consistent across layers regardless of batch size. Google’s BERT was originally pretrained with Adam, but the LAMB paper trained BERT at batches of 65,536 sequences on TPUv3 and finished pretraining in 76 minutes. If you are not doing large-batch distributed training, you usually do not need these. But they appear in large-scale ML system design interviews.
 
 **Stochastic Weight Averaging (SWA)** takes different path. Instead of optimizing harder, it averages weights from multiple late-training points. Idea comes from flat minima principle: average of several points near minimum likely lands closer to *center* of flat region than any single point. In practice, train normally until LR has decayed a lot, then keep training with constant or cyclical LR while maintaining running average of weights. At end, use averaged weights for inference.
 
@@ -533,13 +533,15 @@ That is AdamW + cosine annealing + linear warmup. It handles 90% of cases. For r
 
 **Computer vision fine-tuning** (pretrained backbone + new head): AdamW, LR=1e-4 to 5e-5, linear decay or short cosine. Pretrained weights are already good, so use gentle updates. Consider differential learning rates — lower LR for early layers, higher for new head.
 
-**NLP and Transformers**: AdamW, LR=1e-4 to 5e-4, cosine decay with linear warmup (5–10% of total steps). This matches original BERT recipe. It barely changed since.
+**NLP and Transformers**: AdamW, LR=1e-4 to 5e-4, cosine decay with linear warmup (5–10% of total steps). Close to the original BERT recipe, which used Adam with L2 decay and a linear schedule. It has barely changed since.
 
-**LLM pre-training**: AdamW, LR around 3e-4, cosine decay to 10% of peak, 2000-step warmup. β₂ is sometimes lowered to 0.95 for stability with very long sequences. Weight decay 0.1.
+**LLM pre-training**: AdamW, LR around 3e-4, cosine decay to 10% of peak, 2000-step warmup. β₂ is sometimes lowered to 0.95 for stability with very long sequences. Weight decay 0.1. Since 2024 many frontier LLMs use a **WSD** (warmup–stable–decay) schedule instead of pure cosine: MiniCPM named it, and DeepSeek-V3, Kimi K2 and ERNIE 4.5 use it. WSD keeps a long flat phase, so you can decay only at the end, or keep training from the stable phase.
 
 **Quick prototyping**: Adam, even plain Adam is fine, LR=1e-3, no schedule. Get something running. Validate data pipeline and architecture. Optimize training recipe later.
 
 **The checkpoint gotcha:** When resuming training from checkpoint, you *must* save and restore optimizer state (`optimizer.state_dict()`) and scheduler state (`scheduler.state_dict()`) along with model weights. If you load only model weights, Adam’s moment estimates reset to zero, scheduler restarts from step 0, warmup runs again, and training quality silently degrades. Model still trains. Model is worse. You may not notice until evaluation.
+
+Two newer optimizers are worth knowing. **Lion** (Chen et al., 2023) takes the sign of a momentum update instead of Adam’s second moment, saving memory but usually needing a smaller LR. **Muon** orthogonalizes momentum updates: Moonlight (2025) reported about 2× compute efficiency over AdamW, and Kimi K2 (MuonClip) and GLM-4.5 trained with it. AdamW is still the safe default.
 
 ### The LR Finder
 

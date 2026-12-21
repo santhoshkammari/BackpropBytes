@@ -518,7 +518,7 @@ PyTorch's `GradScaler` is front-line defense against NaN in mixed-precision trai
 ```python
 from torch.amp import autocast, GradScaler
 
-scaler = GradScaler()
+scaler = GradScaler("cuda")
 model = SentimentModel(vocab_size=10000).cuda()
 optimizer = torch.optim.Adam(model.parameters(), lr=3e-4)
 criterion = nn.CrossEntropyLoss()
@@ -1350,7 +1350,7 @@ print(f"Parameters: {total:,} total, {trainable:,} trainable")
 optimizer = torch.optim.AdamW(model.parameters(), lr=3e-4, weight_decay=0.01)
 scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, T_max=num_epochs)
 criterion = nn.CrossEntropyLoss()
-scaler = GradScaler()
+scaler = GradScaler("cuda")
 
 # ---- INITIAL LOSS CHECK ----
 model.eval()

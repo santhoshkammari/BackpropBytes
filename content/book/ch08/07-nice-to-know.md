@@ -247,7 +247,7 @@ For years, PyTorch's eager execution—run each operation immediately, one at a 
 <figcaption>Eager mode pays a launch and a Python round trip for every op; torch.compile turns the ops into a graph and fuses them.</figcaption>
 </figure>
 
-Typical speedup: 1.5×–3× with no model-code changes. Catch: first forward pass is slow because graph compilation can take 30 seconds to several minutes on large models. Later passes are fast. As of 2024, it is stable for standard architectures—CNNs, transformers, most attention variants—but can fail on dynamic control flow, custom CUDA extensions, or unusual tensor operations. Error messages are improving. Try it early on new projects. **When you'll need it:** any PyTorch training or inference workload where speed matters.
+Typical speedup: 1.5×–3× with no model-code changes. Catch: first forward pass is slow because graph compilation can take 30 seconds to several minutes on large models. Later passes are fast. As of 2026, it is stable for standard architectures—CNNs, transformers, most attention variants—and dynamic shapes are handled far better than in the first releases, but it can still fail on dynamic control flow, custom CUDA extensions, or unusual tensor operations. Error messages are improving. Try it early on new projects. **When you'll need it:** any PyTorch training or inference workload where speed matters.
 
 ## Exotic Optimizers
 

@@ -416,6 +416,8 @@ model = FSDP(
 )
 ```
 
+Note: this is FSDP1, which PyTorch is deprecating. FSDP2 (`torch.distributed.fsdp.fully_shard`, torch 2.5+) is the current API.
+
 Tradeoff is always same: more sharding means less memory per GPU but more communication to gather and scatter parameters for every layer. Practical rule: use lowest ZeRO stage — or DDP if possible — that fits model. DDP first. If that OOMs, try ZeRO Stage 1. Then Stage 2. Then FSDP/ZeRO Stage 3. Each step buys memory headroom by paying communication overhead.
 
 DeepSpeed also offers **ZeRO-Infinity**, extending offloading to CPU RAM and even NVMe storage. This makes model size technically bounded only by disk space, but IO overhead is large. Last-resort tool — useful for experimenting with enormous models on limited hardware, not something you want for production training.
@@ -428,7 +430,7 @@ Everything so far is data parallelism — same model (or shards of it), differen
 
 **Tensor parallelism** splits individual layers across GPUs. Take large linear layer multiplying hidden state by weight matrix. If weight matrix is too wide for one GPU — or you want faster computation — split matrix column-wise across 4 GPUs, have each GPU compute its quarter of output, then combine results. In transformer architectures, this usually applies to attention heads and MLP layers: each GPU computes subset of attention heads or part of feed-forward network.
 
-Requirement: fast interconnect between GPUs. Tensor parallelism communicates at every layer — partial results must be combined before next layer can proceed. On NVLink (900 GB/s on H100), this is practical. Over PCIe (64 GB/s), communication overhead kills throughput. That is why tensor parallelism usually stays within one node with NVLink, not across nodes.
+Requirement: fast interconnect between GPUs. Tensor parallelism communicates at every layer — partial results must be combined before next layer can proceed. On NVLink (900 GB/s on H100, 1.8 TB/s on B200), this is practical. Over PCIe (64 GB/s), communication overhead kills throughput. That is why tensor parallelism usually stays within one node with NVLink, not across nodes.
 
 ### Pipeline Parallelism
 
@@ -562,7 +564,7 @@ So far, memory fight has targeted parameters, gradients, and optimizer states. A
 
 Standard self-attention computes N × N matrix (N = sequence length) of attention scores — queries times keys. For sequence length 4,096, that is 16 million elements per attention head. For 32 heads, half a billion numbers. Matrix gets materialized in GPU HBM (main GPU memory), then softmax runs, then values multiply it. Three reads and writes through slow HBM. For long sequences, this becomes bottleneck.
 
-**Flash Attention** (Tri Dao et al., 2022) is IO-aware algorithm that restructures computation so full attention matrix never materializes. Key insight: GPUs have small, ultra-fast on-chip memory called **SRAM** (about 100 KB per streaming multiprocessor, versus 80 GB of HBM on an A100). Standard attention bounces data between fast SRAM and slow HBM. Flash Attention tiles computation — processes small blocks of queries, keys, and values that fit entirely in SRAM, computes partial softmax results, and combines them. Full N × N matrix never exists in memory.
+**Flash Attention** (Tri Dao et al., 2022) is IO-aware algorithm that restructures computation so full attention matrix never materializes. Key insight: GPUs have small, ultra-fast on-chip memory called **SRAM** (up to 164 KB of shared memory per SM on A100, 228 KB on H100, versus 80 GB of HBM on an A100). Standard attention bounces data between fast SRAM and slow HBM. Flash Attention tiles computation — processes small blocks of queries, keys, and values that fit entirely in SRAM, computes partial softmax results, and combines them. Full N × N matrix never exists in memory.
 
 Result: memory drops from O(N²) to O(N) in sequence length, and wall-clock time falls by 2–4× because GPU spends less time waiting on memory transfers and more time doing math. And this part surprises people: it is *exact*. Flash Attention gives mathematically identical result to standard attention. No approximation. No accuracy loss. Pure scheduling optimization that respects GPU memory hierarchy.
 
@@ -594,7 +596,7 @@ Result: memory drops from O(N²) to O(N) in sequence length, and wall-clock time
 <figcaption>Flash Attention works on small tiles inside fast SRAM, so the big N × N score matrix is never written to slow HBM.</figcaption>
 </figure>
 
-In practice, you do not implement Flash Attention yourself. PyTorch 2.0+ includes it automatically through `torch.nn.functional.scaled_dot_product_attention`, and Hugging Face transformers enable it with one flag. Standard now. No reason not to use it.
+In practice, you do not implement Flash Attention yourself. PyTorch 2.0+ includes it automatically through `torch.nn.functional.scaled_dot_product_attention` (FlashAttention-2 was integrated in PyTorch 2.2), and Hugging Face transformers enable it with one flag: `attn_implementation="sdpa"` is the default, `"flash_attention_2"` (or `"flash_attention_3"` on Hopper) selects the Flash kernels. FlashAttention-3 (2024) targets Hopper GPUs specifically. Standard now. No reason not to use it.
 
 ## Scaling Laws: How to Spend Your Compute Budget
 
@@ -647,11 +649,13 @@ That is, train on about 20 tokens per parameter. Compute budget relates to both 
 
 This single insight reshaped field. It explains why LLaMA-1 (7B) trained on 1 trillion tokens — far more than earlier models of similar size. It shifted conversation from "how big can model get" to "do we have enough data."
 
+Since 2024, though, the frontier deliberately overtrained past Chinchilla. Training is paid once; inference is paid forever, so extra training tokens buy a smaller model that is cheaper to serve. Sardana et al. (ICML 2024) formalized this inference-aware trade-off. Llama 3 8B saw about 15 trillion tokens (roughly 2,000 per parameter) versus Chinchilla's 20. Chinchilla is compute-optimal, not deployment-optimal.
+
 Best part of scaling laws: aside from high-level empirical result, no one fully knows *why* they hold so cleanly. We know loss decreases as power law with compute. We can fit exponents. But theoretical reason neural networks show such predictable scaling is still active research. It works. We can plan around it. We still do not fully know why.
 
 #### 💡 Practical Implications
 
-Before spending $100K training large model, do Chinchilla math. C = 6ND. For compute budget C, optimal model has N = √(C/120) parameters and trains on D = 20N tokens. If you cannot get 20 tokens per parameter, make model smaller. Optimally trained smaller model beats undertrained larger one at same compute cost.
+Before spending $100K training large model, do Chinchilla math. C = 6ND. For compute budget C, optimal model has N = √(C/120) parameters and trains on D = 20N tokens. If you cannot get 20 tokens per parameter, make model smaller. Optimally trained smaller model beats undertrained larger one at same compute cost. The exception is deployment: if serving cost dominates, an overtrained smaller model can be the cheaper choice overall.
 
 ## Hyperparameter Optimization: Searching Wisely
 

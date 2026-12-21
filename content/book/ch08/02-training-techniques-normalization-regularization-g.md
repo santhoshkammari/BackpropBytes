@@ -207,7 +207,7 @@ def rms_norm(x, gamma, eps=1e-6):
 
 Fewer operations, fewer parameters, same performance. LLaMA paper said it plain: "We replace LayerNorm with RMSNorm for efficiency. We did not observe any degradation in performance." At 65B parameters and trillions of tokens, saving two operations per normalization layer becomes real wall-clock savings — roughly 7-10% faster.
 
-RMSNorm now default for modern LLMs: LLaMA 1/2/3, Mistral, Gemma. Building new Transformer from scratch in 2024? Reach for RMSNorm. LayerNorm still works fine; no rush to swap existing codebase. Trend clear.
+RMSNorm now default for modern LLMs: LLaMA 1/2/3, Mistral, Gemma, Qwen, DeepSeek. Building a new Transformer from scratch in 2026? Reach for RMSNorm. LayerNorm still works fine; no rush to swap existing codebase. Trend clear.
 
 ### Group Normalization — For When Your Batch Is Tiny
 
@@ -511,10 +511,10 @@ Modern GPUs run much faster in half precision (16-bit) than full precision (32-b
 FP16 has limited dynamic range. Small gradients can underflow to zero and kill learning signal. **Loss scaling** fixes this: multiply loss by large factor, say 1024, before `backward()`, pushing gradients out of underflow zone. Unscale before optimizer step. PyTorch `GradScaler` does this automatically with dynamic scaling, raising scale when stable and lowering it on overflow (inf/NaN).
 
 ```python
-scaler = torch.cuda.amp.GradScaler()
+scaler = torch.amp.GradScaler("cuda")
 
 for x, y in train_loader:
-    with torch.cuda.amp.autocast():          # forward pass in FP16
+    with torch.amp.autocast("cuda"):        # forward pass in FP16
         loss = criterion(model(x), y)
 
     scaler.scale(loss).backward()             # scaled backward pass
@@ -524,6 +524,8 @@ for x, y in train_loader:
     scaler.update()                           # adjust scale factor
     optimizer.zero_grad()
 ```
+
+`torch.cuda.amp.GradScaler` and `torch.cuda.amp.autocast` were deprecated (in PyTorch 2.3 and 2.4 respectively); the device-agnostic `torch.amp` versions above are the current API.
 
 **BF16** (bfloat16) keeps FP32 exponent range, so gradient underflow is much less likely and loss scaling is usually unnecessary. Hardware with BF16 support — A100, H100, TPUs — should prefer it over FP16. Mantissa precision is lower, but stability gain usually wins.
 

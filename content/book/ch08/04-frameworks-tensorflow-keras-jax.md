@@ -331,7 +331,7 @@ predictions = predict_batch(params, x_batch)  # works on entire batch
 <figcaption>Write the function for one example; vmap runs it on every row of the batch and stacks the outputs.</figcaption>
 </figure>
 
-`jax.pmap` is like `vmap` across devices. Write function for one GPU, `pmap` spreads it across all GPUs or TPUs. Each device handles slice of data. This is how Google trains models on TPU pods with hundreds of accelerators — write single-device logic, let `pmap` handle distribution.
+`jax.pmap` is like `vmap` across devices. Write function for one GPU, `pmap` spreads it across all GPUs or TPUs. Each device handles slice of data. This is how Google trained models on TPU pods with hundreds of accelerators — write single-device logic, let `pmap` handle distribution. It is now legacy: the JAX docs call it the "old way" of doing parallel map and recommend `jax.shard_map()` (or `jax.jit` with explicit sharding) instead, since `shard_map` supports more efficient autodiff and composes better in the multi-controller setting.
 
 Real power is composability. These transforms stack. `jax.jit(jax.vmap(jax.grad(loss_fn)))` gives compiled, batched gradient function in one line. You can differentiate vectorized function, compile result, distribute it across devices. Each transform stays independent and composes cleanly because everything is pure function with no hidden state to corrupt.
 
@@ -478,9 +478,9 @@ Convergence is real. PyTorch now has compilation (like TF and JAX). TensorFlow h
 | **Gradient computation** | `loss.backward()` — gradients accumulate on tensor `.grad` attributes (imperative, stateful) | `tf.GradientTape` context manager records ops, then `tape.gradient()` (imperative with explicit recording) | `jax.grad(fn)` returns a new function (purely functional, no state) |
 | **Compilation** | `torch.compile` (Dynamo + Inductor). Graceful fallback on untraceable code. | `@tf.function` + XLA. AutoGraph converts Python control flow. | `@jax.jit` + XLA. Strict — requires pure functions, no side effects. |
 | **Production deployment** | TorchServe, ONNX export, TorchScript. Improving rapidly. | TF Serving, TFLite (mobile), TF.js (browser), SavedModel. Most mature. | Limited native deployment. Often export to TF SavedModel or ONNX. |
-| **Multi-device** | DistributedDataParallel (DDP), FSDP. Manual setup. | `tf.distribute.Strategy`. Relatively simple API. | `jax.pmap` / `jax.sharding`. First-class, especially on TPUs. |
+| **Multi-device** | DistributedDataParallel (DDP), FSDP. Manual setup. | `tf.distribute.Strategy`. Relatively simple API. | `jax.sharding` with `jax.jit`, `jax.shard_map`. First-class, especially on TPUs. |
 | **Ecosystem** | HuggingFace, torchvision, torchaudio. Largest open-source model ecosystem. | TF Hub, tf.data, TFX pipeline. Enterprise and mobile ecosystem. | Flax, Equinox, Optax, Orbax. Smaller but concentrated at Google/DeepMind. |
-| **Community (2024)** | ~70% of research papers. Growing in production. | Declining in research, still massive in deployed production. | Small but influential. Used for AlphaFold, Gemini, PaLM. |
+| **Community (2026)** | Largest share of research code and growing in production. | Declining in research, still massive in deployed production. | Small but influential. Used for AlphaFold, Gemini, PaLM. |
 
 ## When to Reach for What
 
