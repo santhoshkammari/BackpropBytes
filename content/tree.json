@@ -3893,10 +3893,16 @@
        "kind": "topic",
        "id": "t210",
        "title": "Clusters & scheduling",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/210-clusters-scheduling.html",
+       "source": "content/pages/210.md",
+       "deep_dives": [
+        {
+         "title": "210 — Clusters & scheduling",
+         "url": "topics/t210-clusters-and-scheduling.html",
+         "source": "content/topics/t210-clusters-and-scheduling/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7662,6 +7668,7 @@
   "notes/optimization-algorithms-schedules.html",
   "notes/training-techniques-normalization-regularization-gradients.html",
   "notes/training-debugging-stability.html",
+  "learn/210-clusters-scheduling.html",
   "notes/scaling-efficiency.html",
   "notes/training-deep-networks-nice-to-know-training-deep-networks.html",
   "notes/recurrent-models-rnn-lstm-gru.html",

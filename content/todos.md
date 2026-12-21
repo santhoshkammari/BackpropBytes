@@ -215,7 +215,7 @@ Status: ✅ Done · 🟡 In progress · ⬜ Todo
 | 207 | 05 Deep Learning | Training at Scale — Memory, Precision, Parallelism, Scaling Laws | Precision lineage: FP32 → FP16 → BF16 → FP8 → FP4 | ⬜ Todo |
 | 208 | 05 Deep Learning | Training at Scale — Memory, Precision, Parallelism, Scaling Laws | Batch size & gradient accumulation | ⬜ Todo |
 | 209 | 05 Deep Learning | Training at Scale — Memory, Precision, Parallelism, Scaling Laws | Parallelism lineage: DP → DDP → ZeRO/FSDP → tensor/pipeline → 3D/4D | ⬜ Todo |
-| 210 | 05 Deep Learning | Training at Scale — Memory, Precision, Parallelism, Scaling Laws | Clusters & scheduling | ⬜ Todo |
+| 210 | 05 Deep Learning | Training at Scale — Memory, Precision, Parallelism, Scaling Laws | Clusters & scheduling | ✅ Done |
 | 211 | 05 Deep Learning | Training at Scale — Memory, Precision, Parallelism, Scaling Laws | Scaling laws | ⬜ Todo |
 | 212 | 05 Deep Learning | Training at Scale — Memory, Precision, Parallelism, Scaling Laws | Pretraining recipes | ⬜ Todo |
 | 213 | 05 Deep Learning | Training at Scale — Memory, Precision, Parallelism, Scaling Laws | Putting scale together | ⬜ Todo |
