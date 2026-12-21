@@ -121,7 +121,7 @@ Status: ✅ Done · 🟡 In progress · ⬜ Todo
 | 113 | 03 Mathematical Foundations | Regression, Causality & Time Series | Linear regression (statistical view) | ⬜ Todo |
 | 114 | 03 Mathematical Foundations | Regression, Causality & Time Series | Generalized linear models | ⬜ Todo |
 | 115 | 03 Mathematical Foundations | Regression, Causality & Time Series | Causal inference: correlation → graphs → quasi-experiments → ML estimators | ⬜ Todo |
-| 116 | 03 Mathematical Foundations | Regression, Causality & Time Series | Time series statistics | ⬜ Todo |
+| 116 | 03 Mathematical Foundations | Regression, Causality & Time Series | Time series statistics | ✅ Done |
 | 117 | 03 Mathematical Foundations | Regression, Causality & Time Series | Statistics interview playbook | ⬜ Todo |
 | 118 | 04 Classical Machine Learning | Foundations & the End-to-End Workflow | What ML is | ⬜ Todo |
 | 119 | 04 Classical Machine Learning | Foundations & the End-to-End Workflow | The end-to-end workflow | ⬜ Todo |

@@ -2622,10 +2622,16 @@
        "kind": "topic",
        "id": "t116",
        "title": "Time series statistics",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/116-time-series-statistics.html",
+       "source": "content/pages/116.md",
+       "deep_dives": [
+        {
+         "title": "116 Time series statistics",
+         "url": "topics/t116-time-series-statistics.html",
+         "source": "content/topics/t116-time-series-statistics/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7626,6 +7632,7 @@
   "notes/gaussian-processes-bayesian-optimization.html",
   "notes/probabilistic-bayesian-ml-nice-to-know-probabilistic-bayesian-ml.html",
   "notes/mathematical-foundations-nice-to-know-mathematical-foundations.html",
+  "learn/116-time-series-statistics.html",
   "notes/ml-overview-workflow.html",
   "notes/scikit-learn.html",
   "notes/bias-variance-overfitting.html",
