@@ -83,7 +83,7 @@ Status: ✅ Done · 🟡 In progress · ⬜ Todo
 | 75 | 03 Mathematical Foundations | Linear Algebra: Vectors, Matrices & Structure | Linear systems & least squares | ⬜ Todo |
 | 76 | 03 Mathematical Foundations | Decompositions & Calculus: Eigen → SVD → PCA → Gradients → Autodiff | Factorizations for solving | ⬜ Todo |
 | 77 | 03 Mathematical Foundations | Decompositions & Calculus: Eigen → SVD → PCA → Gradients → Autodiff | Eigendecomposition | ⬜ Todo |
-| 78 | 03 Mathematical Foundations | Decompositions & Calculus: Eigen → SVD → PCA → Gradients → Autodiff | SVD | ⬜ Todo |
+| 78 | 03 Mathematical Foundations | Decompositions & Calculus: Eigen → SVD → PCA → Gradients → Autodiff | SVD | ✅ Done |
 | 79 | 03 Mathematical Foundations | Decompositions & Calculus: Eigen → SVD → PCA → Gradients → Autodiff | PCA & relatives | ⬜ Todo |
 | 80 | 03 Mathematical Foundations | Decompositions & Calculus: Eigen → SVD → PCA → Gradients → Autodiff | Derivatives (one variable) | ⬜ Todo |
 | 81 | 03 Mathematical Foundations | Decompositions & Calculus: Eigen → SVD → PCA → Gradients → Autodiff | Gradients, Jacobians, Hessians | ⬜ Todo |
