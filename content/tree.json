@@ -3747,10 +3747,16 @@
        "kind": "topic",
        "id": "t198",
        "title": "Optimizer lineage: SGD → Momentum/Nesterov → AdaGrad/RMSprop → Adam → AdamW → Muon",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/198-optimizer-lineage-sgd-momentum-nesterov-adagrad-rmsprop-adam-adamw-muon.html",
+       "source": "content/pages/198.md",
+       "deep_dives": [
+        {
+         "title": "198 — Optimizer lineage: SGD → Momentum/Nesterov → AdaGrad/RMSprop → Adam → AdamW → Muon",
+         "url": "topics/198-optimizer-lineage.html",
+         "source": "content/topics/198-optimizer-lineage/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7659,6 +7665,7 @@
   "notes/backpropagation.html",
   "notes/pytorch-training.html",
   "notes/frameworks-tensorflow-keras-jax.html",
+  "learn/198-optimizer-lineage-sgd-momentum-nesterov-adagrad-rmsprop-adam-adamw-muon.html",
   "notes/optimization-algorithms-schedules.html",
   "notes/training-techniques-normalization-regularization-gradients.html",
   "notes/training-debugging-stability.html",
