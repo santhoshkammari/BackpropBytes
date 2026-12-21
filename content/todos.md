@@ -207,7 +207,7 @@ Status: ✅ Done · 🟡 In progress · ⬜ Todo
 | 199 | 05 Deep Learning | Optimization — Optimizers & Learning-Rate Schedules | Learning-rate schedules | ⬜ Todo |
 | 200 | 05 Deep Learning | Making Training Work — Regularization, Debugging, Monitoring, Tuning | Regularization | ⬜ Todo |
 | 201 | 05 Deep Learning | Making Training Work — Regularization, Debugging, Monitoring, Tuning | Generalization phenomena | ⬜ Todo |
-| 202 | 05 Deep Learning | Making Training Work — Regularization, Debugging, Monitoring, Tuning | Debugging & stability | ⬜ Todo |
+| 202 | 05 Deep Learning | Making Training Work — Regularization, Debugging, Monitoring, Tuning | Debugging & stability | ✅ Done |
 | 203 | 05 Deep Learning | Making Training Work — Regularization, Debugging, Monitoring, Tuning | Monitoring & evaluation during training | ⬜ Todo |
 | 204 | 05 Deep Learning | Making Training Work — Regularization, Debugging, Monitoring, Tuning | Reproducibility | ⬜ Todo |
 | 205 | 05 Deep Learning | Making Training Work — Regularization, Debugging, Monitoring, Tuning | Hyperparameter tuning | ⬜ Todo |

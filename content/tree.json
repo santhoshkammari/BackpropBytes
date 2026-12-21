@@ -3798,10 +3798,16 @@
        "kind": "topic",
        "id": "t202",
        "title": "Debugging & stability",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/202-debugging-stability.html",
+       "source": "content/pages/202.md",
+       "deep_dives": [
+        {
+         "title": "202 — Debugging & Stability",
+         "url": "topics/t202-debugging-and-stability.html",
+         "source": "content/topics/t202-debugging-and-stability/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7660,6 +7666,7 @@
   "notes/pytorch-training.html",
   "notes/frameworks-tensorflow-keras-jax.html",
   "notes/optimization-algorithms-schedules.html",
+  "learn/202-debugging-stability.html",
   "notes/training-techniques-normalization-regularization-gradients.html",
   "notes/training-debugging-stability.html",
   "notes/scaling-efficiency.html",
