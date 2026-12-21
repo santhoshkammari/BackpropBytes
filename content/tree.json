@@ -4836,10 +4836,16 @@
        "kind": "topic",
        "id": "t287",
        "title": "Video understanding",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/287-video-understanding.html",
+       "source": "content/pages/287.md",
+       "deep_dives": [
+        {
+         "title": "287 — Video understanding",
+         "url": "topics/287-video-understanding.html",
+         "source": "content/topics/287-video-understanding/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7677,6 +7683,7 @@
   "notes/image-augmentation.html",
   "notes/detection-segmentation.html",
   "notes/modern-vision.html",
+  "learn/287-video-understanding.html",
   "notes/cnns-computer-vision-nice-to-know-cnns-computer-vision.html",
   "notes/interpretability-visualization.html",
   "notes/text-pipeline-from-raw-text-to-features.html",
