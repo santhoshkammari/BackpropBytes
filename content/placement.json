@@ -116,6 +116,8 @@
   "ch16/06-nice-to-know": "11 | Trustworthy ML"
  },
  "guides": {
-  "vllm": "09 | Inference & Serving"
+  "vllm": "09 | Inference & Serving",
+  "mlops-capstone": "12 | System Design",
+  "mlops-capstone-reference": "12 | System Design"
  }
 }
