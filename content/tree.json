@@ -4929,10 +4929,16 @@
        "kind": "topic",
        "id": "t294",
        "title": "Efficient inference",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/294-efficient-inference.html",
+       "source": "content/pages/294.md",
+       "deep_dives": [
+        {
+         "title": "294 — Efficient inference",
+         "url": "topics/294-efficient-inference.html",
+         "source": "content/topics/294-efficient-inference/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7679,6 +7685,7 @@
   "notes/modern-vision.html",
   "notes/cnns-computer-vision-nice-to-know-cnns-computer-vision.html",
   "notes/interpretability-visualization.html",
+  "learn/294-efficient-inference.html",
   "notes/text-pipeline-from-raw-text-to-features.html",
   "notes/embeddings-tokenization.html",
   "notes/the-nlp-task-landscape.html",
