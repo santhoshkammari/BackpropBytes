@@ -91,7 +91,7 @@ Status: ✅ Done · 🟡 In progress · ⬜ Todo
 | 83 | 03 Mathematical Foundations | Decompositions & Calculus: Eigen → SVD → PCA → Gradients → Autodiff | Backpropagation & automatic differentiation | ⬜ Todo |
 | 84 | 03 Mathematical Foundations | Probability: Axioms → Random Variables → Expectation → Limit Theorems | The Topic I Kept Putting Off | ⬜ Todo |
 | 85 | 03 Mathematical Foundations | Probability: Axioms → Random Variables → Expectation → Limit Theorems | Events, axioms & conditioning | ⬜ Todo |
-| 86 | 03 Mathematical Foundations | Probability: Axioms → Random Variables → Expectation → Limit Theorems | Random variables & the distribution toolkit | ⬜ Todo |
+| 86 | 03 Mathematical Foundations | Probability: Axioms → Random Variables → Expectation → Limit Theorems | Random variables & the distribution toolkit | ✅ Done |
 | 87 | 03 Mathematical Foundations | Probability: Axioms → Random Variables → Expectation → Limit Theorems | Expectation, variance & covariance | ⬜ Todo |
 | 88 | 03 Mathematical Foundations | Probability: Axioms → Random Variables → Expectation → Limit Theorems | Limit theorems & concentration | ⬜ Todo |
 | 89 | 03 Mathematical Foundations | Information Theory: Entropy → Cross-Entropy → KL → Mutual Information | The Bigger Picture: Why ML Speaks Information Theory | ⬜ Todo |

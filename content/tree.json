@@ -2253,10 +2253,16 @@
        "kind": "topic",
        "id": "t86",
        "title": "Random variables & the distribution toolkit",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/86-random-variables-the-distribution-toolkit.html",
+       "source": "content/pages/86.md",
+       "deep_dives": [
+        {
+         "title": "086 — Random variables & the distribution toolkit",
+         "url": "topics/t086-random-variables-and-distribution-toolkit.html",
+         "source": "content/topics/t086-random-variables-and-distribution-toolkit/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7618,6 +7624,7 @@
   "notes/linear-algebra.html",
   "notes/calculus.html",
   "notes/optimization.html",
+  "learn/86-random-variables-the-distribution-toolkit.html",
   "notes/probability-statistics.html",
   "notes/information-theory.html",
   "notes/bayesian-fundamentals.html",
