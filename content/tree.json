@@ -2382,10 +2382,16 @@
        "kind": "topic",
        "id": "t97",
        "title": "Bayesian inference in practice",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/97-bayesian-inference-in-practice.html",
+       "source": "content/pages/97.md",
+       "deep_dives": [
+        {
+         "title": "097 — Bayesian Inference in Practice",
+         "url": "topics/t097-bayesian-inference-in-practice.html",
+         "source": "content/topics/t097-bayesian-inference-in-practice/report.md"
+        }
+       ]
       },
       {
        "kind": "read",
@@ -7620,6 +7626,7 @@
   "notes/optimization.html",
   "notes/probability-statistics.html",
   "notes/information-theory.html",
+  "learn/97-bayesian-inference-in-practice.html",
   "notes/bayesian-fundamentals.html",
   "notes/probabilistic-models-inference.html",
   "notes/sequential-models-probabilistic-programming-languages.html",
