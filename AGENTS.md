@@ -33,6 +33,11 @@ its topics (`kind: "topic"`), long reads (`kind: "read"`) and guides (`kind: "gu
 - `content/deepdives/<name>/`: guides (first one: vLLM), built to `<name>/...` and placed under a section by `placement.json` (`"guides"`).
 - `content/placement.json`: the only hand-edited map. `"reads": {"chNN/MM-slug": "<part number> | <start of section title>"}`,
   `"guides": {"<name>": "<part number> | <start of section title>"}`. The section text must match the start of exactly one section in that part.
+- `notebooks/<part>/NN-*.ipynb`: runnable practice notebooks, one per section of a part. `content/notebooks.json` maps
+  `"<part number> | <exact section title>"` to the notebook path and the part page shows an "Open in Colab" badge for it.
+  Every notebook must run top to bottom on free Colab CPU (GPU only where needed): exercises are stubs that return `None`
+  and print "not attempted" until filled in, so an unanswered notebook still executes. Commit them without outputs;
+  `.github/workflows/notebooks.yml` executes every notebook under `notebooks/` with nbconvert on push and PR.
 - `content/tree.json`: generated, see above.
 - Mermaid is bundled in `assets/mermaid.min.js` (MIT); a page loads it only when it has a ```mermaid block.
 - Markdown quirks the build fixes for you (`lift_fences`, `list_breaks` in `tools/build.py`): a ``` fence indented under a list item

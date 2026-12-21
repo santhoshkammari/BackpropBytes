@@ -1,0 +1,11 @@
+{
+ "_about": "Runnable practice notebooks for a curriculum section. Key: \"<part number> | <exact section title>\". Value: notebook path from the repo root. tools/build.py puts an 'Open in Colab' badge under that section on the part page; .github/workflows/notebooks.yml executes every notebooks/<part>/*.ipynb.",
+ "06 | Recurrent Models: Memory Through Time": "notebooks/06/01-recurrent-models-memory-through-time.ipynb",
+ "06 | Seq2Seq and the Birth of Attention": "notebooks/06/02-seq2seq-and-the-birth-of-attention.ipynb",
+ "06 | Tokens and Embeddings: The Model's Input": "notebooks/06/03-tokens-and-embeddings.ipynb",
+ "06 | The Transformer": "notebooks/06/04-the-transformer.ipynb",
+ "06 | Pretraining Paradigms: Encoder, Decoder, Encoder-Decoder": "notebooks/06/05-pretraining-paradigms.ipynb",
+ "06 | Efficient Attention and Long Context": "notebooks/06/06-efficient-attention-and-long-context.ipynb",
+ "06 | Conditional Compute, Merging and Compression": "notebooks/06/07-conditional-compute-merging-and-compression.ipynb",
+ "06 | Transformers Beyond Text": "notebooks/06/08-transformers-beyond-text.ipynb"
+}
