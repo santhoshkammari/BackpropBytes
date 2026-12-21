@@ -2715,10 +2715,16 @@
        "kind": "topic",
        "id": "t122",
        "title": "Bias–variance tradeoff",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/122-bias-variance-tradeoff.html",
+       "source": "content/pages/122.md",
+       "deep_dives": [
+        {
+         "title": "122 — Bias–variance tradeoff",
+         "url": "topics/t122-bias-variance-tradeoff.html",
+         "source": "content/topics/t122-bias-variance-tradeoff/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7628,6 +7634,7 @@
   "notes/mathematical-foundations-nice-to-know-mathematical-foundations.html",
   "notes/ml-overview-workflow.html",
   "notes/scikit-learn.html",
+  "learn/122-bias-variance-tradeoff.html",
   "notes/bias-variance-overfitting.html",
   "notes/ml-optimization.html",
   "notes/cross-validation.html",
