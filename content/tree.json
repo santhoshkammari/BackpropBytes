@@ -5123,10 +5123,16 @@
        "kind": "topic",
        "id": "t308",
        "title": "Named Entity Recognition — Highlighting the Nouns That Matter",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/308-named-entity-recognition-highlighting-the-nouns-that-matter.html",
+       "source": "content/pages/308.md",
+       "deep_dives": [
+        {
+         "title": "308 / t308 — Named Entity Recognition and BIO Tagging",
+         "url": "topics/t308-named-entity-recognition-bio-tagging.html",
+         "source": "content/topics/t308-named-entity-recognition-bio-tagging/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7682,6 +7688,7 @@
   "notes/text-pipeline-from-raw-text-to-features.html",
   "notes/embeddings-tokenization.html",
   "notes/the-nlp-task-landscape.html",
+  "learn/308-named-entity-recognition-highlighting-the-nouns-that-matter.html",
   "notes/text-generation-and-translation.html",
   "notes/natural-language-processing-nice-to-know-natural-language-processing.html",
   "notes/llm-training-pretraining-scaling-fundamentals.html",
