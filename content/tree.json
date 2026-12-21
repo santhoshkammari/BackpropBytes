@@ -5200,10 +5200,16 @@
        "kind": "topic",
        "id": "t315",
        "title": "Prompting as the new interface",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/315-prompting-as-the-new-interface.html",
+       "source": "content/pages/315.md",
+       "deep_dives": [
+        {
+         "title": "315 — Prompting as the new interface",
+         "url": "topics/t315-prompting-as-the-new-interface.html",
+         "source": "content/topics/t315-prompting-as-the-new-interface/report.md"
+        }
+       ]
       },
       {
        "kind": "read",
@@ -7682,6 +7688,7 @@
   "notes/text-pipeline-from-raw-text-to-features.html",
   "notes/embeddings-tokenization.html",
   "notes/the-nlp-task-landscape.html",
+  "learn/315-prompting-as-the-new-interface.html",
   "notes/text-generation-and-translation.html",
   "notes/natural-language-processing-nice-to-know-natural-language-processing.html",
   "notes/llm-training-pretraining-scaling-fundamentals.html",
