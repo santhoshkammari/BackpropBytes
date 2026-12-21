@@ -205,33 +205,9 @@ First reaction often: "Wait, that's it?" Yes. That is it. Trick made VAEs traina
 
 ## The ELBO: why the loss looks the way it does
 
-VAE loss is **Evidence Lower Bound**, or ELBO. Name sounds heavy. Logic is simple.
+VAE loss is the **Evidence Lower Bound**: log p(x) ≥ 𝔼_q(z|x)[log p(x|z)] − D_KL(q(z|x) ∥ p(z)). The first term is **reconstruction loss** (how well the decoder rebuilds the input from the codes the encoder produces, in practice MSE or binary cross-entropy); the second is the **KL divergence** from the encoder distribution to the N(0, I) prior. They pull opposite ways: reconstruction wants different inputs far apart, KL wants everything near the origin, and that tension is why VAE outputs are smoother and blurrier than GAN outputs. For Gaussian encoders the KL has a closed form, −½ Σ_j(1 + log σ_j² − μ_j² − σ_j²), so no sampling is needed for it. **β-VAE** multiplies the KL by β > 1, trading blurrier reconstructions for more **disentangled** latents.
 
-Goal: maximize training-data probability under model, log p(x). Problem: log p(x) requires integrating over all latent codes z. Intractable. Cannot compute directly.
-
-Practical move: introduce approximate encoder q(z|x) and derive lower bound on log p(x). Math uses Jensen's inequality. Result:
-
-```text
-log p(x) ≥ 𝔼_q(z|x)[log p(x|z)] − D_KL(q(z|x) ∥ p(z))
-```
-
-That is ELBO. Two terms. Constant tension.
-
-First term, 𝔼_q(z|x)[log p(x|z)], is **reconstruction loss**. Question: for codes encoder produces, how well does decoder rebuild original input? Maximizing it pushes toward perfect reconstruction. In practice, usually mean squared error or binary cross-entropy between input and output.
-
-Second term, D_KL(q(z|x) ∥ p(z)), is **KL divergence** between encoder distribution and prior. Question: how different is learned distribution from simple standard normal prior? Minimizing it pushes encodings toward N(0, I).
-
-For Gaussian encoders with standard normal prior, KL term has closed-form solution. No sampling. No approximation:
-
-```text
-D_KL = −½ Σ_j(1 + log σ_j² − μ_j² − σ_j²)
-```
-
-Here j indexes latent dimensions. Computation stays cheap and exact.
-
-These two terms pull opposite ways. Reconstruction term wants different inputs far apart — separate codes make reconstruction easier. KL term wants everything near origin. Training a VAE means balancing fidelity against structure. That tension makes VAE outputs smoother and often blurrier than GAN outputs. KL smoothing costs sharpness.
-
-**β-VAE** changes one knob. Multiply KL term by scalar β > 1. Higher β pushes harder toward structured latent space and encourages **disentanglement** — separate dimensions capture factors like rotation, color, size. Cost: blurrier reconstructions. Tradeoff is real. Choosing β is part science, part art.
+Where the bound comes from (Jensen's inequality) and how variational inference optimizes it in general is in [Probabilistic Models & Inference](../notes/probabilistic-models-inference.html).
 
 ## The adversarial game
 

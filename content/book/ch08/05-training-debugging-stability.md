@@ -120,9 +120,9 @@ class SAM(torch.optim.Optimizer):
 
 Cost: roughly 2x standard training, because each step needs two forward-backward passes. Benefit: better generalization, especially near overfitting edge. For our sentiment classifier, SAM might add 0.5-1% test accuracy. Not revolution. Still useful in competitive settings.
 
-### Learning Rate Warmup: Why Starting High Is Dangerous
+### Learning Rate Warmup (Recap)
 
-At initialization, weights are random. Loss landscape at random point is chaotic — gradients large, directions mostly arbitrary. Start with high learning rate, and those noisy gradients fling model into worse regions. Loss spikes. Gradients grow more. Death spiral. Often ends in NaN. **Learning rate warmup** starts tiny and increases over first few hundred or thousand steps. Network gets time to reach more structured region where gradients carry real signal before steps get large. Especially critical for transformers and architectures without skip connections.
+At initialization gradients are noisy and large, so starting at the full learning rate can fling the model into worse regions and spiral to NaN; warmup ramps it linearly from near zero over the first few hundred or thousand steps. The schedule details and how warmup pairs with cosine decay are in [Optimization Algorithms & Schedules](../notes/optimization-algorithms-schedules.html).
 
 #### 💡 Key Insight
 
@@ -634,13 +634,9 @@ Fix depends on severity. Mild overfitting, where validation loss rises slowly: a
 
 If both training and validation loss stay high and barely move, model is underfitting. Maybe capacity is too low. Maybe training time is too short. Maybe learning rate is too low. Check learning rate first. Tiny LR can look exactly like low-capacity underfitting, and one fix takes 5 seconds while other needs architecture changes.
 
-### Double Descent: When More Capacity Gets Worse, Then Better
+### Double Descent (Recap)
 
-This phenomenon is deeply counterintuitive and breaks classical bias-variance story many ML students learned. **Double descent** works like this: as model capacity grows, test error first follows classical U-curve — down in underfitting region, then up in overfitting region. But keep increasing capacity *past interpolation threshold*, where model can fit training data perfectly, and test error starts falling *again*. Classical view says overparameterized models should be terrible. Practice says they are often best.
-
-Interpolation threshold is point where model has enough parameters for zero training loss. There, model gets forced into one specific and often brittle solution — effectively *only* weight configuration that fits perfectly. Add more parameters and many zero-training-loss solutions appear. SGD, with implicit regularization from noise, tends to find smooth and generalizable ones. Polynomial analogy helps: with exactly as many coefficients as data points, fit is forced and wild. With many more coefficients, infinitely many perfect fits exist, and regularization can pick smooth one.
-
-Double descent also appears across epochs. For fixed-size model, test error may rise during training, then fall again if you keep training long enough. Unsettling if you learned "stop early to avoid overfitting," but repeatedly observed across architectures and datasets.
+Past the interpolation threshold - the point where the model can just fit the training data - test error stops rising and falls again as capacity grows, because many perfect-fit solutions appear and SGD's implicit regularization picks a smooth one. The same second descent shows up along the epoch axis, so "stop early" is not always right. The full story, with the error-versus-complexity sketch and why it does not invalidate the bias-variance tradeoff, is in [Bias, Variance & Overfitting](../notes/bias-variance-overfitting.html).
 
 <figure class="dg">
 <svg viewBox="0 0 480 340" role="img" aria-label="Four sketches of loss against time. Healthy: train and validation fall with a small gap. Overfitting: train keeps falling, validation turns up. Underfitting: both stay high and flat. Double descent: test error goes down, peaks at the size where train error reaches zero, then goes down again for bigger models.">
@@ -1162,123 +1158,11 @@ for inputs, labels in train_loader:
 
 `clip_grad_value_` also exists. It clips each gradient element independently into [-value, value]. That is different from norm clipping and usually less useful because it distorts gradient direction. Norm clipping preserves direction and only scales magnitude, which is usually what you want. Use `clip_grad_norm_` unless you have specific reason not to.
 
-## Weight Initialization: Where It All Begins
+## Weight Initialization (Recap)
 
-Initial weight values choose optimizer's starting point. Get them wrong and model may not learn at all — activations saturate, gradients vanish, loss stays at initial value. Get them right and gradient flow stays healthy from first step. Initialization theory is one of deep learning's cleaner mathematical pieces.
+The starting point sets the first gradient: too-large weights make activations explode layer by layer, too-small ones make them vanish, and the target is n · Var(w) ≈ 1 so variance survives depth. Xavier uses 2/(fan_in + fan_out) for tanh/sigmoid, He doubles it to 2/fan_in for ReLU; PyTorch's `nn.Linear` already defaults to Kaiming uniform, BatchNorm makes the choice matter less, and transformers usually use N(0, 0.02) with optional residual scaling.
 
-### The Core Problem
-
-Consider layer `y = Wx` where `x` has *n* inputs and `W` is weight matrix. Each element of `y` is sum of *n* terms: `y_j = sum(W_ji * x_i)`. If each weight `W_ji` has variance `Var(w)` and each input `x_i` has variance `Var(x)`, with independence, then variance of `y_j` is:
-
-`Var(y) = n × Var(w) × Var(x)`
-
-If `Var(w)` is too large, `Var(y)` greatly exceeds `Var(x)`. Each layer amplifies signal. After 10 layers, activations scale by `(n × Var(w))^10`. If `n × Var(w) = 2`, that is 2^10 = 1024× amplification. Activations explode. If `Var(w)` is too small, each layer attenuates signal, and after 10 layers activations and gradients become tiny.
-
-Goal: choose `Var(w)` so `n × Var(w) ≈ 1`, meaning `Var(w) = 1/n`. Then activation variance stays roughly constant across layers. Core idea. Exact details depend on activation function.
-
-<figure class="dg">
-<svg viewBox="0 0 480 290" role="img" aria-label="Activation variance over 10 layers on a log scale. With n times Var(w) equal to 2 it grows to 1024 times. Equal to 1 it stays flat. Equal to 0.5, as with Xavier plus ReLU, it falls to about 0.001 times.">
-<path class="ln" d="M60,30 V240 H404"/>
-<line class="gr dash" x1="60" y1="40" x2="400" y2="40"/>
-<line class="gr dash" x1="60" y1="140" x2="400" y2="140"/>
-<line class="gr dash" x1="60" y1="240" x2="400" y2="240"/>
-<text class="s m" x="54" y="44" text-anchor="end">1024×</text>
-<text class="s m" x="54" y="144" text-anchor="end">1×</text>
-<text class="s m" x="54" y="244" text-anchor="end">0.001×</text>
-<path class="lw" d="M60,140 L400,40"/>
-<path class="lo" d="M60,140 L400,140"/>
-<path class="lw" d="M60,140 L400,240"/>
-<text class="s wa" x="406" y="44">explodes</text>
-<text class="s ok" x="406" y="144">stable</text>
-<text class="s wa" x="406" y="244">vanishes</text>
-<text class="s wa" x="236" y="112">n·Var(w) = 2</text>
-<text class="s ok" x="230" y="134">n·Var(w) = 1: the goal</text>
-<text class="s wa" x="150" y="162">n·Var(w) = 0.5 (Xavier + ReLU)</text>
-<text class="s m" x="60" y="258" text-anchor="middle">0</text>
-<text class="s m" x="230" y="258" text-anchor="middle">5</text>
-<text class="s m" x="400" y="258" text-anchor="middle">10</text>
-<text class="s m" x="400" y="280" text-anchor="end">layer →</text>
-<text class="s m" x="66" y="24">activation variance (log scale)</text>
-</svg>
-<figcaption>Each layer multiplies the signal size by n·Var(w), so after 10 layers a factor of 2 or 0.5 becomes 1024× or 0.001×.</figcaption>
-</figure>
-
-### Xavier / Glorot Initialization (2010)
-
-Xavier Glorot and Yoshua Bengio proposed initializing weights with variance `2 / (fan_in + fan_out)`, where `fan_in` is number of input neurons and `fan_out` is number of output neurons. Averaging fan\_in and fan\_out keeps both forward-pass activations and backward-pass gradients at stable variance. Derivation assumes linear activations or tanh, which is near-linear around zero.
-
-```python
-# Xavier/Glorot initialization — designed for tanh or sigmoid
-import torch.nn.init as init
-
-linear = nn.Linear(256, 128)
-init.xavier_uniform_(linear.weight)   # Uniform distribution variant
-# or
-init.xavier_normal_(linear.weight)    # Normal distribution variant
-
-# The uniform variant samples from:
-# U(-sqrt(6 / (fan_in + fan_out)), sqrt(6 / (fan_in + fan_out)))
-# For fan_in=256, fan_out=128: U(-0.125, 0.125)
-
-# The normal variant samples from:
-# N(0, 2 / (fan_in + fan_out))
-# For fan_in=256, fan_out=128: N(0, 0.0052) i.e., std ≈ 0.072
-```
-
-### Kaiming / He Initialization (2015)
-
-Xavier initialization assumes activation is roughly linear near zero. ReLU breaks that. ReLU zeros all negative activations, effectively killing half signal. Use Xavier with ReLU and activation variance halves each layer because half neurons output zero. After 10 layers, activations shrink by 2^(-10) ≈ 0.001×. Gradients suffer same fate.
-
-Kaiming He et al. (2015) fixed this by doubling variance to offset ReLU's 50% kill rate: `Var(w) = 2 / fan_in`. Factor 2 compensates for half the neurons going dead. For Leaky ReLU with negative slope `a`, formula generalizes to `Var(w) = 2 / ((1 + a²) × fan_in)`.
-
-```python
-# Kaiming/He initialization — designed for ReLU
-linear = nn.Linear(256, 128)
-init.kaiming_uniform_(linear.weight, nonlinearity='relu')
-# or
-init.kaiming_normal_(linear.weight, nonlinearity='relu')
-
-# For Leaky ReLU with negative slope 0.01:
-init.kaiming_normal_(linear.weight, a=0.01, nonlinearity='leaky_relu')
-
-# PyTorch's default for nn.Linear is actually Kaiming Uniform
-# So if you're using ReLU, you rarely need to change initialization manually
-```
-
-### PyTorch Defaults
-
-PyTorch defaults: `nn.Linear` uses Kaiming Uniform, He variant. Good default for ReLU networks. `nn.Conv2d` also uses Kaiming Uniform. `nn.Embedding` initializes from N(0, 1). `nn.LSTM` initializes weights from U(-1/sqrt(hidden\_size), 1/sqrt(hidden\_size)). In practice these defaults work for most architectures. Manual initialization is usually needed only when symptoms appear, like vanishing activations in deep nets or instability in first few steps.
-
-### BatchNorm Makes Initialization Matter Less
-
-One underappreciated BatchNorm benefit: it makes weight initialization less critical. BatchNorm normalizes each layer's activations to zero mean and unit variance during training. So even if weights start badly and activations have wild scales, BatchNorm resets scale each layer. Initialization still matters for very first forward pass before BatchNorm has good statistics, but overall impact drops a lot.
-
-Reason modern BatchNorm architectures like ResNets train so easily. They survive initialization choices that would kill unnormalized networks.
-
-### Transformer Initialization
-
-Transformers use different initialization convention. Standard approach from original GPT and BERT initializes weights from N(0, 0.02). Small standard deviation keeps pre-LayerNorm activations from growing too large early in training. Some implementations also scale residual-path weights by `1/sqrt(N)`, where `N` is number of residual layers, following GPT-2. Goal: keep residual stream output from growing with depth at initialization.
-
-```python
-# Transformer-style initialization
-def init_transformer_weights(module):
-    """Initialize weights following GPT-2 / BERT convention."""
-    if isinstance(module, nn.Linear):
-        torch.nn.init.normal_(module.weight, mean=0.0, std=0.02)
-        if module.bias is not None:
-            torch.nn.init.zeros_(module.bias)
-    elif isinstance(module, nn.Embedding):
-        torch.nn.init.normal_(module.weight, mean=0.0, std=0.02)
-    elif isinstance(module, nn.LayerNorm):
-        torch.nn.init.ones_(module.weight)
-        torch.nn.init.zeros_(module.bias)
-
-model.apply(init_transformer_weights)
-```
-
-#### 💡 Key Insight
-
-Rule of thumb: ReLU without BatchNorm needs Kaiming initialization. BatchNorm makes initialization less critical. Transformers usually want small-std convention, 0.02, and sometimes residual scaling. If unsure, PyTorch defaults are reasonable. But verify by printing first-batch activation stats. If some layer output has mean far from zero or variance far from one, initialization is likely culprit.
+The derivation, the symmetry problem and the full decision rule are in [Training Stability](../notes/training-stability.html). To debug a suspect init, print first-batch activation statistics per layer: a mean far from zero or a variance far from one points at the culprit.
 
 ## Putting It All Together: A Debugging Checklist
 

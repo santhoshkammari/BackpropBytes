@@ -1,7 +1,7 @@
 # ML Optimization
 
 ## Idea
-Training is walking downhill on a loss landscape in fog. This section builds the modern optimizer stack step by step: gradient descent, mini-batches, learning rate, momentum, Adam and AdamW, schedules, and clipping.
+Training is walking downhill on a loss landscape in fog. This section builds the core of the optimizer: loss, gradient, mini-batches, learning rate, clipping and second-order methods. The step-by-step tour from momentum to AdamW and schedules lives in Optimization Algorithms & Schedules.
 
 ## Picture
 ```mermaid
@@ -9,16 +9,13 @@ flowchart LR
   L["Loss function"] --> G["Gradient via backpropagation"]
   G --> GD["Gradient descent step"]
   GD --> MB["Mini-batch SGD"]
-  MB --> M["Momentum and Nesterov"]
-  M --> AD["AdaGrad, RMSprop"]
-  AD --> A["Adam"]
-  A --> AW["AdamW: decoupled weight decay"]
-  AW --> S["Warmup plus cosine schedule"]
-  S --> C["Gradient clipping"]
-  C --> R["Full training recipe"]
+  MB --> LR["Learning rate"]
+  LR --> C["Gradient clipping"]
+  C --> SO["Second-order methods"]
+  MB -.-> OPT["Momentum, Adam, AdamW, schedules<br/>full toolkit in Optimization Algorithms & Schedules"]
 ```
 
-**TL;DR:** Optimization makes model learn — loss defines what "wrong" means, gradient descent finds parameter values that minimize it. Learning rate matters most. SGD noisy, but noise helps. Momentum smooths chaos. Adam adapts learning rates per-parameter; practical default for almost everything. AdamW fixes Adam weight decay bug. Learning rate schedules (warmup + cosine decay) and gradient clipping complete modern recipe. Backpropagation powers all of it by making gradient computation feasible.
+**TL;DR:** Optimization makes model learn — loss defines what "wrong" means, gradient descent finds parameter values that minimize it. Learning rate matters most. SGD noisy, but noise helps. Gradient clipping and second-order methods round out the picture; the full optimizer stack (momentum, Adam, AdamW, schedules) is covered in Optimization Algorithms & Schedules. Backpropagation powers all of it by making gradient computation feasible.
 
 Every call to `optimizer.step()` runs full optimization algorithm. No intuition, no chance when training fails to converge. This section builds intuition from ground up.
 
@@ -281,230 +278,11 @@ Useful deep learning folklore: Andrej Karpathy used `3e-4` (0.0003) as default A
 >
 > Practical trick: train one epoch while exponentially increasing learning rate from tiny (1e-7) to huge (10). Plot loss vs learning rate. Loss drops, hits minimum, then explodes. Pick learning rate at steepest descent — about one order of magnitude below explosion point. Takes minutes. Saves hours of guessing.
 
-## Momentum: The Heavy Ball
+## The Optimizer Toolkit (Recap)
 
-Vanilla SGD has annoying habit. Loss landscape often looks like long valley — steep walls, gentle floor slope. SGD oscillates across steep walls while crawling along valley floor. Energy wasted bouncing sideways instead of rolling forward.
+Everything after plain SGD is a refinement of the same update. **Momentum** keeps a velocity vector that averages past gradients, so it accelerates along a valley floor and cancels the bounce across its walls; **Nesterov** computes the gradient at the look-ahead point instead. **AdaGrad, RMSprop and Adam** scale a separate learning rate per parameter from a running average of squared gradients, and Adam adds momentum plus bias correction for its zero-initialized averages. **AdamW** applies weight decay directly to the parameters rather than through the gradient, so adaptive scaling no longer distorts the regularization. A **schedule** then changes the step size over time: short warmup while the model is fragile, cosine (or step, or one-cycle) decay afterwards.
 
-Picture heavy ball rolling downhill. In directions where gravity keeps pulling same way (valley floor), ball builds speed — it accelerates. In directions with back-and-forth pushes (valley walls), pushes cancel and oscillations dampen.
-
-**Momentum** captures this idea. Instead of stepping only from today's gradient, keep running average — **velocity** — accumulating past gradients:
-
-```python
-v = 0            # velocity, same shape as parameters
-β = 0.9          # momentum coefficient
-
-for batch_X, batch_y in batches:
-    g = compute_gradient(batch_X, batch_y, θ)
-    v = β * v + g           # 90% old velocity + new gradient
-    θ = θ - α * v           # step using velocity, not raw gradient
-```
-
-Coefficient β is usually 0.9, so velocity is roughly exponential moving average of last 10 gradients. Consistent gradients build speed. Oscillating gradients cancel. Same physics as low-pass filter — smooth noise, pass signal.
-
-<figure class="dg">
-<svg viewBox="0 0 480 326" role="img" aria-label="A long narrow valley seen from above. Plain SGD zigzags across the steep walls and moves slowly along the floor. SGD with momentum averages the gradients, so the side pushes cancel and it rolls along the floor to the minimum.">
-<defs><marker id="b0406c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker><marker id="b0406d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
-<text class="h" x="20" y="22">Plain SGD</text>
-<ellipse class="gr" cx="260" cy="86" rx="220" ry="48"/><ellipse class="gr" cx="260" cy="86" rx="150" ry="32"/><ellipse class="gr" cx="260" cy="86" rx="80" ry="16"/>
-<circle class="fo" cx="260" cy="86" r="5"/>
-<path class="lw" d="M60,56 L80,116 L100,60 L120,110 L140,66 L160,104 L180,74" marker-end="url(#b0406c)"/>
-<text class="s wa" x="20" y="156">bounces across the walls, crawls along the floor</text>
-<text class="h" x="20" y="188">Momentum: v = β·v + g</text>
-<ellipse class="gr" cx="260" cy="250" rx="220" ry="48"/><ellipse class="gr" cx="260" cy="250" rx="150" ry="32"/><ellipse class="gr" cx="260" cy="250" rx="80" ry="16"/>
-<circle class="fo" cx="260" cy="250" r="5"/>
-<path class="lo" d="M60,220 C100,268 150,254 252,251" marker-end="url(#b0406d)"/>
-<text class="s ok" x="20" y="318">side pushes cancel, speed builds along the floor</text>
-</svg>
-<figcaption>Seen from above: momentum keeps the steady downhill part of the gradient and cancels the back-and-forth part.</figcaption>
-</figure>
-
-Heavy-ball analogy comes back. It connects momentum, Nesterov, eventually Adam — all variants of "what if ball were smarter?"
-
-## Nesterov: Looking Before You Leap
-
-Standard momentum computes gradient at current position, then applies velocity. **Nesterov accelerated gradient** flips order: first step in direction of accumulated velocity ("lookahead"), *then* compute gradient at future position.
-
-```python
-v = 0
-β = 0.9
-
-for batch_X, batch_y in batches:
-    θ_lookahead = θ - α * β * v              # peek ahead
-    g = compute_gradient(batch_X, batch_y, θ_lookahead)
-    v = β * v + g
-    θ = θ - α * v
-```
-
-Why this matters: if momentum carries heavy ball past valley floor and up other side, standard momentum notices only after ball is already climbing. Nesterov evaluates gradient where ball *is about to be*, so it sees uphill sooner and brakes earlier. Small tweak — one line — but convergence tightens, especially for well-behaved (convex) problems. Use it when framework offers it. Free.
-
-## Adaptive Learning Rates: AdaGrad, RMSprop, Adam
-
-Key insight: **different parameters need different learning rates**.
-
-Think about word embeddings. Vector for "the" gets updated on nearly every batch — it appears in almost every sentence. Vector for "defenestrate" might get updated once in thousand batches. Same learning rate for both means either "the" updates too aggressively or "defenestrate" too conservatively. Better plan: turn learning rate down for frequently updated parameters and up for rare ones. Adaptive methods do this automatically.
-
-**AdaGrad** (2011) tried first. It tracks sum of squared gradients for each parameter. Parameters receiving large gradients accumulate large sum, which divides learning rate down. Parameters with small, infrequent gradients keep higher effective learning rate.
-
-```python
-# AdaGrad
-cache = 0       # sum of squared gradients, per parameter
-ε = 1e-8        # tiny constant to avoid division by zero
-
-for batch_X, batch_y in batches:
-    g = compute_gradient(batch_X, batch_y, θ)
-    cache = cache + g ** 2
-    θ = θ - α * g / (sqrt(cache) + ε)
-```
-
-For sparse problems — NLP, recommender systems — AdaGrad is beautiful. Rare features get amplified. Fatal flaw: `cache` only grows. Never shrinks. After thousands of steps, accumulated sum gets so large that effective learning rate falls near zero and learning stops. AdaGrad dies on long runs.
-
-**RMSprop** fixes this with one change: instead of accumulating *all* past squared gradients, use **exponential moving average** that gradually forgets old gradients. Learning rate adapts but never decays to zero.
-
-```python
-# RMSprop
-cache = 0
-β = 0.999       # decay rate
-
-for batch_X, batch_y in batches:
-    g = compute_gradient(batch_X, batch_y, θ)
-    cache = β * cache + (1 - β) * g ** 2    # EMA, forgets old gradients
-    θ = θ - α * g / (sqrt(cache) + ε)
-```
-
-RMSprop never got paper publication. Geoffrey Hinton introduced it in 2012 Coursera lecture. Most consequential slide deck in deep learning history. It worked. It became direct Adam ancestor.
-
-**Adam** (Adaptive Moment Estimation, 2014) combines momentum and RMSprop. It keeps two running averages: **first moment** *m* (EMA of gradients, like momentum) and **second moment** *v* (EMA of squared gradients, like RMSprop). Together, they give smoothed gradient direction *and* per-parameter learning rate.
-
-```python
-# Adam — the full algorithm
-m = 0          # first moment (momentum)
-v = 0          # second moment (RMSprop)
-β1 = 0.9       # decay rate for first moment
-β2 = 0.999     # decay rate for second moment
-ε = 1e-8
-t = 0          # timestep
-
-for batch_X, batch_y in batches:
-    t += 1
-    g = compute_gradient(batch_X, batch_y, θ)
-
-    m = β1 * m + (1 - β1) * g          # momentum-style update
-    v = β2 * v + (1 - β2) * g ** 2     # RMSprop-style update
-
-    m_hat = m / (1 - β1 ** t)          # bias correction
-    v_hat = v / (1 - β2 ** t)          # bias correction
-
-    θ = θ - α * m_hat / (sqrt(v_hat) + ε)
-```
-
-Those bias correction terms (`m_hat`, `v_hat`) need one sentence. *m* and *v* start at zero, so early steps bias them toward zero. Dividing by `(1 - β^t)` scales them back to true size. Big correction early. Vanishes as *t* grows.
-
-Favorite thing about Adam: beyond high-level explanations like this, nobody is completely sure why it works so well across such wide range of problems. Default hyperparameters (`β1=0.9`, `β2=0.999`, `ε=1e-8`, `lr=3e-4`) work from tiny classifiers to huge language models. Unusual in ML. Most things need tuning. Adam barely does.
-
-## AdamW: The One You Should Actually Use
-
-Subtle but important bug appears when Adam meets **weight decay**, regularization penalizing large parameter values to prevent overfitting. Standard Adam applies weight decay through gradient — add term pushing parameters toward zero. Problem: Adam's adaptive scaling distorts that push. Parameters with large historical gradients get less regularization. Parameters with small historical gradients get more. Regularization becomes inconsistent and unpredictable.
-
-In 2019, Loshchilov and Hutter published "Decoupled Weight Decay Regularization." Fix is elegant: apply weight decay directly to parameters, *separate* from gradient update, so adaptive scaling never touches it.
-
-```python
-# AdamW — decoupled weight decay
-# ... (same m, v, bias correction as Adam) ...
-
-# The key difference: weight decay is DECOUPLED
-θ = θ - α * m_hat / (sqrt(v_hat) + ε) - α * λ * θ
-#                                        ^^^^^^^^^^^
-#           applied directly to params, NOT through the gradient
-```
-
-Result: consistent, predictable regularization matching plain SGD weight decay. Empirically, AdamW generalizes better than Adam with L2 regularization across many tasks. Default optimizer in Hugging Face, default in most transformer recipes, and choice you should use unless you have specific reason not to. PyTorch ships it as `torch.optim.AdamW`.
-
-<figure class="dg">
-<svg viewBox="0 0 480 334" role="img" aria-label="Adam with L2 adds lambda theta to the gradient before the adaptive scaling, so the decay is divided by the square root of v hat too. AdamW applies the adaptive scaling to the gradient only, then subtracts the weight decay directly.">
-<defs><marker id="b0406e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b0406f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker><marker id="b0406g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
-<text class="h" x="20" y="22">Adam + L2: decay inside the gradient</text>
-<rect class="bx" x="20" y="47" width="44" height="26" rx="4"/><text x="42" y="65" text-anchor="middle">g</text>
-<path class="ln" d="M64,60 H86" marker-end="url(#b0406e)"/>
-<circle class="bx" cx="98" cy="60" r="10"/><text x="98" y="65" text-anchor="middle">+</text>
-<rect class="bxw" x="76" y="96" width="44" height="26" rx="4"/><text x="98" y="114" text-anchor="middle">λθ</text>
-<path class="lw" d="M98,96 V74" marker-end="url(#b0406f)"/>
-<path class="ln" d="M108,60 H128" marker-end="url(#b0406e)"/>
-<rect class="bxa" x="130" y="38" width="180" height="44" rx="5"/><text x="220" y="56" text-anchor="middle">adaptive scale</text><text class="s" x="220" y="74" text-anchor="middle">÷ (√v̂ + ε)</text>
-<path class="ln" d="M310,60 H338" marker-end="url(#b0406e)"/>
-<rect class="bx" x="340" y="38" width="120" height="44" rx="5"/><text x="400" y="65" text-anchor="middle">update θ</text>
-<text class="s wa" x="140" y="108">λθ is divided by √v̂ too:</text>
-<text class="s wa" x="140" y="126">uneven decay per parameter</text>
-<line class="gr" x1="20" y1="160" x2="460" y2="160"/>
-<text class="h" x="20" y="196">AdamW: decay decoupled</text>
-<rect class="bx" x="20" y="225" width="44" height="26" rx="4"/><text x="42" y="243" text-anchor="middle">g</text>
-<path class="ln" d="M64,238 H98" marker-end="url(#b0406e)"/>
-<rect class="bxa" x="100" y="216" width="170" height="44" rx="5"/><text x="185" y="234" text-anchor="middle">adaptive scale</text><text class="s" x="185" y="252" text-anchor="middle">÷ (√v̂ + ε)</text>
-<path class="ln" d="M270,238 H296" marker-end="url(#b0406e)"/>
-<circle class="bx" cx="308" cy="238" r="10"/><text x="308" y="243" text-anchor="middle">−</text>
-<path class="ln" d="M318,238 H338" marker-end="url(#b0406e)"/>
-<rect class="bx" x="340" y="216" width="120" height="44" rx="5"/><text x="400" y="243" text-anchor="middle">update θ</text>
-<rect class="bxo" x="272" y="276" width="72" height="26" rx="4"/><text x="308" y="294" text-anchor="middle">α·λ·θ</text>
-<path class="lo" d="M308,276 V250" marker-end="url(#b0406g)"/>
-<text class="s ok" x="352" y="294">applied as is</text>
-<text class="mono s" x="240" y="326" text-anchor="middle">θ ← θ − α·m̂/(√v̂+ε) − α·λ·θ</text>
-</svg>
-<figcaption>In Adam + L2 the decay passes through the adaptive scaling; in AdamW it skips it and hits every parameter evenly.</figcaption>
-</figure>
-
-> **⚠️ SGD vs. Adam: The Debate That Won't Die**
->
-> Adam converges faster and needs less tuning. SGD with carefully crafted learning rate schedule sometimes generalizes slightly better on vision tasks (ResNets, for example). In NLP and transformer land, AdamW dominates. Field still lacks clean unified answer. Practical advice: start with AdamW. If you are chasing last 0.3% accuracy on image classification benchmark and have compute budget for schedule tuning, try SGD + momentum + cosine annealing.
-
-## Learning Rate Schedules
-
-Fixed learning rate is almost never optimal. Foggy-landscape intuition maps directly: early in training, far from any valley, so you need big steps to explore. Late in training, near valley floor, so you need small careful steps to settle without overshooting. Schedule that starts high and decays matches this.
-
-**Step decay** is oldest approach: multiply learning rate by factor (usually 0.1) at fixed epochs. "Divide LR by 10 at epochs 30, 60, 90" was standard recipe in older vision papers. Works. Requires manual drop points.
-
-**Cosine annealing** smoothly decays learning rate along cosine curve from initial value to near zero. No abrupt jumps. No hand-designed schedule. Default in many modern training recipes because it works well and asks little.
-
-**Warmup** fixes start-of-training problem. Freshly initialized parameters are basically random, so gradients are unreliable. Large steps on unreliable gradients are reckless. Warmup starts with tiny learning rate and linearly increases it over first few hundred or thousand steps, letting model stabilize before full throttle. Mechanism still debated. Empirically essential for transformer training.
-
-Modern recipe: linear warmup for 5–10% of total steps, then cosine decay for rest.
-
-```python
-import torch.optim as optim
-from torch.optim.lr_scheduler import CosineAnnealingLR, LinearLR, SequentialLR
-
-optimizer = optim.AdamW(model.parameters(), lr=3e-4, weight_decay=0.01)
-
-# Warmup for 1000 steps, then cosine decay for 9000 steps
-warmup = LinearLR(optimizer, start_factor=0.01, total_iters=1000)
-cosine = CosineAnnealingLR(optimizer, T_max=9000, eta_min=1e-6)
-scheduler = SequentialLR(optimizer, [warmup, cosine], milestones=[1000])
-```
-
-**One-cycle policy**, from Leslie Smith, takes different route: ramp learning rate *up* to high value, then anneal it below starting value, all inside one training run. Sounds backwards — why *increase* learning rate mid-training? Empirically, it matches or beats carefully tuned step schedules and removes manual scheduling choices. PyTorch ships it as `OneCycleLR`.
-
-<figure class="dg">
-<svg viewBox="0 0 480 270" role="img" aria-label="Learning rate over 10,000 steps: linear warmup from 0.01 times 3e-4 up to 3e-4 over the first 1000 steps, then cosine decay over 9000 steps down to 1e-6.">
-<text class="h" x="20" y="24">Warmup + cosine (code above)</text>
-<path class="ln" d="M70,50 V210 H460"/>
-<text class="s m" x="64" y="64" text-anchor="end">3e-4</text>
-<text class="s m" x="64" y="214" text-anchor="end">0</text>
-<path class="ln dash" d="M70,60 H109.0"/>
-<path class="lw" d="M70.0,208.5 L109.0,60.0"/>
-<path class="la" d="M109.0,60.0 L118.8,60.3 L128.5,61.1 L138.2,62.5 L148.0,64.5 L157.8,67.0 L167.5,70.0 L177.2,73.5 L187.0,77.5 L196.8,81.9 L206.5,86.7 L216.2,91.9 L226.0,97.4 L235.8,103.2 L245.5,109.2 L255.2,115.4 L265.0,121.8 L274.8,128.2 L284.5,134.8 L294.2,141.3 L304.0,147.7 L313.8,154.1 L323.5,160.3 L333.2,166.3 L343.0,172.1 L352.8,177.6 L362.5,182.8 L372.2,187.6 L382.0,192.0 L391.8,196.0 L401.5,199.5 L411.2,202.5 L421.0,205.0 L430.8,207.0 L440.5,208.4 L450.2,209.2 L460.0,209.5"/>
-<path class="gr" d="M109.0,60 V210"/>
-<path class="ln" d="M109.0,210 V216 M460.0,210 V216"/>
-<text class="s m" x="70" y="230" text-anchor="middle">0</text>
-<text class="s m" x="109.0" y="230" text-anchor="middle">1000</text>
-<text class="s m" x="460.0" y="230" text-anchor="end">10000</text>
-<text class="s m" x="265" y="230" text-anchor="middle">step</text>
-<text class="s wa" x="116" y="160">warmup</text>
-<text class="s wa" x="116" y="176">1000 steps</text>
-<text class="s wa" x="116" y="192">from 3e-6</text>
-<text class="s ac" x="250" y="86">cosine decay, 9000 steps</text>
-<text class="s ac" x="460.0" y="168" text-anchor="end">ends at 1e-6</text>
-<text class="s" x="20" y="256">Big steps early (after warmup), small steps at the end.</text>
-</svg>
-<figcaption>The rate climbs in a straight line for 1000 steps, then follows a cosine down to 1e-6 by step 10000.</figcaption>
-</figure>
+Each of those has its full derivation, code and diagrams in [Optimization Algorithms & Schedules](../notes/optimization-algorithms-schedules.html). That read is the reference; this section stays with the ideas around the optimizer choice - the loss, the gradient, batch size, the learning rate, clipping and second-order methods.
 
 ## The Terrain Gets Weird: Saddle Points and Flat Valleys
 
@@ -613,57 +391,17 @@ Back on foggy landscape: first-order methods feel tilt under feet. Second-order 
 
 Practical bottom line: for models under ~100K parameters with full-batch gradients, L-BFGS probably converges faster than Adam. For anything larger or mini-batch-based, stick with first-order methods. Most people never need second-order optimization, but knowing it exists and *why* it exists closes conceptual gap.
 
-## The Full Recipe
-
-Everything built so far — gradient, learning rate, momentum, adaptive rates, schedules, clipping — comes together in training loop that fits on one screen. This is what modern deep learning training looks like:
-
-```python
-import torch
-import torch.nn as nn
-import torch.optim as optim
-from torch.optim.lr_scheduler import CosineAnnealingLR, LinearLR, SequentialLR
-
-model = YourModel()
-
-# AdamW: the default for almost everything
-optimizer = optim.AdamW(
-    model.parameters(),
-    lr=3e-4,             # the "Karpathy constant"
-    weight_decay=0.01,   # mild, decoupled regularization
-    betas=(0.9, 0.999)   # momentum + RMSprop decay rates
-)
-
-# Schedule: warmup + cosine decay
-total_steps = len(train_loader) * num_epochs
-warmup_steps = int(0.05 * total_steps)  # 5% warmup
-warmup = LinearLR(optimizer, start_factor=0.01, total_iters=warmup_steps)
-cosine = CosineAnnealingLR(optimizer, T_max=total_steps - warmup_steps, eta_min=1e-6)
-scheduler = SequentialLR(optimizer, [warmup, cosine], milestones=[warmup_steps])
-
-# Training loop
-for epoch in range(num_epochs):
-    for batch_X, batch_y in train_loader:
-        optimizer.zero_grad()
-        loss = criterion(model(batch_X), batch_y)
-        loss.backward()                                        # backprop: compute gradients
-        torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)  # clip: insurance
-        optimizer.step()                                       # gradient descent: update params
-        scheduler.step()                                       # schedule: adjust learning rate
-```
-
-That's whole optimization stack. AdamW + warmup + cosine decay + gradient clipping. GPT uses it. BERT uses it. Vision Transformers use it. Understand each piece — and now you do — and you can read any training codebase and know exactly what is happening.
-
 ## Recall
 1. What does the update rule θ = θ − α · ∇L(θ) mean in plain words?
 2. What happens when the learning rate is too high, and when it is too low?
-3. What bug does AdamW fix in Adam?
+3. Why can a noisy mini-batch gradient help more than an exact full-batch one?
 4. What is the difference between gradient descent and backpropagation?
 
 <details><summary>Answers</summary>
 
 1. Compute the slope of the loss (the gradient), then move all parameters a small step (size α, the learning rate) in the opposite, downhill direction.
 2. Too high: the optimizer overshoots the valley, loss oscillates or explodes to NaN. Too low: training crawls, takes days, and may never escape a mediocre valley.
-3. Adam applied weight decay through the gradient, so its adaptive scaling distorted the decay and made regularization inconsistent. AdamW applies weight decay directly to the parameters, separate from the gradient update.
+3. The noise jostles the optimizer out of shallow valleys and saddle points, and it tends to keep training in flat minima, which generalize better than sharp ones.
 4. Gradient descent is the optimization algorithm that decides what to do with gradients (the step). Backpropagation is the chain-rule method that computes those gradients efficiently in one backward pass.
 
 </details>

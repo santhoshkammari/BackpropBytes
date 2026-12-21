@@ -164,193 +164,23 @@ Few-shot is powerful, but ceiling exists. For multi-step reasoning — math, log
 
 We need model to show work.
 
-## Chain-of-Thought: Making the Model Think Out Loud
+## Chain-of-Thought (Recap)
 
-A customer at Shelf & Page writes: "I ordered the hardcover of Project Hail Mary for $24.99 with free shipping. My credit card was charged $52.47. I also had a $5 loyalty discount that wasn't applied. Can you explain the discrepancy?"
+Ask the model to show its work before the final answer: each intermediate token is another forward pass whose result stays in context, so a multi-step problem is not squeezed into one pass. "Let's think step by step" (zero-shot) or a worked example (few-shot) is often the whole trick. It helps on arithmetic, logic and multi-step tasks, and hurts on simple lookups where it just burns tokens.
 
-If we ask model to classify and resolve this in one shot, arithmetic often breaks. Model may say "the charge should have been $24.99" or some other wrong number. Model pattern-matches "overcharge → give refund" without doing math.
+Full explanation, examples and benchmarks: [Reasoning & Inference-Time Scaling](../notes/reasoning-inference-time-scaling.html).
 
-In 2022, Jason Wei and colleagues at Google published simple result: make model show reasoning step by step before final answer, and accuracy on reasoning tasks jumps. Name: **Chain-of-Thought (CoT) prompting**.
+## Self-Consistency (Recap)
 
-Bookstore example:
+Sample several chains at temperature > 0 and majority-vote their final answers. Errors are mostly random and scatter across different wrong values while correct chains converge, so voting turns a 60% single-shot model into roughly 83% at 10 samples. Returns diminish quickly, and voting cannot fix a systematic misunderstanding shared by every sample.
 
-```python
-prompt = """A customer wrote: "I ordered the hardcover of Project Hail
-Mary for $24.99 with free shipping. My credit card was charged $52.47.
-I also had a $5 loyalty discount that wasn't applied. Can you explain
-the discrepancy?"
+Details and the binomial math: [Reasoning & Inference-Time Scaling](../notes/reasoning-inference-time-scaling.html).
 
-Think through this step by step before responding.
+## Tree of Thoughts (Recap)
 
-Step-by-step reasoning:
-- The book costs $24.99
-- Shipping is free, so no shipping charge
-- A $5 loyalty discount should be applied: $24.99 - $5.00 = $19.99
-- The customer was charged $52.47
-- The overcharge is $52.47 - $19.99 = $32.48
-- Possible explanations: duplicate charge, wrong item price, tax not
-  communicated, discount not applied
+When a problem branches, linear CoT commits to one path and cannot back up. ToT treats reasoning as search: propose several next thoughts per node, score them, keep the promising branches (BFS, DFS or beam search), prune dead ends. It costs dozens of LLM calls per problem, so it pays off only on puzzles, planning and tasks with real decision points.
 
-Answer: The expected charge was $19.99 ($24.99 minus the $5 loyalty
-discount). The actual charge of $52.47 represents an overcharge of
-$32.48. This could be a duplicate charge or a pricing error.
-Please escalate to billing."""
-```
-
-Example above is **few-shot CoT** — worked example with explicit reasoning steps. Even simpler variant exists: **zero-shot CoT**. Append one magic phrase to prompt:
-
-```text
-Let's think step by step.
-```
-
-That is all. Five words. Accuracy on grade-school math in original experiments jumped from about 18% to 79%. Five words.
-
-<figure class="dg">
-<svg viewBox="0 0 480 292" role="img" aria-label="Direct answering must do every step in one pass. Chain of thought writes steps 24.99, minus 5, 19.99, 32.48 as tokens the answer can attend to. Adding Let us think step by step raised grade-school math accuracy from about 18% to 79%.">
-<defs><marker id="b1203e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b1203f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker><marker id="b1203g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker></defs>
-<text class="h" x="20" y="22">Direct answer</text>
-<rect class="bx" x="20" y="34" width="90" height="26" rx="4"/>
-<text class="s" x="65" y="52" text-anchor="middle">question</text>
-<path class="lw" d="M110,47 H326" marker-end="url(#b1203g)"/>
-<rect class="bxw" x="328" y="34" width="132" height="26" rx="4"/>
-<text class="s" x="394" y="52" text-anchor="middle">answer</text>
-<text class="s wa" x="218" y="78" text-anchor="middle">all steps in one pass</text>
-<text class="h" x="20" y="110">Chain of thought</text>
-<rect class="bx" x="20" y="122" width="74" height="26" rx="4"/>
-<text class="s" x="57" y="140" text-anchor="middle">question</text>
-<rect class="bxa" x="102" y="122" width="62" height="26" rx="4"/>
-<text class="s" x="133" y="140" text-anchor="middle">$24.99</text>
-<rect class="bxa" x="170" y="122" width="62" height="26" rx="4"/>
-<text class="s" x="201" y="140" text-anchor="middle">−$5</text>
-<rect class="bxa" x="238" y="122" width="62" height="26" rx="4"/>
-<text class="s" x="269" y="140" text-anchor="middle">$19.99</text>
-<rect class="bxa" x="306" y="122" width="62" height="26" rx="4"/>
-<text class="s" x="337" y="140" text-anchor="middle">$32.48</text>
-<rect class="bxo" x="376" y="122" width="84" height="26" rx="4"/>
-<text class="s" x="418" y="140" text-anchor="middle">answer</text>
-<path class="lo dash" d="M418,148 V168 H133"/>
-<path class="lo" d="M133,168 V152" marker-end="url(#b1203f)"/>
-<path class="lo" d="M201,168 V152" marker-end="url(#b1203f)"/>
-<path class="lo" d="M269,168 V152" marker-end="url(#b1203f)"/>
-<path class="lo" d="M337,168 V152" marker-end="url(#b1203f)"/>
-<text class="s m" x="240" y="194" text-anchor="middle">answer tokens attend to written steps</text>
-<text class="h" x="20" y="226">Grade-school math accuracy</text>
-<text class="s" x="20" y="251">plain prompt</text>
-<rect class="fm" x="150" y="238" width="54" height="18" rx="2"/>
-<text class="s" x="210" y="251">18%</text>
-<text class="s" x="20" y="279">+ step by step</text>
-<rect class="fo" x="150" y="266" width="237" height="18" rx="2"/>
-<text class="s ok" x="393" y="279">79%</text>
-</svg>
-<figcaption>Written steps become context the final answer can look back at; five extra words took math accuracy from 18% to 79%.</figcaption>
-</figure>
-
-Why work? No fully satisfying answer yet. Best explanation: intermediate tokens give model more computation. Each generated token is full forward pass through network. When model writes "Step 1: the book costs $24.99," it loads fact into working context so later tokens can attend to it. Without chain, model must do whole reasoning process in one forward pass from question to answer — like solving multi-step problem in head without writing anything down. Some people can. Most cannot, reliably.
-
-Cooking analogy again. Standard prompting asks chef to hold whole recipe in head and plate in one motion. Chain-of-thought asks chef to narrate: "First I'll sear the protein, then deglaze with wine, then build the sauce from the fond." Narration enforces order of operations and exposes errors before they spread.
-
-CoT has limits. For simple factual lookups — "What is the capital of France?" — it hurts. Model wastes tokens pretending to reason about known fact. CoT matters when task has multiple steps, intermediate calculations, or conditional logic. If task does not need reasoning, do not force it.
-
-Problem: run same CoT prompt five times with some sampling randomness and you may get three correct answers and two wrong ones. Chain can start wrong — bad assumption in step one — and still reach wrong conclusion confidently. Single path through reasoning space. What if we explore multiple paths?
-
-## Self-Consistency: Voting Across Reasoning Paths
-
-Wang et al. (2022) proposed simple idea: generate many chains-of-thought instead of one. Sample multiple reasoning paths with randomness (temperature > 0), extract final answer from each, then take majority vote.
-
-Back to bookstore billing dispute. Sample five CoT paths:
-
-```text
-Path 1: $24.99 - $5.00 = $19.99 → overcharge of $32.48  ✓
-Path 2: $24.99 + tax(8%) = $26.99 - $5.00 = $21.99 → overcharge of $30.48
-Path 3: $24.99 - $5.00 = $19.99 → overcharge of $32.48  ✓
-Path 4: $24.99 - $5.00 = $19.99 → overcharge of $32.48  ✓
-Path 5: two copies charged: 2×$24.99 = $49.98 + tax = ~$52.47
-```
-
-Three of five paths agree on $32.48 overcharge. Use that. Path 2 added tax not mentioned. Path 5 gave plausible but different explanation. Majority vote filters reasoning errors.
-
-<figure class="dg">
-<svg viewBox="0 0 480 316" role="img" aria-label="Five reasoning paths: three give a 32.48 dollar overcharge, one adds tax and gets 30.48, one blames two copies. The vote picks 32.48 with 3 of 5.">
-<text class="h" x="20" y="22">5 sampled chains (temperature &gt; 0)</text>
-<text class="s" x="20" y="53">path 1</text>
-<rect class="bxo" x="90" y="36" width="80" height="24" rx="3"/>
-<text class="s" x="130" y="53" text-anchor="middle">$32.48</text>
-<text class="s" x="20" y="83">path 2</text>
-<rect class="bxw" x="90" y="66" width="80" height="24" rx="3"/>
-<text class="s" x="130" y="83" text-anchor="middle">$30.48</text>
-<text class="s m" x="182" y="83">added tax not given</text>
-<text class="s" x="20" y="113">path 3</text>
-<rect class="bxo" x="90" y="96" width="80" height="24" rx="3"/>
-<text class="s" x="130" y="113" text-anchor="middle">$32.48</text>
-<text class="s" x="20" y="143">path 4</text>
-<rect class="bxo" x="90" y="126" width="80" height="24" rx="3"/>
-<text class="s" x="130" y="143" text-anchor="middle">$32.48</text>
-<text class="s" x="20" y="173">path 5</text>
-<rect class="bx" x="90" y="156" width="80" height="24" rx="3"/>
-<text class="s" x="130" y="173" text-anchor="middle">other</text>
-<text class="s m" x="182" y="173">two copies + tax</text>
-<path class="gr" d="M20,194 H460"/>
-<text class="h" x="20" y="218">Majority vote</text>
-<text class="s" x="20" y="244">$32.48</text>
-<rect class="fo" x="90" y="230" width="180" height="18" rx="2"/>
-<text class="s ok" x="278" y="244">3  ← answer</text>
-<text class="s" x="20" y="270">$30.48</text>
-<rect class="fw" x="90" y="256" width="60" height="18" rx="2"/>
-<text class="s" x="158" y="270">1</text>
-<text class="s" x="20" y="296">other</text>
-<rect class="fm" x="90" y="282" width="60" height="18" rx="2"/>
-<text class="s" x="158" y="296">1</text>
-</svg>
-<figcaption>Wrong paths tend to disagree with each other, so the answer most paths share is usually the right one.</figcaption>
-</figure>
-
-Implementation is straightforward:
-
-```python
-import collections
-
-def self_consistent_answer(prompt, model, n_samples=5, temperature=0.7):
-    answers = []
-    for _ in range(n_samples):
-        response = model.generate(prompt, temperature=temperature)
-        answer = extract_final_answer(response)  # parse the answer after "Therefore..."
-        answers.append(answer)
-
-    vote = collections.Counter(answers)
-    return vote.most_common(1)[0][0]
-```
-
-Cost is linear — five samples means five API calls and 5× token cost. In production, trade-off makes sense when correctness matters more than latency or cost. Customer support bot answering greeting? Overkill. Financial calculation deciding refund? Cheap insurance.
-
-Self-consistency treats reasoning like one forward chain with forks. But some problems need active exploration, evaluation, backtracking.
-
-## Tree of Thought: Branching Exploration
-
-Imagine Shelf & Page customer asks: "I want a book that's like a mix of Dune's worldbuilding, the pacing of The Martian, and the emotional depth of A Man Called Ove. What would you recommend?"
-
-Creative reasoning task. No single right answer. Quality depends on exploring multiple possibilities and judging them. Chain-of-thought would give one linear path: "Well, Dune-like worldbuilding suggests sci-fi, Martian pacing suggests humor, A Man Called Ove suggests literary fiction... therefore, Becky Chambers." Reasonable chain. Only one route explored.
-
-**Tree of Thought (ToT)**, introduced by Yao et al. in 2023, treats reasoning as tree. At each step, model generates multiple possible next-thoughts, evaluates promising ones, and keeps exploring best branches. Weak branches get pruned. Breadth-first or depth-first search for reasoning.
-
-```text
-Root: Find a book matching three criteria
-├── Branch A: Start with worldbuilding → sci-fi genre
-│   ├── A1: The Left Hand of Darkness (worldbuilding ✓, pacing ✗)
-│   └── A2: Children of Time (worldbuilding ✓, pacing ✓, emotion ?)
-│       └── Evaluate: pacing is more thriller than humor → partial match
-├── Branch B: Start with emotional depth → literary fiction
-│   ├── B1: The House in the Cerulean Sea (emotion ✓, pacing ✓)
-│   │   └── Evaluate: light worldbuilding, close match → STRONG CANDIDATE
-│   └── B2: Piranesi (emotion ✓, worldbuilding ✓, pacing ?)
-│       └── Evaluate: dreamy pacing, not Martian-style → partial match
-└── Branch C: Start with pacing → fast-paced adventure
-    └── C1: Project Hail Mary (pacing ✓, worldbuilding ✓, emotion ✓)
-        └── Evaluate: strong on all three → BEST CANDIDATE
-```
-
-Tree of Thought costs more than linear CoT — each branch evaluation needs LLM call, and search may touch dozens of branches. Best for search-like problems: puzzles, planning, creative tasks with large solution space where options must be compared.
-
-For most production prompt-engineering work, CoT plus self-consistency gets 90% of value. Tree of Thought is heavy machinery for genuinely complex reasoning. Important to know. Rare to use daily.
+The Game of 24 walkthrough and search strategies: [Reasoning & Inference-Time Scaling](../notes/reasoning-inference-time-scaling.html).
 
 ## System, User, and Assistant: The Role Hierarchy
 

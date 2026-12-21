@@ -16,7 +16,7 @@ flowchart TD
   F --> G["LLN and CLT<br/>why SGD works"]
   E --> H["MLE gives loss functions"]
   H --> I["MAP gives regularization"]
-  I --> J["Bayesian inference<br/>conjugacy, MCMC, VI"]
+  I --> J["Bayesian inference<br/>conjugacy, MCMC, VI (recap)"]
   G --> K["Hypothesis testing<br/>p-values, A/B tests"]
 ```
 
@@ -539,110 +539,11 @@ Gaussian prior says "weights are probably small" and penalizes large values quad
 
 **Fisher information** I(θ) = E[(∂/∂θ log P(X|θ))²] measures how much information data carries about θ. High Fisher information means log-likelihood has sharp curvature — data is informative. **Cramér-Rao bound** says no unbiased estimator can have variance below 1/I(θ). MLE is asymptotically efficient — it hits this bound for large n. One reason MLE dominates: provably optimal in large-sample limit.
 
-## Bayesian Inference — The Full Picture
+## Bayesian Inference (Recap)
 
-### The Workflow: Prior → Likelihood → Posterior
+The Bayesian workflow is three steps: choose a prior P(θ), choose a likelihood P(D|θ), apply Bayes' theorem to get the posterior P(θ|D); when new data arrives, today's posterior becomes tomorrow's prior. When the prior is conjugate to the likelihood the update is arithmetic - add successes and failures to a Beta, counts to a Dirichlet - and the posterior predictive integrates over θ instead of plugging in one value. When it is not conjugate, approximate the posterior: MCMC samples it (Metropolis-Hastings, Gibbs, HMC/NUTS), while variational inference fits a simpler q(θ) by maximizing the ELBO = E_q[log P(D|θ)] - KL(q(θ) || P(θ)), which is also the VAE loss.
 
-Bayesian workflow always has three steps. (1) Choose prior P(θ): beliefs before data. (2) Choose likelihood P(D|θ): how data is generated. (3) Apply Bayes' theorem to get posterior P(θ|D). If new data arrives, current posterior becomes next prior. Sequential updating is one of Bayesian framework's big strengths.
-
-For spam filter: believe spam rate is around 50% but uncertain. Use Beta(2, 2) prior. Observe 100 emails, 45 spam. Posterior becomes Beta(2+45, 2+55) = Beta(47, 57). New posterior mean: 47/104 ≈ 0.452. As more data arrives, uncertainty shrinks and estimate moves toward true rate. Bayesian learning.
-
-<figure class="dg">
-<svg viewBox="0 0 480 290" role="img" aria-label="Beta(2,2) prior is a low wide hump centred at 0.5. After 45 spam out of 100 emails the posterior Beta(47,57) is a tall narrow peak near 0.45.">
-<path class="ln" d="M50,50 V236 H460"/>
-<text class="s m" x="50" y="254" text-anchor="middle">0</text>
-<text class="s m" x="150" y="254" text-anchor="middle">0.25</text>
-<text class="s m" x="250" y="254" text-anchor="middle">0.5</text>
-<text class="s m" x="350" y="254" text-anchor="middle">0.75</text>
-<text class="s m" x="450" y="254" text-anchor="middle">1</text>
-<text class="s m" x="250" y="274" text-anchor="middle">spam rate θ</text>
-<text class="s m" x="56" y="56">density</text>
-<path class="bx" d="M52.0,236 L52.0,235.4 L54.0,234.8 L56.0,234.3 L58.0,233.7 L60.0,233.1 L62.0,232.6 L64.0,232.0 L66.0,231.5 L68.0,231.0 L70.0,230.4 L72.0,229.9 L74.0,229.4 L76.0,228.9 L78.0,228.4 L80.0,227.9 L82.0,227.4 L84.0,226.9 L86.0,226.4 L88.0,225.9 L90.0,225.4 L92.0,225.0 L94.0,224.5 L96.0,224.1 L98.0,223.6 L100.0,223.2 L102.0,222.7 L104.0,222.3 L106.0,221.9 L108.0,221.5 L110.0,221.0 L112.0,220.6 L114.0,220.2 L116.0,219.8 L118.0,219.4 L120.0,219.1 L122.0,218.7 L124.0,218.3 L126.0,217.9 L128.0,217.6 L130.0,217.2 L132.0,216.9 L134.0,216.5 L136.0,216.2 L138.0,215.9 L140.0,215.5 L142.0,215.2 L144.0,214.9 L146.0,214.6 L148.0,214.3 L150.0,214.0 L152.0,213.7 L154.0,213.4 L156.0,213.1 L158.0,212.9 L160.0,212.6 L162.0,212.3 L164.0,212.1 L166.0,211.8 L168.0,211.6 L170.0,211.4 L172.0,211.1 L174.0,210.9 L176.0,210.7 L178.0,210.5 L180.0,210.3 L182.0,210.1 L184.0,209.9 L186.0,209.7 L188.0,209.5 L190.0,209.3 L192.0,209.1 L194.0,209.0 L196.0,208.8 L198.0,208.6 L200.0,208.5 L202.0,208.4 L204.0,208.2 L206.0,208.1 L208.0,208.0 L210.0,207.8 L212.0,207.7 L214.0,207.6 L216.0,207.5 L218.0,207.4 L220.0,207.3 L222.0,207.2 L224.0,207.2 L226.0,207.1 L228.0,207.0 L230.0,207.0 L232.0,206.9 L234.0,206.9 L236.0,206.8 L238.0,206.8 L240.0,206.7 L242.0,206.7 L244.0,206.7 L246.0,206.7 L248.0,206.7 L250.0,206.7 L252.0,206.7 L254.0,206.7 L256.0,206.7 L258.0,206.7 L260.0,206.7 L262.0,206.8 L264.0,206.8 L266.0,206.9 L268.0,206.9 L270.0,207.0 L272.0,207.0 L274.0,207.1 L276.0,207.2 L278.0,207.2 L280.0,207.3 L282.0,207.4 L284.0,207.5 L286.0,207.6 L288.0,207.7 L290.0,207.8 L292.0,208.0 L294.0,208.1 L296.0,208.2 L298.0,208.4 L300.0,208.5 L302.0,208.6 L304.0,208.8 L306.0,209.0 L308.0,209.1 L310.0,209.3 L312.0,209.5 L314.0,209.7 L316.0,209.9 L318.0,210.1 L320.0,210.3 L322.0,210.5 L324.0,210.7 L326.0,210.9 L328.0,211.1 L330.0,211.4 L332.0,211.6 L334.0,211.8 L336.0,212.1 L338.0,212.3 L340.0,212.6 L342.0,212.9 L344.0,213.1 L346.0,213.4 L348.0,213.7 L350.0,214.0 L352.0,214.3 L354.0,214.6 L356.0,214.9 L358.0,215.2 L360.0,215.5 L362.0,215.9 L364.0,216.2 L366.0,216.5 L368.0,216.9 L370.0,217.2 L372.0,217.6 L374.0,217.9 L376.0,218.3 L378.0,218.7 L380.0,219.1 L382.0,219.4 L384.0,219.8 L386.0,220.2 L388.0,220.6 L390.0,221.0 L392.0,221.5 L394.0,221.9 L396.0,222.3 L398.0,222.7 L400.0,223.2 L402.0,223.6 L404.0,224.1 L406.0,224.5 L408.0,225.0 L410.0,225.4 L412.0,225.9 L414.0,226.4 L416.0,226.9 L418.0,227.4 L420.0,227.9 L422.0,228.4 L424.0,228.9 L426.0,229.4 L428.0,229.9 L430.0,230.4 L432.0,231.0 L434.0,231.5 L436.0,232.0 L438.0,232.6 L440.0,233.1 L442.0,233.7 L444.0,234.3 L446.0,234.8 L448.0,235.4 L448.0,236 Z"/>
-<polyline class="ln" fill="none" points="52.0,235.4 54.0,234.8 56.0,234.3 58.0,233.7 60.0,233.1 62.0,232.6 64.0,232.0 66.0,231.5 68.0,231.0 70.0,230.4 72.0,229.9 74.0,229.4 76.0,228.9 78.0,228.4 80.0,227.9 82.0,227.4 84.0,226.9 86.0,226.4 88.0,225.9 90.0,225.4 92.0,225.0 94.0,224.5 96.0,224.1 98.0,223.6 100.0,223.2 102.0,222.7 104.0,222.3 106.0,221.9 108.0,221.5 110.0,221.0 112.0,220.6 114.0,220.2 116.0,219.8 118.0,219.4 120.0,219.1 122.0,218.7 124.0,218.3 126.0,217.9 128.0,217.6 130.0,217.2 132.0,216.9 134.0,216.5 136.0,216.2 138.0,215.9 140.0,215.5 142.0,215.2 144.0,214.9 146.0,214.6 148.0,214.3 150.0,214.0 152.0,213.7 154.0,213.4 156.0,213.1 158.0,212.9 160.0,212.6 162.0,212.3 164.0,212.1 166.0,211.8 168.0,211.6 170.0,211.4 172.0,211.1 174.0,210.9 176.0,210.7 178.0,210.5 180.0,210.3 182.0,210.1 184.0,209.9 186.0,209.7 188.0,209.5 190.0,209.3 192.0,209.1 194.0,209.0 196.0,208.8 198.0,208.6 200.0,208.5 202.0,208.4 204.0,208.2 206.0,208.1 208.0,208.0 210.0,207.8 212.0,207.7 214.0,207.6 216.0,207.5 218.0,207.4 220.0,207.3 222.0,207.2 224.0,207.2 226.0,207.1 228.0,207.0 230.0,207.0 232.0,206.9 234.0,206.9 236.0,206.8 238.0,206.8 240.0,206.7 242.0,206.7 244.0,206.7 246.0,206.7 248.0,206.7 250.0,206.7 252.0,206.7 254.0,206.7 256.0,206.7 258.0,206.7 260.0,206.7 262.0,206.8 264.0,206.8 266.0,206.9 268.0,206.9 270.0,207.0 272.0,207.0 274.0,207.1 276.0,207.2 278.0,207.2 280.0,207.3 282.0,207.4 284.0,207.5 286.0,207.6 288.0,207.7 290.0,207.8 292.0,208.0 294.0,208.1 296.0,208.2 298.0,208.4 300.0,208.5 302.0,208.6 304.0,208.8 306.0,209.0 308.0,209.1 310.0,209.3 312.0,209.5 314.0,209.7 316.0,209.9 318.0,210.1 320.0,210.3 322.0,210.5 324.0,210.7 326.0,210.9 328.0,211.1 330.0,211.4 332.0,211.6 334.0,211.8 336.0,212.1 338.0,212.3 340.0,212.6 342.0,212.9 344.0,213.1 346.0,213.4 348.0,213.7 350.0,214.0 352.0,214.3 354.0,214.6 356.0,214.9 358.0,215.2 360.0,215.5 362.0,215.9 364.0,216.2 366.0,216.5 368.0,216.9 370.0,217.2 372.0,217.6 374.0,217.9 376.0,218.3 378.0,218.7 380.0,219.1 382.0,219.4 384.0,219.8 386.0,220.2 388.0,220.6 390.0,221.0 392.0,221.5 394.0,221.9 396.0,222.3 398.0,222.7 400.0,223.2 402.0,223.6 404.0,224.1 406.0,224.5 408.0,225.0 410.0,225.4 412.0,225.9 414.0,226.4 416.0,226.9 418.0,227.4 420.0,227.9 422.0,228.4 424.0,228.9 426.0,229.4 428.0,229.9 430.0,230.4 432.0,231.0 434.0,231.5 436.0,232.0 438.0,232.6 440.0,233.1 442.0,233.7 444.0,234.3 446.0,234.8 448.0,235.4"/>
-<path class="bxa" d="M150.0,236 L150.0,236.0 L151.0,236.0 L152.0,236.0 L153.0,236.0 L154.0,236.0 L155.0,236.0 L156.0,236.0 L157.0,235.9 L158.0,235.9 L159.0,235.9 L160.0,235.9 L161.0,235.8 L162.0,235.8 L163.0,235.8 L164.0,235.7 L165.0,235.6 L166.0,235.6 L167.0,235.5 L168.0,235.4 L169.0,235.2 L170.0,235.1 L171.0,234.9 L172.0,234.7 L173.0,234.4 L174.0,234.1 L175.0,233.8 L176.0,233.4 L177.0,232.9 L178.0,232.4 L179.0,231.9 L180.0,231.2 L181.0,230.4 L182.0,229.6 L183.0,228.7 L184.0,227.6 L185.0,226.4 L186.0,225.1 L187.0,223.7 L188.0,222.1 L189.0,220.3 L190.0,218.4 L191.0,216.4 L192.0,214.1 L193.0,211.7 L194.0,209.0 L195.0,206.2 L196.0,203.2 L197.0,200.0 L198.0,196.7 L199.0,193.1 L200.0,189.3 L201.0,185.4 L202.0,181.2 L203.0,176.9 L204.0,172.5 L205.0,167.9 L206.0,163.2 L207.0,158.4 L208.0,153.5 L209.0,148.6 L210.0,143.6 L211.0,138.6 L212.0,133.6 L213.0,128.6 L214.0,123.7 L215.0,118.9 L216.0,114.2 L217.0,109.7 L218.0,105.4 L219.0,101.2 L220.0,97.4 L221.0,93.7 L222.0,90.4 L223.0,87.4 L224.0,84.7 L225.0,82.4 L226.0,80.4 L227.0,78.8 L228.0,77.7 L229.0,76.9 L230.0,76.5 L231.0,76.6 L232.0,77.0 L233.0,77.9 L234.0,79.1 L235.0,80.8 L236.0,82.8 L237.0,85.2 L238.0,87.9 L239.0,90.9 L240.0,94.3 L241.0,97.9 L242.0,101.8 L243.0,105.8 L244.0,110.1 L245.0,114.6 L246.0,119.2 L247.0,123.9 L248.0,128.7 L249.0,133.5 L250.0,138.4 L251.0,143.3 L252.0,148.1 L253.0,152.9 L254.0,157.7 L255.0,162.4 L256.0,166.9 L257.0,171.4 L258.0,175.7 L259.0,179.9 L260.0,183.9 L261.0,187.8 L262.0,191.5 L263.0,195.0 L264.0,198.3 L265.0,201.5 L266.0,204.4 L267.0,207.2 L268.0,209.9 L269.0,212.3 L270.0,214.6 L271.0,216.7 L272.0,218.6 L273.0,220.4 L274.0,222.0 L275.0,223.6 L276.0,224.9 L277.0,226.2 L278.0,227.3 L279.0,228.3 L280.0,229.3 L281.0,230.1 L282.0,230.8 L283.0,231.5 L284.0,232.1 L285.0,232.6 L286.0,233.1 L287.0,233.5 L288.0,233.8 L289.0,234.1 L290.0,234.4 L291.0,234.6 L292.0,234.8 L293.0,235.0 L294.0,235.2 L295.0,235.3 L296.0,235.4 L297.0,235.5 L298.0,235.6 L299.0,235.7 L300.0,235.7 L301.0,235.8 L302.0,235.8 L303.0,235.8 L304.0,235.9 L305.0,235.9 L306.0,235.9 L307.0,235.9 L308.0,235.9 L309.0,236.0 L310.0,236.0 L311.0,236.0 L312.0,236.0 L313.0,236.0 L314.0,236.0 L315.0,236.0 L316.0,236.0 L317.0,236.0 L318.0,236.0 L319.0,236.0 L320.0,236.0 L321.0,236.0 L322.0,236.0 L323.0,236.0 L324.0,236.0 L325.0,236.0 L326.0,236.0 L327.0,236.0 L328.0,236.0 L329.0,236.0 L330.0,236.0 L331.0,236.0 L332.0,236.0 L333.0,236.0 L334.0,236.0 L335.0,236.0 L336.0,236.0 L337.0,236.0 L338.0,236.0 L339.0,236.0 L340.0,236.0 L341.0,236.0 L342.0,236.0 L343.0,236.0 L344.0,236.0 L345.0,236.0 L346.0,236.0 L347.0,236.0 L348.0,236.0 L349.0,236.0 L349.0,236 Z"/>
-<polyline class="la" fill="none" points="150.0,236.0 151.0,236.0 152.0,236.0 153.0,236.0 154.0,236.0 155.0,236.0 156.0,236.0 157.0,235.9 158.0,235.9 159.0,235.9 160.0,235.9 161.0,235.8 162.0,235.8 163.0,235.8 164.0,235.7 165.0,235.6 166.0,235.6 167.0,235.5 168.0,235.4 169.0,235.2 170.0,235.1 171.0,234.9 172.0,234.7 173.0,234.4 174.0,234.1 175.0,233.8 176.0,233.4 177.0,232.9 178.0,232.4 179.0,231.9 180.0,231.2 181.0,230.4 182.0,229.6 183.0,228.7 184.0,227.6 185.0,226.4 186.0,225.1 187.0,223.7 188.0,222.1 189.0,220.3 190.0,218.4 191.0,216.4 192.0,214.1 193.0,211.7 194.0,209.0 195.0,206.2 196.0,203.2 197.0,200.0 198.0,196.7 199.0,193.1 200.0,189.3 201.0,185.4 202.0,181.2 203.0,176.9 204.0,172.5 205.0,167.9 206.0,163.2 207.0,158.4 208.0,153.5 209.0,148.6 210.0,143.6 211.0,138.6 212.0,133.6 213.0,128.6 214.0,123.7 215.0,118.9 216.0,114.2 217.0,109.7 218.0,105.4 219.0,101.2 220.0,97.4 221.0,93.7 222.0,90.4 223.0,87.4 224.0,84.7 225.0,82.4 226.0,80.4 227.0,78.8 228.0,77.7 229.0,76.9 230.0,76.5 231.0,76.6 232.0,77.0 233.0,77.9 234.0,79.1 235.0,80.8 236.0,82.8 237.0,85.2 238.0,87.9 239.0,90.9 240.0,94.3 241.0,97.9 242.0,101.8 243.0,105.8 244.0,110.1 245.0,114.6 246.0,119.2 247.0,123.9 248.0,128.7 249.0,133.5 250.0,138.4 251.0,143.3 252.0,148.1 253.0,152.9 254.0,157.7 255.0,162.4 256.0,166.9 257.0,171.4 258.0,175.7 259.0,179.9 260.0,183.9 261.0,187.8 262.0,191.5 263.0,195.0 264.0,198.3 265.0,201.5 266.0,204.4 267.0,207.2 268.0,209.9 269.0,212.3 270.0,214.6 271.0,216.7 272.0,218.6 273.0,220.4 274.0,222.0 275.0,223.6 276.0,224.9 277.0,226.2 278.0,227.3 279.0,228.3 280.0,229.3 281.0,230.1 282.0,230.8 283.0,231.5 284.0,232.1 285.0,232.6 286.0,233.1 287.0,233.5 288.0,233.8 289.0,234.1 290.0,234.4 291.0,234.6 292.0,234.8 293.0,235.0 294.0,235.2 295.0,235.3 296.0,235.4 297.0,235.5 298.0,235.6 299.0,235.7 300.0,235.7 301.0,235.8 302.0,235.8 303.0,235.8 304.0,235.9 305.0,235.9 306.0,235.9 307.0,235.9 308.0,235.9 309.0,236.0 310.0,236.0 311.0,236.0 312.0,236.0 313.0,236.0 314.0,236.0 315.0,236.0 316.0,236.0 317.0,236.0 318.0,236.0 319.0,236.0 320.0,236.0 321.0,236.0 322.0,236.0 323.0,236.0 324.0,236.0 325.0,236.0 326.0,236.0 327.0,236.0 328.0,236.0 329.0,236.0 330.0,236.0 331.0,236.0 332.0,236.0 333.0,236.0 334.0,236.0 335.0,236.0 336.0,236.0 337.0,236.0 338.0,236.0 339.0,236.0 340.0,236.0 341.0,236.0 342.0,236.0 343.0,236.0 344.0,236.0 345.0,236.0 346.0,236.0 347.0,236.0 348.0,236.0 349.0,236.0"/>
-<text class="s m" x="350" y="200.622">prior Beta(2, 2)</text>
-<text class="s ac" x="252.392" y="79.5556">posterior</text>
-<text class="s ac" x="252.392" y="95.5556">Beta(47, 57)</text>
-<text class="s ac" x="252.392" y="111.556">mean ≈ 0.452</text>
-<text class="s mono" x="20" y="22">+45 spam to α, +55 not spam to β</text>
-</svg>
-<figcaption>Adding counts turns a wide, unsure prior into a narrow posterior near 0.45: more data, less doubt.</figcaption>
-</figure>
-
-### Conjugate Priors
-
-Prior is **conjugate** to likelihood if posterior has same form as prior. These cases are analytically tractable — no approximation needed.
-
-| **Likelihood** | **Conjugate Prior** | **Posterior** | **Update Rule** |
-|---|---|---|---|
-| Bernoulli / Binomial | Beta(α, β) | Beta(α+k, β+n-k) | Add successes to α, failures to β |
-| Gaussian (known σ²) | Gaussian(μ₀, σ₀²) | Gaussian(μₙ, σₙ²) | Precision-weighted average of prior and data |
-| Poisson | Gamma(α, β) | Gamma(α+Σxᵢ, β+n) | Add total count to α, sample size to β |
-| Categorical / Multinomial | Dirichlet(α₁,...,αK) | Dirichlet(α₁+c₁,...,αK+cK) | Add observed counts per category |
-
-### Posterior Predictive Distribution
-
-After P(θ|D), predict new data by integrating out parameter: P(x\_new|D) = ∫ P(x\_new|θ)·P(θ|D) dθ. That is **posterior predictive**. Unlike plug-in predictions using one θ, it accounts for parameter uncertainty — if θ is uncertain, predictions widen. Bayesian models give calibrated uncertainty because they know what they don't know.
-
-### Code: Beta-Binomial Bayesian Updating
-
-```python
-import numpy as np
-from scipy.stats import beta as beta_dist
-
-# Bayesian spam filter: estimating the true spam rate
-# True rate (unknown to us): 0.45
-true_spam_rate = 0.45
-
-# Prior: Beta(2, 2) — we mildly believe spam rate is ~50%
-alpha, beta_param = 2.0, 2.0
-print(f"Prior: Beta({alpha:.0f}, {beta_param:.0f}), mean = {alpha/(alpha+beta_param):.3f}\n")
-
-np.random.seed(42)
-batch_sizes = [5, 10, 20, 50, 100, 500]
-total_seen = 0
-
-for batch in batch_sizes:
-    emails = np.random.binomial(1, true_spam_rate, batch)
-    spam_count = emails.sum()
-    not_spam = batch - spam_count
-    total_seen += batch
-    alpha += spam_count
-    beta_param += not_spam
-
-    mean = alpha / (alpha + beta_param)
-    ci_low, ci_high = beta_dist.ppf([0.025, 0.975], alpha, beta_param)
-
-    print(f"After {total_seen:4d} emails ({spam_count:2d} spam in batch): "
-          f"Beta({alpha:.0f}, {beta_param:.0f})  "
-          f"mean={mean:.3f}  95% CI=[{ci_low:.3f}, {ci_high:.3f}]")
-
-print(f"\nTrue rate: {true_spam_rate}  |  Final estimate: {alpha/(alpha+beta_param):.3f}")
-print("The credible interval tightens as evidence accumulates.")
-```
-
-### MCMC: When Conjugacy Isn't Available
-
-Most real models lack conjugate priors. Posterior becomes complicated unnormalized density you cannot integrate analytically. **Markov Chain Monte Carlo (MCMC)** handles this: build Markov chain whose stationary distribution is posterior, run long enough, collected samples approximate posterior.
-
-**Metropolis-Hastings** is simplest MCMC. Each step: propose new parameter value, compute acceptance ratio (ratio of posterior densities), accept or reject probabilistically. Higher posterior probability? Always accept. Lower? Accept sometimes — keeps chain from getting stuck. Accepted samples form approximate posterior.
-
-**Hamiltonian Monte Carlo (HMC)** uses gradients to make smarter proposals — it travels along posterior surface instead of stumbling randomly. HMC explores high-dimensional posteriors much more efficiently. PyMC and Stan use HMC variants (NUTS — No-U-Turn Sampler) underneath.
-
-### Variational Inference → ELBO → VAEs
-
-Variational inference took me three tries to understand. Version that finally clicked:
-
-**Variational Inference (VI)** takes different path from MCMC: instead of sampling from posterior, approximate it with simpler distribution q(θ; φ) and optimize φ so q is as close as possible to true posterior.
-
-"Close" is measured by **KL divergence**: KL(q || p). Minimizing it directly needs true posterior — exact thing we want to find. Trick: maximize **Evidence Lower Bound (ELBO)** instead:
-
-ELBO = E\_q[log P(D|θ)] - KL(q(θ) || P(θ))
-
-First term: approximate posterior should explain data. Second term: approximate posterior should not drift too far from prior. Maximizing ELBO is equivalent to minimizing KL divergence to true posterior.
-
-**VAE loss function** is exactly this. Encoder outputs q(z|x) — approximate posterior over latent variables. Decoder outputs P(x|z) — likelihood. Loss = reconstruction loss (negative log-likelihood) + KL divergence between encoder output and standard Gaussian prior. That is negative ELBO. VAE loss is not ad hoc — it is variational inference with specific approximate-posterior family.
+The full treatment is in [Bayesian Fundamentals](../notes/bayesian-fundamentals.html) and [Probabilistic Models & Inference](../notes/probabilistic-models-inference.html). This section keeps only what the probability foundations need.
 
 ## Hypothesis Testing and A/B Testing
 

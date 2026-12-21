@@ -359,67 +359,16 @@ Short version: pipelines prevent data leakage during cross-validation, and seria
 
 But if not knowing *how* leakage happens, and *why* it is hard to catch, keeps nagging you — keep reading.
 
-## The Leakage Trap
+## The Leakage Trap (Recap)
 
-Here is line of code that looks innocent.
-
-```python
-scaler = StandardScaler()
-X_scaled = scaler.fit_transform(X)        # <-- the trap
-
-X_train, X_test = train_test_split(X_scaled, test_size=0.2)
-```
-
-Scaler fit on *all* data, including test set. Mean and standard deviation now contain information from samples model will later be evaluated on. Test set is no longer independent. Accuracy estimate turns optimistic. You have **data leakage**.
-
-This is one of most common machine-learning mistakes. Frighteningly easy. Code runs. No errors. Model trains. Accuracy looks great — maybe suspiciously great. Problem often appears months later, when production performance misses offline numbers.
-
-Fix: put every preprocessing step *inside* pipeline, let cross-validation handle fitting.
+Fitting a scaler - or an imputer, target encoder or feature selector - on all rows before splitting lets the test set's statistics shape training, so the test score is optimistic. The structural fix is to put every preprocessing step inside a `Pipeline` and let cross-validation fit it on each fold's training part only:
 
 ```python
-from sklearn.model_selection import cross_val_score
-
-pipe = Pipeline([
-    ("scaler", StandardScaler()),
-    ("model", LogisticRegression())
-])
-
+pipe = Pipeline([("scaler", StandardScaler()), ("model", LogisticRegression())])
 scores = cross_val_score(pipe, X, y, cv=5)
 ```
 
-Now, on each of five folds, scaler fits only on training portion of that fold. Validation portion gets scaled with training-fold statistics. No information crosses boundary. Factory picture again: conveyor belt runs inside sealed room for each fold. Validation set never touches assembly line.
-
-<figure class="dg">
-<svg viewBox="0 0 480 322" role="img" aria-label="Trap: the scaler is fit on all rows, so its mean and std include test rows. Fix: inside cross-validation, each fold fits the scaler on its train part only and only transforms the validation part.">
-<defs><marker id="b0304l" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker><marker id="b0304m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
-<text class="h" x="20" y="22">Trap: fit on all X, then split</text>
-<rect class="bx" x="20" y="36" width="352" height="30" rx="0"/>
-<text class="s" x="196" y="56" text-anchor="middle">train 80%</text>
-<rect class="bxw" x="372" y="36" width="88" height="30" rx="0"/>
-<text class="s wa" x="416" y="56" text-anchor="middle">test 20%</text>
-<path class="lw" d="M240,66 V86" marker-end="url(#b0304l)"/>
-<path class="lw" d="M416,66 V80 H300 V86" marker-end="url(#b0304l)"/>
-<rect class="bxw" x="180" y="88" width="140" height="30" rx="5"/><text class="s" x="250" y="107.2" text-anchor="middle">scaler mean, std</text>
-<text class="s wa" x="330" y="108">holds test info</text>
-<line class="gr" x1="20" y1="136" x2="460" y2="136"/>
-<text class="h" x="20" y="160">Fix: cross_val_score(pipe, X, y, cv=5)</text>
-<text class="s m" x="20" y="184">one fold:</text>
-<rect class="bxo" x="20" y="194" width="352" height="30" rx="0"/>
-<text class="s" x="196" y="214" text-anchor="middle">fold train part</text>
-<rect class="bx" x="372" y="194" width="88" height="30" rx="0"/>
-<text class="s" x="416" y="214" text-anchor="middle">val</text>
-<path class="lo" d="M196,224 V254" marker-end="url(#b0304m)"/>
-<rect class="bxo" x="126" y="256" width="140" height="30" rx="5"/><text class="s" x="196" y="275.2" text-anchor="middle">scaler.fit</text>
-<path class="lo" d="M266,271 H416 V226" marker-end="url(#b0304m)"/>
-<text class="s ok" x="290" y="264">transform only</text>
-<text class="s m" x="20" y="312">repeated in each of 5 folds; val never fits</text>
-</svg>
-<figcaption>Fit on everything and the test rows shape the scaler; inside a pipeline each fold fits on its own train part.</figcaption>
-</figure>
-
-This gets more dangerous with fancier preprocessing. Target encoding — replacing categories with target mean — leaks especially easily. If encoder sees test labels during fitting, it encodes test-set categories with their own outcomes. Circular. Pipeline enforces discipline: `.fit()` sees training data only. Full stop.
-
-For time-series data, same discipline applies to split strategy. `KFold` shuffles randomly, so future data can leak into training folds. Use `TimeSeriesSplit` instead. It respects temporal order. Train on past. Evaluate on future.
+For time-ordered data use `TimeSeriesSplit`, not shuffled `KFold`. The full taxonomy - train-test contamination, target, temporal and preprocessing leakage - plus the audit checklist is in [ML Overview & Workflow](../notes/ml-overview-workflow.html).
 
 ## Tuning Across the Entire Chain
 
