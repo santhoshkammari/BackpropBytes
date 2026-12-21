@@ -2544,10 +2544,16 @@
        "kind": "topic",
        "id": "t109",
        "title": "Hypothesis testing",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/109-hypothesis-testing.html",
+       "source": "content/pages/109.md",
+       "deep_dives": [
+        {
+         "title": "109 — Hypothesis testing",
+         "url": "topics/t109-hypothesis-testing.html",
+         "source": "content/topics/t109-hypothesis-testing/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7625,6 +7631,7 @@
   "notes/sequential-models-probabilistic-programming-languages.html",
   "notes/gaussian-processes-bayesian-optimization.html",
   "notes/probabilistic-bayesian-ml-nice-to-know-probabilistic-bayesian-ml.html",
+  "learn/109-hypothesis-testing.html",
   "notes/mathematical-foundations-nice-to-know-mathematical-foundations.html",
   "notes/ml-overview-workflow.html",
   "notes/scikit-learn.html",
