@@ -3780,10 +3780,16 @@
        "kind": "topic",
        "id": "t200",
        "title": "Regularization",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/200-regularization.html",
+       "source": "content/pages/200.md",
+       "deep_dives": [
+        {
+         "title": "200 — Regularization",
+         "url": "topics/233-regularization.html",
+         "source": "content/topics/233-regularization/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7660,6 +7666,7 @@
   "notes/pytorch-training.html",
   "notes/frameworks-tensorflow-keras-jax.html",
   "notes/optimization-algorithms-schedules.html",
+  "learn/200-regularization.html",
   "notes/training-techniques-normalization-regularization-gradients.html",
   "notes/training-debugging-stability.html",
   "notes/scaling-efficiency.html",
