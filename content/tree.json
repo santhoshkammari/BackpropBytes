@@ -1893,10 +1893,16 @@
        "kind": "topic",
        "id": "t56",
        "title": "Shortest paths",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/56-shortest-paths.html",
+       "source": "content/pages/56.md",
+       "deep_dives": [
+        {
+         "title": "Shortest paths",
+         "url": "topics/t056-shortest-paths.html",
+         "source": "content/topics/t056-shortest-paths/report.md"
+        }
+       ]
       }
      ]
     },
@@ -7614,6 +7620,7 @@
   "learn/44-stacks-queues.html",
   "learn/45-two-pointers.html",
   "learn/46-sliding-window.html",
+  "learn/56-shortest-paths.html",
   "notes/mathematical-notation.html",
   "notes/linear-algebra.html",
   "notes/calculus.html",
