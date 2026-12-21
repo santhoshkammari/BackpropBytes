@@ -4688,6 +4688,21 @@
        "deep_dives": []
       },
       {
+       "kind": "topic",
+       "id": "t615",
+       "title": "Document AI and layout analysis",
+       "status": "done",
+       "url": "learn/615-document-ai-and-layout-analysis.html",
+       "source": "content/pages/615.md",
+       "deep_dives": [
+        {
+         "title": "615 — Document AI and Layout Analysis",
+         "url": "topics/615-document-ai-and-layout-analysis.html",
+         "source": "content/topics/615-document-ai-and-layout-analysis/report.md"
+        }
+       ]
+      },
+      {
        "kind": "read",
        "id": "read-ch09-05",
        "title": "Detection & Segmentation",
@@ -7675,6 +7690,7 @@
   "notes/architecture-evolution.html",
   "notes/transfer-learning.html",
   "notes/image-augmentation.html",
+  "learn/615-document-ai-and-layout-analysis.html",
   "notes/detection-segmentation.html",
   "notes/modern-vision.html",
   "notes/cnns-computer-vision-nice-to-know-cnns-computer-vision.html",
