@@ -197,7 +197,7 @@ Status: ✅ Done · 🟡 In progress · ⬜ Todo
 | 189 | 05 Deep Learning | PyTorch & the Training Loop | Autograd in PyTorch | ⬜ Todo |
 | 190 | 05 Deep Learning | PyTorch & the Training Loop | nn.Module | ⬜ Todo |
 | 191 | 05 Deep Learning | PyTorch & the Training Loop | Data pipeline | ⬜ Todo |
-| 192 | 05 Deep Learning | PyTorch & the Training Loop | The training loop | ⬜ Todo |
+| 192 | 05 Deep Learning | PyTorch & the Training Loop | The training loop | ✅ Done |
 | 193 | 05 Deep Learning | PyTorch & the Training Loop | Performance & memory | ⬜ Todo |
 | 194 | 05 Deep Learning | PyTorch & the Training Loop | Practice & tooling | ⬜ Todo |
 | 195 | 05 Deep Learning | Optimization — Optimizers & Learning-Rate Schedules | Optimization theory: landscapes & convexity | ⬜ Todo |
