@@ -4605,10 +4605,16 @@
        "kind": "topic",
        "id": "t268",
        "title": "Transfer learning",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/268-transfer-learning.html",
+       "source": "content/pages/268.md",
+       "deep_dives": [
+        {
+         "title": "268 — Transfer learning",
+         "url": "topics/268-transfer-learning.html",
+         "source": "content/topics/268-transfer-learning/report.md"
+        }
+       ]
       },
       {
        "kind": "read",
@@ -7673,6 +7679,7 @@
   "notes/sequence-models-attention-nice-to-know-the-transformer-variant-zoo.html",
   "notes/cnn-building-blocks.html",
   "notes/architecture-evolution.html",
+  "learn/268-transfer-learning.html",
   "notes/transfer-learning.html",
   "notes/image-augmentation.html",
   "notes/detection-segmentation.html",
