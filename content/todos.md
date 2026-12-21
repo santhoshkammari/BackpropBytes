@@ -164,7 +164,7 @@ Status: ✅ Done · 🟡 In progress · ⬜ Todo
 | 156 | 04 Classical Machine Learning | Trees & Ensembles | Stacking & ensembles in production | ⬜ Todo |
 | 157 | 04 Classical Machine Learning | Time Series & Survival | Classical statistical forecasting | ⬜ Todo |
 | 158 | 04 Classical Machine Learning | Time Series & Survival | The ML reframe | ⬜ Todo |
-| 159 | 04 Classical Machine Learning | Time Series & Survival | Honest evaluation & production | ⬜ Todo |
+| 159 | 04 Classical Machine Learning | Time Series & Survival | Honest evaluation & production | ✅ Done |
 | 160 | 04 Classical Machine Learning | Time Series & Survival | Survival analysis | ⬜ Todo |
 | 161 | 04 Classical Machine Learning | Unsupervised & Representation Learning | Clustering foundations & k-means | ⬜ Todo |
 | 162 | 04 Classical Machine Learning | Unsupervised & Representation Learning | Density-based lineage (DBSCAN → OPTICS → HDBSCAN) | ⬜ Todo |
