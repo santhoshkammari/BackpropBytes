@@ -3661,10 +3661,16 @@
        "kind": "topic",
        "id": "t191",
        "title": "Data pipeline",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/191-data-pipeline.html",
+       "source": "content/pages/191.md",
+       "deep_dives": [
+        {
+         "title": "191 — Data pipeline",
+         "url": "topics/191-data-pipeline.html",
+         "source": "content/topics/191-data-pipeline/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7657,6 +7663,7 @@
   "notes/loss-functions.html",
   "notes/training-stability.html",
   "notes/backpropagation.html",
+  "learn/191-data-pipeline.html",
   "notes/pytorch-training.html",
   "notes/frameworks-tensorflow-keras-jax.html",
   "notes/optimization-algorithms-schedules.html",
