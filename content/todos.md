@@ -74,7 +74,7 @@ Status: ✅ Done · 🟡 In progress · ⬜ Todo
 | 66 | 02 Data Structures & Algorithms (Coding Interviews) | Interview Patterns & Practice | Recognition & execution | ⬜ Todo |
 | 67 | 02 Data Structures & Algorithms (Coding Interviews) | Interview Patterns & Practice | ML-flavored coding | ⬜ Todo |
 | 68 | 03 Mathematical Foundations | Notation & Functions | Reading mathematical notation | ⬜ Todo |
-| 69 | 03 Mathematical Foundations | Notation & Functions | Functions | ⬜ Todo |
+| 69 | 03 Mathematical Foundations | Notation & Functions | Functions | ✅ Done |
 | 70 | 03 Mathematical Foundations | Linear Algebra: Vectors, Matrices & Structure | Vectors | ⬜ Todo |
 | 71 | 03 Mathematical Foundations | Linear Algebra: Vectors, Matrices & Structure | Matrices as transformations | ⬜ Todo |
 | 72 | 03 Mathematical Foundations | Linear Algebra: Vectors, Matrices & Structure | Matrix multiplication: mechanics and compute | ⬜ Todo |

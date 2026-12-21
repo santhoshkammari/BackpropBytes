@@ -2027,7 +2027,13 @@
    "title": "03 Mathematical Foundations",
    "url": "parts/03-mathematical-foundations.html",
    "syllabus": "syllabus/03-mathematical-foundations.html",
-   "deep_dives": [],
+   "deep_dives": [
+    {
+     "title": "069 — Functions",
+     "url": "topics/t069-functions.html",
+     "source": "content/topics/t069-functions/report.md"
+    }
+   ],
    "sections": [
     {
      "id": "s3_0",
@@ -2047,9 +2053,9 @@
        "kind": "topic",
        "id": "t69",
        "title": "Functions",
-       "status": "up",
-       "url": null,
-       "source": null,
+       "status": "done",
+       "url": "learn/69-functions.html",
+       "source": "content/pages/69.md",
        "deep_dives": []
       },
       {
@@ -7614,6 +7620,7 @@
   "learn/44-stacks-queues.html",
   "learn/45-two-pointers.html",
   "learn/46-sliding-window.html",
+  "learn/69-functions.html",
   "notes/mathematical-notation.html",
   "notes/linear-algebra.html",
   "notes/calculus.html",
