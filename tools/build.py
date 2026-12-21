@@ -14,7 +14,7 @@ Inputs (all under content/):
 The map of every page (parts > sections > topics, long reads, guides; reading order; redirects)
 comes from tools/tree.py and is written to content/tree.json and to the site as tree.json.
 """
-import html, json, os, re, sys
+import glob, html, json, os, re, sys
 import markdown
 import time
 # Version tag added to our CSS/JS links so browsers fetch new files after each deploy.
@@ -115,6 +115,27 @@ done_pages = [t for t in topics if t["page"]]
 reads_in = lambda p, s: [r for r in reads if r["part"] == p and r["section"] == s]
 guides_in = lambda p, s: [g for g in guides if g["part"] == p and g["section"] == s]
 pos = {u: i for i, (_, u) in enumerate(order)}
+
+
+# ---------------- practice notebooks (notebooks/<NN>/manifest.json) ----------------
+# One runnable notebook per section. The part page links it with an "Open in Colab" badge.
+def load_notebooks(root, sections_of):
+    out = {}
+    known = {(p, s) for p in sections_of for s in sections_of[p]}
+    for mf in sorted(glob.glob(os.path.join(root, "notebooks", "*", "manifest.json"))):
+        m = json.load(open(mf, encoding="utf-8"))
+        part_dir = os.path.basename(os.path.dirname(mf))
+        base = "https://colab.research.google.com/github/%s/blob/%s/notebooks/%s/" % (
+            m["repo"], m.get("branch", "main"), part_dir)
+        for n in m["notebooks"]:
+            if (m["part"], n["section"]) not in known:
+                print("notebooks: no section %r in %s" % (n["section"], m["part"]))
+                continue
+            out[(m["part"], n["section"])] = dict(file=n["file"], url=base + n["file"])
+    return out
+
+
+NOTEBOOKS = load_notebooks(os.path.dirname(os.path.abspath(SRC)), sections_of)
 
 
 def prev_next(url):
@@ -274,6 +295,11 @@ ul.rows li>a:hover{background:var(--band);color:var(--ink)}ul.rows li.up>span{co
 .chips a{color:var(--fg)}
 .btn,.chips a.pri{display:inline-flex;align-items:center;gap:.5em;font:500 14px/1 var(--mono);padding:11px 16px 12px;border-radius:999px;border:1px solid var(--accent);background:var(--accent);color:var(--on-accent);text-decoration:none;transition:background-color .2s,color .2s,border-color .2s}
 .btn:hover,.chips a.pri:hover{background:var(--fg);border-color:var(--fg);color:var(--bg)}
+.nbl{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:-2px 0 14px}
+.nb{display:inline-flex;align-items:center;gap:.5em;font:500 12.5px/1 var(--mono);padding:7px 13px;border-radius:999px;border:1px solid var(--accent);background:var(--accbg);color:var(--accent);text-decoration:none}
+.nb::before{content:"▶";font-size:9px}
+.nb:hover{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.nbl .muted{font-size:12px}
 .note{border:1px solid var(--faint);border-left:3px solid var(--rule);border-radius:6px;padding:12px 16px;background:var(--band);font-size:13px}
 /* article */
 article{font-size:15px;line-height:1.7;overflow-wrap:break-word}
@@ -622,7 +648,12 @@ for pi, p in enumerate(parts):
          + (f" · <a href='../{syllabus[p]['url']}'>full syllabus ({syllabus[p]['count']} subtopics)</a>" if p in syllabus else "")
          + f"</p><div class='bar'><i style='width:{pct}%'></i></div>"]
     for s in sections_of[p]:
-        b.append(f"<h2 id='{slug(s)}'>{esc(s)}</h2><ul class='rows'>")
+        b.append(f"<h2 id='{slug(s)}'>{esc(s)}</h2>")
+        nbk = NOTEBOOKS.get((p, s))
+        if nbk:
+            b.append(f"<p class='nbl'><a class='nb' href='{nbk['url']}' target='_blank' rel='noopener'>Open in Colab</a>"
+                     f"<span class='muted'>practice notebook · {esc(nbk['file'])}</span></p>")
+        b.append("<ul class='rows'>")
         for t in [x for x in ts if x["section"] == s]:
             lab = {"done": "Done", "wip": "In progress", "up": "Upcoming"}[t["status"]]
             inner = f"<span class='n'>{t['id']}</span><span>{esc(t['task'])}</span><span class='b {t['status']}'>{lab}</span>"
