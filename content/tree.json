@@ -5141,10 +5141,16 @@
        "kind": "topic",
        "id": "t310",
        "title": "Beyond entities",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/310-beyond-entities.html",
+       "source": "content/pages/310.md",
+       "deep_dives": [
+        {
+         "title": "t310 — Beyond entities",
+         "url": "topics/t310-beyond-entities.html",
+         "source": "content/topics/t310-beyond-entities/report.md"
+        }
+       ]
       }
      ]
     },
@@ -7682,6 +7688,7 @@
   "notes/text-pipeline-from-raw-text-to-features.html",
   "notes/embeddings-tokenization.html",
   "notes/the-nlp-task-landscape.html",
+  "learn/310-beyond-entities.html",
   "notes/text-generation-and-translation.html",
   "notes/natural-language-processing-nice-to-know-natural-language-processing.html",
   "notes/llm-training-pretraining-scaling-fundamentals.html",
