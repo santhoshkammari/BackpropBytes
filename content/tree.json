@@ -1841,10 +1841,16 @@
        "kind": "topic",
        "id": "t51",
        "title": "Binary trees & BSTs",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/51-binary-trees-bsts.html",
+       "source": "content/pages/51.md",
+       "deep_dives": [
+        {
+         "title": "51 — Binary trees & BSTs",
+         "url": "topics/t051-binary-trees-and-bsts.html",
+         "source": "content/topics/t051-binary-trees-and-bsts/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7614,6 +7620,7 @@
   "learn/44-stacks-queues.html",
   "learn/45-two-pointers.html",
   "learn/46-sliding-window.html",
+  "learn/51-binary-trees-bsts.html",
   "notes/mathematical-notation.html",
   "notes/linear-algebra.html",
   "notes/calculus.html",
