@@ -4512,10 +4512,16 @@
        "kind": "topic",
        "id": "t261",
        "title": "What the stack learns",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/261-what-the-stack-learns.html",
+       "source": "content/pages/261.md",
+       "deep_dives": [
+        {
+         "title": "261 — What the stack learns",
+         "url": "topics/261-what-the-stack-learns.html",
+         "source": "content/topics/261-what-the-stack-learns/report.md"
+        }
+       ]
       },
       {
        "kind": "read",
@@ -7671,6 +7677,7 @@
   "notes/state-space-models-mamba.html",
   "notes/interpretability-efficient-architectures.html",
   "notes/sequence-models-attention-nice-to-know-the-transformer-variant-zoo.html",
+  "learn/261-what-the-stack-learns.html",
   "notes/cnn-building-blocks.html",
   "notes/architecture-evolution.html",
   "notes/transfer-learning.html",

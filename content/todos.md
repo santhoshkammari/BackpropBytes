@@ -266,7 +266,7 @@ Status: ✅ Done · 🟡 In progress · ⬜ Todo
 | 258 | 07 Computer Vision | Image as Tensor → Convolution → Building Blocks | Why convolution | ⬜ Todo |
 | 259 | 07 Computer Vision | Image as Tensor → Convolution → Building Blocks | Shape arithmetic | ⬜ Todo |
 | 260 | 07 Computer Vision | Image as Tensor → Convolution → Building Blocks | The blocks | ⬜ Todo |
-| 261 | 07 Computer Vision | Image as Tensor → Convolution → Building Blocks | What the stack learns | ⬜ Todo |
+| 261 | 07 Computer Vision | Image as Tensor → Convolution → Building Blocks | What the stack learns | ✅ Done |
 | 262 | 07 Computer Vision | Backbones — the Architecture Lineage | The Running Thread: Building a Photo Organizer | ⬜ Todo |
 | 263 | 07 Computer Vision | Backbones — the Architecture Lineage | The Full Timeline | ⬜ Todo |
 | 264 | 07 Computer Vision | Backbones — the Architecture Lineage | CNN lineage (depth → width → shortcuts → efficiency → modernised) | ⬜ Todo |
