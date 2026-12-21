@@ -3884,10 +3884,16 @@
        "kind": "topic",
        "id": "t209",
        "title": "Parallelism lineage: DP → DDP → ZeRO/FSDP → tensor/pipeline → 3D/4D",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/209-parallelism-lineage-dp-ddp-zero-fsdp-tensor-pipeline-3d-4d.html",
+       "source": "content/pages/209.md",
+       "deep_dives": [
+        {
+         "title": "233 — Parallelism lineage: DP → DDP → ZeRO/FSDP → tensor/pipeline → 3D/4D",
+         "url": "topics/233-parallelism-lineage.html",
+         "source": "content/topics/233-parallelism-lineage/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7662,6 +7668,7 @@
   "notes/optimization-algorithms-schedules.html",
   "notes/training-techniques-normalization-regularization-gradients.html",
   "notes/training-debugging-stability.html",
+  "learn/209-parallelism-lineage-dp-ddp-zero-fsdp-tensor-pipeline-3d-4d.html",
   "notes/scaling-efficiency.html",
   "notes/training-deep-networks-nice-to-know-training-deep-networks.html",
   "notes/recurrent-models-rnn-lstm-gru.html",
