@@ -4664,10 +4664,16 @@
        "kind": "topic",
        "id": "t272",
        "title": "One-stage lineage: YOLO, SSD, RetinaNet",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/272-one-stage-lineage-yolo-ssd-retinanet.html",
+       "source": "content/pages/272.md",
+       "deep_dives": [
+        {
+         "title": "272 — One-stage lineage: YOLO, SSD, RetinaNet",
+         "url": "topics/t272-one-stage-yolo-ssd-retinanet.html",
+         "source": "content/topics/t272-one-stage-yolo-ssd-retinanet/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7675,6 +7681,7 @@
   "notes/architecture-evolution.html",
   "notes/transfer-learning.html",
   "notes/image-augmentation.html",
+  "learn/272-one-stage-lineage-yolo-ssd-retinanet.html",
   "notes/detection-segmentation.html",
   "notes/modern-vision.html",
   "notes/cnns-computer-vision-nice-to-know-cnns-computer-vision.html",
