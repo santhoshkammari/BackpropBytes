@@ -5166,10 +5166,16 @@
        "kind": "topic",
        "id": "t312",
        "title": "Summarization — Pruning vs. Rewriting",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/312-summarization-pruning-vs-rewriting.html",
+       "source": "content/pages/312.md",
+       "deep_dives": [
+        {
+         "title": "Summarization: pruning vs. rewriting",
+         "url": "topics/312-summarization-pruning-vs-rewriting.html",
+         "source": "content/topics/312-summarization-pruning-vs-rewriting/report.md"
+        }
+       ]
       }
      ]
     },
@@ -7682,6 +7688,7 @@
   "notes/text-pipeline-from-raw-text-to-features.html",
   "notes/embeddings-tokenization.html",
   "notes/the-nlp-task-landscape.html",
+  "learn/312-summarization-pruning-vs-rewriting.html",
   "notes/text-generation-and-translation.html",
   "notes/natural-language-processing-nice-to-know-natural-language-processing.html",
   "notes/llm-training-pretraining-scaling-fundamentals.html",
