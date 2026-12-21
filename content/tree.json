@@ -2631,10 +2631,16 @@
        "kind": "topic",
        "id": "t117",
        "title": "Statistics interview playbook",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/117-statistics-interview-playbook.html",
+       "source": "content/pages/117.md",
+       "deep_dives": [
+        {
+         "title": "117 — Statistics Interview Playbook",
+         "url": "topics/117-statistics-interview-playbook.html",
+         "source": "content/topics/117-statistics-interview-playbook/report.md"
+        }
+       ]
       }
      ]
     }
@@ -7626,6 +7632,7 @@
   "notes/gaussian-processes-bayesian-optimization.html",
   "notes/probabilistic-bayesian-ml-nice-to-know-probabilistic-bayesian-ml.html",
   "notes/mathematical-foundations-nice-to-know-mathematical-foundations.html",
+  "learn/117-statistics-interview-playbook.html",
   "notes/ml-overview-workflow.html",
   "notes/scikit-learn.html",
   "notes/bias-variance-overfitting.html",
