@@ -293,6 +293,16 @@ article details[open]>summary::after,details.ans[open]>summary::after{content:"�
 article details[open]>summary{border-bottom:1px solid var(--faint);margin-bottom:10px}
 .pn{display:flex;gap:16px;margin-top:48px}.pn a{flex:1;min-width:0;overflow-wrap:anywhere;border:1px solid var(--faint);border-radius:6px;padding:12px 16px;color:var(--fg);background:var(--band);text-decoration:none;font-size:14px}
 .pn a small{display:block;color:var(--mut);font-size:11px;text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px}.pn a.nx{text-align:right}.pn a:hover{border-color:var(--mark);color:var(--ink)}
+/* keyboard shortcuts */
+#keys{margin:auto;width:min(420px,calc(100vw - 32px));border:1px solid var(--mark);border-radius:8px;background:var(--bg);color:var(--fg);padding:22px 24px;box-shadow:0 24px 64px rgba(0,0,0,.45)}
+#keys::backdrop{background:rgba(0,0,0,.5);backdrop-filter:blur(3px)}
+#keys b{display:block;font:400 26px/1.1 var(--serif);margin:0 0 16px}
+#keys dl{display:grid;grid-template-columns:auto 1fr;gap:8px 18px;margin:0;font-size:13px}
+#keys dt{white-space:nowrap}#keys dd{margin:0;color:var(--mut)}
+#keys kbd{font:500 11px/1.4 var(--mono);border:1px solid var(--mark);border-bottom-width:2px;border-radius:4px;padding:2px 6px;background:var(--band);color:var(--fg)}
+#keys small{display:block;margin-top:16px;color:var(--mut);font-size:11.5px}
+#keys .kx{position:absolute;top:10px;right:10px;width:28px;height:28px;border:1px solid var(--mark);border-radius:50%;background:none;color:var(--fg);font:inherit;line-height:1;cursor:pointer}
+#keys .kx:hover{border-color:var(--rule);color:var(--ink)}
 .mermaid,pre.mermaid{background:none!important;border:0!important;padding:8px 0!important;margin:1.4em 0;overflow-x:auto;text-align:center}
 .mermaid svg,pre.mermaid svg{max-width:none!important;height:auto}
 article svg,article .dg{max-width:100%}
@@ -398,6 +408,28 @@ if(q){q.addEventListener('input',run);q.addEventListener('focus',run);
  q.addEventListener('keydown',function(ev){if(ev.key==='Enter'){var a=box.querySelector('a[href]');if(a)location.href=a.href}});
  document.addEventListener('click',function(ev){if(!ev.target.closest('.sbox'))box.style.display='none'});
  document.addEventListener('keydown',function(ev){if(ev.key==='/'&&document.activeElement!==q){ev.preventDefault();q.focus()}if(ev.key==='Escape'){box.style.display='none';q.blur()}})}
+/* ---- keyboard shortcuts ---- */
+function typing(ev){var t=ev.target;return t&&(t.isContentEditable||t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.tagName==='SELECT')}
+function go(sel){var a=document.querySelector('.pn '+sel);if(a){location.href=a.href;return true}return false}
+var KS=[['j →','next page'],['k ←','previous page'],['t','toggle theme'],['/','search'],['?','this help'],['Esc','close']];
+function kb(s){return s.split(' ').map(function(k){return '<kbd>'+k+'</kbd>'}).join(' ')}
+function help(){
+ var d=document.getElementById('keys');
+ if(!d){d=document.createElement('dialog');d.id='keys';d.setAttribute('aria-label','Keyboard shortcuts');
+  d.innerHTML='<b>Keyboard shortcuts</b><dl>'+KS.map(function(x){return '<dt>'+kb(x[0])+'</dt><dd>'+x[1]+'</dd>'}).join('')+'</dl><small>Shortcuts pause while you type in a box.</small><button class="kx" aria-label="Close">×</button>';
+  document.body.appendChild(d);
+  d.addEventListener('click',function(ev){if(ev.target===d||ev.target.closest('.kx'))d.close()})}
+ if(d.open)d.close();else d.showModal()
+}
+document.addEventListener('keydown',function(ev){
+ if(ev.ctrlKey||ev.metaKey||ev.altKey||typing(ev))return;
+ var d=document.querySelector('dialog[open]');
+ if(d){if(ev.key==='?'||ev.key==='Escape')d.close();return}
+ if(ev.key==='j'||ev.key==='ArrowRight'){if(go('a.nx'))ev.preventDefault()}
+ else if(ev.key==='k'||ev.key==='ArrowLeft'){if(go('a:not(.nx)'))ev.preventDefault()}
+ else if(ev.key==='t'){if(tb)tb.click()}
+ else if(ev.key==='?'){ev.preventDefault();help()}
+});
 /* ---- hero background graph ---- */
 var cv=document.getElementById('bg');
 var cx0=cv&&cv.getContext&&cv.getContext('2d');
