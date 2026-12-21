@@ -2364,10 +2364,16 @@
        "kind": "topic",
        "id": "t95",
        "title": "Fisher information & efficiency",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/95-fisher-information-efficiency.html",
+       "source": "content/pages/95.md",
+       "deep_dives": [
+        {
+         "title": "095 — Fisher information & efficiency",
+         "url": "topics/t095-fisher-information-efficiency.html",
+         "source": "content/topics/t095-fisher-information-efficiency/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7620,6 +7626,7 @@
   "notes/optimization.html",
   "notes/probability-statistics.html",
   "notes/information-theory.html",
+  "learn/95-fisher-information-efficiency.html",
   "notes/bayesian-fundamentals.html",
   "notes/probabilistic-models-inference.html",
   "notes/sequential-models-probabilistic-programming-languages.html",

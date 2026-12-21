@@ -100,7 +100,7 @@ Status: ✅ Done · 🟡 In progress · ⬜ Todo
 | 92 | 03 Mathematical Foundations | Information Theory: Entropy → Cross-Entropy → KL → Mutual Information | Mutual information | ⬜ Todo |
 | 93 | 03 Mathematical Foundations | Information Theory: Entropy → Cross-Entropy → KL → Mutual Information | Coding & channels | ⬜ Todo |
 | 94 | 03 Mathematical Foundations | Estimation & Bayesian Inference: MLE → MAP → Full Posterior | Maximum likelihood | ⬜ Todo |
-| 95 | 03 Mathematical Foundations | Estimation & Bayesian Inference: MLE → MAP → Full Posterior | Fisher information & efficiency | ⬜ Todo |
+| 95 | 03 Mathematical Foundations | Estimation & Bayesian Inference: MLE → MAP → Full Posterior | Fisher information & efficiency | ✅ Done |
 | 96 | 03 Mathematical Foundations | Estimation & Bayesian Inference: MLE → MAP → Full Posterior | Bayes' theorem | ⬜ Todo |
 | 97 | 03 Mathematical Foundations | Estimation & Bayesian Inference: MLE → MAP → Full Posterior | Bayesian inference in practice | ⬜ Todo |
 | 98 | 03 Mathematical Foundations | Probabilistic Models & Approximate Inference | Graphical models | ⬜ Todo |
