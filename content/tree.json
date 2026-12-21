@@ -3688,10 +3688,16 @@
        "kind": "topic",
        "id": "t194",
        "title": "Practice & tooling",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/194-practice-tooling.html",
+       "source": "content/pages/194.md",
+       "deep_dives": [
+        {
+         "title": "194 — Practice & tooling",
+         "url": "topics/194-practice-and-tooling.html",
+         "source": "content/topics/194-practice-and-tooling/report.md"
+        }
+       ]
       },
       {
        "kind": "read",
@@ -7657,6 +7663,7 @@
   "notes/loss-functions.html",
   "notes/training-stability.html",
   "notes/backpropagation.html",
+  "learn/194-practice-tooling.html",
   "notes/pytorch-training.html",
   "notes/frameworks-tensorflow-keras-jax.html",
   "notes/optimization-algorithms-schedules.html",
