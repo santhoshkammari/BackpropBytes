@@ -1,4 +1,4 @@
-# 052 — Training loop stability (report)
+# 052 — Training loop stability
 
 **Part:** Python & Scientific Computing
 **Status:** research phase done
@@ -246,14 +246,11 @@ Backpropagation composes per-layer Jacobian matrices. The gradient reaching laye
 - Clipping is the insurance. (checked)
 - The value of warmup is the sharpness reduction. (checked)
 
-## 4. Remaining gaps (unavoidable at this scale)
+## 4. Not covered on this page
 
-- Data normalization and distribution shift: only short notes; future work.
-- Heavy different knowledge for every one technique is a "deep dive" past attention.
-- The exact proof of "clipping is safe for smooth loss functions" (Lipschitz bound) needs a research paper (C. Xie et al.) found in the thicker literature. The report mentions only that.
-- A few more高科 tests (e.g., "does clipping by norm always hold direction?") are drawn too see the note.
-- The simulation in the machine learning handbook: verify the mechanism with a real experiment. The report does not do that.
-- The learning-rate schedule: needs to be empirically tested today!
+- Data normalization and distribution shift: only touched here.
+- The proof that clipping is safe for smooth loss functions (the Lipschitz bound): it needs a research paper. This page only names the claim.
+- No experiment was run for this page. The mechanisms and the learning-rate advice come from the sources and were not tested here.
 
 ## 5. Sources list (full)
 

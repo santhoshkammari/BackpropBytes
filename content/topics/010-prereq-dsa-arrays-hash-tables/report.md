@@ -159,9 +159,8 @@ CPython's three fundamental containers — `list` (dynamic array), `dict` (compa
 - Growth factors across languages: CPython 1.125, Java 1.5, Go 1.25–2, Rust 2, CDeque-style 2.
 
 ## Questions I still have (open)
-- CPython 3.13+ where `py_list_resize`'s modern version handles the `+3` tight overallocation: is there a newer Wikipedia blob still correct?
+- CPython 3.13+ where `py_list_resize`'s modern version handles the `+3` tight overallocation: is the formula in Wikipedia still correct?
 - The "100µs/1000 needles" performance numbers in the replication of the FluentPython experiment (current hardware differs; numbers are hardware-dependent, shown as 512µs in the 2022 environment).
-- Whether modern CPython's `_Py_memory_repeat()` is worth detailing in the slice note — it appears in listobject.c's `list_repeat` imp.
 
 ## Readings left off the list (high value, not read here)
 - Ten Thousand Meters' "How Python dictionaries work" (timed out at 60s on webfetch). Worth retrying: it benchmarks dict memory growth.

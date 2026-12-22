@@ -1,10 +1,10 @@
-# Python Inclusion: "When the Framework Says So"
+# Inheritance: When the Framework Says So
 
 **Status:** done
 
 ## Summary
 
-Research covered 12 areas across 25 sources (documented notes in `notes/`). The central question: when is class inheritance justified, and why do frameworks require it?
+This page draws on 25 sources. The central question: when is class inheritance justified, and why do frameworks require it?
 
 ## Key Findings
 
@@ -135,7 +135,6 @@ Research covered 12 areas across 25 sources (documented notes in `notes/`). The 
 - Django's model inheritance documentation explicitly warns: multi-table inheritance (concrete inheritance) is a poor choice; prefer abstract base classes.
 
 ## Source List
-See individual notes in `notes/`. Each note has URL, author, key claims, weaknesses, and framework connection.
 
 ## Gaps / Unresolved
 - FastAPI's approach (dependency injection, no inheritance for routing) was not deeply sourced; the Django/pytest/unittest catalogue is sufficient for this study topic.

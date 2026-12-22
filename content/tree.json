@@ -403,7 +403,7 @@
          "source": "content/topics/016-the-contract-why-interfaces-matter/report.md"
         },
         {
-         "title": "Python Inclusion: \"When the Framework Says So\"",
+         "title": "Inheritance: When the Framework Says So",
          "url": "topics/017-inheritance-when-the-framework-says-so.html",
          "source": "content/topics/017-inheritance-when-the-framework-says-so/report.md"
         },
@@ -588,7 +588,7 @@
        "source": "content/pages/17.md",
        "deep_dives": [
         {
-         "title": "Research Report — Threading, Multiprocessing, and Picking the Right Tool",
+         "title": "031 — Threading, Multiprocessing, and Picking the Right Tool",
          "url": "topics/031-threading-multiprocessing-and-picking-the-right-tool.html",
          "source": "content/topics/031-Threading-Multiprocessing-and-Picking-the-Right-Tool/report.md"
         },
@@ -795,7 +795,7 @@
          "source": "content/topics/041-integer-array-indexing/report.md"
         },
         {
-         "title": "42 — Boolean masking",
+         "title": "042 — Boolean masking",
          "url": "topics/042-boolean-masking.html",
          "source": "content/topics/042-boolean-masking/report.md"
         },
@@ -935,7 +935,7 @@
          "source": "content/topics/051-gradient-checking/report.md"
         },
         {
-         "title": "052 — Training loop stability (report)",
+         "title": "052 — Training loop stability",
          "url": "topics/052-training-loop-stability.html",
          "source": "content/topics/052-training-loop-stability/report.md"
         },
@@ -1030,7 +1030,7 @@
          "source": "content/topics/054-solving-systems-without-inverting-matrices/report.md"
         },
         {
-         "title": "When Matrices Get Too Big — Full Report",
+         "title": "055 — When Matrices Get Too Big",
          "url": "topics/055-when-matrices-get-too-big.html",
          "source": "content/topics/055-when-matrices-get-too-big/report.md"
         },

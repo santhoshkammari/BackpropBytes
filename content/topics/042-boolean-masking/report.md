@@ -1,4 +1,4 @@
-# 42 — Boolean masking
+# 042 — Boolean masking
 
 **Part:** Python & Scientific Computing
 **Status:** studying

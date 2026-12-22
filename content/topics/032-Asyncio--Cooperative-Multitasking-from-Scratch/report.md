@@ -241,10 +241,8 @@ Asyncio is the single-threaded concurrency model: coroutines, tasks, the event l
 
 ## Sources found this session (2026-10-23)
 
-One note per source in `notes/`, each with: URL, what the source says, its weaknesses, and a UTE framework.
-
 ### Official CPython docs (7 notes)
-1. **`realpython-gil.md`** — https://realpython.com/python-gil/ (Rendered via real Chrome. Cloudflare blocks curl.) Abhinav Ajitsaria. GIL as a mutex; single-threaded benefit; I/O-bounds vs CPU-bounds; multiprocessing bridges the GIL. Weakness: no interval-detection details.
+1. **`realpython-gil.md`** — https://realpython.com/python-gil/ Abhinav Ajitsaria. GIL as a mutex; single-threaded benefit; I/O-bounds vs CPU-bounds; multiprocessing bridges the GIL. Weakness: no interval-detection details.
 2. **`cpython-docs-threads-gil.md`** — https://docs.python.org/3/c-api/threads.html (fetched from CPython 3.15 `Doc/c-api/threads.rst`). The C-level definition: `PyEval_AcquireThread`/`PyEval_ReleaseThread`, `Py_BEGIN_ALLOW_THREADS`, `Py_END_ALLOW_THREADS`, thread states. Weakness: C-only, no Python-level threading.
 3. **`cpython-docs-asyncio-module.md`** — https://docs.python.org/3/library/asyncio.html (3.15.1). asyncio module definition; "IO-bound and high-level structured network code"; free-threaded support per asyncio-threading.rst ("A single event loop on one core can handle many connections concurrently"). Weakness: terse API reference, no conceptual why.
 4. **`cpython-howto-free-threading.md`** — https://docs.python.org/3/howto/free-threading-python.html (3.13+, PEP 703). What happens when the GIL is disabled: biased/deferred/per-thread reference counting, QSBR, memory overhead, `sys._is_gil_enabled`. Weakness: new topic, many extensions re-enable the GIL.

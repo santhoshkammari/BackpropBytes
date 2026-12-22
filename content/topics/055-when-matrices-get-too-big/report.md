@@ -1,4 +1,4 @@
-# When Matrices Get Too Big — Full Report
+# 055 — When Matrices Get Too Big
 
 ## The 3 questions every time you hit a wall
 
@@ -254,16 +254,11 @@ What if not: single-machine, single GPU — impossible at the model scale.
 | Bigger than one machine | dask.array | dask docs |
 | Multiple gpus, DDP | torch.distributed | pytorch docs |
 | Model too big to fit | FSDP/TP/PP | pytorch tutorial |
-| High-Performance dense solve on cluster | ScaLAPACK / SLATE | Wikipedia(1 note? |
 | High-Performance dense solve on cluster | ScaLAPACK / SLATE | Wikipedia |
 | Pathological: never invert | Avoid `inv` | scipy, numpy |
 | Network speed matters: InfiniBand, NCCL | NCCL (GPU), Gloo (CPU) | pytorch docs |
 
-## 9. Weak spots I could NOT fill (be honest)
+## 9. Not covered on this page
 
-1. **The SO thread** (the canonical "very large matrices" question, 10+ answers) could not be retrieved — returned Cloudflare. The Google search snippet + AI Overview gave mergd — I did not get the actual thread text.
-2. **Interview threads on SSJobBench / HPC** — unreachable, unaddressed.
-3. **Memmap / HDF5 performance benchmarks** — not measured locally.
-4. **Video or blog content** — not touched (search returned zero results on web; the topic is enormous).
-
-The sources are solid. The notes are done. The gaps are the usual interviews.
+- The long Stack Overflow question on very large matrices was seen only as a search result; its answers were not read in full.
+- Speed of memmap and HDF5: not measured.

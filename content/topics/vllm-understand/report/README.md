@@ -1,7 +1,7 @@
 # vLLM V1 Engine and Model Runner V2 — Deep-Dive Report
 
-**Scope:** vLLM V1 engine + Model Runner V2 (MRV2). Checkout commit `e57bb4a`
-(2026-10-14), repo `<local checkout>/vllm`, package `<local checkout>/vllm/vllm`.
+**Scope:** vLLM V1 engine + Model Runner V2 (MRV2). Read at commit `e57bb4a`
+(2026-10-14).
 **Method:** one agent deep-dive per area (notes in `notes/`), synthesis of
 cross-module contracts (`synthesis/`), then this report.
 **Language:** Simplified Technical English per ASD-STE100.
@@ -40,7 +40,6 @@ cross-module contracts (`synthesis/`), then this report.
 29. Platform abstraction
 30. Design principles
 31. Appendix A: contract cross-reference
-32. Appendix B: notes index
 
 ---
 
@@ -52,7 +51,7 @@ explains how the engine works, module by module, then connects the modules with
 their interface contracts.
 
 The report has two parts. Part one (sections 2-30) describes each module and its
-role. Part two (the `synthesis/` contracts, summarized in section 31) describes
+role. Part two (section 31) describes
 what data crosses each module boundary. Both parts cite real classes, functions,
 and line numbers from the checkout.
 
@@ -156,8 +155,6 @@ Facts about the topology:
 - One **`EngineCoreClient` message** crosses each boundary. It carries an
   `EngineCoreRequest` (in) or `EngineCoreOutputs` (out). It uses ZMQ ROUTER for
   input, PULL for output, and msgpack to serialize.
-
-The full details are in `synthesis/contracts-serving-engine.md`.
 
 ## 6. Request lifecycle
 
@@ -1042,44 +1039,22 @@ The code shows a few repeated choices. These are the design principles.
 
 ## 31. Appendix A: contract cross-reference
 
-The synthesis produced seven contract documents. Each names the classes and line
-numbers that cross one cluster of boundaries.
+The boundaries between the modules fall into seven groups.
 
-| Doc | Cluster | Key boundary |
-|---|---|---|
-| `contracts-serving-engine.md` | API <-> engine-core | `EngineCoreClient` over ZMQ/msgpack |
-| `contracts-scheduling.md` | core loop -> worker | `SchedulerOutput` -> `execute_model` |
-| `contracts-inputs.md` | frontend -> engine | `PromptType` -> `EngineCoreRequest` |
-| `contracts-model-execution.md` | worker -> layers | `ExecuteModelState`, impl/builder/ops |
-| `contracts-sampling.md` | runner -> engine core | logits -> token -> `RequestOutput` |
-| `contracts-distributed-compile.md` | across ranks/compile | process groups, CUDA graphs |
-| `contracts-crosscutting.md` | subsystems -> engine | registry, platform, grammar |
+| Cluster | Key boundary |
+|---|---|
+| API <-> engine-core | `EngineCoreClient` over ZMQ/msgpack |
+| core loop -> worker | `SchedulerOutput` -> `execute_model` |
+| frontend -> engine | `PromptType` -> `EngineCoreRequest` |
+| worker -> layers | `ExecuteModelState`, impl/builder/ops |
+| runner -> engine core | logits -> token -> `RequestOutput` |
+| across ranks/compile | process groups, CUDA graphs |
+| subsystems -> engine | registry, platform, grammar |
 
-The top-level architecture that ties them together is
-`synthesis/architecture.md`.
+## Where the text comes from
 
-## 32. Appendix B: notes index
-
-Each note is one agent deep-dive. The notes live in `notes/`. The manifest that
-drove the swarm is `areas.json`. The leaf areas are:
-
-`ap-01..05` (API surfaces), `eng-01..10` (engine core), `in-01..03` (inputs),
-`at-01..03` (attention), `wk-01..05` (worker + runner), `bd-01..03` (backend,
-sampling, CUDA graphs), `sp-01..04` (sampling + sequences), `cf-01..03`
-(config), `cp-01` (compilation), `di-01..05` (distributed), `qu-01` (quant),
-`lin-01..03` (linear + RoPE), `moe-01..02` (MoE), `md-01..04` (models + framework),
-`ot-01..07` (LoRA, multimodal, tools, tokenizer, grammar, reasoning, platform).
-
-The full set of notes is read by the contract authors. This report summarizes
-their combined findings.
-
----
-
-## Honesty note
-
-Every claim in this report traces to a note in `notes/` or a contract in
-`synthesis/`. Where the notes are silent on a seam, the contract docs say so.
-Where a symbol named in the task is absent (for example `V1Inputs`,
-`V1AttentionMetadata`, `Sequence`), this report names the real equivalent. MRV2 is
+This report was written from notes on the source code at the commit above.
+Some names that people use are not in that code (for example `V1Inputs`,
+`V1AttentionMetadata`, `Sequence`); this report uses the real name. MRV2 is
 not a symbol in the tree. It is the `gpu/model_runner.py` file and the
 `use_v2_model_runner` flag.

@@ -4,9 +4,9 @@
 
 **Topic:** `023-metaclasses-the-nuclear-option` (Part "Python ≈ Scientific Computing")
 
-## Goal
+## What we are looking at
 
-Understand metaclasses: what they are, how `type` wears two hats, how real libraries use (and eventually move away from) them, and what interviewers expect.
+Metaclasses: what they are, how `type` wears two hats, how real libraries use (and eventually move away from) them, and what interviewers expect.
 
 ## Research log
 

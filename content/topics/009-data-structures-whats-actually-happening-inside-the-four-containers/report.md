@@ -12,8 +12,6 @@ The four containers — list, dict, set, tuple — are the workhorses of every P
 
 ## Deep reads (notes written)
 
-Each note is at `notes/<source-name>.md`.
-
 ### CPython sources (primary)
 - `listobject-c-resize.md` — **listobject.c** 2026 build. `list_resize` fast path + 12.5%-growth formula. [√ read]
 - `dictobject-c-lookups.md` — **dictobject.c** 2026 build. 8-slot start, 2/3 load factor, split/combined tables, version_tag. [√ read]

@@ -5,7 +5,7 @@
 
 ## What we are looking at
 
-A study of the three floating-point formats that matter in ML — IEEE float16 (binary16), Google's bfloat16, and float32 (binary32) — plus the mixed-precision training (AMP) technique that lets you use them together. Each source below is cited with `[S:?]` pointing to `notes/`.
+A study of the three floating-point formats that matter in ML — IEEE float16 (binary16), Google's bfloat16, and float32 (binary32) — plus the mixed-precision training (AMP) technique that lets you use them together. A mark such as [S:3] is the number of the source in the table at the end.
 
 ---
 
@@ -145,7 +145,7 @@ The Cerebras article quantifies the cause: "If you're using float16, the smaller
 
 The Micikevicius paper created loss scaling to solve this [S:9].
 
-**What's missing:** No article I read gives a worked numerical example of a specific gradient value that underflows. That's a gap to test yourself on.
+**What's missing:** No source of this page gives a worked numerical example of a specific gradient value that underflows.
 
 ## 9. The mantissa is the precision, range is the exponent
 
@@ -179,13 +179,11 @@ Every source in this study supports this framing. bfloat16's design decision (ke
 
 ## 10. Interview threads about fp16 in ML
 
-I could not fetch a live interview thread via the available fetch tools (Hacker News, Stack Overflow, and Medium returned 403 errors). The closest adjacent sources are:
+No interview thread was found. The closest sources are:
 - The Google Cloud blog by the TPU engineers (Shibo Wang, Pankaj Kanwar) — a first-person explanation from the people who built the format [S:3].
 - The Intel pronouncement giving high performance in their chip [S:6].
 - The NVIDIA developer page describing how they explain mixed-precision to ML practitioners [S:8].
 - The PyTorch ones' introduction [S:5].
-
-**Gap:** No community-interview-style answer (e.g., Reddit, Stack Overflow, or a chat thread) was accessible. A follow-up search specifically for "fp16 interview" on Reddit/Stack Overflow with authenticated browser access would fill this.
 
 ## 11. Loss scaling for AMP
 
@@ -250,6 +248,6 @@ NVIDIA states: "Enabling mixed precision involves two steps: porting the model t
 
 ## Gaps (unexplored)
 
-- No live interview thread (Reddit/Stack Overflow/HN) — all accessible URLs returned 403.
+- No interview thread was found.
 - No numeric worked example of a gradient value that underflows in fp16.
-- No article comparing fine-tuning results on the same model between bfloat16 and tf32.
+- No article comparing fine-tuning results on the same model between bfloat16 and FP32.

@@ -137,7 +137,7 @@ The leaf that names the double-edged property of every chart in this branch: the
 
 - The full six-principle reading from Tufte's *Beautiful Evidence* (2006) — the sources treat the principles through secondary summaries, but not through Tufte's own text.
 - A deep history of the deception side — Darrell Huff's *How to Lie with Statistics* (1954) is cited in the ChartBuddy references; a direct read of the definition would complete the deception canon.
-- The modern dashboard ethics literature (Cairo 2016 *The Truthful Art*) is referenced in the textbook but was not directly read in this session.
+- The modern dashboard ethics literature (Cairo 2016 *The Truthful Art*) is referenced in the textbook but was not read for this page.
 - The code-level consequence of the lie factor for plotly — the interactive chart's default is to exaggerate nothing, but hover text is a mild deception if it shows interpolated values without denoting them.
 
 ## Next targets

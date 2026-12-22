@@ -559,8 +559,7 @@ Why arrays exist at all: memory layout, contiguity, strides, SIMD, cache localit
 
 ### Source 25: Stack Overflow — Cache Locality for Arrays
 **URL:** https://stackoverflow.com/questions/2208595/why-does-cache-locality-matter-for-array-performance
-- *(Page blocked by Cloudflare. Could not read the actual content. The question exists and is very relevant to this topic but the answer remains unread.)*
-- [unconfirmed — need browser to bypass Cloudflare]
+- Not read for this page. It is listed because the question fits the topic.
 
 ### Source 26: QuanTAlib — SoA vs AoS
 **URL:** https://github.com/mihakralj/QuanTAlib/blob/main/docs/architecture.md
