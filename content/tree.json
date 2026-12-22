@@ -7130,10 +7130,16 @@
        "kind": "topic",
        "id": "t464",
        "title": "AWS core services (learn these first)",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/464-aws-core-services-learn-these-first.html",
+       "source": "content/pages/464.md",
+       "deep_dives": [
+        {
+         "title": "464 — AWS core services (learn these first)",
+         "url": "topics/t464-aws-core-services.html",
+         "source": "content/topics/t464-aws-core-services/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7727,6 +7733,7 @@
   "notes/model-development.html",
   "notes/version-control-with-git.html",
   "notes/mlops.html",
+  "learn/464-aws-core-services-learn-these-first.html",
   "notes/infrastructure-cloud.html",
   "notes/deployment-serving.html",
   "notes/monitoring-observability.html",
