@@ -80,7 +80,7 @@ The 46 topics in parts 01 and 02 that already had a short page are upgraded last
 
 ### Transformers Beyond Text
 
-- [ ] **252** Vision Transformer lineage: ViT → DeiT → Swin / PVT / CvT → BEiT → DINOv2 / v3 · written 2026-12-22 · reviewed 2026-12-22 (3 rounds) · merged 2026-12-22 · still to pass: live
+- [ ] **252** Vision Transformer lineage: ViT → DeiT → Swin / PVT / CvT → BEiT → DINOv2 / v3 · written 2026-12-22 · reviewed 2026-12-22 (3 rounds) · merged 2026-12-22 [#731](https://github.com/santhoshkammari/BackpropBytes/pull/731) · still to pass: live
 - [ ] **253** DETR lineage: DETR → Deformable DETR → RT-DETR → RF-DETR · first draft in [#297](https://github.com/santhoshkammari/BackpropBytes/pull/297)
 - [ ] **254** Multimodal: fusion → contrastive → LLM-bridged → any-to-any · first draft in [#300](https://github.com/santhoshkammari/BackpropBytes/pull/300)
 - [ ] **255** Segmentation foundation models: SAM → SAM 2 → SAM 3 · first draft in [#301](https://github.com/santhoshkammari/BackpropBytes/pull/301)
