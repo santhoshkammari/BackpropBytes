@@ -27,7 +27,7 @@ The 46 topics in parts 01 and 02 that already had a short page are upgraded last
 
 ### Recurrent Models: Memory Through Time
 
-- [ ] **220** The vanilla RNN · written 2026-12-22 · reviewed 2026-12-22 (2 rounds) · merged 2026-12-22 · still to pass: live
+- [ ] **220** The vanilla RNN · written 2026-12-22 · reviewed 2026-12-22 (2 rounds) · merged 2026-12-22 [#698](https://github.com/santhoshkammari/BackpropBytes/pull/698) · still to pass: live
 - [ ] **221** The gated lineage: RNN → LSTM → GRU → xLSTM · first draft in [#267](https://github.com/santhoshkammari/BackpropBytes/pull/267)
 - [ ] **222** Putting RNNs to work · first draft in [#268](https://github.com/santhoshkammari/BackpropBytes/pull/268)
 
