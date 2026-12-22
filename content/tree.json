@@ -6863,10 +6863,16 @@
        "kind": "topic",
        "id": "t441",
        "title": "From Notebook to Pipeline",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/441-from-notebook-to-pipeline.html",
+       "source": "content/pages/441.md",
+       "deep_dives": [
+        {
+         "title": "441 — From Notebook to Pipeline",
+         "url": "topics/t441-from-notebook-to-pipeline.html",
+         "source": "content/topics/t441-from-notebook-to-pipeline/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7723,6 +7729,7 @@
   "notes/ml-security.html",
   "notes/safety-governance.html",
   "notes/responsible-ai-ethics-nice-to-know-responsible-ai-ethics.html",
+  "learn/441-from-notebook-to-pipeline.html",
   "notes/data-infrastructure.html",
   "notes/model-development.html",
   "notes/version-control-with-git.html",
