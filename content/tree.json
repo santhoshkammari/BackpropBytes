@@ -7112,10 +7112,16 @@
        "kind": "topic",
        "id": "t462",
        "title": "Containers (Docker)",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/462-containers-docker.html",
+       "source": "content/pages/462.md",
+       "deep_dives": [
+        {
+         "title": "462 — Containers (Docker)",
+         "url": "topics/t462-containers-docker.html",
+         "source": "content/topics/t462-containers-docker/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7727,6 +7733,7 @@
   "notes/model-development.html",
   "notes/version-control-with-git.html",
   "notes/mlops.html",
+  "learn/462-containers-docker.html",
   "notes/infrastructure-cloud.html",
   "notes/deployment-serving.html",
   "notes/monitoring-observability.html",
