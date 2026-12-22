@@ -507,4 +507,4 @@ Status: ✅ Done · 🟡 In progress · ⬜ Todo
 | 499 | 12 MLOps | System Design & Optimization | Cost optimization | ⬜ Todo |
 | 500 | 12 MLOps | System Design & Optimization | ML system design path | ⬜ Todo |
 | 501 | 12 MLOps | System Design & Optimization | General system design | ⬜ Todo |
-| 502 | 12 MLOps | System Design & Optimization | The interview | ⬜ Todo |
+| 502 | 12 MLOps | System Design & Optimization | The interview | ✅ Done |
