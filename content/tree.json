@@ -4474,7 +4474,13 @@
    "title": "07 Computer Vision",
    "url": "parts/07-computer-vision.html",
    "syllabus": "syllabus/07-computer-vision.html",
-   "deep_dives": [],
+   "deep_dives": [
+    {
+     "title": "Part 07 Interview Bank: Computer Vision",
+     "url": "topics/interview-07-computer-vision.html",
+     "source": "content/topics/interview-07-computer-vision/report.md"
+    }
+   ],
    "sections": [
     {
      "id": "s7_0",
