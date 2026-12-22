@@ -31,14 +31,5 @@ jobs:
         run: python tools/check_lessons.py --merged
       - name: Check that the tracker agrees with the site
         run: python tools/tracker.py check
-      - name: Keep the built lesson pages for the reviewer
-        uses: actions/upload-artifact@v4
-        with:
-          name: lessons
-          retention-days: 2
-          path: |
-            _site/learn
-            _site/style.css
-            _site/site.js
-            _site/assets/diagrams.css
-            _site/assets/katex/katex.min.css
+      - name: Check that no markdown is left as text in the built lessons
+        run: python tools/check_lessons.py --built _site
