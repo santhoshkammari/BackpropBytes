@@ -149,6 +149,8 @@ done_pages = [t for t in topics if t["page"]]
 reads_in = lambda p, s: [r for r in reads if r["part"] == p and r["section"] == s]
 guides_in = lambda p, s: [g for g in guides if g["part"] == p and g["section"] == s]
 pos = {u: i for i, (_, u) in enumerate(order)}
+SITE = T["tree"]["site"]
+published = []  # every page that page() gets a url for; becomes sitemap.xml
 
 
 def prev_next(url):
@@ -502,8 +504,51 @@ def size_svgs(h):
     return re.sub(r'<svg\s[^>]*?viewBox="0 0 ([0-9.]+) [0-9.]+"[^>]*>', fix, h)
 
 
-def page(title, body, depth, crumbs=None, toc=True, wide=False, home=False):
+def first_text(h):
+    # The words a reader sees in a piece of HTML. Maths is LaTeX here, so it goes out.
+    h = re.sub(r'<(svg|script|pre)\b.*?</\1>|<(span|div) class="math">.*?</\2>', " ", h, flags=re.S)
+    return re.sub(r"\s+([.,;:!?)])(?=\s|$)", r"\1", " ".join(re.sub(r" ?\([^()]*https?://[^()]*\)|https?://\S+", "", html.unescape(re.sub(r"<[^>]+>", "", h))).split()))
+
+
+def short(text):
+    if len(text) <= 180:
+        return text
+    cut = text[:180]
+    end = max(cut.rfind(x) for x in (". ", "; ", "? "))  # stop after a whole sentence if that leaves enough
+    return cut[:end].rstrip(".;") + "." if end > 80 else cut[:177].rsplit(" ", 1)[0].rstrip(" ,.;:(") + "…"
+
+
+def describe(title, body):
+    """The page in one or two sentences, for search results and link previews: what a lesson teaches,
+    else the first paragraph of the text that is not a note about the page itself."""
+    art = body[body.find("<article"):] if "<article" in body else body
+    m = re.search(r"<strong>After this lesson you can:?</strong>:?(.*?)</(?:p|ul)>(?:\s*<ul>(.*?)</ul>)?", art, re.S)
+    if m:
+        what = m.group(1) if first_text(m.group(1)) else m.group(2) or ""
+        text = "Learn to " + first_text(what)
+    else:
+        ps = [x for x in re.findall(r"<p>(.*?)</p>", art, re.S) if 'class="math"' not in x] or [""]
+        ps = [first_text(x) for x in ps if not re.match(r"\s*<em>[^<]*</em>\s*$", x)]  # an italic line is the subtitle
+        ps = [x for x in ps if len(x) > 50 and not re.match(r"(Part|Topic|Scope|URL|Source|Status|Date)s?:", x)]
+        text = ps[0] if ps else title + ", on BackpropBytes: AI from zero to hero, one topic at a time."
+    return short(text)
+
+
+def head_meta(title, desc, url, home):
+    published.append(url)
+    full = SITE + ("" if home else url)
+    tags = [("og:type", "website" if home else "article"), ("og:site_name", "BackpropBytes"), ("og:title", title),
+            ("og:description", desc), ("og:url", full), ("og:image", SITE + "assets/card.png"),
+            ("og:image:width", "1200"), ("og:image:height", "630"), ("og:image:alt", "backpropbytes: AI from zero to hero")]
+    return (f'<link rel="canonical" href="{esc(full)}">\n' + "".join(f'<meta property="{k}" content="{esc(v)}">' for k, v in tags)
+            + '<meta name="twitter:card" content="summary_large_image">\n')
+
+
+def page(title, body, depth, crumbs=None, toc=True, wide=False, home=False, url=None, desc=None):
+    # url: the address of the page from the site root. A page without one (404) stays out of the sitemap.
     up = "../" * depth
+    desc = desc or describe(title, body)
+    meta = f'<meta name="description" content="{esc(desc)}">\n' + (head_meta("BackpropBytes" if home else title, desc, url, home) if url else "")
     body = size_svgs(body)
     cls = ' class="home"' if home else ""
     cr = ""
@@ -515,8 +560,8 @@ def page(title, body, depth, crumbs=None, toc=True, wide=False, home=False):
     return f"""<!doctype html><html lang="en" data-root="{up}"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230c0e12'/%3E%3Ctext x='16' y='22' font-family='monospace' font-size='15' text-anchor='middle' fill='%23f87f4a'%3Ebb%3C/text%3E%3C/svg%3E">
-<title>{esc(title)} · BackpropBytes</title>
-<script>(function(){{var t='dark';try{{if(localStorage.getItem('bb-theme')==='light')t='light'}}catch(e){{}}document.documentElement.setAttribute('data-theme',t)}})();</script>
+<title>{"BackpropBytes · AI from zero to hero" if home else esc(title) + " · BackpropBytes"}</title>
+{meta}<script>(function(){{var t='dark';try{{if(localStorage.getItem('bb-theme')==='light')t='light'}}catch(e){{}}document.documentElement.setAttribute('data-theme',t)}})();</script>
 <link rel="preload" href="{up}assets/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="{up}assets/fonts/instrument-serif-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{up}style.css?v={V}"><link rel="stylesheet" href="{up}assets/diagrams.css?v={V}">{f'<link rel="stylesheet" href="{up}assets/katex/katex.min.css">' if 'class="math"' in body else ''}</head>
@@ -571,7 +616,7 @@ for t in done_pages:
         b.append("</ul>")
     b.append(section_box(p, s, t["url"]))
     b.append(pn_for(t["url"]))
-    write(t["url"], page(t["task"], "".join(b), 1, crumbs_for(p, s)))
+    write(t["url"], page(t["task"], "".join(b), 1, crumbs_for(p, s), url=t["url"]))
 
 # ---------------- long reads (content/book -> notes/) ----------------
 for r in reads:
@@ -579,7 +624,7 @@ for r in reads:
     body = re.sub(r"^#\s+.+\n", "", r["text"], count=1)
     b = [f"<h1>{esc(r['title'])}</h1><p class='muted'>Long read · {esc(p)} › {esc(s)}</p>",
          "<article>" + md_html(body) + "</article>", section_box(p, s, r["url"]), pn_for(r["url"])]
-    write(r["url"], page(r["title"], "".join(b), 1, crumbs_for(p, s)))
+    write(r["url"], page(r["title"], "".join(b), 1, crumbs_for(p, s), url=r["url"]))
 
 # ---------------- guides (content/deepdives/<name> -> <name>/) ----------------
 def link_refs(h, href):
@@ -603,10 +648,10 @@ for g in guides:
             + "<h2 id='sections'>All sections</h2><ul class='rows'>" + rows
             + "<li><a href='all.html'><span class='n'>all</span><span>The whole guide on one page</span></a></li></ul>"
             + section_box(p, s, g["url"]) + pn_for(g["url"]))
-    write(g["url"], page(g["title"], body, 1, crumbs_for(p, s)))
+    write(g["url"], page(g["title"], body, 1, crumbs_for(p, s), url=g["url"]))
     for x in g["sections"]:
         art = link_refs(md_html(x["text"]), page_href)
-        write(x["url"], page(x["title"], "<article>" + art + "</article>" + pn_for(x["url"]), 1, gc))
+        write(x["url"], page(x["title"], "<article>" + art + "</article>" + pn_for(x["url"]), 1, gc, url=x["url"]))
     out = [f"<h1>{esc(g['title'])}: the whole guide</h1>",
            "<p class='muted'>Every section below is the full text, stitched in reading order.</p>"]
     for x in [g["overview"]] + g["sections"]:
@@ -615,7 +660,8 @@ for g in guides:
         h = re.sub(r'<h([3-6]) id="[^"]*"', r"<h\1", h)  # keep only section titles in the toc
         h = re.sub(r'<h2 id="[^"]*"', f'<h2 id="s{x["num"]}"', h, count=1)
         out.append("<article>" + link_refs(h, anchor_href) + "</article><hr>")
-    write(g["all_url"], page(g["title"] + ": whole guide", "".join(out), 1, gc + [("Whole guide", None)]))
+    write(g["all_url"], page(g["title"] + ": whole guide", "".join(out), 1, gc + [("Whole guide", None)], url=g["all_url"],
+                              desc=f"All {len(g['sections']) + 1} sections of the guide on one page. {g['title']}."))
 
 # ---------------- redirects (old URLs keep working) ----------------
 for old, new in T["redirects"].items():
@@ -645,14 +691,16 @@ for dv in dives:
     prev = (sib[j - 1]["title"], sib[j - 1]["url"]) if j else None
     nxt = (sib[j + 1]["title"], sib[j + 1]["url"]) if j + 1 < len(sib) else None
     art = re.sub(r'<a href="(?!https?:)[^"]*\.md">(.*?)</a>', r"\1", md_html(study_log(dv["text"])))  # source notes are not published
-    write(dv["url"], page(dv["title"], head + "<article>" + art + "</article>" + pn(prev, nxt, 1), 1, crumbs))
+    write(dv["url"], page(dv["title"], head + "<article>" + art + "</article>" + pn(prev, nxt, 1), 1, crumbs, url=dv["url"]))
 
 # ---------------- syllabus pages ----------------
+plain_part = lambda p: re.sub(r"^\d+\s+", "", p)  # "05 Deep Learning" -> "Deep Learning"
 for p, sy in syllabus.items():
     write(sy["url"], page(p + " · Full syllabus", "<p class='note'>The full outline for this part, every subtopic. "
                           f"The <a href='../{part_url[p]}'>overview</a> shows which topics are done.</p>"
                           "<article class='syl'>" + md_html(sy["text"]) + "</article>", 1,
-                          [("Home", "index.html"), (p, part_url[p]), ("Full syllabus", None)]))
+                          [("Home", "index.html"), (p, part_url[p]), ("Full syllabus", None)], url=sy["url"],
+                          desc=f"Every subtopic of {plain_part(p)}, in order: the full outline of this part of the BackpropBytes curriculum."))
 
 # ---------------- part pages ----------------
 cards = []
@@ -683,8 +731,9 @@ for pi, p in enumerate(parts):
     prev = (parts[pi - 1], part_url[parts[pi - 1]]) if pi else None
     nxt = (parts[pi + 1], part_url[parts[pi + 1]]) if pi + 1 < len(parts) else None
     b.append(pn(prev, nxt, 1))
-    write(part_url[p], page(p, "".join(b), 1, [("Home", "index.html"), (p, None)]))
-    cards.append(f"<a class='card' href='{part_url[p]}'><span class='ix'>part {pi + 1:02d}</span><h3>{esc(re.sub(r'^\d+\s+', '', p))}</h3>"
+    write(part_url[p], page(p, "".join(b), 1, [("Home", "index.html"), (p, None)], url=part_url[p],
+                            desc=short(f"{plain_part(p)}: {len(ts)} topics in {len(sections_of[p])} sections. " + "; ".join(sections_of[p]))))
+    cards.append(f"<a class='card' href='{part_url[p]}'><span class='ix'>part {pi + 1:02d}</span><h3>{esc(plain_part(p))}</h3>"
                  f"<div class='muted'>{dn}/{len(ts)} done · {len(sections_of[p])} sections</div><div class='bar'><i style='width:{pct}%'></i></div></a>")
 
 # ---------------- home ----------------
@@ -719,13 +768,16 @@ if done_pages:
                 "<a href='graph.html'>open the graph ↗</a></div>")
 home.append("<section class='hsec' id='parts'><p class='lab'>01 / parts</p><div><h2>Twelve parts, <em>from Python to production.</em></h2>"
             f"<div class='grid'>{''.join(cards)}</div></div></section>")
-write("index.html", page("Home", "".join(home), 0, toc=False, home=True))
+write("index.html", page("Home", "".join(home), 0, toc=False, home=True, url="index.html",
+                         desc=f"Learn AI from zero to hero, one topic at a time: {tot} topics in {len(parts)} parts, from Python to LLMs, agents "
+                              "and MLOps. Each lesson climbs from a small example to the research paper."))
 
 # ---------------- graph ----------------
 gbody = ("<div class='gwrap'><div class='glegend'><b>Knowledge graph</b><br>Every part, section and topic. Bright dots are done, grey are upcoming. "
          "Scroll to zoom, drag to move, click a dot to open it.</div><div id='graph'></div></div>"
          "<script src='assets/force-graph.min.js'></script><script src='graph.js?v="+V+"'></script>")
-write("graph.html", page("Knowledge graph", gbody, 0, wide=True))
+write("graph.html", page("Knowledge graph", gbody, 0, wide=True, url="graph.html",
+                         desc="The whole BackpropBytes curriculum as one graph: every part, section and topic, and how they connect. Click a dot to open it."))
 
 # ---------------- library ----------------
 lib = ["<h1>Deep dives</h1><p class='muted'>The full study notes behind the lessons.</p>"]
@@ -738,7 +790,8 @@ for p in parts:
         tt = by_id[d["topic"]]["task"] if d["topic"] else ""
         lib.append(f"<li><a href='{d['url']}'><span>{esc(d['title'])}</span>" + (f"<span class='b up'>{esc(tt)}</span>" if tt else "") + "</a></li>")
     lib.append("</ul>")
-write("library.html", page("Deep dives", "".join(lib), 0, [("Home", "index.html"), ("Deep dives", None)]))
+write("library.html", page("Deep dives", "".join(lib), 0, [("Home", "index.html"), ("Deep dives", None)], url="library.html",
+                           desc=f"{len(dives)} sets of full study notes behind the BackpropBytes lessons, sorted by part."))
 write("reports.html", "<!doctype html><meta http-equiv='refresh' content='0;url=library.html'>")
 
 # 404 page: GitHub Pages serves it at any missing address, so every link is pinned to the site root with <base>.
@@ -749,6 +802,11 @@ nf = page("Page not found", "<h1>Page not found</h1><p class='muted'>This addres
           0, [("Home", "index.html"), ("Not found", None)], toc=False)
 nf = nf.replace('<a class="skip" href="#main">skip to content</a>', "")  # "#main" would point at the home page under <base>
 write("404.html", nf.replace('<meta charset="utf-8">', f'<meta charset="utf-8"><base href="{base}"><meta name="robots" content="noindex">', 1))
+
+# ---------------- for search engines ----------------
+write("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+      + "".join("<url><loc>%s</loc></url>\n" % esc(SITE + ("" if u == "index.html" else u)) for u in published) + "</urlset>\n")
+write("robots.txt", "User-agent: *\nAllow: /\n\nSitemap: %ssitemap.xml\n" % SITE)
 
 write("style.css", CSS)
 write("site.js", JS)
