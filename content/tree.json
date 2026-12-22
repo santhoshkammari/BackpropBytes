@@ -4348,9 +4348,9 @@
        "kind": "topic",
        "id": "t245",
        "title": "KV cache and head sharing: MHA → MQA → GQA → MLA",
-       "status": "up",
-       "url": null,
-       "source": null,
+       "status": "done",
+       "url": "learn/245-kv-cache-and-head-sharing-mha-mqa-gqa-mla.html",
+       "source": "content/pages/245.md",
        "deep_dives": []
       },
       {
@@ -7852,6 +7852,7 @@
   "learn/242-sparse-attention-lineage-fixed-patterns-lsh-sliding-window-learned-sparse.html",
   "learn/243-linear-attention-and-the-recurrent-revival-linear-retnet-rwkv-ssms-hybrids.html",
   "learn/244-exact-but-io-aware-flashattention-1-2-3-4.html",
+  "learn/245-kv-cache-and-head-sharing-mha-mqa-gqa-mla.html",
   "notes/state-space-models-mamba.html",
   "notes/interpretability-efficient-architectures.html",
   "notes/sequence-models-attention-nice-to-know-the-transformer-variant-zoo.html",
