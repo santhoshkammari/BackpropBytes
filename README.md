@@ -12,6 +12,7 @@ It is one curriculum of 12 parts. Each part has sections, and each section holds
 | Topic | A short page: the idea, a picture, a little code, recall questions. | `learn/NN-<name>.html` |
 | Long read | A full chapter-length note on the section's subject. | `notes/<name>.html` |
 | Guide | A complete deep dive into one system, read from its code (first one: vLLM). | `vllm/...` |
+| Cheat sheet | One printable page per part: formulas, idioms, numbers and mistakes, two A4 sides. | `cheatsheets/<part>.html` |
 
 Topics also link to their own **deep dives** (`topics/...`): the full study notes behind each short page.
 
@@ -51,6 +52,7 @@ content/
   syllabus/NN.md      full syllabus outline for part NN
   book/chNN/*.md      long reads
   deepdives/<name>/   guides (vllm/ is the first)
+  cheatsheets/NN.md   printable cheat sheet for part NN (two A4 sides)
   placement.json      which section each long read and guide belongs to (hand-edited)
   tree.json           the mapping tree: generated, never edited by hand
 assets/               fonts (SIL OFL), diagram styles, Mermaid and the graph library (MIT)

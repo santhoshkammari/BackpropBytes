@@ -10,6 +10,7 @@ Inputs (all under content/):
   syllabus/NN.md     full syllabus outline for part NN
   book/chNN/*.md     long reads, shown under their curriculum section as notes/<slug>.html
   deepdives/<name>/  guides (e.g. vLLM), shown under their section as <name>/...
+  cheatsheets/NN.md  printable cheat sheet for part NN (two A4 sides, split by <!-- sheet -->)
   placement.json     which section each long read and guide belongs to
 The map of every page (parts > sections > topics, long reads, guides; reading order; redirects)
 comes from tools/tree.py and is written to content/tree.json and to the site as tree.json.
@@ -110,6 +111,7 @@ T = treemod.load(SRC)
 treemod.dump(T, SRC)  # keep content/tree.json in step with what is built
 topics, by_id, parts, part_slug, part_url = T["topics"], T["by_id"], T["parts"], T["part_slug"], T["part_url"]
 sections_of, sec_url, dives, dives_of, syllabus = T["sections_of"], T["sec_url"], T["dives"], T["dives_of"], T["syllabus"]
+cheatsheets = T["cheatsheets"]
 reads, guides, order = T["reads"], T["guides"], T["order"]
 done_pages = [t for t in topics if t["page"]]
 reads_in = lambda p, s: [r for r in reads if r["part"] == p and r["section"] == s]
@@ -136,11 +138,12 @@ for p in parts:
         it += [[g["id"], g["title"], g["url"], "guide", [[x["title"], x["url"]] for x in g["sections"]] + [["Whole guide on one page", g["all_url"]]]]
                for g in guides_in(p, s)]
         secs.append([s, it])
-    nav.append(dict(t=p, u=part_url[p], y=syllabus.get(p, {}).get("url", ""), s=secs))
+    nav.append(dict(t=p, u=part_url[p], y=syllabus.get(p, {}).get("url", ""), c=cheatsheets.get(p, {}).get("url", ""), s=secs))
 
 idx = [[t["task"], t["part"] + " › " + t["section"], t["url"] or "%s#t%d" % (part_url[t["part"]], t["id"]),
         "" if t["page"] else "upcoming"] for t in topics]
 idx += [[r["title"], r["part"] + " › " + r["section"] + " · long read", r["url"], ""] for r in reads]
+idx += [[cs["title"], p + " › cheat sheet", cs["url"], ""] for p, cs in cheatsheets.items()]
 for g in guides:
     idx += [[g["title"], g["part"] + " › " + g["section"] + " · guide", g["url"], ""]]
     idx += [[x["title"], g["title"][:40] + " · guide", x["url"], ""] for x in g["sections"]]
@@ -297,6 +300,46 @@ article details[open]>summary{border-bottom:1px solid var(--faint);margin-bottom
 .mermaid svg,pre.mermaid svg{max-width:none!important;height:auto}
 article svg,article .dg{max-width:100%}
 .inset{margin:40px 0 0}.inset h2{margin-top:0}
+/* cheat sheet: one printable page per part, two columns per A4 side */
+.cheat{font-size:14.5px;line-height:1.6}
+.cheat .sheet{columns:2;column-gap:clamp(28px,4vw,64px);column-rule:1px solid var(--faint);padding:10px 0 36px;border-bottom:1px solid var(--faint)}
+.cheat .sheet:last-child{border-bottom:0}
+.cheat h1{column-span:all;margin:.1em 0 .15em}
+.cheat h1+p{column-span:all;color:var(--mut);font-size:13px;margin:0 0 1.4em;max-width:none}
+.cheat h2{font-size:clamp(20px,2.2vw,27px);margin:1.2em 0 .35em;break-after:avoid}
+.cheat h2::before{width:14px;height:2px;margin-bottom:9px}
+.cheat h3{font-size:12px;margin:1.1em 0 .3em;break-after:avoid}
+.cheat p,.cheat li{max-width:none;margin:.3em 0}
+.cheat ul,.cheat ol{padding-left:1.2em;margin:.3em 0}
+.cheat li{break-inside:avoid}
+.cheat pre{font-size:12.5px;padding:8px 11px;margin:.55em 0;break-inside:avoid}
+.cheat table{display:table;width:100%;font-size:12.5px;margin:.5em 0;break-inside:avoid}
+.cheat th,.cheat td{padding:3px 7px}
+@media (max-width:860px){.cheat .sheet{columns:1}}
+/* print: two A4 sides, white paper, two columns per side */
+@media print{
+ @page{size:A4 portrait;margin:6mm 7mm}
+ :root{--bg:#fff;--fg:#111;--mut:#555;--faint:#ccc;--band:#f6f3ec;--mark:#999;--ink:#7a2c0a;--rule:#b04a20;--ok:#3f5600;color-scheme:light}
+ body{background:#fff;color:#111;font:400 7.9pt/1.26 var(--mono)}
+ body::before{display:none}
+ header.top,#side,#toc,.pn,footer,.crumb,.noprint{display:none!important}
+ .layout{display:block}
+ main{padding:0}
+ .cheat{font-size:7.9pt;line-height:1.26}
+ .cheat .sheet{columns:2;column-gap:5mm;column-rule:1px solid #ddd;column-fill:balance;padding:0;border:0;break-after:page}
+ .cheat .sheet:last-child{break-after:auto}
+ .cheat h1{font-size:16pt;line-height:1;margin:0 0 1mm}
+ .cheat h1+p{font-size:6.9pt;margin:0 0 1.6mm;color:#555}
+ .cheat h2{font-size:10pt;line-height:1.05;margin:1.8mm 0 .6mm;break-after:avoid}
+ .cheat h2::before{display:none}
+ .cheat h3{font-size:7.2pt;margin:1.3mm 0 .3mm}
+ .cheat p,.cheat li{margin:.3mm 0}
+ .cheat ul,.cheat ol{margin:.4mm 0;padding-left:3.2mm}
+ .cheat pre{font-size:6.4pt;line-height:1.2;padding:.9mm 1.2mm;margin:.6mm 0;border:1px solid #ccc;background:#f8f6f1}
+ .cheat table{font-size:6.6pt;margin:.6mm 0}
+ .cheat th,.cheat td{padding:.3mm .8mm}
+ .cheat a{color:inherit;text-decoration:none}
+}
 /* home */
 .mast{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(20px,3vw,48px);padding:clamp(18px,3vw,40px) var(--gutter) 28px}
 .mast>*{min-width:0}.mast .l{display:flex;flex-direction:column;container-type:inline-size}
@@ -372,7 +415,7 @@ if(side){
     else items+='<li class="up"><span>'+e(t[1])+'</span></li>'});
    secs+='<details class="sec"'+(open?' open':'')+'><summary>'+e(s[0])+'</summary><ul>'+items+'</ul></details>'});
   h+='<details'+(cur?' open':'')+'><summary><span class="pt">'+e(p.t)+'</span><span class="cnt">'+dn+'/'+tot+'</span></summary>'+
-   '<div class="sec"><a class="lk'+(abs(p.u)===here?' cur':'')+'" href="'+root+p.u+'">Overview</a>'+(p.y?'<a class="lk'+(abs(p.y)===here?' cur':'')+'" href="'+root+p.y+'">Full syllabus</a>':'')+'</div>'+secs+'</details>'});
+   '<div class="sec"><a class="lk'+(abs(p.u)===here?' cur':'')+'" href="'+root+p.u+'">Overview</a>'+(p.y?'<a class="lk'+(abs(p.y)===here?' cur':'')+'" href="'+root+p.y+'">Full syllabus</a>':'')+(p.c?'<a class="lk'+(abs(p.c)===here?' cur':'')+'" href="'+root+p.c+'">Cheat sheet</a>':'')+'</div>'+secs+'</details>'});
  side.innerHTML=h;
  var d=document.getElementById('donly');try{d.checked=localStorage.getItem('bb-donly')==='1'}catch(x){}side.classList.toggle('doneonly',d.checked);
  d.addEventListener('change',function(){try{localStorage.setItem('bb-donly',d.checked?'1':'0')}catch(x){}side.classList.toggle('doneonly',d.checked)});
@@ -612,6 +655,14 @@ for p, sy in syllabus.items():
                           "<article class='syl'>" + md_html(sy["text"]) + "</article>", 1,
                           [("Home", "index.html"), (p, part_url[p]), ("Full syllabus", None)]))
 
+# ---------------- cheat sheets (content/cheatsheets/NN.md -> cheatsheets/<part slug>.html) ----------------
+for p, cs in cheatsheets.items():
+    # <!-- sheet --> splits the source into A4 sides; each side prints as its own page, two columns.
+    sheets = "".join("<section class='sheet'>%s</section>" % md_html(x)
+                     for x in re.split(r"<!--\s*sheet\s*-->", cs["text"]))
+    write(cs["url"], page(cs["title"], "<div class='cheat'>%s</div>" % sheets, 1,
+                          [("Home", "index.html"), (p, part_url[p]), ("Cheat sheet", None)], toc=False))
+
 # ---------------- part pages ----------------
 cards = []
 for pi, p in enumerate(parts):
@@ -621,6 +672,9 @@ for pi, p in enumerate(parts):
     b = [f"<h1>{esc(p)}</h1><p class='muted'>{dn} of {len(ts)} topics done"
          + (f" · <a href='../{syllabus[p]['url']}'>full syllabus ({syllabus[p]['count']} subtopics)</a>" if p in syllabus else "")
          + f"</p><div class='bar'><i style='width:{pct}%'></i></div>"]
+    if p in cheatsheets:
+        b.append(f"<p class='chips'><a class='pri' href='../{cheatsheets[p]['url']}'>one-page cheat sheet ↗</a>"
+                 "<span class='muted'>formulas, idioms, numbers and mistakes · prints on 2 A4 sides</span></p>")
     for s in sections_of[p]:
         b.append(f"<h2 id='{slug(s)}'>{esc(s)}</h2><ul class='rows'>")
         for t in [x for x in ts if x["section"] == s]:
