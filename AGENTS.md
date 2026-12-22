@@ -26,6 +26,7 @@ its topics (`kind: "topic"`), long reads (`kind: "read"`) and guides (`kind: "gu
 - `content/map.json`: topic ID -> deep-dive folders in `content/topics/` (the "Go deeper" links).
 - `content/topics/<folder>/report.md`: long deep-dive notes. Source material; do not reshape them. Diagrams may be inserted (see TEMPLATE.md, 2 to 6 per note) as long as no existing line changes.
 - `content/syllabus/NN.md`: full syllabus outline for part NN (every subtopic).
+- `content/cheatsheets/NN.md`: one printable cheat sheet per part, built to `cheatsheets/<part slug>.html` and linked from the part page. It prints as two A4 sides, two columns each; `<!--sheet-->` starts the next side.
 - `content/book/chNN/MM-slug.md`: long reads (the text of the owner's own "Zero to Hero AI" study book).
   They are part of the curriculum now: each one sits under one curriculum section (see `content/placement.json`)
   and is built to `notes/<slug>.html`. Old `book/...` URLs redirect there. Shape: Idea, Picture (Mermaid), full notes, Recall, Related.

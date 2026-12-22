@@ -15,6 +15,7 @@ Shape of content/tree.json:
 
 Inputs (all under content/):
   todos.md, pages/NN.md, map.json, topics/, syllabus/NN.md   the curriculum (see tools/build.py)
+  cheatsheets/NN.md                                            one printable cheat sheet per part
   book/chNN/MM-slug.md                                         long reads (text of the old "book")
   deepdives/<name>/NN-slug.md                                  guides, e.g. the vLLM deep dive
   placement.json                                               where each long read and guide sits
@@ -94,6 +95,16 @@ def load(SRC):
             txt = open(f, encoding="utf-8").read()
             n = re.search(r"^(\d+) topics", txt, re.M)
             syllabus[p] = dict(text=txt, count=int(n.group(1)) if n else 0, url="syllabus/%s.html" % part_slug[p])
+
+    # ---------- cheat sheets (one printable page per part, from content/cheatsheets) ----------
+    cheatsheets = {}
+    for f in sorted(glob.glob(os.path.join(SRC, "cheatsheets", "*.md"))):
+        p = next((x for x in parts if x[:2] == os.path.basename(f)[:2]), None)
+        if not p:
+            continue
+        text = open(f, encoding="utf-8").read()
+        cheatsheets[p] = dict(text=text, title=_title(text, p), url="cheatsheets/%s.html" % part_slug[p],
+                              source=os.path.relpath(f, os.path.dirname(SRC)))
 
     # ---------- placement ----------
     pl = json.load(open(os.path.join(SRC, "placement.json"), encoding="utf-8"))
@@ -202,7 +213,9 @@ def load(SRC):
                            + [dict(title="The whole guide on one page", url=g["all_url"])])
                       for g in guides if g["part"] == p and g["section"] == s]
             secs.append(dict(id="s%d_%d" % (pi, si), title=s, url=sec_url(p, s), nodes=nodes))
+        cs = cheatsheets.get(p)
         tree_parts.append(dict(id="p%d" % pi, title=p, url=part_url[p], syllabus=syllabus.get(p, {}).get("url"),
+                               cheatsheet=dict(title=cs["title"], url=cs["url"], source=cs["source"]) if cs else None,
                                deep_dives=[dict(title=d["title"], url=d["url"], source=d["source"])
                                            for d in dives if d["part"] == p and not d["topic"]],
                                sections=secs))
@@ -214,7 +227,7 @@ def load(SRC):
 
     return dict(topics=topics, by_id=by_id, parts=parts, part_slug=part_slug, part_url=part_url,
                 sections_of=sections_of, sec_url=sec_url, dives=dives, dives_of=dives_of, syllabus=syllabus,
-                reads=reads, guides=guides, order=order, redirects=redirects, tree=tree)
+                cheatsheets=cheatsheets, reads=reads, guides=guides, order=order, redirects=redirects, tree=tree)
 
 
 def dump(T, SRC):
