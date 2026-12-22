@@ -7496,10 +7496,16 @@
        "kind": "topic",
        "id": "t498",
        "title": "Latency optimization",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/498-latency-optimization.html",
+       "source": "content/pages/498.md",
+       "deep_dives": [
+        {
+         "title": "498 — Latency optimization",
+         "url": "topics/t498-latency-optimization.html",
+         "source": "content/topics/t498-latency-optimization/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7731,6 +7737,7 @@
   "notes/deployment-serving.html",
   "notes/monitoring-observability.html",
   "notes/ai-engineering-with-foundation-models.html",
+  "learn/498-latency-optimization.html",
   "notes/ml-system-design.html",
   "notes/ml-systems-production-nice-to-know-ml-systems-production.html"
  ],
