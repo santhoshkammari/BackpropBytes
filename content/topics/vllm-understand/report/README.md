@@ -743,7 +743,8 @@ state so the engine can re-init a worker in place.
 The runner drives the model layers. Each layer has a contract.
 
 **Attention.** Each layer resolves its backend at construction. It calls the impl
-`forward`. The impl calls the ops. On CUDA the usual dense path is FlashAttention.
+`forward`. The impl calls the ops. On CUDA the usual dense path is FlashAttention
+(FlashInfer comes first on Blackwell data center GPUs).
 MLA has its own set of backends. The segmented path (ROCm) splits a long prefix
 into parts and works on them in parallel on one GPU. The KV store kernel writes to
 the paged cache.
