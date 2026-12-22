@@ -492,7 +492,7 @@ Status: ✅ Done · 🟡 In progress · ⬜ Todo
 | 484 | 12 MLOps | Monitoring, Drift & Observability | Retraining Triggers — When to Pull the Lever | ⬜ Todo |
 | 485 | 12 MLOps | Monitoring, Drift & Observability | Debugging Production Models — The Investigation Playbook | ⬜ Todo |
 | 486 | 12 MLOps | Monitoring, Drift & Observability | Choosing Your Tools | ⬜ Todo |
-| 487 | 12 MLOps | Monitoring, Drift & Observability | The AI Incident Database | ⬜ Todo |
+| 487 | 12 MLOps | Monitoring, Drift & Observability | The AI Incident Database | ✅ Done |
 | 488 | 12 MLOps | Monitoring, Drift & Observability | Chaos Engineering for ML | ⬜ Todo |
 | 489 | 12 MLOps | LLMOps — Engineering with Foundation Models | The Shift from Training to Integration | ⬜ Todo |
 | 490 | 12 MLOps | LLMOps — Engineering with Foundation Models | Your First API Call (Meet AskAcme) | ⬜ Todo |
