@@ -40,7 +40,7 @@ The 46 topics in parts 01 and 02 that already had a short page are upgraded last
 ### Tokens and Embeddings: The Model's Input
 
 - [ ] **226** Tokenization lineage: word → character → subword → byte-level · written 2026-12-22 · reviewed 2026-12-22 (3 rounds) · merged 2026-12-22 [#704](https://github.com/santhoshkammari/BackpropBytes/pull/704) · still to pass: live
-- [ ] **227** Word embeddings: one-hot → word2vec → GloVe → fastText → contextual · written 2026-12-22 · reviewed 2026-12-22 (3 rounds) · merged 2026-12-22 · still to pass: live
+- [ ] **227** Word embeddings: one-hot → word2vec → GloVe → fastText → contextual · written 2026-12-22 · reviewed 2026-12-22 (3 rounds) · merged 2026-12-22 [#705](https://github.com/santhoshkammari/BackpropBytes/pull/705) · still to pass: live
 
 ### The Transformer
 
