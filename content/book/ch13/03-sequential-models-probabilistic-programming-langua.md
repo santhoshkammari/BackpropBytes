@@ -650,7 +650,7 @@ Four main PPLs in Python ecosystem each have different personality.
 
 ## Writing a model in PyMC
 
-**PyMC** (version 5+) is most accessible entry point. Pure Python, built on PyTensor, uses NUTS sampler by default — sophisticated Hamiltonian Monte Carlo variant that tunes itself automatically. Excellent documentation. Large community. Tight ArviZ integration for diagnostics and visualization.
+**PyMC** (version 6, first released May 2026) is most accessible entry point. Pure Python, built on PyTensor, uses NUTS sampler by default — sophisticated Hamiltonian Monte Carlo variant that tunes itself automatically. Excellent documentation. Large community. Tight ArviZ integration for diagnostics and visualization.
 
 Back to ice cream shop, now with twist. Instead of fixed HMM, we want to estimate how temperature affects sales, including uncertainty. We observe daily ice cream sales and daily noisy temperature readings. We believe sales depend linearly on temperature, but slope and intercept are unknown. We want full posterior distribution over those parameters — not point estimates, but distributions that capture uncertainty.
 

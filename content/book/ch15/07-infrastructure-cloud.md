@@ -40,7 +40,7 @@ GPU has three numbers that matter for ML. Learn what each number does and which 
 
 **VRAM** (Video RAM, also called GPU memory) = counter space. Model weights, input data, intermediate activations, gradients all must fit at same time. If model plus working data exceeds VRAM, job crashes. No graceful fallback. Out-of-memory error. Training run dies.
 
-For PetSnap ResNet-50, model weights in FP32 (32-bit floating point, 4 bytes per parameter) take about 25 million parameters × 4 bytes = 100 MB. Tiny. An 8 GB GPU handles that easily. But 7-billion parameter LLM in FP16 (2 bytes per parameter) needs 14 GB for weights alone. Add gradients, optimizer states, activations during training, and total reaches 80–100 GB. No single consumer GPU fits that.
+For PetSnap ResNet-50, model weights in FP32 (32-bit floating point, 4 bytes per parameter) take about 25 million parameters × 4 bytes = 100 MB. Tiny. An 8 GB GPU handles that easily. But 7-billion parameter LLM in FP16 (2 bytes per parameter) needs 14 GB for weights alone. Add gradients, optimizer states, activations during training, and total reaches 104–134 GB. No single consumer GPU fits that.
 
 **Compute** (measured in TFLOPS — trillions of floating-point operations per second) = burner heat. More TFLOPS means more matrix multiplications per second. Result: faster training, faster inference. Modern GPUs hit top TFLOPS with **Tensor Cores**, circuits built for matrix multiply-accumulate operations that dominate deep learning.
 
@@ -82,7 +82,7 @@ Make this concrete. These are GPUs you actually see in cloud ML today, ordered f
 
 **NVIDIA L4** = T4 successor, built on Ada Lovelace architecture (2023). Specs: 24 GB VRAM, about 121 FP16 TFLOPS, fourth-generation Tensor Cores, about $0.80–1.20 per hour. For PetSnap with 3–7B vision-language model using INT8 quantization, L4 is sweet spot. Good inference GPU for most production workloads without massive models.
 
-**NVIDIA A100** changed ML infrastructure in 2020. Specs: 80 GB HBM2e memory, 312 TF32 TFLOPS, 2,039 GB/s memory bandwidth, about $3–5 per hour in cloud. It became training workhorse. For PetSnap, A100 is overkill for inference. For fine-tuning 7B language model on pet breed descriptions, one A100 can handle QLoRA. Two A100s can handle full fine-tuning up to about 13B parameters.
+**NVIDIA A100** changed ML infrastructure in 2020. Specs: 80 GB HBM2e memory, 312 TF32 TFLOPS, 2,039 GB/s memory bandwidth, about $3–5 per hour in cloud. It became training workhorse. For PetSnap, A100 is overkill for inference. For fine-tuning 7B language model on pet breed descriptions, one A100 can handle QLoRA. Two A100s (160 GB) can handle full fine-tuning of about 7B parameters.
 
 **NVIDIA H100** (Hopper architecture, 2022) = current frontier. Same 80 GB VRAM as A100, but 1.6× memory bandwidth (3,350 GB/s via HBM3), nearly 3× compute (989 TF32 TFLOPS), native FP8 support. Cloud pricing runs about $8–12 per hour. Benchmarks show H100 training same task 3–4× faster than A100. Finish sooner, and cost per training run can end up *lower* despite higher hourly rate. Math works.
 
@@ -125,7 +125,7 @@ For **inference**, main cost is model weights. Each parameter uses bytes based o
 
 Meaning: INT4 inference fits on L4 (24 GB). FP16 inference needs A100 (80 GB) or at least GPU with 24+ GB if setup is careful. Hardware choice gets concrete: L4 for quantized serving. A100 for full precision.
 
-For **training**, story gets harsher. Need memory for model weights, gradients, optimizer states. Adam — most common optimizer — stores two extra FP32 copies of every parameter (first and second moment estimates). So 7B model training in BF16 needs about 14 GB (weights in BF16) + 14 GB (gradients in BF16) + 56 GB (optimizer states in FP32, 7B × 4 bytes × 2 copies). That is about 84 GB before activations. Add activation memory — highly variable with batch size and sequence length, often 20–50 GB — and total goes well above 100 GB. No single GPU handles that. Need multiple GPUs together.
+For **training**, story gets harsher. Need memory for model weights, gradients, optimizer states. Adam — most common optimizer — stores two extra FP32 copies of every parameter (first and second moment estimates). So 7B model training in BF16 needs about 14 GB (weights in BF16) + 14 GB (gradients in BF16) + 56 GB (optimizer states in FP32, 7B × 4 bytes × 2 copies). That is about 84 GB before activations. Add activation memory — highly variable with batch size and sequence length, often 20–50 GB — and total lands at 104–134 GB. No single GPU handles that. Need multiple GPUs together.
 
 <figure class="dg">
 <svg viewBox="0 0 480 270" role="img" aria-label="Stacked memory bars for a 7B model. INT4 inference about 4.5 GB. FP16 inference about 18 GB, fits an L4 at 24 GB. BF16 training: 14 GB weights, 14 GB gradients, 56 GB Adam states, 84 GB total before activations of 20 to 50 GB, above the 80 GB A100 line.">
@@ -157,70 +157,69 @@ For **training**, story gets harsher. Need memory for model weights, gradients, 
 </figure>
 
 ```python
-def estimate_vram_gb(params_billions, precision="fp16", mode="inference"):
+def estimate_vram_gb(params_billions, precision="fp16", mode="inference", activation_gb=20):
     """The back-of-envelope VRAM calculation every ML engineer needs."""
     bytes_per_param = {"fp32": 4, "fp16": 2, "bf16": 2, "int8": 1, "int4": 0.5}
     bp = bytes_per_param[precision]
-    model_mem = params_billions * 1e9 * bp / (1024**3)
+    model_mem = params_billions * 1e9 * bp / 1e9  # decimal GB, like GPU specs
 
     if mode == "inference":
         # Model weights + KV cache overhead (~20-30%)
         return model_mem * 1.3
     else:
         # Weights + gradients + Adam optimizer (2 × FP32 copies) + activations
-        optimizer_mem = params_billions * 1e9 * 4 * 2 / (1024**3)
+        optimizer_mem = params_billions * 1e9 * 4 * 2 / 1e9
         grad_mem = model_mem
-        activation_mem = model_mem  # rough lower bound
-        return model_mem + optimizer_mem + grad_mem + activation_mem
+        return model_mem + optimizer_mem + grad_mem + activation_gb
 
-# PetSnap's 7B vision-language model:
+# PetSnap's 7B vision-language model (activation_gb=20, the low end of 20-50 GB):
 # INT4 inference: ~4.5 GB  → fits on an L4 (24 GB) with room to spare
-# BF16 training:  ~105 GB  → needs multiple GPUs (2× A100 80GB, or 1 H100 with FSDP)
+# BF16 training:  ~104 GB  → needs multiple GPUs (2× or 4× A100 80GB with FSDP)
 ```
 
-Important asymmetry: inference memory scales linearly with model size and precision. Predictable. Easy to plan. Training memory grows faster because optimizer-states term gets added. That is why teams often *serve* model on cheaper hardware than hardware used to *train* model.
+Important asymmetry: inference in FP16 needs 2 bytes per parameter, plus cache. BF16 training needs 12 bytes per parameter (2 weights + 2 gradients + 8 Adam states), plus activations. Both grow linearly with model size, but training starts six times higher. That is why teams often *serve* model on cheaper hardware than hardware used to *train* model.
 
 ## When One GPU Isn't Enough: Scaling Up and Scaling Out
 
-PetSnap 7B model needs ~105 GB for training. A100 has 80 GB. Model does not fit. Now what?
+PetSnap 7B model needs ~104 GB for training. A100 has 80 GB. Model does not fit. Now what?
 
 Two directions exist. Trade-offs differ a lot. Think bigger kitchen versus second kitchen across town.
 
-**Scaling up** (also called **vertical scaling**) means adding more GPUs inside same machine. Server with 8× A100 GPUs connected by **NVLink** — high-speed interconnect moving data between GPUs at 600 GB/s on A100s and 900 GB/s on H100s — acts like one giant kitchen with many stoves sharing one counter. Data moves between GPUs almost as fast as inside one GPU. Usually first move for most teams. PetSnap training job needing 105 GB across two A100s on one node works well. NVLink keeps overhead low.
+**Scaling up** (also called **vertical scaling**) means adding more GPUs inside same machine. Server with 8× A100 GPUs connected by **NVLink** — high-speed interconnect moving data between GPUs at 600 GB/s on A100s and 900 GB/s on H100s — acts like one giant kitchen with many stoves sharing one counter. That is slower than memory inside one GPU (2,000–3,350 GB/s) but far faster than network between machines. Usually first move for most teams. PetSnap training job needing 104 GB across two A100s on one node works well. NVLink keeps overhead low.
 
-**Scaling out** (also called **horizontal scaling**) means adding more machines. Go from one 8×A100 node to four nodes. Now kitchens sit in different buildings. Data travels between machines over **InfiniBand** (50–100 GB/s) or, in cheaper setups, plain Ethernet (~12.5 GB/s for 100 Gigabit). That is 10–70× slower than NVLink. Every time GPUs on different machines exchange information — especially gradient updates after every batch — they pay communication tax.
+**Scaling out** (also called **horizontal scaling**) means adding more machines. Go from one 8×A100 node to four nodes. Now kitchens sit in different buildings. Data travels between machines over **InfiniBand** (50 GB/s at 400 Gb/s) or, in cheaper setups, plain Ethernet (~12.5 GB/s for 100 Gigabit). Compare one direction: H100 NVLink gives 450 GB/s each way (900 GB/s counts both ways), 400 Gb/s InfiniBand gives 50 GB/s, 100 Gigabit Ethernet gives 12.5 GB/s. So network is 9–36× slower than NVLink. Every time GPUs on different machines exchange information — especially gradient updates after every batch — they pay communication tax.
 
-Hierarchy matters: NVLink within node at 900 GB/s, InfiniBand between nodes at 50–100 GB/s, Ethernet at 12.5 GB/s. If NVLink transfer takes one second for some data size, same transfer takes about 10 seconds over InfiniBand and 70 seconds over Ethernet. Not minor detail. This decides which parallelism strategies are feasible.
+Hierarchy matters. If NVLink transfer takes one second for some data size, same transfer takes about 9 seconds over InfiniBand and 36 seconds over Ethernet. Not minor detail. This decides which parallelism strategies are feasible.
 
 <figure class="dg">
-<svg viewBox="0 0 480 340" role="img" aria-label="Two nodes, each with four GPUs joined by NVLink at 900 GB/s. The nodes are joined by InfiniBand at 50 to 100 GB/s, or Ethernet at 12.5 GB/s. Moving the same data takes 1 second on NVLink, about 10 on InfiniBand and about 70 on Ethernet.">
+<svg viewBox="0 0 480 340" role="img" aria-label="Two nodes, each with four GPUs joined by NVLink at 450 GB/s each way. The nodes are joined by InfiniBand at 50 GB/s, or Ethernet at 12.5 GB/s. Moving the same data takes 1 second on NVLink, 9 on InfiniBand and 36 on Ethernet.">
 <text class="h" x="16" y="22">Fast inside a node, slow between nodes</text>
 <rect class="bx" x="16" y="38" width="180" height="96" rx="8"/>
 <text class="s m" x="26" y="56">node 1</text>
 <rect class="bxa" x="30" y="66" width="34" height="26" rx="3"/><rect class="bxa" x="72" y="66" width="34" height="26" rx="3"/><rect class="bxa" x="114" y="66" width="34" height="26" rx="3"/><rect class="bxa" x="156" y="66" width="34" height="26" rx="3"/>
 <path class="la" d="M47,100 H173 M47,92 V100 M89,92 V100 M131,92 V100 M173,92 V100"/>
-<text class="s ac" x="110" y="122" text-anchor="middle">NVLink 900 GB/s</text>
+<text class="s ac" x="110" y="122" text-anchor="middle">NVLink 450 GB/s</text>
 <rect class="bx" x="284" y="38" width="180" height="96" rx="8"/>
 <text class="s m" x="294" y="56">node 2</text>
 <rect class="bxa" x="298" y="66" width="34" height="26" rx="3"/><rect class="bxa" x="340" y="66" width="34" height="26" rx="3"/><rect class="bxa" x="382" y="66" width="34" height="26" rx="3"/><rect class="bxa" x="424" y="66" width="34" height="26" rx="3"/>
 <path class="la" d="M315,100 H441 M315,92 V100 M357,92 V100 M399,92 V100 M441,92 V100"/>
-<text class="s ac" x="378" y="122" text-anchor="middle">NVLink 900 GB/s</text>
+<text class="s ac" x="378" y="122" text-anchor="middle">NVLink 450 GB/s</text>
 <path class="lw" d="M196,86 H284"/>
 <text class="s wa" x="240" y="78" text-anchor="middle">IB</text>
-<text class="s wa" x="240" y="152" text-anchor="middle">InfiniBand 50–100 GB/s · Ethernet 12.5 GB/s</text>
+<text class="s wa" x="240" y="152" text-anchor="middle">InfiniBand 50 GB/s · Ethernet 12.5 GB/s</text>
 <line class="gr" x1="16" y1="168" x2="464" y2="168"/>
-<text class="h" x="16" y="194">Time to move the same data</text>
+<text class="h" x="16" y="194">Time to move the same data (one way)</text>
 <text class="s" x="16" y="226">NVLink</text>
-<rect class="bxa" x="110" y="214" width="5" height="16"/>
-<text class="s" x="122" y="226">1 s</text>
+<rect class="bxa" x="110" y="214" width="9" height="16"/>
+<text class="s" x="126" y="226">1 s</text>
 <text class="s" x="16" y="262">InfiniBand</text>
-<rect class="bxw" x="110" y="250" width="49" height="16"/>
-<text class="s" x="166" y="262">~10 s</text>
+<rect class="bxw" x="110" y="250" width="85" height="16"/>
+<text class="s" x="202" y="262">9 s</text>
 <text class="s" x="16" y="298">Ethernet</text>
 <rect class="bxw" x="110" y="286" width="340" height="16"/>
-<text class="s" x="446" y="320" text-anchor="end">~70 s</text>
+<text class="s" x="446" y="320" text-anchor="end">36 s</text>
 </svg>
-<figcaption>GPUs in one node share a very fast link; crossing to another node is 10 to 70 times slower, which limits how you split the work.</figcaption>
+<figcaption>GPUs in one node share a very fast link; crossing to another node is 9 to 36 times slower, which limits how you split the work.</figcaption>
 </figure>
 
 For **inference** scaling, life is easier. Each model replica serves requests independently, so machines can be added without communication between replicas. Put load balancer in front. Add replicas as traffic grows. Hard part is auto-scaling: GPUs cost money when idle and cold-start slowly — loading large model takes 30–60 seconds. For PetSnap, pre-warm some replicas for expected spikes instead of scaling from zero.
@@ -231,9 +230,9 @@ When training needs multiple GPUs, next question is simple: how split work? Thre
 
 Assume PetSnap's 7B model has 32 transformer layers, and we have 4 GPUs on one machine.
 
-**Data parallelism** is most intuitive. Every GPU gets full copy of model. Training data splits into 4 chunks — GPU 0 handles batch chunk 0, GPU 1 handles batch chunk 1, and so on. After each forward and backward pass, GPUs exchange gradient updates with **AllReduce** so every copy stays synchronized. This is what PyTorch's **DistributedDataParallel (DDP)** does. Easy to set up. Works when model fits on one GPU. But PetSnap's 7B model needs 105 GB for training. It does not fit on one A100. Data parallelism alone cannot help.
+**Data parallelism** is most intuitive. Every GPU gets full copy of model. Training data splits into 4 chunks — GPU 0 handles batch chunk 0, GPU 1 handles batch chunk 1, and so on. After each forward and backward pass, GPUs exchange gradient updates with **AllReduce** so every copy stays synchronized. This is what PyTorch's **DistributedDataParallel (DDP)** does. Easy to set up. Works when model fits on one GPU. But PetSnap's 7B model needs 104 GB for training. It does not fit on one A100. Data parallelism alone cannot help.
 
-Then **Fully Sharded Data Parallelism (FSDP)** enters. Instead of replicating whole model on every GPU, FSDP shards parameters, gradients, optimizer states across GPUs. Each GPU holds only 1/N of model memory footprint, where N is number of GPUs. When layer needs full parameters for forward or backward pass, GPUs gather relevant shard, compute, then release it. Our 105 GB training job across 4 GPUs becomes about 26 GB per GPU. Each A100 handles that comfortably.
+Then **Fully Sharded Data Parallelism (FSDP)** enters. Instead of replicating whole model on every GPU, FSDP shards parameters, gradients, optimizer states across GPUs. Each GPU holds only 1/N of model memory footprint, where N is number of GPUs. When layer needs full parameters for forward or backward pass, GPUs gather relevant shard, compute, then release it. Our 104 GB training job across 4 GPUs becomes 26 GB per GPU. Each A100 handles that comfortably.
 
 ```python
 from torch.distributed.fsdp import FullyShardedDataParallel as FSDP
@@ -245,27 +244,27 @@ model = FSDP(
     sharding_strategy=ShardingStrategy.FULL_SHARD,
     mixed_precision=MixedPrecision(param_dtype=torch.bfloat16),
 )
-# 105 GB model → ~26 GB per GPU across 4 A100s
+# 104 GB → 26 GB per GPU across 4 A100s
 # The trade-off: more communication between GPUs, but the model fits
 ```
 
 <figure class="dg">
-<svg viewBox="0 0 480 290" role="img" aria-label="Left: plain data parallel puts the full 105 GB training state on each of four GPUs, above the 80 GB limit. Right: FSDP shards it so each GPU holds about 26 GB.">
+<svg viewBox="0 0 480 290" role="img" aria-label="Left: plain data parallel puts the full 104 GB training state on each of four GPUs, above the 80 GB limit. Right: FSDP shards it so each GPU holds 26 GB.">
 <text class="h" x="16" y="22">DDP vs FSDP on 4 × A100 80 GB</text>
 <text class="s" x="134" y="46" text-anchor="middle">DDP: full copy each</text>
 <text class="s" x="360" y="46" text-anchor="middle">FSDP: 1/4 each</text>
 <path class="lw dash" d="M10,102 H222"/>
 <text class="s wa" x="46" y="96" text-anchor="end">80 GB</text>
 <rect class="bxw" x="50" y="62" width="36" height="168"/><rect class="bxw" x="94" y="62" width="36" height="168"/><rect class="bxw" x="138" y="62" width="36" height="168"/><rect class="bxw" x="182" y="62" width="36" height="168"/>
-<text class="s wa" x="134" y="248" text-anchor="middle">105 GB each: OOM</text>
+<text class="s wa" x="134" y="248" text-anchor="middle">104 GB each: OOM</text>
 <path class="ln dash" d="M260,102 H460"/>
 <text class="s m" x="460" y="96" text-anchor="end">80 GB limit</text>
 <rect class="bxo" x="270" y="188" width="36" height="42"/><rect class="bxo" x="314" y="188" width="36" height="42"/><rect class="bxo" x="358" y="188" width="36" height="42"/><rect class="bxo" x="402" y="188" width="36" height="42"/>
-<text class="s ok" x="356" y="248" text-anchor="middle">~26 GB each: fits</text>
+<text class="s ok" x="356" y="248" text-anchor="middle">26 GB each: fits</text>
 <path class="ln" d="M10,230 H222 M260,230 H460"/>
 <text class="s m" x="16" y="278">FSDP gathers a layer's shard when needed, then frees it.</text>
 </svg>
-<figcaption>Sharding weights, gradients and optimizer states over four GPUs turns one 105 GB job into four 26 GB pieces.</figcaption>
+<figcaption>Sharding weights, gradients and optimizer states over four GPUs turns one 104 GB job into four 26 GB pieces.</figcaption>
 </figure>
 
 **Tensor parallelism** slices differently. It does not split data or full memory footprint. It splits individual layers. Imagine PetSnap transformer layer with weight matrix shape [4096, 16384]. Tensor parallelism splits matrix into 4 columns — GPU 0 handles columns 0–4095, GPU 1 handles 4096–8191, and so on. Each GPU computes part of layer output, then results get combined. NVIDIA's **Megatron-LM** does this. Catch: GPUs must exchange partial results inside every layer. Communication must be extremely fast. NVLink works. InfiniBand does not. So tensor parallelism is viable only inside one node.
@@ -367,7 +366,7 @@ Honest assessment: all three platforms can do almost everything. Feature checkli
 
 ## Spot Instances: 70% Savings with a Catch
 
-Cloud GPU instances at on-demand prices are expensive. PetSnap training on two A10G instances for 20 hours costs about $60. Fine. But training 70B model on 8× H100 nodes for one week costs more than $13,000. At that scale, cost optimization stops being optional.
+Cloud GPU instances at on-demand prices are expensive. PetSnap training on two A10G instances for 20 hours costs about $60. Fine. But renting one 8× H100 node for one week costs about $13,000 (8 GPUs × $10 × 168 hours), and 70B model needs several such nodes. At that scale, cost optimization stops being optional.
 
 **Spot instances** (AWS term) or **preemptible VMs** (GCP term) are cloud GPUs sold at 60–90% discount because provider uses spare capacity. Catch: cloud can reclaim them with as little as 30 seconds notice. Training job dies mid-step. If progress is not saved, everything since last checkpoint is gone.
 
