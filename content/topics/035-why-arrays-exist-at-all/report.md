@@ -647,8 +647,7 @@ Results: list sum 0.024s vs numpy sum 0.008s (2.98x); numpy is a contiguous buff
 
 - **The history:** why GvR chose pointer arrays for lists instead of value-arrays (semantic flexibility, objects with dynamic sizes). This is design history, not code.
 - **Micro-benchmark code:** (above) — the numbers are verified but a dedicated cache-miss measurement with `perf` would be stronger.
-- **The `__slots__` middle path** is covered in topic 022 (`__slots__ and memory cost`, 7 notes, done) — it eliminates per-instance `__dict__` overhead but does not fix the pointer-chasing for list items.
-- **The `array` module** is covered here (source 11) — typed, contiguous, `itemsize`-level arrays in the standard library.
+- **The `__slots__` middle path:** it removes the `__dict__` of each instance, but a list of such objects still follows a pointer to every item. The deep dive on `__slots__` has the details.
 
 ## Next targets (tree order)
 

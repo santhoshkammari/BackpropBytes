@@ -267,7 +267,7 @@ new_allocated = newsize + (newsize >> 3) + 6      # 1/8 of size, padded to multi
 
 ## What is still missing
 
-- A hand-worked numeric example: start with capacity 4, append 32 elements, trace the capacities (4→8→16→32) and show the sum 4+8+16+32 = 62 ≈ 2·32 = O(n). (Lab work, not report text.)
+- A hand-worked numeric example: start with capacity 4, append 32 elements, trace the capacities (4→8→16→32) and show the sum 4+8+16+32 = 60 ≈ 2·32 = O(n). (Lab work, not report text.)
 - The potential-function derivation in full (potential = capacity − size) — CLRS §11.1 / §17.3; the two Wikipedia notes state the result but not the full potential math.
 - The linked-list comparison (why you *don't* always pick a linked list — index access Θ(n) for linked list vs. Θ(1) for dynamic array, but mid-insertion Θ(n) vs. Θ(1)).
 - The next item: 199 "Prefix sums and difference arrays".
