@@ -7172,10 +7172,16 @@
        "kind": "topic",
        "id": "t467",
        "title": "Getting the Model Out of Python — Serialization",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/467-getting-the-model-out-of-python-serialization.html",
+       "source": "content/pages/467.md",
+       "deep_dives": [
+        {
+         "title": "467 — Getting the Model Out of Python: Serialization",
+         "url": "topics/467-getting-the-model-out-of-python.html",
+         "source": "content/topics/467-getting-the-model-out-of-python/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7728,6 +7734,7 @@
   "notes/version-control-with-git.html",
   "notes/mlops.html",
   "notes/infrastructure-cloud.html",
+  "learn/467-getting-the-model-out-of-python-serialization.html",
   "notes/deployment-serving.html",
   "notes/monitoring-observability.html",
   "notes/ai-engineering-with-foundation-models.html",
