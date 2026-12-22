@@ -9,7 +9,7 @@ A tick means that the lesson is written to `TEMPLATE.md`, passed a review by a d
 | Working order | Part | Topics | Written | Reviewed | Merged | Live |
 |---:|---|---:|---:|---:|---:|---:|
 | 1. LLM core | 06 Sequence Models & Transformers | 38 | 38 | 38 | 38 | 37 |
-| 2. LLM core | 09 Large Language Models | 47 | 5 | 5 | 5 | 1 |
+| 2. LLM core | 09 Large Language Models | 47 | 6 | 6 | 6 | 1 |
 | 3. LLM core | 10 Agents | 38 | 1 | 1 | 1 | 1 |
 | 4. Foundations | 03 Mathematical Foundations | 50 | 0 | 0 | 0 | 0 |
 | 5. Foundations | 04 Classical Machine Learning | 54 | 0 | 0 | 0 | 0 |
@@ -95,7 +95,7 @@ The 46 topics in parts 01 and 02 that already had a short page are upgraded last
 - [ ] **323** Pretraining data · written 2026-12-22 · reviewed 2026-12-22 (3 rounds) · merged 2026-12-22 [#741](https://github.com/santhoshkammari/BackpropBytes/pull/741) · still to pass: live
 - [ ] **324** Tokenizer and objective · written 2026-12-22 · reviewed 2026-12-22 (3 rounds) · merged 2026-12-22 [#743](https://github.com/santhoshkammari/BackpropBytes/pull/743) · still to pass: live
 - [ ] **325** Scaling laws lineage · written 2026-12-22 · reviewed 2026-12-22 (3 rounds) · merged 2026-12-22 [#744](https://github.com/santhoshkammari/BackpropBytes/pull/744) · still to pass: live
-- [ ] **326** Training at scale · first draft in [#145](https://github.com/santhoshkammari/BackpropBytes/pull/145)
+- [ ] **326** Training at scale · written 2026-12-22 · reviewed 2026-12-22 (3 rounds) · merged 2026-12-22 [#745](https://github.com/santhoshkammari/BackpropBytes/pull/745) · still to pass: live
 - [ ] **327** Build one from scratch · first draft in [#167](https://github.com/santhoshkammari/BackpropBytes/pull/167)
 
 ### Architecture & Model Families
