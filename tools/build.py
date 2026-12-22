@@ -17,6 +17,7 @@ comes from tools/tree.py and is written to content/tree.json and to the site as 
 import html, json, os, re, sys
 import markdown
 import time
+from urllib.parse import quote, urlencode
 # Version tag added to our CSS/JS links so browsers fetch new files after each deploy.
 V = (os.environ.get('GITHUB_SHA') or str(int(time.time())))[:10]
 
@@ -150,6 +151,7 @@ reads_in = lambda p, s: [r for r in reads if r["part"] == p and r["section"] == 
 guides_in = lambda p, s: [g for g in guides if g["part"] == p and g["section"] == s]
 pos = {u: i for i, (_, u) in enumerate(order)}
 SITE = T["tree"]["site"]
+REPO = "https://github.com/santhoshkammari/BackpropBytes"
 published = []  # every page that page() gets a url for; becomes sitemap.xml
 
 
@@ -544,8 +546,15 @@ def head_meta(title, desc, url, home):
             + '<meta name="twitter:card" content="summary_large_image">\n')
 
 
-def page(title, body, depth, crumbs=None, toc=True, wide=False, home=False, url=None, desc=None):
+def report_link(title, url, source):
+    # Opens the issue form .github/ISSUE_TEMPLATE/mistake.yml with the page and its source file filled in.
+    q = dict(template="mistake.yml", title="Mistake: " + title, page=url or "", source=source)
+    return f'<a class="report" href="{esc(REPO + "/issues/new?" + urlencode({k: v for k, v in q.items() if v}, quote_via=quote))}">report a mistake on this page</a>'
+
+
+def page(title, body, depth, crumbs=None, toc=True, wide=False, home=False, url=None, desc=None, source=""):
     # url: the address of the page from the site root. A page without one (404) stays out of the sitemap.
+    # source: the file in the repo that holds its text (for the "report a mistake" link).
     up = "../" * depth
     desc = desc or describe(title, body)
     meta = f'<meta name="description" content="{esc(desc)}">\n' + (head_meta("BackpropBytes" if home else title, desc, url, home) if url else "")
@@ -556,7 +565,7 @@ def page(title, body, depth, crumbs=None, toc=True, wide=False, home=False, url=
         cr = '<div class="crumb">' + " › ".join(
             '<a href="%s%s">%s</a>' % (up, u, esc(n)) if u else esc(n) for n, u in crumbs) + "</div>"
     main = f'<main id="main" style="max-width:none;padding:0">{body}</main>' if wide else \
-        f'<main id="main"{cls}>{cr}{body}<footer>backpropbytes · ai from zero to hero, one topic at a time.</footer></main>'
+        f'<main id="main"{cls}>{cr}{body}<footer>backpropbytes · ai from zero to hero, one topic at a time.<br>{report_link(title, url, source)} (on GitHub)</footer></main>'
     return f"""<!doctype html><html lang="en" data-root="{up}"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230c0e12'/%3E%3Ctext x='16' y='22' font-family='monospace' font-size='15' text-anchor='middle' fill='%23f87f4a'%3Ebb%3C/text%3E%3C/svg%3E">
@@ -616,7 +625,7 @@ for t in done_pages:
         b.append("</ul>")
     b.append(section_box(p, s, t["url"]))
     b.append(pn_for(t["url"]))
-    write(t["url"], page(t["task"], "".join(b), 1, crumbs_for(p, s), url=t["url"]))
+    write(t["url"], page(t["task"], "".join(b), 1, crumbs_for(p, s), url=t["url"], source="content/pages/%02d.md" % t["id"]))
 
 # ---------------- long reads (content/book -> notes/) ----------------
 for r in reads:
@@ -624,7 +633,7 @@ for r in reads:
     body = re.sub(r"^#\s+.+\n", "", r["text"], count=1)
     b = [f"<h1>{esc(r['title'])}</h1><p class='muted'>Long read · {esc(p)} › {esc(s)}</p>",
          "<article>" + md_html(body) + "</article>", section_box(p, s, r["url"]), pn_for(r["url"])]
-    write(r["url"], page(r["title"], "".join(b), 1, crumbs_for(p, s), url=r["url"]))
+    write(r["url"], page(r["title"], "".join(b), 1, crumbs_for(p, s), url=r["url"], source=r["source"]))
 
 # ---------------- guides (content/deepdives/<name> -> <name>/) ----------------
 def link_refs(h, href):
@@ -648,10 +657,10 @@ for g in guides:
             + "<h2 id='sections'>All sections</h2><ul class='rows'>" + rows
             + "<li><a href='all.html'><span class='n'>all</span><span>The whole guide on one page</span></a></li></ul>"
             + section_box(p, s, g["url"]) + pn_for(g["url"]))
-    write(g["url"], page(g["title"], body, 1, crumbs_for(p, s), url=g["url"]))
+    write(g["url"], page(g["title"], body, 1, crumbs_for(p, s), url=g["url"], source=g["overview"]["source"]))
     for x in g["sections"]:
         art = link_refs(md_html(x["text"]), page_href)
-        write(x["url"], page(x["title"], "<article>" + art + "</article>" + pn_for(x["url"]), 1, gc, url=x["url"]))
+        write(x["url"], page(x["title"], "<article>" + art + "</article>" + pn_for(x["url"]), 1, gc, url=x["url"], source=x["source"]))
     out = [f"<h1>{esc(g['title'])}: the whole guide</h1>",
            "<p class='muted'>Every section below is the full text, stitched in reading order.</p>"]
     for x in [g["overview"]] + g["sections"]:
@@ -660,7 +669,7 @@ for g in guides:
         h = re.sub(r'<h([3-6]) id="[^"]*"', r"<h\1", h)  # keep only section titles in the toc
         h = re.sub(r'<h2 id="[^"]*"', f'<h2 id="s{x["num"]}"', h, count=1)
         out.append("<article>" + link_refs(h, anchor_href) + "</article><hr>")
-    write(g["all_url"], page(g["title"] + ": whole guide", "".join(out), 1, gc + [("Whole guide", None)], url=g["all_url"],
+    write(g["all_url"], page(g["title"] + ": whole guide", "".join(out), 1, gc + [("Whole guide", None)], url=g["all_url"], source=g["source"],
                               desc=f"All {len(g['sections']) + 1} sections of the guide on one page. {g['title']}."))
 
 # ---------------- redirects (old URLs keep working) ----------------
@@ -691,7 +700,7 @@ for dv in dives:
     prev = (sib[j - 1]["title"], sib[j - 1]["url"]) if j else None
     nxt = (sib[j + 1]["title"], sib[j + 1]["url"]) if j + 1 < len(sib) else None
     art = re.sub(r'<a href="(?!https?:)[^"]*\.md">(.*?)</a>', r"\1", md_html(study_log(dv["text"])))  # source notes are not published
-    write(dv["url"], page(dv["title"], head + "<article>" + art + "</article>" + pn(prev, nxt, 1), 1, crumbs, url=dv["url"]))
+    write(dv["url"], page(dv["title"], head + "<article>" + art + "</article>" + pn(prev, nxt, 1), 1, crumbs, url=dv["url"], source=dv["source"]))
 
 # ---------------- syllabus pages ----------------
 plain_part = lambda p: re.sub(r"^\d+\s+", "", p)  # "05 Deep Learning" -> "Deep Learning"
@@ -700,6 +709,7 @@ for p, sy in syllabus.items():
                           f"The <a href='../{part_url[p]}'>overview</a> shows which topics are done.</p>"
                           "<article class='syl'>" + md_html(sy["text"]) + "</article>", 1,
                           [("Home", "index.html"), (p, part_url[p]), ("Full syllabus", None)], url=sy["url"],
+                          source="content/syllabus/%s.md" % p[:2],
                           desc=f"Every subtopic of {plain_part(p)}, in order: the full outline of this part of the BackpropBytes curriculum."))
 
 # ---------------- part pages ----------------
@@ -731,7 +741,7 @@ for pi, p in enumerate(parts):
     prev = (parts[pi - 1], part_url[parts[pi - 1]]) if pi else None
     nxt = (parts[pi + 1], part_url[parts[pi + 1]]) if pi + 1 < len(parts) else None
     b.append(pn(prev, nxt, 1))
-    write(part_url[p], page(p, "".join(b), 1, [("Home", "index.html"), (p, None)], url=part_url[p],
+    write(part_url[p], page(p, "".join(b), 1, [("Home", "index.html"), (p, None)], url=part_url[p], source="content/todos.md",
                             desc=short(f"{plain_part(p)}: {len(ts)} topics in {len(sections_of[p])} sections. " + "; ".join(sections_of[p]))))
     cards.append(f"<a class='card' href='{part_url[p]}'><span class='ix'>part {pi + 1:02d}</span><h3>{esc(plain_part(p))}</h3>"
                  f"<div class='muted'>{dn}/{len(ts)} done · {len(sections_of[p])} sections</div><div class='bar'><i style='width:{pct}%'></i></div></a>")
@@ -774,7 +784,7 @@ write("index.html", page("Home", "".join(home), 0, toc=False, home=True, url="in
 
 # ---------------- graph ----------------
 gbody = ("<div class='gwrap'><div class='glegend'><b>Knowledge graph</b><br>Every part, section and topic. Bright dots are done, grey are upcoming. "
-         "Scroll to zoom, drag to move, click a dot to open it.</div><div id='graph'></div></div>"
+         "Scroll to zoom, drag to move, click a dot to open it.<br>" + report_link("Knowledge graph", "graph.html", "tools/build.py") + "</div><div id='graph'></div></div>"
          "<script src='assets/force-graph.min.js'></script><script src='graph.js?v="+V+"'></script>")
 write("graph.html", page("Knowledge graph", gbody, 0, wide=True, url="graph.html",
                          desc="The whole BackpropBytes curriculum as one graph: every part, section and topic, and how they connect. Click a dot to open it."))

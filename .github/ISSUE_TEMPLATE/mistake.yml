@@ -1,0 +1,33 @@
+# Every page of the site links here and fills in "page" and "source" (report_link() in tools/build.py).
+# If you rename a field id, tools/check_site.py fails until build.py follows.
+name: Mistake on a page
+description: Something on the site is wrong, out of date, broken or hard to follow.
+title: "Mistake: "
+body:
+  - type: markdown
+    attributes:
+      value: Thank you for telling us. Issues are public, so do not write private things here.
+  - type: input
+    id: page
+    attributes:
+      label: Page
+      description: The address of the page. The link on the site fills this in for you.
+    validations:
+      required: true
+  - type: textarea
+    id: wrong
+    attributes:
+      label: What is wrong?
+      description: Copy the sentence, number or code. If something looks broken, say what you see and in which browser.
+    validations:
+      required: true
+  - type: textarea
+    id: right
+    attributes:
+      label: What should it say?
+      description: If you know, with a link that shows it.
+  - type: input
+    id: source
+    attributes:
+      label: Source file
+      description: For the person who fixes it. The link on the site fills this in for you.
