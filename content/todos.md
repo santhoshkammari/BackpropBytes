@@ -258,14 +258,14 @@ Status: ✅ Done · 🟡 In progress · ⬜ Todo
 | 247 | 06 Sequence Models & Transformers | Efficient Attention and Long Context | Long context | ✅ Done |
 | 248 | 06 Sequence Models & Transformers | Efficient Attention and Long Context | Recent architecture tweaks (2024–26 papers) | ✅ Done |
 | 249 | 06 Sequence Models & Transformers | Conditional Compute, Merging and Compression | Mixture of Experts lineage: Switch → Mixtral → DeepSeekMoE | ✅ Done |
-| 250 | 06 Sequence Models & Transformers | Conditional Compute, Merging and Compression | Model merging and editing | ⬜ Todo |
-| 251 | 06 Sequence Models & Transformers | Conditional Compute, Merging and Compression | Compression and efficiency engineering | ⬜ Todo |
-| 252 | 06 Sequence Models & Transformers | Transformers Beyond Text | Vision Transformer lineage: ViT → DeiT → Swin / PVT / CvT → BEiT → DINOv2 / v3 | ⬜ Todo |
-| 253 | 06 Sequence Models & Transformers | Transformers Beyond Text | DETR lineage: DETR → Deformable DETR → RT-DETR → RF-DETR | ⬜ Todo |
-| 254 | 06 Sequence Models & Transformers | Transformers Beyond Text | Multimodal: fusion → contrastive → LLM-bridged → any-to-any | ⬜ Todo |
-| 255 | 06 Sequence Models & Transformers | Transformers Beyond Text | Segmentation foundation models: SAM → SAM 2 → SAM 3 | ⬜ Todo |
+| 250 | 06 Sequence Models & Transformers | Conditional Compute, Merging and Compression | Model merging and editing | ✅ Done |
+| 251 | 06 Sequence Models & Transformers | Conditional Compute, Merging and Compression | Compression and efficiency engineering | ✅ Done |
+| 252 | 06 Sequence Models & Transformers | Transformers Beyond Text | Vision Transformer lineage: ViT → DeiT → Swin / PVT / CvT → BEiT → DINOv2 / v3 | ✅ Done |
+| 253 | 06 Sequence Models & Transformers | Transformers Beyond Text | DETR lineage: DETR → Deformable DETR → RT-DETR → RF-DETR | ✅ Done |
+| 254 | 06 Sequence Models & Transformers | Transformers Beyond Text | Multimodal: fusion → contrastive → LLM-bridged → any-to-any | ✅ Done |
+| 255 | 06 Sequence Models & Transformers | Transformers Beyond Text | Segmentation foundation models: SAM → SAM 2 → SAM 3 | ✅ Done |
 | 256 | 06 Sequence Models & Transformers | Transformers Beyond Text | Speech and audio | ⬜ Todo |
-| 257 | 06 Sequence Models & Transformers | Transformers Beyond Text | Tabular deep learning | ⬜ Todo |
+| 257 | 06 Sequence Models & Transformers | Transformers Beyond Text | Tabular deep learning | ✅ Done |
 | 258 | 07 Computer Vision | Image as Tensor → Convolution → Building Blocks | Why convolution | ⬜ Todo |
 | 259 | 07 Computer Vision | Image as Tensor → Convolution → Building Blocks | Shape arithmetic | ⬜ Todo |
 | 260 | 07 Computer Vision | Image as Tensor → Convolution → Building Blocks | The blocks | ⬜ Todo |
