@@ -31,6 +31,7 @@ its topics (`kind: "topic"`), long reads (`kind: "read"`) and guides (`kind: "gu
   and is built to `notes/<slug>.html`. Old `book/...` URLs redirect there. Shape: Idea, Picture (Mermaid), full notes, Recall, Related.
   `_chapter.md` files are kept as source only; they are not published.
 - `content/deepdives/<name>/`: guides (first one: vLLM), built to `<name>/...` and placed under a section by `placement.json` (`"guides"`).
+- `content/sheets/NN-*.md`: one-page cheat sheets (NN = part number), built to `sheets/<slug>.html` and linked from that part's page and sidebar. Print styles for them live in the `@media print` block in `tools/build.py`.
 - `content/placement.json`: the only hand-edited map. `"reads": {"chNN/MM-slug": "<part number> | <start of section title>"}`,
   `"guides": {"<name>": "<part number> | <start of section title>"}`. The section text must match the start of exactly one section in that part.
 - `content/tree.json`: generated, see above.
