@@ -4140,9 +4140,9 @@
        "kind": "topic",
        "id": "t226",
        "title": "Tokenization lineage: word → character → subword → byte-level",
-       "status": "up",
-       "url": null,
-       "source": null,
+       "status": "done",
+       "url": "learn/226-tokenization-lineage-word-character-subword-byte-level.html",
+       "source": "content/pages/226.md",
        "deep_dives": []
       },
       {
@@ -7832,6 +7832,7 @@
   "learn/224-the-attention-lineage-bahdanau-luong-self-attention.html",
   "learn/225-side-road-differentiable-memory.html",
   "notes/seq2seq-the-birth-of-attention.html",
+  "learn/226-tokenization-lineage-word-character-subword-byte-level.html",
   "learn/228-self-attention-from-first-principles.html",
   "notes/self-attention-the-transformer.html",
   "notes/bert-gpt-the-two-paradigms.html",
