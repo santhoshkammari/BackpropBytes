@@ -430,7 +430,7 @@ Core insight: traditional programming writes explicit instructions — if-else, 
 
 NTM external memory is differentiable data structure. Attention is differentiable dictionary lookup. Softmax router in Mixture of Experts, which comes next, is differentiable if-else. Positional encodings are differentiable representations of sequence position. Much of modern transformer is differentiable replacement for hard-coded algorithmic steps.
 
-Yann LeCun called deep learning "a subset of differentiable programming" in 2018. Good call. Field trajectory is not only more layers or more data, though both help. Trajectory is making more of computational pipeline differentiable so optimizer can tune all of it.
+In 2018 Yann LeCun said "deep learning" had outlived its use as buzz-phrase, and proposed name "differentiable programming" instead ([his post](https://gist.github.com/halhenke/872708ccea42ee8cafd950c6c2069814)). He called it little more than rebranding. Still, field trajectory is not only more layers or more data, though both help. Trajectory is making more of computational pipeline differentiable so optimizer can tune all of it.
 
 **Neural ODEs** (Chen et al., 2018) made network depth differentiable — instead of discrete layers, hidden state evolves under learned differential equation, and you can choose how many "layers" to use at inference time. **Differentiable rendering** lets you train 3D scene representations from 2D images by making rendering pipeline differentiable. **Differentiable sorting** lets you include sorting operations in neural network and backpropagate through them.
 

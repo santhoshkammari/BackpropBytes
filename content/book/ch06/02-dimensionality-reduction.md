@@ -450,12 +450,12 @@ cumvar = np.cumsum(pca_full.explained_variance_ratio_)
 
 # How many components for 95% variance?
 n_95 = np.argmax(cumvar >= 0.95) + 1
-print(f"Components for 95% variance: {n_95}")  # ~28
+print(f"Components for 95% variance: {n_95}")  # 40
 
 # Now reduce for real
 pca = PCA(n_components=n_95)
 X_reduced = pca.fit_transform(X_scaled)
-print(f"Reduced shape: {X_reduced.shape}")  # (1797, 28)
+print(f"Reduced shape: {X_reduced.shape}")  # (1797, 40)
 
 # Sanity check: reconstruction error
 X_back = pca.inverse_transform(X_reduced)
@@ -804,11 +804,11 @@ X_lda = lda.fit_transform(X, y)
 print(f"LDA shape: {X_lda.shape}")  # (1797, 9)
 
 # These 9 dimensions are OPTIMIZED for separating the 10 digit classes.
-# Compare: PCA needed ~28 components for 95% variance.
+# Compare: PCA needed ~40 components for 95% variance.
 # LDA often outperforms PCA for classification despite having far fewer dimensions.
 ```
 
-LDA assumes each class follows Gaussian distribution with equal covariance matrices. When that is roughly true — more often than you expect — LDA works very well. Nine dimensions versus 28 from PCA, and those nine target class boundaries instead of general variance. When assumptions fail badly — curved decision boundaries, wildly different class shapes — LDA underperforms.
+LDA assumes each class follows Gaussian distribution with equal covariance matrices. When that is roughly true — more often than you expect — LDA works very well. Nine dimensions versus 40 from PCA, and those nine target class boundaries instead of general variance. When assumptions fail badly — curved decision boundaries, wildly different class shapes — LDA underperforms.
 
 **Name collision warning.** LDA in dimensionality reduction means Linear Discriminant Analysis (Fisher, 1936). LDA in NLP means Latent Dirichlet Allocation (Blei, 2003). Different algorithms. Same acronym. In this chapter, LDA always means Fisher's method. In topic modeling talk, LDA means Blei's.
 
@@ -973,10 +973,10 @@ pipe_lda = Pipeline([
 score_lda = cross_val_score(pipe_lda, X, y, cv=5).mean()
 
 print(f"Full features (64D): {score_full:.3f}")
-print(f"PCA (~28D):          {score_pca:.3f}")
+print(f"PCA (~40D):          {score_pca:.3f}")
 print(f"LDA (9D):            {score_lda:.3f}")
 # LDA often wins — 9 dimensions PURPOSE-BUILT to separate digits
-# vs. 28 PCA dimensions that maximize variance (not separation)
+# vs. 40 PCA dimensions that maximize variance (not separation)
 ```
 
 ## Recall

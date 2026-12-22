@@ -196,7 +196,7 @@ Loss counts only selected tokens — BERT is not penalized for 85% not selected.
 import torch
 
 def apply_mlm_masking(token_ids, vocab_size, mask_token_id, mask_prob=0.15):
-    """The 80/10/10 strategy that makes BERT's training work."""
+    """BERT's 80/10/10 masking strategy."""
     labels = token_ids.clone()
     masked_input = token_ids.clone()
 
@@ -230,7 +230,7 @@ def apply_mlm_masking(token_ids, vocab_size, mask_token_id, mask_prob=0.15):
 
 That code is whole masking pipeline. `-100` label tells PyTorch cross-entropy loss to ignore those positions, so training hits only tokens chosen for prediction.
 
-80/10/10 split looks like small implementation detail. Not small. Without it, whole pre-training scheme breaks. Tiny details can carry heavy load.
+How much does the split matter? Less than story suggests. BERT paper tested it ([Table 8](https://arxiv.org/pdf/1810.04805)): with 100% `[MASK]`, fine-tuned MNLI accuracy was 84.3 against 84.2 for 80/10/10. Fine-tuning barely noticed. Mix helped when BERT features were used frozen: NER score 94.9 against 94.0. Good default, not make-or-break.
 
 ## Next Sentence Prediction — and Why It Failed
 
