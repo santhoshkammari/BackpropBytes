@@ -6890,10 +6890,16 @@
        "kind": "topic",
        "id": "t444",
        "title": "ML Technical Debt",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/444-ml-technical-debt.html",
+       "source": "content/pages/444.md",
+       "deep_dives": [
+        {
+         "title": "444 — ML Technical Debt",
+         "url": "topics/444-ml-technical-debt.html",
+         "source": "content/topics/444-ml-technical-debt/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7723,6 +7729,7 @@
   "notes/ml-security.html",
   "notes/safety-governance.html",
   "notes/responsible-ai-ethics-nice-to-know-responsible-ai-ethics.html",
+  "learn/444-ml-technical-debt.html",
   "notes/data-infrastructure.html",
   "notes/model-development.html",
   "notes/version-control-with-git.html",
