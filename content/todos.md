@@ -461,7 +461,7 @@ Status: ✅ Done · 🟡 In progress · ⬜ Todo
 | 453 | 12 MLOps | Data Foundations | Data-centric AI | ⬜ Todo |
 | 454 | 12 MLOps | Experimentation — Tracking, Registry, Evaluation, A/B Tests | Model development path | ⬜ Todo |
 | 455 | 12 MLOps | Experimentation — Tracking, Registry, Evaluation, A/B Tests | Online experiments | ⬜ Todo |
-| 456 | 12 MLOps | Experimentation — Tracking, Registry, Evaluation, A/B Tests | Project: code, write & publish a research paper | ⬜ Todo |
+| 456 | 12 MLOps | Experimentation — Tracking, Registry, Evaluation, A/B Tests | Project: code, write & publish a research paper | ✅ Done |
 | 457 | 12 MLOps | Testing, CI/CD & the ML Platform | ML testing | ⬜ Todo |
 | 458 | 12 MLOps | Testing, CI/CD & the ML Platform | CI/CD and continuous training | ⬜ Todo |
 | 459 | 12 MLOps | Testing, CI/CD & the ML Platform | Infrastructure as code & DevOps | ⬜ Todo |
