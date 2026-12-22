@@ -4074,9 +4074,9 @@
        "kind": "topic",
        "id": "t222",
        "title": "Putting RNNs to work",
-       "status": "up",
-       "url": null,
-       "source": null,
+       "status": "done",
+       "url": "learn/222-putting-rnns-to-work.html",
+       "source": "content/pages/222.md",
        "deep_dives": []
       },
       {
@@ -7826,6 +7826,7 @@
   "notes/training-deep-networks-nice-to-know-training-deep-networks.html",
   "learn/220-the-vanilla-rnn.html",
   "learn/221-the-gated-lineage-rnn-lstm-gru-xlstm.html",
+  "learn/222-putting-rnns-to-work.html",
   "notes/recurrent-models-rnn-lstm-gru.html",
   "learn/224-the-attention-lineage-bahdanau-luong-self-attention.html",
   "notes/seq2seq-the-birth-of-attention.html",
