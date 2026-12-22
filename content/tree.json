@@ -7505,10 +7505,16 @@
        "kind": "topic",
        "id": "t499",
        "title": "Cost optimization",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/499-cost-optimization.html",
+       "source": "content/pages/499.md",
+       "deep_dives": [
+        {
+         "title": "499 — Cost optimization",
+         "url": "topics/t499-cost-optimization.html",
+         "source": "content/topics/t499-cost-optimization/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7731,6 +7737,7 @@
   "notes/deployment-serving.html",
   "notes/monitoring-observability.html",
   "notes/ai-engineering-with-foundation-models.html",
+  "learn/499-cost-optimization.html",
   "notes/ml-system-design.html",
   "notes/ml-systems-production-nice-to-know-ml-systems-production.html"
  ],
