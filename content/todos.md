@@ -471,7 +471,7 @@ Status: ✅ Done · 🟡 In progress · ⬜ Todo
 | 463 | 12 MLOps | Compute — Hardware, Containers, Kubernetes, Cloud | Cluster management (Kubernetes, Ray) | ⬜ Todo |
 | 464 | 12 MLOps | Compute — Hardware, Containers, Kubernetes, Cloud | AWS core services (learn these first) | ⬜ Todo |
 | 465 | 12 MLOps | Compute — Hardware, Containers, Kubernetes, Cloud | Cloud platforms | ⬜ Todo |
-| 466 | 12 MLOps | Deployment & Serving | The Restaurant That Explains Deployment | ⬜ Todo |
+| 466 | 12 MLOps | Deployment & Serving | The Restaurant That Explains Deployment | ✅ Done |
 | 467 | 12 MLOps | Deployment & Serving | Getting the Model Out of Python — Serialization | ⬜ Todo |
 | 468 | 12 MLOps | Deployment & Serving | When Does the Cooking Happen? — Batch vs. Real-Time vs. Streaming | ⬜ Todo |
 | 469 | 12 MLOps | Deployment & Serving | The Kitchen Equipment — Serving Frameworks | ⬜ Todo |

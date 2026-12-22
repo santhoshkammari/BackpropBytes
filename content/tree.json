@@ -7163,10 +7163,16 @@
        "kind": "topic",
        "id": "t466",
        "title": "The Restaurant That Explains Deployment",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/466-the-restaurant-that-explains-deployment.html",
+       "source": "content/pages/466.md",
+       "deep_dives": [
+        {
+         "title": "466 — The Restaurant That Explains Deployment",
+         "url": "topics/t466-restaurant-explains-deployment.html",
+         "source": "content/topics/t466-restaurant-explains-deployment/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7728,6 +7734,7 @@
   "notes/version-control-with-git.html",
   "notes/mlops.html",
   "notes/infrastructure-cloud.html",
+  "learn/466-the-restaurant-that-explains-deployment.html",
   "notes/deployment-serving.html",
   "notes/monitoring-observability.html",
   "notes/ai-engineering-with-foundation-models.html",
