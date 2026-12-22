@@ -4,7 +4,7 @@ Usage: python tools/tree.py content        writes content/tree.json and checks p
        (tools/build.py imports load() from here, so the site and tree.json never disagree)
 
 Shape of content/tree.json:
-  parts[]      {id, title, url, syllabus, deep_dives[], sections[]}
+  parts[]      {id, title, url, syllabus, cheatsheet|null, deep_dives[], sections[]}
   sections[]   {id, title, url, nodes[]}
   nodes[]      one of
                topic  {kind:"topic", id:"t12", title, status, url|null, source, deep_dives[]}
@@ -17,6 +17,7 @@ Inputs (all under content/):
   todos.md, pages/NN.md, map.json, topics/, syllabus/NN.md   the curriculum (see tools/build.py)
   book/chNN/MM-slug.md                                         long reads (text of the old "book")
   deepdives/<name>/NN-slug.md                                  guides, e.g. the vLLM deep dive
+  cheatsheets/NN.md                                            one cheat sheet per part, linked from its part page
   placement.json                                               where each long read and guide sits
 """
 import glob, html, json, os, re, sys
@@ -161,6 +162,18 @@ def load(SRC):
                            part=p, section=sec, url="%s/index.html" % name, all_url="%s/all.html" % name,
                            source=os.path.relpath(ddir, os.path.dirname(SRC))))
 
+    # ---------- part cheat sheets (from content/cheatsheets) ----------
+    cheatsheets = []
+    for f in sorted(glob.glob(os.path.join(SRC, "cheatsheets", "[0-9][0-9].md"))):
+        num = os.path.basename(f)[:2]
+        p = next((x for x in parts if x[:2] == num), None)
+        if not p:
+            sys.exit("cheatsheets: %s -> no part %s" % (f, num))
+        text = open(f, encoding="utf-8").read()
+        cheatsheets.append(dict(part=p, title=_title(text, p + " cheat sheet"), text=text,
+                                url="cheatsheets/%s-cheat-sheet.html" % part_slug[p],
+                                source=os.path.relpath(f, os.path.dirname(SRC))))
+
     # ---------- reading order ----------
     order = []  # (title, url)
     for p in parts:
@@ -202,7 +215,9 @@ def load(SRC):
                            + [dict(title="The whole guide on one page", url=g["all_url"])])
                       for g in guides if g["part"] == p and g["section"] == s]
             secs.append(dict(id="s%d_%d" % (pi, si), title=s, url=sec_url(p, s), nodes=nodes))
+        cs = next((c for c in cheatsheets if c["part"] == p), None)
         tree_parts.append(dict(id="p%d" % pi, title=p, url=part_url[p], syllabus=syllabus.get(p, {}).get("url"),
+                               cheatsheet=dict(title=cs["title"], url=cs["url"]) if cs else None,
                                deep_dives=[dict(title=d["title"], url=d["url"], source=d["source"])
                                            for d in dives if d["part"] == p and not d["topic"]],
                                sections=secs))
@@ -214,7 +229,7 @@ def load(SRC):
 
     return dict(topics=topics, by_id=by_id, parts=parts, part_slug=part_slug, part_url=part_url,
                 sections_of=sections_of, sec_url=sec_url, dives=dives, dives_of=dives_of, syllabus=syllabus,
-                reads=reads, guides=guides, order=order, redirects=redirects, tree=tree)
+                reads=reads, guides=guides, cheatsheets=cheatsheets, order=order, redirects=redirects, tree=tree)
 
 
 def dump(T, SRC):
@@ -228,5 +243,5 @@ if __name__ == "__main__":
     T = load(src)
     dump(T, src)
     print(json.dumps({"parts": len(T["parts"]), "topics": len(T["topics"]), "long_reads": len(T["reads"]),
-                      "guides": [g["name"] for g in T["guides"]], "pages_in_order": len(T["order"]),
-                      "redirects": len(T["redirects"])}))
+                      "guides": [g["name"] for g in T["guides"]], "cheat_sheets": len(T["cheatsheets"]),
+                      "pages_in_order": len(T["order"]), "redirects": len(T["redirects"])}))

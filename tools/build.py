@@ -111,6 +111,7 @@ treemod.dump(T, SRC)  # keep content/tree.json in step with what is built
 topics, by_id, parts, part_slug, part_url = T["topics"], T["by_id"], T["parts"], T["part_slug"], T["part_url"]
 sections_of, sec_url, dives, dives_of, syllabus = T["sections_of"], T["sec_url"], T["dives"], T["dives_of"], T["syllabus"]
 reads, guides, order = T["reads"], T["guides"], T["order"]
+cheatsheets = T["cheatsheets"]
 done_pages = [t for t in topics if t["page"]]
 reads_in = lambda p, s: [r for r in reads if r["part"] == p and r["section"] == s]
 guides_in = lambda p, s: [g for g in guides if g["part"] == p and g["section"] == s]
@@ -141,6 +142,7 @@ for p in parts:
 idx = [[t["task"], t["part"] + " › " + t["section"], t["url"] or "%s#t%d" % (part_url[t["part"]], t["id"]),
         "" if t["page"] else "upcoming"] for t in topics]
 idx += [[r["title"], r["part"] + " › " + r["section"] + " · long read", r["url"], ""] for r in reads]
+idx += [[c["title"], c["part"] + " · cheat sheet", c["url"], ""] for c in cheatsheets]
 for g in guides:
     idx += [[g["title"], g["part"] + " › " + g["section"] + " · guide", g["url"], ""]]
     idx += [[x["title"], g["title"][:40] + " · guide", x["url"], ""] for x in g["sections"]]
@@ -331,6 +333,30 @@ article svg,article .dg{max-width:100%}
 footer{margin-top:64px;color:var(--mut);font-size:13px;border-top:1px solid var(--faint);padding-top:14px}
 main.home footer{margin:64px var(--gutter) 0}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:1ms!important;animation-delay:0ms!important;transition-duration:1ms!important;scroll-behavior:auto!important}}
+/* part cheat sheets: prose on screen, two A4 sides in print (two columns per side) */
+@media print{
+ @page cheat{size:A4;margin:10mm}
+ body.cheatsheet-page{page:cheat;--bg:#fff;--fg:#111;--mut:#444;--faint:#bbb;--band:#f3f3f3;--mark:#999;--ink:#111;--ok:#111;--rule:#111;--measure:none;color-scheme:light;
+  background:#fff;color:#111;font-size:8.6pt;line-height:1.35}
+ body.cheatsheet-page::before{display:none}
+ body.cheatsheet-page header.top,body.cheatsheet-page #side,body.cheatsheet-page #toc,body.cheatsheet-page .crumb,
+ body.cheatsheet-page .pn,body.cheatsheet-page footer,body.cheatsheet-page .skip{display:none!important}
+ body.cheatsheet-page .layout,body.cheatsheet-page .layout.notoc{display:block}
+ body.cheatsheet-page main{padding:0}
+ body.cheatsheet-page article.cheatsheet{column-count:2;column-gap:6mm;column-fill:auto;font-size:8.6pt;line-height:1.35}
+ body.cheatsheet-page article.cheatsheet h2{font-size:11pt;margin:7pt 0 2pt;break-after:avoid}
+ body.cheatsheet-page article.cheatsheet h3{font-size:8.8pt;margin:4pt 0 1pt;break-after:avoid}
+ body.cheatsheet-page article.cheatsheet h2::before{display:none}
+ body.cheatsheet-page article.cheatsheet p,body.cheatsheet-page article.cheatsheet li,
+ body.cheatsheet-page article.cheatsheet dd,body.cheatsheet-page article.cheatsheet blockquote{max-width:none;margin:1pt 0}
+ body.cheatsheet-page article.cheatsheet ul,body.cheatsheet-page article.cheatsheet ol{margin:1pt 0 3pt;padding-left:12pt}
+ body.cheatsheet-page article.cheatsheet pre{font-size:7.2pt;line-height:1.28;padding:3pt 5pt;border:1px solid #bbb;background:#f6f6f6;break-inside:avoid;white-space:pre-wrap}
+ body.cheatsheet-page article.cheatsheet :not(pre)>code{background:#eee;padding:0 2pt}
+ body.cheatsheet-page article.cheatsheet table{display:table;width:100%;font-size:7.4pt}
+ body.cheatsheet-page article.cheatsheet th,body.cheatsheet-page article.cheatsheet td{padding:1pt 3pt}
+ body.cheatsheet-page article.cheatsheet a{color:#111;text-decoration:none}
+ body.cheatsheet-page article.cheatsheet hr{margin:6pt 0}
+}
 """
 
 JS = r"""
@@ -466,10 +492,11 @@ def size_svgs(h):
     return re.sub(r'<svg\s[^>]*?viewBox="0 0 ([0-9.]+) [0-9.]+"[^>]*>', fix, h)
 
 
-def page(title, body, depth, crumbs=None, toc=True, wide=False, home=False):
+def page(title, body, depth, crumbs=None, toc=True, wide=False, home=False, body_class=""):
     up = "../" * depth
     body = size_svgs(body)
     cls = ' class="home"' if home else ""
+    bcls = f' class="{body_class}"' if body_class else ""
     cr = ""
     if crumbs:
         cr = '<div class="crumb">' + " › ".join(
@@ -484,7 +511,7 @@ def page(title, body, depth, crumbs=None, toc=True, wide=False, home=False):
 <link rel="preload" href="{up}assets/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="{up}assets/fonts/instrument-serif-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{up}style.css?v={V}"><link rel="stylesheet" href="{up}assets/diagrams.css?v={V}"></head>
-<body><a class="skip" href="#main">skip to content</a><header class="top"><div class="in"><button class="menu" id="menu" aria-label="Menu">menu</button>
+<body{bcls}><a class="skip" href="#main">skip to content</a><header class="top"><div class="in"><button class="menu" id="menu" aria-label="Menu">menu</button>
 <a class="brand" href="{up}index.html">backprop<span>bytes</span></a>
 <span class="tlinks"><a href="{up}index.html#parts">Parts</a><a href="{up}graph.html">Graph</a><a href="{up}library.html">Deep dives</a></span>
 <div class="sbox"><input id="q" placeholder="search 500+ topics  ( / )" aria-label="Search" autocomplete="off"><div class="sres" id="sres"></div></div>
@@ -612,8 +639,17 @@ for p, sy in syllabus.items():
                           "<article class='syl'>" + md_html(sy["text"]) + "</article>", 1,
                           [("Home", "index.html"), (p, part_url[p]), ("Full syllabus", None)]))
 
+# ---------------- part cheat sheets ----------------
+for c in cheatsheets:
+    p = c["part"]
+    body = (f"<h1>{esc(c['title'])}</h1><p class='muted'>Cheat sheet · {esc(p)} · key formulas, code idioms, numbers and mistakes · prints on two A4 sides</p>"
+            "<article class='cheatsheet'>" + md_html(re.sub(r"^#\s+.+\n", "", c["text"], count=1)) + "</article>")
+    write(c["url"], page(c["title"], body, 1, [("Home", "index.html"), (p, part_url[p]), ("Cheat sheet", None)],
+                        body_class="cheatsheet-page"))
+
 # ---------------- part pages ----------------
 cards = []
+cs_by_part = {c["part"]: c for c in cheatsheets}
 for pi, p in enumerate(parts):
     ts = [t for t in topics if t["part"] == p]
     dn = sum(t["status"] == "done" for t in ts)
@@ -621,6 +657,10 @@ for pi, p in enumerate(parts):
     b = [f"<h1>{esc(p)}</h1><p class='muted'>{dn} of {len(ts)} topics done"
          + (f" · <a href='../{syllabus[p]['url']}'>full syllabus ({syllabus[p]['count']} subtopics)</a>" if p in syllabus else "")
          + f"</p><div class='bar'><i style='width:{pct}%'></i></div>"]
+    if p in cs_by_part:
+        c = cs_by_part[p]
+        b.append(f"<div class='chips'><a class='pri' href='../{c['url']}'>Cheat sheet</a>"
+                 "<span class='muted'>key formulas, code idioms, numbers, mistakes · prints on two A4 sides</span></div>")
     for s in sections_of[p]:
         b.append(f"<h2 id='{slug(s)}'>{esc(s)}</h2><ul class='rows'>")
         for t in [x for x in ts if x["section"] == s]:
