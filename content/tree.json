@@ -7121,10 +7121,16 @@
        "kind": "topic",
        "id": "t463",
        "title": "Cluster management (Kubernetes, Ray)",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/463-cluster-management-kubernetes-ray.html",
+       "source": "content/pages/463.md",
+       "deep_dives": [
+        {
+         "title": "463 — Cluster management (Kubernetes, Ray)",
+         "url": "topics/t463-cluster-management.html",
+         "source": "content/topics/t463-cluster-management/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7727,6 +7733,7 @@
   "notes/model-development.html",
   "notes/version-control-with-git.html",
   "notes/mlops.html",
+  "learn/463-cluster-management-kubernetes-ray.html",
   "notes/infrastructure-cloud.html",
   "notes/deployment-serving.html",
   "notes/monitoring-observability.html",

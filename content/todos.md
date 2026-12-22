@@ -468,7 +468,7 @@ Status: ✅ Done · 🟡 In progress · ⬜ Todo
 | 460 | 12 MLOps | Testing, CI/CD & the ML Platform | Platform, teams, governance | ⬜ Todo |
 | 461 | 12 MLOps | Compute — Hardware, Containers, Kubernetes, Cloud | Hardware and GPUs | ⬜ Todo |
 | 462 | 12 MLOps | Compute — Hardware, Containers, Kubernetes, Cloud | Containers (Docker) | ⬜ Todo |
-| 463 | 12 MLOps | Compute — Hardware, Containers, Kubernetes, Cloud | Cluster management (Kubernetes, Ray) | ⬜ Todo |
+| 463 | 12 MLOps | Compute — Hardware, Containers, Kubernetes, Cloud | Cluster management (Kubernetes, Ray) | ✅ Done |
 | 464 | 12 MLOps | Compute — Hardware, Containers, Kubernetes, Cloud | AWS core services (learn these first) | ⬜ Todo |
 | 465 | 12 MLOps | Compute — Hardware, Containers, Kubernetes, Cloud | Cloud platforms | ⬜ Todo |
 | 466 | 12 MLOps | Deployment & Serving | The Restaurant That Explains Deployment | ⬜ Todo |
