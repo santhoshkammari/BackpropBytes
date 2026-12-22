@@ -473,7 +473,7 @@ Status: ✅ Done · 🟡 In progress · ⬜ Todo
 | 465 | 12 MLOps | Compute — Hardware, Containers, Kubernetes, Cloud | Cloud platforms | ⬜ Todo |
 | 466 | 12 MLOps | Deployment & Serving | The Restaurant That Explains Deployment | ⬜ Todo |
 | 467 | 12 MLOps | Deployment & Serving | Getting the Model Out of Python — Serialization | ⬜ Todo |
-| 468 | 12 MLOps | Deployment & Serving | When Does the Cooking Happen? — Batch vs. Real-Time vs. Streaming | ⬜ Todo |
+| 468 | 12 MLOps | Deployment & Serving | When Does the Cooking Happen? — Batch vs. Real-Time vs. Streaming | ✅ Done |
 | 469 | 12 MLOps | Deployment & Serving | The Kitchen Equipment — Serving Frameworks | ⬜ Todo |
 | 470 | 12 MLOps | Deployment & Serving | Shrinking the Recipe — Optimization for Production | ⬜ Todo |
 | 471 | 12 MLOps | Deployment & Serving | Packing the Kitchen Into a Box — Containerization | ⬜ Todo |
