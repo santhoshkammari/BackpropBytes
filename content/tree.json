@@ -6899,10 +6899,16 @@
        "kind": "topic",
        "id": "t445",
        "title": "Reference texts",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/445-reference-texts.html",
+       "source": "content/pages/445.md",
+       "deep_dives": [
+        {
+         "title": "Reference texts",
+         "url": "topics/t445-reference-texts.html",
+         "source": "content/topics/t445-reference-texts/report.md"
+        }
+       ]
       }
      ]
     },
@@ -7723,6 +7729,7 @@
   "notes/ml-security.html",
   "notes/safety-governance.html",
   "notes/responsible-ai-ethics-nice-to-know-responsible-ai-ethics.html",
+  "learn/445-reference-texts.html",
   "notes/data-infrastructure.html",
   "notes/model-development.html",
   "notes/version-control-with-git.html",
