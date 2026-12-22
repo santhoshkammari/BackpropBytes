@@ -83,7 +83,8 @@
   "017-inheritance-when-the-framework-says-so",
   "018-composition-when-youre-building-your-own-thing",
   "054-inheritance-when-the-framework-says-so",
-  "055-composition-when-your-building-your-own-thing"
+  "055-composition-when-your-building-your-own-thing",
+  "t457-ml-testing"
  ],
  "13": [
   "019-the-dunder-methods-that-earn-their-keep",
