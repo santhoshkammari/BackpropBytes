@@ -663,7 +663,7 @@ Safe RLHF:
 
 ### 9.3 Output Classifiers
 
-Last layer is real-time output filtering. **Llama Guard** (by Meta) is LLM fine-tuned to classify whether model output violates safety categories. It runs on every response before user sees it:
+Last layer is real-time output filtering. **Llama Guard** (by Meta) is LLM fine-tuned to classify whether model output violates safety categories. Version 4 (2025, 12B parameters) also reads images ([model card](https://huggingface.co/meta-llama/Llama-Guard-4-12B)). It runs on every response before user sees it:
 
 ```text
 StudyBuddy generates: "Here's a fun chemistry experiment you can
@@ -792,15 +792,15 @@ Safety is not only technical problem — it is governance problem too. If StudyB
 
 ### 12.1 The EU AI Act
 
-**EU AI Act** is first comprehensive AI regulation. It sorts AI systems into risk tiers. Educational chatbot for children likely lands in **high-risk** category, which requires conformity assessments, training-data documentation, human oversight, and ongoing monitoring. For StudyBuddy, that means audit trails for training data, documented alignment procedure, and override or disable mechanism for teachers or parents.
+**EU AI Act** is first comprehensive AI regulation. It sorts AI systems into risk tiers. Educational chatbot for children likely lands in **high-risk** category, which requires conformity assessments, training-data documentation, human oversight, and ongoing monitoring. For StudyBuddy, that means audit trails for training data, documented alignment procedure, and override or disable mechanism for teachers or parents. Law applies in steps ([timeline](https://artificialintelligenceact.eu/implementation-timeline/), checked December 2026): banned uses since February 2025, general-purpose models since August 2025, most of rest since August 2026. High-risk uses such as education come last, on 2 December 2027.
 
 ### 12.2 NIST AI Risk Management Framework
 
-**NIST AI RMF** is voluntary framework from U.S. National Institute of Standards and Technology. It organizes AI risk management into four functions: Govern, Map, Measure, and Manage. Less prescriptive than EU AI Act, but structured. For StudyBuddy, “Map” catalogs ways chatbot could harm children, and “Measure” maps to safety benchmarks.
+**NIST AI RMF** is voluntary framework from U.S. National Institute of Standards and Technology. It organizes AI risk management into four functions: Govern, Map, Measure, and Manage. First version came in 2023, and [draft of version 2.0](https://www.nist.gov/itl/ai-risk-management-framework) was published on 9 December 2026. Less prescriptive than EU AI Act, but structured. For StudyBuddy, “Map” catalogs ways chatbot could harm children, and “Measure” maps to safety benchmarks.
 
 ### 12.3 Anthropic’s AI Safety Levels (ASLs)
 
-Anthropic’s **ASL framework** takes different approach: classify models by *capability* level, not applications. ASL-1 means negligible risk. ASL-2 (current frontier models) needs standard safety procedures. ASL-3 needs stronger containment. ASL-4 and above are still theoretical, but would need progressively extreme measures.
+Anthropic’s **ASL framework** takes different approach: classify models by *capability* level, not applications. ASL-1 means negligible risk. ASL-2 needs standard safety procedures. ASL-3 needs stronger security for model weights and stronger blocks against misuse for weapons. Claude Opus 4 was first model released under ASL-3, [in May 2025](https://www.anthropic.com/news/activating-asl3-protections). Levels above that were left mostly undefined. Policy itself keeps changing: [version 3](https://www.anthropic.com/news/responsible-scaling-policy-v3) (February 2026) restructured it and added regular public risk reports.
 
 Think layers. EU AI Act is like national constitution — legally binding, broad. NIST RMF is like best-practices handbook — voluntary, widely used. Anthropic’s ASLs are like building code — artifact-specific and scaled to danger.
 

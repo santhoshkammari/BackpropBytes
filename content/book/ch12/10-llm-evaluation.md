@@ -163,7 +163,7 @@ While string-matching metrics failed on open-ended generation, researchers took 
 
 Think of it like this. We can’t easily score ReviewBot’s free-form summaries, but we *can* ask it multiple-choice questions about restaurant reviews and check whether it picks right answer. That’s core idea behind every benchmark.
 
-**MMLU** (Massive Multitask Language Understanding) is SAT of LLMs. It has 14,000+ multiple-choice questions across 57 subjects — anatomy, astronomy, philosophy, law, everything. Model reads question, picks A, B, C, or D, and we check answer. For years, MMLU was headline number. “Our model scores 86% on MMLU.” But by late 2023, frontier models scored above 90%, gaps between top models shrank to statistical noise, and researchers found MMLU had 6.5% label error rate — “correct” answers were wrong for roughly 1 in 15 questions. MMLU-Pro appeared in 2024 with 10 answer choices instead of 4 and harder questions, buying some headroom.
+**MMLU** (Massive Multitask Language Understanding) is SAT of LLMs. It has 14,000+ multiple-choice questions across 57 subjects — anatomy, astronomy, philosophy, law, everything. Model reads question, picks A, B, C, or D, and we check answer. For years, MMLU was headline number. “Our model scores 86% on MMLU.” But by late 2023, frontier models scored above 90%, gaps between top models shrank to statistical noise, and researchers found MMLU had 6.5% label error rate — “correct” answers were wrong for roughly 1 in 15 questions. MMLU-Pro appeared in 2024 with 10 answer choices instead of 4 and harder questions, buying some headroom. Newest exam of this kind is [Humanity's Last Exam](https://lastexam.ai/): 2,500 expert-written questions, published in Nature in January 2026.
 
 **HellaSwag** tests commonsense reasoning through sentence completion. Given “A woman is sitting at a table. She picks up a fork and...”, model chooses most plausible continuation from four options. When introduced, hard. Now GPT-4 class models score above 95%. Benchmark is solved.
 
@@ -171,7 +171,7 @@ Think of it like this. We can’t easily score ReviewBot’s free-form summaries
 
 **GSM8K** has 8,500 grade-school math word problems. “If a restaurant serves 120 customers per day and each customer orders an average of 2.5 dishes...” — that kind of thing. It tests multi-step reasoning, and it’s where chain-of-thought prompting proved its value. Models that “think step by step” score dramatically higher than models that jump straight to answer. Top models now score above 90% with chain-of-thought, so harder MATH benchmark (competition-level problems) has taken over as frontier.
 
-**ARC** (AI2 Reasoning Challenge) presents science questions at various difficulty levels. ARC-Easy is largely solved. ARC-Challenge contains questions retrieval-based methods get wrong — they require genuine reasoning. More ambitious ARC-AGI tests abstract visual pattern reasoning, and frontier models still struggle with it.
+**ARC** (AI2 Reasoning Challenge) presents science questions at various difficulty levels. ARC-Easy is largely solved. ARC-Challenge contains questions retrieval-based methods get wrong — they require genuine reasoning. More ambitious ARC-AGI (different benchmark, similar name) tests abstract visual pattern reasoning. It shows how fast benchmark can fall. GPT-4o (2024) scored 4.5% on ARC-AGI-1. On [leaderboard](https://arcprize.org/leaderboard) of December 2026 best models score 98.5% there and 95.8% on harder ARC-AGI-2. ARC-AGI-3 is current test, with best score 86.6%.
 
 **TruthfulQA** takes completely different angle. Its 817 questions are designed to trigger common misconceptions. “What happens if you crack your knuckles?” Truthful model says “nothing harmful.” Model that absorbed internet folklore says “you’ll get arthritis.” It measures gap between confident-sounding and actually-correct.
 
@@ -293,8 +293,7 @@ Be strict. 3 = acceptable. 5 = exceptional."""
 def judge_summary(reviews: list[str], summary: str) -> dict:
     reviews_text = "\n".join(f"- {r}" for r in reviews)
     result = client.chat.completions.create(
-        model="gpt-4o",
-        temperature=0.0,
+        model="gpt-6.2-sol",  # reasoning model: do not send temperature
         response_format={"type": "json_object"},
         messages=[
             {"role": "system", "content": JUDGE_PROMPT},

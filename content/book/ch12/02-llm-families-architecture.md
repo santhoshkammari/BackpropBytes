@@ -955,6 +955,18 @@ GPT, LLaMA, Mistral not alone. Other families introduced distinctive ideas worth
 
 **Qwen** (Alibaba) and **Yi** (01.AI): leading Chinese open-weight families. Strong multilingual + coding. Qwen-2 ships 0.5B–72B, competes with LLaMA-3 class on many benchmarks.
 
+**Where these families are now (checked December 2026).** Names change every few months, ideas above stay:
+
+- **OpenAI**: GPT-6 family, from small GPT-6 Luna to flagship GPT-6.3 Astra ([models](https://developers.openai.com/api/docs/models)).
+- **Anthropic**: Claude Fable 5.2, Opus 5.6, Sonnet 5.6 and Haiku 5.5 ([models](https://platform.claude.com/docs/en/about-claude/models/overview)).
+- **Google**: Gemini 4, first released in October 2026 ([model cards](https://deepmind.google/models/model-cards/)).
+- **Meta**: moved from LLaMA to Muse family. Muse Spark Open has open weights, with 816B parameters in total and 42B active per token ([PyTorch blog](https://pytorch.org/blog/muse-spark-open/)).
+- **DeepSeek**: V4 Pro and V4.1 Flash ([models](https://api-docs.deepseek.com/quick_start/pricing)).
+- **Mistral**: Mistral Large 4, plus open-weight MoE models Mistral 5 Flash and Nano ([models](https://docs.mistral.ai/getting-started/models/models_overview/)).
+- **Qwen**: Qwen3.8 and Qwen4, also MoE ([models](https://huggingface.co/Qwen)).
+
+Two shifts stand out. Large open models are now usually MoE. And context of about 1M tokens is normal at frontier: OpenAI, Claude, DeepSeek and Muse Spark Open all list it.
+
 Strip away names and marketing: Claude, Gemini, LLaMA, Mistral, Qwen, DeepSeek all share same engine block — decoder-only transformer, pre-norm + RMSNorm, SwiGLU FFN, RoPE. Differ in fuel (training data), tuning (alignment), turbochargers (MoE, MLA), paint job (API vs. open weights). Same engine.
 
 ## Open vs. Closed — The Great Divide
@@ -967,7 +979,9 @@ LLM world has fundamental fault line. More important than any single architectur
 
 Capability gap between closed and open shrinking fast. LLaMA-3 405B approaches GPT-4 on many benchmarks. Mistral punches above weight. For most production use cases: question isn't "highest benchmark score?" — it's "what are constraints?" Latency, cost, data privacy, deployment control, fine-tuning needs usually matter more than last few points on MMLU.
 
-Prototyping: use GPT-4 API. Fastest path to working demo. Production at scale: own open-weight model — dramatically cheaper, more controllable. No universal right answer. Right answer for specific constraints.
+Prototyping: use closed API. Fastest path to working demo. Production at scale: own open-weight model — dramatically cheaper, more controllable. No universal right answer. Right answer for specific constraints.
+
+Price range inside one provider is huge too. In December 2026 GPT-6 Luna costs $0.10 per million input tokens and $0.50 per million output tokens. GPT-6.3 Astra costs $8 and $40, 80× more ([pricing](https://developers.openai.com/api/docs/pricing)).
 
 No clean framework for this decision. Every project: spreadsheet weighing latency, cost, privacy, quality — answer always "it depends." Honest ambiguity. Anyone saying always use open or always use closed APIs is selling something.
 
@@ -981,7 +995,7 @@ Good model card includes: training data composition, benchmark results with meth
 
 Deploy model without understanding limitations → chatbot confidently tells peanut-allergy customer pad thai is nut-free (it isn't). Model cards won't prevent every failure — minimum baseline for responsible deployment. Checklist forces thinking about failures before they happen.
 
-Open-weight releases (LLaMA): detailed model cards. Closed models (GPT-4): "system card" substantially less detailed. Some releases — smaller labs racing to publish — minimal documentation. Trend toward more transparency. Not there yet.
+Open-weight releases (LLaMA): detailed model cards. Closed models (GPT-4): "system card" substantially less detailed. Some releases — smaller labs racing to publish — minimal documentation. Trend toward more transparency. Not there yet. In EU it is now also law: since August 2025, providers of general-purpose models have documentation duties under [EU AI Act](https://artificialintelligenceact.eu/implementation-timeline/).
 
 ## The Converged Recipe
 
@@ -1015,7 +1029,7 @@ This recipe: engine block. Same across almost every family — LLaMA, Mistral, Q
 
 **Efficiency innovations** — MoE (Mixtral, Gemini), sliding window attention (Mistral), MLA (DeepSeek). Turbochargers — don't change what engine does, change how fast and cheap it runs.
 
-Know this recipe → reading new model papers is fast. Scan for deviations. DeepSeek-V2 MLA replaces GQA — read that section. Mamba state-space layers replace entire attention — major departure. Jamba mixes Mamba and transformer — hybrid. Recipe is baseline. Deviations are signal.
+Know this recipe → reading new model papers is fast. Scan for deviations. DeepSeek-V2 MLA replaces GQA — read that section. Mamba state-space layers replace entire attention — major departure. Jamba mixes Mamba and transformer — hybrid. Recipe is baseline. Deviations are signal. Since 2024 two lines moved most: MoE became common in large models, and context window grew to about 1M tokens at frontier.
 
 ## Recall
 1. Give three reasons decoder-only models won over encoder-decoder models.

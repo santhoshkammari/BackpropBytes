@@ -17,7 +17,7 @@ flowchart LR
   J["Consistency models and flow matching: 1 to 4 steps"] --> C
 ```
 
-GANs felt intuitive: two networks fighting. Diffusion models looked bizarre: add noise thousand times, then learn reverse. That weird loop works. Core idea: destroy data with noise, train neural network to undo damage. This powers Stable Diffusion, DALL·E, Midjourney, Imagen, and most state-of-the-art image generators as of 2024.
+GANs felt intuitive: two networks fighting. Diffusion models looked bizarre: add noise thousand times, then learn reverse. That weird loop works. Core idea: destroy data with noise, train neural network to undo damage. This powers Stable Diffusion, DALL·E, Midjourney, Imagen, and many of best image generators since 2022.
 
 ## Kicking Over the Sand Castle
 
@@ -318,7 +318,7 @@ At inference, run model twice per denoising step:
 ε_guided = ε_uncond + w · (ε_cond − ε_uncond)
 ```
 
-Term (ε_cond − ε_uncond) isolates signal coming only from text conditioning — features separating "cat astronaut" from "generic image." Guidance scale **w** amplifies that signal. Think of w as volume dial. At w = 1, prompt influence is standard. At w = 7.5, Stable Diffusion default, prompt features get boosted. Past w = 20, distortion shows up: oversaturation, artifacts, model trying too hard.
+Term (ε_cond − ε_uncond) isolates signal coming only from text conditioning — features separating "cat astronaut" from "generic image." Guidance scale **w** amplifies that signal. Think of w as volume dial. At w = 1, prompt influence is standard. At w = 7.5, common Stable Diffusion 1.x default, prompt features get boosted. (Some newer models have guidance trained in, so number means something else there: [FLUX.1-dev](https://huggingface.co/black-forest-labs/FLUX.1-dev) example uses 3.5.) Past w = 20, distortion shows up: oversaturation, artifacts, model trying too hard.
 
 <figure class="dg">
 <svg viewBox="0 0 480 240" role="img" aria-label="Classifier-free guidance as vectors: start at the unconditional noise prediction, the conditional prediction is one unit along the prompt direction, the guided prediction at w = 7.5 goes 7.5 times as far along that line, and going past w = 20 gives artifacts.">
@@ -527,7 +527,7 @@ Mountain analogy again. Diffusion follows winding downhill trail shaped by noise
 
 **Rectified flows** (Liu et al. 2023) push this further. After training flow-matching model, they "straighten" learned trajectories through distillation: sample pairs (noise, generated image) from trained model, then retrain on those pairs to make paths straighter. Straighter paths need fewer ODE steps, because numerical solver covers straight line in fewer steps than curved one. After one or two rectification rounds, 1–4 step generation becomes possible.
 
-Stable Diffusion 3 uses this under hood. Instead of classic DDPM forward-reverse setup, SD3 uses flow-matching objective. Result: simpler training, faster sampling, and, by Stability AI benchmarks, better image quality. Field is moving this way. "Diffusion model" may become historical label, replaced by "flow model," though predictions like this can miss.
+Stable Diffusion 3 uses this under hood. Instead of classic DDPM forward-reverse setup, SD3 uses flow-matching objective. Result: simpler training, faster sampling, and, by Stability AI benchmarks, better image quality. FLUX.1 (2024), with 12 billion parameters, uses same recipe: rectified flow with transformer. Many people still say "diffusion model" for all of these.
 
 ## Recall
 1. Why is the forward process scaled by √(1 − βₜ) and not only noise added?
