@@ -341,7 +341,7 @@ Recent work: EfficientQAT (2024) made this more accessible — 2-bit 70B model o
 
 Solved deployment problem. 7B model quantized to 4-bit fits on single GPU at ~4 GB. But now Client A wants medical Q&A, Client B legal document summarization, Client C customer support in Spanish. Need three separate fine-tuned versions.
 
-Standard fine-tuning updates all 7B parameters. Memory: 84 GB for weights + gradients + optimizer states. More than A100-80GB can hold. Plus storing three full model copies — 42 GB each in FP16 — one per client.
+Standard fine-tuning updates all 7B parameters. Memory: 84 GB for weights + gradients + optimizer states. More than A100-80GB can hold. Plus storing three full model copies — 14 GB each in FP16, 42 GB total — one per client.
 
 This = motivation for PEFT. Not academic curiosity. Not “nice to have.” Literally cannot do what clients need without it.
 
@@ -453,7 +453,7 @@ Rank 256+:   Diminishing returns. At this point, consider whether full
 
 Crucial insight: 1,000 training examples + r=64 on all layers = almost certainly memorize training data. Start with r=16. Increase only when validation loss plateaus and you’ve verified no overfitting.
 
-**Zero inference overhead.** LoRA’s killer feature. After training, compute W\_merged = W + B·A, replace original weight matrix. Merged model has exact same architecture — no extra layers, no branching, no runtime overhead. As if you did full fine-tuning, except with 128× fewer trainable parameters.
+**Zero inference overhead.** LoRA’s killer feature. After training, compute W\_merged = W + (α/r) · B·A, replace original weight matrix. Merged model has exact same architecture — no extra layers, no branching, no runtime overhead. As if you did full fine-tuning, except with 128× fewer trainable parameters.
 
 Three-client scenario: train three separate LoRA adapters, each ~80 MB (rank 16, all layers, 7B model). Store one base model (14 GB FP16) + three tiny adapter files. Switch clients = swap adapter. Deploy = merge adapter into base and quantize. Three clients, one base, 240 MB adapters total.
 
@@ -529,16 +529,16 @@ Memory budget becomes remarkable:
 Method                Weights    Gradients  Optimizer   Total
 ──────────────────────────────────────────────────────────────
 Full fine-tune (FP16) 14 GB      14 GB      56 GB       ~84 GB
-LoRA (FP16 base)      14 GB      ~0.04 GB   ~0.16 GB    ~14.2 GB
-QLoRA (NF4 base)       3.5 GB    ~0.04 GB   ~0.16 GB    ~3.7 GB
+LoRA (FP16 base)      14 GB      ~0.08 GB   ~0.32 GB    ~14.4 GB
+QLoRA (NF4 base)       3.5 GB    ~0.08 GB   ~0.32 GB    ~3.9 GB
 
 # For 65B:
 Full fine-tune        130 GB     130 GB     520 GB      ~780 GB
-QLoRA                  ~35 GB    ~0.2 GB    ~0.8 GB     ~36 GB  ← one A100!
+QLoRA                  ~35 GB    ~0.4 GB    ~1.6 GB     ~37 GB  ← one A100!
 ```
 
 <figure class="dg">
-<svg viewBox="0 0 480 240" role="img" aria-label="Memory to fine-tune a 7B model: full fine-tune about 84 GB, LoRA about 14.2 GB, QLoRA about 3.7 GB, against GPU limits of 24 GB for an RTX 4090 and 80 GB for an A100.">
+<svg viewBox="0 0 480 240" role="img" aria-label="Memory to fine-tune a 7B model: full fine-tune about 84 GB, LoRA about 14.4 GB, QLoRA about 3.9 GB, against GPU limits of 24 GB for an RTX 4090 and 80 GB for an A100.">
 <text class="h" x="14" y="22">Fine-tune a 7B model (GB)</text>
 <path class="lo dash" d="M201,48 V178"/><text class="s ok" x="201" y="42" text-anchor="middle">24: RTX 4090</text>
 <path class="ln dash" d="M414,48 V178"/><text class="s m" x="414" y="42" text-anchor="middle">80: A100</text>
@@ -547,14 +547,14 @@ QLoRA                  ~35 GB    ~0.2 GB    ~0.8 GB     ~36 GB  ← one A100!
 <text class="s wa" x="435" y="76">84</text>
 <text x="14" y="120">LoRA</text>
 <rect class="bx" x="110" y="102" width="53" height="26"/><rect class="bxw" x="163" y="102" width="2" height="26"/>
-<text class="s" x="208" y="120">14.2</text>
+<text class="s" x="208" y="120">14.4</text>
 <text x="14" y="164">QLoRA</text>
 <rect class="bx" x="110" y="146" width="13" height="26"/><rect class="bxw" x="123" y="146" width="2" height="26"/>
-<text class="s ok" x="132" y="164">3.7</text>
+<text class="s ok" x="132" y="164">3.9</text>
 <rect class="bx" x="14" y="190" width="12" height="12"/><text class="s" x="32" y="201">weights</text>
 <rect class="bxa" x="104" y="190" width="12" height="12"/><text class="s" x="122" y="201">grads</text>
 <rect class="bxw" x="180" y="190" width="12" height="12"/><text class="s" x="198" y="201">optimizer</text>
-<text class="s m" x="14" y="230">65B: ~780 GB full vs ~36 GB QLoRA (one A100)</text>
+<text class="s m" x="14" y="230">65B: ~780 GB full vs ~37 GB QLoRA (one A100)</text>
 </svg>
 <figcaption>LoRA removes almost all gradient and optimizer memory; QLoRA then shrinks the frozen weights to 4-bit.</figcaption>
 </figure>
