@@ -14,7 +14,7 @@ Inputs (all under content/):
 The map of every page (parts > sections > topics, long reads, guides; reading order; redirects)
 comes from tools/tree.py and is written to content/tree.json and to the site as tree.json.
 """
-import html, json, os, re, sys
+import html, json, os, re, sys, unicodedata
 import markdown
 import time
 from urllib.parse import quote, urlencode
@@ -153,10 +153,12 @@ reads, guides, order = T["reads"], T["guides"], T["order"]
 done_pages = [t for t in topics if t["page"]]
 reads_in = lambda p, s: [r for r in reads if r["part"] == p and r["section"] == s]
 guides_in = lambda p, s: [g for g in guides if g["part"] == p and g["section"] == s]
+topics_in = lambda p, s, written: [t for t in topics if t["part"] == p and t["section"] == s and bool(t["page"]) == written]
 pos = {u: i for i, (_, u) in enumerate(order)}
 SITE = T["tree"]["site"]
 REPO = "https://github.com/santhoshkammari/BackpropBytes"
 published = []  # every page that page() gets a url for; becomes sitemap.xml
+bodies = {}  # url -> the HTML of the page; the search index is made from it
 
 
 def prev_next(url):
@@ -167,26 +169,30 @@ def prev_next(url):
 
 
 # ---------------- client data ----------------
-# NAV: parts -> sections -> items. Item: [id, title, url, kind] with kind done|wip|up (topics), read, or
+# NAV: parts -> sections -> items: first what the reader can open, in the order of Previous / Next, then the upcoming topics. Item: [id, title, url, kind] with kind done|wip|up (topics), read, or
 # guide (then a 5th field lists the guide's pages as [title, url]).
 nav = []
 for p in parts:
     secs = []
     for s in sections_of[p]:
-        it = [[t["id"], t["task"], t["url"] or "", t["status"]] for t in topics if t["part"] == p and t["section"] == s]
+        row = lambda t: [t["id"], t["task"], t["url"] or "", t["status"]]
+        it = [row(t) for t in topics_in(p, s, True)]
         it += [[r["id"], r["title"], r["url"], "read"] for r in reads_in(p, s)]
         it += [[g["id"], g["title"], g["url"], "guide", [[x["title"], x["url"]] for x in g["sections"]] + [["Whole guide on one page", g["all_url"]]]]
                for g in guides_in(p, s)]
+        it += [row(t) for t in topics_in(p, s, False)]
         secs.append([s, it])
     nav.append(dict(t=p, u=part_url[p], y=syllabus.get(p, {}).get("url", ""), s=secs))
 
-idx = [[t["task"], t["part"] + " › " + t["section"], t["url"] or "%s#t%d" % (part_url[t["part"]], t["id"]),
-        "" if t["page"] else "upcoming"] for t in topics]
-idx += [[r["title"], r["part"] + " › " + r["section"] + " · long read", r["url"], ""] for r in reads]
+# Rows of the search: [title, where it sits, url, kind] with kind 0 upcoming, 1 deep dive, 2 guide page, 3 long read, 4 lesson.
+# On the site they live in search.js with the words of each page (see "search" below).
+idx = [[t["task"], t["part"] + " › " + t["section"], t["url"] or "%s#t%d" % (part_url[t["part"]], t["id"]), 4 if t["page"] else 0]
+       for t in topics]
+idx += [[r["title"], r["part"] + " › " + r["section"] + " · long read", r["url"], 3] for r in reads]
 for g in guides:
-    idx += [[g["title"], g["part"] + " › " + g["section"] + " · guide", g["url"], ""]]
-    idx += [[x["title"], g["title"][:40] + " · guide", x["url"], ""] for x in g["sections"]]
-idx += [[dv["title"], dv["part"] + " › deep dive", dv["url"], ""] for dv in dives]
+    idx += [[g["title"], g["part"] + " › " + g["section"] + " · guide", g["url"], 2]]
+    idx += [[x["title"], g["title"].split(":")[0] + " · guide", x["url"], 2] for x in g["sections"]]
+idx += [[dv["title"], dv["part"] + " › deep dive", dv["url"], 1] for dv in dives]
 
 # graph: root -> parts -> sections -> topics, long reads and guides, plus "next" links inside a section
 gn, gl = [dict(id="root", n="BackpropBytes", g=0, k=0, u="index.html")], []
@@ -224,10 +230,10 @@ CSS = r"""
 :root{--serif:"Instrument Serif","Iowan Old Style","Palatino Linotype",Georgia,serif;--mono:"IBM Plex Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace;
  --gutter:clamp(16px,3.5vw,48px);--measure:118ch;--rule:#f87f4a;--accent:#fe8719;--on-accent:#140504;
  --bg:#0c0e12;--fg:#ebdbb2;--mut:#928374;--faint:#1a1e24;--band:#13161c;--mark:#2c323c;--ink:#f87f4a;--ok:#b8bb26;
- --selection:rgba(196,111,230,.28);--dots:rgba(255,255,255,.04);--glow1:rgba(254,135,25,.06);--glow2:rgba(69,133,136,.05);
+ --selection:rgba(196,111,230,.28);--dot:#7c6f64;--dots:rgba(255,255,255,.04);--glow1:rgba(254,135,25,.06);--glow2:rgba(69,133,136,.05);
  --line:var(--faint);--card:var(--band);--side:var(--bg);--acc:var(--ink);--accbg:rgba(248,127,74,.08);--up:var(--mut);--code:var(--band);color-scheme:dark}
 :root[data-theme="light"]{--bg:#f4eee2;--fg:#282828;--mut:#5b534b;--faint:#e3dbc9;--band:#ded5c2;--mark:#bdae93;--ink:#9d3c13;--ok:#5f5c0b;
- --selection:rgba(120,90,255,.28);--dots:rgba(0,0,0,.05);--glow1:rgba(254,135,25,.04);--glow2:rgba(69,133,136,.04);--accbg:rgba(248,127,74,.12);color-scheme:light}
+ --selection:rgba(120,90,255,.28);--dot:#8f816c;--dots:rgba(0,0,0,.05);--glow1:rgba(254,135,25,.04);--glow2:rgba(69,133,136,.04);--accbg:rgba(248,127,74,.12);color-scheme:light}
 *,*::before,*::after{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:76px}
 body{margin:0;background:var(--bg);color:var(--fg);font:400 15px/1.6 var(--mono);-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%;transition:background-color .3s,color .3s}
 body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
@@ -249,7 +255,7 @@ header.top .in{height:60px;padding:0 var(--gutter);display:flex;gap:20px;align-i
 .sbox input::placeholder{color:var(--mut)}
 .sres{position:absolute;right:0;left:0;top:44px;background:var(--bg);border:1px solid var(--mark);border-radius:8px;max-height:65vh;overflow:auto;display:none;box-shadow:0 12px 36px rgba(0,0,0,.45)}
 .sres a{display:block;padding:9px 14px;border-bottom:1px solid var(--faint);color:var(--fg);text-decoration:none;font-size:13px}.sres a:hover{background:var(--band);color:var(--ink)}
-.sres a small{display:block;color:var(--mut);font-size:11.5px}.sres a.up{color:var(--mut)}
+.sres a small{display:block;color:var(--mut);font-size:11.5px}.sres a.up,.sres p{color:var(--mut)}.sres p{margin:0;padding:9px 14px;font-size:13px}
 .theme{flex:0 0 34px;width:34px;height:34px;border-radius:50%;border:1px solid var(--fg);background:none;cursor:pointer;display:grid;place-items:center;padding:0}
 .theme i{width:14px;height:14px;border-radius:50%;border:1px solid var(--fg);background:linear-gradient(90deg,var(--fg) 50%,transparent 50%);transition:transform .5s cubic-bezier(.6,0,.2,1)}
 :root[data-theme="dark"] .theme i{transform:rotate(180deg)}
@@ -264,7 +270,7 @@ header.top .in{height:60px;padding:0 var(--gutter);display:flex;gap:20px;align-i
 #side details{margin:1px 0}#side summary{list-style:none;cursor:pointer;padding:5px 8px;border-radius:4px;display:flex;gap:6px;align-items:baseline}
 #side summary::-webkit-details-marker{display:none}#side summary:hover{background:var(--band)}
 #side summary::before{content:"+";color:var(--ink);display:inline-block;width:12px;flex:0 0 12px}#side details[open]>summary::before{content:"−"}
-#side .pt{font-weight:500}#side .cnt{margin-left:auto;font-size:11px;color:var(--mut);font-variant-numeric:tabular-nums}
+#side .pt{font-weight:500}#side .cnt{margin-left:auto;white-space:nowrap;font-size:11px;color:var(--mut);font-variant-numeric:tabular-nums}
 #side .sec{margin-left:12px;border-left:1px solid var(--faint);padding-left:4px}
 #side .sec summary{color:var(--mut);font-size:12.5px}
 #side ul{list-style:none;margin:0 0 4px 14px;padding:0;border-left:1px solid var(--faint)}
@@ -274,7 +280,7 @@ header.top .in{height:60px;padding:0 var(--gutter);display:flex;gap:20px;align-i
 #side .kd{font-style:normal;font-size:9.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink);border:1px solid var(--mark);border-radius:2px;padding:0 4px;vertical-align:1px}
 #side li.gd details{margin:0}#side li.gd summary{padding:3px 8px 3px 10px;color:var(--fg);line-height:1.45}#side li.gd .gt{display:inline;padding:0;color:inherit}
 #side .dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--ok);margin-right:7px;vertical-align:1px}
-#side.doneonly li.up{display:none}
+#side.doneonly li.up,#side.doneonly .none{display:none}
 main{padding:28px clamp(18px,3vw,52px) 88px;min-width:0;width:100%}
 main.home{max-width:none;padding:0 0 88px}
 #toc{position:sticky;top:60px;height:calc(100vh - 60px);overflow:auto;padding:30px 16px;font-size:12px}
@@ -417,21 +423,20 @@ var side=document.getElementById('side');
 if(side){
  var h='<div class="tools"><a href="'+root+'index.html">Home</a><a href="'+root+'graph.html">Knowledge graph</a><a href="'+root+'library.html">Deep dives</a>'+
   '<label><input type="checkbox" id="donly">Done only</label></div><div class="grp">Curriculum</div>';
- NAV.forEach(function(p){var dn=0,tot=0,cur=abs(p.u)===here||(p.y&&abs(p.y)===here),secs='';
-  p.s.forEach(function(s){var items='',open=false;
-   s[1].forEach(function(t){var k=t[3];
+ NAV.forEach(function(p){var tot=0,cur=abs(p.u)===here||(p.y&&abs(p.y)===here),secs='';
+  p.s.forEach(function(s){var items='',open=false,n=0; /* n: pages to read in this section */
+   s[1].forEach(function(t){var k=t[3];if(t[2])n+=k==='guide'?t[4].length:1; /* the overview counts, "whole guide" does not */
     if(k==='guide'){var gc=abs(t[2])===here,gl='';t[4].forEach(function(x){var c=abs(x[1])===here;if(c)gc=true;
       gl+='<li><a href="'+root+x[1]+'"'+(c?' class="cur" aria-current="page"':'')+'>'+e(x[0])+'</a></li>'});
      if(gc){open=true;cur=true}
      items+='<li class="gd"><details'+(gc?' open':'')+'><summary><i class="kd">guide</i><span class="gt">'+e(t[1])+'</span></summary><ul><li><a href="'+root+t[2]+'"'+(abs(t[2])===here?' class="cur" aria-current="page"':'')+'>Overview</a></li>'+gl+'</ul></details></li>';return}
     if(k==='read'){var rc=abs(t[2])===here;if(rc){open=true;cur=true}
      items+='<li class="rd"><a href="'+root+t[2]+'"'+(rc?' class="cur" aria-current="page"':'')+'><i class="kd">read</i> '+e(t[1])+'</a></li>';return}
-    tot++;if(k==='done')dn++;
     if(t[2]){var c=abs(t[2])===here;if(c){open=true;cur=true}
      items+='<li><a href="'+root+t[2]+'"'+(c?' class="cur" aria-current="page"':'')+'><i class="dot"></i>'+e(t[1])+'</a></li>'}
     else items+='<li class="up"><span>'+e(t[1])+'</span></li>'});
-   secs+='<details class="sec"'+(open?' open':'')+'><summary>'+e(s[0])+'</summary><ul>'+items+'</ul></details>'});
-  h+='<details'+(cur?' open':'')+'><summary><span class="pt">'+e(p.t)+'</span><span class="cnt">'+dn+'/'+tot+'</span></summary>'+
+   tot+=n;secs+='<details class="sec'+(n?'':' none')+'"'+(open?' open':'')+'><summary><span>'+e(s[0])+'</span> <span class="cnt">'+(n||'soon')+'</span></summary><ul>'+items+'</ul></details>'});
+  h+='<details'+(cur?' open':'')+'><summary><span class="pt">'+e(p.t)+'</span> <span class="cnt">'+tot+(tot===1?' page':' pages')+'</span></summary>'+
    '<div class="sec"><a class="lk'+(abs(p.u)===here?' cur" aria-current="page':'')+'" href="'+root+p.u+'">Overview</a>'+(p.y?'<a class="lk'+(abs(p.y)===here?' cur" aria-current="page':'')+'" href="'+root+p.y+'">Full syllabus</a>':'')+'</div>'+secs+'</details>'});
  side.innerHTML=h;
  var d=document.getElementById('donly');try{d.checked=localStorage.getItem('bb-donly')==='1'}catch(x){}side.classList.toggle('doneonly',d.checked);
@@ -470,14 +475,20 @@ window.bbScroll=function(){
  document.querySelectorAll('article pre,article table,figure.dg,div.math,span.math.wide').forEach(function(x){
   if(x.scrollWidth>x.clientWidth+1)x.tabIndex=0;else x.removeAttribute('tabindex')})};
 addEventListener('load',bbScroll);addEventListener('resize',bbScroll);document.addEventListener('toggle',bbScroll,true);
-/* ---- search ---- */
-var q=document.getElementById('q'),box=document.getElementById('sres');
-function run(){var v=q.value.trim().toLowerCase();if(!v){box.style.display='none';live.textContent='';return}
- var w=v.split(/\s+/),out=[];
- for(var i=0;i<IDX.length&&out.length<40;i++){var x=IDX[i],s=(x[0]+' '+x[1]).toLowerCase();if(w.every(function(y){return s.indexOf(y)>=0}))out.push(x)}
- box.innerHTML=out.length?out.map(function(x){return '<a href="'+root+x[2]+'"'+(x[3]?' class="up"':'')+'>'+e(x[0])+'<small>'+e(x[1])+(x[3]?' · '+x[3]:'')+'</small></a>'}).join(''):'<a class="up">No match</a>';
- box.style.display='block';live.textContent=out.length?out.length+(out.length===40?' or more':'')+' results':'No match'}
-if(q){q.addEventListener('input',run);q.addEventListener('focus',run);
+/* ---- search: search.js (the words of every page and bbFind) is loaded when the reader opens the search box ---- */
+var q=document.getElementById('q'),box=document.getElementById('sres'),asked=false;
+function load(){if(asked)return;asked=true;var s=document.createElement('script');s.src=root+'search.js?v=BUILD';
+ s.onload=function(){if(box.style.display==='block')run()};
+ s.onerror=function(){asked=false;s.remove();if(q.value.trim())say('The search did not load. Type again to retry.')};
+ document.head.appendChild(s)}
+function say(t){box.innerHTML='<p>'+t+'</p>';box.style.display='block';live.textContent=t}
+function run(){if(!q.value.trim()){box.style.display='none';live.textContent='';return}
+ if(!window.bbFind){say('Loading the search…');return load()}
+ var f=bbFind(q.value),n=f.rows.length;if(!n)return say('No match');
+ box.innerHTML=f.rows.map(function(x){return '<a href="'+root+x[2]+'"'+(x[3]?'':' class="up"')+'>'+e(x[0])+'<small>'+e(x[1])+(x[3]?x[4]?' · in the text':'':' · upcoming')+'</small></a>'}).join('')+
+  (f.total>n?'<p>'+(f.total-n)+' more. Add a word to narrow the list.</p>':'');
+ box.scrollTop=0;box.style.display='block';live.textContent=f.total+(f.total===1?' result':' results')}
+if(q){q.addEventListener('input',run);q.addEventListener('focus',function(){load();run()});
  q.addEventListener('keydown',function(ev){if(ev.key==='Enter'){var a=box.querySelector('a[href]');if(a)location.href=a.href}});
  document.addEventListener('click',function(ev){if(!ev.target.closest('.sbox'))box.style.display='none'});
  document.addEventListener('keydown',function(ev){if(ev.key==='/'&&document.activeElement!==q){ev.preventDefault();q.focus()}if(ev.key==='Escape'){box.style.display='none';q.blur()}})}
@@ -505,6 +516,109 @@ if(cx0&&window.GRAPH){var cx=cx0,W,H,dpr=window.devicePixelRatio||1,P=[],L=[];
 })();
 """
 
+# ---------------- search ----------------
+def words(text):
+    """The words of a text for the search, and the words with a hyphen again as one word: "k-means" -> [k, means], [kmeans].
+    SEARCH_JS splits what the reader types in the same way."""
+    text = re.sub("[\u0300-\u036f]", "", unicodedata.normalize("NFKD", text.lower()))
+    single, joined = [], []
+    for run in re.findall("[a-z0-9]+(?:[-\u2010-\u2013'\u2019][a-z0-9]+)*", text):
+        bits = re.findall("[a-z0-9]+", run)
+        single += bits
+        joined += ["".join(bits)] if len(bits) > 1 else []
+    return single, joined
+
+
+# Too common to say anything about a page: not in the index, and left out of what the reader types.
+STOP = set("a an and are as at be by can do does for from how if in is it its not of on or so that the this to vs we what when why with you".split())
+CODE = [chr(c) for c in range(35, 126) if c != 92]  # 90 signs that need no escape in a JSON string
+
+
+def text_words(body):
+    """word -> level of the <article> text of a page: 0, 1, 2 for a word that is used 1 or 2, 3 to 9, or 10 times and more,
+    plus 3 if it is in a heading. And the set of words that are there only as a joined word."""
+    art = " ".join(re.findall(r"<article[^>]*>(.*?)</article>", body, re.S))
+    art = re.sub(r'<(script|style)\b.*?</\1>|<pre class="mermaid">.*?</pre>|<(div|span) class="math">.*?</\2>', " ", art, flags=re.S)
+    plain = lambda h: html.unescape(re.sub(r"<[^>]+>", " ", re.sub(r"</?(a|b|i|em|strong|code|span|tspan|sub|sup)\b[^>]*>", "", h)))
+    heads = set(sum(words(" ".join(plain(h) for h in re.findall(r"<h[1-6]\b[^>]*>(.*?)</h[1-6]>", art, re.S))), []))
+    single, joined = words(plain(art))
+    count = {}
+    for w in single + joined:
+        if 2 <= len(w) <= 20 and w not in STOP and not w.isdigit():
+            count[w] = count.get(w, 0) + 1
+    return {w: (n > 2) + (n > 9) + 3 * (w in heads) for w, n in count.items()}, set(joined) - set(single)
+
+
+def search_index(rows, bodies):
+    """The data of search.js. `words` holds all words in order. `at` holds for each word the rows that have it: one number
+    for each row, (step from the row before) * 6 + level, written with CODE: the last sign of a number is one of the first 45,
+    the signs before it are from the last 45. Most numbers take one sign."""
+    at, only_joined = {}, {}
+    for i, r in enumerate(rows):
+        levels, joined = text_words(bodies.get(r[2], "") if r[3] else "")
+        for w, level in levels.items():
+            at.setdefault(w, []).append((i, level))
+            only_joined[w] = only_joined.get(w, True) and w in joined
+
+    def pack(hits):
+        out, last = "", 0
+        for i, level in hits:
+            n, last = (i - last) * 6 + level, i
+            sign = CODE[n % 45]
+            while n >= 45:
+                n //= 45
+                sign = CODE[45 + n % 45] + sign
+            out += sign
+        return out
+    # a joined word that one page has is left out: bbFind then looks for its parts
+    order = sorted(w for w in at if len(at[w]) > 1 or not only_joined[w])
+    return dict(rows=rows, stop=sorted(STOP), words=" ".join(order), at=" ".join(pack(at[w]) for w in order))
+
+
+SEARCH_JS = r"""
+/* bbFind(text): the pages for what the reader typed, best first. BBI is made by search_index() in tools/build.py. */
+(function(){
+var W=BBI.words.split(' '),AT=BBI.at.split(' '),R,STOP=Object.create(null);BBI.stop.forEach(function(w){STOP[w]=1});
+function runs(s){return s.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').match(/[a-z0-9]+(?:[-\u2010-\u2013'\u2019][a-z0-9]+)*/g)||[]}
+function whole(run){return run.replace(/[^a-z0-9]/g,'')}
+function words(s){var o=[];runs(s).forEach(function(x){var b=x.match(/[a-z0-9]+/g);o=o.concat(b);if(b.length>1)o.push(whole(x))});return o}
+function level(w,part){ /* row -> [level, is the whole word] for the words that are w, or (part) start with w */
+ var lo=0,hi=W.length,got={};while(lo<hi){var m=(lo+hi)>>1;if(W[m]<w)lo=m+1;else hi=m}
+ for(;lo<W.length&&(W[lo]===w||part&&W[lo].indexOf(w)===0);lo++){var full=W[lo]===w,n=0,row=0;
+  for(var i=0;i<AT[lo].length;i++){var c=AT[lo].charCodeAt(i);c-=c>92?36:35;
+   if(c>44){n=n*45+c-45;continue}
+   n=n*45+c;row+=Math.floor(n/6);var v=n%6;n=0;
+   if(!got[row]||!got[row][1]&&(full||v>got[row][0]))got[row]=[v,full]}}
+ return got}
+function best(list,w){var b=0;list.forEach(function(x){if(x===w)b=2;else if(!b&&x.indexOf(w)===0)b=1});return b}
+function find(want){ /* row number -> {s: points, t: only in the text, m: only in the middle of a word} for rows with every word */
+ var hard=want.filter(function(w){return w.length>1&&!/^\d+$/.test(w)}),out={};if(!hard.length)hard=want;
+ var text=want.map(function(w){return level(w,w.length>2)});
+ R.forEach(function(r,i){var s=0,t=true,m=false;
+  for(var k=0;k<want.length;k++){var w=want[k],small=hard.indexOf(w)<0,b=best(r.t,w),p=b===2?100:b&&(w.length>1||want.length<2)?60:0,x=text[k][i];
+   if(p){t=false;if(small&&want.length>1)p=30}
+   if(x)p+=(4+x[0]%3*4+(x[0]>2?20:0))/(x[1]?1:2);
+   if(best(r.c,w))p+=10;
+   if(!p&&w.length>2&&r.l.indexOf(w)>=0){p=1;m=true;t=false}
+   if(!p&&!small)return;
+   s+=p}
+  if(!t)s+=20*Math.min(1,want.length/r.n);  /* a title with little else in it */
+  out[i]={s:s+2*r.k,t:t,m:m}});
+ return out}
+window.bbFind=function(text){
+ R=R||BBI.rows.map(function(r){return {t:words(r[0]),c:words(r[1].split(' · ')[0]),l:r[0].toLowerCase(),n:runs(r[0]).length||1,k:r[3]}});
+ var all=runs(text).map(whole),want=all.filter(function(w){return !STOP[w]});if(!want.length)want=all;if(!want.length)return {rows:[],total:0};
+ var got=find(want);if(!Object.keys(got).length)got=find(want=runs(text).join(' ').match(/[a-z0-9]+/g));
+ if(want.length>1&&want.length<4){var one=find([want.join('')]);for(var i in one){one[i].s*=want.length;if(!one[i].m&&(!got[i]||one[i].s>got[i].s))got[i]=one[i]}} /* "k means" finds k-means */
+ /* written pages, then upcoming ones; after both, the titles that have a word only in the middle of another word */
+ var rank=function(i){return (got[i].m?2:0)+(R[i].k?0:1)};
+ var ids=Object.keys(got).map(Number).sort(function(a,b){return rank(a)-rank(b)||got[b].s-got[a].s||a-b});
+ var up=ids.filter(function(i){return !R[i].k&&!got[i].m}),n=0; up=up.slice(0,Math.max(8,40-(ids.length-up.length))); /* keep places for upcoming lessons in a long list */
+ var show=ids.filter(function(i){return up.indexOf(i)>=0||(R[i].k||got[i].m)&&n++<40-up.length});
+ return {rows:show.map(function(i){return BBI.rows[i].concat(got[i].t?1:0)}),total:ids.length}}
+})();
+"""
+
 GRAPH_PAGE_JS = r"""
 function bbGraphErr(m){var l=document.querySelector('.glegend');if(l&&!l.querySelector('.gerr')){var p=document.createElement('p');p.className='gerr';p.style.color='var(--ink)';p.textContent='The graph could not load: '+m;l.appendChild(p)}}
 window.addEventListener('error',function(e){bbGraphErr(e.message||'script error')});
@@ -516,21 +630,35 @@ var PD=['#f87f4a','#fabd2f','#b8bb26','#8ec07c','#83a598','#d3869b','#fe8019','#
 var PL=['#9d3c13','#b57614','#79740e','#427b58','#076678','#8f3f71','#af3a03','#9d0006','#3c3836','#427b58','#b57614','#076678','#8f3f71'];
 var el=document.getElementById('graph');
 var data={nodes:GRAPH.nodes.map(function(n){return Object.assign({},n)}),links:GRAPH.links.map(function(l){return {source:l[0],target:l[1],seq:!!l[2]}})};
+/* start each page beside its section, each section beside its part and the parts on a circle: then few lines cross and the picture is the same on each visit */
+var STEP=[200,55,18],kids={},by={};data.nodes.forEach(function(n){by[n.id]=n});
+data.links.forEach(function(l){if(!l.seq)(kids[l.source]=kids[l.source]||[]).push(by[l.target])});
+(function place(n,x,y,a,open){n.x=x;n.y=y;var ks=kids[n.id]||[];ks.forEach(function(c,i){
+ var b=a+open*((i+.5)/ks.length-.5);place(c,x+STEP[n.k]*Math.cos(b),y+STEP[n.k]*Math.sin(b),b,Math.PI*(n.k?.7:1.1))})})(by.root,0,0,Math.PI/2,2*Math.PI);
+var css={};function cols(){var c=getComputedStyle(document.documentElement);['fg','bg','dot'].forEach(function(k){css[k]=c.getPropertyValue('--'+k).trim()})}cols();
 var calm=matchMedia('(prefers-reduced-motion: reduce)').matches; /* then work out the layout first and draw it once */
 var G=ForceGraph()(el).warmupTicks(calm?300:0).cooldownTicks(calm?0:Infinity).cooldownTime(5000).graphData(data).backgroundColor('rgba(0,0,0,0)')
  .nodeRelSize(3).nodeVal(function(n){return [14,7,3,1][n.k]})
- .nodeColor(function(n){var d=dark(),pal=d?PD:PL,c=pal[(n.g||0)%pal.length];return n.k===3&&!n.d?(d?'#2c323c':'#bdae93'):c})
- .nodeLabel(function(n){return n.n+(n.k===3?(n.r?' · '+n.r:n.d?' · done':' · upcoming'):'')})
+ .nodeColor(function(n){var d=dark(),pal=d?PD:PL,c=pal[(n.g||0)%pal.length];return n.k===3&&!n.d?css.dot:c})
+ .nodeLabel(function(n){return n.n+(n.k===3?(n.r?' · '+n.r:n.d?'':' · upcoming'):'')})
  .linkColor(function(l){var d=dark();return l.seq?(d?'rgba(235,219,178,.06)':'rgba(40,40,40,.07)'):(d?'rgba(248,127,74,.20)':'rgba(157,60,19,.20)')})
  .onNodeClick(function(n){location.href=root+n.u})
- .nodeCanvasObjectMode(function(){return 'after'})
- .nodeCanvasObject(function(n,ctx,s){if(n.k>1&&s<2.2)return;if(n.k===3&&s<4)return;var f=(n.k===0?20:n.k===1?15:n.k===2?9:8)/s;
-  ctx.font=(n.k<2?f+'px "Instrument Serif", Georgia, serif':f+'px "IBM Plex Mono", ui-monospace, monospace');ctx.textAlign='center';
-  ctx.fillStyle=dark()?'#ebdbb2':'#282828';ctx.globalAlpha=n.k===3&&!n.d?.45:.92;
-  ctx.fillText(n.n.length>34?n.n.slice(0,32)+'…':n.n,n.x,n.y+(n.k===0?14:n.k===1?10:7)/Math.sqrt(s)+f);ctx.globalAlpha=1});
-G.d3Force('charge').strength(-26);G.d3Force('link').distance(function(l){var k=l.source.k;return k===0?120:k===1?55:18});
+ .onRenderFramePost(names);
+/* names of the dots, parts first: below the dot, else above it, else not at all, so that no name lies on another one */
+var big=data.nodes.slice().sort(function(a,b){return a.k-b.k});
+function names(ctx,s){var used=[],small=el.clientWidth<500?.8:1;ctx.textAlign='center';ctx.lineJoin='round';ctx.lineWidth=4/s;ctx.strokeStyle=css.bg;ctx.fillStyle=css.fg;
+ big.forEach(function(n){if(n.x===undefined||n.k===2&&s<2.2||n.k===3&&s<4)return;
+  var f=[20*small,15*small,11,10][n.k]/s,t=n.n.length>34?n.n.slice(0,32)+'…':n.n,gap=[11,8,5,3][n.k]+3/s; /* the size of the dot, and 3 px */
+  ctx.font=f+(n.k<2?'px "Instrument Serif", Georgia, serif':'px "IBM Plex Mono", ui-monospace, monospace');
+  var w=ctx.measureText(t).width/2;
+  [n.y+gap+f,n.y-gap].some(function(y){
+   if(used.some(function(u){return n.x-w<u[2]&&n.x+w>u[0]&&y-f<u[3]&&y+f/4>u[1]}))return false;
+   used.push([n.x-w,y-f,n.x+w,y+f/4]);ctx.globalAlpha=n.k===3&&!n.d?.75:1;ctx.strokeText(t,n.x,y);ctx.fillText(t,n.x,y);return true})});
+ ctx.globalAlpha=1}
+/* dots push only what is near: a push over the whole picture would spread it until the dots are too small to see */
+G.d3Force('charge').strength(function(n){return [-60,-60,-26,-12][n.k]}).distanceMax(120);G.d3Force('link').distance(function(l){return STEP[l.source.k]||18});
 function fit(){G.width(el.clientWidth).height(el.clientHeight)}fit();addEventListener('resize',fit);
-document.addEventListener('bb-theme',function(){G.nodeColor(G.nodeColor()).linkColor(G.linkColor())});
+document.addEventListener('bb-theme',function(){cols();G.nodeColor(G.nodeColor()).linkColor(G.linkColor())});
 setTimeout(function(){G.zoomToFit(calm?0:600,40)},1800);
 }
 if(typeof GRAPH!=='undefined')bbGraphStart();else document.addEventListener('DOMContentLoaded',bbGraphStart);
@@ -609,6 +737,8 @@ def page(title, body, depth, crumbs=None, toc=True, wide=False, home=False, url=
     if crumbs:
         cr = '<div class="crumb">' + " › ".join(
             '<a href="%s%s">%s</a>' % (up, u, esc(n)) if u else esc(n) for n, u in crumbs) + "</div>"
+    if url:
+        bodies[url] = body
     main = f'<main id="main" style="max-width:none;padding:0">{body}</main>' if wide else \
         f'<main id="main"{cls}>{cr}{body}<footer>backpropbytes · ai from zero to hero, one topic at a time.<br>{report_link(title, url, source)} (on GitHub)</footer></main>'
     return f"""<!doctype html><html lang="en" data-root="{up}"><head><meta charset="utf-8">
@@ -622,7 +752,7 @@ def page(title, body, depth, crumbs=None, toc=True, wide=False, home=False, url=
 <body><a class="skip" href="#main">skip to content</a><header class="top"><div class="in"><button class="menu" id="menu" aria-controls="side" aria-expanded="false">menu</button>
 <a class="brand" href="{up}index.html">backprop<span>bytes</span></a>
 <span class="tlinks"><a href="{up}index.html#parts">Parts</a><a href="{up}graph.html">Graph</a><a href="{up}library.html">Deep dives</a></span>
-<div class="sbox"><input id="q" placeholder="search 500+ topics  ( / )" aria-label="Search" autocomplete="off"><div class="sres" id="sres"></div></div>
+<div class="sbox"><input id="q" maxlength="200" placeholder="search 500+ topics  ( / )" aria-label="Search" autocomplete="off"><div class="sres" id="sres"></div></div>
 <button class="theme" id="theme" aria-label="Switch to light theme"><i></i></button></div></header>
 <div class="layout{' notoc' if wide or not toc else ''}"><nav id="side" aria-label="Curriculum"></nav>{main}{'' if wide or not toc else '<nav id="toc" aria-label="On this page"></nav>'}</div>
 <script src="{up}data.js?v={V}"></script><script src="{up}site.js?v={V}"></script>{MERMAID.format(up=up) if 'class="mermaid"' in body else ''}{MATH.format(up=up) if 'class="math"' in body else ''}</body></html>"""
@@ -758,25 +888,30 @@ for p, sy in syllabus.items():
                           desc=f"Every subtopic of {plain_part(p)}, in order: the full outline of this part of the BackpropBytes curriculum."))
 
 # ---------------- part pages ----------------
+count = lambda n, what: "%d %s%s" % (n, what, "" if n == 1 else "s")
 cards = []
 for pi, p in enumerate(parts):
     ts = [t for t in topics if t["part"] == p]
     dn = sum(t["status"] == "done" for t in ts)
     pct = 100 * dn // max(len(ts), 1)
-    b = [f"<h1>{esc(p)}</h1><p class='muted'>{dn} of {len(ts)} topics done"
+    more = "".join(" · " + count(len(x), what) for x, what in (([r for r in reads if r["part"] == p], "long read"),
+                                                               ([g for g in guides if g["part"] == p], "guide")) if x)
+    b = [f"<h1>{esc(p)}</h1><p class='muted'>{dn} of {len(ts)} lessons written{more}"
          + (f" · <a href='../{syllabus[p]['url']}'>full syllabus ({syllabus[p]['count']} subtopics)</a>" if p in syllabus else "")
          + f"</p><div class='bar'><i style='width:{pct}%'></i></div>"]
     for s in sections_of[p]:
         b.append(f"<h2 id='{slug(s)}'>{esc(s)}</h2><ul class='rows'>")
-        for t in [x for x in ts if x["section"] == s]:
+        def topic_row(t):
             lab = {"done": "Done", "wip": "In progress", "up": "Upcoming"}[t["status"]]
             inner = f"<span class='n'>{t['id']}</span><span>{esc(t['task'])}</span><span class='b {t['status']}'>{lab}</span>"
-            b.append(f"<li id='t{t['id']}'><a href='../{t['url']}'>{inner}</a></li>" if t["url"]
-                     else f"<li id='t{t['id']}' class='up'><span>{inner}</span></li>")
+            return (f"<li id='t{t['id']}'><a href='../{t['url']}'>{inner}</a></li>" if t["url"]
+                    else f"<li id='t{t['id']}' class='up'><span>{inner}</span></li>")
+        b += [topic_row(t) for t in topics_in(p, s, True)]  # first what the reader can open, then what is upcoming
         for r in reads_in(p, s):
             b.append(f"<li id='{r['id']}'><a href='../{r['url']}'><span class='n'>read</span><span>{esc(r['title'])}</span><span class='b'>Long read</span></a></li>")
         for g in guides_in(p, s):
             b.append(f"<li id='{g['id']}'><a href='../{g['url']}'><span class='n'>guide</span><span>{esc(g['title'])}</span><span class='b wip'>{len(g['sections'])} sections</span></a></li>")
+        b += [topic_row(t) for t in topics_in(p, s, False)]
         b.append("</ul>")
     ex = [d for d in dives if d["part"] == p and not d["topic"]]
     if ex:
@@ -789,11 +924,21 @@ for pi, p in enumerate(parts):
     write(part_url[p], page(p, "".join(b), 1, [("Home", "index.html"), (p, None)], url=part_url[p], source="content/todos.md",
                             desc=short(f"{plain_part(p)}: {len(ts)} topics in {len(sections_of[p])} sections. " + "; ".join(sections_of[p]))))
     cards.append(f"<a class='card' href='{part_url[p]}'><span class='ix'>part {pi + 1:02d}</span><h3>{esc(plain_part(p))}</h3>"
-                 f"<div class='muted'>{dn}/{len(ts)} done · {len(sections_of[p])} sections</div><div class='bar'><i style='width:{pct}%'></i></div></a>")
+                 f"<div class='muted'>{dn} of {len(ts)} lessons written{more}</div><div class='bar'><i style='width:{pct}%'></i></div></a>")
 
 # ---------------- home ----------------
 tot, dn = len(topics), sum(t["status"] == "done" for t in topics)
-latest = done_pages[-1] if done_pages else None
+# "Latest" is the lesson that was merged last (content/progress.json). On one day, the highest pull request is the newest;
+# a lesson that is merged but has no number yet is newer still.
+progress = json.load(open(os.path.join(SRC, "progress.json"), encoding="utf-8"))["topics"]
+
+
+def merged_at(t):
+    step = progress.get(str(t["id"]), {})
+    return (step["merged"], step.get("pr") or 10 ** 9, t["id"]) if step.get("merged") else ("", 0, t["id"])
+
+
+latest = max(done_pages, key=merged_at, default=None)
 nxt_up = next((t for t in topics if t["status"] != "done"), None)
 subs = sum(s["count"] for s in syllabus.values())
 nx_link = f"{part_url[nxt_up['part']]}#t{nxt_up['id']}" if nxt_up else None
@@ -815,22 +960,22 @@ home = ["<section class='mast'><div class='l'>",
         f"<div class='win'><div class='tb'><i></i><i></i><i></i><span>curriculum — {tot} topics · {len(parts)} parts</span></div>"
         "<div class='cv'><canvas id='bg' aria-hidden='true'></canvas><a class='cap' href='graph.html'>fig. 00 — the curriculum as a graph ↗</a></div></div>",
         "</section><hr class='coral'>",
-        f"<div class='band'><span><b>{len(parts)}</b>parts</span><span><b>{tot}</b>topics</span><span><b>{dn}</b>done</span>"
+        f"<div class='band'><span><b>{len(parts)}</b>parts</span><span><b>{tot}</b>topics</span><span><b>{dn}</b>lessons written</span>"
         f"<span><b>{len(reads)}</b>long reads</span><span><b>{len(dives)}</b>deep dives</span>" + (f"<span><b>{subs:,}</b>subtopics</span>" if subs else "")
         + "<div class='bar'><i style='width:%d%%'></i></div></div>" % (100 * dn // max(tot, 1))]
 if done_pages:
     home.append(f"<div class='chips' style='margin:18px var(--gutter) 0'><a class='pri' href='{done_pages[0]['url']}'>start learning</a>"
                 "<a href='graph.html'>open the graph ↗</a></div>")
 home.append("<section class='hsec' id='parts'><p class='lab'>01 / parts</p><div><h2>Twelve parts, <em>from Python to production.</em></h2>"
-            f"<div class='grid'>{''.join(cards)}</div></div></section>")
+            f"<div class='grid'>{''.join(cards)}</div></div></section><script src='graph-data.js?v={V}'></script>")
 write("index.html", page("Home", "".join(home), 0, toc=False, home=True, url="index.html",
                          desc=f"Learn AI from zero to hero, one topic at a time: {tot} topics in {len(parts)} parts, from Python to LLMs, agents "
                               "and MLOps. Each lesson climbs from a small example to the research paper."))
 
 # ---------------- graph ----------------
-gbody = ("<div class='gwrap'><div class='glegend'><h1>Knowledge graph</h1>Every part, section and topic. Bright dots are done, grey are upcoming. "
+gbody = ("<div class='gwrap'><div class='glegend'><h1>Knowledge graph</h1>Every part, section and page. Coloured dots are pages to read, grey dots are upcoming. "
          "Scroll to zoom, drag to move, click a dot to open it.<br>" + report_link("Knowledge graph", "graph.html", "tools/build.py") + "</div><div id='graph' role='img' aria-label='The curriculum as a graph. The curriculum list beside it holds the same pages as links.'></div></div>"
-         "<script src='assets/force-graph.min.js'></script><script src='graph.js?v="+V+"'></script>")
+         f"<script src='graph-data.js?v={V}'></script><script src='assets/force-graph.min.js'></script><script src='graph.js?v={V}'></script>")
 write("graph.html", page("Knowledge graph", gbody, 0, wide=True, url="graph.html",
                          desc="The whole BackpropBytes curriculum as one graph: every part, section and topic, and how they connect. Click a dot to open it."))
 
@@ -864,10 +1009,12 @@ write("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="htt
 write("robots.txt", "User-agent: *\nAllow: /\n\nSitemap: %ssitemap.xml\n" % SITE)
 
 write("style.css", CSS)
-write("site.js", JS)
+write("site.js", JS.replace("?v=BUILD", "?v=" + V))
 write("graph.js", GRAPH_PAGE_JS)
-write("data.js", "var NAV=%s;var IDX=%s;var GRAPH=%s;" % tuple(
-    json.dumps(x, ensure_ascii=False, separators=(",", ":")) for x in (nav, idx, dict(nodes=gn, links=gl))))
+pack_json = lambda x: json.dumps(x, ensure_ascii=False, separators=(",", ":"))
+write("data.js", "var NAV=%s;" % pack_json(nav))  # every page loads this one, so it holds only the sidebar
+write("graph-data.js", "var GRAPH=%s;" % pack_json(dict(nodes=gn, links=gl)))  # home page and graph.html
+write("search.js", "var BBI=%s;" % pack_json(search_index(idx, bodies)) + SEARCH_JS)  # loaded when the reader starts to search
 write("tree.json", json.dumps(T["tree"], ensure_ascii=False, indent=1))
 write(".nojekyll", "")
 import shutil
