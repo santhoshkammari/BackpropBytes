@@ -5367,9 +5367,9 @@
        "kind": "topic",
        "id": "t324",
        "title": "Tokenizer and objective",
-       "status": "up",
-       "url": null,
-       "source": null,
+       "status": "done",
+       "url": "learn/324-tokenizer-and-objective.html",
+       "source": "content/pages/324.md",
        "deep_dives": []
       },
       {
@@ -7884,6 +7884,7 @@
   "notes/natural-language-processing-nice-to-know-natural-language-processing.html",
   "learn/322-orientation-the-whole-field-in-one-place.html",
   "learn/323-pretraining-data.html",
+  "learn/324-tokenizer-and-objective.html",
   "notes/llm-training-pretraining-scaling-fundamentals.html",
   "notes/llm-families-architecture.html",
   "notes/alignment-safety.html",
