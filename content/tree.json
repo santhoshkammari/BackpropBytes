@@ -5427,18 +5427,18 @@
        "kind": "topic",
        "id": "t329",
        "title": "Family lineages",
-       "status": "up",
-       "url": null,
-       "source": null,
+       "status": "done",
+       "url": "learn/329-family-lineages.html",
+       "source": "content/pages/329.md",
        "deep_dives": []
       },
       {
        "kind": "topic",
        "id": "t330",
        "title": "Landscape and choosing a model",
-       "status": "up",
-       "url": null,
-       "source": null,
+       "status": "done",
+       "url": "learn/330-landscape-and-choosing-a-model.html",
+       "source": "content/pages/330.md",
        "deep_dives": []
       },
       {
@@ -7889,6 +7889,8 @@
   "learn/326-training-at-scale.html",
   "learn/327-build-one-from-scratch.html",
   "notes/llm-training-pretraining-scaling-fundamentals.html",
+  "learn/329-family-lineages.html",
+  "learn/330-landscape-and-choosing-a-model.html",
   "notes/llm-families-architecture.html",
   "notes/alignment-safety.html",
   "notes/efficient-llms-quantization-peft.html",
