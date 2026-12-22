@@ -26,7 +26,7 @@ First need: still images. Concept art, backgrounds, character designs. Text-to-i
 
 By late 2022, three systems could generate photorealistic images from text: **DALL·E** (OpenAI), **Midjourney** (independent research lab), and **Stable Diffusion** (Stability AI / open source community). Outside view looked same — type words, get pictures. Underneath, architectures differed in important ways. Knowing those differences separates tool use from tool understanding.
 
-**DALL·E's lineage** shows field in miniature. DALL·E 1 (January 2021) used discrete VAE plus autoregressive transformer — it generated tokens for image patches one at time, conditioned on text. Slow. Limited resolution. Still novel. DALL·E 2 (April 2022) switched to diffusion guided by CLIP embeddings — **unCLIP**. Encode text with CLIP text encoder, map embedding into CLIP image embedding space, then use diffusion to generate image conditioned on that image embedding. Intermediate CLIP embedding served as bridge between language and pixels. DALL·E 3 (September 2023) pushed further: language model similar to GPT-4 rewrote and expanded user prompts before diffusion backbone, which by then was transformer-based. Result: much better prompt adherence. Model generates what you asked for, including spatial relationships and quantities earlier systems botched.
+**DALL·E's lineage** shows field in miniature. DALL·E 1 (January 2021) used discrete VAE plus autoregressive transformer — it generated tokens for image patches one at time, conditioned on text. Slow. Limited resolution. Still novel. DALL·E 2 (April 2022) switched to diffusion guided by CLIP embeddings — **unCLIP**. Encode text with CLIP text encoder, map embedding into CLIP image embedding space, then use diffusion to generate image conditioned on that image embedding. Intermediate CLIP embedding served as bridge between language and pixels. DALL·E 3 (September 2023) pushed further: language model similar to GPT-4 rewrote and expanded user prompts before diffusion backbone, which by then was transformer-based. Result: much better prompt adherence. Model generates what you asked for, including spatial relationships and quantities earlier systems botched. Line ended there: OpenAI [shut down DALL·E 3 in its API](https://developers.openai.com/api/docs/deprecations) in May 2026. Its successor is GPT Image family.
 
 DALL·E 3 lesson felt almost anticlimactic at first: biggest gain came from chatbot rewriting prompt before generation. Then test makes point fast. Prompt “a blue cube on top of a red sphere, with a green cylinder behind both” in DALL·E 2 versus DALL·E 3. Difference stark. Language model adds not creativity but *comprehension*.
 
@@ -220,17 +220,19 @@ Third approach is hybrid: generate few keyframes with image diffusion, then inte
 
 ### The Major Players
 
-**Sora** showed that scaling spacetime DiT can produce very coherent videos — up to minute long — with what looks like emergent physics understanding. Water flows. Reflections behave. Objects have weight. Model natively handles variable-length, variable-resolution video by compressing raw video with visual encoder into spacetime patches, applying huge DiT, then decoding back. OpenAI has released it slowly for safety reasons. That signals realism level.
+**Sora** showed that scaling spacetime DiT can produce very coherent videos — up to minute long — with what looks like emergent physics understanding. Water flows. Reflections behave. Objects have weight. Model natively handles variable-length, variable-resolution video by compressing raw video with visual encoder into spacetime patches, applying huge DiT, then decoding back. Sora itself is history now: OpenAI [closed app in April 2026 and API in September 2026](https://help.openai.com/en/articles/20001152-sora-discontinuation-faq). Ideas live on in other models.
 
 **Runway Gen-3** (and Gen-4) is maybe most production-ready tool. Cinematic quality. Strong camera control. Smooth motion. Clips run 10–16 seconds. Gen-4 added “world consistency” — characters, lighting, and objects stay coherent across multiple generated shots. For creative studio, this is workhorse: describe scene, maybe add reference image, get usable footage.
 
-**Kling** (Kuaishou) pushes duration frontier. It can generate 1–2 minute clips with strong temporal coherence, keeping character identity and scene consistency much longer than most competitors. It also adds “virtual director” tools — storyboard interfaces for camera angles, pacing, and shot transitions.
+**Kling** (Kuaishou) pushes duration frontier. [Kling 4.5 Preview](https://www.zawya.com/en/press-release/asia-press-releases/kling-ai-launches-kling-4.5-preview-bringing-45-second-video-generation-and-cost-effective-draft-mode-to-creators-2942062) (December 2026) makes up to 45 seconds in one generation, with speech, music and sound effects. It also adds “virtual director” tools — storyboard interfaces for camera angles, pacing, and shot transitions.
 
-**Stable Video Diffusion** and **CogVideoX** mark open-source frontier. Quality trails best closed systems. Access is open, and community improves them fast. For creative studio, they are R&D sandbox — less polished, more modifiable.
+**Google** went from Veo to Gemini Omni Flash, which makes and edits video with sound ([models](https://ai.google.dev/gemini-api/docs/models), checked November 2026).
+
+**Stable Video Diffusion** and **CogVideoX** started open-weight side. Newer open families are Wan, HunyuanVideo and LTX. Quality trails best closed systems. Access is open, and community improves them fast. For creative studio, they are R&D sandbox — less polished, more modifiable.
 
 ### What's Still Hard
 
-Honest state: video generation in 2025 is about where image generation stood in mid-2022. Short clips can look stunning, but failures are predictable. Hands gain or lose fingers. Objects teleport. Physics falls apart after about 10 seconds. Compute cost is huge — one-minute Sora-level video needs orders of magnitude more compute than single image.
+Honest state in December 2026: short clips can look stunning, often with sound, but failures are predictable. Runway lists them [for its own Gen-4.5 model](https://runway.com/research/introducing-runway-gen-4.5): objects appear or vanish between frames, and effects sometimes come before causes. Compute cost is huge — one-minute Sora-level video needs orders of magnitude more compute than single image.
 
 Evaluation also remains hard. No consensus metric for video quality. **Fréchet Video Distance (FVD)** measures statistical similarity to real video distributions but misses temporal artifacts humans spot instantly — sixth finger for one frame, shadow jumping between frames. Humans know good video on sight. Automatic metrics still lag.
 
@@ -318,7 +320,7 @@ Brilliant idea. Early results had telltale flaw: **Janus problem**. Diffusion mo
 
 **Zero-1-to-3** took different path. No SDS optimization. It fine-tuned diffusion model to generate *novel views* of object from single input image. Show chair from front, model generates plausible side, back, and top views. Then reconstruct 3D geometry from generated multi-view images with standard 3D reconstruction. No iterative optimization loop. No Janus problem, because model learns view consistency during training.
 
-More recent direct 3D generation models train on real 3D datasets. **Point-E** and **Shap-E** (OpenAI) generate 3D point clouds and implicit 3D representations directly from text prompts. Faster than SDS-based methods and no 2D-to-3D optimization step. Tradeoff: they need large 3D datasets, much harder to curate than 2D image datasets.
+More recent direct 3D generation models train on real 3D datasets. **Point-E** and **Shap-E** (OpenAI) generate 3D point clouds and implicit 3D representations directly from text prompts. Faster than SDS-based methods and no 2D-to-3D optimization step. Tradeoff: they need large 3D datasets, much harder to curate than 2D image datasets. Newer example is [TRELLIS](https://arxiv.org/abs/2412.01506) (December 2024): trained on about 500,000 3D objects, it takes text or image and gives mesh, 3D Gaussians or radiance field.
 
 Practical choice depends on workflow. SDS is slow but works with any text prompt and any pre-trained image model. Zero-1-to-3 is fast when reference image exists. Direct 3D models are fastest but still limited in diversity and detail. Field is moving toward large 3D-native models. 2D-to-3D distillation still matters — practical technique, and conceptual bridge that showed community what was possible.
 
@@ -434,7 +436,7 @@ Studio now has tools for images, precise edits, video, 3D assets, and audio. The
 
 Architectural trend points one way: tokenize everything into shared vocabulary. Text is already tokens. Images become patches. Audio becomes codec tokens. Video becomes spacetime patch tokens. 3D objects become multi-view image tokens. Feed all into one large transformer. Model learns cross-modal relationships from data — sounds with images, motions with camera angles, 3D structures with 2D appearances.
 
-Unification is not complete yet. As of 2025, most production systems remain single-modality specialists. Research prototypes are increasingly multimodal, and direction is clear. Endgame for creative studio is one model that takes script and outputs film — visuals, motion, sound, dialogue. Not there yet. Probably not close. Pieces are on table.
+Unification is not complete yet, but it is no longer only research. Google sells image, speech and video generation inside its Gemini family (2026). Many production tools remain single-modality specialists. Direction is clear. Endgame for creative studio is one model that takes script and outputs film — visuals, motion, sound, dialogue. Not there yet. Probably not close. Pieces are on table.
 
 ## The Creative AI Ecosystem and What It Means
 
@@ -444,13 +446,13 @@ Creative studio — one-person film operation using AI tools — is no longer th
 
 ### The Copyright Question
 
-Every model discussed was trained on human-created data. Stable Diffusion trained on billions of internet-scraped images — photographs, illustrations, paintings, designs. MusicGen trained on licensed music. Legal question remains unresolved in 2025: does training on copyrighted material count as fair use?
+Every model discussed was trained on human-created data. Stable Diffusion trained on billions of internet-scraped images — photographs, illustrations, paintings, designs. MusicGen trained on licensed music. Legal question is still open in December 2026: does training on copyrighted material count as fair use? In US first rulings point different ways. In June 2025 one judge called Anthropic's training on purchased books fair use, but not its library of pirated books; [settlement of $1.5 billion](https://www.jurist.org/news/2026/07/judge-approves-record-1-5-billion-settlement-involving-anthropic/) got final approval in July 2026. In September 2026 [appeals court](https://www.akingump.com/en/insights/ai-law-and-regulation-tracker/third-circuit-finds-ai-training-use-of-westlaw-headnotes-is-not-fair-use-thomson-reuters-enterprise-centre-gmbh-v-ross-intelligence-inc) said no to fair use for legal search tool trained on rival's text, but noted that tool was not generative.
 
 Practical reality is messier. Models can generate images “in style of” specific living artists. They can generate music sounding like specific genres or performers. They can mimic voices from few seconds of sample audio. Whether that is copying, transformative use, or something new beyond current legal frameworks remains unresolved.
 
 ### Deepfakes and Trust
 
-Video generation can create realistic footage of events that never happened. Risk is obvious. Detection-versus-generation arms race is already underway. EU AI Act (2024) requires labeling AI-generated content. C2PA standard for content provenance is being adopted by major platforms. Whether that will be enough remains open. Digital watermarking history gives limited reason for optimism.
+Video generation can create realistic footage of events that never happened. Risk is obvious. Detection-versus-generation arms race is already underway. EU AI Act requires labeling AI-generated content since 2 August 2026. C2PA standard for content provenance is being adopted by major platforms. Whether that will be enough remains open. Digital watermarking history gives limited reason for optimism.
 
 ### Creative Disruption
 

@@ -9,7 +9,7 @@ flowchart LR
   A["Trained model"] --> B["Serialize<br/>ONNX, TorchScript, SavedModel"]
   B --> C["Optimize<br/>quantize, prune, distill, compile"]
   C --> D["Container<br/>Docker"]
-  D --> E["Serve<br/>Triton, TorchServe, vLLM"]
+  D --> E["Serve<br/>Triton, BentoML, vLLM"]
   E --> F["Mode<br/>batch, real-time, streaming"]
   E --> G["Scale<br/>Kubernetes HPA"]
   E --> H["Edge<br/>TFLite, Core ML"]
@@ -47,20 +47,21 @@ model = load_trained_dish_classifier()  # Our 3-class model
 model.eval()
 
 # ONNX export needs a sample input to trace the computation graph
-sample_image = torch.randn(1, 3, 224, 224)
+# (batch of 2: a size of 1 can get frozen as a constant)
+sample_image = torch.randn(2, 3, 224, 224)
 
 torch.onnx.export(
     model,
-    sample_image,
+    (sample_image,),
     "dish_classifier.onnx",
-    opset_version=17,
+    opset_version=20,
     input_names=["food_image"],
     output_names=["dish_scores"],
-    dynamic_axes={"food_image": {0: "batch_size"}}
+    dynamic_shapes=({0: "batch_size"},)
 )
 ```
 
-Key pieces here. `opset_version` is ONNX operator spec version — recipe-book edition. Version 17 has broad 2024 support. Older opset limits exportable operations. Too-new opset may fail in target runtime. `dynamic_axes` tells ONNX batch dimension can change. Without it, model is locked to one image at a time — restaurant that serves one customer regardless of demand.
+Key pieces here. `opset_version` is ONNX operator spec version — recipe-book edition. Version 20 is default in PyTorch 2.16 (December 2026). Older opset limits exportable operations. Too-new opset may fail in target runtime. `dynamic_shapes` tells ONNX batch dimension can change. (Old exporter, `dynamo=False`, used `dynamic_axes` for this, so you still see it in tutorials.) Without it, the model is locked to the batch size of the sample (here exactly 2 images), like a restaurant that serves only tables of two.
 
 Now serve model with ONNX Runtime. It applies graph optimizations — fusing operations, eliminating redundant computations, planning memory layouts — to get 2-3× speed of raw PyTorch.
 
@@ -84,7 +85,7 @@ ONNX export does not always go smoothly. Some custom PyTorch operations have no 
 
 If whole serving stack is PyTorch, TorchScript is PyTorch's own serialization format. Two flavors. `torch.jit.trace` records operations from one forward pass with sample input — fast, good for models with no input-dependent if-statements or loops. `torch.jit.script` parses Python code into statically typed representation — it handles control flow, but not every Python construct survives translation.
 
-Newer PyTorch tools: `torch.export` and `torch.compile`. They are gradually replacing TorchScript for many use cases. `torch.compile` stands out because one extra line often gives 1.5-3× speedup, with no format conversion.
+Newer PyTorch tools: `torch.export` and `torch.compile`. They replace TorchScript, which is deprecated: PyTorch itself tells you to switch to these two. Learn TorchScript to read old projects, not to start new one. `torch.compile` stands out because one extra line often gives 1.5-3× speedup, with no format conversion.
 
 ### TensorFlow SavedModel — The TF Ecosystem's Format
 
@@ -266,9 +267,9 @@ NVIDIA's Triton is Swiss Army knife. It serves models from any framework — PyT
 
 Triton configuration is verbose. Each model lives in directory with `config.pbtxt` file specifying input/output shapes, batching parameters, and scheduling policy. First setup is not afternoon task. Once configured, it is most capable serving infrastructure I've worked with.
 
-### TorchServe — The PyTorch Kitchen
+### TorchServe — The PyTorch Kitchen (Closed)
 
-If stack is all PyTorch, TorchServe provides deep integration. You write handler class that defines three steps — preprocess, inference, postprocess — and package everything into `.mar` archive.
+Do not start new project on TorchServe. Its [repo](https://github.com/pytorch/serve) was archived in August 2025: no fixes, no security patches. For new PyTorch model use Triton or BentoML, and vLLM for LLMs. But many teams still run it, and its handler idea is good to know. You write handler class that defines three steps — preprocess, inference, postprocess — and package everything into `.mar` archive.
 
 ```python
 from ts.torch_handler.base_handler import BaseHandler
@@ -294,7 +295,7 @@ class DishClassifierHandler(BaseHandler):
         ]
 ```
 
-TorchServe handles batching, model versioning, and health monitoring. Tradeoff versus Triton: it only serves PyTorch models, and it does not do concurrent multi-model GPU sharing as effectively.
+TorchServe also handles batching, model versioning, and health monitoring. Tradeoff versus Triton: it only serves PyTorch models, and it does not do concurrent multi-model GPU sharing as effectively.
 
 ### TF Serving, BentoML, and vLLM
 
@@ -571,7 +572,7 @@ Sometimes you cannot send customer's order to central kitchen. Customer may be i
 
 Challenge: edge devices are constrained. Phone's neural processing unit has fraction of cloud GPU's power. RAM is measured in gigabytes, not hundreds of gigabytes. Battery matters. So models need to be small and fast, which is where optimization techniques we covered — quantization, pruning, distillation — become essential rather than optional.
 
-Each platform has preferred format. **TFLite** (TensorFlow Lite) is go-to for Android, with deep integration into NNAPI hardware acceleration layer. **Core ML** dominates iOS, where Apple's Neural Engine provides remarkably low latency for models that fit its constraints. **ONNX Runtime Mobile** is cross-platform option — it can use NNAPI on Android and Core ML on iOS as backend delegates.
+Each platform has preferred format. **TFLite** (TensorFlow Lite, which Google now develops as **LiteRT**) is go-to for Android. **Core ML** dominates iOS, where Apple's Neural Engine provides remarkably low latency for models that fit its constraints. **ONNX Runtime Mobile** is cross-platform option — it can use NNAPI on Android and Core ML on iOS as backend delegates.
 
 ```python
 import tensorflow as tf

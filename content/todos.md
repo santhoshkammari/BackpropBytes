@@ -332,10 +332,10 @@ Status: ✅ Done · 🟡 In progress · ⬜ Todo
 | 321 | 08 NLP & Applications | Beyond Plain Text: Speech, Layout, Vision | Speech-Text Integration: Hearing Words | ⬜ Todo |
 | 322 | 09 Large Language Models | Pretraining — Data, Objective & Scaling | Orientation — the whole field in one place | ✅ Done |
 | 323 | 09 Large Language Models | Pretraining — Data, Objective & Scaling | Pretraining data | ✅ Done |
-| 324 | 09 Large Language Models | Pretraining — Data, Objective & Scaling | Tokenizer and objective | ⬜ Todo |
-| 325 | 09 Large Language Models | Pretraining — Data, Objective & Scaling | Scaling laws lineage | ⬜ Todo |
-| 326 | 09 Large Language Models | Pretraining — Data, Objective & Scaling | Training at scale | ⬜ Todo |
-| 327 | 09 Large Language Models | Pretraining — Data, Objective & Scaling | Build one from scratch | ⬜ Todo |
+| 324 | 09 Large Language Models | Pretraining — Data, Objective & Scaling | Tokenizer and objective | ✅ Done |
+| 325 | 09 Large Language Models | Pretraining — Data, Objective & Scaling | Scaling laws lineage | ✅ Done |
+| 326 | 09 Large Language Models | Pretraining — Data, Objective & Scaling | Training at scale | ✅ Done |
+| 327 | 09 Large Language Models | Pretraining — Data, Objective & Scaling | Build one from scratch | ✅ Done |
 | 328 | 09 Large Language Models | Architecture & Model Families | The converged decoder block | ⬜ Todo |
 | 329 | 09 Large Language Models | Architecture & Model Families | Family lineages | ⬜ Todo |
 | 330 | 09 Large Language Models | Architecture & Model Families | Landscape and choosing a model | ⬜ Todo |

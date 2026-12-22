@@ -39,7 +39,7 @@ When I first looked at LLM serving, I guessed bottleneck was compute—same as t
 
 Make it concrete. Say 7-billion-parameter model in 16-bit precision. That is 14 GB of weights in GPU memory. During **prefill phase**—model processes full input prompt first—much parallel compute happens. Every prompt token runs through attention layers at once. GPU cores stay busy. This phase is **compute-bound**: math is bottleneck.
 
-Then **decode phase** starts. Model generates one token at time. Each forward pass for one new token must read all 14 GB of weights from GPU memory, but compute for one token is tiny. NVIDIA A100 has about 312 TFLOPS compute but only 2 TB/s memory bandwidth. In single-token decode, time mostly goes to moving weights from memory to compute cores. Arithmetic units wait.
+Then **decode phase** starts. Model generates one token at time. Each forward pass for one new token must read all 14 GB of weights from GPU memory, but compute for one token is tiny. NVIDIA A100 has about 312 TFLOPS compute but only 2 TB/s memory bandwidth. In single-token decode, time mostly goes to moving weights from memory to compute cores. Arithmetic units wait. Newer GPUs do not change this: H100 has 3.35 TB/s of memory bandwidth, about 1.6× more than A100, but its compute grew even faster ([NVIDIA](https://www.nvidia.com/en-us/data-center/h100/)).
 
 This is **memory-bandwidth-bound** regime. Defining trait of LLM serving. Back to restaurant: chef (compute) fast, but walk from pantry (memory) to stove (compute cores) takes forever compared with cooking. Chef spends course in hallway, not chopping vegetables.
 
@@ -361,11 +361,11 @@ Catch = communication overhead. All-reduce makes every GPU send data to every ot
 
 With KV cache, continuous batching, PagedAttention, speculative decoding, tensor parallelism, question comes up: do you build all this yourself? No. Several frameworks package it into deployable systems. But choice still matters, and tradeoffs are not obvious.
 
-**vLLM** is most adopted open-source serving engine as of 2024. It pioneered PagedAttention, supports continuous batching, ships OpenAI-compatible API, and runs on NVIDIA and AMD GPUs. Written in Python with custom CUDA kernels on hot path. Setup takes about 10 minutes. No other constraints? Start here.
+**vLLM** is one of most used open-source serving engines (still true in December 2026). It pioneered PagedAttention, supports continuous batching, ships OpenAI-compatible API, and runs on NVIDIA and AMD GPUs. Written in Python with custom CUDA kernels on hot path. Setup takes about 10 minutes. No other constraints? Start here.
 
 **TensorRT-LLM** is NVIDIA’s optimized inference engine. It compiles models into highly tuned CUDA kernels, supports aggressive quantization (FP8, INT4 natively), and gives highest raw throughput and lowest latency on NVIDIA hardware. Cost = complexity: setup needs model compilation that can take hours, and debugging is harder because runtime is C++. NVIDIA-only. For teams with NVIDIA hardware and dedicated ML infra engineers, this is performance ceiling.
 
-**Text Generation Inference (TGI)** from Hugging Face is built in Rust for reliability and easy deployment. It integrates natively with Hugging Face model hub, so deploying new model is often one-line command. Supports multi-GPU inference and AMD GPUs. Performance is good, not frontier. TGI shines on time-to-production: go from “I found a model on hub” to “it’s running behind an API” in minutes.
+**Text Generation Inference (TGI)** from Hugging Face is built in Rust for reliability and easy deployment. It integrates natively with Hugging Face model hub, so deploying new model is often one-line command. Supports multi-GPU inference and AMD GPUs. Performance is good, not frontier. TGI shines on time-to-production: go from “I found a model on hub” to “it’s running behind an API” in minutes. But do not start new project on it: Hugging Face [archived TGI](https://github.com/huggingface/text-generation-inference) in March 2026 and recommends vLLM or SGLang.
 
 **SGLang** takes different angle. Main innovation = programmable generation—you can enforce output structure (JSON schemas, regex patterns) and build branching logic into generation itself. For agentic applications, where LLM must emit structured output feeding downstream code, SGLang handles constraints other frameworks often bolt on later.
 
@@ -390,7 +390,7 @@ data: {"choices": [{"delta": {"content": "."}}]}
 data: [DONE]
 ```
 
-Every major serving framework (vLLM, TGI, SGLang) supports OpenAI-compatible streaming APIs, so you can swap backends without changing client code. Quiet but very practical standardization. No formal spec. Everyone converged on OpenAI format because client libraries were already everywhere.
+Every major serving framework (vLLM, SGLang, TensorRT-LLM) supports OpenAI-compatible streaming APIs, so you can swap backends without changing client code. Quiet but very practical standardization. No formal spec. Everyone converged on OpenAI format because client libraries were already everywhere.
 
 Two production design decisions trip people up. First, **timeouts**: streaming response can last 30 seconds or more for long outputs, and many default proxies/load balancers kill connections that seem idle even while tokens flow. Send keep-alive comments or configure infra for long-lived connections. Second, **error handling mid-stream**: if model fails at token 247 of 500, client already rendered 246 tokens. You need in-stream error signaling and client code that handles partial responses cleanly.
 
@@ -407,6 +407,8 @@ Input:  10,000 × 500  = 5M tokens   × $10/M  = $50/day
 Output: 10,000 × 300  = 3M tokens   × $30/M  = $90/day
 Total: $140/day ≈ $4,200/month
 ```
+
+Prices fell fast since then. In December 2026 mid-size GPT-6.2 Sol costs $2 per million input tokens and $10 per million output ([pricing](https://developers.openai.com/api/docs/pricing)). Same chatbot: $10 + $30 = $40/day ≈ $1,200/month. Rest of this section keeps 2024 numbers, so check current prices before you decide.
 
 **Self-hosted** math is murkier. Say you run Llama-2 70B on 2 A100 GPUs in cloud at $3/hour each. With continuous batching and decent utilization, throughput might hit 200,000 tokens/hour.
 

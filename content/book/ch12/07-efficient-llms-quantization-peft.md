@@ -34,7 +34,7 @@ Concrete numbers. 7B-parameter model stores each param as FP16 = 2 bytes per par
 7,000,000,000 parameters × 2 bytes = 14,000,000,000 bytes = 14 GB
 ```
 
-RTX 4090 = 24 GB VRAM. A100 = 80 GB. 7B model in FP16 fits on 4090 with room to spare. 70B model (140 GB) doesn’t fit on *anything* single-GPU. That’s suitcase problem for inference.
+RTX 4090 = 24 GB VRAM. A100 = 80 GB. 7B model in FP16 fits on 4090 with room to spare. 70B model (140 GB) doesn’t fit on either one. That’s suitcase problem for inference.
 
 For fine-tuning, suitcase gets heavier. Need weights, gradients (same size), and optimizer states. Adam keeps two extra copies — running mean and variance — both FP32. Math:
 
@@ -258,7 +258,7 @@ Answer comes from activations. ~1% of weight channels consistently produce large
 # The math is identical: (W · s) · (x / s) = W · x
 ```
 
-AWQ produces slightly better quality than GPTQ at same bit width (~0.1–0.2 perplexity points closer to FP16 baseline), quantizes faster, integrates well with vLLM for production serving. Default choice for GPU deployment in 2024.
+AWQ produces slightly better quality than GPTQ at same bit width (~0.1–0.2 perplexity points closer to FP16 baseline), quantizes faster, integrates well with vLLM for production serving. Default choice for GPU deployment in 2024. Newer NVIDIA GPUs also run FP8 (8-bit float) and NVFP4 (4-bit float with scale per small block) directly. NVIDIA's [Model Optimizer](https://github.com/NVIDIA/Model-Optimizer) makes such checkpoints for vLLM, SGLang and TensorRT-LLM (checked December 2026).
 
 ### GGUF: The Laptop Format
 
@@ -335,7 +335,7 @@ Everything above happens *after* training. What if model could learn to be quant
 
 Downside: QAT requires training/fine-tuning model = expensive. For most practitioners, PTQ methods (GPTQ, AWQ) good enough. QAT worth it when pushing extreme compression (2-bit) or when every perplexity fraction matters.
 
-Recent work: EfficientQAT (2024) made this more accessible — 2-bit 70B model on single A100 in ~41 hours, &lt;3% accuracy degradation. On frontier, Microsoft demonstrated **BitNet** — models trained from scratch in 1-bit (ternary: -1, 0, +1) — would fundamentally change hardware requirements for inference. Whether 1-bit models become practical for mainstream use remains uncertain, but direction is fascinating.
+Recent work: EfficientQAT (2024) made this more accessible — 2-bit 70B model on single A100 in ~41 hours, &lt;3% accuracy degradation. On frontier, Microsoft demonstrated **BitNet** — models trained from scratch in 1-bit (ternary: -1, 0, +1) — would fundamentally change hardware requirements for inference. [First official model](https://github.com/microsoft/BitNet), with 2B parameters, came in April 2025. Whether 1-bit models become practical for mainstream use remains uncertain, but direction is fascinating.
 
 ## The Fine-Tuning Memory Wall
 

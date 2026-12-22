@@ -716,6 +716,8 @@ Post-ConvNeXt answer is simple: Transformer or CNN backbone depends more on depl
 
 \*ViT-B/16 accuracy shown uses ImageNet-only training. With JFT-300M pre-training, ViT-L/16 reaches 87.8%.
 
+**After 2022**, bigger gains came from pre-training than from new blocks. [ConvNeXt V2](https://arxiv.org/abs/2301.00808) (2023) pre-trains ConvNet with masked autoencoder. [DINOv3](https://arxiv.org/abs/2508.10104) (2025) scales self-supervised ViT to 7 billion parameters and 1.7 billion images. Read table for ideas, not as ranking of best models today.
+
 ## Recall
 1. What were the four ingredients that made AlexNet work?
 2. What is the degradation problem, and why is it not ordinary overfitting?

@@ -496,12 +496,13 @@ Data validation is not optional. It is **quality gate** — checkpoint in pipeli
 
 ```python
 # BiteBridge: data quality gate before feature computation
+# (GX Core 1.x; checked with 1.25, December 2026)
 import great_expectations as gx
 
 context = gx.get_context()
 
 # Define what "correct" looks like for our order data
-suite = context.add_expectation_suite("order_data_quality")
+suite = context.suites.add(gx.ExpectationSuite(name="order_data_quality"))
 suite.add_expectation(
     gx.expectations.ExpectColumnValuesToNotBeNull(column="user_id")
 )
@@ -514,10 +515,16 @@ suite.add_expectation(
     )
 )
 suite.add_expectation(
-    gx.expectations.ExpectTableRowCountToBeGreaterThan(value=100)
+    gx.expectations.ExpectTableRowCountToBeBetween(min_value=100)
 )
-# If any expectation fails, the pipeline halts. No silent corruption.
+
+# Check today's orders (a pandas DataFrame) against the suite
+batch = context.data_sources.pandas_default.read_dataframe(orders)
+if not batch.validate(suite).success:
+    raise ValueError("Order data failed quality gate")  # pipeline halts
 ```
+
+Old tutorials call `context.add_expectation_suite(...)`. That method is gone in version 1.x, so such code fails.
 
 <figure class="dg">
 <svg viewBox="0 0 480 252" role="img" aria-label="Without a gate, a renamed column makes the pipeline fill nulls, the model sees orders as 0, and recommendations are bad for 3 months. With a gate, the not-null and range checks fail, the pipeline halts and alerts, and the fix takes 30 minutes.">

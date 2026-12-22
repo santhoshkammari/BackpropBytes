@@ -303,7 +303,7 @@ Everything so far is *external*. You change prompts and sampling strategies. Mod
 
 But what if model itself learned reasoning? What if, instead of being told to "think step by step," it was trained to generate long internal reasoning chain before answer?
 
-That paradigm shift sits behind OpenAI's o1 (September 2024) and o3 (December 2024), and behind what people call **thinking tokens**. These models generate long reasoning chains — sometimes hundreds or thousands of tokens — in internal "thinking" phase before visible response. User gets summary of thinking, not raw chain.
+That paradigm shift sits behind OpenAI's o1 (September 2024) and o3 (December 2024), and behind what people call **thinking tokens**. These models generate long reasoning chains — sometimes hundreds or thousands of tokens — in internal "thinking" phase before visible response. User gets summary of thinking, not raw chain. By December 2026 this is no longer separate product line: [current OpenAI models](https://developers.openai.com/api/docs/models) reason by default, and you choose how much with `reasoning.effort` setting.
 
 Back to chess. Standard CoT is giving blitz player paper during game; player can jot calculations but still plays blitz with existing skill. Thinking tokens differ. Player has been *trained* to think deeply. Player practices analyzing positions, considering counterarguments, revising evaluations. Player takes more time on hard positions, less on easy ones. Deliberation becomes internal.
 
@@ -703,9 +703,9 @@ How know any of this works? Field converged on standard benchmarks. Watching sco
 
 **GSM8K** (Grade School Math 8K) contains 8,500 grade-school math word problems, each needing 2–8 reasoning steps. At release, state of art scored about 50–60%. Chain-of-thought pushed that above 80%. Self-consistency pushed into 90s. By 2024, best models reached 96–97%, and benchmark is widely seen as saturated — too easy for frontier models. Saturation itself shows how far reasoning techniques advanced.
 
-**MATH** contains 12,500 competition-level math problems — high school contests through early undergraduate. Much harder. Best models reach about 70–72% as of 2024. Gap between GSM8K (near-perfect) and MATH (still 30% wrong) shows huge progress on multi-step arithmetic, but genuine mathematical reasoning — creative decomposition, novel proof strategies, abstract thought — remains frontier.
+**MATH** contains 12,500 competition-level math problems — high school contests through early undergraduate. Much harder. Thinking tokens changed this one too: on 500 of these problems GPT-4o got 60.3% and o1 got 94.8% ([OpenAI, September 2024](https://openai.com/index/learning-to-reason-with-llms/)). So MATH is close to saturated as well. Frontier moved to harder sets such as [FrontierMath](https://epoch.ai/frontiermath): several hundred unpublished problems, up to research level.
 
-**AIME** is benchmark behind o1 result: 83% versus GPT-4o's 13%. These competition problems challenge top math students. Pattern matching alone not enough. Genuine creative problem-solving required.
+**AIME** is benchmark behind o1 result: 83% versus GPT-4o's 13%. (Both numbers use majority vote over 64 samples. With one sample: 74% versus 9%.) These competition problems challenge top math students. Pattern matching alone not enough. Genuine creative problem-solving required.
 
 Important caution for GSM8K: data contamination. Benchmark has been public for years, and evidence suggests some models saw test problems or close variants during training. Newer benchmarks like GSM1k — freshly generated problems with same difficulty distribution — show some models' "real" accuracy is 5–8 points lower than GSM8K score. Skills are real. Leaderboard numbers slightly inflated.
 

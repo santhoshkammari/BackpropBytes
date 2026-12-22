@@ -35,7 +35,7 @@ Every part also has a full syllabus page that lists every subtopic.
 ## Find your way around
 
 - **Sidebar:** every part, section, topic, long read and guide, in reading order. "Done only" hides topics that are not written yet.
-- **Search:** press `/` anywhere and type.
+- **Search:** press `/` anywhere and type. It looks in titles and in the text of every lesson, long read, guide page and deep dive.
 - **Knowledge graph:** `graph.html` draws the whole curriculum. Click a dot to open it.
 - **Previous / Next** at the bottom of every page follow one reading order through the whole site.
 - **Theme:** dark by default, with a light toggle in the top right.
@@ -63,6 +63,7 @@ tools/
   check_lessons.py    checks the shape of a lesson and runs its code
   check_text.py       checks the text of the built pages: lists, bare addresses, lost signs, working notes
   check_site.py       checks the built site: links, page heads, sitemap, contrast, names
+  check_search.js     searches the built site for real words (needs only Node)
   check_width.py      opens every built page in Chrome at 360 px and finds sideways scrolling
   tracker.py          updates progress.json and TRACKER.md
 TEMPLATE.md           shape of every lesson (changes over time)
