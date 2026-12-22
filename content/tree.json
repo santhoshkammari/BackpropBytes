@@ -5912,7 +5912,13 @@
    "title": "10 Agents",
    "url": "parts/10-agents.html",
    "syllabus": "syllabus/10-agents.html",
-   "deep_dives": [],
+   "deep_dives": [
+    {
+     "title": "Interview Question Bank for Part 10: Agents",
+     "url": "topics/interview-bank-10.html",
+     "source": "content/topics/interview-bank-10/report.md"
+    }
+   ],
    "sections": [
     {
      "id": "s10_0",
