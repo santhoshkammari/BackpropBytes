@@ -6834,7 +6834,13 @@
    "title": "12 MLOps",
    "url": "parts/12-mlops.html",
    "syllabus": "syllabus/12-mlops.html",
-   "deep_dives": [],
+   "deep_dives": [
+    {
+     "title": "451 Feature stores and training-serving skew",
+     "url": "topics/t451-feature-stores-and-training-serving-skew.html",
+     "source": "content/topics/t451-feature-stores-and-training-serving-skew/report.md"
+    }
+   ],
    "sections": [
     {
      "id": "s12_0",
@@ -6960,9 +6966,9 @@
        "kind": "topic",
        "id": "t451",
        "title": "Feature stores and training-serving skew",
-       "status": "up",
-       "url": null,
-       "source": null,
+       "status": "done",
+       "url": "learn/451-feature-stores-and-training-serving-skew.html",
+       "source": "content/pages/451.md",
        "deep_dives": []
       },
       {
@@ -7723,6 +7729,7 @@
   "notes/ml-security.html",
   "notes/safety-governance.html",
   "notes/responsible-ai-ethics-nice-to-know-responsible-ai-ethics.html",
+  "learn/451-feature-stores-and-training-serving-skew.html",
   "notes/data-infrastructure.html",
   "notes/model-development.html",
   "notes/version-control-with-git.html",
