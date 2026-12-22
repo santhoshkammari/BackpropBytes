@@ -195,7 +195,7 @@ Training is key move. Take batch of 32,768 image-text pairs scraped from interne
 <figcaption>CLIP scores every image against every caption in the batch; training raises the true pairs on the diagonal and lowers the rest.</figcaption>
 </figure>
 
-**Flamingo**, from DeepMind, took different route. Instead of two separate encoders, Flamingo injects visual information into frozen language model through cross-attention layers called **Perceiver Resampler** blocks. Feed sequence of images mixed with text — like conversation with screenshots — and model reasons over both together. Flamingo showed strong few-shot multimodal learning: give two "image → description" examples, then generalize to new images without fine-tuning.
+**Flamingo**, from DeepMind, took different route. Instead of two separate encoders, Flamingo injects visual information into frozen language model. **Perceiver Resampler** first squeezes image features into small fixed number of visual tokens. New gated cross-attention layers, placed between frozen language layers, then read those tokens. Feed sequence of images mixed with text — like conversation with screenshots — and model reasons over both together. Flamingo showed strong few-shot multimodal learning: give two "image → description" examples, then generalize to new images without fine-tuning.
 
 Limitation of CLIP-style models: compositionality. CLIP understands "a red car" and "a blue house" but struggles with "a blue car in front of a red house." Model learns concept-image associations, but spatial relationships and composed scenes stay hard.
 
@@ -334,7 +334,7 @@ What made Whisper remarkable was not architecture; encoder-decoder Transformers 
 
 For support bot, Whisper turns phone call into text transcript that can enter same NLP pipeline used for text messages. CLIP text encoder, document layout model, and dependency parser all work on text. Whisper is bridge that brings spoken language into that world.
 
-Limitation: latency. Whisper processes audio in 30-second chunks, and autoregressive decoder is sequential by nature. Real-time applications like live captioning and simultaneous interpretation need streaming architectures that emit partial transcripts as audio arrives. Whisper was not built for that. Adapting it is still active work.
+Limitation: latency. Whisper processes audio in 30-second chunks, and autoregressive decoder is sequential by nature. Real-time applications like live captioning and simultaneous interpretation need streaming architectures that emit partial transcripts as audio arrives. Whisper was not built for that. Other models are: **Moshi** ([Kyutai, 2024](https://arxiv.org/abs/2410.00037)) listens and speaks at same time, with about 200 ms delay in practice.
 
 ## Prompt Engineering Taxonomy
 
@@ -358,7 +358,7 @@ Limitation of prompting strategies: they do not change model capabilities. They 
 
 ## Chain-of-Thought Reasoning
 
-**Chain-of-thought** (CoT) prompting, introduced by Wei et al. in 2022, tells model to show work — generate intermediate reasoning steps before final answer.
+**Chain-of-thought** (CoT) prompting, introduced by Wei et al. in 2022, tells model to show work — generate intermediate reasoning steps before final answer. (Reasoning models, since OpenAI's o1 in 2024, are trained to do this without being asked.)
 
 Example from support bot. Customer asks: "I bought 3 items at $12 each but used a $10 coupon. Then I returned 1 item. What's my refund?" Without chain-of-thought, model might guess "$12" or "$26." With chain-of-thought, prompt includes worked examples showing step-by-step reasoning:
 
@@ -504,6 +504,8 @@ Model does not execute anything itself. It only generates structured request. Ex
 Key insight: modern LLMs, after fine-tuning on function-call conversations, learn to emit well-formed JSON with correct argument types and values. They learn meta-skill: "when knowledge runs out, call backup." Model can chain tool calls — look up order, query shipping carrier API, calculate delivery date — then combine results into coherent response.
 
 Limitation: reliability. Models sometimes hallucinate function calls, invoking nonexistent tools or sending malformed arguments. Sometimes they call tools when they should not, because answer was already in prompt. Sometimes they fail to call tools when they should, guessing order status instead of looking it up. Robust tool use needs validation layers, retry logic, and careful prompts that define when to call versus when to answer directly.
+
+Tool descriptions now also have common standard: **Model Context Protocol** (MCP, November 2024). Company writes one MCP server for its order system, and many AI apps can use it.
 
 ## Recall
 
