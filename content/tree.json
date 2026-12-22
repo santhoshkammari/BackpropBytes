@@ -4192,9 +4192,9 @@
        "kind": "topic",
        "id": "t231",
        "title": "Build it yourself",
-       "status": "up",
-       "url": null,
-       "source": null,
+       "status": "done",
+       "url": "learn/231-build-it-yourself.html",
+       "source": "content/pages/231.md",
        "deep_dives": []
       },
       {
@@ -7837,6 +7837,7 @@
   "learn/228-self-attention-from-first-principles.html",
   "learn/229-positional-encoding-lineage-sinusoidal-learned-relative-rope-alibi-partial-nope.html",
   "learn/230-inside-the-block-residual-stream-norm-ffn.html",
+  "learn/231-build-it-yourself.html",
   "notes/self-attention-the-transformer.html",
   "learn/240-decoding-strategies.html",
   "notes/bert-gpt-the-two-paradigms.html",
