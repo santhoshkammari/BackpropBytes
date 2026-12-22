@@ -103,7 +103,7 @@ A closure is a function object that carries the environment in which it was crea
 **URL:** https://engineersofai.com/docs/python/python-intermediate/functional-programming/closures-deep-dive
 
 - CPython implements closures with **cell objects** — thin wrappers on the heap that hold a single reference. The outer function and the inner function share the same cell object.
-- Bytecode evidence: `LOAD_CLOSURE`, `BUILD_TUPLE`, `MAKE_CLOSURE` build the closure; reading a free variable uses `LOAD_DEREF` (load from closure cell) vs `LOAD_FAST` (local frame) vs `LOAD_GLOBAL`.
+- Bytecode evidence: `LOAD_CLOSURE`, `BUILD_TUPLE`, `MAKE_FUNCTION 8` (flag `0x08` = closure) build the closure in 3.6 to 3.12, and 3.13 uses `SET_FUNCTION_ATTRIBUTE 8` after `MAKE_FUNCTION` (the old `MAKE_CLOSURE` was removed in 3.6); reading a free variable uses `LOAD_DEREF` (load from closure cell) vs `LOAD_FAST` (local frame) vs `LOAD_GLOBAL`.
 - `__closure__` is a tuple of cell objects, one per free variable, in the same order as `__code__.co_freevars`. No free variables → `__closure__` = `None`.
 - `inspect.getclosurevars(func)` returns `(nonlocals, globals, builtins, unbound)` mapping referenced names to their current values.
 - Compile-time classification: an assignment in a function marks the name as local for the entire function — the `UnboundLocalError` trap.

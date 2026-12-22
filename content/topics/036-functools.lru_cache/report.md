@@ -48,7 +48,7 @@
 </figure>
 
 - **Hits:** `link = cache.get(key)` → moved to the FRONT of the circular list, `hits += 1`, return `result`.
-- **Misses:** `misses += 1`, call the function, then with lock: if the key is already in the cache (another thread completed during the call) → skip; elif `full` → use the old root (the OLDEST link) and replace its KEY/RESULT with the new ones, unlinking the old key from the dict; else → new link at the front.
+- **Misses:** `misses += 1`, call the function, then with lock: if the key is already in the cache (another thread completed during the call) → skip; elif `full` → store the new KEY/RESULT in the old root, make the oldest link the new root, and unlink its key from the dict; else → new link at the front.
 - `full = (cache_len() >= maxsize)`.
 
 <figure class="dg">
@@ -129,7 +129,7 @@
 1. Decorator wraps function.
 2. Call → make key → dict lookup.
 3. Hit → move link to front, `hits += 1`.
-4. Miss → call the function, `misses += 1`, then insert at front; if `full`, evict the oldest (the root) and `del cache[oldkey]`.
+4. Miss → call the function, `misses += 1`, then insert at front; if `full`, evict the oldest link (root's next) and `del cache[oldkey]`.
 5. `cache_info()` reports hits/misses/maxsize/currsize. `cache_clear()` resets everything.
 
 <figure class="dg">

@@ -71,7 +71,7 @@ Metaclasses: what they are, how `type` wears two hats, how real libraries use (a
 9. **bendersky.md** (http://www.bendersky.com/2018/08/27/python-metatypes.html) — The "magic hammer" metaphor. `__set_name__` (PEP 487) — slots for class creation. Metaclass contravariance examples.
 
 ### Phase 3 — `__init_subclass__` and the move away from metaclasses
-10. **pep487.md** (https://peps.python.org/pep-0487/) — PEP 487 by Victor Stinner. Introduces `__init_subclass__` as a simpler alternative to metaclasses for common class-creation effects. Default is the metaclass's `__init_subclass__`.
+10. **pep487.md** (https://peps.python.org/pep-0487/) — PEP 487 by Martin Teichmann. Introduces `__init_subclass__` as a simpler alternative to metaclasses for common class-creation effects. The default is `object.__init_subclass__`, which does nothing.
 11. **jakevdp.md** (https://jakevdp.github.io/blog/2017/12/05/multiple-inheritance-and-python-scope-resolution/) — Jake VanderPlas: "it is not necessary to use metaclasses to do this" — the `__init_subclass__` pattern replaces metaclass hacks for subclass registration.
 
 <figure class="dg">
