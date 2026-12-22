@@ -416,6 +416,11 @@
          "title": "055 — Composition: When You're Building Your Own Thing",
          "url": "topics/055-composition-when-your-building-your-own-thing.html",
          "source": "content/topics/055-composition-when-your-building-your-own-thing/report.md"
+        },
+        {
+         "title": "457 — ML testing (MLOps)",
+         "url": "topics/t457-ml-testing.html",
+         "source": "content/topics/t457-ml-testing/report.md"
         }
        ]
       },
@@ -7044,9 +7049,9 @@
        "kind": "topic",
        "id": "t457",
        "title": "ML testing",
-       "status": "up",
-       "url": null,
-       "source": null,
+       "status": "done",
+       "url": "learn/457-ml-testing.html",
+       "source": "content/pages/457.md",
        "deep_dives": []
       },
       {
@@ -7725,6 +7730,7 @@
   "notes/responsible-ai-ethics-nice-to-know-responsible-ai-ethics.html",
   "notes/data-infrastructure.html",
   "notes/model-development.html",
+  "learn/457-ml-testing.html",
   "notes/version-control-with-git.html",
   "notes/mlops.html",
   "notes/infrastructure-cloud.html",
