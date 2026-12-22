@@ -8,7 +8,7 @@ A tick means that the lesson is written to `TEMPLATE.md`, passed a review by a d
 
 | Working order | Part | Topics | Written | Reviewed | Merged | Live |
 |---:|---|---:|---:|---:|---:|---:|
-| 1. LLM core | 06 Sequence Models & Transformers | 38 | 33 | 33 | 33 | 30 |
+| 1. LLM core | 06 Sequence Models & Transformers | 38 | 34 | 34 | 34 | 30 |
 | 2. LLM core | 09 Large Language Models | 47 | 1 | 1 | 1 | 1 |
 | 3. LLM core | 10 Agents | 38 | 1 | 1 | 1 | 1 |
 | 4. Foundations | 03 Mathematical Foundations | 50 | 0 | 0 | 0 | 0 |
@@ -81,7 +81,7 @@ The 46 topics in parts 01 and 02 that already had a short page are upgraded last
 ### Transformers Beyond Text
 
 - [ ] **252** Vision Transformer lineage: ViT → DeiT → Swin / PVT / CvT → BEiT → DINOv2 / v3 · written 2026-12-22 · reviewed 2026-12-22 (3 rounds) · merged 2026-12-22 [#731](https://github.com/santhoshkammari/BackpropBytes/pull/731) · still to pass: live
-- [ ] **253** DETR lineage: DETR → Deformable DETR → RT-DETR → RF-DETR · first draft in [#297](https://github.com/santhoshkammari/BackpropBytes/pull/297)
+- [ ] **253** DETR lineage: DETR → Deformable DETR → RT-DETR → RF-DETR · written 2026-12-22 · reviewed 2026-12-22 (3 rounds) · merged 2026-12-22 [#732](https://github.com/santhoshkammari/BackpropBytes/pull/732) · still to pass: live
 - [ ] **254** Multimodal: fusion → contrastive → LLM-bridged → any-to-any · first draft in [#300](https://github.com/santhoshkammari/BackpropBytes/pull/300)
 - [ ] **255** Segmentation foundation models: SAM → SAM 2 → SAM 3 · first draft in [#301](https://github.com/santhoshkammari/BackpropBytes/pull/301)
 - [ ] **256** Speech and audio · first draft in [#303](https://github.com/santhoshkammari/BackpropBytes/pull/303), [#376](https://github.com/santhoshkammari/BackpropBytes/pull/376)
