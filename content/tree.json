@@ -7331,10 +7331,16 @@
        "kind": "topic",
        "id": "t483",
        "title": "Shadow Mode and the Champion-Challenger Pattern",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/483-shadow-mode-and-the-champion-challenger-pattern.html",
+       "source": "content/pages/483.md",
+       "deep_dives": [
+        {
+         "title": "483 — Shadow Mode and the Champion-Challenger Pattern",
+         "url": "topics/t483-shadow-mode-and-champion-challenger.html",
+         "source": "content/topics/t483-shadow-mode-and-champion-challenger/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7729,6 +7735,7 @@
   "notes/mlops.html",
   "notes/infrastructure-cloud.html",
   "notes/deployment-serving.html",
+  "learn/483-shadow-mode-and-the-champion-challenger-pattern.html",
   "notes/monitoring-observability.html",
   "notes/ai-engineering-with-foundation-models.html",
   "notes/ml-system-design.html",
