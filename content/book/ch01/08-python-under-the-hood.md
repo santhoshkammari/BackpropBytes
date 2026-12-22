@@ -15,7 +15,7 @@ flowchart LR
   E --> H["pymalloc: arenas, pools, blocks"]
   D --> I["GIL: one thread runs bytecode"]
   I --> J["Threads for I/O, processes for CPU, asyncio for many I/O"]
-  I --> K["Free-threaded 3.13"]
+  I --> K["Free-threaded 3.14+"]
 ```
 
 CPython internals — memory management, GIL, concurrency — explain why code fast or slow, leaks memory or not, scales or chokes. Dive here.
@@ -44,22 +44,21 @@ def count_errors(logs):
     return len(errors)
 
 dis.dis(count_errors)
-#  2   0 LOAD_CONST        1 (<code object <listcomp>>)
-#      2 MAKE_FUNCTION     0
-#      4 LOAD_FAST         0 (logs)
-#      6 GET_ITER
-#      8 CALL_FUNCTION     1
-#     10 STORE_FAST        1 (errors)
-#  3  12 LOAD_GLOBAL       0 (len)
-#     14 LOAD_FAST         1 (errors)
-#     16 CALL_FUNCTION     1
-#     18 RETURN_VALUE
+# Python 3.13 output, shortened: "..." is the loop of the comprehension
+#  4   LOAD_FAST         0 (logs)
+#      GET_ITER
+#      ...
+#      STORE_FAST        2 (errors)
+#  5   LOAD_GLOBAL       3 (len + NULL)
+#      LOAD_FAST         2 (errors)
+#      CALL              1
+#      RETURN_VALUE
 ```
 
-Each line = one bytecode instruction. `LOAD_FAST` pushes local variable onto stack. `CALL_FUNCTION` pops arguments from stack, calls callable on top. `STORE_FAST` takes result, binds it to local name. VM does not know variable names at execution time — works with indices into arrays of names and constants, stored in **code object**.
+Each line = one bytecode instruction. `LOAD_FAST` pushes local variable onto stack. `CALL` pops arguments and callable below them from stack, runs callable, pushes result. `STORE_FAST` takes result, binds it to local name. VM does not know variable names at execution time — works with indices into arrays of names and constants, stored in **code object**. (Exact opcodes differ by version: up to Python 3.10 this opcode was `CALL_FUNCTION`, and up to 3.11 a comprehension was separate code object. Stack story is same.)
 
 <figure class="dg">
-<svg viewBox="0 0 490 244" role="img" aria-label="Four steps for return len(errors): LOAD_GLOBAL pushes len, LOAD_FAST pushes errors, CALL_FUNCTION 1 pops both and pushes the result, RETURN_VALUE pops the result.">
+<svg viewBox="0 0 490 244" role="img" aria-label="Four steps for return len(errors): LOAD_GLOBAL pushes len, LOAD_FAST pushes errors, CALL 1 pops both and pushes the result, RETURN_VALUE pops the result.">
 <defs><marker id="b0108ba" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="10" y="20">return len(errors) as stack ops</text>
 <text class="s mono ac" x="65" y="48" text-anchor="middle">LOAD_GLOBAL</text>
@@ -76,7 +75,7 @@ Each line = one bytecode instruction. `LOAD_FAST` pushes local variable onto sta
 <text class="s mono" x="185" y="124.2" text-anchor="middle">errors</text>
 <path class="ln" d="M136,168 H234"/>
 <path class="la" d="M236,56 H254" marker-end="url(#b0108ba)"/>
-<text class="s mono ac" x="305" y="48" text-anchor="middle">CALL_FUNCTION</text>
+<text class="s mono ac" x="305" y="48" text-anchor="middle">CALL</text>
 <text class="s mono m" x="305" y="64" text-anchor="middle">1 arg</text>
 <rect class="bxo" x="262" y="136" width="86" height="28" rx="5"/>
 <text class="s mono" x="305" y="154.2" text-anchor="middle">result</text>
@@ -89,7 +88,7 @@ Each line = one bytecode instruction. `LOAD_FAST` pushes local variable onto sta
 <text class="s m" x="10" y="214">the VM uses indexes into the code object,</text>
 <text class="s m" x="10" y="232">not variable names</text>
 </svg>
-<figcaption>The VM works on a stack: loads push values, CALL_FUNCTION pops the function and its argument and pushes the result.</figcaption>
+<figcaption>The VM works on a stack: loads push values, CALL pops the function and its argument and pushes the result.</figcaption>
 </figure>
 
 That code object gets saved to `.pyc` file in `__pycache__/`. Next import of same module skips parsing and compiling, loads cached bytecode direct. Reason first import slower than later ones.
@@ -127,7 +126,7 @@ That code object gets saved to `.pyc` file in `__pycache__/`. Next import of sam
 <figcaption>Source becomes an AST, then bytecode in a code object, which the ceval.c loop runs; the .pyc cache skips the first two steps next time.</figcaption>
 </figure>
 
-Performance reason: each iteration of Python `for` loop is several bytecode instructions — load iterator, call `__next__`, check `StopIteration`, branch back. Call `np.sum(array)`, and one bytecode instruction (`CALL_FUNCTION`) drops into C code, rips through millions of elements without touching bytecode loop. Gap between "Python loop over million items" and "one C call over million items" not 2x. It is 100x. Now you know why.
+Performance reason: each iteration of Python `for` loop is several bytecode instructions — load iterator, call `__next__`, check `StopIteration`, branch back. Call `np.sum(array)`, and one bytecode instruction (`CALL`) drops into C code, rips through millions of elements without touching bytecode loop. Gap between "Python loop over million items" and "one C call over million items" not 2x. It is 100x. Now you know why.
 
 ## Everything Is a PyObject
 
@@ -249,10 +248,10 @@ But system has crack. Imagine two objects pointing to each other: object A refer
 
 Here CPython's cyclic garbage collector steps in. One job: find and destroy reference cycles reference counting cannot handle.
 
-Collector divides objects into three **generations**. Generation 0 holds new objects. When collector runs and object survives (still reachable), object moves to Generation 1. Survive again, move to Generation 2. Key insight: most objects die young. Temporary list inside function, string built for log message — created and destroyed in milliseconds. So Generation 0 gets collected often (every ~700 allocations by default), while Generation 2 gets collected rarely.
+Collector divides objects into three **generations**. Generation 0 holds new objects. When collector runs and object survives (still reachable), object moves to Generation 1. Survive again, move to Generation 2. Key insight: most objects die young. Temporary list inside function, string built for log message — created and destroyed in milliseconds. So Generation 0 gets collected often (by default when about 2,000 more objects were made than freed; the number was 700 before Python 3.13), while Generation 2 gets collected rarely.
 
 <figure class="dg">
-<svg viewBox="0 0 500 340" role="img" aria-label="Top: objects A and B point to each other, so each count stays at 1 even with no outside names, and only the cyclic GC can free them. Bottom: generation 0 holds new objects and runs often, about every 700 allocations; survivors move to generation 1, then generation 2, which runs rarely.">
+<svg viewBox="0 0 500 340" role="img" aria-label="Top: objects A and B point to each other, so each count stays at 1 even with no outside names, and only the cyclic GC can free them. Bottom: generation 0 holds new objects and runs often, about every 2,000 net allocations; survivors move to generation 1, then generation 2, which runs rarely.">
 <defs><marker id="b0108ea" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahw" d="M0,0L10,5L0,10z"/></marker><marker id="b0108eb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="10" y="22">reference cycle</text>
 <rect class="bxw" x="80" y="38" width="110" height="46" rx="5"/>
@@ -295,7 +294,7 @@ Collector divides objects into three **generations**. Generation 0 holds new obj
 <path class="la" d="M298,248 V262"/>
 <path class="la" d="M430,248 V262"/>
 <text class="s" x="70" y="282" text-anchor="middle">runs often</text>
-<text class="s m" x="70" y="298" text-anchor="middle">~700 allocs</text>
+<text class="s m" x="70" y="298" text-anchor="middle">~2,000 allocs</text>
 <text class="s" x="250" y="282" text-anchor="middle">less often</text>
 <text class="s" x="430" y="282" text-anchor="middle">rarely</text>
 <text class="s ok" x="10" y="328">most objects die young, in Gen 0</text>
@@ -313,11 +312,11 @@ Real bug pattern: training run crashes around epoch 15 — always epoch 15, no m
 
 Reference counting and garbage collector decide *when* memory gets freed. Allocator decides *how* underlying memory blocks get managed. CPython does not use system `malloc` for most objects. It uses allocator called **pymalloc**, tuned for Python pattern: millions of tiny objects created and destroyed fast.
 
-Architecture has three levels. Bottom: CPython asks operating system for large chunks called **arenas** — each 256 KB. Each arena splits into **pools** of 4 KB. Each pool splits into fixed-size **blocks** tuned for one object size class. Objects up to 512 bytes go through pymalloc. Bigger ones go straight to system allocator.
+Architecture has three levels. Bottom: CPython asks operating system for large chunks called **arenas** — each 1 MB on 64-bit systems. Each arena splits into **pools** of 16 KB. (Before Python 3.10: 256 KB and 4 KB.) Each pool splits into fixed-size **blocks** tuned for one object size class. Objects up to 512 bytes go through pymalloc. Bigger ones go straight to system allocator.
 
 <figure class="dg">
-<svg viewBox="0 0 480 300" role="img" aria-label="An arena of 256 KB holds 64 pools of 4 KB in an 8 by 8 grid. One pool is shown larger: it is split into blocks of one size, some used and some free. Objects up to 512 bytes use pymalloc; bigger ones use system malloc.">
-<text class="s ac" x="10" y="28">arena: 256 KB</text>
+<svg viewBox="0 0 480 300" role="img" aria-label="An arena of 1 MB holds 64 pools of 16 KB in an 8 by 8 grid. One pool is shown larger: it is split into blocks of one size, some used and some free. Objects up to 512 bytes use pymalloc; bigger ones use system malloc.">
+<text class="s ac" x="10" y="28">arena: 1 MB</text>
 <rect class="bx" x="10" y="40" width="200" height="200" rx="3"/>
 <rect class="bx" x="22" y="52" width="20" height="20" rx="1"/>
 <rect class="bx" x="44" y="52" width="20" height="20" rx="1"/>
@@ -383,10 +382,10 @@ Architecture has three levels. Bottom: CPython asks operating system for large c
 <rect class="bx" x="132" y="206" width="20" height="20" rx="1"/>
 <rect class="bx" x="154" y="206" width="20" height="20" rx="1"/>
 <rect class="bx" x="176" y="206" width="20" height="20" rx="1"/>
-<text class="s m" x="10" y="258">64 pools × 4 KB</text>
+<text class="s m" x="10" y="258">64 pools × 16 KB</text>
 <path class="ln dash" d="M198,52 L260,40 M198,72 L260,190"/>
 <rect class="bxa" x="260" y="40" width="210" height="150" rx="3"/>
-<text class="s ac" x="272" y="60">pool: 4 KB</text>
+<text class="s ac" x="272" y="60">pool: 16 KB</text>
 <rect class="bxo" x="272" y="70" width="28" height="22" rx="1"/>
 <rect class="bxo" x="304" y="70" width="28" height="22" rx="1"/>
 <rect class="bxo" x="336" y="70" width="28" height="22" rx="1"/>
@@ -416,7 +415,7 @@ Architecture has three levels. Bottom: CPython asks operating system for large c
 <text class="s mono m" x="260" y="256">&gt; 512 B → system malloc</text>
 <text class="s wa" x="10" y="288">freed blocks stay in the arena, not given back to the OS</text>
 </svg>
-<figcaption>pymalloc carves 256 KB arenas into 4 KB pools and each pool into same-size blocks; freed blocks stay in the arena for reuse.</figcaption>
+<figcaption>pymalloc carves 1 MB arenas into 16 KB pools and each pool into same-size blocks; freed blocks stay in the arena for reuse.</figcaption>
 </figure>
 
 Why matter? Explains behavior that confuses everybody first time: Python processes often do not return memory to operating system, even after you `del` everything. Memory gets freed back to pymalloc pools and arenas, but pymalloc keeps those arenas for future allocations. OS sees process using same RAM. Python sees memory ready for new objects. Not leak. Optimization — OS reallocation is slow.
@@ -631,7 +630,7 @@ def predict_sync(features: list[float]) -> float:
 
 @app.post("/predict")
 async def predict(features: list[float]):
-    loop = asyncio.get_event_loop()
+    loop = asyncio.get_running_loop()
     result = await loop.run_in_executor(executor, predict_sync, features)
     return {"prediction": result}
 
@@ -644,13 +643,13 @@ async def predict(features: list[float]):
 
 ## The Future: Free-Threaded Python
 
-Python 3.13, released in October 2024, ships with experimental **free-threaded** build — version of CPython where GIL can be disabled entirely. Result of PEP 703: years of work making reference counting thread-safe without global lock, using **biased reference counting**, where each object tracks its "owning" thread separately from other threads.
+Python 3.13, released in October 2024, shipped the first experimental **free-threaded** build — version of CPython where GIL can be disabled entirely. Result of PEP 703: years of work making reference counting thread-safe without global lock, using **biased reference counting**, where each object tracks its "owning" thread separately from other threads. Since Python 3.14 (October 2025) the build is officially supported rather than experimental (PEP 779), though still optional; 3.15 added a stable ABI for it (PEP 803).
 
-Tradeoffs are real. Single-threaded code runs about 10% slower in free-threaded build, because more complex reference counting operations — atomic increments, deferred decrements — add overhead GIL previously avoided. Multi-threaded CPU-bound code, on other hand, can finally achieve true parallelism, with dramatic speedups on multi-core machines.
+Tradeoffs are real. Single-threaded code runs slower in free-threaded build — about 1% to 8% on average on standard benchmark suite, depending on platform (Python 3.15 docs) — because more complex reference counting operations — atomic increments, deferred decrements — add overhead GIL previously avoided. Multi-threaded CPU-bound code, on other hand, can finally achieve true parallelism, with dramatic speedups on multi-core machines.
 
-As of mid-2025, ecosystem is catching up. NumPy and pandas are being updated. Many C extensions that relied on GIL for thread safety need auditing and modification. Build is opt-in, and if extension has not been updated, importing it silently re-enables GIL with warning.
+As of late 2026, ecosystem has largely caught up at the base layer: NumPy and pandas ship free-threaded wheels, but many C extensions that relied on GIL for thread safety still need auditing. Build is opt-in, and if extension has not been updated, importing it re-enables GIL and prints warning.
 
-Honest assessment: do not redesign production systems around it yet. Use multiprocessing for CPU-bound parallelism today — it works, battle-tested, and keeps working regardless of what happens with GIL. Watch ecosystem tracking pages. When libraries you depend on are certified free-threading-safe, then switch. Probably late 2025 earliest for adventurous teams, 2026 for most teams.
+Honest assessment: do not redesign production systems around it yet. Use multiprocessing for CPU-bound parallelism today — it works, battle-tested, and keeps working regardless of what happens with GIL. Watch ecosystem tracking pages. When libraries you depend on are certified free-threading-safe, then switch. Adventurous teams can use it now; most teams should wait until their whole stack is ready.
 
 ## Recall
 1. Which three steps turn `script.py` into running instructions?
@@ -664,7 +663,7 @@ Honest assessment: do not redesign production systems around it yet. Use multipr
 <details><summary>Answers</summary>
 
 1. The parser builds an AST, the compiler makes bytecode, the VM runs the bytecode in a C loop (`ceval.c`).
-2. Each loop iteration is several bytecode instructions. One `CALL_FUNCTION` into C runs through all elements without touching the bytecode loop.
+2. Each loop iteration is several bytecode instructions. One `CALL` into C runs through all elements without touching the bytecode loop.
 3. Reference cycles (A points to B, B points to A). The cyclic garbage collector, with three generations, finds and frees them.
 4. Memory goes back to pymalloc pools and arenas, and pymalloc keeps the arenas for future objects. It is an optimization, not a leak.
 5. Reference counts change all the time. Two threads changing the same `ob_refcnt` without coordination can free an object still in use. The GIL serializes bytecode execution; per-object locks would slow single-threaded code by 30-40%.

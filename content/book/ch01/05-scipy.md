@@ -3,7 +3,7 @@
 *Supporting Tool*
 
 ## Idea
-SciPy is a Python wrapper around old, well-tested FORTRAN and C libraries (LAPACK, BLAS, ARPACK). It gives algorithms for sparse data, SVD, optimization, statistics and search, and it also has clear limits: CPU only, one process, data in RAM.
+SciPy is a Python wrapper around old, well-tested FORTRAN and C libraries (LAPACK, BLAS, ARPACK). It gives algorithms for sparse data, SVD, optimization, statistics and search, and it also has clear limits: made for CPU, one process, data in RAM.
 
 ## Picture
 ```mermaid
@@ -79,7 +79,7 @@ ratings = [  [  5,      0,      0,      0,      4   ],   # User 0
 
 Tiny matrix has 20 cells. Only 5 hold ratings. That is 75% zeros. Scale to production recommender — Netflix has about 200 million users and tens of thousands of titles. Matrix grows to trillions of cells. More than 99% are zeros because no human watches everything. Dense NumPy storage would burn terabytes on mostly empty data.
 
-**Sparse matrices** solve this. Store only non-zero cells. SciPy's `scipy.sparse` gives several formats. Format choice matters more than many people think.
+**Sparse matrices** solve this. Store only non-zero cells. SciPy's `scipy.sparse` gives several formats. Format choice matters more than many people think. One API note: SciPy 2.0 (first release candidate: 20 December 2026) deprecates older `*_matrix` classes in favor of sparse arrays (`csr_array`, `coo_array`, ...). Storage is the same and `csr_matrix` still works for now, but one operator differs: on sparse arrays `*` multiplies element by element, so use `@` for matrix product.
 
 ## Inside CSR — How Three Arrays Replace a Giant Matrix
 
@@ -474,7 +474,7 @@ calibrated = sigmoid(raw_scores, *params)
 
 Practical optimizer rule: start with L-BFGS-B. If it fails to converge, inspect gradients. If function is not smooth, switch to Nelder-Mead (gradient-free). If you have equality and inequality constraints, use `trust-constr` or `SLSQP`.
 
-Important limitation: everything in `scipy.optimize` runs on CPU, one core, data in memory. For neural networks with millions of parameters on GPU, wrong tool — use PyTorch and Adam. SciPy optimization fits modest parameter counts (thousands, not millions) and smooth objectives.
+Important limitation: `scipy.optimize.minimize` runs on CPU, by default on one core, data in memory. For neural networks with millions of parameters on GPU, wrong tool — use PyTorch and Adam. SciPy optimization fits modest parameter counts (thousands, not millions) and smooth objectives.
 
 ## Statistical Testing — Is Your Model Improvement Real?
 
@@ -665,9 +665,9 @@ smoothed = fftconvolve(signal, kernel, mode='same')
 
 ## Where SciPy Stops
 
-SciPy's FORTRAN heritage is biggest strength and clearest boundary. Everything runs on CPU, in one process, on data that fits in memory. Cases where you need something else:
+SciPy's FORTRAN heritage is biggest strength and clearest boundary. Nearly everything runs on CPU, in one process, on data that fits in memory. Cases where you need something else:
 
-**GPU computation:** Neural network training and large CUDA matrix operations need PyTorch, TensorFlow, or JAX. SciPy has no GPU support and never will. Design choice, not pending fix.
+**GPU computation:** Neural network training and large CUDA matrix operations need PyTorch, TensorFlow, or JAX. SciPy itself is CPU library, but part of it now accepts GPU arrays: many functions take CuPy or PyTorch arrays through Array API standard and return result on same device. This support is on by default from SciPy 2.0 (release candidate, December 2026); in 1.x you must set `SCIPY_ARRAY_API=1`. Not every function has it, so check coverage table in docs.
 
 **High-dimensional nearest neighbors:** Above ~20 dimensions, `KDTree` collapses into brute force. Use FAISS, Annoy, or ScaNN.
 
