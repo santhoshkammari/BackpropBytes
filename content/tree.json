@@ -7376,10 +7376,16 @@
        "kind": "topic",
        "id": "t488",
        "title": "Chaos Engineering for ML",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/488-chaos-engineering-for-ml.html",
+       "source": "content/pages/488.md",
+       "deep_dives": [
+        {
+         "title": "488 — Chaos Engineering for ML",
+         "url": "topics/t488-chaos-engineering-for-ml.html",
+         "source": "content/topics/t488-chaos-engineering-for-ml/report.md"
+        }
+       ]
       },
       {
        "kind": "read",
@@ -7729,6 +7735,7 @@
   "notes/mlops.html",
   "notes/infrastructure-cloud.html",
   "notes/deployment-serving.html",
+  "learn/488-chaos-engineering-for-ml.html",
   "notes/monitoring-observability.html",
   "notes/ai-engineering-with-foundation-models.html",
   "notes/ml-system-design.html",
