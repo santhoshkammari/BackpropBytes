@@ -4252,9 +4252,9 @@
        "kind": "topic",
        "id": "t236",
        "title": "Looking inside: probing and interpretability",
-       "status": "up",
-       "url": null,
-       "source": null,
+       "status": "done",
+       "url": "learn/236-looking-inside-probing-and-interpretability.html",
+       "source": "content/pages/236.md",
        "deep_dives": []
       },
       {
@@ -7843,6 +7843,7 @@
   "notes/self-attention-the-transformer.html",
   "learn/234-the-pretrain-then-finetune-paradigm.html",
   "learn/235-encoder-family-bert-roberta-albert-deberta-modernbert.html",
+  "learn/236-looking-inside-probing-and-interpretability.html",
   "learn/238-encoder-decoder-family-t5-mt5-flan-t5-ul2-t5gemma.html",
   "learn/240-decoding-strategies.html",
   "notes/bert-gpt-the-two-paradigms.html",
