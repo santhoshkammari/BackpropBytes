@@ -334,7 +334,7 @@ Status: ✅ Done · 🟡 In progress · ⬜ Todo
 | 323 | 09 Large Language Models | Pretraining — Data, Objective & Scaling | Pretraining data | ✅ Done |
 | 324 | 09 Large Language Models | Pretraining — Data, Objective & Scaling | Tokenizer and objective | ✅ Done |
 | 325 | 09 Large Language Models | Pretraining — Data, Objective & Scaling | Scaling laws lineage | ✅ Done |
-| 326 | 09 Large Language Models | Pretraining — Data, Objective & Scaling | Training at scale | ⬜ Todo |
+| 326 | 09 Large Language Models | Pretraining — Data, Objective & Scaling | Training at scale | ✅ Done |
 | 327 | 09 Large Language Models | Pretraining — Data, Objective & Scaling | Build one from scratch | ⬜ Todo |
 | 328 | 09 Large Language Models | Architecture & Model Families | The converged decoder block | ⬜ Todo |
 | 329 | 09 Large Language Models | Architecture & Model Families | Family lineages | ⬜ Todo |
