@@ -481,7 +481,7 @@ Status: ✅ Done · 🟡 In progress · ⬜ Todo
 | 473 | 12 MLOps | Deployment & Serving | Opening More Locations — Scaling and Auto-Scaling | ⬜ Todo |
 | 474 | 12 MLOps | Deployment & Serving | Speed of Service — Latency Optimization | ⬜ Todo |
 | 475 | 12 MLOps | Deployment & Serving | Changing the Menu Without Closing the Restaurant | ⬜ Todo |
-| 476 | 12 MLOps | Deployment & Serving | Serving challenges | ⬜ Todo |
+| 476 | 12 MLOps | Deployment & Serving | Serving challenges | ✅ Done |
 | 477 | 12 MLOps | Monitoring, Drift & Observability | The Silent Failure Problem | ⬜ Todo |
 | 478 | 12 MLOps | Monitoring, Drift & Observability | The Three Faces of Drift | ⬜ Todo |
 | 479 | 12 MLOps | Monitoring, Drift & Observability | Measuring Drift from Scratch | ⬜ Todo |
