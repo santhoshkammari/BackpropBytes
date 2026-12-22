@@ -486,7 +486,7 @@ Status: ✅ Done · 🟡 In progress · ⬜ Todo
 | 478 | 12 MLOps | Monitoring, Drift & Observability | The Three Faces of Drift | ⬜ Todo |
 | 479 | 12 MLOps | Monitoring, Drift & Observability | Measuring Drift from Scratch | ⬜ Todo |
 | 480 | 12 MLOps | Monitoring, Drift & Observability | Performance Monitoring Without Ground Truth | ⬜ Todo |
-| 481 | 12 MLOps | Monitoring, Drift & Observability | Alerting That Doesn’t Destroy Your Sanity | ⬜ Todo |
+| 481 | 12 MLOps | Monitoring, Drift & Observability | Alerting That Doesn’t Destroy Your Sanity | ✅ Done |
 | 482 | 12 MLOps | Monitoring, Drift & Observability | The Observability Stack — Logs, Metrics, Traces for ML | ⬜ Todo |
 | 483 | 12 MLOps | Monitoring, Drift & Observability | Shadow Mode and the Champion-Challenger Pattern | ⬜ Todo |
 | 484 | 12 MLOps | Monitoring, Drift & Observability | Retraining Triggers — When to Pull the Lever | ⬜ Todo |
