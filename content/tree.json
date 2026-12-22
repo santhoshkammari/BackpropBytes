@@ -2017,6 +2017,47 @@
        "url": null,
        "source": null,
        "deep_dives": []
+      },
+      {
+       "kind": "guide",
+       "id": "guide-02-interview-bank",
+       "title": "Interview question bank: Data Structures & Algorithms",
+       "url": "02-interview-bank/index.html",
+       "source": "content/deepdives/02-interview-bank",
+       "pages": [
+        {
+         "title": "Complexity, arrays & the problem-solving loop",
+         "url": "02-interview-bank/01-complexity-arrays.html"
+        },
+        {
+         "title": "Hashing, linked lists, stacks & queues",
+         "url": "02-interview-bank/02-hashing-lists-stacks.html"
+        },
+        {
+         "title": "Linear patterns: two pointers, sliding window, monotonic stack",
+         "url": "02-interview-bank/03-linear-patterns.html"
+        },
+        {
+         "title": "Sorting, searching, intervals, trees & heaps",
+         "url": "02-interview-bank/04-sorting-search-trees-heaps.html"
+        },
+        {
+         "title": "Graphs, recursion, DP & greedy",
+         "url": "02-interview-bank/05-graphs-dp-greedy.html"
+        },
+        {
+         "title": "Bit manipulation & math",
+         "url": "02-interview-bank/06-bits-math.html"
+        },
+        {
+         "title": "ML-flavored & system design",
+         "url": "02-interview-bank/07-ml-and-system-design.html"
+        },
+        {
+         "title": "The whole guide on one page",
+         "url": "02-interview-bank/all.html"
+        }
+       ]
       }
      ]
     }
@@ -7614,6 +7655,14 @@
   "learn/44-stacks-queues.html",
   "learn/45-two-pointers.html",
   "learn/46-sliding-window.html",
+  "02-interview-bank/index.html",
+  "02-interview-bank/01-complexity-arrays.html",
+  "02-interview-bank/02-hashing-lists-stacks.html",
+  "02-interview-bank/03-linear-patterns.html",
+  "02-interview-bank/04-sorting-search-trees-heaps.html",
+  "02-interview-bank/05-graphs-dp-greedy.html",
+  "02-interview-bank/06-bits-math.html",
+  "02-interview-bank/07-ml-and-system-design.html",
   "notes/mathematical-notation.html",
   "notes/linear-algebra.html",
   "notes/calculus.html",
