@@ -483,7 +483,7 @@ Status: ✅ Done · 🟡 In progress · ⬜ Todo
 | 475 | 12 MLOps | Deployment & Serving | Changing the Menu Without Closing the Restaurant | ⬜ Todo |
 | 476 | 12 MLOps | Deployment & Serving | Serving challenges | ⬜ Todo |
 | 477 | 12 MLOps | Monitoring, Drift & Observability | The Silent Failure Problem | ⬜ Todo |
-| 478 | 12 MLOps | Monitoring, Drift & Observability | The Three Faces of Drift | ⬜ Todo |
+| 478 | 12 MLOps | Monitoring, Drift & Observability | The Three Faces of Drift | ✅ Done |
 | 479 | 12 MLOps | Monitoring, Drift & Observability | Measuring Drift from Scratch | ⬜ Todo |
 | 480 | 12 MLOps | Monitoring, Drift & Observability | Performance Monitoring Without Ground Truth | ⬜ Todo |
 | 481 | 12 MLOps | Monitoring, Drift & Observability | Alerting That Doesn’t Destroy Your Sanity | ⬜ Todo |
