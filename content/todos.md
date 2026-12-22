@@ -233,7 +233,7 @@ Status: ✅ Done · 🟡 In progress · ⬜ Todo
 | 222 | 06 Sequence Models & Transformers | Recurrent Models: Memory Through Time | Putting RNNs to work | ✅ Done |
 | 223 | 06 Sequence Models & Transformers | Seq2Seq and the Birth of Attention | Encoder-decoder with RNNs | ✅ Done |
 | 224 | 06 Sequence Models & Transformers | Seq2Seq and the Birth of Attention | The attention lineage: Bahdanau → Luong → self-attention | ✅ Done |
-| 225 | 06 Sequence Models & Transformers | Seq2Seq and the Birth of Attention | Side road: differentiable memory | ⬜ Todo |
+| 225 | 06 Sequence Models & Transformers | Seq2Seq and the Birth of Attention | Side road: differentiable memory | ✅ Done |
 | 226 | 06 Sequence Models & Transformers | Tokens and Embeddings: The Model's Input | Tokenization lineage: word → character → subword → byte-level | ⬜ Todo |
 | 227 | 06 Sequence Models & Transformers | Tokens and Embeddings: The Model's Input | Word embeddings: one-hot → word2vec → GloVe → fastText → contextual | ⬜ Todo |
 | 228 | 06 Sequence Models & Transformers | The Transformer | Self-attention from first principles | ✅ Done |

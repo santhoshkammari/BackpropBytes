@@ -8,7 +8,7 @@ A tick means that the lesson is written to `TEMPLATE.md`, passed a review by a d
 
 | Working order | Part | Topics | Written | Reviewed | Merged | Live |
 |---:|---|---:|---:|---:|---:|---:|
-| 1. LLM core | 06 Sequence Models & Transformers | 38 | 6 | 6 | 6 | 6 |
+| 1. LLM core | 06 Sequence Models & Transformers | 38 | 7 | 7 | 7 | 6 |
 | 2. LLM core | 09 Large Language Models | 47 | 1 | 1 | 1 | 1 |
 | 3. LLM core | 10 Agents | 38 | 1 | 1 | 1 | 1 |
 | 4. Foundations | 03 Mathematical Foundations | 50 | 0 | 0 | 0 | 0 |
@@ -35,7 +35,7 @@ The 46 topics in parts 01 and 02 that already had a short page are upgraded last
 
 - [x] **223** Encoder-decoder with RNNs · written 2026-12-22 · reviewed 2026-12-22 (3 rounds) · merged 2026-12-22 [#702](https://github.com/santhoshkammari/BackpropBytes/pull/702) · live 2026-12-22
 - [x] **224** The attention lineage: Bahdanau → Luong → self-attention · written 2026-12-22 · reviewed 2026-12-22 (2 rounds) · merged 2026-12-22 [#697](https://github.com/santhoshkammari/BackpropBytes/pull/697) · live 2026-12-22
-- [ ] **225** Side road: differentiable memory · first draft in [#269](https://github.com/santhoshkammari/BackpropBytes/pull/269)
+- [ ] **225** Side road: differentiable memory · written 2026-12-22 · reviewed 2026-12-22 (3 rounds) · merged 2026-12-22 [#703](https://github.com/santhoshkammari/BackpropBytes/pull/703) · still to pass: live
 
 ### Tokens and Embeddings: The Model's Input
 

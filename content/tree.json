@@ -4116,9 +4116,9 @@
        "kind": "topic",
        "id": "t225",
        "title": "Side road: differentiable memory",
-       "status": "up",
-       "url": null,
-       "source": null,
+       "status": "done",
+       "url": "learn/225-side-road-differentiable-memory.html",
+       "source": "content/pages/225.md",
        "deep_dives": []
       },
       {
@@ -7830,6 +7830,7 @@
   "notes/recurrent-models-rnn-lstm-gru.html",
   "learn/223-encoder-decoder-with-rnns.html",
   "learn/224-the-attention-lineage-bahdanau-luong-self-attention.html",
+  "learn/225-side-road-differentiable-memory.html",
   "notes/seq2seq-the-birth-of-attention.html",
   "learn/228-self-attention-from-first-principles.html",
   "notes/self-attention-the-transformer.html",
