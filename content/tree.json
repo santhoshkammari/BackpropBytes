@@ -4149,9 +4149,9 @@
        "kind": "topic",
        "id": "t227",
        "title": "Word embeddings: one-hot → word2vec → GloVe → fastText → contextual",
-       "status": "up",
-       "url": null,
-       "source": null,
+       "status": "done",
+       "url": "learn/227-word-embeddings-one-hot-word2vec-glove-fasttext-contextual.html",
+       "source": "content/pages/227.md",
        "deep_dives": []
       }
      ]
@@ -7833,6 +7833,7 @@
   "learn/225-side-road-differentiable-memory.html",
   "notes/seq2seq-the-birth-of-attention.html",
   "learn/226-tokenization-lineage-word-character-subword-byte-level.html",
+  "learn/227-word-embeddings-one-hot-word2vec-glove-fasttext-contextual.html",
   "learn/228-self-attention-from-first-principles.html",
   "notes/self-attention-the-transformer.html",
   "notes/bert-gpt-the-two-paradigms.html",
