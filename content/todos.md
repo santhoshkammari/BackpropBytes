@@ -449,7 +449,7 @@ Status: ✅ Done · 🟡 In progress · ⬜ Todo
 | 441 | 12 MLOps | Why MLOps Exists — The Lifecycle and Its Debts | From Notebook to Pipeline | ⬜ Todo |
 | 442 | 12 MLOps | Why MLOps Exists — The Lifecycle and Its Debts | The Full Lifecycle | ⬜ Todo |
 | 443 | 12 MLOps | Why MLOps Exists — The Lifecycle and Its Debts | MLOps Maturity Levels | ⬜ Todo |
-| 444 | 12 MLOps | Why MLOps Exists — The Lifecycle and Its Debts | ML Technical Debt | ⬜ Todo |
+| 444 | 12 MLOps | Why MLOps Exists — The Lifecycle and Its Debts | ML Technical Debt | ✅ Done |
 | 445 | 12 MLOps | Why MLOps Exists — The Lifecycle and Its Debts | Reference texts | ⬜ Todo |
 | 446 | 12 MLOps | Data Foundations | The Running Example: BiteBridge | ⬜ Todo |
 | 447 | 12 MLOps | Data Foundations | Where data lives: lakes, warehouses, lakehouses | ⬜ Todo |
