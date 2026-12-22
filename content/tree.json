@@ -7020,10 +7020,16 @@
        "kind": "topic",
        "id": "t456",
        "title": "Project: code, write & publish a research paper",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/456-project-code-write-publish-a-research-paper.html",
+       "source": "content/pages/456.md",
+       "deep_dives": [
+        {
+         "title": "456 — Project: code, write & publish a research paper",
+         "url": "topics/t456-code-write-publish-research-paper.html",
+         "source": "content/topics/t456-code-write-publish-research-paper/report.md"
+        }
+       ]
       },
       {
        "kind": "read",
@@ -7724,6 +7730,7 @@
   "notes/safety-governance.html",
   "notes/responsible-ai-ethics-nice-to-know-responsible-ai-ethics.html",
   "notes/data-infrastructure.html",
+  "learn/456-project-code-write-publish-a-research-paper.html",
   "notes/model-development.html",
   "notes/version-control-with-git.html",
   "notes/mlops.html",
