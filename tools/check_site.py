@@ -6,7 +6,7 @@ Usage: python tools/check_site.py _site
 - no page loads a script, style, font or picture from another site
 - every page has one title, one h1, a description, link preview tags and a filled "report a mistake" link
 - sitemap.xml lists exactly the published pages
-- text and focus colours have enough contrast in both themes (WCAG 2.2: 4.5 to 1 for text, 3 to 1 for the focus ring)
+- text and focus colours have enough contrast in both themes (WCAG 2.2: 4.5 to 1 for text, 3 to 1 for the focus ring and the dots of the graph)
 - each part says how many lessons and long reads it has; the sidebar puts pages to read before upcoming topics
 - "Latest" on the home page is a lesson with the newest merge date in content/progress.json
 - no id is used twice, no link sits inside a <summary> or an <svg>, every input, button and nav has a name
@@ -104,6 +104,9 @@ def contrast(css):
                 k = (hi + .05) / (lo + .05)
                 if k < 4.5:
                     out.append("style.css: %s theme: --%s on --%s has contrast %.2f, want 4.5" % (name, fg, bg, k))
+        hi, lo = sorted((light(t.get("dot", t["bg"])), light(t["bg"])), reverse=True)
+        if (hi + .05) / (lo + .05) < 3:
+            out.append("style.css: %s theme: the grey dots of the graph (--dot) have contrast %.2f, want 3" % (name, (hi + .05) / (lo + .05)))
     ring = re.search(r":focus-visible\{outline:2px solid var\(--(\w+)\)", css)
     if not ring or ring.group(1) not in ("fg", "ink"):  # both are checked above
         out.append("style.css: the focus ring must use --ink or --fg")
