@@ -17,9 +17,9 @@ Codec errors: `UnicodeDecodeError`, `UnicodeEncodeError`. The 6 error handlers. 
 **URL:** https://johnlekberg.com/blog/2019/11/11/handling-codec-errors/
 
 - The 6 handlers: `strict`, `ignore`, `replace`, `backslashreplace`, `xmlcharrefreplace`, `namereplace`.
-- `strict` raises. `ignore` drops. `replace` puts U+FFFD.
-- `backslashreplace`: `b'\xff'` → `'\u00ff'` escape.
-- `xmlcharrefreplace`: `<` → `&lt;`.
+- `strict` raises. `ignore` drops. `replace` puts U+FFFD on decode and `?` on encode.
+- `backslashreplace`: `b'\xff'` → `'\xff'` escape text (4 chars).
+- `xmlcharrefreplace`: `é` → `&#233;` (decimal code point).
 - `namereplace`: `\N{...}`.
 - `surrogateescape` (not included here) — the big gap: used for file names.
 - [checked]
@@ -29,7 +29,7 @@ Codec errors: `UnicodeDecodeError`, `UnicodeEncodeError`. The 6 error handlers. 
 
 - 2026 guide. The `chardet` library detects the encoding.
 - Fallback encoding loop: try utf-8, then cp1252, then latin-1.
-- `error: 'utf-8' codec can't decode byte 0xc3 in position 3: ordinal not in range(128)`.
+- `error: 'ascii' codec can't decode byte 0xc3 in position 3: ordinal not in range(128)`.
 - **The "errors handling is not end" rule:** always handle errors at the edge.
 - [checked]
 
@@ -49,7 +49,7 @@ Codec errors: `UnicodeDecodeError`, `UnicodeEncodeError`. The 6 error handlers. 
 - 3 real crash reports: Windows stdout pipe crash, GBK CI miss, logging traceback.
 - `UnicodeDecodeError: 'utf-8' codec can't decode byte 0xe9 in position 0: invalid continuation byte`.
 - The environment variable `PYTHONIOENCODING=utf-8` was the fix.
-- Windows cp1252 → UTF-8 decoding: `str.encode('unicode_escape')` + `decode('utf-8')` works.
+- Windows cp1252 bytes → UTF-8 bytes: `raw.decode('cp1252').encode('utf-8')`.
 - `Windows`/`cp1252` is the standard non-UTF-8 Windows encoding.
 - [checked]
 
@@ -61,9 +61,9 @@ Codec errors: `UnicodeDecodeError`, `UnicodeEncodeError`. The 6 error handlers. 
 |---|---|---|
 | `strict` | Raise | Default |
 | `ignore` | Drop bytes | Lossy |
-| `replace` | U+FFFD | Honest |
-| `backslashreplace` | `\u00ff` | Debug |
-| `xmlcharrefreplace` | `&lt;` | XML markup |
+| `replace` | U+FFFD (`?` on encode) | Honest |
+| `backslashreplace` | `\xe9` | Debug |
+| `xmlcharrefreplace` | `&#233;` | XML markup |
 | `namereplace` | `\N{...}` | Debug |
 | `surrogateescape` | U+DC80–U+DCFF | Raw bytes |
 
