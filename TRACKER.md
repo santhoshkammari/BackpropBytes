@@ -8,7 +8,7 @@ A tick means that the lesson is written to `TEMPLATE.md`, passed a review by a d
 
 | Working order | Part | Topics | Written | Reviewed | Merged | Live |
 |---:|---|---:|---:|---:|---:|---:|
-| 1. LLM core | 06 Sequence Models & Transformers | 38 | 25 | 25 | 25 | 21 |
+| 1. LLM core | 06 Sequence Models & Transformers | 38 | 26 | 26 | 26 | 21 |
 | 2. LLM core | 09 Large Language Models | 47 | 1 | 1 | 1 | 1 |
 | 3. LLM core | 10 Agents | 38 | 1 | 1 | 1 | 1 |
 | 4. Foundations | 03 Mathematical Foundations | 50 | 0 | 0 | 0 | 0 |
@@ -56,7 +56,7 @@ The 46 topics in parts 01 and 02 that already had a short page are upgraded last
 - [x] **234** The pretrain-then-finetune paradigm · written 2026-12-22 · reviewed 2026-12-22 (3 rounds) · merged 2026-12-22 [#712](https://github.com/santhoshkammari/BackpropBytes/pull/712) · live 2026-12-22
 - [x] **235** Encoder family: BERT → RoBERTa / ALBERT / DeBERTa → ModernBERT · written 2026-12-22 · reviewed 2026-12-22 (3 rounds) · merged 2026-12-22 [#713](https://github.com/santhoshkammari/BackpropBytes/pull/713) · live 2026-12-22
 - [x] **236** Looking inside: probing and interpretability · written 2026-12-22 · reviewed 2026-12-22 (3 rounds) · merged 2026-12-22 [#716](https://github.com/santhoshkammari/BackpropBytes/pull/716) · live 2026-12-22
-- [ ] **237** Decoder family: GPT-1 → GPT-2 → GPT-3 → GPT-4 · first draft in [#281](https://github.com/santhoshkammari/BackpropBytes/pull/281)
+- [ ] **237** Decoder family: GPT-1 → GPT-2 → GPT-3 → GPT-4 · written 2026-12-22 · reviewed 2026-12-22 (4 rounds) · merged 2026-12-22 [#723](https://github.com/santhoshkammari/BackpropBytes/pull/723) · still to pass: live
 - [x] **238** Encoder-decoder family: T5 → mT5 / FLAN-T5 → UL2 → T5Gemma · written 2026-12-22 · reviewed 2026-12-22 (2 rounds) · merged 2026-12-22 [#714](https://github.com/santhoshkammari/BackpropBytes/pull/714) · live 2026-12-22
 - [x] **239** Choosing a paradigm · written 2026-12-22 · reviewed 2026-12-22 (3 rounds) · merged 2026-12-22 [#717](https://github.com/santhoshkammari/BackpropBytes/pull/717) · live 2026-12-22
 - [x] **240** Decoding strategies · written 2026-12-22 · reviewed 2026-12-22 (2 rounds) · merged 2026-12-22 [#707](https://github.com/santhoshkammari/BackpropBytes/pull/707) · live 2026-12-22
