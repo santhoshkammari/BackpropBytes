@@ -4261,9 +4261,9 @@
        "kind": "topic",
        "id": "t237",
        "title": "Decoder family: GPT-1 → GPT-2 → GPT-3 → GPT-4",
-       "status": "up",
-       "url": null,
-       "source": null,
+       "status": "done",
+       "url": "learn/237-decoder-family-gpt-1-gpt-2-gpt-3-gpt-4.html",
+       "source": "content/pages/237.md",
        "deep_dives": []
       },
       {
@@ -7844,6 +7844,7 @@
   "learn/234-the-pretrain-then-finetune-paradigm.html",
   "learn/235-encoder-family-bert-roberta-albert-deberta-modernbert.html",
   "learn/236-looking-inside-probing-and-interpretability.html",
+  "learn/237-decoder-family-gpt-1-gpt-2-gpt-3-gpt-4.html",
   "learn/238-encoder-decoder-family-t5-mt5-flan-t5-ul2-t5gemma.html",
   "learn/239-choosing-a-paradigm.html",
   "learn/240-decoding-strategies.html",

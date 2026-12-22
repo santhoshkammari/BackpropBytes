@@ -245,7 +245,7 @@ Status: ✅ Done · 🟡 In progress · ⬜ Todo
 | 234 | 06 Sequence Models & Transformers | Pretraining Paradigms: Encoder, Decoder, Encoder-Decoder | The pretrain-then-finetune paradigm | ✅ Done |
 | 235 | 06 Sequence Models & Transformers | Pretraining Paradigms: Encoder, Decoder, Encoder-Decoder | Encoder family: BERT → RoBERTa / ALBERT / DeBERTa → ModernBERT | ✅ Done |
 | 236 | 06 Sequence Models & Transformers | Pretraining Paradigms: Encoder, Decoder, Encoder-Decoder | Looking inside: probing and interpretability | ✅ Done |
-| 237 | 06 Sequence Models & Transformers | Pretraining Paradigms: Encoder, Decoder, Encoder-Decoder | Decoder family: GPT-1 → GPT-2 → GPT-3 → GPT-4 | ⬜ Todo |
+| 237 | 06 Sequence Models & Transformers | Pretraining Paradigms: Encoder, Decoder, Encoder-Decoder | Decoder family: GPT-1 → GPT-2 → GPT-3 → GPT-4 | ✅ Done |
 | 238 | 06 Sequence Models & Transformers | Pretraining Paradigms: Encoder, Decoder, Encoder-Decoder | Encoder-decoder family: T5 → mT5 / FLAN-T5 → UL2 → T5Gemma | ✅ Done |
 | 239 | 06 Sequence Models & Transformers | Pretraining Paradigms: Encoder, Decoder, Encoder-Decoder | Choosing a paradigm | ✅ Done |
 | 240 | 06 Sequence Models & Transformers | Pretraining Paradigms: Encoder, Decoder, Encoder-Decoder | Decoding strategies | ✅ Done |
