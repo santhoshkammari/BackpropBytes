@@ -93,7 +93,7 @@ The 46 topics in parts 01 and 02 that already had a short page are upgraded last
 
 - [ ] **322** Orientation — the whole field in one place · written 2026-12-22 · reviewed 2026-12-22 (3 rounds) · merged 2026-12-22 [#740](https://github.com/santhoshkammari/BackpropBytes/pull/740) · still to pass: live
 - [ ] **323** Pretraining data · written 2026-12-22 · reviewed 2026-12-22 (3 rounds) · merged 2026-12-22 [#741](https://github.com/santhoshkammari/BackpropBytes/pull/741) · still to pass: live
-- [ ] **324** Tokenizer and objective · written 2026-12-22 · reviewed 2026-12-22 (3 rounds) · merged 2026-12-22 · still to pass: live
+- [ ] **324** Tokenizer and objective · written 2026-12-22 · reviewed 2026-12-22 (3 rounds) · merged 2026-12-22 [#743](https://github.com/santhoshkammari/BackpropBytes/pull/743) · still to pass: live
 - [ ] **325** Scaling laws lineage · first draft in [#250](https://github.com/santhoshkammari/BackpropBytes/pull/250)
 - [ ] **326** Training at scale · first draft in [#145](https://github.com/santhoshkammari/BackpropBytes/pull/145)
 - [ ] **327** Build one from scratch · first draft in [#167](https://github.com/santhoshkammari/BackpropBytes/pull/167)
