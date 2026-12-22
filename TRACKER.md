@@ -10,7 +10,7 @@ A tick means that the lesson is written to `TEMPLATE.md`, passed a review by a d
 |---:|---|---:|---:|---:|---:|---:|
 | 1. LLM core | 06 Sequence Models & Transformers | 38 | 0 | 0 | 0 | 0 |
 | 2. LLM core | 09 Large Language Models | 47 | 0 | 0 | 0 | 0 |
-| 3. LLM core | 10 Agents | 38 | 0 | 0 | 0 | 0 |
+| 3. LLM core | 10 Agents | 38 | 1 | 1 | 1 | 0 |
 | 4. Foundations | 03 Mathematical Foundations | 50 | 0 | 0 | 0 | 0 |
 | 5. Foundations | 04 Classical Machine Learning | 54 | 0 | 0 | 0 | 0 |
 | 6. Foundations | 05 Deep Learning | 51 | 0 | 0 | 0 | 0 |
@@ -181,7 +181,7 @@ The 46 topics in parts 01 and 02 that already had a short page are upgraded last
 
 ### The Agent Loop — Reason, Act, Observe
 
-- [ ] **373** The Perceive-Reason-Act Loop · first draft in [#108](https://github.com/santhoshkammari/BackpropBytes/pull/108)
+- [ ] **373** The Perceive-Reason-Act Loop · written 2026-12-22 · reviewed 2026-12-22 (2 rounds) · merged 2026-12-22 [#695](https://github.com/santhoshkammari/BackpropBytes/pull/695) · still to pass: live
 - [ ] **374** Building from Scratch · first draft in [#111](https://github.com/santhoshkammari/BackpropBytes/pull/111)
 
 ### Memory & Context
