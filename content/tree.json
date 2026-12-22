@@ -4416,9 +4416,9 @@
        "kind": "topic",
        "id": "t250",
        "title": "Model merging and editing",
-       "status": "up",
-       "url": null,
-       "source": null,
+       "status": "done",
+       "url": "learn/250-model-merging-and-editing.html",
+       "source": "content/pages/250.md",
        "deep_dives": []
       },
       {
@@ -7860,6 +7860,7 @@
   "notes/state-space-models-mamba.html",
   "notes/interpretability-efficient-architectures.html",
   "learn/249-mixture-of-experts-lineage-switch-mixtral-deepseekmoe.html",
+  "learn/250-model-merging-and-editing.html",
   "notes/sequence-models-attention-nice-to-know-the-transformer-variant-zoo.html",
   "notes/cnn-building-blocks.html",
   "notes/architecture-evolution.html",
