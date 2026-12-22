@@ -8,7 +8,7 @@ A tick means that the lesson is written to `TEMPLATE.md`, passed a review by a d
 
 | Working order | Part | Topics | Written | Reviewed | Merged | Live |
 |---:|---|---:|---:|---:|---:|---:|
-| 1. LLM core | 06 Sequence Models & Transformers | 38 | 20 | 20 | 20 | 18 |
+| 1. LLM core | 06 Sequence Models & Transformers | 38 | 21 | 21 | 21 | 18 |
 | 2. LLM core | 09 Large Language Models | 47 | 1 | 1 | 1 | 1 |
 | 3. LLM core | 10 Agents | 38 | 1 | 1 | 1 | 1 |
 | 4. Foundations | 03 Mathematical Foundations | 50 | 0 | 0 | 0 | 0 |
@@ -63,7 +63,7 @@ The 46 topics in parts 01 and 02 that already had a short page are upgraded last
 
 ### Efficient Attention and Long Context
 
-- [ ] **241** The quadratic wall · first draft in [#289](https://github.com/santhoshkammari/BackpropBytes/pull/289)
+- [ ] **241** The quadratic wall · written 2026-12-22 · reviewed 2026-12-22 (3 rounds) · merged 2026-12-22 · still to pass: live
 - [ ] **242** Sparse attention lineage: fixed patterns → LSH → sliding window → learned sparse · first draft in [#287](https://github.com/santhoshkammari/BackpropBytes/pull/287)
 - [ ] **243** Linear attention and the recurrent revival: linear → RetNet / RWKV → SSMs → hybrids · first draft in [#288](https://github.com/santhoshkammari/BackpropBytes/pull/288)
 - [ ] **244** Exact but IO-aware: FlashAttention 1 → 2 → 3 → 4 · first draft in [#291](https://github.com/santhoshkammari/BackpropBytes/pull/291)

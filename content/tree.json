@@ -4312,9 +4312,9 @@
        "kind": "topic",
        "id": "t241",
        "title": "The quadratic wall",
-       "status": "up",
-       "url": null,
-       "source": null,
+       "status": "done",
+       "url": "learn/241-the-quadratic-wall.html",
+       "source": "content/pages/241.md",
        "deep_dives": []
       },
       {
@@ -7848,6 +7848,7 @@
   "learn/239-choosing-a-paradigm.html",
   "learn/240-decoding-strategies.html",
   "notes/bert-gpt-the-two-paradigms.html",
+  "learn/241-the-quadratic-wall.html",
   "notes/state-space-models-mamba.html",
   "notes/interpretability-efficient-architectures.html",
   "notes/sequence-models-attention-nice-to-know-the-transformer-variant-zoo.html",
