@@ -7313,10 +7313,16 @@
        "kind": "topic",
        "id": "t481",
        "title": "Alerting That Doesn’t Destroy Your Sanity",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/481-alerting-that-doesn-t-destroy-your-sanity.html",
+       "source": "content/pages/481.md",
+       "deep_dives": [
+        {
+         "title": "481 — Alerting That Doesn't Destroy Your Sanity",
+         "url": "topics/t481-alerting-that-doesnt-destroy-your-sanity.html",
+         "source": "content/topics/t481-alerting-that-doesnt-destroy-your-sanity/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7729,6 +7735,7 @@
   "notes/mlops.html",
   "notes/infrastructure-cloud.html",
   "notes/deployment-serving.html",
+  "learn/481-alerting-that-doesn-t-destroy-your-sanity.html",
   "notes/monitoring-observability.html",
   "notes/ai-engineering-with-foundation-models.html",
   "notes/ml-system-design.html",
