@@ -4467,9 +4467,9 @@
        "kind": "topic",
        "id": "t254",
        "title": "Multimodal: fusion → contrastive → LLM-bridged → any-to-any",
-       "status": "up",
-       "url": null,
-       "source": null,
+       "status": "done",
+       "url": "learn/254-multimodal-fusion-contrastive-llm-bridged-any-to-any.html",
+       "source": "content/pages/254.md",
        "deep_dives": []
       },
       {
@@ -7865,6 +7865,7 @@
   "notes/sequence-models-attention-nice-to-know-the-transformer-variant-zoo.html",
   "learn/252-vision-transformer-lineage-vit-deit-swin-pvt-cvt-beit-dinov2-v3.html",
   "learn/253-detr-lineage-detr-deformable-detr-rt-detr-rf-detr.html",
+  "learn/254-multimodal-fusion-contrastive-llm-bridged-any-to-any.html",
   "learn/257-tabular-deep-learning.html",
   "notes/cnn-building-blocks.html",
   "notes/architecture-evolution.html",
