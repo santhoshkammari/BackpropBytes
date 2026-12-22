@@ -8,7 +8,7 @@ A tick means that the lesson is written to `TEMPLATE.md`, passed a review by a d
 
 | Working order | Part | Topics | Written | Reviewed | Merged | Live |
 |---:|---|---:|---:|---:|---:|---:|
-| 1. LLM core | 06 Sequence Models & Transformers | 38 | 10 | 10 | 10 | 6 |
+| 1. LLM core | 06 Sequence Models & Transformers | 38 | 11 | 11 | 11 | 6 |
 | 2. LLM core | 09 Large Language Models | 47 | 1 | 1 | 1 | 1 |
 | 3. LLM core | 10 Agents | 38 | 1 | 1 | 1 | 1 |
 | 4. Foundations | 03 Mathematical Foundations | 50 | 0 | 0 | 0 | 0 |
@@ -59,7 +59,7 @@ The 46 topics in parts 01 and 02 that already had a short page are upgraded last
 - [ ] **237** Decoder family: GPT-1 → GPT-2 → GPT-3 → GPT-4 · first draft in [#281](https://github.com/santhoshkammari/BackpropBytes/pull/281)
 - [ ] **238** Encoder-decoder family: T5 → mT5 / FLAN-T5 → UL2 → T5Gemma · first draft in [#283](https://github.com/santhoshkammari/BackpropBytes/pull/283)
 - [ ] **239** Choosing a paradigm · first draft in [#286](https://github.com/santhoshkammari/BackpropBytes/pull/286)
-- [ ] **240** Decoding strategies · first draft in [#285](https://github.com/santhoshkammari/BackpropBytes/pull/285)
+- [ ] **240** Decoding strategies · written 2026-12-22 · reviewed 2026-12-22 (2 rounds) · merged 2026-12-22 [#707](https://github.com/santhoshkammari/BackpropBytes/pull/707) · still to pass: live
 
 ### Efficient Attention and Long Context
 

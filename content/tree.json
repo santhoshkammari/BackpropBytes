@@ -4288,9 +4288,9 @@
        "kind": "topic",
        "id": "t240",
        "title": "Decoding strategies",
-       "status": "up",
-       "url": null,
-       "source": null,
+       "status": "done",
+       "url": "learn/240-decoding-strategies.html",
+       "source": "content/pages/240.md",
        "deep_dives": []
       },
       {
@@ -7837,6 +7837,7 @@
   "learn/228-self-attention-from-first-principles.html",
   "learn/230-inside-the-block-residual-stream-norm-ffn.html",
   "notes/self-attention-the-transformer.html",
+  "learn/240-decoding-strategies.html",
   "notes/bert-gpt-the-two-paradigms.html",
   "notes/state-space-models-mamba.html",
   "notes/interpretability-efficient-architectures.html",
