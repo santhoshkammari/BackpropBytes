@@ -7226,10 +7226,16 @@
        "kind": "topic",
        "id": "t473",
        "title": "Opening More Locations — Scaling and Auto-Scaling",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/473-opening-more-locations-scaling-and-auto-scaling.html",
+       "source": "content/pages/473.md",
+       "deep_dives": [
+        {
+         "title": "473 — Opening More Locations: Scaling and Auto-Scaling",
+         "url": "topics/t473-scaling-and-auto-scaling.html",
+         "source": "content/topics/t473-scaling-and-auto-scaling/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7728,6 +7734,7 @@
   "notes/version-control-with-git.html",
   "notes/mlops.html",
   "notes/infrastructure-cloud.html",
+  "learn/473-opening-more-locations-scaling-and-auto-scaling.html",
   "notes/deployment-serving.html",
   "notes/monitoring-observability.html",
   "notes/ai-engineering-with-foundation-models.html",
