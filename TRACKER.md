@@ -8,7 +8,7 @@ A tick means that the lesson is written to `TEMPLATE.md`, passed a review by a d
 
 | Working order | Part | Topics | Written | Reviewed | Merged | Live |
 |---:|---|---:|---:|---:|---:|---:|
-| 1. LLM core | 06 Sequence Models & Transformers | 38 | 2 | 2 | 2 | 0 |
+| 1. LLM core | 06 Sequence Models & Transformers | 38 | 3 | 3 | 3 | 0 |
 | 2. LLM core | 09 Large Language Models | 47 | 0 | 0 | 0 | 0 |
 | 3. LLM core | 10 Agents | 38 | 1 | 1 | 1 | 0 |
 | 4. Foundations | 03 Mathematical Foundations | 50 | 0 | 0 | 0 | 0 |
@@ -27,7 +27,7 @@ The 46 topics in parts 01 and 02 that already had a short page are upgraded last
 
 ### Recurrent Models: Memory Through Time
 
-- [ ] **220** The vanilla RNN · first draft in [#265](https://github.com/santhoshkammari/BackpropBytes/pull/265)
+- [ ] **220** The vanilla RNN · written 2026-12-22 · reviewed 2026-12-22 (2 rounds) · merged 2026-12-22 [#698](https://github.com/santhoshkammari/BackpropBytes/pull/698) · still to pass: live
 - [ ] **221** The gated lineage: RNN → LSTM → GRU → xLSTM · first draft in [#267](https://github.com/santhoshkammari/BackpropBytes/pull/267)
 - [ ] **222** Putting RNNs to work · first draft in [#268](https://github.com/santhoshkammari/BackpropBytes/pull/268)
 
