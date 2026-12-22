@@ -7235,10 +7235,16 @@
        "kind": "topic",
        "id": "t474",
        "title": "Speed of Service — Latency Optimization",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/474-speed-of-service-latency-optimization.html",
+       "source": "content/pages/474.md",
+       "deep_dives": [
+        {
+         "title": "474 — Speed of Service: Latency Optimization",
+         "url": "topics/t474-latency-optimization.html",
+         "source": "content/topics/t474-latency-optimization/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7728,6 +7734,7 @@
   "notes/version-control-with-git.html",
   "notes/mlops.html",
   "notes/infrastructure-cloud.html",
+  "learn/474-speed-of-service-latency-optimization.html",
   "notes/deployment-serving.html",
   "notes/monitoring-observability.html",
   "notes/ai-engineering-with-foundation-models.html",
