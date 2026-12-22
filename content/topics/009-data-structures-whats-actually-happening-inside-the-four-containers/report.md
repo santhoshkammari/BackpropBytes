@@ -56,7 +56,7 @@ Key shared facts (all four):
 - All hold **pointers** to PyObject objects — not values. `len()` is a field read of `ob_size` (O(1)).
 - All tables are **power of 2**, `mask = size - 1`, `hash & mask` avoids `%` division.
 - Three have **freelists**: list (80 list objects), tuple (20 groups, 1-20 items, 2000 each), dict (80 dict objects). Sets have none in 3.13.
-- Collision resolution in both dict and set: Knuth **Algorithm D** — `j = (5*j) + 1 + perturb`, `perturb >>= 5`; the set scans 9 consecutive slots before each jump, the dict does not.
+- Collision resolution in both dict and set: Knuth **Algorithm D** — `j = (5*j) + 1 + perturb`, `perturb >>= 5`; the set also scans the next 9 slots before each jump, the dict does not.
 
 <figure class="dg">
 <svg viewBox="0 0 480 290" role="img" aria-label="d = 9:a, 3:b, 17:c with 8 slots. Slot = hash and 7. 9 goes to slot 1, 3 to slot 3, 17 also maps to slot 1, which is taken, so the probe moves it to slot 6. Index slots hold entry numbers 0, 1, 2; the entries array is dense in insertion order.">

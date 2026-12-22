@@ -234,7 +234,7 @@ Example: F order → strides = (1, 2).
 - **C_CONTIGUOUS:** last axis contiguous (stride = itemsize).
 - **F_CONTIGUOUS:** leading axis contiguous.
 - Non-contiguous arrays cost 2×+ — cache misses, no vectorization.
-- Buffering: ufuncs loop over strided data directly. They copy to a temp buffer (slow) only for misaligned data, swapped byte order or a dtype cast.
+- Buffering: ufuncs loop directly over data with one constant stride, such as a contiguous array or a 1-D `a[::2]`. They copy to a small temp buffer when the data is misaligned, byte-swapped or needs a dtype cast, and also when one chunk of a multi-dimensional view has no single stride, such as `b[::2, ::2]` with short rows.
 
 <figure class="dg">
 <svg viewBox="0 0 480 268" role="img" aria-label="The same 2 by 3 uint8 matrix stored two ways. C order stores 1, 2, 3, 11, 12, 13 with strides (3, 1). F order stores 1, 11, 2, 12, 3, 13 with strides (1, 2). Element [0,1], value 2, is at byte 1 in C order and byte 2 in F order.">
