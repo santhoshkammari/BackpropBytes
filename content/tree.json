@@ -7454,10 +7454,16 @@
        "kind": "topic",
        "id": "t495",
        "title": "The Gateway and the Router",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/495-the-gateway-and-the-router.html",
+       "source": "content/pages/495.md",
+       "deep_dives": [
+        {
+         "title": "495 — The Gateway and the Router",
+         "url": "topics/495-the-gateway-and-the-router.html",
+         "source": "content/topics/495-the-gateway-and-the-router/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7730,6 +7736,7 @@
   "notes/infrastructure-cloud.html",
   "notes/deployment-serving.html",
   "notes/monitoring-observability.html",
+  "learn/495-the-gateway-and-the-router.html",
   "notes/ai-engineering-with-foundation-models.html",
   "notes/ml-system-design.html",
   "notes/ml-systems-production-nice-to-know-ml-systems-production.html"
