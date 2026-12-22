@@ -905,7 +905,7 @@ Computing parameter counts in your head is practical skill. It shows where memor
 # (3 × 3 × 512 + 1) × 512 = 4,609 × 512 = 2,359,808  ← 2.3M in one layer
 ```
 
-Notice parameter count scales with *square* of channel count (C\_in × C\_out). 512→512 layer has about 250× more parameters than 3→64 layer. This is why VGG-16, with wide 512-channel layers, reaches 138M parameters. This is also why depthwise separable convolutions exist: they break C\_in × C\_out coupling.
+Notice parameter count scales with *square* of channel count (C\_in × C\_out). 512→512 layer has about 1,300× more parameters than 3→64 layer. This is why VGG-16, with wide 512-channel layers, reaches 138M parameters. This is also why depthwise separable convolutions exist: they break C\_in × C\_out coupling.
 
 ```python
 # Verify with PyTorch

@@ -538,9 +538,9 @@ Agent: "I'm sorry about that. We'll send you a replacement."
 Customer: "When will it arrive?"
 ```
 
-"It" appears three times. First "it" = laptop. Second "it" (agent's implicit context) = replacement. Third "it" = replacement, not laptop. Human instantly connects dots. Machine needs same to answer "When will it arrive?" correctly.
+"It" appears twice. First "It" = laptop. Second "it" = replacement, not laptop. Human instantly connects dots. Machine needs same to answer "When will it arrive?" correctly.
 
-**Coreference resolution** = figuring out which mentions refer to same real-world entity. "The laptop," "it" (first), "a laptop" = one cluster. "A replacement" and "it" (third) = another cluster. Two stages: **mention detection** (find all noun phrases, pronouns, named entities that could refer to something) and **mention clustering** (group ones referring to same thing).
+**Coreference resolution** = figuring out which mentions refer to same real-world entity. "A laptop" and "it" (first) = one cluster. "A replacement" and "it" (second) = another cluster. Two stages: **mention detection** (find all noun phrases, pronouns, named entities that could refer to something) and **mention clustering** (group ones referring to same thing).
 
 <figure class="dg">
 <svg viewBox="0 0 480 264" role="img" aria-label="The support thread with mentions boxed. a laptop and It form cluster 1. a replacement and the later it form cluster 2.">

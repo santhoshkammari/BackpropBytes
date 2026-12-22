@@ -486,9 +486,9 @@ Think of sparse and linear attention like two strategies for crowded library. Sp
 
 ## FlashAttention — The Trick That Actually Won
 
-Need correct misconception. When I first heard "efficient attention," I assumed solution was mathematical — find clever approximation. FlashAttention is not that. It computes *exact* standard attention. Same math, same outputs, bit-for-bit identical results. Whole trick is how computation is *organized on GPU hardware*.
+Need correct misconception. When I first heard "efficient attention," I assumed solution was mathematical — find clever approximation. FlashAttention is not that. It computes *exact* standard attention. Same math, same outputs, apart from tiny floating-point rounding differences. Whole trick is how computation is *organized on GPU hardware*.
 
-To understand FlashAttention, understand one GPU fact. Modern GPU has two kinds of memory. **High-bandwidth memory (HBM)** is large — 40 to 80 gigabytes on an A100 — but relatively slow to access. Think warehouse: lots of space, but trip to shelf takes time. **SRAM** (on-chip memory, sometimes called shared memory) is tiny — around 20 megabytes total across all streaming multiprocessors — but extremely fast. Think workbench: everything is within arm's reach.
+To understand FlashAttention, understand one GPU fact. Modern GPU has two kinds of memory. **High-bandwidth memory (HBM)** is large — 40 or 80 gigabytes on an A100, 80 on an H100 — but relatively slow to access. Think warehouse: lots of space, but trip to shelf takes time. **SRAM** (on-chip memory, sometimes called shared memory) is tiny — around 20 megabytes total across an A100's streaming multiprocessors (~30 on an H100) — but extremely fast. Think workbench: everything is within arm's reach.
 
 Naive attention computation goes like this. Compute Q × Kᵀ, getting full n × n attention matrix. Write that matrix to HBM. Read it back from HBM to compute softmax. Write softmax result to HBM. Read it back to multiply by V. Write final output to HBM. Each read and write is trip to warehouse. For long sequences, we spend more time moving data between HBM and SRAM than doing arithmetic. Computation is **memory-bound**, not compute-bound.
 
@@ -539,7 +539,7 @@ Trace tiny example. Suppose bookstore bot has 4-token sentence and we tile it in
 <figcaption>FlashAttention walks the score matrix tile by tile and keeps only a running max and sum per row, so the full matrix never leaves SRAM.</figcaption>
 </figure>
 
-Results are dramatic. FlashAttention delivers 2–4× wall-clock speedup over naive attention and uses far less memory, because it stores only O(n) values in HBM instead of O(n²). FlashAttention-2 (2023) improved parallelism further. This runs under hood of almost every modern large language model. If you remember one technique from this section, make it FlashAttention.
+Results are dramatic. FlashAttention delivers 2–4× wall-clock speedup over naive attention and uses far less memory, because it stores only O(n) values in HBM instead of O(n²). FlashAttention-2 (2023) improved parallelism further. Later versions tune same idea for newer GPUs: FlashAttention-3 (2024) for Hopper (H100), FlashAttention-4 (March 2026) for Blackwell (B200). This runs under hood of almost every modern large language model. If you remember one technique from this section, make it FlashAttention.
 
 Pause on this, because insight is profound. Math didn't change. Algorithm didn't change. What changed was *respecting hardware*. Much of high-performance computing is understanding that data movement costs more than arithmetic, and designing algorithms that keep data close to computation. FlashAttention is masterclass in this principle.
 
@@ -571,7 +571,7 @@ Trace this for bookstore bot. In standard multi-head attention with 4 heads, gen
 
 Concern with MQA is quality loss. Different heads are forced to attend over identical keys and values, which might limit model's ability to attend to different kinds of information simultaneously. In practice, quality hit is small for many tasks but noticeable for others.
 
-**Grouped-query attention (GQA)**, introduced in Llama 2 paper (2023), is compromise that stuck. Instead of all heads sharing one K/V pair, you group heads. With 64 query heads and 8 groups, you have 8 K/V pairs — each serving 8 query heads. KV cache shrinks by 8× (instead of 64×), but each query group gets its own, somewhat specialized K and V. GQA is used in Llama 2, Llama 3, Mistral, and Gemma. Current sweet spot — most of MQA's memory savings with almost no measurable quality loss.
+**Grouped-query attention (GQA)** (Ainslie et al., May 2023) is compromise that stuck. Llama 2 made it popular two months later in its larger models. Instead of all heads sharing one K/V pair, you group heads. With 64 query heads and 8 groups, you have 8 K/V pairs — each serving 8 query heads. KV cache shrinks by 8× (instead of 64×), but each query group gets its own, somewhat specialized K and V. GQA is used in Llama 3, Mistral, Gemma 2 and Qwen models. It gives most of MQA's memory savings with almost no measurable quality loss. Other route is **Multi-head Latent Attention (MLA)** from DeepSeek-V2 (2024): cache stores one small compressed vector per token, and K and V are computed from it. DeepSeek-V3 and Kimi K2 use MLA.
 
 <figure class="dg">
 <svg viewBox="0 0 480 236" role="img" aria-label="Three ways to share keys and values among 4 query heads. MHA has 4 K/V pairs, 800 cached vectors after 100 tokens. GQA with 2 groups has 2 pairs, 400 vectors. MQA has 1 shared pair, 200 vectors.">

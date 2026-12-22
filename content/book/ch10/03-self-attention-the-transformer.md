@@ -443,7 +443,7 @@ def sinusoidal_pe(max_len, d_model):
 
 pe = sinusoidal_pe(100, 16)
 # pe[0] and pe[1] have different patterns — every position is unique
-# pe[50] - pe[49] ≈ pe[30] - pe[29] — the offset pattern is consistent
+# pe[pos + k] is pe[pos] rotated by a fixed angle per dimension pair
 ```
 
 ### Learned Positional Embeddings
@@ -454,7 +454,7 @@ Works well — often slightly better than sinusoidal when training data plentifu
 
 ### RoPE — Rotary Position Embeddings
 
-**Rotary Position Embeddings (RoPE)**, Su et al. 2021 — what most modern LLMs use: LLaMA, Mistral, Qwen.
+**Rotary Position Embeddings (RoPE)**, Su et al. 2021 — what most modern LLMs use: LLaMA, Mistral, Qwen, Gemma, DeepSeek.
 
 Key insight: instead of *adding* position signal to embedding, RoPE *rotates* query and key vectors by angle depending on position. Dimension pairs treated as 2D coordinates, rotated by pos × θᵢ, where θᵢ varies across dimension pairs.
 
@@ -530,7 +530,7 @@ Most modern models flip it — normalization *before* sub-layer:
 output = x + SubLayer(LayerNorm(x))          ← Pre-Norm
 ```
 
-Pre-Norm: residual connection = clean identity shortcut, gradient flows without passing through normalization. Practical effect dramatic. Pre-Norm trains reliably without warmup tricks, even 100+ layers. Post-Norm notoriously finicky — skip warmup/initialization → NaN losses.
+Pre-Norm: residual connection = clean identity shortcut, gradient flows without passing through normalization. Practical effect dramatic. Pre-Norm needs little or no warmup, even in deep models. Post-Norm is finicky: at full learning rate without warmup, first steps are too big and loss can stay at guessing level. Warmup or smaller learning rate fixes it.
 
 GPT-2, GPT-3, LLaMA — all use Pre-Norm. Original Post-Norm = historically important, but not what you'd choose today.
 
@@ -768,7 +768,7 @@ Key detail: same encoder output fed as keys/values to every decoder block's cros
 
 #### The Three Variants
 
-Original Transformer has both encoder and decoder. Most modern models use only one half. **BERT** = encoder-only (no decoder, no cross-attention, no causal mask). Good for classification, NER, understanding. **GPT** = decoder-only (no encoder, no cross-attention, only causal self-attention). Good for generation. **T5/BART** = full encoder-decoder. Decoder-only dominates since GPT-3 — unifies understanding and generation. "Transformer" in 2024 almost always means decoder-only with causal masking.
+Original Transformer has both encoder and decoder. Most modern models use only one half. **BERT** = encoder-only (no decoder, no cross-attention, no causal mask). Good for classification, NER, understanding. **GPT** = decoder-only (no encoder, no cross-attention, only causal self-attention). Good for generation. **T5/BART** = full encoder-decoder. Decoder-only dominates since GPT-3 — unifies understanding and generation. "Transformer" in 2026 almost always means decoder-only with causal masking. Encoder-only models still do embedding, retrieval and classification work (BERT, ModernBERT).
 
 ## Putting It Together in PyTorch
 
@@ -875,10 +875,10 @@ dummy = torch.randint(0, 30000, (2, 128))
 output = encoder(dummy)
 print(output.shape)   # torch.Size([2, 128, 512])
 total_params = sum(p.numel() for p in encoder.parameters())
-print(f"Parameters: {total_params:,}")   # ~39M for this config
+print(f"Parameters: {total_params:,}")   # ~34.5M for this config
 ```
 
-39M parameters for 6-layer, 512-dimension encoder. GPT-3 has 175B. Architecture identical — difference is scale. More layers, wider dimensions, more heads, more data. That scaling made Transformer foundation of current era.
+34.5M parameters for 6-layer, 512-dimension encoder. GPT-3 has 175B. Architecture identical — difference is scale. More layers, wider dimensions, more heads, more data. That scaling made Transformer foundation of current era.
 
 ## Recall
 1. Where do Q, K and V come from in self-attention?
@@ -893,7 +893,7 @@ print(f"Parameters: {total_params:,}")   # ~39M for this config
 2. The variance of a dot product grows with d_k. Large scores saturate softmax, so gradients become tiny. Dividing by √d_k brings the variance back to about 1.
 3. Self-attention is permutation-equivariant, so it cannot see word order. RoPE rotates query and key vectors by an angle that depends on position, so their dot product depends only on the relative distance m − n.
 4. It sets scores for future positions to −∞ before softmax, so each token sees only the past. Without it the model cheats in training, gets suspiciously low loss, and produces garbage at inference.
-5. In x + SubLayer(LayerNorm(x)) the skip path is a clean identity, so gradients flow freely. It trains reliably without warmup tricks, even with 100+ layers; Post-Norm is finicky.
+5. In x + SubLayer(LayerNorm(x)) the skip path is a clean identity, so gradients flow freely. It needs little or no warmup, even in deep models; Post-Norm needs warmup or a smaller learning rate.
 
 </details>
 

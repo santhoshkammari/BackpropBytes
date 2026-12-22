@@ -435,7 +435,7 @@ But HMC has two hyperparameters to tune: step size (how finely we simulate physi
 
 **NUTS** — **No-U-Turn Sampler** — removes this tuning burden. It runs simulation forward and backward in time, builds tree of possible trajectories, and stops when trajectory starts doubling back on itself (“U-turn”). NUTS makes Stan and PyMC practical for working scientists. HMC without hand-tuning. Works well across wide range of models.
 
-Important requirement: HMC needs gradient of log-posterior. Model must be differentiable. Reason modern probabilistic programming languages are built on automatic differentiation engines — PyMC on Aesara/PyTensor, NumPyro on JAX, Stan on its own AD system. They compute gradient for you, so you write model and sampler handles physics.
+Important requirement: HMC needs gradient of log-posterior. Model must be differentiable. Reason modern probabilistic programming languages are built on automatic differentiation engines — PyMC on PyTensor, NumPyro on JAX, Stan on its own AD system. They compute gradient for you, so you write model and sampler handles physics.
 
 Formal reason physics simulation preserves right distribution: Hamiltonian dynamics are volume-preserving (Liouville’s theorem) and time-reversible, which guarantees detailed balance. Mental image that helps: ball rolling on posterior surface.
 
