@@ -259,7 +259,7 @@ Status: ✅ Done · 🟡 In progress · ⬜ Todo
 | 248 | 06 Sequence Models & Transformers | Efficient Attention and Long Context | Recent architecture tweaks (2024–26 papers) | ✅ Done |
 | 249 | 06 Sequence Models & Transformers | Conditional Compute, Merging and Compression | Mixture of Experts lineage: Switch → Mixtral → DeepSeekMoE | ✅ Done |
 | 250 | 06 Sequence Models & Transformers | Conditional Compute, Merging and Compression | Model merging and editing | ✅ Done |
-| 251 | 06 Sequence Models & Transformers | Conditional Compute, Merging and Compression | Compression and efficiency engineering | ⬜ Todo |
+| 251 | 06 Sequence Models & Transformers | Conditional Compute, Merging and Compression | Compression and efficiency engineering | ✅ Done |
 | 252 | 06 Sequence Models & Transformers | Transformers Beyond Text | Vision Transformer lineage: ViT → DeiT → Swin / PVT / CvT → BEiT → DINOv2 / v3 | ⬜ Todo |
 | 253 | 06 Sequence Models & Transformers | Transformers Beyond Text | DETR lineage: DETR → Deformable DETR → RT-DETR → RF-DETR | ⬜ Todo |
 | 254 | 06 Sequence Models & Transformers | Transformers Beyond Text | Multimodal: fusion → contrastive → LLM-bridged → any-to-any | ⬜ Todo |
