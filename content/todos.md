@@ -448,7 +448,7 @@ Status: ✅ Done · 🟡 In progress · ⬜ Todo
 | 440 | 12 MLOps | Why MLOps Exists — The Lifecycle and Its Debts | Why Models Rot — The Three Moving Parts | ⬜ Todo |
 | 441 | 12 MLOps | Why MLOps Exists — The Lifecycle and Its Debts | From Notebook to Pipeline | ⬜ Todo |
 | 442 | 12 MLOps | Why MLOps Exists — The Lifecycle and Its Debts | The Full Lifecycle | ⬜ Todo |
-| 443 | 12 MLOps | Why MLOps Exists — The Lifecycle and Its Debts | MLOps Maturity Levels | ⬜ Todo |
+| 443 | 12 MLOps | Why MLOps Exists — The Lifecycle and Its Debts | MLOps Maturity Levels | ✅ Done |
 | 444 | 12 MLOps | Why MLOps Exists — The Lifecycle and Its Debts | ML Technical Debt | ⬜ Todo |
 | 445 | 12 MLOps | Why MLOps Exists — The Lifecycle and Its Debts | Reference texts | ⬜ Todo |
 | 446 | 12 MLOps | Data Foundations | The Running Example: BiteBridge | ⬜ Todo |

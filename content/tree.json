@@ -6881,10 +6881,16 @@
        "kind": "topic",
        "id": "t443",
        "title": "MLOps Maturity Levels",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/443-mlops-maturity-levels.html",
+       "source": "content/pages/443.md",
+       "deep_dives": [
+        {
+         "title": "443 — MLOps Maturity Levels",
+         "url": "topics/t443-mlops-maturity-levels.html",
+         "source": "content/topics/t443-mlops-maturity-levels/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7723,6 +7729,7 @@
   "notes/ml-security.html",
   "notes/safety-governance.html",
   "notes/responsible-ai-ethics-nice-to-know-responsible-ai-ethics.html",
+  "learn/443-mlops-maturity-levels.html",
   "notes/data-infrastructure.html",
   "notes/model-development.html",
   "notes/version-control-with-git.html",
