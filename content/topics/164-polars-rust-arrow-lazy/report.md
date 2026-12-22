@@ -171,7 +171,7 @@ What Polars (2020–) *is*: an open-source DataFrame library written in Rust, ba
 
 ## The single fact
 
-**Polars is the Rust/Apache-Arrow/lazy-streaming DataFrame library that took all of pandas' workloads (group-by 5.7x faster, joins 3.75x faster, apply 40x faster) and was the only engine besides DuckDB to finish every query at 50 million rows within a 5.84 GiB memory cap — because its in-memory model indexes rows through Arrow and its streaming engine spills to disk — while its 2.0 release made the streaming engine and out-of-core spill to disk the defaults, with the only caveat that joins and group-bys no longer keep row order unless `maintain_order=True` is asked.**
+**Polars is the Rust/Apache-Arrow/lazy-streaming DataFrame library that took all of pandas' workloads (group-by 5.7x faster, joins 3.75x faster, apply 40x faster) and finished 9 of 10 queries at 50 million rows within a 5.84 GiB memory cap, where DuckDB finished all 10 and pandas none — because its columns are Arrow arrays and its streaming engine works in pieces — while its 2.0 release made the streaming engine and out-of-core spill to disk the defaults, with the only caveat that joins and group-bys no longer keep row order unless `maintain_order=True` is asked.**
 
 ## What is still missing
 
