@@ -7071,10 +7071,16 @@
        "kind": "topic",
        "id": "t460",
        "title": "Platform, teams, governance",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/460-platform-teams-governance.html",
+       "source": "content/pages/460.md",
+       "deep_dives": [
+        {
+         "title": "460 — Platform, teams, governance",
+         "url": "topics/t460-platform-teams-governance.html",
+         "source": "content/topics/t460-platform-teams-governance/report.md"
+        }
+       ]
       },
       {
        "kind": "read",
@@ -7725,6 +7731,7 @@
   "notes/responsible-ai-ethics-nice-to-know-responsible-ai-ethics.html",
   "notes/data-infrastructure.html",
   "notes/model-development.html",
+  "learn/460-platform-teams-governance.html",
   "notes/version-control-with-git.html",
   "notes/mlops.html",
   "notes/infrastructure-cloud.html",
