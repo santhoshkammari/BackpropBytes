@@ -7199,10 +7199,16 @@
        "kind": "topic",
        "id": "t470",
        "title": "Shrinking the Recipe — Optimization for Production",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/470-shrinking-the-recipe-optimization-for-production.html",
+       "source": "content/pages/470.md",
+       "deep_dives": [
+        {
+         "title": "470 — Shrinking the Recipe: Optimization for Production",
+         "url": "topics/t470-optimization-for-production.html",
+         "source": "content/topics/t470-optimization-for-production/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7728,6 +7734,7 @@
   "notes/version-control-with-git.html",
   "notes/mlops.html",
   "notes/infrastructure-cloud.html",
+  "learn/470-shrinking-the-recipe-optimization-for-production.html",
   "notes/deployment-serving.html",
   "notes/monitoring-observability.html",
   "notes/ai-engineering-with-foundation-models.html",
