@@ -6924,10 +6924,16 @@
        "kind": "topic",
        "id": "t447",
        "title": "Where data lives: lakes, warehouses, lakehouses",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/447-where-data-lives-lakes-warehouses-lakehouses.html",
+       "source": "content/pages/447.md",
+       "deep_dives": [
+        {
+         "title": "447 — Where data lives: lakes, warehouses, lakehouses",
+         "url": "topics/t447-where-data-lives-lakes-warehouses-lakehouses.html",
+         "source": "content/topics/t447-where-data-lives-lakes-warehouses-lakehouses/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7723,6 +7729,7 @@
   "notes/ml-security.html",
   "notes/safety-governance.html",
   "notes/responsible-ai-ethics-nice-to-know-responsible-ai-ethics.html",
+  "learn/447-where-data-lives-lakes-warehouses-lakehouses.html",
   "notes/data-infrastructure.html",
   "notes/model-development.html",
   "notes/version-control-with-git.html",
