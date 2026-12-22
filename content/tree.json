@@ -7208,10 +7208,16 @@
        "kind": "topic",
        "id": "t471",
        "title": "Packing the Kitchen Into a Box — Containerization",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/471-packing-the-kitchen-into-a-box-containerization.html",
+       "source": "content/pages/471.md",
+       "deep_dives": [
+        {
+         "title": "Packing the Kitchen Into a Box — Containerization",
+         "url": "topics/t471-containerization.html",
+         "source": "content/topics/t471-containerization/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7728,6 +7734,7 @@
   "notes/version-control-with-git.html",
   "notes/mlops.html",
   "notes/infrastructure-cloud.html",
+  "learn/471-packing-the-kitchen-into-a-box-containerization.html",
   "notes/deployment-serving.html",
   "notes/monitoring-observability.html",
   "notes/ai-engineering-with-foundation-models.html",
