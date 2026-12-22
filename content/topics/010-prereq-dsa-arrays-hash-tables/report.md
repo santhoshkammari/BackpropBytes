@@ -163,7 +163,7 @@ CPython's three fundamental containers — `list` (dynamic array), `dict` (compa
 - The "100µs/1000 needles" performance numbers in the replication of the FluentPython experiment (current hardware differs; numbers are hardware-dependent, shown as 512µs in the 2022 environment).
 
 ## Readings left off the list (high value, not read here)
-- Ten Thousand Meters, "How Python dictionaries work": the page did not load. It measures how the memory of a dict grows.
+- Ten Thousand Meters, "How Python dictionaries work": the page did not load.
 - `Objects/dictnotes.txt` in CPython, notes on the design of the dict.
 - `Lib/test/test_dict.py` in CPython, for its tests with bad hashes (keys that all collide).
 

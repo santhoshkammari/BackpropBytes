@@ -106,7 +106,7 @@ Key shared facts (all four):
 
 ## What to double check next (the gaps)
 
-- **CPython InternalDocs** (`dict_object.md`, `set_object.md`, `list_object.md`): not read. They are official and may say more about these containers than the sources used here.
+- `Objects/dictnotes.txt` in CPython (notes on how the dict was tuned): not read.
 - **`PyDict_NewPresize`**, the path that builds a dict of a known size: not covered.
 - **How `dict.update` works inside** (`_PyDict_Merge`): not covered.
 
