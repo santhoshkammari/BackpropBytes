@@ -53,7 +53,7 @@ kept = selector.get_support().sum()
 print(f"Kept {kept} of {X.shape[1]} features")
 ```
 
-Threshold 0.01 removes any feature with variance below 1%. For binary features, variance 0.01 means one value appears 99.5% of time, other 0.5%. Effectively dead.
+Threshold 0.01 removes any feature with variance below 1%. For binary features, variance 0.01 means one value appears 99% of time, other 1%. Effectively dead.
 
 This is fast — milliseconds, even on large datasets. Pantry version: open jars, throw out empty or expired ones. Great selection? No. Good counter cleanup before real work? Yes.
 

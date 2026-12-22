@@ -341,7 +341,7 @@ x_bad = np.linalg.inv(A) @ b
 # Do this:
 x_good = np.linalg.solve(A, b)
 
-print(f"Condition number: {np.linalg.cond(A):.2f}")  # 2.62 — healthy
+print(f"Condition number: {np.linalg.cond(A):.2f}")  # 1.94 — healthy
 
 # Ill-conditioned example
 X = np.random.randn(100, 50)
