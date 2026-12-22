@@ -109,7 +109,7 @@ response = openai.chat.completions.create(
 )
 ```
 
-(Checked December 2026.) This is Chat Completions API: shortest way to see idea. With GPT-6 models it takes tools only when `reasoning_effort` is `"none"`. To mix thinking and tools, OpenAI says to use its newer Responses API ([model page](https://developers.openai.com/api/docs/models/gpt-6-luna)). Round trip below stays same.
+(Checked December 2026.) This is Chat Completions API: shortest way to see idea. With `gpt-6-luna` it takes tools only when `reasoning_effort` is `"none"`. To mix thinking and tools, OpenAI says to use its newer Responses API ([model page](https://developers.openai.com/api/docs/models/gpt-6-luna)). Round trip below stays same.
 
 Model doesn’t return normal text answer. It returns **tool call**: structured JSON saying “I want `get_weather` with these arguments”:
 

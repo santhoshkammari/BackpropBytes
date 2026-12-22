@@ -959,7 +959,7 @@ GPT, LLaMA, Mistral not alone. Other families introduced distinctive ideas worth
 
 - **OpenAI**: GPT-6 family, from small GPT-6 Luna to flagship GPT-6.3 Astra ([models](https://developers.openai.com/api/docs/models)).
 - **Anthropic**: Claude Fable 5.2, Opus 5.6, Sonnet 5.6 and Haiku 5.5 ([models](https://platform.claude.com/docs/en/about-claude/models/overview)).
-- **Google**: Gemini 4, first released in October 2026 ([model cards](https://deepmind.google/models/model-cards/)).
+- **Google**: Gemini 4, released in autumn 2026 ([model cards](https://deepmind.google/models/model-cards/)).
 - **Meta**: moved from LLaMA to Muse family. Muse Spark Open has open weights, with 816B parameters in total and 42B active per token ([PyTorch blog](https://pytorch.org/blog/muse-spark-open/)).
 - **DeepSeek**: V4 Pro and V4.1 Flash ([models](https://api-docs.deepseek.com/quick_start/pricing)).
 - **Mistral**: Mistral Large 4, plus open-weight MoE models Mistral 5 Flash and Nano ([models](https://docs.mistral.ai/getting-started/models/models_overview/)).
