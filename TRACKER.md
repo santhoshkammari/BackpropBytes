@@ -8,7 +8,7 @@ A tick means that the lesson is written to `TEMPLATE.md`, passed a review by a d
 
 | Working order | Part | Topics | Written | Reviewed | Merged | Live |
 |---:|---|---:|---:|---:|---:|---:|
-| 1. LLM core | 06 Sequence Models & Transformers | 38 | 0 | 0 | 0 | 0 |
+| 1. LLM core | 06 Sequence Models & Transformers | 38 | 1 | 1 | 1 | 0 |
 | 2. LLM core | 09 Large Language Models | 47 | 0 | 0 | 0 | 0 |
 | 3. LLM core | 10 Agents | 38 | 1 | 1 | 1 | 0 |
 | 4. Foundations | 03 Mathematical Foundations | 50 | 0 | 0 | 0 | 0 |
@@ -44,7 +44,7 @@ The 46 topics in parts 01 and 02 that already had a short page are upgraded last
 
 ### The Transformer
 
-- [ ] **228** Self-attention from first principles · first draft in [#275](https://github.com/santhoshkammari/BackpropBytes/pull/275)
+- [ ] **228** Self-attention from first principles · written 2026-12-22 · reviewed 2026-12-22 (3 rounds) · merged 2026-12-22 · still to pass: live
 - [ ] **229** Positional encoding lineage: sinusoidal → learned → relative → RoPE / ALiBi → partial NoPE · first draft in [#274](https://github.com/santhoshkammari/BackpropBytes/pull/274)
 - [ ] **230** Inside the block: residual stream, norm, FFN · first draft in [#276](https://github.com/santhoshkammari/BackpropBytes/pull/276)
 - [ ] **231** Build it yourself · first draft in [#277](https://github.com/santhoshkammari/BackpropBytes/pull/277)
