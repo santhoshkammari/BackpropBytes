@@ -6951,10 +6951,16 @@
        "kind": "topic",
        "id": "t450",
        "title": "Versioning data like code",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/450-versioning-data-like-code.html",
+       "source": "content/pages/450.md",
+       "deep_dives": [
+        {
+         "title": "450 — Versioning Data Like Code",
+         "url": "topics/t450-versioning-data-like-code.html",
+         "source": "content/topics/t450-versioning-data-like-code/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7723,6 +7729,7 @@
   "notes/ml-security.html",
   "notes/safety-governance.html",
   "notes/responsible-ai-ethics-nice-to-know-responsible-ai-ethics.html",
+  "learn/450-versioning-data-like-code.html",
   "notes/data-infrastructure.html",
   "notes/model-development.html",
   "notes/version-control-with-git.html",

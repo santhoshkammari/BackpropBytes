@@ -455,7 +455,7 @@ Status: ✅ Done · 🟡 In progress · ⬜ Todo
 | 447 | 12 MLOps | Data Foundations | Where data lives: lakes, warehouses, lakehouses | ⬜ Todo |
 | 448 | 12 MLOps | Data Foundations | How data moves: batch, streaming, transforms | ⬜ Todo |
 | 449 | 12 MLOps | Data Foundations | Orchestration lineage: cron → Airflow → asset-centric | ⬜ Todo |
-| 450 | 12 MLOps | Data Foundations | Versioning data like code | ⬜ Todo |
+| 450 | 12 MLOps | Data Foundations | Versioning data like code | ✅ Done |
 | 451 | 12 MLOps | Data Foundations | Feature stores and training-serving skew | ⬜ Todo |
 | 452 | 12 MLOps | Data Foundations | Labels, quality, discovery, privacy | ⬜ Todo |
 | 453 | 12 MLOps | Data Foundations | Data-centric AI | ⬜ Todo |
