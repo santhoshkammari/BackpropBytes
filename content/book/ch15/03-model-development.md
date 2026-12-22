@@ -400,13 +400,16 @@ model_uri = f"runs:/{best_run_id}/model"
 registered = mlflow.register_model(model_uri, "tunekeeper-churn-predictor")
 
 # Promote to staging after offline eval passes
-client = mlflow.tracking.MlflowClient()
-client.transition_model_version_stage(
+client = mlflow.MlflowClient()
+client.set_registered_model_alias(
     name="tunekeeper-churn-predictor",
-    version=registered.version,
-    stage="Staging"
+    alias="staging",
+    version=registered.version
 )
+# Later, load whatever version is live: "models:/tunekeeper-churn-predictor@production"
 ```
+
+MLflow once had these four stages built in. It deprecated them in version 2.9 and now uses **aliases**: names you choose, like `staging` or `production`, that point to one version. Idea stays same: promotion moves name, not files.
 
 <figure class="dg">
 <svg viewBox="0 0 480 282" role="img" aria-label="Registry stages from top to bottom: None, Staging after offline evaluation passes, Production after it survives an A/B test, Archived when a newer version replaces it. A version record holds stage, date March 15, A/B lift of 2.1 percent, training data January to February, and run metrics.">

@@ -474,7 +474,7 @@ In **agentic RAG**, LLM acts as orchestrator. Given query, it decides: Should I 
 
 Back to librarian analogy: naive RAG librarian always walks to same shelf and pulls top 5 books. Agentic RAG librarian thinks first. “This is question about recent policy changes—I should check latest policy updates section. Since it mentions contractors, I should also check contractor classification guide. User mentioned ‘London office’—I should verify whether UK-specific policies override global ones.” Agent decides retrieval strategy on fly.
 
-Related pattern is **self-corrective RAG** (sometimes called CRAG). After generating answer, system reflects: “Is this answer fully supported by retrieved context? Did I actually address user’s question?” If self-check fails, it automatically triggers new retrieval with reformulated query and regenerates. This loop catches cases where initial retrieval missed right chunks—system notices its own failure and corrects it.
+Related pattern is **self-corrective RAG**. It comes in two forms. **CRAG** ([Corrective RAG](https://arxiv.org/abs/2401.15884), 2024) checks before writing: small evaluator grades retrieved documents, and weak grade triggers web search. **[Self-RAG](https://arxiv.org/abs/2310.11511)** (2023) trains model to also judge its own answer. Many production systems do second check with plain prompt. After generating answer, system reflects: “Is this answer fully supported by retrieved context? Did I actually address user’s question?” If self-check fails, it automatically triggers new retrieval with reformulated query and regenerates. This loop catches cases where initial retrieval missed right chunks—system notices its own failure and corrects it.
 
 Frameworks that make this practical include **LangChain** (with agent executors and tool-calling), **LlamaIndex** (with query engine abstractions), and raw function-calling APIs from OpenAI, Anthropic, and Google. ReAct pattern (Reason + Act) is most common architecture: LLM alternates between reasoning (“I need to find information about X”) and acting (calling retrieval tool) in loop.
 
@@ -482,7 +482,7 @@ Tradeoff: agentic RAG is more flexible and handles wider range of queries, but i
 
 ## Long-Context Windows vs RAG
 
-Common question. Answer keeps shifting. Gemini 1.5 Pro supports 1 million tokens. Claude supports 200K. GPT-4 Turbo supports 128K. If entire knowledge base fits into context window, why bother with RAG at all?
+Common question. Answer keeps shifting. In 2023 GPT-4 Turbo supported 128K tokens. In December 2026 newest models from OpenAI, Anthropic, Google and DeepSeek all support about 1 million. If entire knowledge base fits into context window, why bother with RAG at all?
 
 Appeal is obvious. No chunking, no embeddings, no vector databases, no retrieval pipeline. Paste everything in and ask question. For small knowledge bases—say under 50 pages of text—this can work well, and simplicity is hard to argue with.
 
@@ -631,7 +631,7 @@ Building demo RAG system takes day. Making it production-ready takes months. Her
 
 **Feedback loops** are how RAG system gets better over time. Track which answers users accept, which they report as incorrect, which they follow up on. Use this data to identify retrieval failures, create fine-tuning pairs for embedding model, and surface documents that need updating. Best production RAG systems have flywheel: user feedback improves retrieval, which improves answers, which increases trust, which increases usage.
 
-**The tooling landscape** in 2024–2025 centers on two frameworks. **LangChain** is Swiss Army knife—it supports every retriever, every vector store, every LLM, and every chain pattern you can imagine. It’s flexible but can feel over-abstracted. **LlamaIndex** is more opinionated and focused on data indexing and retrieval, with excellent support for hierarchical indexing, knowledge graphs, and structured data. Both are maturing rapidly. For quick prototyping, either works. For production, evaluate based on specific needs: LlamaIndex if challenge is data indexing complexity, LangChain if challenge is orchestration complexity.
+**The tooling landscape** centers on two frameworks. **LangChain** (with **LangGraph** for agents that keep state) is Swiss Army knife—it supports every retriever, every vector store, every LLM, and every chain pattern you can imagine. It’s flexible but can feel over-abstracted. **LlamaIndex** is more opinionated and focused on data indexing and retrieval, with excellent support for hierarchical indexing, knowledge graphs, and structured data. Both are maturing rapidly. For quick prototyping, either works. For production, evaluate based on specific needs: LlamaIndex if challenge is data indexing complexity, LangChain if challenge is orchestration complexity.
 
 **Debug retrieval before generation.** When AskIntern gives bad answer, 80% of time problem is retrieval, not generation. Before tweaking prompt or switching models, print retrieved chunks. Read them yourself. Ask: “Could *I* answer this question from these chunks alone?” If not, LLM cannot either. Fix retrieval first. Always.
 

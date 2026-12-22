@@ -264,7 +264,7 @@ Across Atlantic, **FDA** has been building regulatory framework for ML in health
 
 Both frameworks share one thread: they do not regulate technology itself. They regulate *impact* on people. Model can use any architecture it wants. But if it makes decisions about health, freedom, employment, or financial access, you must show it works responsibly, transparently, and with accountability.
 
-Regulatory landscape is still genuinely uncertain. EU AI Act passed, but many provisions will not be enforced until 2025-2027, and interpretive guidance is still being written. FDA approach to continuously learning models is evolving in real time. If you build production ML in regulated domain, part of job is tracking regulations themselves, because target keeps moving.
+Regulatory landscape is still genuinely uncertain. EU AI Act applies in steps ([timeline](https://artificialintelligenceact.eu/implementation-timeline/), checked December 2026): bans since February 2025, general-purpose models since August 2025, most of rest since August 2026, high-risk uses from December 2027 and high-risk products from August 2028. EU already moved these last two dates once, in July 2026. FDA approach to continuously learning models is evolving in real time. If you build production ML in regulated domain, part of job is tracking regulations themselves, because target keeps moving.
 
 ## ML Team Anti-Patterns
 
