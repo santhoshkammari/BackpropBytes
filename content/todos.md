@@ -242,7 +242,7 @@ Status: ✅ Done · 🟡 In progress · ⬜ Todo
 | 231 | 06 Sequence Models & Transformers | The Transformer | Build it yourself | ✅ Done |
 | 232 | 06 Sequence Models & Transformers | The Transformer | Sizing it: parameters, FLOPs, memory | ✅ Done |
 | 233 | 06 Sequence Models & Transformers | The Transformer | Training it stably | ✅ Done |
-| 234 | 06 Sequence Models & Transformers | Pretraining Paradigms: Encoder, Decoder, Encoder-Decoder | The pretrain-then-finetune paradigm | ⬜ Todo |
+| 234 | 06 Sequence Models & Transformers | Pretraining Paradigms: Encoder, Decoder, Encoder-Decoder | The pretrain-then-finetune paradigm | ✅ Done |
 | 235 | 06 Sequence Models & Transformers | Pretraining Paradigms: Encoder, Decoder, Encoder-Decoder | Encoder family: BERT → RoBERTa / ALBERT / DeBERTa → ModernBERT | ⬜ Todo |
 | 236 | 06 Sequence Models & Transformers | Pretraining Paradigms: Encoder, Decoder, Encoder-Decoder | Looking inside: probing and interpretability | ⬜ Todo |
 | 237 | 06 Sequence Models & Transformers | Pretraining Paradigms: Encoder, Decoder, Encoder-Decoder | Decoder family: GPT-1 → GPT-2 → GPT-3 → GPT-4 | ⬜ Todo |
