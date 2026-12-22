@@ -8,6 +8,7 @@
    "url": "parts/01-python-scientific-computing.html",
    "syllabus": "syllabus/01-python-scientific-computing.html",
    "deep_dives": [],
+   "cheatsheets": [],
    "sections": [
     {
      "id": "s1_0",
@@ -1457,6 +1458,7 @@
    "url": "parts/02-data-structures-algorithms-coding-interviews.html",
    "syllabus": "syllabus/02-data-structures-algorithms-coding-interviews.html",
    "deep_dives": [],
+   "cheatsheets": [],
    "sections": [
     {
      "id": "s2_0",
@@ -2028,6 +2030,7 @@
    "url": "parts/03-mathematical-foundations.html",
    "syllabus": "syllabus/03-mathematical-foundations.html",
    "deep_dives": [],
+   "cheatsheets": [],
    "sections": [
     {
      "id": "s3_0",
@@ -2646,6 +2649,7 @@
    "url": "parts/04-classical-machine-learning.html",
    "syllabus": "syllabus/04-classical-machine-learning.html",
    "deep_dives": [],
+   "cheatsheets": [],
    "sections": [
     {
      "id": "s4_0",
@@ -3403,6 +3407,7 @@
    "url": "parts/05-deep-learning.html",
    "syllabus": "syllabus/05-deep-learning.html",
    "deep_dives": [],
+   "cheatsheets": [],
    "sections": [
     {
      "id": "s5_0",
@@ -4012,6 +4017,7 @@
    "url": "parts/06-sequence-models-transformers.html",
    "syllabus": "syllabus/06-sequence-models-transformers.html",
    "deep_dives": [],
+   "cheatsheets": [],
    "sections": [
     {
      "id": "s6_0",
@@ -4475,6 +4481,13 @@
    "url": "parts/07-computer-vision.html",
    "syllabus": "syllabus/07-computer-vision.html",
    "deep_dives": [],
+   "cheatsheets": [
+    {
+     "title": "Part 07 Computer Vision · cheat sheet",
+     "url": "cheatsheets/07-computer-vision.html",
+     "source": "content/cheatsheets/07-computer-vision.md"
+    }
+   ],
    "sections": [
     {
      "id": "s7_0",
@@ -4953,6 +4966,7 @@
    "url": "parts/08-nlp-applications.html",
    "syllabus": "syllabus/08-nlp-applications.html",
    "deep_dives": [],
+   "cheatsheets": [],
    "sections": [
     {
      "id": "s8_0",
@@ -5305,6 +5319,7 @@
      "source": "content/topics/vllm-understand/report/README.md"
     }
    ],
+   "cheatsheets": [],
    "sections": [
     {
      "id": "s9_0",
@@ -5913,6 +5928,7 @@
    "url": "parts/10-agents.html",
    "syllabus": "syllabus/10-agents.html",
    "deep_dives": [],
+   "cheatsheets": [],
    "sections": [
     {
      "id": "s10_0",
@@ -6308,6 +6324,7 @@
    "url": "parts/11-retrieval-search-generative-models.html",
    "syllabus": "syllabus/11-retrieval-search-generative-models.html",
    "deep_dives": [],
+   "cheatsheets": [],
    "sections": [
     {
      "id": "s11_0",
@@ -6835,6 +6852,7 @@
    "url": "parts/12-mlops.html",
    "syllabus": "syllabus/12-mlops.html",
    "deep_dives": [],
+   "cheatsheets": [],
    "sections": [
     {
      "id": "s12_0",
@@ -7679,6 +7697,7 @@
   "notes/modern-vision.html",
   "notes/cnns-computer-vision-nice-to-know-cnns-computer-vision.html",
   "notes/interpretability-visualization.html",
+  "cheatsheets/07-computer-vision.html",
   "notes/text-pipeline-from-raw-text-to-features.html",
   "notes/embeddings-tokenization.html",
   "notes/the-nlp-task-landscape.html",

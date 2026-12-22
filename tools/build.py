@@ -10,6 +10,7 @@ Inputs (all under content/):
   syllabus/NN.md     full syllabus outline for part NN
   book/chNN/*.md     long reads, shown under their curriculum section as notes/<slug>.html
   deepdives/<name>/  guides (e.g. vLLM), shown under their section as <name>/...
+  cheatsheets/NN-*.md  one-page cheat sheet for part NN, linked from its part page
   placement.json     which section each long read and guide belongs to
 The map of every page (parts > sections > topics, long reads, guides; reading order; redirects)
 comes from tools/tree.py and is written to content/tree.json and to the site as tree.json.
@@ -111,6 +112,7 @@ treemod.dump(T, SRC)  # keep content/tree.json in step with what is built
 topics, by_id, parts, part_slug, part_url = T["topics"], T["by_id"], T["parts"], T["part_slug"], T["part_url"]
 sections_of, sec_url, dives, dives_of, syllabus = T["sections_of"], T["sec_url"], T["dives"], T["dives_of"], T["syllabus"]
 reads, guides, order = T["reads"], T["guides"], T["order"]
+cheatsheets = T["cheatsheets"]
 done_pages = [t for t in topics if t["page"]]
 reads_in = lambda p, s: [r for r in reads if r["part"] == p and r["section"] == s]
 guides_in = lambda p, s: [g for g in guides if g["part"] == p and g["section"] == s]
@@ -331,6 +333,38 @@ article svg,article .dg{max-width:100%}
 footer{margin-top:64px;color:var(--mut);font-size:13px;border-top:1px solid var(--faint);padding-top:14px}
 main.home footer{margin:64px var(--gutter) 0}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:1ms!important;animation-delay:0ms!important;transition-duration:1ms!important;scroll-behavior:auto!important}}
+/* cheat sheets: dense reference pages, two A4 sides when printed */
+.cheatsheet{font-size:14px}
+.cheatsheet h2{font-size:26px;margin:1.3em 0 .4em}
+.cheatsheet h3{font-size:12px;margin:1.1em 0 .35em}
+.cheatsheet ul,.cheatsheet ol{margin:.3em 0 .7em;padding-left:20px}
+.cheatsheet li{margin:1px 0}
+.cheatsheet table{margin:.4em 0 .9em}
+.cheatsheet pre{margin:.4em 0 .9em}
+@media print{
+ @page{size:A4;margin:6mm 7mm}
+ :root{--bg:#fff;--fg:#1c1c1c;--mut:#555;--ink:#000;--band:#f7f3eb;--faint:#ddd;--mark:#bbb;--rule:#b04a1f;--accent:#c25a20;--on-accent:#fff;--ok:#2e6b3a;--accbg:#f3e6da}
+ header.top,#side,#toc,.crumb,footer,.pn,.skip{display:none!important}
+ .layout,.layout.notoc{display:block}
+ main{padding:0!important;margin:0!important}
+ h1{font-size:13pt;margin:0 0 .8mm}
+ h1+p.muted{margin:0 0 1.5mm;font-size:6.6pt}
+ .cheatsheet{column-count:2;column-gap:5mm;font-size:6.6pt;line-height:1.22}
+ .cheatsheet h2{font-size:8.6pt;margin:1.2mm 0 .5mm;break-after:avoid}
+ .cheatsheet h2::before{width:8px;height:2px;margin-bottom:2px}
+ .cheatsheet h3{font-size:6.5pt;margin:1mm 0 .4mm;break-after:avoid}
+ .cheatsheet p,.cheatsheet li{max-width:none}
+ .cheatsheet ul,.cheatsheet ol{padding-left:9px;margin:.4mm 0 1mm}
+ .cheatsheet li{margin:0}
+ .cheatsheet table{font-size:6pt;display:table;width:100%;margin:.6mm 0 1.2mm}
+ .cheatsheet th,.cheatsheet td{padding:0 2px}
+ .cheatsheet pre{font-size:5.9pt;line-height:1.22;padding:2px 4px;margin:.6mm 0 1.2mm;break-inside:avoid}
+ .cheatsheet figure{break-inside:avoid;page-break-inside:avoid;display:inline-block;width:100%;margin:.6mm 0 1.2mm}
+ .cheatsheet figcaption{font-size:5.8pt;break-before:avoid}
+ .cheatsheet svg{max-width:88%!important;min-width:0!important;width:auto!important;height:auto!important;display:block;margin:0 auto}
+ .cheatsheet a{color:inherit;text-decoration:none}
+ body{background:#fff}
+}
 """
 
 JS = r"""
@@ -581,6 +615,14 @@ for g in guides:
         out.append("<article>" + link_refs(h, anchor_href) + "</article><hr>")
     write(g["all_url"], page(g["title"] + ": whole guide", "".join(out), 1, gc + [("Whole guide", None)]))
 
+# ---------------- cheat sheets (content/cheatsheets -> cheatsheets/) ----------------
+for c in cheatsheets:
+    p = c["part"]
+    body = re.sub(r"^#\s+.+\n", "", c["text"], count=1)
+    b = [f"<h1>{esc(c['title'])}</h1><p class='muted'>Part cheat sheet · {esc(p)} · prints on two A4 sides</p>",
+         "<div class='cheatsheet'>" + md_html(body) + "</div>", pn_for(c["url"])]
+    write(c["url"], page(c["title"], "".join(b), 1, [("Home", "index.html"), (p, part_url[p]), ("Cheat sheet", None)]))
+
 # ---------------- redirects (old URLs keep working) ----------------
 for old, new in T["redirects"].items():
     rel = "../" * old.count("/") + new
@@ -621,6 +663,8 @@ for pi, p in enumerate(parts):
     b = [f"<h1>{esc(p)}</h1><p class='muted'>{dn} of {len(ts)} topics done"
          + (f" · <a href='../{syllabus[p]['url']}'>full syllabus ({syllabus[p]['count']} subtopics)</a>" if p in syllabus else "")
          + f"</p><div class='bar'><i style='width:{pct}%'></i></div>"]
+    for c in [x for x in cheatsheets if x["part"] == p]:
+        b.append(f"<p class='chips'><a class='pri' href='../{c['url']}'>Cheat sheet: {esc(c['title'])}</a></p>")
     for s in sections_of[p]:
         b.append(f"<h2 id='{slug(s)}'>{esc(s)}</h2><ul class='rows'>")
         for t in [x for x in ts if x["section"] == s]:
