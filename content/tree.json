@@ -6845,10 +6845,16 @@
        "kind": "topic",
        "id": "t439",
        "title": "The Notebook on a Laptop",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/439-the-notebook-on-a-laptop.html",
+       "source": "content/pages/439.md",
+       "deep_dives": [
+        {
+         "title": "439 — The Notebook on a Laptop",
+         "url": "topics/439-notebook-on-a-laptop.html",
+         "source": "content/topics/439-notebook-on-a-laptop/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7723,6 +7729,7 @@
   "notes/ml-security.html",
   "notes/safety-governance.html",
   "notes/responsible-ai-ethics-nice-to-know-responsible-ai-ethics.html",
+  "learn/439-the-notebook-on-a-laptop.html",
   "notes/data-infrastructure.html",
   "notes/model-development.html",
   "notes/version-control-with-git.html",
