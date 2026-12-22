@@ -10,6 +10,7 @@ Inputs (all under content/):
   syllabus/NN.md     full syllabus outline for part NN
   book/chNN/*.md     long reads, shown under their curriculum section as notes/<slug>.html
   deepdives/<name>/  guides (e.g. vLLM), shown under their section as <name>/...
+  cheatsheets/NN-*.md  one-page cheat sheets, linked from part NN's page as cheatsheets/<slug>.html
   placement.json     which section each long read and guide belongs to
 The map of every page (parts > sections > topics, long reads, guides; reading order; redirects)
 comes from tools/tree.py and is written to content/tree.json and to the site as tree.json.
@@ -111,6 +112,7 @@ treemod.dump(T, SRC)  # keep content/tree.json in step with what is built
 topics, by_id, parts, part_slug, part_url = T["topics"], T["by_id"], T["parts"], T["part_slug"], T["part_url"]
 sections_of, sec_url, dives, dives_of, syllabus = T["sections_of"], T["sec_url"], T["dives"], T["dives_of"], T["syllabus"]
 reads, guides, order = T["reads"], T["guides"], T["order"]
+sheets = T["sheets"]
 done_pages = [t for t in topics if t["page"]]
 reads_in = lambda p, s: [r for r in reads if r["part"] == p and r["section"] == s]
 guides_in = lambda p, s: [g for g in guides if g["part"] == p and g["section"] == s]
@@ -136,7 +138,8 @@ for p in parts:
         it += [[g["id"], g["title"], g["url"], "guide", [[x["title"], x["url"]] for x in g["sections"]] + [["Whole guide on one page", g["all_url"]]]]
                for g in guides_in(p, s)]
         secs.append([s, it])
-    nav.append(dict(t=p, u=part_url[p], y=syllabus.get(p, {}).get("url", ""), s=secs))
+    nav.append(dict(t=p, u=part_url[p], y=syllabus.get(p, {}).get("url", ""),
+                    c=[[x["title"], x["url"]] for x in sheets if x["part"] == p], s=secs))
 
 idx = [[t["task"], t["part"] + " › " + t["section"], t["url"] or "%s#t%d" % (part_url[t["part"]], t["id"]),
         "" if t["page"] else "upcoming"] for t in topics]
@@ -144,9 +147,10 @@ idx += [[r["title"], r["part"] + " › " + r["section"] + " · long read", r["ur
 for g in guides:
     idx += [[g["title"], g["part"] + " › " + g["section"] + " · guide", g["url"], ""]]
     idx += [[x["title"], g["title"][:40] + " · guide", x["url"], ""] for x in g["sections"]]
+idx += [[x["title"], x["part"] + " › cheat sheet", x["url"], ""] for x in sheets]
 idx += [[dv["title"], dv["part"] + " › deep dive", dv["url"], ""] for dv in dives]
 
-# graph: root -> parts -> sections -> topics, long reads and guides, plus "next" links inside a section
+# graph: root -> parts -> sections -> topics, long reads, guides and cheat sheets, plus "next" links inside a section
 gn, gl = [dict(id="root", n="BackpropBytes", g=0, k=0, u="index.html")], []
 for pi, p in enumerate(parts, 1):
     gn.append(dict(id="p%d" % pi, n=p, g=pi, k=1, u=part_url[p]))
@@ -169,6 +173,9 @@ for pi, p in enumerate(parts, 1):
         for g in guides_in(p, s):
             gn.append(dict(id=g["id"], n=g["title"], g=pi, k=3, d=1, r="guide", u=g["url"]))
             gl.append([sid, g["id"]])
+    for x in [y for y in sheets if y["part"] == p]:
+        gn.append(dict(id=x["id"], n=x["title"], g=pi, k=3, d=1, r="cheat sheet", u=x["url"]))
+        gl.append(["p%d" % pi, x["id"]])
 
 # ---------------- layout ----------------
 CSS = r"""
@@ -331,6 +338,36 @@ article svg,article .dg{max-width:100%}
 footer{margin-top:64px;color:var(--mut);font-size:13px;border-top:1px solid var(--faint);padding-top:14px}
 main.home footer{margin:64px var(--gutter) 0}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:1ms!important;animation-delay:0ms!important;transition-duration:1ms!important;scroll-behavior:auto!important}}
+/* cheat sheets: dense, two columns on screen, two A4 sides on paper */
+.cheatsheet h1{font-size:clamp(28px,3vw,42px)}
+.cheatsheet article h2{font-size:22px;margin:1.1em 0 .4em}
+.cheatsheet article h3{font-size:11.5px;margin:1em 0 .35em}
+.cheatsheet article p,.cheatsheet article li{font-size:14px;line-height:1.55}
+.cheatsheet article ul,.cheatsheet article ol{padding-left:18px;margin:.3em 0}
+.cheatsheet article table{font-size:12px}
+@media (min-width:1100px){.cheatsheet article{columns:2 360px;column-gap:44px}.cheatsheet article h2{break-after:avoid}.cheatsheet article h3{break-after:avoid}}
+@media print{
+ @page{size:A4;margin:8mm}
+ header.top,#side,#toc,.pn,footer,.noprint,.crumb{display:none!important}
+ .layout,.layout.notoc{display:block}
+ main{padding:0!important}
+ body{background:#fff!important;color:#000!important;font-size:8.5px;line-height:1.35}
+ body::before{display:none}
+ a{color:#000!important;text-decoration:none}
+ .cheatsheet h1{font-size:16px;margin:0 0 2px}
+ .cheatsheet .muted{margin:0 0 4px;font-size:7.6px}
+ .cheatsheet article{columns:2;column-gap:5mm;font-size:8.5px;line-height:1.35}
+ .cheatsheet article h2{font:600 10px/1.2 var(--mono);margin:5px 0 2px;break-after:avoid}
+ .cheatsheet article h2::before{display:none}
+ .cheatsheet article h3{font-size:8.4px;margin:4px 0 1px;break-after:avoid;color:#000}
+ .cheatsheet article p,.cheatsheet article li{font-size:8.5px;line-height:1.35;max-width:none;margin:2px 0}
+ .cheatsheet article ul,.cheatsheet article ol{margin:1px 0 3px;padding-left:11px}
+ .cheatsheet article table{font-size:7.4px;display:table;width:100%}
+ .cheatsheet article th,.cheatsheet article td{padding:1px 3px;border-color:#999;color:#000;background:#fff}
+ .cheatsheet article pre{font-size:7.5px;line-height:1.32;padding:2px 4px;border:1px solid #bbb;background:#fff;color:#000;white-space:pre-wrap}
+ .cheatsheet article code{font-size:.95em;background:none;padding:0}
+ .cheatsheet article blockquote{border-left:1px solid #999;color:#000}
+}
 """
 
 JS = r"""
@@ -357,7 +394,7 @@ var side=document.getElementById('side');
 if(side){
  var h='<div class="tools"><a href="'+root+'index.html">Home</a><a href="'+root+'graph.html">Knowledge graph</a><a href="'+root+'library.html">Deep dives</a>'+
   '<label><input type="checkbox" id="donly">Done only</label></div><div class="grp">Curriculum</div>';
- NAV.forEach(function(p){var dn=0,tot=0,cur=abs(p.u)===here||(p.y&&abs(p.y)===here),secs='';
+ NAV.forEach(function(p){var dn=0,tot=0,cur=abs(p.u)===here||(p.y&&abs(p.y)===here),secs='',ch=(p.c||[]).map(function(x){var c=abs(x[1])===here;if(c)cur=true;return '<a class="lk'+(c?' cur':'')+'" href="'+root+x[1]+'">'+e(x[0])+'</a>'}).join('');
   p.s.forEach(function(s){var items='',open=false;
    s[1].forEach(function(t){var k=t[3];
     if(k==='guide'){var gc=abs(t[2])===here,gl='';t[4].forEach(function(x){var c=abs(x[1])===here;if(c)gc=true;
@@ -372,7 +409,7 @@ if(side){
     else items+='<li class="up"><span>'+e(t[1])+'</span></li>'});
    secs+='<details class="sec"'+(open?' open':'')+'><summary>'+e(s[0])+'</summary><ul>'+items+'</ul></details>'});
   h+='<details'+(cur?' open':'')+'><summary><span class="pt">'+e(p.t)+'</span><span class="cnt">'+dn+'/'+tot+'</span></summary>'+
-   '<div class="sec"><a class="lk'+(abs(p.u)===here?' cur':'')+'" href="'+root+p.u+'">Overview</a>'+(p.y?'<a class="lk'+(abs(p.y)===here?' cur':'')+'" href="'+root+p.y+'">Full syllabus</a>':'')+'</div>'+secs+'</details>'});
+   '<div class="sec"><a class="lk'+(abs(p.u)===here?' cur':'')+'" href="'+root+p.u+'">Overview</a>'+(p.y?'<a class="lk'+(abs(p.y)===here?' cur':'')+'" href="'+root+p.y+'">Full syllabus</a>':'')+ch+'</div>'+secs+'</details>'});
  side.innerHTML=h;
  var d=document.getElementById('donly');try{d.checked=localStorage.getItem('bb-donly')==='1'}catch(x){}side.classList.toggle('doneonly',d.checked);
  d.addEventListener('change',function(){try{localStorage.setItem('bb-donly',d.checked?'1':'0')}catch(x){}side.classList.toggle('doneonly',d.checked)});
@@ -612,6 +649,16 @@ for p, sy in syllabus.items():
                           "<article class='syl'>" + md_html(sy["text"]) + "</article>", 1,
                           [("Home", "index.html"), (p, part_url[p]), ("Full syllabus", None)]))
 
+# ---------------- cheat sheets (content/cheatsheets/NN-* -> cheatsheets/) ----------------
+for x in sheets:
+    p = x["part"]
+    body = re.sub(r"^#\s+.+\n", "", x["text"], count=1)
+    head = (f"<h1>{esc(x['title'])}</h1><p class='muted'>Cheat sheet · {esc(p)} · one page, prints on two A4 sides</p>"
+            f"<p class='noprint'><a href='../{part_url[p]}'>Back to the part</a> · print A4, double-sided, default margins.</p>")
+    write(x["url"], page(x["title"], "<div class='cheatsheet'>" + head + "<article>" + md_html(body) + "</article></div>"
+                        + pn_for(x["url"]), 1,
+                        [("Home", "index.html"), (p, part_url[p]), ("Cheat sheet", None)], toc=False))
+
 # ---------------- part pages ----------------
 cards = []
 for pi, p in enumerate(parts):
@@ -621,6 +668,8 @@ for pi, p in enumerate(parts):
     b = [f"<h1>{esc(p)}</h1><p class='muted'>{dn} of {len(ts)} topics done"
          + (f" · <a href='../{syllabus[p]['url']}'>full syllabus ({syllabus[p]['count']} subtopics)</a>" if p in syllabus else "")
          + f"</p><div class='bar'><i style='width:{pct}%'></i></div>"]
+    for x in [y for y in sheets if y["part"] == p]:
+        b.append(f"<p class='note'>Cheat sheet: <a href='../{x['url']}'>{esc(x['title'])}</a> · one page, prints on two A4 sides.</p>")
     for s in sections_of[p]:
         b.append(f"<h2 id='{slug(s)}'>{esc(s)}</h2><ul class='rows'>")
         for t in [x for x in ts if x["section"] == s]:
