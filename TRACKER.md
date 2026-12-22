@@ -48,7 +48,7 @@ The 46 topics in parts 01 and 02 that already had a short page are upgraded last
 - [ ] **229** Positional encoding lineage: sinusoidal → learned → relative → RoPE / ALiBi → partial NoPE · written 2026-12-22 · reviewed 2026-12-22 (4 rounds) · merged 2026-12-22 [#708](https://github.com/santhoshkammari/BackpropBytes/pull/708) · still to pass: live
 - [x] **230** Inside the block: residual stream, norm, FFN · written 2026-12-22 · reviewed 2026-12-22 (3 rounds) · merged 2026-12-22 [#706](https://github.com/santhoshkammari/BackpropBytes/pull/706) · live 2026-12-22
 - [ ] **231** Build it yourself · written 2026-12-22 · reviewed 2026-12-22 (3 rounds) · merged 2026-12-22 [#709](https://github.com/santhoshkammari/BackpropBytes/pull/709) · still to pass: live
-- [ ] **232** Sizing it: parameters, FLOPs, memory · written 2026-12-22 · reviewed 2026-12-22 (3 rounds) · merged 2026-12-22 · still to pass: live
+- [ ] **232** Sizing it: parameters, FLOPs, memory · written 2026-12-22 · reviewed 2026-12-22 (3 rounds) · merged 2026-12-22 [#710](https://github.com/santhoshkammari/BackpropBytes/pull/710) · still to pass: live
 - [ ] **233** Training it stably · first draft in [#282](https://github.com/santhoshkammari/BackpropBytes/pull/282)
 
 ### Pretraining Paradigms: Encoder, Decoder, Encoder-Decoder
