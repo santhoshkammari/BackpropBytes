@@ -22,7 +22,8 @@ its topics (`kind: "topic"`), long reads (`kind: "read"`) and guides (`kind: "gu
 
 ## Layout
 - `content/todos.md`: every topic (ID, part, section, task, status). Status here drives the site.
-- `content/pages/NN.md`: short topic page for topic ID NN, in `TEMPLATE.md` shape. Only done topics have one.
+- `content/pages/NN.md`: the lesson for topic ID NN, in `TEMPLATE.md` shape. Only done topics have one.
+- `content/progress.json`: how far each topic is (written, reviewed, merged, live). `TRACKER.md` is generated from it, see "The tracker".
 - `content/map.json`: topic ID -> deep-dive folders in `content/topics/` (the "Go deeper" links).
 - `content/topics/<folder>/report.md`: long deep-dive notes. Source material; do not reshape them. Diagrams may be inserted (see TEMPLATE.md, 2 to 6 per note) as long as no existing line changes.
 - `content/syllabus/NN.md`: full syllabus outline for part NN (every subtopic).
@@ -40,23 +41,29 @@ its topics (`kind: "topic"`), long reads (`kind: "read"`) and guides (`kind: "gu
   fences at the left edge and leave a blank line before lists.
 - `404.html` is built for GitHub Pages and uses `<base>` so its links work at any missing address. Do not add `#` links to it.
 - Before pushing, run `python tools/build.py content /tmp/out` and `python tools/check_diagrams.py content`; both must pass.
+- Maths: ```` ```math ```` fences and inline $`x`$ are drawn by KaTeX, bundled in `assets/katex` (MIT); a page loads it only when it has maths.
+- `[text](topic:NN)` links to a topic by ID. The build fails on an unknown ID.
 
-## Finishing a new topic
-1. Write the deep-dive notes in `content/topics/<NNN-name>/report.md`.
-2. Add the folder to that topic's list in `content/map.json`.
-3. Write `content/pages/NN.md` from those notes, in `TEMPLATE.md` shape.
-4. Mark the topic `✅ Done` in `content/todos.md`.
+## Finishing a topic
+Work through `TRACKER.md` from the first topic without a tick.
+1. **Write.** One agent writes `content/pages/NN.md` in `TEMPLATE.md` shape, from primary sources. Drafts and notes are leads to check, never proof.
+   If the topic has notes in `content/topics/<NNN-name>/report.md`, correct them too, and add the folder to `content/map.json`.
+2. **Review.** A different agent, which did not write the page, checks it against `REVIEW.md`. It opens the sources, runs the code and redoes the maths.
+   The page goes back to be fixed until every gate passes. No page is merged on the writer's word.
+3. **Merge.** Mark the topic `✅ Done` in `content/todos.md`, regenerate the tree, open one pull request for the topic. Merge it when the checks are green.
+4. **Live.** After the deploy, open the live page. Then record it: `python tools/tracker.py live NN`.
+
+## The tracker
+`TRACKER.md` has one tick box for each topic. A tick means: written, reviewed, merged and seen live in the current template.
+It is generated. Do not edit it by hand: use `python tools/tracker.py` (run it with no arguments for help), which updates `content/progress.json`.
+`content/todos.md` still decides what the site shows; `python tools/tracker.py check` fails if the two disagree.
 
 ## The page template
-`TEMPLATE.md` is the shape of every short topic page. It will change over time.
-
-When `TEMPLATE.md` changes:
-1. Rewrite each `content/pages/NN.md` to match the new template.
-2. Keep the content: move facts, examples and code into the new sections. Do not drop facts. Use the deep-dive notes in `content/map.json` for anything new the template asks for.
-3. If a section has no content yet, leave a short `TODO` line under it. Do not make up facts.
-4. Keep the `# title` line exactly as the task name in `content/todos.md`.
-5. Run `python tools/build.py content _site` and check it builds with no errors.
-6. Commit with a message that names the template version, then push to `main`.
+`TEMPLATE.md` is the shape of every lesson. It can change over time. When it does:
+1. Bring each `content/pages/NN.md` to the new template. Keep the facts, and check each one again before you keep it.
+2. If a part has no content yet, write it from primary sources. Do not make up facts and do not leave a TODO on a live page.
+3. Keep the `# title` line exactly as the task name in `content/todos.md`.
+4. Run `python tools/check_lessons.py content/pages/NN.md --run`, then the build and the diagram check, then follow "Finishing a topic".
 
 ## Diagrams
 - Every page carries several diagrams. Rules, forms and the SVG classes are in `TEMPLATE.md` ("Diagrams").
@@ -65,7 +72,7 @@ When `TEMPLATE.md` changes:
 
 ## Other rules
 - Change a topic's status only in `content/todos.md`.
-- Do not add PDFs or copied book or paper text. Link to sources instead.
+- Do not add PDFs or copied book or paper text, figures or tables. Link to sources instead.
 - Do not add private or work-related content.
 
 ## Repo deep dives
