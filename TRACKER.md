@@ -49,7 +49,7 @@ The 46 topics in parts 01 and 02 that already had a short page are upgraded last
 - [x] **230** Inside the block: residual stream, norm, FFN · written 2026-12-22 · reviewed 2026-12-22 (3 rounds) · merged 2026-12-22 [#706](https://github.com/santhoshkammari/BackpropBytes/pull/706) · live 2026-12-22
 - [ ] **231** Build it yourself · written 2026-12-22 · reviewed 2026-12-22 (3 rounds) · merged 2026-12-22 [#709](https://github.com/santhoshkammari/BackpropBytes/pull/709) · still to pass: live
 - [ ] **232** Sizing it: parameters, FLOPs, memory · written 2026-12-22 · reviewed 2026-12-22 (3 rounds) · merged 2026-12-22 [#710](https://github.com/santhoshkammari/BackpropBytes/pull/710) · still to pass: live
-- [ ] **233** Training it stably · written 2026-12-22 · reviewed 2026-12-22 (3 rounds) · merged 2026-12-22 · still to pass: live
+- [ ] **233** Training it stably · written 2026-12-22 · reviewed 2026-12-22 (3 rounds) · merged 2026-12-22 [#711](https://github.com/santhoshkammari/BackpropBytes/pull/711) · still to pass: live
 
 ### Pretraining Paradigms: Encoder, Decoder, Encoder-Decoder
 
