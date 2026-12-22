@@ -7358,10 +7358,16 @@
        "kind": "topic",
        "id": "t486",
        "title": "Choosing Your Tools",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/486-choosing-your-tools.html",
+       "source": "content/pages/486.md",
+       "deep_dives": [
+        {
+         "title": "486 — Choosing Your Tools",
+         "url": "topics/486-choosing-your-tools.html",
+         "source": "content/topics/486-choosing-your-tools/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7729,6 +7735,7 @@
   "notes/mlops.html",
   "notes/infrastructure-cloud.html",
   "notes/deployment-serving.html",
+  "learn/486-choosing-your-tools.html",
   "notes/monitoring-observability.html",
   "notes/ai-engineering-with-foundation-models.html",
   "notes/ml-system-design.html",
