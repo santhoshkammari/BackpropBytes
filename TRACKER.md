@@ -8,7 +8,7 @@ A tick means that the lesson is written to `TEMPLATE.md`, passed a review by a d
 
 | Working order | Part | Topics | Written | Reviewed | Merged | Live |
 |---:|---|---:|---:|---:|---:|---:|
-| 1. LLM core | 06 Sequence Models & Transformers | 38 | 28 | 28 | 28 | 21 |
+| 1. LLM core | 06 Sequence Models & Transformers | 38 | 29 | 29 | 29 | 21 |
 | 2. LLM core | 09 Large Language Models | 47 | 1 | 1 | 1 | 1 |
 | 3. LLM core | 10 Agents | 38 | 1 | 1 | 1 | 1 |
 | 4. Foundations | 03 Mathematical Foundations | 50 | 0 | 0 | 0 | 0 |
@@ -70,7 +70,7 @@ The 46 topics in parts 01 and 02 that already had a short page are upgraded last
 - [ ] **245** KV cache and head sharing: MHA → MQA → GQA → MLA · written 2026-12-22 · reviewed 2026-12-22 (3 rounds) · merged 2026-12-22 [#722](https://github.com/santhoshkammari/BackpropBytes/pull/722) · still to pass: live
 - [ ] **246** Serving: making decode fast · written 2026-12-22 · reviewed 2026-12-22 (3 rounds) · merged 2026-12-22 [#724](https://github.com/santhoshkammari/BackpropBytes/pull/724) · still to pass: live
 - [ ] **247** Long context · written 2026-12-22 · reviewed 2026-12-22 (3 rounds) · merged 2026-12-22 [#725](https://github.com/santhoshkammari/BackpropBytes/pull/725) · still to pass: live
-- [ ] **248** Recent architecture tweaks (2024–26 papers) · first draft in [#294](https://github.com/santhoshkammari/BackpropBytes/pull/294)
+- [ ] **248** Recent architecture tweaks (2024–26 papers) · written 2026-12-22 · reviewed 2026-12-22 (3 rounds) · merged 2026-12-22 [#726](https://github.com/santhoshkammari/BackpropBytes/pull/726) · still to pass: live
 
 ### Conditional Compute, Merging and Compression
 

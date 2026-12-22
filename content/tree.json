@@ -4375,9 +4375,9 @@
        "kind": "topic",
        "id": "t248",
        "title": "Recent architecture tweaks (2024–26 papers)",
-       "status": "up",
-       "url": null,
-       "source": null,
+       "status": "done",
+       "url": "learn/248-recent-architecture-tweaks-2024-26-papers.html",
+       "source": "content/pages/248.md",
        "deep_dives": []
       },
       {
@@ -7856,6 +7856,7 @@
   "learn/245-kv-cache-and-head-sharing-mha-mqa-gqa-mla.html",
   "learn/246-serving-making-decode-fast.html",
   "learn/247-long-context.html",
+  "learn/248-recent-architecture-tweaks-2024-26-papers.html",
   "notes/state-space-models-mamba.html",
   "notes/interpretability-efficient-architectures.html",
   "notes/sequence-models-attention-nice-to-know-the-transformer-variant-zoo.html",
