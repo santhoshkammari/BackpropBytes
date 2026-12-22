@@ -30,7 +30,7 @@ Why arrays exist at all: memory layout, contiguity, strides, SIMD, cache localit
 - **A Python `list` in CPython is `PyListObject` in `listobject.c/h`.**
 - **`ob_item` is a vector of pointers.** Each item in the vector is a pointer to a Python object. The list does NOT store values contiguously — it stores pointers to objects placed elsewhere in memory.
 - Memory layout of the list struct: `ob_refcnt`, `ob_type`, `ob_size`, `ob_item`, `allocated`.
-- **Growth pattern in `list_resize()`:** 0, 4, 8, 16, 25, 35, 46, 58, 72, 88... over-allocates to allow linear-time amortized appends.
+- **Growth pattern in `list_resize()`:** 0, 4, 8, 16, 25, 35, 46, 58, 72, 88... up to Python 3.8, and 0, 4, 8, 16, 24, 32, 40, 52, 64, 76... since 3.9. It over-allocates to allow linear-time amortized appends.
 - **Weakness:** based on older CPython (3.11+ renamed struct names); no memory footprint numbers.
 - [checked]
 
@@ -573,7 +573,7 @@ Why arrays exist at all: memory layout, contiguity, strides, SIMD, cache localit
 
 | Structure | Storage | Type discipline | Indexing | Per-element cost |
 |-----------|---------|------------------|----------|------------------|
-| **Python list** | array of **pointers** to PyObject | Any type, any object | `ob_item[i]` → pointer → deref | 8B ptr + 28B+ int object ≈ **36-60B** |
+| **Python list** | array of **pointers** to PyObject | Any type, any object | `ob_item[i]` → pointer → deref | 8B ptr + 28B small int object = **36B** |
 | **NumPy array** | **values** contiguous | Homogeneous (dtype) | `data + i * itemsize` | **8B** (float64) |
 | **C array** | **values** contiguous | Same type | `base + i*itemsize` | **itemsize** |
 | **Python `array`** | **values** contiguous | Constrained type code | `base + i*itemsize` | **itemsize** |
@@ -583,15 +583,15 @@ Why arrays exist at all: memory layout, contiguity, strides, SIMD, cache localit
 1. **Uniform types.** The array holds *values* — one type, one size. No `PyObject` wrapper, no `ob_refcnt` per item.
 2. **Contiguity.** One block of memory → sequential loading → cache locality.
 3. **Cache locality.** Cache line = 64 bytes. A contiguous array loads one line with many useful elements — simultaneously. A scatter list loads one line per element.
-4. **Vectorization.** SIMD (SSE/AVX) loads 4-8 doubles at once — only possible with contiguous, same-type values in registers.
-5. **Compiled loops.** `a + 1` per element: 20ns via C vs ~100ns+ in Python's `PyObject` protocol dispatch.
+4. **Vectorization.** SIMD (SSE/AVX) loads 2 to 8 doubles at once — only possible with contiguous, same-type values in registers.
+5. **Compiled loops.** `a + 1` per element: about 2 ns in the C loop vs about 40 ns in a Python loop (`PyObject` protocol dispatch).
 6. **BLAS.** Optimal linear algebra on contiguous blocks; NumPy calls BLAS.
 7. **Zero-copy views.** Strides (offset = sum(stride_k * n_k)) make slices, transposes, and reshapes view operations — no copying needed.
-8. **Memory efficiency.** 8 bytes/element (float64 array) vs 36-60 bytes/element (Python list with small ints: 8B ptr + 28B int object).
+8. **Memory efficiency.** 8 bytes/element (float64 array) vs 36 bytes/element (Python list with small ints: 8B ptr + 28B int object).
 
 ## The Python list cost (per item)
 
-- `8 bytes` (pointer in `ob_item`) + `28 bytes` (PyObject, e.g. small int) + `8 bytes` (`ob_type` pointer) + `16 bytes` (refcount/type) ≈ **40-60 bytes per element** vs **8 bytes per element** for float64 NumPy array.
+- `8 bytes` (pointer in `ob_item`) + `28 bytes` (small int object: refcount, type, size and digit) = **36 bytes per element** vs **8 bytes per element** for float64 NumPy array.
 - A CPython list of size 10,000,000 ints: ~80MB (80000056 bytes measured for the pointer array, plus 280MB for int objects = ~360MB total).
 - A 10M-element `float64` NumPy array: **80,000,000 bytes = 80MB**.
 
@@ -616,7 +616,7 @@ Why arrays exist at all: memory layout, contiguity, strides, SIMD, cache localit
 
 ## The numbers that matter
 
-- In-place `a *= 2` on a 10M-element NumPy array: practice **~0.1-0.5s** vectorized vs **1-5s** Python loop (measured 0.147s numpy vs 0.585s pure loop on this machine for `+1`; the 11x factor seen on GeeksforGeeks is typical for element-wise ops).
+- In-place `a *= 2` on a 10M-element NumPy array: about **0.006s**, vs about **0.5s** for a Python loop over a list (one run, NumPy 2.5, Python 3.13). `a + 1` also makes a new array: about 0.02s vs 0.4s for a list comprehension. GeeksforGeeks saw 11x with 1M elements.
 - Sequential cache access vs scattered access: **10-100x difference** in practice (GeeksforGeeks benchmark: 5.8x slower for linked list, 10-100x in the wild).
 - Python list items scattered = pointer chasing; NumPy contiguous = most operations hit L1 cache.
 - In-place vs copy: `a *= 2` (4.85ms) vs `b = a * 2` (7.7ms) for 10M — **readahead gains cancel copies**.

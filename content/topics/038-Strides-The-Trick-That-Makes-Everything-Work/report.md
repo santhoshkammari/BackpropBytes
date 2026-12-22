@@ -20,7 +20,7 @@ Strides: how multi-dimensional indices are mapped to a contiguous 1-D buffer. `o
 - Row-major (C) = rows after each other. Column-major (Fortran) = columns one after another.
 - **`ndarray.strides`** defines the mapping: "Each stride value is the factor by which the index is multiplied when calculating the memory offset (in bytes) for a given index expression."
 - Example: `arrc = np.array([[1,2,3],[11,12,13]], dtype='uint8')` → strides (3, 1). Row increment jumps 3 bytes, column jump 1 byte.
-- `arrf` (order='F') → strides (1, 3).
+- `arrf` (order='F') → strides (1, 2).
 - **"Using strides to describe the mapping of array index to memory offset is clever because it can be used to describe different mapping strategies, and many common operations such as transpose can be implemented by simply changing the strides attribute, which can eliminate the need for moving data around."**
 - Operations that only change strides → new ndarray objects that refer to the same data — called **views**.
 - [checked]
@@ -29,7 +29,7 @@ Strides: how multi-dimensional indices are mapped to a contiguous 1-D buffer. `o
 **URL:** https://numpy.org/doc/stable/reference/generated/numpy.lib.stride_tricks.as_strided.html
 
 - **`as_strided`** creates a view by changing strides. Undefined behavior beyond bounds.
-- The safest way to create a view with custom strides.
+- NumPy says to avoid it when possible. For moving windows, `sliding_window_view` is the safer choice.
 - [checked]
 
 ### Source 3: NumPy Docs — Broadcasting
@@ -150,13 +150,13 @@ Example: `arr = np.array([[1,2,3],[11,12,13]])` (uint8, C order):
 <figcaption>In C order with strides (3, 1), one row step jumps 3 bytes and one column step jumps 1 byte, so [1, 2] lands on byte 5.</figcaption>
 </figure>
 
-Example: F order → strides = (1, 3).
-- `arr[1, 2]` → offset = 1·1 + 2·3 = 7 → data + 7.
+Example: F order → strides = (1, 2).
+- `arr[1, 2]` → offset = 1·1 + 2·2 = 5 → data + 5.
 
 ## The Trick (why it matters)
 
 **View** = same data buffer, different strides. Transpose `(i,j) → (j,i)` = stride swap `(3,1) → (1,3)`. No data moved. This is the "trick that makes everything work":
-- `reshape` → view (strides change, no copy)
+- `reshape` → view (strides change, no copy when the new shape fits the layout; else a copy)
 - `transpose` → view (strides swap, no copy)
 - slicing → view (strides jump, offset change)
 - broadcasting → view (strides zero, virtual duplication)
@@ -234,7 +234,7 @@ Example: F order → strides = (1, 3).
 - **C_CONTIGUOUS:** last axis contiguous (stride = itemsize).
 - **F_CONTIGUOUS:** leading axis contiguous.
 - Non-contiguous arrays cost 2×+ — cache misses, no vectorization.
-- Buffering: ufuncs on non-contiguous arrays copy to a temp buffer (slow).
+- Buffering: ufuncs loop over strided data directly. They copy to a temp buffer (slow) only for misaligned data, swapped byte order or a dtype cast.
 
 <figure class="dg">
 <svg viewBox="0 0 480 268" role="img" aria-label="The same 2 by 3 uint8 matrix stored two ways. C order stores 1, 2, 3, 11, 12, 13 with strides (3, 1). F order stores 1, 11, 2, 12, 3, 13 with strides (1, 2). Element [0,1], value 2, is at byte 1 in C order and byte 2 in F order.">
