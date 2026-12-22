@@ -7472,10 +7472,16 @@
        "kind": "topic",
        "id": "t497",
        "title": "Putting AskAcme into Production",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/497-putting-askacme-into-production.html",
+       "source": "content/pages/497.md",
+       "deep_dives": [
+        {
+         "title": "497 — Putting AskAcme into Production",
+         "url": "topics/t497-putting-askacme-into-production.html",
+         "source": "content/topics/t497-putting-askacme-into-production/report.md"
+        }
+       ]
       },
       {
        "kind": "read",
@@ -7730,6 +7736,7 @@
   "notes/infrastructure-cloud.html",
   "notes/deployment-serving.html",
   "notes/monitoring-observability.html",
+  "learn/497-putting-askacme-into-production.html",
   "notes/ai-engineering-with-foundation-models.html",
   "notes/ml-system-design.html",
   "notes/ml-systems-production-nice-to-know-ml-systems-production.html"
