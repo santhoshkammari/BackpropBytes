@@ -7349,10 +7349,16 @@
        "kind": "topic",
        "id": "t485",
        "title": "Debugging Production Models — The Investigation Playbook",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/485-debugging-production-models-the-investigation-playbook.html",
+       "source": "content/pages/485.md",
+       "deep_dives": [
+        {
+         "title": "485 — Debugging Production Models: The Investigation Playbook",
+         "url": "topics/t485-debugging-production-models.html",
+         "source": "content/topics/t485-debugging-production-models/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7729,6 +7735,7 @@
   "notes/mlops.html",
   "notes/infrastructure-cloud.html",
   "notes/deployment-serving.html",
+  "learn/485-debugging-production-models-the-investigation-playbook.html",
   "notes/monitoring-observability.html",
   "notes/ai-engineering-with-foundation-models.html",
   "notes/ml-system-design.html",
