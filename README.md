@@ -61,6 +61,7 @@ tools/
   build.py            builds the whole site from the tree
   check_diagrams.py   checks the SVG diagrams in the markdown
   check_lessons.py    checks the shape of a lesson and runs its code
+  check_text.py       checks the text of the built pages: lists, bare addresses, lost signs, working notes
   check_site.py       checks the built site: links, page heads, sitemap, contrast, names
   check_width.py      opens every built page in Chrome at 360 px and finds sideways scrolling
   tracker.py          updates progress.json and TRACKER.md
