@@ -6969,10 +6969,16 @@
        "kind": "topic",
        "id": "t452",
        "title": "Labels, quality, discovery, privacy",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/452-labels-quality-discovery-privacy.html",
+       "source": "content/pages/452.md",
+       "deep_dives": [
+        {
+         "title": "452 — Labels, quality, discovery, privacy",
+         "url": "topics/452-labels-quality-discovery-privacy.html",
+         "source": "content/topics/452-labels-quality-discovery-privacy/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7723,6 +7729,7 @@
   "notes/ml-security.html",
   "notes/safety-governance.html",
   "notes/responsible-ai-ethics-nice-to-know-responsible-ai-ethics.html",
+  "learn/452-labels-quality-discovery-privacy.html",
   "notes/data-infrastructure.html",
   "notes/model-development.html",
   "notes/version-control-with-git.html",

@@ -457,7 +457,7 @@ Status: ✅ Done · 🟡 In progress · ⬜ Todo
 | 449 | 12 MLOps | Data Foundations | Orchestration lineage: cron → Airflow → asset-centric | ⬜ Todo |
 | 450 | 12 MLOps | Data Foundations | Versioning data like code | ⬜ Todo |
 | 451 | 12 MLOps | Data Foundations | Feature stores and training-serving skew | ⬜ Todo |
-| 452 | 12 MLOps | Data Foundations | Labels, quality, discovery, privacy | ⬜ Todo |
+| 452 | 12 MLOps | Data Foundations | Labels, quality, discovery, privacy | ✅ Done |
 | 453 | 12 MLOps | Data Foundations | Data-centric AI | ⬜ Todo |
 | 454 | 12 MLOps | Experimentation — Tracking, Registry, Evaluation, A/B Tests | Model development path | ⬜ Todo |
 | 455 | 12 MLOps | Experimentation — Tracking, Registry, Evaluation, A/B Tests | Online experiments | ⬜ Todo |
