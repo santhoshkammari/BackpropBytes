@@ -4011,7 +4011,13 @@
    "title": "06 Sequence Models & Transformers",
    "url": "parts/06-sequence-models-transformers.html",
    "syllabus": "syllabus/06-sequence-models-transformers.html",
-   "deep_dives": [],
+   "deep_dives": [
+    {
+     "title": "Part 06 Interview Bank: Sequence Models & Transformers",
+     "url": "topics/interview-06-sequence-models.html",
+     "source": "content/topics/interview-06-sequence-models/report.md"
+    }
+   ],
    "sections": [
     {
      "id": "s6_0",
