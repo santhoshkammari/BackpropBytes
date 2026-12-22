@@ -7295,10 +7295,16 @@
        "kind": "topic",
        "id": "t479",
        "title": "Measuring Drift from Scratch",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/479-measuring-drift-from-scratch.html",
+       "source": "content/pages/479.md",
+       "deep_dives": [
+        {
+         "title": "479 — Measuring Drift from Scratch",
+         "url": "topics/t479-measuring-drift-from-scratch.html",
+         "source": "content/topics/t479-measuring-drift-from-scratch/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7729,6 +7735,7 @@
   "notes/mlops.html",
   "notes/infrastructure-cloud.html",
   "notes/deployment-serving.html",
+  "learn/479-measuring-drift-from-scratch.html",
   "notes/monitoring-observability.html",
   "notes/ai-engineering-with-foundation-models.html",
   "notes/ml-system-design.html",
