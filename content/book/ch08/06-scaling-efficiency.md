@@ -430,7 +430,7 @@ Everything so far is data parallelism — same model (or shards of it), differen
 
 **Tensor parallelism** splits individual layers across GPUs. Take large linear layer multiplying hidden state by weight matrix. If weight matrix is too wide for one GPU — or you want faster computation — split matrix column-wise across 4 GPUs, have each GPU compute its quarter of output, then combine results. In transformer architectures, this usually applies to attention heads and MLP layers: each GPU computes subset of attention heads or part of feed-forward network.
 
-Requirement: fast interconnect between GPUs. Tensor parallelism communicates at every layer — partial results must be combined before next layer can proceed. On NVLink (900 GB/s on H100), this is practical. Over PCIe (64 GB/s), communication overhead kills throughput. That is why tensor parallelism usually stays within one node with NVLink, not across nodes.
+Requirement: fast interconnect between GPUs. Tensor parallelism communicates at every layer — partial results must be combined before next layer can proceed. On NVLink (900 GB/s on H100, both directions added), this is practical. Over PCIe Gen 5 (128 GB/s, counted same way), communication overhead kills throughput. That is why tensor parallelism usually stays within one node with NVLink, not across nodes.
 
 ### Pipeline Parallelism
 
