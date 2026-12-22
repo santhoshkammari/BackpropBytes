@@ -5242,10 +5242,16 @@
        "kind": "topic",
        "id": "t318",
        "title": "Semantics and discourse",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/318-semantics-and-discourse.html",
+       "source": "content/pages/318.md",
+       "deep_dives": [
+        {
+         "title": "318 — Semantics and discourse",
+         "url": "topics/318-semantics-and-discourse.html",
+         "source": "content/topics/318-semantics-and-discourse/report.md"
+        }
+       ]
       }
      ]
     },
@@ -7683,6 +7689,7 @@
   "notes/embeddings-tokenization.html",
   "notes/the-nlp-task-landscape.html",
   "notes/text-generation-and-translation.html",
+  "learn/318-semantics-and-discourse.html",
   "notes/natural-language-processing-nice-to-know-natural-language-processing.html",
   "notes/llm-training-pretraining-scaling-fundamentals.html",
   "notes/llm-families-architecture.html",
