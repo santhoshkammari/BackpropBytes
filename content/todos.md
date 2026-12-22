@@ -229,7 +229,7 @@ Status: ✅ Done · 🟡 In progress · ⬜ Todo
 | 515 | 05 Deep Learning | Beyond the MLP — Graphs & Learnable Activations | Graph neural networks | ⬜ Todo |
 | 517 | 05 Deep Learning | Beyond the MLP — Graphs & Learnable Activations | Kolmogorov-Arnold Networks | ⬜ Todo |
 | 220 | 06 Sequence Models & Transformers | Recurrent Models: Memory Through Time | The vanilla RNN | ✅ Done |
-| 221 | 06 Sequence Models & Transformers | Recurrent Models: Memory Through Time | The gated lineage: RNN → LSTM → GRU → xLSTM | ⬜ Todo |
+| 221 | 06 Sequence Models & Transformers | Recurrent Models: Memory Through Time | The gated lineage: RNN → LSTM → GRU → xLSTM | ✅ Done |
 | 222 | 06 Sequence Models & Transformers | Recurrent Models: Memory Through Time | Putting RNNs to work | ⬜ Todo |
 | 223 | 06 Sequence Models & Transformers | Seq2Seq and the Birth of Attention | Encoder-decoder with RNNs | ⬜ Todo |
 | 224 | 06 Sequence Models & Transformers | Seq2Seq and the Birth of Attention | The attention lineage: Bahdanau → Luong → self-attention | ✅ Done |
