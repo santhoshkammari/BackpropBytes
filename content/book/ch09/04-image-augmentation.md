@@ -236,9 +236,9 @@ import albumentations as A
 
 # Cutout via Albumentations' CoarseDropout
 cutout = A.CoarseDropout(
-    max_holes=1, max_height=32, max_width=32,
-    min_holes=1, min_height=16, min_width=16,
-    fill_value=0,  # black fill — could also use mean pixel value
+    num_holes_range=(1, 1),
+    hole_height_range=(16, 32), hole_width_range=(16, 32),
+    fill=0,  # black fill — could also use mean pixel value
     p=0.5
 )
 
@@ -457,7 +457,7 @@ Pool includes AutoContrast, Equalize, Rotate, Posterize, Solarize, Color, Contra
 from torchvision.transforms import RandAugment
 import torchvision.transforms as T
 
-# RandAugment: the practical default for 2024
+# RandAugment: a simple, strong default
 transform = T.Compose([
     T.RandomResizedCrop(224),
     T.RandomHorizontalFlip(),
@@ -534,7 +534,7 @@ import albumentations as A
 
 # Detection pipeline — transforms image AND bounding boxes
 detection_transform = A.Compose([
-    A.RandomResizedCrop(640, 640, scale=(0.5, 1.0)),
+    A.RandomResizedCrop(size=(640, 640), scale=(0.5, 1.0)),
     A.HorizontalFlip(p=0.5),
     A.RandomBrightnessContrast(p=0.3),
 ], bbox_params=A.BboxParams(
@@ -545,7 +545,7 @@ detection_transform = A.Compose([
 
 # Segmentation pipeline — transforms image AND mask together
 segmentation_transform = A.Compose([
-    A.RandomResizedCrop(512, 512, scale=(0.5, 1.0)),
+    A.RandomResizedCrop(size=(512, 512), scale=(0.5, 1.0)),
     A.HorizontalFlip(p=0.5),
     A.ElasticTransform(alpha=120, sigma=6, p=0.3),
 ])
@@ -561,6 +561,8 @@ Most insidious augmentation bug: misaligned annotations. In detection, forgotten
 
 **Albumentations** = library of choice for most vision practitioners. Built on OpenCV (not PIL), 2–10× faster than torchvision transforms for complex augmentations. Natively handles bounding boxes and segmentation masks. API composes cleanly.
 
+Know its status before you install (checked December 2026). `albumentations` 2.0.8 (May 2025, MIT license) is last release, and its [repo](https://github.com/albumentations-team/albumentations) is archived. Work continues in `albumentationsx`, under AGPL-3.0 or paid license. Code on this page uses 2.0.8 names. AlbumentationsX renames many of them: `shift_limit=0.05` becomes `shift_range=(-0.05, 0.05)`, `brightness_limit=0.2` becomes `brightness_range=(-0.2, 0.2)`.
+
 Production-quality classification pipeline bringing together everything covered:
 
 ```python
@@ -569,7 +571,7 @@ from albumentations.pytorch import ToTensorV2
 
 train_transform = A.Compose([
     # Spatial — these change where pixels live
-    A.RandomResizedCrop(height=224, width=224, scale=(0.08, 1.0)),
+    A.RandomResizedCrop(size=(224, 224), scale=(0.08, 1.0)),
     A.HorizontalFlip(p=0.5),
     A.ShiftScaleRotate(shift_limit=0.05, scale_limit=0.1,
                        rotate_limit=15, p=0.5),
@@ -580,9 +582,8 @@ train_transform = A.Compose([
     A.HueSaturationValue(hue_shift_limit=10, sat_shift_limit=20,
                          val_shift_limit=20, p=0.3),
     # Regularization — these force robust feature learning
-    A.CoarseDropout(max_holes=1, max_height=32, max_width=32,
-                    min_holes=1, min_height=16, min_width=16,
-                    fill_value=0, p=0.3),
+    A.CoarseDropout(num_holes_range=(1, 1), hole_height_range=(16, 32),
+                    hole_width_range=(16, 32), fill=0, p=0.3),
 
     # Final conversion — always last
     A.Normalize(mean=[0.485, 0.456, 0.406],
