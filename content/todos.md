@@ -477,7 +477,7 @@ Status: ✅ Done · 🟡 In progress · ⬜ Todo
 | 469 | 12 MLOps | Deployment & Serving | The Kitchen Equipment — Serving Frameworks | ⬜ Todo |
 | 470 | 12 MLOps | Deployment & Serving | Shrinking the Recipe — Optimization for Production | ⬜ Todo |
 | 471 | 12 MLOps | Deployment & Serving | Packing the Kitchen Into a Box — Containerization | ⬜ Todo |
-| 472 | 12 MLOps | Deployment & Serving | Taking the Kitchen to the Customer — Edge Deployment | ⬜ Todo |
+| 472 | 12 MLOps | Deployment & Serving | Taking the Kitchen to the Customer — Edge Deployment | ✅ Done |
 | 473 | 12 MLOps | Deployment & Serving | Opening More Locations — Scaling and Auto-Scaling | ⬜ Todo |
 | 474 | 12 MLOps | Deployment & Serving | Speed of Service — Latency Optimization | ⬜ Todo |
 | 475 | 12 MLOps | Deployment & Serving | Changing the Menu Without Closing the Restaurant | ⬜ Todo |

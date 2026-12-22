@@ -7217,10 +7217,16 @@
        "kind": "topic",
        "id": "t472",
        "title": "Taking the Kitchen to the Customer — Edge Deployment",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/472-taking-the-kitchen-to-the-customer-edge-deployment.html",
+       "source": "content/pages/472.md",
+       "deep_dives": [
+        {
+         "title": "472 — Taking the Kitchen to the Customer: Edge Deployment",
+         "url": "topics/472-edge-deployment.html",
+         "source": "content/topics/472-edge-deployment/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7728,6 +7734,7 @@
   "notes/version-control-with-git.html",
   "notes/mlops.html",
   "notes/infrastructure-cloud.html",
+  "learn/472-taking-the-kitchen-to-the-customer-edge-deployment.html",
   "notes/deployment-serving.html",
   "notes/monitoring-observability.html",
   "notes/ai-engineering-with-foundation-models.html",
