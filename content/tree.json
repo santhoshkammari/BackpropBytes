@@ -5267,10 +5267,16 @@
        "kind": "topic",
        "id": "t320",
        "title": "Document Understanding: Reading the Layout",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/320-document-understanding-reading-the-layout.html",
+       "source": "content/pages/320.md",
+       "deep_dives": [
+        {
+         "title": "Document Understanding: Reading the Layout",
+         "url": "topics/t320-document-understanding.html",
+         "source": "content/topics/t320-document-understanding/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7683,6 +7689,7 @@
   "notes/embeddings-tokenization.html",
   "notes/the-nlp-task-landscape.html",
   "notes/text-generation-and-translation.html",
+  "learn/320-document-understanding-reading-the-layout.html",
   "notes/natural-language-processing-nice-to-know-natural-language-processing.html",
   "notes/llm-training-pretraining-scaling-fundamentals.html",
   "notes/llm-families-architecture.html",

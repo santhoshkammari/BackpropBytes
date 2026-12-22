@@ -325,7 +325,7 @@ Status: ✅ Done · 🟡 In progress · ⬜ Todo
 | 317 | 08 NLP & Applications | Classical Linguistics: Formal Language, Syntax, Semantics, Discourse | Syntax | ⬜ Todo |
 | 318 | 08 NLP & Applications | Classical Linguistics: Formal Language, Syntax, Semantics, Discourse | Semantics and discourse | ⬜ Todo |
 | 319 | 08 NLP & Applications | Beyond Plain Text: Speech, Layout, Vision | Multimodal NLP: Where Text Meets Vision | ⬜ Todo |
-| 320 | 08 NLP & Applications | Beyond Plain Text: Speech, Layout, Vision | Document Understanding: Reading the Layout | ⬜ Todo |
+| 320 | 08 NLP & Applications | Beyond Plain Text: Speech, Layout, Vision | Document Understanding: Reading the Layout | ✅ Done |
 | 321 | 08 NLP & Applications | Beyond Plain Text: Speech, Layout, Vision | Speech-Text Integration: Hearing Words | ⬜ Todo |
 | 322 | 09 Large Language Models | Pretraining — Data, Objective & Scaling | Orientation — the whole field in one place | ⬜ Todo |
 | 323 | 09 Large Language Models | Pretraining — Data, Objective & Scaling | Pretraining data | ⬜ Todo |
