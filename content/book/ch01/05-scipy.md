@@ -52,7 +52,7 @@ SciPy acts like translator between Python and grizzled FORTRAN engineers. You sa
 <path class="lo" d="M364,186 V220" marker-end="url(#b0105ab)"/>
 <rect class="bxo" x="16" y="222" width="448" height="32" rx="5"/>
 <text class="s" x="240" y="242.2" text-anchor="middle">NumPy array back to you</text>
-<text class="s wa" x="16" y="284">Limit: CPU only, one process, data in RAM.</text>
+<text class="s wa" x="16" y="284">Made for the CPU, one process, data in RAM.</text>
 </svg>
 <figcaption>You write one Python call; SciPy hands it to old, tuned FORTRAN code and gives back a NumPy array.</figcaption>
 </figure>
