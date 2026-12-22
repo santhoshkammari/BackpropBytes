@@ -7322,10 +7322,16 @@
        "kind": "topic",
        "id": "t482",
        "title": "The Observability Stack — Logs, Metrics, Traces for ML",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/482-the-observability-stack-logs-metrics-traces-for-ml.html",
+       "source": "content/pages/482.md",
+       "deep_dives": [
+        {
+         "title": "482 — The Observability Stack: Logs, Metrics, Traces for ML",
+         "url": "topics/t482-observability-stack.html",
+         "source": "content/topics/t482-observability-stack/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7729,6 +7735,7 @@
   "notes/mlops.html",
   "notes/infrastructure-cloud.html",
   "notes/deployment-serving.html",
+  "learn/482-the-observability-stack-logs-metrics-traces-for-ml.html",
   "notes/monitoring-observability.html",
   "notes/ai-engineering-with-foundation-models.html",
   "notes/ml-system-design.html",
