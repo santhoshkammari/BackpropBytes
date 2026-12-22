@@ -5276,10 +5276,16 @@
        "kind": "topic",
        "id": "t321",
        "title": "Speech-Text Integration: Hearing Words",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/321-speech-text-integration-hearing-words.html",
+       "source": "content/pages/321.md",
+       "deep_dives": [
+        {
+         "title": "321 — Speech-Text Integration: Hearing Words",
+         "url": "topics/t321-speech-text-integration.html",
+         "source": "content/topics/t321-speech-text-integration/report.md"
+        }
+       ]
       },
       {
        "kind": "read",
@@ -7683,6 +7689,7 @@
   "notes/embeddings-tokenization.html",
   "notes/the-nlp-task-landscape.html",
   "notes/text-generation-and-translation.html",
+  "learn/321-speech-text-integration-hearing-words.html",
   "notes/natural-language-processing-nice-to-know-natural-language-processing.html",
   "notes/llm-training-pretraining-scaling-fundamentals.html",
   "notes/llm-families-architecture.html",
