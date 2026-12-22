@@ -7400,10 +7400,16 @@
        "kind": "topic",
        "id": "t489",
        "title": "The Shift from Training to Integration",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/489-the-shift-from-training-to-integration.html",
+       "source": "content/pages/489.md",
+       "deep_dives": [
+        {
+         "title": "489 — The Shift from Training to Integration",
+         "url": "topics/489-the-shift-from-training-to-integration.html",
+         "source": "content/topics/489-the-shift-from-training-to-integration/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7730,6 +7736,7 @@
   "notes/infrastructure-cloud.html",
   "notes/deployment-serving.html",
   "notes/monitoring-observability.html",
+  "learn/489-the-shift-from-training-to-integration.html",
   "notes/ai-engineering-with-foundation-models.html",
   "notes/ml-system-design.html",
   "notes/ml-systems-production-nice-to-know-ml-systems-production.html"
