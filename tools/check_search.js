@@ -31,6 +31,8 @@ for (const word of WORDS) {
 // "Exploration" has "lora" in the middle: every real hit must stand above it
 const lora = win.bbFind("lora").rows.map(r => /\blora/i.test(r[0]) || r[4] === 1);
 if (lora.indexOf(false) >= 0 && lora.lastIndexOf(true) > lora.indexOf(false)) bad.push('"lora": a title with "lora" in the middle of a word stands above a real hit');
+// words that JavaScript objects know by themselves must count as words
+if (win.bbFind("python constructor").total > 100) bad.push('"python constructor": "constructor" is not used');
 for (const none of ["zzzz", "", " !! "]) if (win.bbFind(none).rows.length) bad.push(`"${none}" finds something`);
 
 const kb = (f, zip) => Math.round((zip ? zlib.gzipSync(read(f)).length : Buffer.byteLength(read(f))) / 1000);

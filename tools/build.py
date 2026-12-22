@@ -478,7 +478,7 @@ addEventListener('load',bbScroll);addEventListener('resize',bbScroll);document.a
 /* ---- search: search.js (the words of every page and bbFind) is loaded when the reader opens the search box ---- */
 var q=document.getElementById('q'),box=document.getElementById('sres'),asked=false;
 function load(){if(asked)return;asked=true;var s=document.createElement('script');s.src=root+'search.js?v=BUILD';
- s.onload=function(){if(document.activeElement===q)run()};
+ s.onload=function(){if(box.style.display==='block')run()};
  s.onerror=function(){asked=false;s.remove();if(q.value.trim())say('The search did not load. Type again to retry.')};
  document.head.appendChild(s)}
 function say(t){box.innerHTML='<p>'+t+'</p>';box.style.display='block';live.textContent=t}
@@ -578,7 +578,7 @@ def search_index(rows, bodies):
 SEARCH_JS = r"""
 /* bbFind(text): the pages for what the reader typed, best first. BBI is made by search_index() in tools/build.py. */
 (function(){
-var W=BBI.words.split(' '),AT=BBI.at.split(' '),R,STOP={};BBI.stop.forEach(function(w){STOP[w]=1});
+var W=BBI.words.split(' '),AT=BBI.at.split(' '),R,STOP=Object.create(null);BBI.stop.forEach(function(w){STOP[w]=1});
 function runs(s){return s.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').match(/[a-z0-9]+(?:[-\u2010-\u2013'\u2019][a-z0-9]+)*/g)||[]}
 function whole(run){return run.replace(/[^a-z0-9]/g,'')}
 function words(s){var o=[];runs(s).forEach(function(x){var b=x.match(/[a-z0-9]+/g);o=o.concat(b);if(b.length>1)o.push(whole(x))});return o}
@@ -613,7 +613,7 @@ window.bbFind=function(text){
  /* written pages, then upcoming ones; after both, the titles that have a word only in the middle of another word */
  var rank=function(i){return (got[i].m?2:0)+(R[i].k?0:1)};
  var ids=Object.keys(got).map(Number).sort(function(a,b){return rank(a)-rank(b)||got[b].s-got[a].s||a-b});
- var up=ids.filter(function(i){return !R[i].k&&!got[i].m}).slice(0,8),n=0; /* keep places for upcoming lessons in a long list */
+ var up=ids.filter(function(i){return !R[i].k&&!got[i].m}),n=0; up=up.slice(0,Math.max(8,40-(ids.length-up.length))); /* keep places for upcoming lessons in a long list */
  var show=ids.filter(function(i){return up.indexOf(i)>=0||(R[i].k||got[i].m)&&n++<40-up.length});
  return {rows:show.map(function(i){return BBI.rows[i].concat(got[i].t?1:0)}),total:ids.length}}
 })();
@@ -752,7 +752,7 @@ def page(title, body, depth, crumbs=None, toc=True, wide=False, home=False, url=
 <body><a class="skip" href="#main">skip to content</a><header class="top"><div class="in"><button class="menu" id="menu" aria-controls="side" aria-expanded="false">menu</button>
 <a class="brand" href="{up}index.html">backprop<span>bytes</span></a>
 <span class="tlinks"><a href="{up}index.html#parts">Parts</a><a href="{up}graph.html">Graph</a><a href="{up}library.html">Deep dives</a></span>
-<div class="sbox"><input id="q" placeholder="search 500+ topics  ( / )" aria-label="Search" autocomplete="off"><div class="sres" id="sres"></div></div>
+<div class="sbox"><input id="q" maxlength="200" placeholder="search 500+ topics  ( / )" aria-label="Search" autocomplete="off"><div class="sres" id="sres"></div></div>
 <button class="theme" id="theme" aria-label="Switch to light theme"><i></i></button></div></header>
 <div class="layout{' notoc' if wide or not toc else ''}"><nav id="side" aria-label="Curriculum"></nav>{main}{'' if wide or not toc else '<nav id="toc" aria-label="On this page"></nav>'}</div>
 <script src="{up}data.js?v={V}"></script><script src="{up}site.js?v={V}"></script>{MERMAID.format(up=up) if 'class="mermaid"' in body else ''}{MATH.format(up=up) if 'class="math"' in body else ''}</body></html>"""
