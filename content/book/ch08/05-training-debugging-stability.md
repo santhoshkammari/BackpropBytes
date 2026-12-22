@@ -182,11 +182,13 @@ Failure mode tells much:
 
 **Loss stuck at initial value (e.g., 0.693 for binary classification).** Model learns nothing. Common causes: gradients not flowing, maybe detached tensors, wrong dtype, or frozen parameters; optimizer not connected to model parameters; or loss function mismatched with model output format.
 
-**Loss decreases but plateaus well above zero.** Model gets some gradient signal but cannot fit batch. Maybe capacity is too low for 32 examples, though that is uncommon unless architecture is tiny. More often reason is data preprocessing bug — labels shuffled against inputs, or tokenization destroys information.
+**Loss decreases but plateaus well above zero.** Model gets some gradient signal but cannot fit batch. Maybe capacity is too low for 32 examples, though that is uncommon unless architecture is tiny. More often reason is data preprocessing bug — batch not really frozen, so labels change between steps, or tokenization destroys information (two different texts become same tokens but have different labels).
 
 **Loss immediately goes to NaN or infinity.** Numerical instability from first step. Check division by zero in custom layers, `log(0)` in losses, or absurdly high learning rate. NaN debugging comes soon.
 
-**Loss oscillates wildly without converging.** Learning rate is too high for this architecture and data. Try 10x lower. If oscillation stays, likely data-label mismatch — wrong labels or shuffled labels.
+**Loss oscillates wildly without converging.** Learning rate is too high for this architecture and data. Try 10x lower. If oscillation stays, check that batch is really frozen and labels do not change between steps.
+
+**What this test cannot catch.** Labels that are wrong but fixed. Model just memorizes them: on 32 inputs with random labels, this same LSTM reached loss below 0.001 in 60 steps. So test checks model, loss, and optimizer. Check input-label pairs by eye (Step 1 below).
 
 <figure class="dg">
 <svg viewBox="0 0 480 352" role="img" aria-label="Five small loss curves for the single-batch test: healthy falls to near zero; stuck stays at 0.693; plateau stops above zero; NaN shoots up and breaks; oscillating jumps up and down.">
@@ -207,7 +209,7 @@ Failure mode tells much:
 
 #### 🔥 Hard-Won Lesson
 
-I once wasted two days tuning hyperparameters for non-converging model. Grid search on learning rates, architectures, batch sizes. Nothing worked. Then single-batch overfit test showed loss stuck at 2.303 — exactly -log(1/10) for 10-class classification. Model guessed randomly. Real bug: DataLoader had `shuffle=True` but labels tensor was not shuffled with inputs. Two days lost. Overfit test would have caught it in 30 seconds.
+I once wasted two days tuning hyperparameters for non-converging model. Grid search on learning rates, architectures, batch sizes. Nothing worked. Loss on validation data stayed at 2.303 — exactly -log(1/10) for 10-class classification. Model guessed randomly. Then single-batch overfit test passed at once. So model, loss, and optimizer were fine, and bug had to be in data. It was: inputs got shuffled but labels tensor did not. Two days lost. Overfit test plus one look at input-label pairs finds it in minutes.
 
 ## A Systematic Debugging Flow
 
@@ -239,7 +241,7 @@ for i in range(3):
     # Does the sentiment match the label? You'd be surprised how often it doesn't.
 ```
 
-For our sentiment classifier, this check caught: tokenizer using wrong vocabulary so every word became UNK; padding token not ignored in LSTM, polluting hidden state; labels starting at 1 instead of 0, which makes CrossEntropyLoss throw index error with 2 classes or silently go off by one with 3+ classes; and sequences truncated to 10 tokens when average review had 200.
+For our sentiment classifier, this check caught: tokenizer using wrong vocabulary so every word became UNK; padding token not ignored in LSTM, polluting hidden state; labels starting at 1 instead of 0, which makes CrossEntropyLoss throw an out-of-bounds error when top label equals number of outputs, or silently go off by one when model has a spare output; and sequences truncated to 10 tokens when average review had 200.
 
 ### Step 2: Verify the Expected Initial Loss
 
@@ -255,7 +257,7 @@ Before training, weights are random, so predictions should be roughly uniform ov
 | 1000 (ImageNet) | 6.908 |
 | 30,000 (language model vocab) | 10.31 |
 
-If initial loss is far from this, something is wrong. Much lower? Model has class bias before training — maybe information leak, maybe bad last-layer bias initialization. Much higher? Loss function computes something unexpected. I once saw 47.0 initial loss on 10-class problem. Cause: model output went through softmax before CrossEntropyLoss, which already applies log-softmax internally. Double softmax compressed probabilities and made log-probability far more negative than expected.
+If initial loss is far from this, something is wrong. Much lower? Model has class bias before training — maybe information leak, maybe bad last-layer bias initialization. Much higher? Logits are too large at init (bad weight scale), or loss is scaled wrong, for example `reduction='sum'` instead of mean. Two bugs this check does **not** catch: labels off by one, and double softmax. Predictions at init are near uniform, so any label gives about log(C). Double softmax for 10 classes always gives loss between 1.46 and 2.46, and at init it sits near 2.303 too. Its damage comes later, as floor on loss: Step 5 shows it.
 
 ```python
 # Sanity check: initial loss
@@ -418,6 +420,8 @@ class FixedModel(nn.Module):
 </svg>
 <figcaption>A second softmax squashes the scores, so the true class can never get a high probability and the loss can never get low.</figcaption>
 </figure>
+
+Loss floor is exact. Inputs to second softmax lie in [0, 1], so true class can never get above e/(e + C − 1). That is 0.73 for 2 classes (loss ≥ 0.31) and 0.232 for 10 classes (loss ≥ 1.46).
 
 Sneaky bug. No crash. No NaN. Model still learns, sort of. Maybe stops around 70% accuracy on task that should reach 90%. Easy mistake: blame model size or hyperparameters and waste days. Real problem is wrong loss setup.
 
@@ -1449,7 +1453,7 @@ Debugging deep learning training is not about memorizing every failure mode. It 
 <details><summary>Answers</summary>
 
 1. Train on one fixed batch for 500-1000 steps. Loss should drop near zero (for the 2-class example, below 0.01 after 500 steps) and accuracy should reach 1.0. If not, you have a bug.
-2. `-log(1/10) = log(10) ≈ 2.303`. Much lower means class bias before training (maybe a leak or bad last-layer bias); much higher means the loss computes something unexpected, such as a double softmax.
+2. `-log(1/10) = log(10) ≈ 2.303`. Much lower means class bias before training (maybe a leak or bad last-layer bias); much higher means logits too large at init or a wrongly scaled loss (such as `reduction='sum'`). Double softmax does not show here: it hardly changes the initial loss, but later the loss cannot drop below 1.46 for 10 classes.
 3. `nn.CrossEntropyLoss` already applies log-softmax, so the loss is still valid and gradients still flow; only the landscape is distorted and accuracy drops. Return raw logits from the model.
 4. Any four of: separate Python, NumPy and PyTorch RNGs; CUDA atomic ops; cuDNN benchmark mode and non-deterministic algorithms; DataLoader worker random states; Python hash randomization.
 5. If total norm `||g||` is above `max_norm`, every gradient is scaled by `max_norm / ||g||`; otherwise nothing changes. It uses all parameters together so relative gradient sizes across layers stay the same.
