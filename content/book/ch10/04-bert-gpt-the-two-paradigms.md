@@ -545,7 +545,9 @@ GPT history shows what happens when straightforward idea gets scaled relentlessl
 
 **GPT-4** arrived in March 2023. OpenAI stopped publishing architecture details, but capabilities were clear: it processes images alongside text, passes bar exam in 90th percentile, writes sophisticated code, follows complex multi-step instructions. Credible reports say it uses mixture-of-experts architecture — multiple specialized sub-networks that activate selectively — though OpenAI has not confirmed this.
 
-Pattern across four generations matters most. GPT-1 proved pre-training works. GPT-2 proved zero-shot works. GPT-3 proved few-shot works. GPT-4 proved multimodal reasoning works. Each generation crossed threshold smaller models could not reach, regardless of clever prompting or engineering.
+Line kept moving. **GPT-4o** (May 2024) handled text, images and audio in one network. **o1** (preview September 2024) writes long chain of thought before it answers: it spends more compute at inference to get better accuracy on math, science and code. **GPT-5** (August 2025) joined fast answers and reasoning in one system, and GPT-6 models followed in September 2026.
+
+Pattern across first four generations matters most. GPT-1 proved pre-training works. GPT-2 proved zero-shot works. GPT-3 proved few-shot works. GPT-4 proved multimodal reasoning works. Each generation crossed threshold smaller models could not reach, regardless of clever prompting or engineering. o1 added fifth lesson: more compute at answer time is also way to scale.
 
 <figure class="dg">
 <svg viewBox="0 0 480 272" role="img" aria-label="Log-scale bars: GPT-1 117 million parameters in 2018, GPT-2 1.5 billion in 2019, GPT-3 175 billion in 2020, GPT-4 in 2023 with size not published. Each step unlocked fine-tuning, zero-shot, few-shot, then multimodal use.">
@@ -599,7 +601,7 @@ Classify each movie review.
 
 Model sees pattern — reviews followed by labels — and continues it. This works well, even for tasks model was never explicitly trained on.
 
-**Many-shot** — with modern context windows stretching to 100K+ tokens, you can include dozens or hundreds of examples. Performance keeps climbing with more examples, sometimes approaching accuracy of fine-tuned BERT model.
+**Many-shot** — with modern context windows stretching to 1M tokens, you can include hundreds or thousands of examples. Performance keeps climbing with more examples, sometimes approaching accuracy of fine-tuned BERT model.
 
 Why in-context learning works at all? Two competing theories. Both compelling. First: **implicit gradient descent**. Research shows Transformer attention layers can implement something mathematically similar to one gradient descent step in forward pass. Examples in prompt act like tiny training set, and model internally "fits" to them — not by changing weights, but by adjusting activations. Second: **task recognition**. Model saw thousands of task formats during pre-training (Q&A pairs, classification examples, translation pairs), and few-shot examples teach nothing new. They tell model *which existing behavior to activate*.
 
@@ -645,9 +647,9 @@ Exercise-and-nutrition analogy. For years, field kept going to gym more (bigger 
 
 Insight echoes BERT story. Remember RoBERTa? Same architecture, 10× more data, much better results. Lesson repeats: many "architectural breakthroughs" are really training-discipline breakthroughs. Data volume and training duration matter as much as parameter count.
 
-## The BERT Family Tree: RoBERTa, ALBERT, DeBERTa
+## The BERT Family Tree: RoBERTa, ALBERT, DeBERTa, ModernBERT
 
-Original BERT paper left performance on table. Not because architecture was wrong, but because training was incomplete. Several teams found this and published improvements. Three matter most. Each teaches different lesson.
+Original BERT paper left performance on table. Not because architecture was wrong, but because training was incomplete. Several teams found this and published improvements. Four matter most. Each teaches different lesson.
 
 **RoBERTa** (Robustly Optimized BERT Approach, 2019) changed nothing in architecture. Zero architectural modifications. It trained same model with better discipline: 10× more training data, removed NSP, used **dynamic masking** (re-randomize masked tokens each epoch instead of fixing mask pattern during preprocessing), larger batch sizes, and longer training. Result: massive improvements across benchmarks.
 
@@ -659,7 +661,9 @@ RoBERTa lesson is humbling. Original BERT was not trained hard enough. Architect
 
 In standard BERT, attention score between tokens i and j comes from embeddings that already combine "what token is" with "where token is." DeBERTa untangles those signals. Attention score becomes sum of three components: content-to-content (what is token i, and what is token j?), content-to-position (what is token i, and where is token j?), and position-to-content (where is token i, and what is token j?). Each component uses separate learned projections.
 
-Crude visualization: in movie review "The acting felt flat," standard attention computes "how relevant is 'flat' to 'acting'?" as one score mixing word identity and position. DeBERTa asks three separate questions: "Is concept 'flat' relevant to concept 'acting'?" (content-to-content), "Is concept 'flat' relevant to whatever is at position 2?" (content-to-position), and "Is whatever is at position 4 relevant to concept 'acting'?" (position-to-content). Then it sums three scores. Model can learn, for example, that adjectives at certain relative positions matter more than adjectives far away — separately from learning that "flat" is semantically relevant to "acting." DeBERTa surpassed human baseline on SuperGLUE, premier language understanding benchmark, and remains strongest model in BERT family. Success suggests separating "what" from "where" in attention is important architectural principle.
+Crude visualization: in movie review "The acting felt flat," standard attention computes "how relevant is 'flat' to 'acting'?" as one score mixing word identity and position. DeBERTa asks three separate questions: "Is concept 'flat' relevant to concept 'acting'?" (content-to-content), "Is concept 'flat' relevant to whatever is at position 2?" (content-to-position), and "Is whatever is at position 4 relevant to concept 'acting'?" (position-to-content). Then it sums three scores. Model can learn, for example, that adjectives at certain relative positions matter more than adjectives far away — separately from learning that "flat" is semantically relevant to "acting." DeBERTa surpassed human baseline on SuperGLUE, premier language understanding benchmark, and stayed among strongest models in BERT family for years. Success suggests separating "what" from "where" in attention is important architectural principle.
+
+**ModernBERT** (December 2024, Answer.AI and LightOn) updates encoder with ideas from newer models: rotary position embeddings, alternating local and global attention, no padding tokens, and FlashAttention. It was trained on 2 trillion tokens and reads up to 8,192 tokens, where BERT stops at 512. Lesson: encoder-only paradigm is still useful, it only needed newer parts.
 
 ## Encoder vs. Decoder: The Paradigm Comparison
 
@@ -683,9 +687,9 @@ Now practical part — differences that matter when choosing model for productio
 | **Output format** | Classification labels, token labels, spans | Free-form text (anything) |
 | **Deterministic?** | Yes, with fixed weights | Depends on sampling temperature |
 
-Hard truth for BERT paradigm: GPT-style models are becoming competitive on understanding tasks too. GPT-4 does sentiment classification, named entity recognition, and question answering through prompting — no fine-tuning, no labeled data. For many tasks, accuracy gap between prompted GPT-4 and fine-tuned DeBERTa has narrowed.
+Hard truth for BERT paradigm: GPT-style models are becoming competitive on understanding tasks too. Frontier GPT models do sentiment classification, named entity recognition, and question answering through prompting — no fine-tuning, no labeled data. For many tasks, accuracy gap between prompted GPT and fine-tuned DeBERTa has narrowed.
 
-"Narrowed" is not "gone." BERT-style models still win in some cases. Need millisecond latency? BERT processes whole input in one forward pass, while GPT generates one token at a time. Need cheap inference at scale? DistilBERT is 66 million parameters; GPT-4 is orders of magnitude larger. Need guaranteed output format? Classification head outputs exactly one of N labels. GPT can hallucinate anything. Need deterministic, reproducible results? Fine-tuned BERT with fixed weights gives same output every time. GPT with temperature sampling does not.
+"Narrowed" is not "gone." BERT-style models still win in some cases. Need millisecond latency? BERT processes whole input in one forward pass, while GPT generates one token at a time. Need cheap inference at scale? DistilBERT is 66 million parameters; frontier GPT model is orders of magnitude larger. Need guaranteed output format? Classification head outputs exactly one of N labels. GPT can hallucinate anything. Need deterministic, reproducible results? Fine-tuned BERT with fixed weights gives same output every time. GPT with temperature sampling does not.
 
 For production classification pipelines handling millions of items per hour, fine-tuned DistilBERT running at 2ms per input and costing fractions of a cent per thousand calls is still pragmatic choice.
 
@@ -693,7 +697,7 @@ For production classification pipelines handling millions of items per hour, fin
 
 In practice, strongest teams do not choose one paradigm over other. They use both, in sequence.
 
-Workflow goes like this: start with GPT for prototyping. Use prompting to test whether task is solvable — can language model distinguish positive, negative, and mixed reviews from prompt alone? If yes, use GPT to generate labeled data by classifying large batch of unlabeled examples. Then take GPT-generated labels, fine-tune small BERT-style model (DistilBERT, RoBERTa) on them, and deploy small model to production.
+Workflow goes like this: start with GPT for prototyping. Use prompting to test whether task is solvable — can language model distinguish positive, negative, and mixed reviews from prompt alone? If yes, use GPT to generate labeled data by classifying large batch of unlabeled examples. Then take GPT-generated labels, fine-tune small BERT-style model (DistilBERT, RoBERTa, ModernBERT) on them, and deploy small model to production.
 
 ```python
 # Phase 1: GPT generates labels (prototyping)
@@ -702,7 +706,8 @@ client = OpenAI()
 
 def label_with_gpt(review_text):
     response = client.chat.completions.create(
-        model="gpt-4o-mini",
+        model="gpt-6-luna",       # small model; gpt-4o-mini shuts down in January 2027
+        reasoning_effort="none",  # simple label, no long thinking needed
         messages=[{
             "role": "user",
             "content": (
@@ -710,8 +715,7 @@ def label_with_gpt(review_text):
                 "or mixed. Reply with one word only.\n\n"
                 f"Review: {review_text}"
             )
-        }],
-        temperature=0
+        }]
     )
     return response.choices[0].message.content.strip().lower()
 
