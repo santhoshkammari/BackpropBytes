@@ -7190,10 +7190,16 @@
        "kind": "topic",
        "id": "t469",
        "title": "The Kitchen Equipment — Serving Frameworks",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/469-the-kitchen-equipment-serving-frameworks.html",
+       "source": "content/pages/469.md",
+       "deep_dives": [
+        {
+         "title": "469: The Kitchen Equipment — Serving Frameworks",
+         "url": "topics/t469-serving-frameworks.html",
+         "source": "content/topics/t469-serving-frameworks/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7728,6 +7734,7 @@
   "notes/version-control-with-git.html",
   "notes/mlops.html",
   "notes/infrastructure-cloud.html",
+  "learn/469-the-kitchen-equipment-serving-frameworks.html",
   "notes/deployment-serving.html",
   "notes/monitoring-observability.html",
   "notes/ai-engineering-with-foundation-models.html",
