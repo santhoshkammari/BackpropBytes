@@ -651,7 +651,7 @@ Recount. Now ("l", "ov"), ("m", "ov"), and ("ov", "i") each appear 90 times. Thr
 
 After three merges, "loved" and "love" share token "lov". Next two merges build "mov" and "movi", shared by "movie" and "movies". Algorithm found shared stems from character frequency alone. No linguistics rules. No hand-coded verb tense logic.
 
-Number of merges is hyperparameter that controls vocabulary size. Start with ~256 base characters, add one token per merge. GPT-2 uses about 50,257 tokens. GPT-4 uses around 100,000. LLaMA 3 uses 128,000. More tokens mean shorter sequences but larger embedding table.
+Number of merges is hyperparameter that controls vocabulary size. Start with ~256 base characters, add one token per merge. GPT-2 uses 50,257 tokens. GPT-4 uses around 100,000. GPT-4o uses around 200,000. LLaMA 3 uses 128,000. More tokens mean shorter sequences but larger embedding table.
 
 Critical inference detail: BPE replays merge rules in *exact order* learned during training. It does not simply grab longest match. Merge priority list is tokenizer memory. Model must use exact tokenizer it trained with. Different merge table gives different token IDs, and embedding layer stops meaning same thing.
 
@@ -709,7 +709,7 @@ Two hyperparameters shape many downstream choices: vocabulary size and embedding
 
 If vocabulary is too small — say 4,000 tokens — common words get shredded. "Understanding" might become five tokens. Sequences grow, context window gets wasted on fragments, training slows. If vocabulary is too large — say 500,000 tokens — embedding table explodes. Each token needs dense vector, often 768 to 4,096 dimensions, so embedding layer alone can hold hundreds of millions of parameters. Rare tokens also get few training examples, so embeddings stay noisy.
 
-English-centric models often land around 30,000 to 50,000 tokens. Multilingual models go higher, around 100,000 to 256,000, because they must cover multiple scripts efficiently. Trend in 2023–2024 moved toward larger vocabularies as models grew. When rest of model has 70 billion parameters, bigger embedding table hurts less.
+English-centric models often land around 30,000 to 50,000 tokens. Multilingual models go higher, around 100,000 to 256,000, because they must cover multiple scripts efficiently. Since 2023 trend moves toward larger vocabularies as models grow. When rest of model has 70 billion parameters, bigger embedding table hurts less.
 
 ### Embedding Dimension
 
@@ -741,11 +741,11 @@ Words become vectors. Order problem remains. Transformers process tokens in para
 
 Sinusoidal encodings are fixed, not learned. Nice property: relative positions can be computed from them. PE(pos + k) can be written as linear function of PE(pos), which in theory lets model learn relative position behavior.
 
-Most modern models use **learned positional embeddings** instead: separate embedding table where each position from 0 to max\_length − 1 gets trainable vector. BERT and GPT-2 use this approach. Model learns whatever positional patterns help, without sinusoid constraint.
+BERT and GPT-2 (2018–2019) use **learned positional embeddings** instead: separate embedding table where each position from 0 to max\_length − 1 gets trainable vector. Model learns whatever positional patterns help, without sinusoid constraint.
 
-More recent models often use **Rotary Position Embeddings** (RoPE), including LLaMA. RoPE does not add positional vector. It rotates query and key vectors in attention by angle proportional to position. That naturally encodes *relative* position because angle between tokens depends on distance, not absolute index. RoPE handles long sequences better than fixed position tables and became dominant in modern LLMs.
+Most LLMs since 2023 use **Rotary Position Embeddings** (RoPE), including LLaMA, Qwen and Gemma. RoPE does not add positional vector. It rotates query and key vectors in attention by angle proportional to position. That naturally encodes *relative* position because angle between tokens depends on distance, not absolute index. RoPE handles long sequences better than fixed position tables and became dominant in modern LLMs.
 
-Regardless of method, final model input combines token embedding and positional embedding. Token embedding says *what* token is. Positional embedding says *where* token sits. Need both.
+With sinusoidal or learned positions, final model input is token embedding plus positional embedding. Token embedding says *what* token is. Positional embedding says *where* token sits. Need both. RoPE model gets token embedding alone as input, and adds *where* later, inside attention.
 
 <figure class="dg">
 <svg viewBox="0 0 480 342" role="img" aria-label="Token ids of shape T look up a token table of shape V by d, giving a T by d what tensor. Positions 0 to T minus 1 look up a position table of shape max_len by d, giving a T by d where tensor. The two are added and go to the Transformer.">

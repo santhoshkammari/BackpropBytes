@@ -20,13 +20,13 @@ flowchart LR
 
 Called it API glue. Got humbled building production LLM app. Model was easy. Everything around it — reliability, evaluation, cost, safety — that's real engineering. Here's that dive.
 
-**AI engineering**: building production systems on top of foundation models — large pretrained models like GPT-4, Claude, Gemini, Llama that already understand language, code, reasoning. Term popularized 2023–2024 when dominant mode shifted from *training* to *integrating*. No more 50,000 labeled examples and week-long training loops. Write prompt, call API, parse response. Hard part moved elsewhere.
+**AI engineering**: building production systems on top of foundation models — large pretrained models like GPT, Claude, Gemini, Qwen that already understand language, code, reasoning. Term popularized 2023–2024 when dominant mode shifted from *training* to *integrating*. No more 50,000 labeled examples and week-long training loops. Write prompt, call API, parse response. Hard part moved elsewhere.
 
 ## The Shift from Training to Integration
 
 Old ML workflow: collect data, clean, engineer features, train, evaluate, deploy, monitor, retrain on drift. Every new task: restart cycle. Sentiment classifier → gather labeled reviews. Named entity recognizer → hire annotators. Each model bespoke, trained from scratch or fine-tuned from small base.
 
-Foundation models changed economics. GPT-4 already understands sentiment. Claude already recognizes entities. Llama already writes code. Don’t train them — *talk to* them. Mental model shifts: “50,000 labeled examples” → “well-crafted prompt and right context.”
+Foundation models changed economics. GPT already understands sentiment. Claude already recognizes entities. Qwen already writes code. Don’t train them — *talk to* them. Mental model shifts: “50,000 labeled examples” → “well-crafted prompt and right context.”
 
 Shift felt disorienting. Old skills — feature engineering, loss function selection, hyperparameter tuning — suddenly less relevant for many problems. New skills: API design, retrieval systems, output validation, cost optimization. Failure modes changed too: underfitting/overfitting → hallucination and prompt injection.
 
@@ -47,7 +47,8 @@ client = OpenAI()
 
 def ask_acme_v0(question: str) -> str:
     response = client.chat.completions.create(
-        model="gpt-4o-mini",
+        model="gpt-6-luna",
+        reasoning_effort="none",
         temperature=0,
         messages=[
             {"role": "system",
@@ -60,11 +61,11 @@ def ask_acme_v0(question: str) -> str:
     return response.choices[0].message.content
 ```
 
-Working application. Specify model (`gpt-4o-mini`, cheap and fast). Set `temperature=0` for deterministic responses. Send two messages: **system message** sets AskAcme identity and rules; **user message** carries employee question. API returns completion, extract text.
+Working application. Specify model (`gpt-6-luna`, cheapest OpenAI text model in December 2026; older `gpt-4o-mini` shuts down [on 14 January 2027](https://developers.openai.com/api/docs/deprecations)). Set `temperature=0` for more stable responses. Send a temperature only with `reasoning_effort` set to `"none"`. Send two messages: **system message** sets AskAcme identity and rules; **user message** carries employee question. API returns completion, extract text.
 
 No training data. No model file on disk. No GPU. No feature engineering. Sent question in English, got answer in English. Model lives on vendor servers, pay per token — roughly per word — every request.
 
-Ask AskAcme v0 about Acme parental leave policy. Gets plausible-sounding answer. Completely fabricated. GPT-4o-mini knows nothing about Acme Corp, never saw employee handbook. Confidently hallucinates policy that sounds reasonable but is entirely wrong.
+Ask AskAcme v0 about Acme parental leave policy. Gets plausible-sounding answer. Completely fabricated. Model knows nothing about Acme Corp, never saw employee handbook. Confidently hallucinates policy that sounds reasonable but is entirely wrong.
 
 First limitation. Chef is talented but never read our recipe book. Improvising.
 
@@ -81,7 +82,8 @@ def ask_acme_v1(question: str) -> str:
     context = "\n\n".join(doc.text for doc in relevant_docs)
 
     response = client.chat.completions.create(
-        model="gpt-4o-mini",
+        model="gpt-6-luna",
+        reasoning_effort="none",
         temperature=0,
         messages=[
             {"role": "system",
@@ -103,7 +105,7 @@ AskAcme v1 makes single LLM call, has retrieval step in front. Model no longer i
 <text class="h" x="16" y="22">v0: one call</text>
 <rect class="bx" x="16" y="36" width="100" height="40" rx="6"/><text class="s" x="66" y="61" text-anchor="middle">question</text>
 <path class="ln" d="M116,56 H150" marker-end="url(#b1508a)"/>
-<rect class="bx" x="152" y="36" width="130" height="40" rx="6"/><text class="s" x="217" y="61" text-anchor="middle">gpt-4o-mini</text>
+<rect class="bx" x="152" y="36" width="130" height="40" rx="6"/><text class="s" x="217" y="61" text-anchor="middle">gpt-6-luna</text>
 <path class="lw" d="M282,56 H316" marker-end="url(#b1508c)"/>
 <rect class="bxw" x="318" y="36" width="146" height="40" rx="6"/><text class="s" x="391" y="61" text-anchor="middle">made-up policy</text>
 <line class="gr" x1="16" y1="96" x2="464" y2="96"/>
@@ -127,7 +129,7 @@ AskAcme v1 makes single LLM call, has retrieval step in front. Model no longer i
 <figcaption>RAG puts the right documents into the prompt, so the model reads instead of guessing.</figcaption>
 </figure>
 
-RAG is most common LLM application pattern in production. Over 60% of enterprise LLM deployments use some form of it. Not only pattern. Complex apps combine multiple LLM calls, tool use, orchestration logic. Main patterns, in order of complexity:
+RAG is most common LLM application pattern in production. Databricks counted it in about 60% of LLM applications ([BAIR blog, February 2024](https://bair.berkeley.edu/blog/2024/02/18/compound-ai-systems/)). Not only pattern. Complex apps combine multiple LLM calls, tool use, orchestration logic. Main patterns, in order of complexity:
 
 **Single call**: v0 pattern. One prompt in, one completion out. Good for classification, summarization, formatting — model already has needed knowledge.
 
@@ -202,9 +204,10 @@ ASK_ACME_PROMPT = {
         "- Keep answers under 200 words unless the user asks for detail.\n"
         "- Never discuss topics outside Acme Corp policies."
     ),
-    "model": "gpt-4o-mini",
+    "model": "gpt-6-luna",
+    "reasoning_effort": "none",
     "temperature": 0,
-    "last_updated": "2025-03-10",
+    "last_updated": "2026-12-22",
     "owner": "platform-team",
 }
 ```
@@ -276,7 +279,7 @@ Field hasn’t solved LLM evaluation. Current best practice: layered approach �
 
 First layer: **automated metrics**. Deterministic checks on every commit: does answer contain expected keywords? Valid JSON when requested? Under word limit? Correct format? Catches gross failures — broken formatting, refusal to answer, wildly wrong responses. Misses nuance. Response can pass every automated check and still be mediocre.
 
-Second layer: **LLM-as-Judge**. Use strong model (GPT-4o) to evaluate outputs of weaker model or previous version. Give judge rubric: rate correctness 1–5, completeness 1–5, conciseness. Scales — evaluate thousands of responses overnight. Known biases: judges prefer longer verbose answers, exhibit self-preference (GPT-4 rates GPT-4 outputs higher), can be confidently wrong about facts.
+Second layer: **LLM-as-Judge**. Use strong model to evaluate outputs of weaker model or previous version. Give judge rubric: rate correctness 1–5, completeness 1–5, conciseness. Scales — evaluate thousands of responses overnight. Known biases: judges prefer longer verbose answers, exhibit self-preference (model rates its own outputs higher), can be confidently wrong about facts.
 
 Third layer: **human evaluation**. Real people read and rate outputs. Gold standard — nothing beats human judgment. Slow, expensive, subjective. Two annotators disagree on 20–30% of cases.
 
@@ -384,9 +387,9 @@ AskAcme v1 talks to single model, single provider. In production: single point o
 ```python
 class AskAcmeRouter:
     MODELS = {
-        "fast":   {"provider": "openai",    "model": "gpt-4o-mini"},
-        "strong": {"provider": "openai",    "model": "gpt-4o"},
-        "backup": {"provider": "anthropic", "model": "claude-sonnet-4-20250514"},
+        "fast":   {"provider": "openai",    "model": "gpt-6-luna"},
+        "strong": {"provider": "openai",    "model": "gpt-6.2-sol"},
+        "backup": {"provider": "anthropic", "model": "claude-sonnet-5-6"},
     }
 
     def route(self, question: str, category: str) -> dict:
@@ -408,10 +411,10 @@ class AskAcmeRouter:
         return self.MODELS["fast"]
 ```
 
-Routing is biggest cost lever in production. 70% of AskAcme queries are simple policy lookups, all routed to GPT-4o — 15x overspend. Route to GPT-4o-mini: identical answers, fraction of cost.
+Routing is biggest cost lever in production. 70% of AskAcme queries are simple policy lookups, all routed to GPT-6.2 Sol — 20x overspend ($2 against $0.10 per million input tokens, December 2026). Route to GPT-6 Luna: same quality on simple lookups, fraction of cost.
 
 <figure class="dg">
-<svg viewBox="0 0 480 290" role="img" aria-label="The app sends every request to the gateway, which handles auth, rate limits, retries with backoff and circuit breaking. The router inside sends lookups to the fast gpt-4o-mini, complex questions to the strong gpt-4o, and falls back to a Claude Sonnet backup if OpenAI fails.">
+<svg viewBox="0 0 480 290" role="img" aria-label="The app sends every request to the gateway, which handles auth, rate limits, retries with backoff and circuit breaking. The router inside sends lookups to the fast gpt-6-luna, complex questions to the strong gpt-6.2-sol, and falls back to a Claude Sonnet backup if OpenAI fails.">
 <defs><marker id="b1508k" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker><marker id="b1508l" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker><marker id="b1508m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aho" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="16" y="22">Gateway and router</text>
 <rect class="bx" x="16" y="124" width="70" height="44" rx="6"/>
@@ -427,11 +430,11 @@ Routing is biggest cost lever in production. 70% of AskAcme queries are simple p
 <text x="192" y="204" text-anchor="middle">router</text>
 <text class="s m" x="192" y="224" text-anchor="middle">by category</text>
 <rect class="bxo" x="306" y="40" width="158" height="52" rx="6"/>
-<text x="318" y="61">fast</text><text class="s mono" x="318" y="81">gpt-4o-mini</text>
+<text x="318" y="61">fast</text><text class="s mono" x="318" y="81">gpt-6-luna</text>
 <rect class="bxa" x="306" y="118" width="158" height="52" rx="6"/>
-<text x="318" y="139">strong</text><text class="s mono" x="318" y="159">gpt-4o</text>
+<text x="318" y="139">strong</text><text class="s mono" x="318" y="159">gpt-6.2-sol</text>
 <rect class="bx dash" x="306" y="196" width="158" height="52" rx="6"/>
-<text x="318" y="217">backup</text><text class="s mono" x="318" y="237">claude-sonnet-4</text>
+<text x="318" y="217">backup</text><text class="s mono" x="318" y="237">claude-sonnet-5-6</text>
 <path class="lo" d="M260,190 L304,72" marker-end="url(#b1508m)"/>
 <path class="la" d="M260,204 L304,148" marker-end="url(#b1508l)"/>
 <path class="ln dash" d="M260,222 H304" marker-end="url(#b1508k)"/>
@@ -505,7 +508,7 @@ AskAcme v1 is already compound system: retriever + LLM. Mature version: small cl
 
 Optimizing compound system fundamentally differs from optimizing single model. AskAcme gives wrong answer — problem could be anywhere: retriever found wrong docs, re-ranker scored wrong, LLM misread context, fact-checker missed error. Debugging: pipeline investigation, not model investigation.
 
-Zaharia’s group: over 60% of production LLM apps use retrieval, 30% use multi-step chains. AI engineer question shifted from “which model?” to “how do I compose models, retrievers, tools, and logic to solve this most effectively?” System design question, not ML question. That’s where most engineering effort lives.
+Zaharia’s group (2024): 60% of LLM apps use retrieval, 30% use multi-step chains. AI engineer question shifted from “which model?” to “how do I compose models, retrievers, tools, and logic to solve this most effectively?” System design question, not ML question. That’s where most engineering effort lives.
 
 ## LLMOps vs. MLOps
 
@@ -597,7 +600,7 @@ class AskAcmeProduction:
 
 Every request flows through: input safety, classification, cache check, retrieval, routing, LLM call, output safety, caching. Each layer exists because we learned — usually in production — what happens without it.
 
-Input safety filter: employee asked AskAcme to write resignation letter, it did — passive-aggressive enough to make HR weep. Cache: API bill tripled week after launch. Router: 70% of questions answered by model that costs one-fifteenth as much. Output safety filter: you can imagine.
+Input safety filter: employee asked AskAcme to write resignation letter, it did — passive-aggressive enough to make HR weep. Cache: API bill tripled week after launch. Router: 70% of questions answered by model that costs one-twentieth as much. Output safety filter: you can imagine.
 
 Restaurant fully operational. Manager takes orders (input safety), checks specials board (cache), sends runner to pantry (retrieval), picks chef station (routing), watches chef prepare (LLM call), inspects plate before serving (output safety), notes popular dishes (caching). Lots of infrastructure around one talented chef.
 

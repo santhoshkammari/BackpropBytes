@@ -321,7 +321,7 @@ Catch: speed. Rendering one pixel needs hundreds of network evaluations along ra
 <figcaption>NeRF asks a network about hundreds of points per pixel, so it is slow; Gaussian Splatting just projects ellipsoids and blends them.</figcaption>
 </figure>
 
-Quality in 2024 rivals, sometimes beats, NeRFs while rendering orders of magnitude faster. Training is faster too — instead of gradient descent through neural network, you optimize parameters of individual Gaussians to match training views. Tradeoff: storage. Millions of Gaussians need more memory than compact neural network.
+Quality rivals, sometimes beats, NeRFs while rendering orders of magnitude faster. Training is faster too — instead of gradient descent through neural network, you optimize parameters of individual Gaussians to match training views. Tradeoff: storage. Millions of Gaussians need more memory than compact neural network.
 
 For wildlife system, 3D reconstruction lets researchers build navigable habitat models, measure terrain features, or plan camera placement from desk. Starting new 3D reconstruction project today? Begin with Gaussian Splatting.
 
