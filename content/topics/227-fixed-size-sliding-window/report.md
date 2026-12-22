@@ -11,7 +11,7 @@
 
 ## The single core idea
 
-The whole item is one observation: **a window and the next window share `k - 1` of their `k` elements**, so to update the window's aggregate (sum, min, max, count) you only need to **remove the element leaving** and **add the element entering**. "Instead of re-computing everything from scratch for each window, you **reuse** information from the previous step to keep your solution efficient." (eXpl0it_32: https://expl0it32.medium.com/mastering-the-sliding-window-technique-fixed-size-explained-with-python-6c8d25f43e85.) For a sum: `current_sum += nums[entering] - nums[leaving]`. "Instead of summing k elements for each window (which would be O(n·k)), we do constant work per window, giving us O(n) time complexity." (Hello Interview: https://www.hellointerview.com/learn/code/sliding-window/maximum-sum-of-subarrays-of-size-k.)
+The whole item is one observation: **a window and the next window share `k - 1` of their `k` elements**, so to update the window's sum or count you only need to **remove the element leaving** and **add the element entering**. (Min and max need more: when the largest element leaves, you must know the next largest. A deque keeps that, see LeetCode 239.) "Instead of re-computing everything from scratch for each window, you **reuse** information from the previous step to keep your solution efficient." (eXpl0it_32: https://expl0it32.medium.com/mastering-the-sliding-window-technique-fixed-size-explained-with-python-6c8d25f43e85.) For a sum: `current_sum += nums[entering] - nums[leaving]`. "Instead of summing k elements for each window (which would be O(n·k)), we do constant work per window, giving us O(n) time complexity." (Hello Interview: https://www.hellointerview.com/learn/code/sliding-window/maximum-sum-of-subarrays-of-size-k.)
 
 <figure class="dg">
 <svg viewBox="0 0 420 214" role="img" aria-label="Array 1, 4, 2, 10, 23, 3, 1, 0, 20 with k equal 4. The old window 1, 4, 2, 10 sums to 17. Sliding one step drops 1 and adds 23, so the new window 4, 2, 10, 23 sums to 39.">
@@ -73,14 +73,17 @@ def max_sum_sliding_window(nums, k):
         max_sum = max(max_sum, current_sum)
     return max_sum
 ```
-"It allows us to reduce time complexity **from O(n×k) to O(n)** in many cases by **avoiding redundant work**." (eXpl0it_32.) Same in four languages (Python, JavaScript, Java) with the `left`/`right` pointer form (devgenius: https://blog.devgenius.io/window-sliding-technique-find-the-maximum-sum-subarray-of-a-fixed-size-k-4d153b640562):
+"It allows us to reduce time complexity **from O(n×k) to O(n)** in many cases by **avoiding redundant work**." (eXpl0it_32.) The same idea in three languages (Python, JavaScript, Java) with the `left`/`right` pointer form (devgenius: https://blog.devgenius.io/window-sliding-technique-find-the-maximum-sum-subarray-of-a-fixed-size-k-4d153b640562):
 ```
-left = 0; right = 0; current_sum = 0
-for i in range(k): current_sum += arr[i]          # seed the window
-while right < n:
-    max_sum = max(max_sum, current_sum)
-    current_sum = current_sum - arr[left] + arr[right]
-    left += 1; right += 1
+left = 0; right = 0
+current_sum = 0; max_sum = float('-inf')
+while right < len(arr):
+    current_sum += arr[right]                     # add entering
+    if right - left + 1 == k:
+        max_sum = max(max_sum, current_sum)
+        current_sum -= arr[left]                  # remove leaving
+        left += 1
+    right += 1
 ```
 
 ## The general template (and the start/end formulation)
@@ -99,7 +102,7 @@ def sliding_window(arr):
         result = max(result, right - left + 1)
     return result
 ```
-Hello Interview writes the fixed-k case in the **`start`/`end` formulation** — the most general shape of the template (iterate `end`; once `end - start + 1 == k`, record, then *always* evict and advance `start`). Note the seed `float('-inf')`, which is correct because the constraints allow negatives (`-10,000 <= nums[i]`):
+Hello Interview writes the fixed-k case in the **`start`/`end` formulation** — the most general shape of the template (iterate `end`; once `end - start + 1 == k`, record, then evict and advance `start`). Note the seed `float('-inf')`, which is correct because the constraints allow negatives (`-10,000 <= nums[i]`):
 ```
 def max_subarray_sum(nums, k):
     max_sum = float('-inf')
@@ -109,8 +112,8 @@ def max_subarray_sum(nums, k):
         state += nums[end]
         if end - start + 1 == k:
             max_sum = max(max_sum, state)
-        state -= nums[start]
-        start += 1
+            state -= nums[start]
+            start += 1
     return max_sum
 ```
 Constraints (Hello Interview): `1 <= nums.length <= 100,000`, `-10,000 <= nums[i] <= 10,000`, `1 <= k <= nums.length`. The `-inf` seed (not `0`) is the one detail that breaks under negatives — `0` would be wrong for an all-negative array.
@@ -315,10 +318,9 @@ This is the *opener* of the Sliding Window lane. The prior items (220–226) wer
 
 ## The single fact
 
-**A fixed-size sliding window slides a constant-size window across a contiguous array/string one element at a time, and because adjacent windows share all but the entering and leaving elements, any window aggregate (sum, min, max) updates in O(1) — `add entering, subtract leaving` — turning an O(n·k) recompute into a single O(n) pass with O(1) space.** The classic problem is Maximum Sum of Subarray of Size K: seed the first window, then slide `n-k` times, tracking the running max. The seed must handle negatives (`-inf`, not `0`). The template is expand (`+= entering`) then contract (`-= leaving`, advance the left pointer) — fixed-size slides uniformly (size given), variable-size (the next item) grows/shrinks on a condition. The five pitfalls are off-by-one boundaries, forgetting to reset, inefficient full-window recomputation, overlooking variable size, and losing the O(n) complexity. It is the fixed-size half of the sliding-window family and the on-ramp into variable-size windows.
+**A fixed-size sliding window slides a constant-size window across a contiguous array/string one element at a time, and because adjacent windows share all but the entering and leaving elements, a window sum or count updates in O(1) — `add entering, subtract leaving` — turning an O(n·k) recompute into a single O(n) pass with O(1) space.** The classic problem is Maximum Sum of Subarray of Size K: seed the first window, then slide `n-k` times, tracking the running max. The seed must handle negatives (`-inf`, not `0`). The template is expand (`+= entering`) then contract (`-= leaving`, advance the left pointer) — fixed-size slides uniformly (size given), variable-size (the next item) grows/shrinks on a condition. The five pitfalls are off-by-one boundaries, forgetting to reset, inefficient full-window recomputation, overlooking variable size, and losing the O(n) complexity. It is the fixed-size half of the sliding-window family and the on-ramp into variable-size windows.
 
 ## What is still missing
-- A **per-window numeric table** for the maximum-sum trace (the 5-window sum list is derived above; a full step table is a lab exercise). (Lab work.)
 - **Fixed-size non-sum aggregates** (max/min/first-negative in every window, LeetCode 239 Sliding Window Maximum) — named in eXpl0it_32's "What Next" but not solved here. (Next lane.)
 - The next item: 228 onward (variable-size sliding window).
 
