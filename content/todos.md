@@ -490,7 +490,7 @@ Status: ✅ Done · 🟡 In progress · ⬜ Todo
 | 482 | 12 MLOps | Monitoring, Drift & Observability | The Observability Stack — Logs, Metrics, Traces for ML | ⬜ Todo |
 | 483 | 12 MLOps | Monitoring, Drift & Observability | Shadow Mode and the Champion-Challenger Pattern | ⬜ Todo |
 | 484 | 12 MLOps | Monitoring, Drift & Observability | Retraining Triggers — When to Pull the Lever | ⬜ Todo |
-| 485 | 12 MLOps | Monitoring, Drift & Observability | Debugging Production Models — The Investigation Playbook | ⬜ Todo |
+| 485 | 12 MLOps | Monitoring, Drift & Observability | Debugging Production Models — The Investigation Playbook | ✅ Done |
 | 486 | 12 MLOps | Monitoring, Drift & Observability | Choosing Your Tools | ⬜ Todo |
 | 487 | 12 MLOps | Monitoring, Drift & Observability | The AI Incident Database | ⬜ Todo |
 | 488 | 12 MLOps | Monitoring, Drift & Observability | Chaos Engineering for ML | ⬜ Todo |
