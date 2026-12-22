@@ -58,7 +58,7 @@ The 46 topics in parts 01 and 02 that already had a short page are upgraded last
 - [ ] **236** Looking inside: probing and interpretability · written 2026-12-22 · reviewed 2026-12-22 (3 rounds) · merged 2026-12-22 [#716](https://github.com/santhoshkammari/BackpropBytes/pull/716) · still to pass: live
 - [ ] **237** Decoder family: GPT-1 → GPT-2 → GPT-3 → GPT-4 · first draft in [#281](https://github.com/santhoshkammari/BackpropBytes/pull/281)
 - [x] **238** Encoder-decoder family: T5 → mT5 / FLAN-T5 → UL2 → T5Gemma · written 2026-12-22 · reviewed 2026-12-22 (2 rounds) · merged 2026-12-22 [#714](https://github.com/santhoshkammari/BackpropBytes/pull/714) · live 2026-12-22
-- [ ] **239** Choosing a paradigm · written 2026-12-22 · reviewed 2026-12-22 (3 rounds) · merged 2026-12-22 · still to pass: live
+- [ ] **239** Choosing a paradigm · written 2026-12-22 · reviewed 2026-12-22 (3 rounds) · merged 2026-12-22 [#717](https://github.com/santhoshkammari/BackpropBytes/pull/717) · still to pass: live
 - [x] **240** Decoding strategies · written 2026-12-22 · reviewed 2026-12-22 (2 rounds) · merged 2026-12-22 [#707](https://github.com/santhoshkammari/BackpropBytes/pull/707) · live 2026-12-22
 
 ### Efficient Attention and Long Context
