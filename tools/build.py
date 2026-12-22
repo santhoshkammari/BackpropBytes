@@ -468,7 +468,8 @@ window.BBMERMAID=function(){var d=th()==='dark';return {startOnLoad:false,securi
  secondaryColor:d?'#1a1e24':'#e3dbc9',tertiaryColor:d?'#13161c':'#ece4d4',lineColor:d?'#928374':'#665c54',textColor:d?'#ebdbb2':'#282828',
  mainBkg:d?'#13161c':'#ded5c2',nodeBorder:d?'#2c323c':'#bdae93',clusterBkg:d?'#101318':'#ece4d4',clusterBorder:d?'#2c323c':'#bdae93',
  edgeLabelBackground:d?'#0c0e12':'#f4eee2',actorBkg:d?'#13161c':'#ded5c2',actorBorder:'#f87f4a',noteBkgColor:d?'#1a1e24':'#e3dbc9',noteTextColor:d?'#ebdbb2':'#282828'}}};
-var here=location.pathname.replace(/\/index\.html$/,'/');
+/* a page that is not in the sidebar (a deep dive) names the place it belongs to */
+var at=document.documentElement.getAttribute('data-nav'),here=at?abs(at):location.pathname.replace(/\/index\.html$/,'/');
 function abs(u){var a=document.createElement('a');a.href=root+u;return a.pathname.replace(/\/index\.html$/,'/')}
 function e(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;')}
 /* ---- sidebar ---- */
@@ -495,7 +496,7 @@ if(side){
  side.innerHTML=h;
  var d=document.getElementById('donly');try{d.checked=localStorage.getItem('bb-donly')==='1'}catch(x){}side.classList.toggle('doneonly',d.checked);
  d.addEventListener('change',function(){try{localStorage.setItem('bb-donly',d.checked?'1':'0')}catch(x){}side.classList.toggle('doneonly',d.checked)});
- var c=side.querySelector('.cur');if(c)c.scrollIntoView({block:'center'});
+ var c=side.querySelector('.cur');if(c){if(at)c.setAttribute('aria-current','true');c.scrollIntoView({block:'center'})}
  var m=document.getElementById('menu'),isOpen=function(){return document.body.classList.contains('navopen')};
  var nav=function(o){document.body.classList.toggle('navopen',o);m.setAttribute('aria-expanded',o)};
  m.addEventListener('click',function(){nav(!isOpen())});
@@ -656,9 +657,10 @@ def report_link(title, url, source):
     return f'<a class="report" href="{esc(REPO + "/issues/new?" + urlencode({k: v for k, v in q.items() if v}, quote_via=quote))}">report a mistake on this page</a>'
 
 
-def page(title, body, depth, crumbs=None, toc=True, wide=False, home=False, url=None, desc=None, source=""):
+def page(title, body, depth, crumbs=None, toc=True, wide=False, home=False, url=None, desc=None, source="", nav=None):
     # url: the address of the page from the site root. A page without one (404) stays out of the sitemap.
     # source: the file in the repo that holds its text (for the "report a mistake" link).
+    # nav: for a page that is not in the sidebar, the address there that it belongs to (the "you are here" mark).
     up = "../" * depth
     desc = desc or describe(title, body)
     meta = f'<meta name="description" content="{esc(desc)}">\n' + (head_meta("BackpropBytes" if home else title, desc, url, home) if url else "")
@@ -670,7 +672,7 @@ def page(title, body, depth, crumbs=None, toc=True, wide=False, home=False, url=
             '<a href="%s%s">%s</a>' % (up, u, esc(n)) if u else esc(n) for n, u in crumbs) + "</div>"
     main = f'<main id="main" style="max-width:none;padding:0">{body}</main>' if wide else \
         f'<main id="main"{cls}>{cr}{body}<footer>backpropbytes · ai from zero to hero, one topic at a time.<br>{report_link(title, url, source)} (on GitHub)</footer></main>'
-    return f"""<!doctype html><html lang="en" data-root="{up}"><head><meta charset="utf-8">
+    return f"""<!doctype html><html lang="en" data-root="{up}"{f' data-nav="{esc(nav)}"' if nav else ""}><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230c0e12'/%3E%3Ctext x='16' y='22' font-family='monospace' font-size='15' text-anchor='middle' fill='%23f87f4a'%3Ebb%3C/text%3E%3C/svg%3E">
 <title>{"BackpropBytes · AI from zero to hero" if home else esc(title) + " · BackpropBytes"}</title>
@@ -861,7 +863,8 @@ for dv in dives:
     prev = (sib[j - 1]["title"], sib[j - 1]["url"]) if j else None
     nxt = (sib[j + 1]["title"], sib[j + 1]["url"]) if j + 1 < len(sib) else None
     art = re.sub(r'<a href="(?!https?:)[^"]*\.md">(.*?)</a>', r"\1", md_html(study_log(dv["text"])))  # source notes are not published
-    write(dv["url"], page(dv["title"], head + "<article>" + art + "</article>" + pn(prev, nxt, 1), 1, crumbs, url=dv["url"], source=dv["source"]))
+    write(dv["url"], page(dv["title"], head + "<article>" + art + "</article>" + pn(prev, nxt, 1), 1, crumbs, url=dv["url"], source=dv["source"],
+                          nav=by_id[dv["topic"]]["url"] if dv["topic"] and by_id[dv["topic"]]["url"] else part_url[dv["part"]]))
 
 # ---------------- syllabus pages ----------------
 plain_part = lambda p: re.sub(r"^\d+\s+", "", p)  # "05 Deep Learning" -> "Deep Learning"
