@@ -4065,9 +4065,9 @@
        "kind": "topic",
        "id": "t221",
        "title": "The gated lineage: RNN → LSTM → GRU → xLSTM",
-       "status": "up",
-       "url": null,
-       "source": null,
+       "status": "done",
+       "url": "learn/221-the-gated-lineage-rnn-lstm-gru-xlstm.html",
+       "source": "content/pages/221.md",
        "deep_dives": []
       },
       {
@@ -7825,6 +7825,7 @@
   "notes/scaling-efficiency.html",
   "notes/training-deep-networks-nice-to-know-training-deep-networks.html",
   "learn/220-the-vanilla-rnn.html",
+  "learn/221-the-gated-lineage-rnn-lstm-gru-xlstm.html",
   "notes/recurrent-models-rnn-lstm-gru.html",
   "learn/224-the-attention-lineage-bahdanau-luong-self-attention.html",
   "notes/seq2seq-the-birth-of-attention.html",
