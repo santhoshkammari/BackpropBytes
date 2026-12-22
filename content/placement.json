@@ -116,6 +116,7 @@
   "ch16/06-nice-to-know": "11 | Trustworthy ML"
  },
  "guides": {
+  "interview-bank-12": "12 | System Design",
   "vllm": "09 | Inference & Serving"
  }
 }
