@@ -293,7 +293,7 @@ main.home{max-width:none;padding:0 0 88px}
  header.top .in:has(.sbox:focus-within) .brand{display:none}
  .sbox{position:static;min-width:0}.sres{left:var(--gutter);right:var(--gutter);top:50px}#side{top:54px;height:calc(100vh - 54px)}
  ul.rows .b{white-space:normal;flex:0 0 auto;max-width:45%;overflow-wrap:anywhere}ul.rows li span:not(.n):not(.b){min-width:0;overflow-wrap:anywhere}
- .pn{flex-direction:column}.pn a.nx{text-align:left}}
+ nav.pn{flex-direction:column}nav.pn a.nx{text-align:left}}
 /* type */
 .crumb{font-size:12px;color:var(--mut);margin-bottom:10px;text-transform:lowercase}.crumb a{color:var(--mut)}
 h1{font:400 clamp(36px,4.4vw,58px)/1.05 var(--serif);letter-spacing:-.025em;margin:.1em 0 .35em;overflow-wrap:anywhere}
