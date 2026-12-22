@@ -6307,7 +6307,13 @@
    "title": "11 Retrieval, Search & Generative Models",
    "url": "parts/11-retrieval-search-generative-models.html",
    "syllabus": "syllabus/11-retrieval-search-generative-models.html",
-   "deep_dives": [],
+   "deep_dives": [
+    {
+     "title": "Interview question bank: Part 11 Retrieval, Search & Generative Models",
+     "url": "topics/interview-11-retrieval-search-generative-models.html",
+     "source": "content/topics/interview-11-retrieval-search-generative-models/report.md"
+    }
+   ],
    "sections": [
     {
      "id": "s11_0",
