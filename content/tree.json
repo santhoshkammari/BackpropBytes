@@ -7181,10 +7181,16 @@
        "kind": "topic",
        "id": "t468",
        "title": "When Does the Cooking Happen? — Batch vs. Real-Time vs. Streaming",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/468-when-does-the-cooking-happen-batch-vs-real-time-vs-streaming.html",
+       "source": "content/pages/468.md",
+       "deep_dives": [
+        {
+         "title": "468 — When Does the Cooking Happen? Batch vs. Real-Time vs. Streaming",
+         "url": "topics/t468-batch-vs-real-time-vs-streaming.html",
+         "source": "content/topics/t468-batch-vs-real-time-vs-streaming/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7728,6 +7734,7 @@
   "notes/version-control-with-git.html",
   "notes/mlops.html",
   "notes/infrastructure-cloud.html",
+  "learn/468-when-does-the-cooking-happen-batch-vs-real-time-vs-streaming.html",
   "notes/deployment-serving.html",
   "notes/monitoring-observability.html",
   "notes/ai-engineering-with-foundation-models.html",
