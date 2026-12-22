@@ -4357,9 +4357,9 @@
        "kind": "topic",
        "id": "t246",
        "title": "Serving: making decode fast",
-       "status": "up",
-       "url": null,
-       "source": null,
+       "status": "done",
+       "url": "learn/246-serving-making-decode-fast.html",
+       "source": "content/pages/246.md",
        "deep_dives": []
       },
       {
@@ -7854,6 +7854,7 @@
   "learn/243-linear-attention-and-the-recurrent-revival-linear-retnet-rwkv-ssms-hybrids.html",
   "learn/244-exact-but-io-aware-flashattention-1-2-3-4.html",
   "learn/245-kv-cache-and-head-sharing-mha-mqa-gqa-mla.html",
+  "learn/246-serving-making-decode-fast.html",
   "notes/state-space-models-mamba.html",
   "notes/interpretability-efficient-architectures.html",
   "notes/sequence-models-attention-nice-to-know-the-transformer-variant-zoo.html",

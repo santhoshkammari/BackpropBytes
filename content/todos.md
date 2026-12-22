@@ -254,7 +254,7 @@ Status: ✅ Done · 🟡 In progress · ⬜ Todo
 | 243 | 06 Sequence Models & Transformers | Efficient Attention and Long Context | Linear attention and the recurrent revival: linear → RetNet / RWKV → SSMs → hybrids | ✅ Done |
 | 244 | 06 Sequence Models & Transformers | Efficient Attention and Long Context | Exact but IO-aware: FlashAttention 1 → 2 → 3 → 4 | ✅ Done |
 | 245 | 06 Sequence Models & Transformers | Efficient Attention and Long Context | KV cache and head sharing: MHA → MQA → GQA → MLA | ✅ Done |
-| 246 | 06 Sequence Models & Transformers | Efficient Attention and Long Context | Serving: making decode fast | ⬜ Todo |
+| 246 | 06 Sequence Models & Transformers | Efficient Attention and Long Context | Serving: making decode fast | ✅ Done |
 | 247 | 06 Sequence Models & Transformers | Efficient Attention and Long Context | Long context | ⬜ Todo |
 | 248 | 06 Sequence Models & Transformers | Efficient Attention and Long Context | Recent architecture tweaks (2024–26 papers) | ⬜ Todo |
 | 249 | 06 Sequence Models & Transformers | Conditional Compute, Merging and Compression | Mixture of Experts lineage: Switch → Mixtral → DeepSeekMoE | ⬜ Todo |
