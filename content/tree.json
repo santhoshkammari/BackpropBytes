@@ -6933,10 +6933,16 @@
        "kind": "topic",
        "id": "t448",
        "title": "How data moves: batch, streaming, transforms",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/448-how-data-moves-batch-streaming-transforms.html",
+       "source": "content/pages/448.md",
+       "deep_dives": [
+        {
+         "title": "448 — How data moves: batch, streaming, transforms",
+         "url": "topics/t448-how-data-moves-batch-streaming-transforms.html",
+         "source": "content/topics/t448-how-data-moves-batch-streaming-transforms/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7723,6 +7729,7 @@
   "notes/ml-security.html",
   "notes/safety-governance.html",
   "notes/responsible-ai-ethics-nice-to-know-responsible-ai-ethics.html",
+  "learn/448-how-data-moves-batch-streaming-transforms.html",
   "notes/data-infrastructure.html",
   "notes/model-development.html",
   "notes/version-control-with-git.html",
