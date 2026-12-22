@@ -1446,6 +1446,35 @@
        "url": "notes/data-visualization.html",
        "old_url": "book/ch01-06-data-visualization.html",
        "source": "content/book/ch01/06-data-visualization.md"
+      },
+      {
+       "kind": "guide",
+       "id": "guide-interview-bank-01",
+       "title": "Interview Question Bank: Part 01 Python & Scientific Computing",
+       "url": "interview-bank-01/index.html",
+       "source": "content/deepdives/interview-bank-01",
+       "pages": [
+        {
+         "title": "Band A — Language, text and the object model",
+         "url": "interview-bank-01/02-language-text-object-model.html"
+        },
+        {
+         "title": "Band B — Functions, concurrency and training data",
+         "url": "interview-bank-01/03-functions-concurrency.html"
+        },
+        {
+         "title": "Band C — NumPy, math and numerics",
+         "url": "interview-bank-01/04-numpy-math-numerics.html"
+        },
+        {
+         "title": "Band D — pandas, SQL and production design",
+         "url": "interview-bank-01/05-pandas-sql-production.html"
+        },
+        {
+         "title": "The whole guide on one page",
+         "url": "interview-bank-01/all.html"
+        }
+       ]
       }
      ]
     }
@@ -7604,6 +7633,11 @@
   "learn/35-plotting-matplotlib-seaborn-plotly.html",
   "learn/36-sql-for-ml.html",
   "notes/data-visualization.html",
+  "interview-bank-01/index.html",
+  "interview-bank-01/02-language-text-object-model.html",
+  "interview-bank-01/03-functions-concurrency.html",
+  "interview-bank-01/04-numpy-math-numerics.html",
+  "interview-bank-01/05-pandas-sql-production.html",
   "learn/37-big-o-big-theta-big-omega-notation.html",
   "learn/38-recursion-call-stack-iterative-vs-recursive.html",
   "learn/39-reading-constraints-to-guess-complexity.html",
