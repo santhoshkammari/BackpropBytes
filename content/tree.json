@@ -7277,10 +7277,16 @@
        "kind": "topic",
        "id": "t477",
        "title": "The Silent Failure Problem",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/477-the-silent-failure-problem.html",
+       "source": "content/pages/477.md",
+       "deep_dives": [
+        {
+         "title": "477 — The Silent Failure Problem",
+         "url": "topics/t477-the-silent-failure-problem.html",
+         "source": "content/topics/t477-the-silent-failure-problem/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7729,6 +7735,7 @@
   "notes/mlops.html",
   "notes/infrastructure-cloud.html",
   "notes/deployment-serving.html",
+  "learn/477-the-silent-failure-problem.html",
   "notes/monitoring-observability.html",
   "notes/ai-engineering-with-foundation-models.html",
   "notes/ml-system-design.html",
