@@ -4330,9 +4330,9 @@
        "kind": "topic",
        "id": "t243",
        "title": "Linear attention and the recurrent revival: linear → RetNet / RWKV → SSMs → hybrids",
-       "status": "up",
-       "url": null,
-       "source": null,
+       "status": "done",
+       "url": "learn/243-linear-attention-and-the-recurrent-revival-linear-retnet-rwkv-ssms-hybrids.html",
+       "source": "content/pages/243.md",
        "deep_dives": []
       },
       {
@@ -7850,6 +7850,7 @@
   "notes/bert-gpt-the-two-paradigms.html",
   "learn/241-the-quadratic-wall.html",
   "learn/242-sparse-attention-lineage-fixed-patterns-lsh-sliding-window-learned-sparse.html",
+  "learn/243-linear-attention-and-the-recurrent-revival-linear-retnet-rwkv-ssms-hybrids.html",
   "notes/state-space-models-mamba.html",
   "notes/interpretability-efficient-architectures.html",
   "notes/sequence-models-attention-nice-to-know-the-transformer-variant-zoo.html",
