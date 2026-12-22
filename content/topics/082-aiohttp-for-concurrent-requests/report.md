@@ -7,7 +7,7 @@
 
 ## What we are looking at
 
-aiohttp is the async HTTP client: the equivalent of `requests` but driven by the event loop. A single `aiohttp.ClientSession` is the primary interface — it stores cookies and shares the event loop and connections for all requests. Each request is a coroutine: `async with session.get(url) as response: await response.text()`. Many requests run concurrently with `asyncio.gather`, which schedules all of them and returns all results as a list. The quantitative evidence is clear: fetching 10 URLs synchronously took 2 minutes 45.54 seconds; fetching them with aiohttp took 3.48 seconds — "In synchronous client they would be blocking and waiting, your machine would simply stay idle for this time. Async client does not waste time, when something is delayed it simply does something else." At extreme scale you must limit parallel connections: 10k requests without a limit hit `OSError: [Errno 24] Too many open files`; `asyncio.Semaphore` caps the concurrency and makes 10k in 23 seconds and 100k in about 54 seconds.
+aiohttp is the async HTTP client: the equivalent of `requests` but driven by the event loop. A single `aiohttp.ClientSession` is the primary interface — it stores cookies and shares the event loop and connections for all requests. Each request is a coroutine: `async with session.get(url) as response: await response.text()`. Many requests run concurrently with `asyncio.gather`, which schedules all of them and returns all results as a list. The quantitative evidence is clear: fetching 100 URLs synchronously took 2 minutes 45.54 seconds; fetching them with aiohttp took 3.48 seconds — "In synchronous client they would be blocking and waiting, your machine would simply stay idle for this time. Async client does not waste time, when something is delayed it simply does something else." At extreme scale you must limit parallel connections: 10k requests without a limit hit `OSError: [Errno 24] Too many open files`; `asyncio.Semaphore` caps the concurrency and makes 10k in 23 seconds and 100k in about 56 seconds.
 
 ---
 
@@ -120,7 +120,7 @@ aiohttp is the async HTTP client: the equivalent of `requests` but driven by the
 - "If you have 10 URLs each taking 1 second, gather fetches all 10 in approximately 1 second total. This is the exact pattern used in web scrapers, API aggregators, and microservice clients."
 - "You can check 100 URLs in the time it normally takes to check one. This is a real production tool. Monitoring systems, uptime checkers, and CI pipelines all work this way."
 - "Your challenge, build an async rate limiter. Step one, create a semaphore with a trio.Semaphore of n. Step two, use async with semaphore inside your fetch coroutine. Step three, the semaphore limits concurrent requests to n at a time."
-- "This is a real pattern. APIs have rate limits. Databases have connection limits. trio.Semaphore is how you respect those limits while still running as fast as possible."
+- "This is a real pattern. APIs have rate limits. Databases have connection limits. trio.Semaphore is how you respect those limits while still running as fast as possible." (With aiohttp use `asyncio.Semaphore`, because aiohttp runs on asyncio, not on trio.)
 
 ## The single fact
 

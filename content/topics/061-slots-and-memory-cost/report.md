@@ -58,8 +58,8 @@ Every Python instance stores its attributes in a dynamic `__dict__`. `__slots__`
 - "Eliminates the per-instance `__dict__`, reducing memory by 30–50% for classes with few attributes — the saving grows with the number of instances."
 - **Inheritance rule:** "Slots only eliminate `__dict__` if every class in the inheritance chain declares `__slots__`. If any ancestor does not, the `__dict__` is re-introduced."
 - `weakref` support is lost unless `"__weakref__"` is added to `__slots__`.
-- **The pickle interaction:** slotted objects "require extra handling for pickling (you need `__getstate__` and `__setstate__`)."
-- **When NOT to use slots:** few instances; pickling without `__getstate__`/`__setstate__`; subclasses need to add attributes; multiple inheritance; `dataclasses`/`attrs`/`Pydantic` (3.10+ `dataclasses(slots=True)` handles it).
+- **The pickle interaction:** the source says that slotted objects need `__getstate__` and `__setstate__` for pickling. That is true only for pickle protocols 0 and 1. The default protocol of Python 3 pickles slotted objects without extra code.
+- **When NOT to use slots:** few instances; subclasses need to add attributes; multiple inheritance; `dataclasses`/`attrs`/`Pydantic` (3.10+ `dataclasses(slots=True)` handles it).
 
 <figure class="dg">
 <svg viewBox="0 0 480 262" role="img" aria-label="Left: Base has no __slots__, Child declares __slots__ = ('x',), and a Child instance still has a __dict__. Right: Base declares __slots__ = () and Child declares __slots__ = ('x',), so a Child instance has no __dict__.">
@@ -108,7 +108,7 @@ Every Python instance stores its attributes in a dynamic `__dict__`. `__slots__`
 
 - "Slots can be used to make classes faster and use less memory." Dataclasses are regular classes, so `__slots__` works on them.
 - `@dataclass class SlotPosition: __slots__ = ['name', 'lon', 'lat']`.
-- Pympler: `asizeof.asizesof(simple, slot)` → (440, 248) — the slotted instance is less than half the size.
+- Pympler: `asizeof.asizesof(simple, slot)` → (440, 248) — the slotted instance is 56% of the size.
 - timeit: `slot.name` → 0.0588 s, `simple.name` → 0.0921 s. "In this particular example, the slot class is about 35% faster."
 - The 3.10+ shortcut: `@dataclass(frozen=True, slots=True)`.
 
@@ -142,7 +142,7 @@ Every Python instance stores its attributes in a dynamic `__dict__`. `__slots__`
 
 ## The single fact
 
-`__slots__` trades flexibility for memory: the per-instance `__dict__` (112→504 bytes in a two-attribute example, 248→440 in a dataclass) is replaced by a fixed slots array, so the class can hold thousands of instances in a reasonable footprint, at the cost of requiring `__slots__` on every class in an inheritance chain and `__getstate__`/`__setstate__` for pickling.
+`__slots__` trades flexibility for memory: the per-instance `__dict__` (112→504 bytes in a two-attribute example, 248→440 in a dataclass) is replaced by a fixed slots array, so the class can hold thousands of instances in a reasonable footprint, at the cost of requiring `__slots__` on every class in an inheritance chain.
 
 ## Source list
 

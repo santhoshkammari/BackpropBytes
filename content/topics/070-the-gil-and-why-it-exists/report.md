@@ -7,7 +7,7 @@
 
 ## What we are looking at
 
-The Global Interpreter Lock is a mutex inside the CPython interpreter that allows only one thread to execute Python bytecode at a time. It exists because CPython's memory management is reference counting: every Python object has a reference count, and two threads incrementing or decrementing the same count at the same time corrupt it, leading to double-free errors or memory leaks. The alternative to the GIL was locking every object operation, so CPython designers chose one global lock instead of many tiny blocks — simplifying memory management, garbage collection, C-extension APIs, and interpreter correctness. Removing the GIL means building a complete new interpreter. The lock can be escaped in three ways: threads release it while waiting on I/O, well-written C extensions release it during computation, and multiprocessing gives each process its own GIL.
+The Global Interpreter Lock is a mutex inside the CPython interpreter that allows only one thread to execute Python bytecode at a time. It exists because CPython's memory management is reference counting: every Python object has a reference count, and two threads incrementing or decrementing the same count at the same time corrupt it, leading to double-free errors or memory leaks. The alternative to the GIL was locking every object operation, so CPython designers chose one global lock instead of many tiny blocks — simplifying memory management, garbage collection, C-extension APIs, and interpreter correctness. Removing the GIL needs deep changes in the interpreter, so it is still an optional build (since Python 3.13). The lock can be escaped in three ways: threads release it while waiting on I/O, well-written C extensions release it during computation, and multiprocessing gives each process its own GIL.
 
 <figure class="dg">
 <svg viewBox="0 0 480 290" role="img" aria-label="Reference count starts at 1. Thread A reads 1, thread B reads 1, A writes 2, B writes 2. The count should be 3 but is 2. A lost add makes the count too low and the object is freed early; a lost subtract makes it too high and it leaks.">
@@ -100,7 +100,7 @@ The Global Interpreter Lock is a mutex inside the CPython interpreter that allow
 
 ## The single fact
 
-The GIL is CPython's answer to the hard problem of reference counting: preventing multiple threads from corrupting reference counts simultaneously. It costs parallelism on a single core but simplifies the interpreter, and the escape path is I/O waits, C extensions, and multiprocessing.
+The GIL is CPython's answer to the hard problem of reference counting: preventing multiple threads from corrupting reference counts simultaneously. It costs parallelism across cores but simplifies the interpreter, and the escape path is I/O waits, C extensions, and multiprocessing.
 
 ## Source list
 
