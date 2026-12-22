@@ -28,7 +28,7 @@ Imagine training small language model for recipe website. Want completions like 
 
 For tiny recipe model, maybe scrape three cooking blogs. Get maybe 10,000 sentences. Real LLM uses same answer — scrape web — but at hard-to-grasp scale. Primary source for most open LLMs is **Common Crawl**, nonprofit crawling web monthly since 2008. Each monthly snapshot is tens of terabytes of raw HTML. All of it. News articles, blog posts, forum threads, product listings, cookie consent banners, spam, astonishing number of pages made only of phrase “lorem ipsum.”
 
-Common Crawl alone gives hundreds of trillions of words. Raw web text is flood river: water, driftwood, plastic bags, occasional shopping cart. First look at raw Common Crawl surprised me. Huge amount is garbage. Not edge-case garbage. *Majority* garbage.
+Common Crawl alone holds about 130 trillion tokens ([Villalobos et al., 2024](https://arxiv.org/pdf/2211.04325)). Raw web text is flood river: water, driftwood, plastic bags, occasional shopping cart. First look at raw Common Crawl surprised me. Huge amount is garbage. Not edge-case garbage. *Majority* garbage.
 
 Major open pretraining datasets use different ways to tame flood:
 
@@ -586,7 +586,7 @@ print(f"≈{n/1e9:.1f}B params, ≈{d/1e9:.0f}B tokens")
 
 Chinchilla changed *how* labs allocate compute. It also exposed looming problem: training data may run out.
 
-A 1-trillion-parameter model, by Chinchilla rule, needs 20 trillion tokens. Entire publicly available internet — Common Crawl, books, code, Wikipedia, everything — is estimated at 5 to 15 trillion tokens of reasonable quality. We are already scraping edges.
+A 1-trillion-parameter model, by Chinchilla rule, needs 20 trillion tokens. How much is there? [Villalobos et al.](https://arxiv.org/pdf/2211.04325) estimate about 510 trillion tokens on indexed web. After removing copies and poor text, and counting some reuse of good text, about 400 trillion remain useful. Their median year for using it all up is 2028, if training sets keep growing at same pace.
 
 This “data wall” drove several responses. Meta’s LLaMA deliberately over-trains: LLaMA-7B trained on 1 trillion tokens, roughly 7× Chinchilla-optimal amount. Reason is pragmatic. Chinchilla optimizes training compute, but inference cost depends on model *size*, not training duration. Smaller model trained longer is cheaper to deploy. When serving millions of users, few extra training weeks pay back many times in cheaper inference.
 
