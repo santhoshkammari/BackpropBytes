@@ -86,7 +86,7 @@ FP16 solves memory and compute at most of the cost — but it cannot represent t
 
 ### Source 3: https://mbrenndoerfer.com/writing/mixed-precision-training-fp16-bf16-loss-scaling — Brenndoerfer, 2026
 **URL:** https://mbrenndoerfer.com/writing/mixed-precision-training-fp16-bf16-loss-scaling
-- "The answer to the floating point stability question is that range, not precision, is the most critical property. FP16 has 5 bits of mantissa, FP32 has 23."
+- "The answer to the floating point stability question is that range, not precision, is the most critical property." FP16 has 10 mantissa bits and 5 exponent bits, FP32 has 23 and 8.
 - "Any gradient that overflows FP16's range becomes Inf or NaN. The entire training step is then corrupted. The problem is compounded for deep networks: a loss that is 100x too small will underflow to 0. There's no recovery."
 - "Dynamic loss scaling involves starting with a large S and reducing it if overflow (NaN or Inf gradients) is detected during training, while potentially increasing it if gradients remain stable for a period."
 

@@ -82,7 +82,7 @@ Computers lie about numbers because float representation is approximate. 0.1 in 
 - IEEE-754 double: "1-bit sign, 11-bit exponent m, 52-bit fractional part f. The exponent is shifted by 1023. ... the largest possible exponent is 1023, and the smallest possible exponent is −1022."
 - Machine epsilon: "ε_m = 2⁻²³ (single), ε_m = 2⁻⁵² (double). Note: There are many definitions of machine epsilon ... We will always use the values from the 'gap' definition above."
 - Relative error: "∥x − fl(x)∥ / ∥x∥ ≤ ε_m."
-- "Not all real numbers can be stored exactly as floating point numbers. These numbers are rounded to a nearby floating point number, resulting in roundoff-error. IEEE-754 doesn't specify exactly how to round floating point numbers, but there are several different options: round to the next nearest floating point number (preferred), round towards zero, round up, round down."
+- "Not all real numbers can be stored exactly as floating point numbers. These numbers are rounded to a nearby floating point number, resulting in roundoff-error." IEEE-754 does specify the rounding: round to nearest with ties to even is the default, and the other modes are round towards zero, round up and round down.
 
 ### Source 2: receiptroller — machine epsilon, ULPs, rounding, float32/float64
 **URL:** https://receiptroller.co/en/technotes/p/machine-epsilon-rounding-ulps-explained

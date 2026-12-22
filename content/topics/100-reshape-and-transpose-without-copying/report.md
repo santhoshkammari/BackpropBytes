@@ -7,7 +7,7 @@
 
 ## What we are looking at
 
-Transposes and reshapes are view operations: a transpose swaps strides (never copies, never moves data), and reshape reinterprets the same buffer under a new shape. Both are visible via `.base`: `reshaped.base is arr` is a view; `arr.T.base is None` (for contiguous arrays). The boundary is when a reshape cannot be represented by changing strides — `a` reshaped (3,2).T `b = a.T`; `c = b.reshape(3*2)` yields `array([0,2,4,1,3,5])`, not the original byte order — the memory must be reordered by a copy. Other view cases: negative-stride `x[::-1]` with strides `-4`, strided slices `x[::2,::3,::4]`, `.view()` which only changes dtype/shape, and `ravel` (view when possible) versus `flatten` (always copy). Reshape uses C order by default (row-major), and the `order` parameter tells how to fill the new shape.
+Transposes and reshapes are view operations: a transpose swaps strides (never copies, never moves data), and reshape reinterprets the same buffer under a new shape. Both are visible via `.base`: `reshaped.base is arr` is a view; so is `arr.T.base is arr` (when `arr` owns its data; if `arr` is itself a view, `.base` is the array that owns the buffer). The boundary is when a reshape cannot be represented by changing strides — `a` reshaped (3,2).T `b = a.T`; `c = b.reshape(3*2)` yields `array([0,2,4,1,3,5])`, not the original byte order — the memory must be reordered by a copy. Other view cases: negative-stride `x[::-1]` with strides `-4`, strided slices `x[::2,::3,::4]`, `.view()` which only changes dtype/shape, and `ravel` (view when possible) versus `flatten` (always copy). Reshape uses C order by default (row-major), and the `order` parameter tells how to fill the new shape.
 
 <figure class="dg">
 <svg viewBox="0 0 480 324" role="img" aria-label="a is arange 6 as int8 reshaped to 3 by 2 with strides 2 and 1. b = a.T is 2 by 3 with strides 1 and 2 over the same 6 bytes. c = b.reshape(6) must read 0 2 4 1 3 5, which needs byte steps of +2, +2, −3, +2, +2. No single stride fits, so NumPy copies.">
@@ -102,13 +102,13 @@ Transposes and reshapes are view operations: a transpose swaps strides (never co
 **Author:** codegive (NickCinz)
 
 - "A copy is typically created when the internal memory layout needs to be reordered or when you reshape a non-contiguous array (e.g. a transposed array or a slice with non-unit strides) into a contiguous block."
-- "How to check if it's a view or a copy: the `.base` attribute. If `reshaped_array.base is the original array`, it's a view. If `reshaped_array.base is None`, it's an independent copy. You can also check `array.flags['OWNDATA']` — False for a view, True for a copy."
+- "How to check if it's a view or a copy: the `.base` attribute. If `reshaped_array.base is the original array`, it's a view. If `reshaped_array.base is None`, it's an independent copy. You can also check `array.flags['OWNDATA']` — False for a view, True for a copy." This test fails for `reshape`: when it must copy, NumPy returns a view of a hidden new copy, so `.base` is not None and OWNDATA is False. `np.shares_memory(a, b)` gives the right answer.
 - Example: `arr = np.arange(9).reshape((3,3))` → `arr_t = arr.T` → `arr_t.reshape((9,))` returns C-contiguous but a copy ("Is arr_t_reshaped a view of arr_t? False"}, flags C_CONTIGUOUS True).
 - "Transposed arrays (.T) and slices that skip elements (::2 for example) often break contiguity, and subsequent reshape operations designed to restore contiguity will result in a copy."
 
 ## The single fact
 
-Transpose swaps strides; reshape reinterprets the same buffer. Both are views when strides suffice — check `.base` — and reshapes of non-contiguous arrays (transposed, strided) are forced to copy.
+Transpose swaps strides; reshape reinterprets the same buffer. Both are views when strides suffice — check with `np.shares_memory` — and reshapes of non-contiguous arrays (transposed, strided) usually need a copy.
 
 ## Source list
 

@@ -7,7 +7,7 @@
 
 ## What we are looking at
 
-A transpose is a stride swap: it changes which axes the array thinks it sees without touching a single byte. A reshape is a reinterpretation of the same buffer under a new shape — and it is a view only when the new shape can be represented by strides. The copy decision is visible in `.base` (view) and `OWNDATA` (copy): `reshape` of a contiguous C-array stays a view; reshape after a nontrivial transpose or after a strided slice such as `arr[:, ::2]` (non-contiguous) forces a copy, because the layout must be reordered. `flatten` always copies; `ravel` copies only when it must. Non-contiguous transposes such as `img[..., ::-1]` get rejected by OpenCV's writing function and are fixed with `np.ascontiguousarray`. The image interface: channels-last `(H, W, C)` holds contiguous channels (`R, G, B, R, G, B`) with strides `(3W, 3, 1)` in row-major memory, while PyTorch wants channels-first `(C, H, W)`. The layout conversion must be `transpose((2, 0, 1))` — a free view that is then non-contiguous — never `reshape(3, H, W)`, which scrambles the channels because it only reinterprets the flat sequence. A batch of `N` such images is `np.stack` on a new leading axis, and the memory is `4NCHW` bytes for `float32`.
+A transpose is a stride swap: it changes which axes the array thinks it sees without touching a single byte. A reshape is a reinterpretation of the same buffer under a new shape — and it is a view only when the new shape can be represented by strides. Check the copy decision with `np.shares_memory(a, b)`; `.base` and `OWNDATA` mislead here, because a copying `reshape` returns a view of a hidden new copy: `reshape` of a contiguous C-array stays a view; reshape after a nontrivial transpose or after a strided slice such as `arr[:, ::2]` (non-contiguous) forces a copy, because the layout must be reordered. `flatten` always copies; `ravel` copies only when it must. Non-contiguous views such as `img[..., ::-1]` get rejected by OpenCV's writing function and are fixed with `np.ascontiguousarray`. The image interface: channels-last `(H, W, C)` holds contiguous channels (`R, G, B, R, G, B`) with strides `(3W, 3, 1)` in row-major memory, while PyTorch wants channels-first `(C, H, W)`. The layout conversion must be `transpose((2, 0, 1))` — a free view that is then non-contiguous — never `reshape(3, H, W)`, which scrambles the channels because it only reinterprets the flat sequence. A batch of `N` such images is `np.stack` on a new leading axis, and the memory is `4NCHW` bytes for `float32`.
 
 <figure class="dg">
 <svg viewBox="0 0 420 258" role="img" aria-label="A uint8 image with H 2, W 2 and 3 channels is one buffer of 12 bytes R G B R G B. One step on the channel axis is 1 byte, on the width axis 3 bytes, on the height axis 3W which is 6 bytes. Strides are (3W, 3, 1).">
@@ -197,11 +197,11 @@ A transpose is a stride swap: it changes which axes the array thinks it sees wit
 **Author:** codegive (NickCinz)
 
 - "A copy is typically created when the internal memory layout needs to be reordered or when you reshape a non-contiguous array (e.g. a transposed array or a slice with non-unit strides) into a contiguous block."
-- "How to check if it's a view or a copy: The `.base` attribute. If `reshaped_array.base is the original array`, it's a view. If `reshaped_array.base is None`, it's an independent copy. You can also check `array.flags['OWNDATA']` — False for a view, True for a copy."
+- "How to check if it's a view or a copy: The `.base` attribute. If `reshaped_array.base is the original array`, it's a view. If `reshaped_array.base is None`, it's an independent copy. You can also check `array.flags['OWNDATA']` — False for a view, True for a copy." For a `reshape` that copies, both checks fail (`.base` is a hidden copy, OWNDATA is False), so use `np.shares_memory`.
 - "`arr = np.arange(9).reshape((3,3))` → `arr_t = arr.T` → `arr_t.reshape((9,))` returns C-contiguous but a copy. `arr_slice = arr[:, ::2]` → `arr_slice.reshape(-1)` forces a copy."
 
 <figure class="dg">
-<svg viewBox="0 0 420 272" role="img" aria-label="arr is 0 to 8 in one buffer. arr.reshape(9) reads the buffer in order with one stride, so it is a view with OWNDATA False. arr.T.reshape(9) needs the order 0 3 6 1 4 7 2 5 8, with steps +3 +3 -5, which no single stride gives, so NumPy copies and OWNDATA is True.">
+<svg viewBox="0 0 420 272" role="img" aria-label="arr is 0 to 8 in one buffer. arr.reshape(9) reads the buffer in order with one stride, so it is a view that shares memory with arr. arr.T.reshape(9) needs the order 0 3 6 1 4 7 2 5 8, with steps +3 +3 -5, which no single stride gives, so NumPy copies and no memory is shared.">
 <text class="h" x="20" y="22">arr = np.arange(9).reshape(3,3)</text>
 <text class="s m" x="20" y="52">memory</text>
 <rect class="bx" x="75" y="34" width="30" height="26"/>
@@ -241,7 +241,7 @@ A transpose is a stride swap: it changes which axes the array thinks it sees wit
 <text class="s mono" x="300" y="117.32" text-anchor="middle">7</text>
 <rect class="bxo" x="315" y="100" width="30" height="26"/>
 <text class="s mono" x="330" y="117.32" text-anchor="middle">8</text>
-<text class="s ok" x="20" y="146">one stride (+1) → view, OWNDATA False</text>
+<text class="s ok" x="20" y="146">one stride (+1) → view, shares memory</text>
 <text class="s mono wa" x="20" y="178">arr.T.reshape(9)</text>
 <rect class="bxw" x="75" y="188" width="30" height="26"/>
 <text class="s mono" x="90" y="205.32" text-anchor="middle">0</text>
@@ -269,7 +269,7 @@ A transpose is a stride swap: it changes which axes the array thinks it sees wit
 <text class="s m" x="255" y="232" text-anchor="middle">−5</text>
 <text class="s m" x="285" y="232" text-anchor="middle">+3</text>
 <text class="s m" x="315" y="232" text-anchor="middle">+3</text>
-<text class="s wa" x="20" y="258">no single stride → copy, OWNDATA True</text>
+<text class="s wa" x="20" y="258">no single stride → copy, not shared</text>
 </svg>
 <figcaption>A reshape stays a view only if one stride can walk the buffer in the new order; after a transpose it cannot, so NumPy copies.</figcaption>
 </figure>
@@ -278,7 +278,7 @@ A transpose is a stride swap: it changes which axes the array thinks it sees wit
 
 ## The single fact
 
-Transpose swaps strides, reshape reinterprets the buffer, and the two power tools for copying are `.base`/`OWNDATA`: contiguous reshapes are free, and `reshape` on a strided view always forces a reorder.
+Transpose swaps strides, reshape reinterprets the buffer, and `np.shares_memory` tells a view from a copy: contiguous reshapes are free, and `reshape` on a strided view copies only when no set of strides can walk the new shape.
 
 ## Source list
 

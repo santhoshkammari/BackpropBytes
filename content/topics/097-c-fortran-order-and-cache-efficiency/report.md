@@ -7,7 +7,7 @@
 
 ## What we are looking at
 
-C-order and Fortran-order arrays store the same data differently: C-order (row-major, the NumPy default) keeps the last index contiguous in memory; Fortran-order keeps the first index contiguous. The stride teaches which axis is the fastest in traversal — for a float64 (3,4) C-order array the strides are (32,8), so `A[i,j+1]` is 8 bytes away while `A[i+1,j]` is 32 bytes away. Cache efficiency measures this physically: loading the first element loads a 64-byte cache line, the next fifteen elements are served from L1 at near-light speed, and a loop that jumps rows every read misses the cache on every element. The measured benefit of contiguous traversal over strided is 3.6x for 2D, 43x for 3D, 24x for 4D, 20x for 5D and 5.5x for 6D (C-order) — roughly reversed for Fortran. A transpose is a cheap view that changes the layout; a contiguous copy trades one-time cost for faster repeated work. Both are O(N²) but with very different runtime.
+C-order and Fortran-order arrays store the same data differently: C-order (row-major, the NumPy default) keeps the last index contiguous in memory; Fortran-order keeps the first index contiguous. The stride teaches which axis is the fastest in traversal — for a float64 (3,4) C-order array the strides are (32,8), so `A[i,j+1]` is 8 bytes away while `A[i+1,j]` is 32 bytes away. Cache efficiency measures this physically: loading the first element loads a 64-byte cache line, the next seven float64 elements are served from L1 at near-light speed, and a loop that jumps rows every read misses the cache on every element. The measured benefit of contiguous traversal over strided is 3.6x for 2D, 43x for 3D, 24x for 4D, 20x for 5D and 5.6x for 6D (C-order) — roughly reversed for Fortran. A transpose is a cheap view that changes the layout; a contiguous copy trades one-time cost for faster repeated work. Both are O(N²) but with very different runtime.
 
 <figure class="dg">
 <svg viewBox="0 0 480 330" role="img" aria-label="A is a 3 by 4 float64 array in C order with strides 32 and 8. Its 12 items sit in one buffer, 8 bytes each; a 64-byte cache line holds 8 items. Walking a row steps 8 bytes, so items 0 to 3 come from one line. Walking a column steps 32 bytes, so items 0, 4 and 8 reach into a second line.">
@@ -142,7 +142,7 @@ C-order and Fortran-order arrays store the same data differently: C-order (row-m
 
 ## The single fact
 
-Memory order: C-state keeps the last index contiguous and the first axis fastest; strided jumps miss the cache on every read — contiguous traversal beats strided by up to 43x at 3D, which is a cache-line property of the layout, not an algorithm property.
+Memory order: C-order keeps the last index contiguous, so walking along the last axis is fastest; strided jumps miss the cache on every read — contiguous traversal beats strided by up to 43x at 3D, which is a cache-line property of the layout, not an algorithm property.
 
 ## Source list
 
