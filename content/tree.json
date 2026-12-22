@@ -4243,9 +4243,9 @@
        "kind": "topic",
        "id": "t235",
        "title": "Encoder family: BERT → RoBERTa / ALBERT / DeBERTa → ModernBERT",
-       "status": "up",
-       "url": null,
-       "source": null,
+       "status": "done",
+       "url": "learn/235-encoder-family-bert-roberta-albert-deberta-modernbert.html",
+       "source": "content/pages/235.md",
        "deep_dives": []
       },
       {
@@ -7842,6 +7842,7 @@
   "learn/233-training-it-stably.html",
   "notes/self-attention-the-transformer.html",
   "learn/234-the-pretrain-then-finetune-paradigm.html",
+  "learn/235-encoder-family-bert-roberta-albert-deberta-modernbert.html",
   "learn/240-decoding-strategies.html",
   "notes/bert-gpt-the-two-paradigms.html",
   "notes/state-space-models-mamba.html",
