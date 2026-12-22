@@ -504,7 +504,7 @@ Status: ✅ Done · 🟡 In progress · ⬜ Todo
 | 496 | 12 MLOps | LLMOps — Engineering with Foundation Models | Fine-Tuning vs. Prompting vs. RAG | ⬜ Todo |
 | 497 | 12 MLOps | LLMOps — Engineering with Foundation Models | Putting AskAcme into Production | ⬜ Todo |
 | 498 | 12 MLOps | System Design & Optimization | Latency optimization | ⬜ Todo |
-| 499 | 12 MLOps | System Design & Optimization | Cost optimization | ⬜ Todo |
+| 499 | 12 MLOps | System Design & Optimization | Cost optimization | ✅ Done |
 | 500 | 12 MLOps | System Design & Optimization | ML system design path | ⬜ Todo |
 | 501 | 12 MLOps | System Design & Optimization | General system design | ⬜ Todo |
 | 502 | 12 MLOps | System Design & Optimization | The interview | ⬜ Todo |
