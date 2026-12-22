@@ -61,7 +61,7 @@ def ask_acme_v0(question: str) -> str:
     return response.choices[0].message.content
 ```
 
-Working application. Specify model (`gpt-6-luna`, cheapest OpenAI text model in December 2026; older `gpt-4o-mini` shuts down [on 14 January 2027](https://developers.openai.com/api/docs/deprecations)). Set `temperature=0` for more stable responses. GPT-6 models accept temperature only when `reasoning_effort` is `"none"`. Send two messages: **system message** sets AskAcme identity and rules; **user message** carries employee question. API returns completion, extract text.
+Working application. Specify model (`gpt-6-luna`, cheapest OpenAI text model in December 2026; older `gpt-4o-mini` shuts down [on 14 January 2027](https://developers.openai.com/api/docs/deprecations)). Set `temperature=0` for more stable responses. Send a temperature only with `reasoning_effort` set to `"none"`. Send two messages: **system message** sets AskAcme identity and rules; **user message** carries employee question. API returns completion, extract text.
 
 No training data. No model file on disk. No GPU. No feature engineering. Sent question in English, got answer in English. Model lives on vendor servers, pay per token — roughly per word — every request.
 

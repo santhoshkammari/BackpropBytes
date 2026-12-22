@@ -61,7 +61,7 @@ torch.onnx.export(
 )
 ```
 
-Key pieces here. `opset_version` is ONNX operator spec version — recipe-book edition. Version 20 is default in PyTorch 2.16 (December 2026). Older opset limits exportable operations. Too-new opset may fail in target runtime. `dynamic_shapes` tells ONNX batch dimension can change. (Old exporter, `dynamo=False`, used `dynamic_axes` for this, so you still see it in tutorials.) Without it, model is locked to one image at a time — restaurant that serves one customer regardless of demand.
+Key pieces here. `opset_version` is ONNX operator spec version — recipe-book edition. Version 20 is default in PyTorch 2.16 (December 2026). Older opset limits exportable operations. Too-new opset may fail in target runtime. `dynamic_shapes` tells ONNX batch dimension can change. (Old exporter, `dynamo=False`, used `dynamic_axes` for this, so you still see it in tutorials.) Without it, the model is locked to the batch size of the sample (here exactly 2 images), like a restaurant that serves only tables of two.
 
 Now serve model with ONNX Runtime. It applies graph optimizations — fusing operations, eliminating redundant computations, planning memory layouts — to get 2-3× speed of raw PyTorch.
 
