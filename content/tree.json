@@ -4183,9 +4183,9 @@
        "kind": "topic",
        "id": "t230",
        "title": "Inside the block: residual stream, norm, FFN",
-       "status": "up",
-       "url": null,
-       "source": null,
+       "status": "done",
+       "url": "learn/230-inside-the-block-residual-stream-norm-ffn.html",
+       "source": "content/pages/230.md",
        "deep_dives": []
       },
       {
@@ -7835,6 +7835,7 @@
   "learn/226-tokenization-lineage-word-character-subword-byte-level.html",
   "learn/227-word-embeddings-one-hot-word2vec-glove-fasttext-contextual.html",
   "learn/228-self-attention-from-first-principles.html",
+  "learn/230-inside-the-block-residual-stream-norm-ffn.html",
   "notes/self-attention-the-transformer.html",
   "notes/bert-gpt-the-two-paradigms.html",
   "notes/state-space-models-mamba.html",
