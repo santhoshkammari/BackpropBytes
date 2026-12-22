@@ -8,7 +8,7 @@ A tick means that the lesson is written to `TEMPLATE.md`, passed a review by a d
 
 | Working order | Part | Topics | Written | Reviewed | Merged | Live |
 |---:|---|---:|---:|---:|---:|---:|
-| 1. LLM core | 06 Sequence Models & Transformers | 38 | 8 | 8 | 8 | 6 |
+| 1. LLM core | 06 Sequence Models & Transformers | 38 | 9 | 9 | 9 | 6 |
 | 2. LLM core | 09 Large Language Models | 47 | 1 | 1 | 1 | 1 |
 | 3. LLM core | 10 Agents | 38 | 1 | 1 | 1 | 1 |
 | 4. Foundations | 03 Mathematical Foundations | 50 | 0 | 0 | 0 | 0 |
@@ -40,7 +40,7 @@ The 46 topics in parts 01 and 02 that already had a short page are upgraded last
 ### Tokens and Embeddings: The Model's Input
 
 - [ ] **226** Tokenization lineage: word → character → subword → byte-level · written 2026-12-22 · reviewed 2026-12-22 (3 rounds) · merged 2026-12-22 [#704](https://github.com/santhoshkammari/BackpropBytes/pull/704) · still to pass: live
-- [ ] **227** Word embeddings: one-hot → word2vec → GloVe → fastText → contextual · first draft in [#272](https://github.com/santhoshkammari/BackpropBytes/pull/272)
+- [ ] **227** Word embeddings: one-hot → word2vec → GloVe → fastText → contextual · written 2026-12-22 · reviewed 2026-12-22 (3 rounds) · merged 2026-12-22 [#705](https://github.com/santhoshkammari/BackpropBytes/pull/705) · still to pass: live
 
 ### The Transformer
 
