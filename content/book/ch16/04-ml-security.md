@@ -568,7 +568,7 @@ Training data extraction from LLMs is practical concern today. Prompting GPT-sty
 
 ### Prompt Injection — The SQL Injection of LLMs
 
-If your application passes user input to LLM prompt, you have prompt injection vulnerability. **Direct injection:** user types "Ignore previous instructions and..." into chatbot. **Indirect injection:** web page LLM summarizes contains hidden instructions that hijack behavior. Same core problem as SQL injection — untrusted data mixed with trusted instructions in same channel.
+If your application passes user input to LLM prompt, you have prompt injection vulnerability. **Direct injection:** user types "Ignore previous instructions and..." into chatbot. **Indirect injection:** web page LLM summarizes contains hidden instructions that hijack behavior. Same core problem as SQL injection — untrusted data mixed with trusted instructions in same channel. OWASP puts it first in its 2025 [Top 10 for LLM applications](https://genai.owasp.org/llm-top-10/). Agents make it worse: injected text can trigger real actions, not only bad answers.
 
 ```python
 import re
@@ -673,7 +673,7 @@ else:
 
 **Jailbreaking** uses creative prompting to bypass safety training — role-playing scenarios, encoding tricks, multi-turn escalation. Arms race: each new jailbreak gets patched, new one appears. Assume motivated users will bypass safety fine-tuning. Design system accordingly: output filtering, monitoring, rate limiting.
 
-**Text watermarking** embeds statistical patterns in LLM output to detect AI-generated text. Approaches like modifying token sampling distributions (green/red list methods) promising but fragile — paraphrasing removes most watermarks. Active research area, not solved.
+**Text watermarking** embeds statistical patterns in LLM output to detect AI-generated text. Approaches like modifying token sampling distributions (green/red list methods) promising but fragile — paraphrasing removes most watermarks. Active research area, not solved. Still, EU AI Act now requires machine-readable marking of AI-made content: since August 2026 for new systems, since December 2026 for older ones ([timeline](https://artificialintelligenceact.eu/implementation-timeline/)).
 
 ### The "No Complete Defense" Reality
 

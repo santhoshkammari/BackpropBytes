@@ -390,7 +390,7 @@ ratio = rates.min() / rates.max()
 
 Four-fifths rule does not tell you which fairness definition to optimize. It tells you legal floor. Think smoke alarm. It does not extinguish fire. It tells you smoke exists.
 
-EU AI Act, in force in 2024, takes different route. It classifies AI systems by risk tier. High-risk systems — hiring, credit, criminal justice, healthcare — must undergo conformity assessments that include bias audits. Details are still being formalized, but direction is clear: "we didn't know" is no longer acceptable defense.
+EU AI Act, in force since August 2024, takes different route. It classifies AI systems by risk tier. High-risk systems — hiring, credit, criminal justice, healthcare — must undergo conformity assessments that include bias audits. These duties start later than first planned: December 2027 for uses like hiring and credit, August 2028 for AI inside regulated products ([timeline](https://artificialintelligenceact.eu/implementation-timeline/)). Direction is clear: "we didn't know" is no longer acceptable defense.
 
 ## Fixing It — Three Intervention Points
 
