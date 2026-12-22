@@ -102,7 +102,7 @@ The 46 topics in parts 01 and 02 that already had a short page are upgraded last
 
 - [ ] **328** The converged decoder block · first draft in [#139](https://github.com/santhoshkammari/BackpropBytes/pull/139)
 - [ ] **329** Family lineages · written 2026-12-22 · reviewed 2026-12-22 (3 rounds) · merged 2026-12-22 [#748](https://github.com/santhoshkammari/BackpropBytes/pull/748) · still to pass: live
-- [ ] **330** Landscape and choosing a model · written 2026-12-22 · reviewed 2026-12-22 (3 rounds) · merged 2026-12-22 · still to pass: live
+- [ ] **330** Landscape and choosing a model · written 2026-12-22 · reviewed 2026-12-22 (3 rounds) · merged 2026-12-22 [#749](https://github.com/santhoshkammari/BackpropBytes/pull/749) · still to pass: live
 - [ ] **331** Small language models · first draft in [#128](https://github.com/santhoshkammari/BackpropBytes/pull/128)
 
 ### Embeddings — LLMs as Representation Models
