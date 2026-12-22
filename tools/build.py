@@ -111,6 +111,7 @@ treemod.dump(T, SRC)  # keep content/tree.json in step with what is built
 topics, by_id, parts, part_slug, part_url = T["topics"], T["by_id"], T["parts"], T["part_slug"], T["part_url"]
 sections_of, sec_url, dives, dives_of, syllabus = T["sections_of"], T["sec_url"], T["dives"], T["dives_of"], T["syllabus"]
 reads, guides, order = T["reads"], T["guides"], T["order"]
+cheatsheets = T["cheatsheets"]
 done_pages = [t for t in topics if t["page"]]
 reads_in = lambda p, s: [r for r in reads if r["part"] == p and r["section"] == s]
 guides_in = lambda p, s: [g for g in guides if g["part"] == p and g["section"] == s]
@@ -136,7 +137,8 @@ for p in parts:
         it += [[g["id"], g["title"], g["url"], "guide", [[x["title"], x["url"]] for x in g["sections"]] + [["Whole guide on one page", g["all_url"]]]]
                for g in guides_in(p, s)]
         secs.append([s, it])
-    nav.append(dict(t=p, u=part_url[p], y=syllabus.get(p, {}).get("url", ""), s=secs))
+    nav.append(dict(t=p, u=part_url[p], y=syllabus.get(p, {}).get("url", ""),
+                    c=cheatsheets[p]["url"] if p in cheatsheets else "", s=secs))
 
 idx = [[t["task"], t["part"] + " › " + t["section"], t["url"] or "%s#t%d" % (part_url[t["part"]], t["id"]),
         "" if t["page"] else "upcoming"] for t in topics]
@@ -145,6 +147,7 @@ for g in guides:
     idx += [[g["title"], g["part"] + " › " + g["section"] + " · guide", g["url"], ""]]
     idx += [[x["title"], g["title"][:40] + " · guide", x["url"], ""] for x in g["sections"]]
 idx += [[dv["title"], dv["part"] + " › deep dive", dv["url"], ""] for dv in dives]
+idx += [[cs["title"], cs["part"] + " › cheat sheet", cs["url"], ""] for cs in cheatsheets.values()]
 
 # graph: root -> parts -> sections -> topics, long reads and guides, plus "next" links inside a section
 gn, gl = [dict(id="root", n="BackpropBytes", g=0, k=0, u="index.html")], []
@@ -330,6 +333,50 @@ article svg,article .dg{max-width:100%}
 .glegend b{display:block;font:400 26px/1.1 var(--serif);color:var(--fg);margin-bottom:6px}
 footer{margin-top:64px;color:var(--mut);font-size:13px;border-top:1px solid var(--faint);padding-top:14px}
 main.home footer{margin:64px var(--gutter) 0}
+/* cheat sheet: one dense recap per part, two A4 sides when printed */
+.cheat{display:grid;gap:26px;margin-top:10px}
+.cheat .sheet{border:1px solid var(--faint);border-radius:8px;background:var(--band);padding:18px 22px 14px;min-width:0}
+.cheat .sheet-h{display:flex;justify-content:space-between;gap:16px;align-items:baseline;border-bottom:2px solid var(--rule);padding-bottom:8px;margin-bottom:6px;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)}
+.cheat .sheet-h b{color:var(--ink);font-weight:500}
+.cheat .sheet-body{column-gap:34px;font-size:13px;line-height:1.55}
+@media (min-width:1100px){.cheat .sheet-body{columns:2}}
+.cheat h2{font:500 12px/1.4 var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--ink);margin:18px 0 6px;break-after:avoid}
+.cheat h2::before{display:none}
+.cheat h2:first-child{margin-top:8px}
+.cheat ul,.cheat ol{margin:0 0 10px;padding-left:18px}
+.cheat li{margin:2px 0;max-width:none;break-inside:avoid}
+.cheat p,.cheat li{max-width:none}
+.cheat table{border-collapse:collapse;display:table;width:100%;font-size:12px;margin:6px 0 12px;break-inside:avoid}
+.cheat th,.cheat td{border:1px solid var(--faint);padding:3px 8px;text-align:left}
+.cheat th{background:var(--faint);color:var(--ink);font-weight:500}
+.cheat pre{background:var(--faint);border:1px solid var(--faint);border-radius:5px;padding:8px 10px;overflow-x:auto;font-size:11.5px;line-height:1.45;break-inside:avoid}
+.cheat code{font-size:.9em}
+@media print{
+ @page{size:A4 portrait;margin:7mm}
+ :root[data-theme]{--bg:#fff;--fg:#111;--mut:#555;--faint:#ddd;--band:#f7f7f7;--mark:#bbb;--ink:#8a2f10;--ok:#3f5d00;--rule:#b04a1e;--accent:#8a2f10;--on-accent:#fff;color-scheme:light}
+ html,body{background:#fff!important}
+ body{font:400 7.4pt/1.28 var(--mono)}
+ body::before{display:none!important}
+ header.top,#side,#toc,footer,.pn,.crumb,.noprint,.skip{display:none!important}
+ .layout,.layout.notoc{display:block!important;min-height:0}
+ main{padding:0!important;margin:0!important}
+ a{color:inherit;text-decoration:none}
+ .cheat{display:block;margin:0}
+ .cheat .sheet{border:0;border-radius:0;background:none;padding:0;margin:0;break-after:page}
+ .cheat .sheet:last-child{break-after:auto}
+ .cheat .sheet-h{font-size:6.4pt;padding:0 0 1.2mm;margin:0 0 1.2mm;border-bottom:.4pt solid var(--rule)}
+ .cheat .sheet-body{columns:2;column-gap:4.5mm;column-fill:auto;font-size:7.3pt;line-height:1.25}
+ .cheat h2{font-size:7.5pt;margin:.8mm 0 .3mm;break-after:avoid}
+ .cheat h2:first-child{margin-top:0}
+ .cheat ul,.cheat ol{margin:0 0 .6mm;padding-left:3.2mm}
+ .cheat li{margin:0}
+ .cheat p{margin:.3mm 0}
+ .cheat pre{background:#f7f7f7;border:.3pt solid #ddd;border-radius:0;padding:.8mm 1.3mm;margin:0 0 1mm;font-size:6.6pt;line-height:1.24;white-space:pre-wrap;overflow:visible;break-inside:avoid}
+ .cheat table{font-size:6.9pt;margin:0 0 1.2mm;break-inside:avoid}
+ .cheat th,.cheat td{padding:.35mm 1mm}
+ .cheat code{font-size:.94em}
+ .cheat .sheet *{max-width:none}
+}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:1ms!important;animation-delay:0ms!important;transition-duration:1ms!important;scroll-behavior:auto!important}}
 """
 
@@ -357,7 +404,7 @@ var side=document.getElementById('side');
 if(side){
  var h='<div class="tools"><a href="'+root+'index.html">Home</a><a href="'+root+'graph.html">Knowledge graph</a><a href="'+root+'library.html">Deep dives</a>'+
   '<label><input type="checkbox" id="donly">Done only</label></div><div class="grp">Curriculum</div>';
- NAV.forEach(function(p){var dn=0,tot=0,cur=abs(p.u)===here||(p.y&&abs(p.y)===here),secs='';
+ NAV.forEach(function(p){var dn=0,tot=0,cur=abs(p.u)===here||(p.y&&abs(p.y)===here)||(p.c&&abs(p.c)===here),secs='';
   p.s.forEach(function(s){var items='',open=false;
    s[1].forEach(function(t){var k=t[3];
     if(k==='guide'){var gc=abs(t[2])===here,gl='';t[4].forEach(function(x){var c=abs(x[1])===here;if(c)gc=true;
@@ -372,7 +419,7 @@ if(side){
     else items+='<li class="up"><span>'+e(t[1])+'</span></li>'});
    secs+='<details class="sec"'+(open?' open':'')+'><summary>'+e(s[0])+'</summary><ul>'+items+'</ul></details>'});
   h+='<details'+(cur?' open':'')+'><summary><span class="pt">'+e(p.t)+'</span><span class="cnt">'+dn+'/'+tot+'</span></summary>'+
-   '<div class="sec"><a class="lk'+(abs(p.u)===here?' cur':'')+'" href="'+root+p.u+'">Overview</a>'+(p.y?'<a class="lk'+(abs(p.y)===here?' cur':'')+'" href="'+root+p.y+'">Full syllabus</a>':'')+'</div>'+secs+'</details>'});
+   '<div class="sec"><a class="lk'+(abs(p.u)===here?' cur':'')+'" href="'+root+p.u+'">Overview</a>'+(p.y?'<a class="lk'+(abs(p.y)===here?' cur':'')+'" href="'+root+p.y+'">Full syllabus</a>':'')+(p.c?'<a class="lk'+(abs(p.c)===here?' cur':'')+'" href="'+root+p.c+'">Cheat sheet</a>':'')+'</div>'+secs+'</details>'});
  side.innerHTML=h;
  var d=document.getElementById('donly');try{d.checked=localStorage.getItem('bb-donly')==='1'}catch(x){}side.classList.toggle('doneonly',d.checked);
  d.addEventListener('change',function(){try{localStorage.setItem('bb-donly',d.checked?'1':'0')}catch(x){}side.classList.toggle('doneonly',d.checked)});
@@ -581,6 +628,23 @@ for g in guides:
         out.append("<article>" + link_refs(h, anchor_href) + "</article><hr>")
     write(g["all_url"], page(g["title"] + ": whole guide", "".join(out), 1, gc + [("Whole guide", None)]))
 
+# ---------------- cheat sheets (content/cheatsheets/NN.md -> cheatsheets/<part slug>.html) ----------------
+# One printable recap per part: dense two-column sheets, `<!-- side 2 -->` starts the next A4 side.
+for p, cs in cheatsheets.items():
+    sides = re.split(r"<!--\s*side 2\s*-->", re.sub(r"^#\s+.+\n", "", cs["text"], count=1))
+    b = [f"<h1 class='noprint'>{esc(cs['title'])}</h1>",
+         f"<p class='muted noprint'>The whole of <a href='../{part_url[p]}'>{esc(p)}</a> on two A4 sides: formulas, "
+         "code idioms, numbers to remember and the mistakes that cost the most. Print → Save as PDF, A4, 8 mm margins.</p>",
+         "<div class='cheat'>"]
+    for i, side in enumerate(sides, 1):
+        b.append(f"<section class='sheet'><div class='sheet-h'><b>{esc(p)}</b>"
+                 f"<span>cheat sheet · side {i} of {len(sides)}</span></div>"
+                 f"<div class='sheet-body'>{md_html(side)}</div></section>")
+    b.append("</div>")
+    b.append(pn_for(cs["url"]))
+    write(cs["url"], page(cs["title"], "".join(b), 1,
+                         [("Home", "index.html"), (p, part_url[p]), ("Cheat sheet", None)]))
+
 # ---------------- redirects (old URLs keep working) ----------------
 for old, new in T["redirects"].items():
     rel = "../" * old.count("/") + new
@@ -621,6 +685,9 @@ for pi, p in enumerate(parts):
     b = [f"<h1>{esc(p)}</h1><p class='muted'>{dn} of {len(ts)} topics done"
          + (f" · <a href='../{syllabus[p]['url']}'>full syllabus ({syllabus[p]['count']} subtopics)</a>" if p in syllabus else "")
          + f"</p><div class='bar'><i style='width:{pct}%'></i></div>"]
+    if p in cheatsheets:
+        b.append(f"<p class='chips'><a class='pri' href='../{cheatsheets[p]['url']}'>one-page cheat sheet ↗</a>"
+                 "<span class='muted'>formulas, code idioms, numbers to remember, common mistakes · prints on 2 A4 sides</span></p>")
     for s in sections_of[p]:
         b.append(f"<h2 id='{slug(s)}'>{esc(s)}</h2><ul class='rows'>")
         for t in [x for x in ts if x["section"] == s]:
@@ -642,7 +709,8 @@ for pi, p in enumerate(parts):
     nxt = (parts[pi + 1], part_url[parts[pi + 1]]) if pi + 1 < len(parts) else None
     b.append(pn(prev, nxt, 1))
     write(part_url[p], page(p, "".join(b), 1, [("Home", "index.html"), (p, None)]))
-    cards.append(f"<a class='card' href='{part_url[p]}'><span class='ix'>part {pi + 1:02d}</span><h3>{esc(re.sub(r'^\d+\s+', '', p))}</h3>"
+    pname = re.sub(r'^\d+\s+', '', p)
+    cards.append(f"<a class='card' href='{part_url[p]}'><span class='ix'>part {pi + 1:02d}</span><h3>{esc(pname)}</h3>"
                  f"<div class='muted'>{dn}/{len(ts)} done · {len(sections_of[p])} sections</div><div class='bar'><i style='width:{pct}%'></i></div></a>")
 
 # ---------------- home ----------------
