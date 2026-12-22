@@ -7552,6 +7552,39 @@
        "url": "notes/ml-systems-production-nice-to-know-ml-systems-production.html",
        "old_url": "book/ch15-09-nice-to-know.html",
        "source": "content/book/ch15/09-nice-to-know.md"
+      },
+      {
+       "kind": "guide",
+       "id": "guide-interview-bank-12",
+       "title": "Interview Question Bank: Part 12 MLOps",
+       "url": "interview-bank-12/index.html",
+       "source": "content/deepdives/interview-bank-12",
+       "pages": [
+        {
+         "title": "Band A — Lifecycle and data foundations",
+         "url": "interview-bank-12/02-lifecycle-data.html"
+        },
+        {
+         "title": "Band B — Experiments, testing and the platform",
+         "url": "interview-bank-12/03-experiments-testing-platform.html"
+        },
+        {
+         "title": "Band C — Compute, deployment and serving",
+         "url": "interview-bank-12/04-compute-deployment-serving.html"
+        },
+        {
+         "title": "Band D — Monitoring, drift and LLMOps",
+         "url": "interview-bank-12/05-monitoring-llmops.html"
+        },
+        {
+         "title": "Band E — Math, coding and system design",
+         "url": "interview-bank-12/06-math-coding-system-design.html"
+        },
+        {
+         "title": "The whole guide on one page",
+         "url": "interview-bank-12/all.html"
+        }
+       ]
       }
      ]
     }
@@ -7732,7 +7765,13 @@
   "notes/monitoring-observability.html",
   "notes/ai-engineering-with-foundation-models.html",
   "notes/ml-system-design.html",
-  "notes/ml-systems-production-nice-to-know-ml-systems-production.html"
+  "notes/ml-systems-production-nice-to-know-ml-systems-production.html",
+  "interview-bank-12/index.html",
+  "interview-bank-12/02-lifecycle-data.html",
+  "interview-bank-12/03-experiments-testing-platform.html",
+  "interview-bank-12/04-compute-deployment-serving.html",
+  "interview-bank-12/05-monitoring-llmops.html",
+  "interview-bank-12/06-math-coding-system-design.html"
  ],
  "redirects": {
   "book/ch01-01-python-basics.html": "notes/python-basics.html",
