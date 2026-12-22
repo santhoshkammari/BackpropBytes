@@ -4201,9 +4201,9 @@
        "kind": "topic",
        "id": "t232",
        "title": "Sizing it: parameters, FLOPs, memory",
-       "status": "up",
-       "url": null,
-       "source": null,
+       "status": "done",
+       "url": "learn/232-sizing-it-parameters-flops-memory.html",
+       "source": "content/pages/232.md",
        "deep_dives": []
       },
       {
@@ -7838,6 +7838,7 @@
   "learn/229-positional-encoding-lineage-sinusoidal-learned-relative-rope-alibi-partial-nope.html",
   "learn/230-inside-the-block-residual-stream-norm-ffn.html",
   "learn/231-build-it-yourself.html",
+  "learn/232-sizing-it-parameters-flops-memory.html",
   "notes/self-attention-the-transformer.html",
   "learn/240-decoding-strategies.html",
   "notes/bert-gpt-the-two-paradigms.html",
