@@ -6,7 +6,7 @@
 **Method:** Hunt goldmines → deep-read like code → point notes → grow report
 
 ## What we are looking at
-apply() is the Python-level loop wrapped in a pandas API. The basics page defines four tiers: pipe() tablewise, apply() row/column-wise, agg()/transform() aggregation, map() elementwise. "For a general Python callable, apply() invokes it once per column (or once per row with axis=1) in a Python-level loop. It is a tool for flexibility, not speed." "When a vectorized equivalent exists, it will generally be much faster. Every example above can be written more directly without apply." The profiling evidence: `df.apply(lambda x: integrate_f(x["a"], x["b"], x["N"]), axis=1)` on 1000 rows runs 50ms, and %prun counts 617,888 function calls — 1000 calls to your function, 552,423 calls to the inner math, 3000 calls to `series.py:1088(__getitem__)` (3 gets per row). Each row gets boxed into a Series, getitem'd, and unboxed. The documented escape ladder removes one Python cost at a time: plain Cython 46.5ms, typed Cython 7.07ms (7x over pure Python), Cython over ndarrays 775us (the 9x over typed Cython, because "Looping over an ndarray is faster in Cython than looping over a Series object"), 667us with boundscheck off, and Numba 798us. Vectorize first — `df['a'] * 2` is 233us vs 797us even for a Numba-apply. Mutating inside a UDF never reaches the frame: a row of mixed dtypes is a copy, and in pandas 3 a row of one dtype is read-only, so the write raises an error.
+apply() is the Python-level loop wrapped in a pandas API. The basics page defines four tiers: pipe() tablewise, apply() row/column-wise, agg()/transform() aggregation, map() elementwise. "For a general Python callable, apply() invokes it once per column (or once per row with axis=1) in a Python-level loop. It is a tool for flexibility, not speed." "When a vectorized equivalent exists, it will generally be much faster. Every example above can be written more directly without apply." The profiling evidence: `df.apply(lambda x: integrate_f(x["a"], x["b"], x["N"]), axis=1)` on 1000 rows runs 50ms, and %prun counts 617,888 function calls — 1000 calls to your function, 552,423 calls to the inner math, 3000 calls to `series.py:1088(__getitem__)` (3 gets per row). Each row gets boxed into a Series, getitem'd, and unboxed. The documented escape ladder removes one Python cost at a time: plain Cython 46.5ms, typed Cython 7.07ms (7x over pure Python), Cython over ndarrays 775us (the 9x over typed Cython, because "Looping over an ndarray is faster in Cython than looping over a Series object"), 667us with boundscheck off, and Numba 798us. Vectorize first — `df['a'] * 2` is 233us vs 797us even for a Numba-apply. Mutating a row inside a UDF never reaches the frame. Often there is no error; in pandas 3 a frame of one dtype can also raise `ValueError: assignment destination is read-only`.
 
 ## Deep reads
 
@@ -110,11 +110,11 @@ apply() is the Python-level loop wrapped in a pandas API. The basics page define
 ### Source 3: https://pandas.pydata.org/docs/user_guide/gotchas.html
 **URL:** https://pandas.pydata.org/docs/user_guide/gotchas.html
 - "Mutating with User Defined Function (UDF) methods: DataFrame.apply() iterates internally; substituting a UDF with a mutating inside is a no-no."
-- The row you pass to a UDF is a temporary, so assignments inside the UDF disappear silently — the classic "it did not work" bug. In pandas 3 a row of one dtype is read-only and the assignment raises `ValueError`.
+- The row you pass to a UDF is a temporary, so assignments inside the UDF disappear silently — the classic "it did not work" bug. In pandas 3 a frame of one dtype can also raise `ValueError: assignment destination is read-only`.
 - "In general, avoid mutating inside a UDF; it is a common source of hard-to-find bugs."
 
 <figure class="dg">
-<svg viewBox="0 0 460 264" role="img" aria-label="A DataFrame with int column a holding 1, 2, 3 and float column b. Inside apply, f sets row a to 0 (the mixed row holds floats), but the row is a copy, so df after apply still holds 1, 2, 3. With one dtype, pandas 3 makes the row read-only and raises ValueError.">
+<svg viewBox="0 0 460 264" role="img" aria-label="A DataFrame with int column a holding 1, 2, 3 and float column b. Inside apply, f sets row a to 0 (the mixed row holds floats), but the row is a copy, so df after apply still holds 1, 2, 3. With one dtype, pandas 3 can raise ValueError.">
 <defs><marker id="d155c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <text class="h" x="20" y="22">Mutating the row inside apply()</text>
 <text class="s mono" x="20" y="44">def f(row): row[&#x27;a&#x27;] = 0</text>
@@ -159,7 +159,7 @@ apply() is the Python-level loop wrapped in a pandas API. The basics page define
 <text class="s wa" x="222" y="188">thrown away</text>
 <text class="s ok" x="360" y="196">a unchanged</text>
 <text class="s wa" x="20" y="230">int + float df: the change is lost, no error</text>
-<text class="s m" x="20" y="252">one-dtype df: row is read-only → ValueError</text>
+<text class="s m" x="20" y="252">one-dtype df: can raise ValueError</text>
 </svg>
 <figcaption>The row given to your function is not the frame itself, so writing to it never changes df.</figcaption>
 </figure>
@@ -171,4 +171,4 @@ apply() is the Python-level loop wrapped in a pandas API. The basics page define
 ## Source list
 1. `basics.md` — the four function-application tiers, apply() as the flexibility-not-speed loop
 2. `enhancingperf.md` — the 50ms → 46.5ms → 7.07ms → 775us → 667us spread, %prun call counts, Numba 798us
-3. `gotchas.md` — mutating inside a UDF is a no-no; the row is a copy or read-only
+3. `gotchas.md` — mutating inside a UDF is a no-no; the row is a temporary

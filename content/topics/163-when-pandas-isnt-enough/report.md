@@ -166,7 +166,7 @@ The boundary between what pandas can handle well and what stops pandas from bein
 
 ## The single fact
 
-**The boundary is literal and measured: pandas' single-threaded, NumPy-backend, in-memory DataFrame OOMs at 50 million rows (5.84 GiB cap) and was the slowest engine on every one of the 15 group-by and join queries at 10 million rows, while Polars (5.7x faster on group-by) and DuckDB (out-of-core backbone, fastest on 6/10 group-bys) go further: at 50 million rows Polars finishes 9 of 10 queries and DuckDB all 10; the practical exit is to keep pandas for small/interactive work, and send the slow/multi-GB work to Polars (Rust, Arrow, streaming) or DuckDB (SQL OLAP, disk spill), linked through Arrow's zero-copy interchange.**
+**The boundary is literal and measured: pandas' single-threaded, NumPy-backend, in-memory DataFrame OOMs at 50 million rows (5.84 GiB cap) and was the slowest engine on all 10 group-by queries and in the total of the 5 joins at 10 million rows, while Polars (5.7x faster on group-by) and DuckDB (out-of-core backbone, fastest on 6/10 group-bys) go further: at 50 million rows Polars finishes 9 of 10 queries and DuckDB all 10; the practical exit is to keep pandas for small/interactive work, and send the slow/multi-GB work to Polars (Rust, Arrow, streaming) or DuckDB (SQL OLAP, disk spill), linked through Arrow's zero-copy interchange.**
 
 ## What is still missing
 

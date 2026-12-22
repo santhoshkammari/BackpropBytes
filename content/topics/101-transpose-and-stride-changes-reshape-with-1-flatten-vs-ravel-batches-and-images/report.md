@@ -83,7 +83,7 @@ A transpose is a stride swap: it changes which axes the array thinks it sees wit
 **Author:** datarekha
 
 - "Reshape never moves data — it only changes how the same run of memory is read. `arr.reshape(new_shape)` returns a view with the same data, read under a new shape — no copy, the same memory just interpreted differently."
-- "reshape returns a view when the memory layout allows it (contiguous arrays usually qualify). If not — e.g. after a non-trivial transpose — NumPy falls back to a copy. Check `arr.base is not None` to confirm you have a view."
+- "reshape returns a view when the memory layout allows it (contiguous arrays usually qualify). If not — e.g. after a non-trivial transpose — NumPy falls back to a copy. Check `arr.base is not None` to confirm you have a view." (Not enough for `reshape`: a copy also has a `.base`. Use `np.shares_memory`.)
 - "`transpose((2, 0, 1))` reads as: 'old axis 2 becomes new axis 0, old axis 0 becomes new axis 1, old axis 1 becomes new axis 2.'"
 - "`ravel()` — returns a view when possible (so cheap, but mutations propagate). `flatten()` — always returns a copy (safe to mutate)."
 - "r[0] = 999 (affects A...); f[0] = -1 (never affects A)."
