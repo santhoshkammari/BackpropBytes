@@ -4407,9 +4407,9 @@
        "kind": "topic",
        "id": "t249",
        "title": "Mixture of Experts lineage: Switch → Mixtral → DeepSeekMoE",
-       "status": "up",
-       "url": null,
-       "source": null,
+       "status": "done",
+       "url": "learn/249-mixture-of-experts-lineage-switch-mixtral-deepseekmoe.html",
+       "source": "content/pages/249.md",
        "deep_dives": []
       },
       {
@@ -7859,6 +7859,7 @@
   "learn/248-recent-architecture-tweaks-2024-26-papers.html",
   "notes/state-space-models-mamba.html",
   "notes/interpretability-efficient-architectures.html",
+  "learn/249-mixture-of-experts-lineage-switch-mixtral-deepseekmoe.html",
   "notes/sequence-models-attention-nice-to-know-the-transformer-variant-zoo.html",
   "notes/cnn-building-blocks.html",
   "notes/architecture-evolution.html",
