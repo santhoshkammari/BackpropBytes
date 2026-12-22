@@ -2645,7 +2645,13 @@
    "title": "04 Classical Machine Learning",
    "url": "parts/04-classical-machine-learning.html",
    "syllabus": "syllabus/04-classical-machine-learning.html",
-   "deep_dives": [],
+   "deep_dives": [
+    {
+     "title": "Interview question bank: Part 04 Classical Machine Learning",
+     "url": "topics/interview-question-bank-04.html",
+     "source": "content/topics/interview-question-bank-04/report.md"
+    }
+   ],
    "sections": [
     {
      "id": "s4_0",
