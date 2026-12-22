@@ -153,6 +153,7 @@ reads, guides, order = T["reads"], T["guides"], T["order"]
 done_pages = [t for t in topics if t["page"]]
 reads_in = lambda p, s: [r for r in reads if r["part"] == p and r["section"] == s]
 guides_in = lambda p, s: [g for g in guides if g["part"] == p and g["section"] == s]
+topics_in = lambda p, s, written: [t for t in topics if t["part"] == p and t["section"] == s and bool(t["page"]) == written]
 pos = {u: i for i, (_, u) in enumerate(order)}
 SITE = T["tree"]["site"]
 REPO = "https://github.com/santhoshkammari/BackpropBytes"
@@ -168,16 +169,18 @@ def prev_next(url):
 
 
 # ---------------- client data ----------------
-# NAV: parts -> sections -> items. Item: [id, title, url, kind] with kind done|wip|up (topics), read, or
+# NAV: parts -> sections -> items: first what the reader can open, in the order of Previous / Next, then the upcoming topics. Item: [id, title, url, kind] with kind done|wip|up (topics), read, or
 # guide (then a 5th field lists the guide's pages as [title, url]).
 nav = []
 for p in parts:
     secs = []
     for s in sections_of[p]:
-        it = [[t["id"], t["task"], t["url"] or "", t["status"]] for t in topics if t["part"] == p and t["section"] == s]
+        row = lambda t: [t["id"], t["task"], t["url"] or "", t["status"]]
+        it = [row(t) for t in topics_in(p, s, True)]
         it += [[r["id"], r["title"], r["url"], "read"] for r in reads_in(p, s)]
         it += [[g["id"], g["title"], g["url"], "guide", [[x["title"], x["url"]] for x in g["sections"]] + [["Whole guide on one page", g["all_url"]]]]
                for g in guides_in(p, s)]
+        it += [row(t) for t in topics_in(p, s, False)]
         secs.append([s, it])
     nav.append(dict(t=p, u=part_url[p], y=syllabus.get(p, {}).get("url", ""), s=secs))
 
@@ -267,7 +270,7 @@ header.top .in{height:60px;padding:0 var(--gutter);display:flex;gap:20px;align-i
 #side details{margin:1px 0}#side summary{list-style:none;cursor:pointer;padding:5px 8px;border-radius:4px;display:flex;gap:6px;align-items:baseline}
 #side summary::-webkit-details-marker{display:none}#side summary:hover{background:var(--band)}
 #side summary::before{content:"+";color:var(--ink);display:inline-block;width:12px;flex:0 0 12px}#side details[open]>summary::before{content:"−"}
-#side .pt{font-weight:500}#side .cnt{margin-left:auto;font-size:11px;color:var(--mut);font-variant-numeric:tabular-nums}
+#side .pt{font-weight:500}#side .cnt{margin-left:auto;white-space:nowrap;font-size:11px;color:var(--mut);font-variant-numeric:tabular-nums}
 #side .sec{margin-left:12px;border-left:1px solid var(--faint);padding-left:4px}
 #side .sec summary{color:var(--mut);font-size:12.5px}
 #side ul{list-style:none;margin:0 0 4px 14px;padding:0;border-left:1px solid var(--faint)}
@@ -277,7 +280,7 @@ header.top .in{height:60px;padding:0 var(--gutter);display:flex;gap:20px;align-i
 #side .kd{font-style:normal;font-size:9.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink);border:1px solid var(--mark);border-radius:2px;padding:0 4px;vertical-align:1px}
 #side li.gd details{margin:0}#side li.gd summary{padding:3px 8px 3px 10px;color:var(--fg);line-height:1.45}#side li.gd .gt{display:inline;padding:0;color:inherit}
 #side .dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--ok);margin-right:7px;vertical-align:1px}
-#side.doneonly li.up{display:none}
+#side.doneonly li.up,#side.doneonly .none{display:none}
 main{padding:28px clamp(18px,3vw,52px) 88px;min-width:0;width:100%}
 main.home{max-width:none;padding:0 0 88px}
 #toc{position:sticky;top:60px;height:calc(100vh - 60px);overflow:auto;padding:30px 16px;font-size:12px}
@@ -420,21 +423,20 @@ var side=document.getElementById('side');
 if(side){
  var h='<div class="tools"><a href="'+root+'index.html">Home</a><a href="'+root+'graph.html">Knowledge graph</a><a href="'+root+'library.html">Deep dives</a>'+
   '<label><input type="checkbox" id="donly">Done only</label></div><div class="grp">Curriculum</div>';
- NAV.forEach(function(p){var dn=0,tot=0,cur=abs(p.u)===here||(p.y&&abs(p.y)===here),secs='';
-  p.s.forEach(function(s){var items='',open=false;
-   s[1].forEach(function(t){var k=t[3];
+ NAV.forEach(function(p){var tot=0,cur=abs(p.u)===here||(p.y&&abs(p.y)===here),secs='';
+  p.s.forEach(function(s){var items='',open=false,n=0; /* n: pages to read in this section */
+   s[1].forEach(function(t){var k=t[3];if(t[2])n+=k==='guide'?t[4].length:1; /* the overview counts, "whole guide" does not */
     if(k==='guide'){var gc=abs(t[2])===here,gl='';t[4].forEach(function(x){var c=abs(x[1])===here;if(c)gc=true;
       gl+='<li><a href="'+root+x[1]+'"'+(c?' class="cur" aria-current="page"':'')+'>'+e(x[0])+'</a></li>'});
      if(gc){open=true;cur=true}
      items+='<li class="gd"><details'+(gc?' open':'')+'><summary><i class="kd">guide</i><span class="gt">'+e(t[1])+'</span></summary><ul><li><a href="'+root+t[2]+'"'+(abs(t[2])===here?' class="cur" aria-current="page"':'')+'>Overview</a></li>'+gl+'</ul></details></li>';return}
     if(k==='read'){var rc=abs(t[2])===here;if(rc){open=true;cur=true}
      items+='<li class="rd"><a href="'+root+t[2]+'"'+(rc?' class="cur" aria-current="page"':'')+'><i class="kd">read</i> '+e(t[1])+'</a></li>';return}
-    tot++;if(k==='done')dn++;
     if(t[2]){var c=abs(t[2])===here;if(c){open=true;cur=true}
      items+='<li><a href="'+root+t[2]+'"'+(c?' class="cur" aria-current="page"':'')+'><i class="dot"></i>'+e(t[1])+'</a></li>'}
     else items+='<li class="up"><span>'+e(t[1])+'</span></li>'});
-   secs+='<details class="sec"'+(open?' open':'')+'><summary>'+e(s[0])+'</summary><ul>'+items+'</ul></details>'});
-  h+='<details'+(cur?' open':'')+'><summary><span class="pt">'+e(p.t)+'</span><span class="cnt">'+dn+'/'+tot+'</span></summary>'+
+   tot+=n;secs+='<details class="sec'+(n?'':' none')+'"'+(open?' open':'')+'><summary><span>'+e(s[0])+'</span> <span class="cnt">'+(n||'soon')+'</span></summary><ul>'+items+'</ul></details>'});
+  h+='<details'+(cur?' open':'')+'><summary><span class="pt">'+e(p.t)+'</span> <span class="cnt">'+tot+(tot===1?' page':' pages')+'</span></summary>'+
    '<div class="sec"><a class="lk'+(abs(p.u)===here?' cur" aria-current="page':'')+'" href="'+root+p.u+'">Overview</a>'+(p.y?'<a class="lk'+(abs(p.y)===here?' cur" aria-current="page':'')+'" href="'+root+p.y+'">Full syllabus</a>':'')+'</div>'+secs+'</details>'});
  side.innerHTML=h;
  var d=document.getElementById('donly');try{d.checked=localStorage.getItem('bb-donly')==='1'}catch(x){}side.classList.toggle('doneonly',d.checked);
@@ -872,25 +874,30 @@ for p, sy in syllabus.items():
                           desc=f"Every subtopic of {plain_part(p)}, in order: the full outline of this part of the BackpropBytes curriculum."))
 
 # ---------------- part pages ----------------
+count = lambda n, what: "%d %s%s" % (n, what, "" if n == 1 else "s")
 cards = []
 for pi, p in enumerate(parts):
     ts = [t for t in topics if t["part"] == p]
     dn = sum(t["status"] == "done" for t in ts)
     pct = 100 * dn // max(len(ts), 1)
-    b = [f"<h1>{esc(p)}</h1><p class='muted'>{dn} of {len(ts)} topics done"
+    more = "".join(" · " + count(len(x), what) for x, what in (([r for r in reads if r["part"] == p], "long read"),
+                                                               ([g for g in guides if g["part"] == p], "guide")) if x)
+    b = [f"<h1>{esc(p)}</h1><p class='muted'>{dn} of {len(ts)} lessons written{more}"
          + (f" · <a href='../{syllabus[p]['url']}'>full syllabus ({syllabus[p]['count']} subtopics)</a>" if p in syllabus else "")
          + f"</p><div class='bar'><i style='width:{pct}%'></i></div>"]
     for s in sections_of[p]:
         b.append(f"<h2 id='{slug(s)}'>{esc(s)}</h2><ul class='rows'>")
-        for t in [x for x in ts if x["section"] == s]:
+        def topic_row(t):
             lab = {"done": "Done", "wip": "In progress", "up": "Upcoming"}[t["status"]]
             inner = f"<span class='n'>{t['id']}</span><span>{esc(t['task'])}</span><span class='b {t['status']}'>{lab}</span>"
-            b.append(f"<li id='t{t['id']}'><a href='../{t['url']}'>{inner}</a></li>" if t["url"]
-                     else f"<li id='t{t['id']}' class='up'><span>{inner}</span></li>")
+            return (f"<li id='t{t['id']}'><a href='../{t['url']}'>{inner}</a></li>" if t["url"]
+                    else f"<li id='t{t['id']}' class='up'><span>{inner}</span></li>")
+        b += [topic_row(t) for t in topics_in(p, s, True)]  # first what the reader can open, then what is upcoming
         for r in reads_in(p, s):
             b.append(f"<li id='{r['id']}'><a href='../{r['url']}'><span class='n'>read</span><span>{esc(r['title'])}</span><span class='b'>Long read</span></a></li>")
         for g in guides_in(p, s):
             b.append(f"<li id='{g['id']}'><a href='../{g['url']}'><span class='n'>guide</span><span>{esc(g['title'])}</span><span class='b wip'>{len(g['sections'])} sections</span></a></li>")
+        b += [topic_row(t) for t in topics_in(p, s, False)]
         b.append("</ul>")
     ex = [d for d in dives if d["part"] == p and not d["topic"]]
     if ex:
@@ -903,11 +910,21 @@ for pi, p in enumerate(parts):
     write(part_url[p], page(p, "".join(b), 1, [("Home", "index.html"), (p, None)], url=part_url[p], source="content/todos.md",
                             desc=short(f"{plain_part(p)}: {len(ts)} topics in {len(sections_of[p])} sections. " + "; ".join(sections_of[p]))))
     cards.append(f"<a class='card' href='{part_url[p]}'><span class='ix'>part {pi + 1:02d}</span><h3>{esc(plain_part(p))}</h3>"
-                 f"<div class='muted'>{dn}/{len(ts)} done · {len(sections_of[p])} sections</div><div class='bar'><i style='width:{pct}%'></i></div></a>")
+                 f"<div class='muted'>{dn} of {len(ts)} lessons written{more}</div><div class='bar'><i style='width:{pct}%'></i></div></a>")
 
 # ---------------- home ----------------
 tot, dn = len(topics), sum(t["status"] == "done" for t in topics)
-latest = done_pages[-1] if done_pages else None
+# "Latest" is the lesson that was merged last (content/progress.json). On one day, the highest pull request is the newest;
+# a lesson that is merged but has no number yet is newer still.
+progress = json.load(open(os.path.join(SRC, "progress.json"), encoding="utf-8"))["topics"]
+
+
+def merged_at(t):
+    step = progress.get(str(t["id"]), {})
+    return (step["merged"], step.get("pr") or 10 ** 9, t["id"]) if step.get("merged") else ("", 0, t["id"])
+
+
+latest = max(done_pages, key=merged_at, default=None)
 nxt_up = next((t for t in topics if t["status"] != "done"), None)
 subs = sum(s["count"] for s in syllabus.values())
 nx_link = f"{part_url[nxt_up['part']]}#t{nxt_up['id']}" if nxt_up else None
@@ -929,7 +946,7 @@ home = ["<section class='mast'><div class='l'>",
         f"<div class='win'><div class='tb'><i></i><i></i><i></i><span>curriculum — {tot} topics · {len(parts)} parts</span></div>"
         "<div class='cv'><canvas id='bg' aria-hidden='true'></canvas><a class='cap' href='graph.html'>fig. 00 — the curriculum as a graph ↗</a></div></div>",
         "</section><hr class='coral'>",
-        f"<div class='band'><span><b>{len(parts)}</b>parts</span><span><b>{tot}</b>topics</span><span><b>{dn}</b>done</span>"
+        f"<div class='band'><span><b>{len(parts)}</b>parts</span><span><b>{tot}</b>topics</span><span><b>{dn}</b>lessons written</span>"
         f"<span><b>{len(reads)}</b>long reads</span><span><b>{len(dives)}</b>deep dives</span>" + (f"<span><b>{subs:,}</b>subtopics</span>" if subs else "")
         + "<div class='bar'><i style='width:%d%%'></i></div></div>" % (100 * dn // max(tot, 1))]
 if done_pages:
