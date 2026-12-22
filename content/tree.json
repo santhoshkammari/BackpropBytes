@@ -7523,10 +7523,16 @@
        "kind": "topic",
        "id": "t501",
        "title": "General system design",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/501-general-system-design.html",
+       "source": "content/pages/501.md",
+       "deep_dives": [
+        {
+         "title": "General system design",
+         "url": "topics/t501-general-system-design.html",
+         "source": "content/topics/t501-general-system-design/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7731,6 +7737,7 @@
   "notes/deployment-serving.html",
   "notes/monitoring-observability.html",
   "notes/ai-engineering-with-foundation-models.html",
+  "learn/501-general-system-design.html",
   "notes/ml-system-design.html",
   "notes/ml-systems-production-nice-to-know-ml-systems-production.html"
  ],
