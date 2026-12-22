@@ -9,7 +9,7 @@ A tick means that the lesson is written to `TEMPLATE.md`, passed a review by a d
 | Working order | Part | Topics | Written | Reviewed | Merged | Live |
 |---:|---|---:|---:|---:|---:|---:|
 | 1. LLM core | 06 Sequence Models & Transformers | 38 | 3 | 3 | 3 | 3 |
-| 2. LLM core | 09 Large Language Models | 47 | 0 | 0 | 0 | 0 |
+| 2. LLM core | 09 Large Language Models | 47 | 1 | 1 | 1 | 0 |
 | 3. LLM core | 10 Agents | 38 | 1 | 1 | 1 | 1 |
 | 4. Foundations | 03 Mathematical Foundations | 50 | 0 | 0 | 0 | 0 |
 | 5. Foundations | 04 Classical Machine Learning | 54 | 0 | 0 | 0 | 0 |
@@ -131,7 +131,7 @@ The 46 topics in parts 01 and 02 that already had a short page are upgraded last
 - [ ] **341** Why LLM inference is different · first draft in [#152](https://github.com/santhoshkammari/BackpropBytes/pull/152)
 - [ ] **342** KV cache and memory lineage · first draft in [#140](https://github.com/santhoshkammari/BackpropBytes/pull/140)
 - [ ] **343** Batching lineage · first draft in [#232](https://github.com/santhoshkammari/BackpropBytes/pull/232)
-- [ ] **344** Speculative decoding lineage · first draft in [#142](https://github.com/santhoshkammari/BackpropBytes/pull/142), [#193](https://github.com/santhoshkammari/BackpropBytes/pull/193)
+- [ ] **344** Speculative decoding lineage · written 2026-12-22 · reviewed 2026-12-22 (4 rounds) · merged 2026-12-22 [#699](https://github.com/santhoshkammari/BackpropBytes/pull/699) · still to pass: live
 - [ ] **345** Serving engines · first draft in [#125](https://github.com/santhoshkammari/BackpropBytes/pull/125)
 - [ ] **346** Running it in production · first draft in [#154](https://github.com/santhoshkammari/BackpropBytes/pull/154)
 
