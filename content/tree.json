@@ -4449,9 +4449,9 @@
        "kind": "topic",
        "id": "t252",
        "title": "Vision Transformer lineage: ViT → DeiT → Swin / PVT / CvT → BEiT → DINOv2 / v3",
-       "status": "up",
-       "url": null,
-       "source": null,
+       "status": "done",
+       "url": "learn/252-vision-transformer-lineage-vit-deit-swin-pvt-cvt-beit-dinov2-v3.html",
+       "source": "content/pages/252.md",
        "deep_dives": []
       },
       {
@@ -7863,6 +7863,7 @@
   "learn/250-model-merging-and-editing.html",
   "learn/251-compression-and-efficiency-engineering.html",
   "notes/sequence-models-attention-nice-to-know-the-transformer-variant-zoo.html",
+  "learn/252-vision-transformer-lineage-vit-deit-swin-pvt-cvt-beit-dinov2-v3.html",
   "notes/cnn-building-blocks.html",
   "notes/architecture-evolution.html",
   "notes/transfer-learning.html",
