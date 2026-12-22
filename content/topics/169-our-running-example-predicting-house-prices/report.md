@@ -119,7 +119,7 @@ The dataset that the entire plotting branch will work from for the rest of that 
 
 ## What is still missing
 
-- The Kaggle competition page's exact feature list and column types (Train.csv 1460 rows, Test.csv 1459 rows, 80 features each); the Kaggle page itself could not be read; the dataset structure is confirmed by the Ames Data Dictionary (raw .txt) instead.
+- The Kaggle competition page's exact feature list and column types (Train.csv 1460 rows, Test.csv 1459 rows, 79 features each plus an Id column); the Kaggle page itself could not be read; the dataset structure is confirmed by the Ames Data Dictionary (raw .txt) instead.
 - The missing-value table by column (LotFrontage, Alley, PoolQC etc. carry the most NAs) — mentioned by all sources as "missing values" but not enumerated in the three sources used here.
 - The graphing vocabulary of the column names vs the matplotlib/Sklearn/Seaborn column-rename conventions (lowercase underscore) — appears in vdsbook (Section 8.4.4) but the rename follows the other sources.
 - The training/validation/test split in detail was covered by vdsbook but not fully demonstrated in follow-up.
