@@ -14,7 +14,7 @@ Inputs (all under content/):
 The map of every page (parts > sections > topics, long reads, guides; reading order; redirects)
 comes from tools/tree.py and is written to content/tree.json and to the site as tree.json.
 """
-import html, json, os, re, sys
+import html, json, os, re, sys, unicodedata
 import markdown
 import time
 from urllib.parse import quote, urlencode
@@ -157,6 +157,7 @@ pos = {u: i for i, (_, u) in enumerate(order)}
 SITE = T["tree"]["site"]
 REPO = "https://github.com/santhoshkammari/BackpropBytes"
 published = []  # every page that page() gets a url for; becomes sitemap.xml
+bodies = {}  # url -> the HTML of the page; the search index is made from it
 
 
 def prev_next(url):
@@ -180,13 +181,15 @@ for p in parts:
         secs.append([s, it])
     nav.append(dict(t=p, u=part_url[p], y=syllabus.get(p, {}).get("url", ""), s=secs))
 
-idx = [[t["task"], t["part"] + " › " + t["section"], t["url"] or "%s#t%d" % (part_url[t["part"]], t["id"]),
-        "" if t["page"] else "upcoming"] for t in topics]
-idx += [[r["title"], r["part"] + " › " + r["section"] + " · long read", r["url"], ""] for r in reads]
+# Rows of the search: [title, where it sits, url, kind] with kind 0 upcoming, 1 deep dive, 2 guide page, 3 long read, 4 lesson.
+# On the site they live in search.js with the words of each page (see "search" below).
+idx = [[t["task"], t["part"] + " › " + t["section"], t["url"] or "%s#t%d" % (part_url[t["part"]], t["id"]), 4 if t["page"] else 0]
+       for t in topics]
+idx += [[r["title"], r["part"] + " › " + r["section"] + " · long read", r["url"], 3] for r in reads]
 for g in guides:
-    idx += [[g["title"], g["part"] + " › " + g["section"] + " · guide", g["url"], ""]]
-    idx += [[x["title"], g["title"][:40] + " · guide", x["url"], ""] for x in g["sections"]]
-idx += [[dv["title"], dv["part"] + " › deep dive", dv["url"], ""] for dv in dives]
+    idx += [[g["title"], g["part"] + " › " + g["section"] + " · guide", g["url"], 2]]
+    idx += [[x["title"], g["title"].split(":")[0] + " · guide", x["url"], 2] for x in g["sections"]]
+idx += [[dv["title"], dv["part"] + " › deep dive", dv["url"], 1] for dv in dives]
 
 # graph: root -> parts -> sections -> topics, long reads and guides, plus "next" links inside a section
 gn, gl = [dict(id="root", n="BackpropBytes", g=0, k=0, u="index.html")], []
@@ -249,7 +252,7 @@ header.top .in{height:60px;padding:0 var(--gutter);display:flex;gap:20px;align-i
 .sbox input::placeholder{color:var(--mut)}
 .sres{position:absolute;right:0;left:0;top:44px;background:var(--bg);border:1px solid var(--mark);border-radius:8px;max-height:65vh;overflow:auto;display:none;box-shadow:0 12px 36px rgba(0,0,0,.45)}
 .sres a{display:block;padding:9px 14px;border-bottom:1px solid var(--faint);color:var(--fg);text-decoration:none;font-size:13px}.sres a:hover{background:var(--band);color:var(--ink)}
-.sres a small{display:block;color:var(--mut);font-size:11.5px}.sres a.up{color:var(--mut)}
+.sres a small{display:block;color:var(--mut);font-size:11.5px}.sres a.up,.sres p{color:var(--mut)}.sres p{margin:0;padding:9px 14px;font-size:13px}
 .theme{flex:0 0 34px;width:34px;height:34px;border-radius:50%;border:1px solid var(--fg);background:none;cursor:pointer;display:grid;place-items:center;padding:0}
 .theme i{width:14px;height:14px;border-radius:50%;border:1px solid var(--fg);background:linear-gradient(90deg,var(--fg) 50%,transparent 50%);transition:transform .5s cubic-bezier(.6,0,.2,1)}
 :root[data-theme="dark"] .theme i{transform:rotate(180deg)}
@@ -470,14 +473,20 @@ window.bbScroll=function(){
  document.querySelectorAll('article pre,article table,figure.dg,div.math,span.math.wide').forEach(function(x){
   if(x.scrollWidth>x.clientWidth+1)x.tabIndex=0;else x.removeAttribute('tabindex')})};
 addEventListener('load',bbScroll);addEventListener('resize',bbScroll);document.addEventListener('toggle',bbScroll,true);
-/* ---- search ---- */
-var q=document.getElementById('q'),box=document.getElementById('sres');
-function run(){var v=q.value.trim().toLowerCase();if(!v){box.style.display='none';live.textContent='';return}
- var w=v.split(/\s+/),out=[];
- for(var i=0;i<IDX.length&&out.length<40;i++){var x=IDX[i],s=(x[0]+' '+x[1]).toLowerCase();if(w.every(function(y){return s.indexOf(y)>=0}))out.push(x)}
- box.innerHTML=out.length?out.map(function(x){return '<a href="'+root+x[2]+'"'+(x[3]?' class="up"':'')+'>'+e(x[0])+'<small>'+e(x[1])+(x[3]?' · '+x[3]:'')+'</small></a>'}).join(''):'<a class="up">No match</a>';
- box.style.display='block';live.textContent=out.length?out.length+(out.length===40?' or more':'')+' results':'No match'}
-if(q){q.addEventListener('input',run);q.addEventListener('focus',run);
+/* ---- search: search.js (the words of every page and bbFind) is loaded when the reader opens the search box ---- */
+var q=document.getElementById('q'),box=document.getElementById('sres'),asked=false;
+function load(){if(asked)return;asked=true;var s=document.createElement('script');s.src=root+'search.js?v=BUILD';
+ s.onload=function(){if(document.activeElement===q)run()};
+ s.onerror=function(){asked=false;s.remove();if(q.value.trim())say('The search did not load. Type again to retry.')};
+ document.head.appendChild(s)}
+function say(t){box.innerHTML='<p>'+t+'</p>';box.style.display='block';live.textContent=t}
+function run(){if(!q.value.trim()){box.style.display='none';live.textContent='';return}
+ if(!window.bbFind){say('Loading the search…');return load()}
+ var f=bbFind(q.value),n=f.rows.length;if(!n)return say('No match');
+ box.innerHTML=f.rows.map(function(x){return '<a href="'+root+x[2]+'"'+(x[3]?'':' class="up"')+'>'+e(x[0])+'<small>'+e(x[1])+(x[3]?x[4]?' · in the text':'':' · upcoming')+'</small></a>'}).join('')+
+  (f.total>n?'<p>'+(f.total-n)+' more. Add a word to narrow the list.</p>':'');
+ box.scrollTop=0;box.style.display='block';live.textContent=f.total+(f.total===1?' result':' results')}
+if(q){q.addEventListener('input',run);q.addEventListener('focus',function(){load();run()});
  q.addEventListener('keydown',function(ev){if(ev.key==='Enter'){var a=box.querySelector('a[href]');if(a)location.href=a.href}});
  document.addEventListener('click',function(ev){if(!ev.target.closest('.sbox'))box.style.display='none'});
  document.addEventListener('keydown',function(ev){if(ev.key==='/'&&document.activeElement!==q){ev.preventDefault();q.focus()}if(ev.key==='Escape'){box.style.display='none';q.blur()}})}
@@ -502,6 +511,109 @@ if(cx0&&window.GRAPH){var cx=cx0,W,H,dpr=window.devicePixelRatio||1,P=[],L=[];
   if(t>=240)still=true; /* about 4 seconds, then the picture stands still */
   if(!still)requestAnimationFrame(step)}
  var still=matchMedia('(prefers-reduced-motion: reduce)').matches;if(still){for(var s=0;s<300;s++)step()}else step()}
+})();
+"""
+
+# ---------------- search ----------------
+def words(text):
+    """The words of a text for the search, and the words with a hyphen again as one word: "k-means" -> [k, means], [kmeans].
+    SEARCH_JS splits what the reader types in the same way."""
+    text = re.sub("[\u0300-\u036f]", "", unicodedata.normalize("NFKD", text.lower()))
+    single, joined = [], []
+    for run in re.findall("[a-z0-9]+(?:[-\u2010-\u2013'\u2019][a-z0-9]+)*", text):
+        bits = re.findall("[a-z0-9]+", run)
+        single += bits
+        joined += ["".join(bits)] if len(bits) > 1 else []
+    return single, joined
+
+
+# Too common to say anything about a page: not in the index, and left out of what the reader types.
+STOP = set("a an and are as at be by can do does for from how if in is it its not of on or so that the this to vs we what when why with you".split())
+CODE = [chr(c) for c in range(35, 126) if c != 92]  # 90 signs that need no escape in a JSON string
+
+
+def text_words(body):
+    """word -> level of the <article> text of a page: 0, 1, 2 for a word that is used 1 or 2, 3 to 9, or 10 times and more,
+    plus 3 if it is in a heading. And the set of words that are there only as a joined word."""
+    art = " ".join(re.findall(r"<article[^>]*>(.*?)</article>", body, re.S))
+    art = re.sub(r'<(script|style)\b.*?</\1>|<pre class="mermaid">.*?</pre>|<(div|span) class="math">.*?</\2>', " ", art, flags=re.S)
+    plain = lambda h: html.unescape(re.sub(r"<[^>]+>", " ", re.sub(r"</?(a|b|i|em|strong|code|span|tspan|sub|sup)\b[^>]*>", "", h)))
+    heads = set(sum(words(" ".join(plain(h) for h in re.findall(r"<h[1-6]\b[^>]*>(.*?)</h[1-6]>", art, re.S))), []))
+    single, joined = words(plain(art))
+    count = {}
+    for w in single + joined:
+        if 2 <= len(w) <= 20 and w not in STOP and not w.isdigit():
+            count[w] = count.get(w, 0) + 1
+    return {w: (n > 2) + (n > 9) + 3 * (w in heads) for w, n in count.items()}, set(joined) - set(single)
+
+
+def search_index(rows, bodies):
+    """The data of search.js. `words` holds all words in order. `at` holds for each word the rows that have it: one number
+    for each row, (step from the row before) * 6 + level, written with CODE: the last sign of a number is one of the first 45,
+    the signs before it are from the last 45. Most numbers take one sign."""
+    at, only_joined = {}, {}
+    for i, r in enumerate(rows):
+        levels, joined = text_words(bodies.get(r[2], "") if r[3] else "")
+        for w, level in levels.items():
+            at.setdefault(w, []).append((i, level))
+            only_joined[w] = only_joined.get(w, True) and w in joined
+
+    def pack(hits):
+        out, last = "", 0
+        for i, level in hits:
+            n, last = (i - last) * 6 + level, i
+            sign = CODE[n % 45]
+            while n >= 45:
+                n //= 45
+                sign = CODE[45 + n % 45] + sign
+            out += sign
+        return out
+    # a joined word that one page has is left out: bbFind then looks for its parts
+    order = sorted(w for w in at if len(at[w]) > 1 or not only_joined[w])
+    return dict(rows=rows, stop=sorted(STOP), words=" ".join(order), at=" ".join(pack(at[w]) for w in order))
+
+
+SEARCH_JS = r"""
+/* bbFind(text): the pages for what the reader typed, best first. BBI is made by search_index() in tools/build.py. */
+(function(){
+var W=BBI.words.split(' '),AT=BBI.at.split(' '),R,STOP={};BBI.stop.forEach(function(w){STOP[w]=1});
+function runs(s){return s.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').match(/[a-z0-9]+(?:[-\u2010-\u2013'\u2019][a-z0-9]+)*/g)||[]}
+function whole(run){return run.replace(/[^a-z0-9]/g,'')}
+function words(s){var o=[];runs(s).forEach(function(x){var b=x.match(/[a-z0-9]+/g);o=o.concat(b);if(b.length>1)o.push(whole(x))});return o}
+function level(w,part){ /* row -> [level, is the whole word] for the words that are w, or (part) start with w */
+ var lo=0,hi=W.length,got={};while(lo<hi){var m=(lo+hi)>>1;if(W[m]<w)lo=m+1;else hi=m}
+ for(;lo<W.length&&(W[lo]===w||part&&W[lo].indexOf(w)===0);lo++){var full=W[lo]===w,n=0,row=0;
+  for(var i=0;i<AT[lo].length;i++){var c=AT[lo].charCodeAt(i);c-=c>92?36:35;
+   if(c>44){n=n*45+c-45;continue}
+   n=n*45+c;row+=Math.floor(n/6);var v=n%6;n=0;
+   if(!got[row]||!got[row][1]&&(full||v>got[row][0]))got[row]=[v,full]}}
+ return got}
+function best(list,w){var b=0;list.forEach(function(x){if(x===w)b=2;else if(!b&&x.indexOf(w)===0)b=1});return b}
+function find(want){ /* row number -> {s: points, t: only in the text, m: only in the middle of a word} for rows with every word */
+ var hard=want.filter(function(w){return w.length>1&&!/^\d+$/.test(w)}),out={};if(!hard.length)hard=want;
+ var text=want.map(function(w){return level(w,w.length>2)});
+ R.forEach(function(r,i){var s=0,t=true,m=false;
+  for(var k=0;k<want.length;k++){var w=want[k],small=hard.indexOf(w)<0,b=best(r.t,w),p=b===2?100:b&&(w.length>1||want.length<2)?60:0,x=text[k][i];
+   if(p){t=false;if(small&&want.length>1)p=30}
+   if(x)p+=(4+x[0]%3*4+(x[0]>2?20:0))/(x[1]?1:2);
+   if(best(r.c,w))p+=10;
+   if(!p&&w.length>2&&r.l.indexOf(w)>=0){p=1;m=true;t=false}
+   if(!p&&!small)return;
+   s+=p}
+  if(!t)s+=20*Math.min(1,want.length/r.n);  /* a title with little else in it */
+  out[i]={s:s+2*r.k,t:t,m:m}});
+ return out}
+window.bbFind=function(text){
+ R=R||BBI.rows.map(function(r){return {t:words(r[0]),c:words(r[1].split(' · ')[0]),l:r[0].toLowerCase(),n:runs(r[0]).length||1,k:r[3]}});
+ var all=runs(text).map(whole),want=all.filter(function(w){return !STOP[w]});if(!want.length)want=all;if(!want.length)return {rows:[],total:0};
+ var got=find(want);if(!Object.keys(got).length)got=find(want=runs(text).join(' ').match(/[a-z0-9]+/g));
+ if(want.length>1&&want.length<4){var one=find([want.join('')]);for(var i in one){one[i].s*=want.length;if(!one[i].m&&(!got[i]||one[i].s>got[i].s))got[i]=one[i]}} /* "k means" finds k-means */
+ /* written pages, then upcoming ones; after both, the titles that have a word only in the middle of another word */
+ var rank=function(i){return (got[i].m?2:0)+(R[i].k?0:1)};
+ var ids=Object.keys(got).map(Number).sort(function(a,b){return rank(a)-rank(b)||got[b].s-got[a].s||a-b});
+ var up=ids.filter(function(i){return !R[i].k&&!got[i].m}).slice(0,8),n=0; /* keep places for upcoming lessons in a long list */
+ var show=ids.filter(function(i){return up.indexOf(i)>=0||(R[i].k||got[i].m)&&n++<40-up.length});
+ return {rows:show.map(function(i){return BBI.rows[i].concat(got[i].t?1:0)}),total:ids.length}}
 })();
 """
 
@@ -609,6 +721,8 @@ def page(title, body, depth, crumbs=None, toc=True, wide=False, home=False, url=
     if crumbs:
         cr = '<div class="crumb">' + " › ".join(
             '<a href="%s%s">%s</a>' % (up, u, esc(n)) if u else esc(n) for n, u in crumbs) + "</div>"
+    if url:
+        bodies[url] = body
     main = f'<main id="main" style="max-width:none;padding:0">{body}</main>' if wide else \
         f'<main id="main"{cls}>{cr}{body}<footer>backpropbytes · ai from zero to hero, one topic at a time.<br>{report_link(title, url, source)} (on GitHub)</footer></main>'
     return f"""<!doctype html><html lang="en" data-root="{up}"><head><meta charset="utf-8">
@@ -822,7 +936,7 @@ if done_pages:
     home.append(f"<div class='chips' style='margin:18px var(--gutter) 0'><a class='pri' href='{done_pages[0]['url']}'>start learning</a>"
                 "<a href='graph.html'>open the graph ↗</a></div>")
 home.append("<section class='hsec' id='parts'><p class='lab'>01 / parts</p><div><h2>Twelve parts, <em>from Python to production.</em></h2>"
-            f"<div class='grid'>{''.join(cards)}</div></div></section>")
+            f"<div class='grid'>{''.join(cards)}</div></div></section><script src='graph-data.js?v={V}'></script>")
 write("index.html", page("Home", "".join(home), 0, toc=False, home=True, url="index.html",
                          desc=f"Learn AI from zero to hero, one topic at a time: {tot} topics in {len(parts)} parts, from Python to LLMs, agents "
                               "and MLOps. Each lesson climbs from a small example to the research paper."))
@@ -830,7 +944,7 @@ write("index.html", page("Home", "".join(home), 0, toc=False, home=True, url="in
 # ---------------- graph ----------------
 gbody = ("<div class='gwrap'><div class='glegend'><h1>Knowledge graph</h1>Every part, section and topic. Bright dots are done, grey are upcoming. "
          "Scroll to zoom, drag to move, click a dot to open it.<br>" + report_link("Knowledge graph", "graph.html", "tools/build.py") + "</div><div id='graph' role='img' aria-label='The curriculum as a graph. The curriculum list beside it holds the same pages as links.'></div></div>"
-         "<script src='assets/force-graph.min.js'></script><script src='graph.js?v="+V+"'></script>")
+         f"<script src='graph-data.js?v={V}'></script><script src='assets/force-graph.min.js'></script><script src='graph.js?v={V}'></script>")
 write("graph.html", page("Knowledge graph", gbody, 0, wide=True, url="graph.html",
                          desc="The whole BackpropBytes curriculum as one graph: every part, section and topic, and how they connect. Click a dot to open it."))
 
@@ -864,10 +978,12 @@ write("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="htt
 write("robots.txt", "User-agent: *\nAllow: /\n\nSitemap: %ssitemap.xml\n" % SITE)
 
 write("style.css", CSS)
-write("site.js", JS)
+write("site.js", JS.replace("?v=BUILD", "?v=" + V))
 write("graph.js", GRAPH_PAGE_JS)
-write("data.js", "var NAV=%s;var IDX=%s;var GRAPH=%s;" % tuple(
-    json.dumps(x, ensure_ascii=False, separators=(",", ":")) for x in (nav, idx, dict(nodes=gn, links=gl))))
+pack_json = lambda x: json.dumps(x, ensure_ascii=False, separators=(",", ":"))
+write("data.js", "var NAV=%s;" % pack_json(nav))  # every page loads this one, so it holds only the sidebar
+write("graph-data.js", "var GRAPH=%s;" % pack_json(dict(nodes=gn, links=gl)))  # home page and graph.html
+write("search.js", "var BBI=%s;" % pack_json(search_index(idx, bodies)) + SEARCH_JS)  # loaded when the reader starts to search
 write("tree.json", json.dumps(T["tree"], ensure_ascii=False, indent=1))
 write(".nojekyll", "")
 import shutil

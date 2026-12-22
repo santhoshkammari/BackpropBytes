@@ -113,15 +113,18 @@ def contrast(css):
 
 
 def data_links(site):
-    """The addresses that the sidebar, the search and the graph open (data.js)."""
-    text, out = open(os.path.join(site, "data.js"), encoding="utf-8").read(), []
-    get = lambda name: json.JSONDecoder().raw_decode(text, text.index("var %s=" % name) + len(name) + 5)[0]
-    for p in get("NAV"):
+    """The addresses that the sidebar, the search and the graph open."""
+    out = []
+
+    def get(file, name):
+        text = open(os.path.join(site, file), encoding="utf-8").read()
+        return json.JSONDecoder().raw_decode(text, text.index("var %s=" % name) + len(name) + 5)[0]
+    for p in get("data.js", "NAV"):
         out += [p["u"], p["y"]]
         for _, items in p["s"]:
             for it in items:
                 out += [it[2]] + [x[1] for x in (it[4] if len(it) > 4 else [])]
-    out += [x[2] for x in get("IDX")] + [n["u"] for n in get("GRAPH")["nodes"]]
+    out += [x[2] for x in get("search.js", "BBI")["rows"]] + [n["u"] for n in get("graph-data.js", "GRAPH")["nodes"]]
     return sorted({u for u in out if u})
 
 
@@ -189,7 +192,7 @@ def main(site):
                 bad.append("%s: the form %s has no field for %s" % (rel, q["template"][0], sorted(set(q) - {"template", "title"} - have)))
     for u in data_links(site):
         n += 1
-        link("data.js", u)
+        link("sidebar, search or graph", u)
 
     listed = re.findall(r"<loc>(.*?)</loc>", open(os.path.join(site, "sitemap.xml"), encoding="utf-8").read())
     want = {root + ("" if r == "index.html" else r) for r, p in pages.items() if not p.redirect and r != "404.html"}
