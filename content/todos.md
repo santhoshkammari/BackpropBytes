@@ -458,7 +458,7 @@ Status: ✅ Done · 🟡 In progress · ⬜ Todo
 | 450 | 12 MLOps | Data Foundations | Versioning data like code | ⬜ Todo |
 | 451 | 12 MLOps | Data Foundations | Feature stores and training-serving skew | ⬜ Todo |
 | 452 | 12 MLOps | Data Foundations | Labels, quality, discovery, privacy | ⬜ Todo |
-| 453 | 12 MLOps | Data Foundations | Data-centric AI | ⬜ Todo |
+| 453 | 12 MLOps | Data Foundations | Data-centric AI | ✅ Done |
 | 454 | 12 MLOps | Experimentation — Tracking, Registry, Evaluation, A/B Tests | Model development path | ⬜ Todo |
 | 455 | 12 MLOps | Experimentation — Tracking, Registry, Evaluation, A/B Tests | Online experiments | ⬜ Todo |
 | 456 | 12 MLOps | Experimentation — Tracking, Registry, Evaluation, A/B Tests | Project: code, write & publish a research paper | ⬜ Todo |

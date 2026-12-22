@@ -6978,10 +6978,16 @@
        "kind": "topic",
        "id": "t453",
        "title": "Data-centric AI",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/453-data-centric-ai.html",
+       "source": "content/pages/453.md",
+       "deep_dives": [
+        {
+         "title": "453 — Data-centric AI",
+         "url": "topics/t453-data-centric-ai.html",
+         "source": "content/topics/t453-data-centric-ai/report.md"
+        }
+       ]
       },
       {
        "kind": "read",
@@ -7723,6 +7729,7 @@
   "notes/ml-security.html",
   "notes/safety-governance.html",
   "notes/responsible-ai-ethics-nice-to-know-responsible-ai-ethics.html",
+  "learn/453-data-centric-ai.html",
   "notes/data-infrastructure.html",
   "notes/model-development.html",
   "notes/version-control-with-git.html",
