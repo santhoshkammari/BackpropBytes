@@ -45,7 +45,7 @@ The 46 topics in parts 01 and 02 that already had a short page are upgraded last
 ### The Transformer
 
 - [x] **228** Self-attention from first principles · written 2026-12-22 · reviewed 2026-12-22 (3 rounds) · merged 2026-12-22 [#696](https://github.com/santhoshkammari/BackpropBytes/pull/696) · live 2026-12-22
-- [ ] **229** Positional encoding lineage: sinusoidal → learned → relative → RoPE / ALiBi → partial NoPE · written 2026-12-22 · reviewed 2026-12-22 (4 rounds) · merged 2026-12-22 · still to pass: live
+- [ ] **229** Positional encoding lineage: sinusoidal → learned → relative → RoPE / ALiBi → partial NoPE · written 2026-12-22 · reviewed 2026-12-22 (4 rounds) · merged 2026-12-22 [#708](https://github.com/santhoshkammari/BackpropBytes/pull/708) · still to pass: live
 - [x] **230** Inside the block: residual stream, norm, FFN · written 2026-12-22 · reviewed 2026-12-22 (3 rounds) · merged 2026-12-22 [#706](https://github.com/santhoshkammari/BackpropBytes/pull/706) · live 2026-12-22
 - [ ] **231** Build it yourself · first draft in [#277](https://github.com/santhoshkammari/BackpropBytes/pull/277)
 - [ ] **232** Sizing it: parameters, FLOPs, memory · first draft in [#280](https://github.com/santhoshkammari/BackpropBytes/pull/280)
