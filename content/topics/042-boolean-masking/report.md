@@ -5,7 +5,7 @@
 
 ## What we are looking at
 
-Boolean masking (NumPy's "Boolean Array Indexing") is the practice of passing a boolean array of the same shape as a data array into `x[boolean_mask]`. The mask (a boolean array as selector) selects (or assigns to) only the elements where it is True. It is one of three forms of advanced indexing — the others are integer array indexing and basic slicing.
+Boolean masking (NumPy's "Boolean Array Indexing") is the practice of passing a boolean array of the same shape as a data array into `x[boolean_mask]`. The mask (a boolean array as selector) selects (or assigns to) only the elements where it is True. It is one of two forms of advanced indexing — the other is integer array indexing. Slicing is basic indexing, not advanced.
 
 <figure class="dg">
 <svg viewBox="0 0 480 296" role="img" aria-label="x = [1., nan, 3., nan, 5.]. The mask ~np.isnan(x) is True, False, True, False, True. nonzero() turns it into indexes 0, 2, 4. x[mask] gathers 1., 3., 5. into a new buffer.">

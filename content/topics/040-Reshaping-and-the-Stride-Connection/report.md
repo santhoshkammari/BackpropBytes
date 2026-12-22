@@ -18,7 +18,7 @@ Reshaping: how it changes strides without copying data. The stride connection be
 
 - **Returns a new view object if possible; otherwise, it will be a copy.**
 - **`order` keyword:** `'C'` = row-major (last axis index changes fastest), `'F'` = column-major (first axis index changes fastest), `'A'` = matches the memory layout.
-- **`copy` parameter (NumPy 2.0):** `True` always copies; `None` (default) copies only if required by `order`; `False` raises `ValueError` if a copy cannot be avoided.
+- **`copy` parameter (NumPy 2.1):** `True` always copies; `None` (default) copies only if required by `order`; `False` raises `ValueError` if a copy cannot be avoided.
 - **Conceptually ravel-then-repack:** "first raveling the array (using the given index order), then inserting the elements from the raveled array into the new array using the same kind of index ordering."
 - **"It is not always possible to change the shape of an array without copying the data."** — e.g. after `transpose`, the array is non-contiguous and may require a copy.
 - [checked]
@@ -47,7 +47,7 @@ Reshaping: how it changes strides without copying data. The stride connection be
 ### Source 5: NumPy Docs — `np.concatenate`
 **URL:** https://numpy.org/doc/stable/reference/generated/numpy.concatenate.html
 
-- Concatenation joins arrays along a new axis. New data buffer — no view possible.
+- Concatenation joins arrays along an existing axis. New data buffer — no view possible.
 - [checked]
 
 ### Source 6: NumPy Docs — `np.stack`
@@ -290,7 +290,7 @@ Example: `a.T.reshape(40_000, 5_000)` — the transpose left data column-by-colu
 ## What is still missing
 
 - `np.reshape` source code (the stride calculation)
-- `order='K'` in 2.1 (keep memory layout)
+- `order='K'` (keep memory layout): `ravel` and `flatten` accept it, `reshape` does not (only `'C'`, `'F'`, `'A'`)
 - Full details of `np.expand_dims`
 - `np.transpose` vs `arr.T` details
 

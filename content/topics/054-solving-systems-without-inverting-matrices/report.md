@@ -16,9 +16,9 @@ Why you solve linear systems `Ax = b` by decomposition and iteration, not by `x 
 ### Source 1: Higham (1996) — Seven Sins of Numerical Linear Algebra
 **URL:** https://doi.org/10.1137/1038038 (search-verified)
 
-- **Inverting matrices** is sin #1: loss of accuracy, quadratic time, roundoff noise.
+- **Inverting matrices** is sin #1: loss of accuracy, more time (about 3 times the LU work), roundoff noise.
 - **LU solve** is much more stable than computing `inv(A)` and multiplying.
-- Backward stability: LU only guarantees `O(κ)` stability; the inverse path loses precision.
+- Backward stability: LU with pivoting has a backward error near the machine epsilon `ε`, so the error in `x` is `O(κε)`; the inverse path loses more.
 - [checked]
 
 <figure class="dg">
@@ -65,14 +65,13 @@ Why you solve linear systems `Ax = b` by decomposition and iteration, not by `x 
 ### Source 5: Wikipedia — LU Decomposition
 **URL:** https://en.wikipedia.org/wiki/LU_decomposition
 
--分解
+- LU writes `A` as lower times upper triangular.
 - [checked]
 
 ### Source 6: Numerical Linear Algebra — Inversion
 **URL:** https://numerical-linear-algebra.com/... (search-verified)
 
 - The inverse path loses precision.
-- Factor一年内...
 - [checked]
 
 ### Source 7: Shewchuk — Introduction to Conjugate Gradient
@@ -172,7 +171,7 @@ Here's why.
 
 1. **Loss of conditioning.** The inverse amplifies roundoff.
 2. **Speed.** O(n³) in both, but `inv` is 3x work (and more memory).
-3. **Stability.** LU solve: O(κ) backward error. `inv(A)` × b: O(κ²) error.
+3. **Stability.** LU solve: backward error about ε, for any κ. `inv(A)` × b: backward error grows with κ, up to about κε.
 4. **Sparse.** `inv(A)` dense even if A is sparse — destroys sparsity.
 5. **Factor out.** Use LU, Cholesky. For large, use iterative.
 
@@ -290,23 +289,23 @@ Here's why.
 ## The Preconditioner
 
 - **Precondition the different system (same solution):** `M^{-1} Ax = M^{-1} b`.
-- **Reduce κ.** The convergence rate drops to sqrt(κ), and κ dropped by (e.g.) the ic(0) → 48.4 → 5.12.
+- **Reduce κ.** The number of steps grows like sqrt(κ), and a preconditioner makes κ small: e.g. ic(0) takes κ from 48.4 to 5.12.
 - **Use it.** ic(0): incomplete Cholesky...
-- **Use `scipy.sparse.linalg.sparse.linalg`.**
+- **Use `scipy.sparse.linalg`.**
 
 ## The Conjugate Gradient (CG)
 
 - Solve `Ax = b`, A SPD.
-- Minimize the residual over the Krylov subspace.
-- Identity terminates in n iterations.
-- Restarted: after m iterations, error decreases by a factor.
+- Minimize the error in the A-norm over the Krylov subspace (GMRES is the one that minimizes the residual).
+- Ends in at most n iterations in exact arithmetic.
+- Each iteration cuts the error bound by a factor of (√κ − 1)/(√κ + 1).
 - Use CGPreconditioner: precondition.
 
 ## The Key Number
 
 - κ = condition number.
 - The bigger κ, the slower CG.
-- The solver is unstable.
+- The bigger κ, the bigger the error in `x` can be, with any solver.
 
 ## Next targets
 

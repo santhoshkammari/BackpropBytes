@@ -8,7 +8,7 @@
 
 ## 1. Memory math — absolute basics
 
-numpy arrays are the baseline. Formula: **nbytes = rows × cols × itemsize**, where `itemsize` is in bytes (float32→4, float64→8, int32→4, bool→1). `numpy.ndarray.nbytes` gives the total: `np.arange(100, 100).nbytes` is 100 × 100 × 4 = 40,000 bytes ≈ 40 KB. A 1,000×1,000 float32 matrix is 4 MB; a 10,000×10,000 float32 is 400 MB; a 10,000×10,000 float64 is 800 MB; a 100,000×100,000 float32 is 40 GB — too big for most machines. That math comes from `numpy.ndarray` docs and the `dtype` doc (`np.dtype('>i4').itemsize` == 4).
+numpy arrays are the baseline. Formula: **nbytes = rows × cols × itemsize**, where `itemsize` is in bytes (float32→4, float64→8, int32→4, bool→1). `numpy.ndarray.nbytes` gives the total: `np.zeros((100, 100), dtype=np.float32).nbytes` is 100 × 100 × 4 = 40,000 bytes ≈ 40 KB. A 1,000×1,000 float32 matrix is 4 MB; a 10,000×10,000 float32 is 400 MB; a 10,000×10,000 float64 is 800 MB; a 100,000×100,000 float32 is 40 GB — too big for most machines. That math comes from `numpy.ndarray` docs and the `dtype` doc (`np.dtype('>i4').itemsize` == 4).
 
 <figure class="dg">
 <svg viewBox="0 0 480 232" role="img" aria-label="Bar chart on a log scale of matrix memory: 1000 by 1000 float32 is 4 MB, 10000 by 10000 float32 is 400 MB, 10000 by 10000 float64 is 800 MB, 100000 by 100000 float32 is 40 GB, too big for most machines.">
@@ -139,7 +139,7 @@ SciPy `scipy.sparse` documents seven formats (all reachable via `array-from-csr`
 
 What happens: memory for the sparse matrix is `nnz × (value size + 2 index sizes)`, not rows × cols — for a sparse matrix, nnz ≈ density × rows × cols, and if density is constant, that's an order-of-magnitude win.
 
-What if not: storing a 99% sparse dense matrix is 100× more memory than needed. And if you're dense in the end, sparse is slower than numpy's BLASized matmul (add error margins when discussing time).
+What if not: storing a 99% empty matrix as dense takes about 50× more memory than CSR (float32 values, int32 indices). And if you're dense in the end, sparse is slower than numpy's BLASized matmul (add error margins when discussing time).
 
 ## 3. Solving big systems: direct and iterative
 
@@ -153,17 +153,17 @@ What matters for you: `np.dot` and `@` call BLAS. If you double the matrix size,
 
 `scipy.sparse.linalg` gives both types:
 
-- **Direct (sparse)**: `spsolve` (via UMFPACK/CXSparse), `splu` (LU factorization — the "factorized ..." row: "pre-factorize, solve repeatedly"), `spilu` (incomplete LU for preconditioners), `spbandwidth`, `spsolve_triangular`, `factorized`.
-- **Iterative**: `cg` (Conjugate Gradient — symmetric positive-definite only), `bicg`, `bicgstab`, `gmres`, `lgmres`, `minres`, `qmr`, `gcrotmk`, `tfqqr`. Least-squares: `lsqr`, `lsmr`. Eigen: `eigs`, `eigsh`, `svds`.
+- **Direct (sparse)**: `spsolve` (via SuperLU, or UMFPACK if `scikits.umfpack` is installed), `splu` (LU factorization — the "factorized ..." row: "pre-factorize, solve repeatedly"), `spilu` (incomplete LU for preconditioners), `spbandwidth`, `spsolve_triangular`, `factorized`.
+- **Iterative**: `cg` (Conjugate Gradient — symmetric positive-definite only), `bicg`, `bicgstab`, `gmres`, `lgmres`, `minres`, `qmr`, `gcrotmk`, `tfqmr`. Least-squares: `lsqr`, `lsmr`. Eigen: `eigs`, `eigsh`, `svds`.
 - **Key trick**: `LinearOperator` — "common interface for performing matrix vector products" — lets you pass a function `matvec` instead of a matrix, so you never even materialize A. This is the real trick when the matrix is a black box.
 
-What happens: each iteration takes O(nnz) ops (matvec) and converges in k steps; memory is O(nnz) instead of O(n³). If k is small, you win.
+What happens: each iteration takes O(nnz) ops (matvec) and converges in k steps; memory is O(nnz) instead of O(n²). If k is small, you win.
 
 What if not: dense `numpy.linalg.solve` on a sparse matrix densifies — O(n²) memory, O(n³) time with baseline. That's the number you'd hit.
 
 ## 5. Your CPU runs BLAS; your GPU runs cuBLAS
 
-The BLAS Wikipedia page lists: ARPACK (sparse tridiagonal), cuBLAS (NVIDIA), rocBLAS (AMD), OpenBLAS (open source, most popular default), SciPy's `get_blas_funcs`. The LAPACK Wikipedia lists: netlib LAPACK (Reference), MKL (Intel), OpenBLAS (reimplementation), Accelerate (macOS), MAGMA (GPU), PLASMA (multi-core), libFlame (Fancy). "LAPACK typically calls underlying BLAS routines... linking to a better-tuned BLAS is enough to significantly improve performance." This is the key insight: **you don't need a new library, you need a better-tuned BLAS.** Actually the record is accurate.
+The BLAS Wikipedia page lists: ARPACK (large sparse eigenvalue problems), cuBLAS (NVIDIA), rocBLAS (AMD), OpenBLAS (open source, most popular default), SciPy's `get_blas_funcs`. The LAPACK Wikipedia lists: netlib LAPACK (Reference), MKL (Intel), OpenBLAS (reimplementation), Accelerate (macOS), MAGMA (GPU), PLASMA (multi-core), libFlame (Fancy). "LAPACK typically calls underlying BLAS routines... linking to a better-tuned BLAS is enough to significantly improve performance." This is the key insight: **you don't need a new library, you need a better-tuned BLAS.** Actually the record is accurate.
 
 How much? For example, a 10k×10k matmul can take from seconds to hours both, according to the specific choice and fill rate — "orders of magnitude" between a bad default and MKL's tuned kernel.
 
