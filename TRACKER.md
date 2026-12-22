@@ -8,7 +8,7 @@ A tick means that the lesson is written to `TEMPLATE.md`, passed a review by a d
 
 | Working order | Part | Topics | Written | Reviewed | Merged | Live |
 |---:|---|---:|---:|---:|---:|---:|
-| 1. LLM core | 06 Sequence Models & Transformers | 38 | 34 | 34 | 34 | 30 |
+| 1. LLM core | 06 Sequence Models & Transformers | 38 | 35 | 35 | 35 | 30 |
 | 2. LLM core | 09 Large Language Models | 47 | 1 | 1 | 1 | 1 |
 | 3. LLM core | 10 Agents | 38 | 1 | 1 | 1 | 1 |
 | 4. Foundations | 03 Mathematical Foundations | 50 | 0 | 0 | 0 | 0 |
@@ -85,7 +85,7 @@ The 46 topics in parts 01 and 02 that already had a short page are upgraded last
 - [ ] **254** Multimodal: fusion → contrastive → LLM-bridged → any-to-any · first draft in [#300](https://github.com/santhoshkammari/BackpropBytes/pull/300)
 - [ ] **255** Segmentation foundation models: SAM → SAM 2 → SAM 3 · first draft in [#301](https://github.com/santhoshkammari/BackpropBytes/pull/301)
 - [ ] **256** Speech and audio · first draft in [#303](https://github.com/santhoshkammari/BackpropBytes/pull/303), [#376](https://github.com/santhoshkammari/BackpropBytes/pull/376)
-- [ ] **257** Tabular deep learning · first draft in [#302](https://github.com/santhoshkammari/BackpropBytes/pull/302)
+- [ ] **257** Tabular deep learning · written 2026-12-22 · reviewed 2026-12-22 (2 rounds) · merged 2026-12-22 [#733](https://github.com/santhoshkammari/BackpropBytes/pull/733) · still to pass: live
 
 ## 09 Large Language Models
 

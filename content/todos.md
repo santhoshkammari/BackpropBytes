@@ -265,7 +265,7 @@ Status: ✅ Done · 🟡 In progress · ⬜ Todo
 | 254 | 06 Sequence Models & Transformers | Transformers Beyond Text | Multimodal: fusion → contrastive → LLM-bridged → any-to-any | ⬜ Todo |
 | 255 | 06 Sequence Models & Transformers | Transformers Beyond Text | Segmentation foundation models: SAM → SAM 2 → SAM 3 | ⬜ Todo |
 | 256 | 06 Sequence Models & Transformers | Transformers Beyond Text | Speech and audio | ⬜ Todo |
-| 257 | 06 Sequence Models & Transformers | Transformers Beyond Text | Tabular deep learning | ⬜ Todo |
+| 257 | 06 Sequence Models & Transformers | Transformers Beyond Text | Tabular deep learning | ✅ Done |
 | 258 | 07 Computer Vision | Image as Tensor → Convolution → Building Blocks | Why convolution | ⬜ Todo |
 | 259 | 07 Computer Vision | Image as Tensor → Convolution → Building Blocks | Shape arithmetic | ⬜ Todo |
 | 260 | 07 Computer Vision | Image as Tensor → Convolution → Building Blocks | The blocks | ⬜ Todo |
