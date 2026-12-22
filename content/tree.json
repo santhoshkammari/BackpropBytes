@@ -7409,10 +7409,16 @@
        "kind": "topic",
        "id": "t490",
        "title": "Your First API Call (Meet AskAcme)",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/490-your-first-api-call-meet-askacme.html",
+       "source": "content/pages/490.md",
+       "deep_dives": [
+        {
+         "title": "Your First API Call (Meet AskAcme)",
+         "url": "topics/490-first-api-call.html",
+         "source": "content/topics/490-first-api-call/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7730,6 +7736,7 @@
   "notes/infrastructure-cloud.html",
   "notes/deployment-serving.html",
   "notes/monitoring-observability.html",
+  "learn/490-your-first-api-call-meet-askacme.html",
   "notes/ai-engineering-with-foundation-models.html",
   "notes/ml-system-design.html",
   "notes/ml-systems-production-nice-to-know-ml-systems-production.html"
