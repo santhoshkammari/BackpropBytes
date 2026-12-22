@@ -76,7 +76,7 @@ The 46 topics in parts 01 and 02 that already had a short page are upgraded last
 
 - [x] **249** Mixture of Experts lineage: Switch → Mixtral → DeepSeekMoE · written 2026-12-22 · reviewed 2026-12-22 (3 rounds) · merged 2026-12-22 [#727](https://github.com/santhoshkammari/BackpropBytes/pull/727) · live 2026-12-22
 - [ ] **250** Model merging and editing · written 2026-12-22 · reviewed 2026-12-22 (3 rounds) · merged 2026-12-22 [#729](https://github.com/santhoshkammari/BackpropBytes/pull/729) · still to pass: live
-- [ ] **251** Compression and efficiency engineering · written 2026-12-22 · reviewed 2026-12-22 (3 rounds) · merged 2026-12-22 · still to pass: live
+- [ ] **251** Compression and efficiency engineering · written 2026-12-22 · reviewed 2026-12-22 (3 rounds) · merged 2026-12-22 [#730](https://github.com/santhoshkammari/BackpropBytes/pull/730) · still to pass: live
 
 ### Transformers Beyond Text
 
