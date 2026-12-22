@@ -237,7 +237,7 @@ Status: ✅ Done · 🟡 In progress · ⬜ Todo
 | 226 | 06 Sequence Models & Transformers | Tokens and Embeddings: The Model's Input | Tokenization lineage: word → character → subword → byte-level | ✅ Done |
 | 227 | 06 Sequence Models & Transformers | Tokens and Embeddings: The Model's Input | Word embeddings: one-hot → word2vec → GloVe → fastText → contextual | ✅ Done |
 | 228 | 06 Sequence Models & Transformers | The Transformer | Self-attention from first principles | ✅ Done |
-| 229 | 06 Sequence Models & Transformers | The Transformer | Positional encoding lineage: sinusoidal → learned → relative → RoPE / ALiBi → partial NoPE | ⬜ Todo |
+| 229 | 06 Sequence Models & Transformers | The Transformer | Positional encoding lineage: sinusoidal → learned → relative → RoPE / ALiBi → partial NoPE | ✅ Done |
 | 230 | 06 Sequence Models & Transformers | The Transformer | Inside the block: residual stream, norm, FFN | ✅ Done |
 | 231 | 06 Sequence Models & Transformers | The Transformer | Build it yourself | ⬜ Todo |
 | 232 | 06 Sequence Models & Transformers | The Transformer | Sizing it: parameters, FLOPs, memory | ⬜ Todo |
