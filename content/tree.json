@@ -4098,9 +4098,9 @@
        "kind": "topic",
        "id": "t223",
        "title": "Encoder-decoder with RNNs",
-       "status": "up",
-       "url": null,
-       "source": null,
+       "status": "done",
+       "url": "learn/223-encoder-decoder-with-rnns.html",
+       "source": "content/pages/223.md",
        "deep_dives": []
       },
       {
@@ -7828,6 +7828,7 @@
   "learn/221-the-gated-lineage-rnn-lstm-gru-xlstm.html",
   "learn/222-putting-rnns-to-work.html",
   "notes/recurrent-models-rnn-lstm-gru.html",
+  "learn/223-encoder-decoder-with-rnns.html",
   "learn/224-the-attention-lineage-bahdanau-luong-self-attention.html",
   "notes/seq2seq-the-birth-of-attention.html",
   "learn/228-self-attention-from-first-principles.html",

@@ -231,7 +231,7 @@ Status: ✅ Done · 🟡 In progress · ⬜ Todo
 | 220 | 06 Sequence Models & Transformers | Recurrent Models: Memory Through Time | The vanilla RNN | ✅ Done |
 | 221 | 06 Sequence Models & Transformers | Recurrent Models: Memory Through Time | The gated lineage: RNN → LSTM → GRU → xLSTM | ✅ Done |
 | 222 | 06 Sequence Models & Transformers | Recurrent Models: Memory Through Time | Putting RNNs to work | ✅ Done |
-| 223 | 06 Sequence Models & Transformers | Seq2Seq and the Birth of Attention | Encoder-decoder with RNNs | ⬜ Todo |
+| 223 | 06 Sequence Models & Transformers | Seq2Seq and the Birth of Attention | Encoder-decoder with RNNs | ✅ Done |
 | 224 | 06 Sequence Models & Transformers | Seq2Seq and the Birth of Attention | The attention lineage: Bahdanau → Luong → self-attention | ✅ Done |
 | 225 | 06 Sequence Models & Transformers | Seq2Seq and the Birth of Attention | Side road: differentiable memory | ⬜ Todo |
 | 226 | 06 Sequence Models & Transformers | Tokens and Embeddings: The Model's Input | Tokenization lineage: word → character → subword → byte-level | ⬜ Todo |
