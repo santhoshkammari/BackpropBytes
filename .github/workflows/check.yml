@@ -1,0 +1,44 @@
+name: Check
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install markdown
+      - name: Regenerate the mapping tree
+        run: python tools/tree.py content
+      - name: Fail if content/tree.json is out of date
+        run: |
+          if ! git diff --exit-code -- content/tree.json; then
+            echo "::error::content/tree.json is out of date. Run 'python tools/tree.py content' and commit the result."
+            exit 1
+          fi
+      - name: Build the site
+        run: python tools/build.py content _site
+      - name: Check diagrams
+        run: python tools/check_diagrams.py content
+      - name: Check the shape of merged lessons
+        run: python tools/check_lessons.py --merged
+      - name: Check that the tracker agrees with the site
+        run: python tools/tracker.py check
+      - name: Keep the built lesson pages for the reviewer
+        uses: actions/upload-artifact@v4
+        with:
+          name: lessons
+          retention-days: 2
+          path: |
+            _site/learn
+            _site/style.css
+            _site/site.js
+            _site/assets/diagrams.css
+            _site/assets/katex/katex.min.css

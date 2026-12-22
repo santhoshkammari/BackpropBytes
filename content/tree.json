@@ -3241,6 +3241,15 @@
        "deep_dives": []
       },
       {
+       "kind": "topic",
+       "id": "t516",
+       "title": "Time-series foundation models",
+       "status": "up",
+       "url": null,
+       "source": null,
+       "deep_dives": []
+      },
+      {
        "kind": "read",
        "id": "read-ch05-06",
        "title": "Time Series Forecasting",
@@ -4001,6 +4010,31 @@
        "url": "notes/training-deep-networks-nice-to-know-training-deep-networks.html",
        "old_url": "book/ch08-07-nice-to-know.html",
        "source": "content/book/ch08/07-nice-to-know.md"
+      }
+     ]
+    },
+    {
+     "id": "s5_9",
+     "title": "Beyond the MLP — Graphs & Learnable Activations",
+     "url": "parts/05-deep-learning.html#beyond-the-mlp-graphs-learnable-activations",
+     "nodes": [
+      {
+       "kind": "topic",
+       "id": "t515",
+       "title": "Graph neural networks",
+       "status": "up",
+       "url": null,
+       "source": null,
+       "deep_dives": []
+      },
+      {
+       "kind": "topic",
+       "id": "t517",
+       "title": "Kolmogorov-Arnold Networks",
+       "status": "up",
+       "url": null,
+       "source": null,
+       "deep_dives": []
       }
      ]
     }
@@ -5484,6 +5518,24 @@
        "deep_dives": []
       },
       {
+       "kind": "topic",
+       "id": "t506",
+       "title": "Preference tuning beyond RLHF: DPO, IPO, KTO, ORPO, SimPO",
+       "status": "up",
+       "url": null,
+       "source": null,
+       "deep_dives": []
+      },
+      {
+       "kind": "topic",
+       "id": "t509",
+       "title": "Synthetic data for LLM training",
+       "status": "up",
+       "url": null,
+       "source": null,
+       "deep_dives": []
+      },
+      {
        "kind": "read",
        "id": "read-ch12-06",
        "title": "Alignment & Safety",
@@ -5529,6 +5581,15 @@
        "kind": "topic",
        "id": "t340",
        "title": "Distillation and combining methods",
+       "status": "up",
+       "url": null,
+       "source": null,
+       "deep_dives": []
+      },
+      {
+       "kind": "topic",
+       "id": "t507",
+       "title": "Small language models on CPU and edge",
        "status": "up",
        "url": null,
        "source": null,
@@ -5820,6 +5881,15 @@
        "deep_dives": []
       },
       {
+       "kind": "topic",
+       "id": "t508",
+       "title": "LLM-as-a-judge",
+       "status": "up",
+       "url": null,
+       "source": null,
+       "deep_dives": []
+      },
+      {
        "kind": "read",
        "id": "read-ch12-10",
        "title": "LLM Evaluation",
@@ -6082,6 +6152,15 @@
        "url": null,
        "source": null,
        "deep_dives": []
+      },
+      {
+       "kind": "topic",
+       "id": "t504",
+       "title": "Context engineering",
+       "status": "up",
+       "url": null,
+       "source": null,
+       "deep_dives": []
       }
      ]
     },
@@ -6211,6 +6290,15 @@
        "url": null,
        "source": null,
        "deep_dives": []
+      },
+      {
+       "kind": "topic",
+       "id": "t503",
+       "title": "Agent-to-agent protocols (A2A and others)",
+       "status": "up",
+       "url": null,
+       "source": null,
+       "deep_dives": []
       }
      ]
     },
@@ -6241,6 +6329,15 @@
        "kind": "topic",
        "id": "t394",
        "title": "Safety & sandboxing",
+       "status": "up",
+       "url": null,
+       "source": null,
+       "deep_dives": []
+      },
+      {
+       "kind": "topic",
+       "id": "t505",
+       "title": "Prompt injection and agent security",
        "status": "up",
        "url": null,
        "source": null,
@@ -6349,6 +6446,24 @@
        "url": null,
        "source": null,
        "deep_dives": []
+      },
+      {
+       "kind": "topic",
+       "id": "t510",
+       "title": "Late interaction retrieval (ColBERT, ColPali)",
+       "status": "up",
+       "url": null,
+       "source": null,
+       "deep_dives": []
+      },
+      {
+       "kind": "topic",
+       "id": "t512",
+       "title": "Matryoshka and modern embedding models",
+       "status": "up",
+       "url": null,
+       "source": null,
+       "deep_dives": []
       }
      ]
     },
@@ -6431,6 +6546,15 @@
        "kind": "topic",
        "id": "t411",
        "title": "Shipping it",
+       "status": "up",
+       "url": null,
+       "source": null,
+       "deep_dives": []
+      },
+      {
+       "kind": "topic",
+       "id": "t511",
+       "title": "GraphRAG and structured retrieval",
        "status": "up",
        "url": null,
        "source": null,
@@ -6643,6 +6767,24 @@
        "kind": "topic",
        "id": "t427",
        "title": "Synthetic data for training",
+       "status": "up",
+       "url": null,
+       "source": null,
+       "deep_dives": []
+      },
+      {
+       "kind": "topic",
+       "id": "t513",
+       "title": "Flow matching and rectified flow",
+       "status": "up",
+       "url": null,
+       "source": null,
+       "deep_dives": []
+      },
+      {
+       "kind": "topic",
+       "id": "t514",
+       "title": "Video generation models",
        "status": "up",
        "url": null,
        "source": null,
@@ -7145,6 +7287,15 @@
        "deep_dives": []
       },
       {
+       "kind": "topic",
+       "id": "t519",
+       "title": "GPU cost and capacity planning",
+       "status": "up",
+       "url": null,
+       "source": null,
+       "deep_dives": []
+      },
+      {
        "kind": "read",
        "id": "read-ch15-07",
        "title": "Infrastructure & Cloud",
@@ -7472,6 +7623,15 @@
        "kind": "topic",
        "id": "t497",
        "title": "Putting AskAcme into Production",
+       "status": "up",
+       "url": null,
+       "source": null,
+       "deep_dives": []
+      },
+      {
+       "kind": "topic",
+       "id": "t518",
+       "title": "LLMOps: monitoring LLM apps in production",
        "status": "up",
        "url": null,
        "source": null,

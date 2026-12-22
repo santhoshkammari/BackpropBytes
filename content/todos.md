@@ -166,6 +166,7 @@ Status: ✅ Done · 🟡 In progress · ⬜ Todo
 | 158 | 04 Classical Machine Learning | Time Series & Survival | The ML reframe | ⬜ Todo |
 | 159 | 04 Classical Machine Learning | Time Series & Survival | Honest evaluation & production | ⬜ Todo |
 | 160 | 04 Classical Machine Learning | Time Series & Survival | Survival analysis | ⬜ Todo |
+| 516 | 04 Classical Machine Learning | Time Series & Survival | Time-series foundation models | ⬜ Todo |
 | 161 | 04 Classical Machine Learning | Unsupervised & Representation Learning | Clustering foundations & k-means | ⬜ Todo |
 | 162 | 04 Classical Machine Learning | Unsupervised & Representation Learning | Density-based lineage (DBSCAN → OPTICS → HDBSCAN) | ⬜ Todo |
 | 163 | 04 Classical Machine Learning | Unsupervised & Representation Learning | Hierarchical, spectral & other clusterers | ⬜ Todo |
@@ -225,6 +226,8 @@ Status: ✅ Done · 🟡 In progress · ⬜ Todo
 | 217 | 05 Deep Learning | Training Lifecycle & Reuse — Checkpoints, Curricula, Transfer, PEFT, Distillation | Continual learning (fighting catastrophic forgetting) | ⬜ Todo |
 | 218 | 05 Deep Learning | Training Lifecycle & Reuse — Checkpoints, Curricula, Transfer, PEFT, Distillation | PEFT lineage: adapters → prefix/prompt → LoRA → QLoRA → DoRA | ⬜ Todo |
 | 219 | 05 Deep Learning | Training Lifecycle & Reuse — Checkpoints, Curricula, Transfer, PEFT, Distillation | Knowledge distillation | ⬜ Todo |
+| 515 | 05 Deep Learning | Beyond the MLP — Graphs & Learnable Activations | Graph neural networks | ⬜ Todo |
+| 517 | 05 Deep Learning | Beyond the MLP — Graphs & Learnable Activations | Kolmogorov-Arnold Networks | ⬜ Todo |
 | 220 | 06 Sequence Models & Transformers | Recurrent Models: Memory Through Time | The vanilla RNN | ⬜ Todo |
 | 221 | 06 Sequence Models & Transformers | Recurrent Models: Memory Through Time | The gated lineage: RNN → LSTM → GRU → xLSTM | ⬜ Todo |
 | 222 | 06 Sequence Models & Transformers | Recurrent Models: Memory Through Time | Putting RNNs to work | ⬜ Todo |
@@ -342,10 +345,13 @@ Status: ✅ Done · 🟡 In progress · ⬜ Todo
 | 334 | 09 Large Language Models | Post-Training — From Base Model to Aligned Assistant | Supervised finetuning and instruction tuning | ⬜ Todo |
 | 335 | 09 Large Language Models | Post-Training — From Base Model to Aligned Assistant | Finetuning in practice — PEFT and tooling | ⬜ Todo |
 | 336 | 09 Large Language Models | Post-Training — From Base Model to Aligned Assistant | Preference alignment lineage | ⬜ Todo |
+| 506 | 09 Large Language Models | Post-Training — From Base Model to Aligned Assistant | Preference tuning beyond RLHF: DPO, IPO, KTO, ORPO, SimPO | ⬜ Todo |
+| 509 | 09 Large Language Models | Post-Training — From Base Model to Aligned Assistant | Synthetic data for LLM training | ⬜ Todo |
 | 337 | 09 Large Language Models | Efficient Models — Quantization, Pruning & Distillation | Quantization fundamentals | ⬜ Todo |
 | 338 | 09 Large Language Models | Efficient Models — Quantization, Pruning & Distillation | Post-training quantization lineage | ⬜ Todo |
 | 339 | 09 Large Language Models | Efficient Models — Quantization, Pruning & Distillation | Pruning and sparsity | ⬜ Todo |
 | 340 | 09 Large Language Models | Efficient Models — Quantization, Pruning & Distillation | Distillation and combining methods | ⬜ Todo |
+| 507 | 09 Large Language Models | Efficient Models — Quantization, Pruning & Distillation | Small language models on CPU and edge | ⬜ Todo |
 | 341 | 09 Large Language Models | Inference & Serving | Why LLM inference is different | ⬜ Todo |
 | 342 | 09 Large Language Models | Inference & Serving | KV cache and memory lineage | ⬜ Todo |
 | 343 | 09 Large Language Models | Inference & Serving | Batching lineage | ⬜ Todo |
@@ -365,6 +371,7 @@ Status: ✅ Done · 🟡 In progress · ⬜ Todo
 | 357 | 09 Large Language Models | Evaluation, Safety & Interpretability | Alignment research and open problems | ⬜ Todo |
 | 358 | 09 Large Language Models | Evaluation, Safety & Interpretability | Hallucination | ⬜ Todo |
 | 359 | 09 Large Language Models | Evaluation, Safety & Interpretability | Mechanistic interpretability | ⬜ Todo |
+| 508 | 09 Large Language Models | Evaluation, Safety & Interpretability | LLM-as-a-judge | ⬜ Todo |
 | 360 | 09 Large Language Models | Reasoning & Frontiers | Prompt-level reasoning lineage | ⬜ Todo |
 | 361 | 09 Large Language Models | Reasoning & Frontiers | Test-time compute and reasoning models | ⬜ Todo |
 | 362 | 09 Large Language Models | Reasoning & Frontiers | RL for reasoning lineage | ⬜ Todo |
@@ -385,6 +392,7 @@ Status: ✅ Done · 🟡 In progress · ⬜ Todo
 | 377 | 10 Agents | Memory & Context | Long-term (persistent) | ⬜ Todo |
 | 378 | 10 Agents | Memory & Context | Memory operations & failures | ⬜ Todo |
 | 379 | 10 Agents | Memory & Context | Putting it together | ⬜ Todo |
+| 504 | 10 Agents | Memory & Context | Context engineering | ⬜ Todo |
 | 380 | 10 Agents | Planning & Decomposition | Planning and Decomposition | ⬜ Todo |
 | 381 | 10 Agents | Agent Frameworks | Framework Motivation | ⬜ Todo |
 | 382 | 10 Agents | Agent Frameworks | Framework Selection | ⬜ Todo |
@@ -397,9 +405,11 @@ Status: ✅ Done · 🟡 In progress · ⬜ Todo
 | 389 | 10 Agents | Multi-Agent Systems | Communication | ⬜ Todo |
 | 390 | 10 Agents | Multi-Agent Systems | Roles & interaction | ⬜ Todo |
 | 391 | 10 Agents | Multi-Agent Systems | Behaviour & evaluation | ⬜ Todo |
+| 503 | 10 Agents | Multi-Agent Systems | Agent-to-agent protocols (A2A and others) | ⬜ Todo |
 | 392 | 10 Agents | Evaluation, Reliability & Safety | Reliability & cost | ⬜ Todo |
 | 393 | 10 Agents | Evaluation, Reliability & Safety | Evaluation & observability | ⬜ Todo |
 | 394 | 10 Agents | Evaluation, Reliability & Safety | Safety & sandboxing | ⬜ Todo |
+| 505 | 10 Agents | Evaluation, Reliability & Safety | Prompt injection and agent security | ⬜ Todo |
 | 395 | 10 Agents | Frontier — Agentic AI | Code generation agents | ⬜ Todo |
 | 396 | 10 Agents | Frontier — Agentic AI | Computer-use agents | ⬜ Todo |
 | 397 | 10 Agents | Frontier — Agentic AI | Deep-research agents | ⬜ Todo |
@@ -409,6 +419,8 @@ Status: ✅ Done · 🟡 In progress · ⬜ Todo
 | 401 | 11 Retrieval, Search & Generative Models | Search & Retrieval: Lexical → Dense → Hybrid | Retriever lineage: sparse → dense → late interaction → hybrid | ⬜ Todo |
 | 402 | 11 Retrieval, Search & Generative Models | Search & Retrieval: Lexical → Dense → Hybrid | Search evaluation & systems | ⬜ Todo |
 | 403 | 11 Retrieval, Search & Generative Models | Search & Retrieval: Lexical → Dense → Hybrid | Multimodal search | ⬜ Todo |
+| 510 | 11 Retrieval, Search & Generative Models | Search & Retrieval: Lexical → Dense → Hybrid | Late interaction retrieval (ColBERT, ColPali) | ⬜ Todo |
+| 512 | 11 Retrieval, Search & Generative Models | Search & Retrieval: Lexical → Dense → Hybrid | Matryoshka and modern embedding models | ⬜ Todo |
 | 404 | 11 Retrieval, Search & Generative Models | Vector Indexes & Databases | Vector database motivation | ⬜ Todo |
 | 405 | 11 Retrieval, Search & Generative Models | Vector Indexes & Databases | ANN index lineage: LSH → IVF/PQ → HNSW → DiskANN | ⬜ Todo |
 | 406 | 11 Retrieval, Search & Generative Models | Vector Indexes & Databases | Tooling & production | ⬜ Todo |
@@ -417,6 +429,7 @@ Status: ✅ Done · 🟡 In progress · ⬜ Todo
 | 409 | 11 Retrieval, Search & Generative Models | Question Answering & RAG | Evaluating RAG | ⬜ Todo |
 | 410 | 11 Retrieval, Search & Generative Models | Question Answering & RAG | RAG lineage: naive → advanced → corrective → graph / agentic | ⬜ Todo |
 | 411 | 11 Retrieval, Search & Generative Models | Question Answering & RAG | Shipping it | ⬜ Todo |
+| 511 | 11 Retrieval, Search & Generative Models | Question Answering & RAG | GraphRAG and structured retrieval | ⬜ Todo |
 | 412 | 11 Retrieval, Search & Generative Models | Ranking & Recommender Systems | Learning to rank | ⬜ Todo |
 | 413 | 11 Retrieval, Search & Generative Models | Ranking & Recommender Systems | Recommender lineage: CF → MF → deep/two-tower → sequential → generative | ⬜ Todo |
 | 414 | 11 Retrieval, Search & Generative Models | Ranking & Recommender Systems | Production recommender stack | ⬜ Todo |
@@ -433,6 +446,8 @@ Status: ✅ Done · 🟡 In progress · ⬜ Todo
 | 425 | 11 Retrieval, Search & Generative Models | Diffusion → Flow Matching & Generative Applications | Controllable text-to-image & editing | ⬜ Todo |
 | 426 | 11 Retrieval, Search & Generative Models | Diffusion → Flow Matching & Generative Applications | Beyond images | ⬜ Todo |
 | 427 | 11 Retrieval, Search & Generative Models | Diffusion → Flow Matching & Generative Applications | Synthetic data for training | ⬜ Todo |
+| 513 | 11 Retrieval, Search & Generative Models | Diffusion → Flow Matching & Generative Applications | Flow matching and rectified flow | ⬜ Todo |
+| 514 | 11 Retrieval, Search & Generative Models | Diffusion → Flow Matching & Generative Applications | Video generation models | ⬜ Todo |
 | 428 | 11 Retrieval, Search & Generative Models | Trustworthy ML: Fairness, Privacy, Explainability | Fairness | ⬜ Todo |
 | 429 | 11 Retrieval, Search & Generative Models | Trustworthy ML: Fairness, Privacy, Explainability | Privacy | ⬜ Todo |
 | 430 | 11 Retrieval, Search & Generative Models | Trustworthy ML: Fairness, Privacy, Explainability | Explainability & interpretability | ⬜ Todo |
@@ -471,6 +486,7 @@ Status: ✅ Done · 🟡 In progress · ⬜ Todo
 | 463 | 12 MLOps | Compute — Hardware, Containers, Kubernetes, Cloud | Cluster management (Kubernetes, Ray) | ⬜ Todo |
 | 464 | 12 MLOps | Compute — Hardware, Containers, Kubernetes, Cloud | AWS core services (learn these first) | ⬜ Todo |
 | 465 | 12 MLOps | Compute — Hardware, Containers, Kubernetes, Cloud | Cloud platforms | ⬜ Todo |
+| 519 | 12 MLOps | Compute — Hardware, Containers, Kubernetes, Cloud | GPU cost and capacity planning | ⬜ Todo |
 | 466 | 12 MLOps | Deployment & Serving | The Restaurant That Explains Deployment | ⬜ Todo |
 | 467 | 12 MLOps | Deployment & Serving | Getting the Model Out of Python — Serialization | ⬜ Todo |
 | 468 | 12 MLOps | Deployment & Serving | When Does the Cooking Happen? — Batch vs. Real-Time vs. Streaming | ⬜ Todo |
@@ -503,6 +519,7 @@ Status: ✅ Done · 🟡 In progress · ⬜ Todo
 | 495 | 12 MLOps | LLMOps — Engineering with Foundation Models | The Gateway and the Router | ⬜ Todo |
 | 496 | 12 MLOps | LLMOps — Engineering with Foundation Models | Fine-Tuning vs. Prompting vs. RAG | ⬜ Todo |
 | 497 | 12 MLOps | LLMOps — Engineering with Foundation Models | Putting AskAcme into Production | ⬜ Todo |
+| 518 | 12 MLOps | LLMOps — Engineering with Foundation Models | LLMOps: monitoring LLM apps in production | ⬜ Todo |
 | 498 | 12 MLOps | System Design & Optimization | Latency optimization | ⬜ Todo |
 | 499 | 12 MLOps | System Design & Optimization | Cost optimization | ⬜ Todo |
 | 500 | 12 MLOps | System Design & Optimization | ML system design path | ⬜ Todo |

@@ -1,42 +1,98 @@
-# Topic page template (v2, diagrams)
+# Lesson template (v3, full depth)
 
-Every short topic page `content/pages/NN.md` (NN = topic ID from `content/todos.md`) follows this shape.
-The long notes in `content/topics/` are deep dives; they are not in this shape and stay as they are.
-This file can change. When it does, agents update the topic pages (see AGENTS.md).
+Every topic page `content/pages/NN.md` (NN = topic ID from `content/todos.md`) is a **lesson** in this shape.
+The goal: a reader who knows only the linked "you need" topics can start at the top, and a reader who finishes can
+use the idea, defend it in a hard interview, and read the original paper with no help.
+
+The old "one phone screen" rule is gone. A lesson is as long as the idea needs and no longer:
+usually 1,800 to 3,200 words of prose (code, diagrams and tables not counted), and up to 4,000 for a topic that covers a whole lineage.
+
+`python tools/check_lessons.py content/pages/NN.md` checks the shape. `--run` also runs the code and compares the printed output.
+
+## The shape
 
 ```markdown
 # <Task title, exactly as in content/todos.md>
 
-## Idea
-One line: what it is and why it matters.
+## Start here
+A hook of 2 to 4 short lines: a small everyday scene, or a thing that breaks. It must carry the idea.
+Then one question to guess at, before any explanation.
 
-## Picture
-2 to 4 hand-drawn SVG diagrams (see "Diagrams" below) that show how it works:
-the structure, the data flow, and the tensor shapes or numbers.
+**You need:** [Topic title](topic:228), [Topic title](topic:187)
 
-## Code
-A small code snippet (under 15 lines) with only the core.
+**After this lesson you can:** three things, as actions ("compute...", "choose...", "explain why...").
 
-## Recall
-1. Question one?
-2. Question two?
-3. Question three?
+## The core idea
+Small numbers that the reader can check by hand. Then the name, the formula, and why it works. One diagram at least.
 
-<details><summary>Answers</summary>
+## <Your own headings, 2 to 6 of them>
+The climb. Each part starts from what fails in the part before it, and repairs it.
+Together these parts cover every subtopic that the syllabus lists for this topic.
 
-1. Answer one.
-2. Answer two.
-3. Answer three.
+## Hands-on
+Light code (25 lines or less for each block) that runs as it is, with the real output under it.
+Then 2 or 3 tasks: change one thing, guess first, then open the answer.
 
-</details>
+## In practice
+What real systems use today, with numbers and dates. What goes wrong, how you notice it, what to do. A rule for choosing.
 
-## Key facts
-- 3 to 6 bullets: the most useful facts, numbers or gotchas.
+## Interview grind
+8 to 10 questions from warm-up to hard, each with a full answer in a closed <details>.
+At least one calculation, one "find the bug" or "what happens if", and one trade-off.
+Then a 30-second spoken answer to "explain this topic".
+
+## Paper level
+The key paper or papers. For each: the main equation in symbols and then in plain words, how it is derived or why it
+holds, what the experiments showed (with the real numbers and the setup), what to doubt, and what came after it.
+Tell the reader which figure or section to open first.
+
+## Remember
+5 to 7 lines. Each one is a fact plus what to do with it.
+
+## Sources
+Links to primary sources (papers, official docs, source code), each with a few words on what it supports.
 ```
 
-The site adds the part, section, "Go deeper" links (from `content/map.json`) and previous/next links by itself.
+Notes:
+- A question looks like this. Put a blank line after `</summary>` and before `</details>`. Plain text only inside `<summary>`.
 
-Keep each page short enough to read on one phone screen.
+```markdown
+<details><summary>Medium: Why do we divide by the square root of d_k?</summary>
+
+The answer, in full sentences.
+
+</details>
+```
+
+- Topic title links use `topic:NN`. The build turns it into the lesson, or into its place on the part page while it is not written.
+- Sections named in `FOLD_SECTIONS` (top of `tools/build.py`) start closed on the site. It is empty now: everything is open.
+- Everything a syllabus line names must be taught, not only named. If a subtopic belongs to a neighbour lesson, say it in one line and link to it.
+
+## How to write
+
+- **Easy words, whole sentences.** Follow Simplified Technical English: one idea in a sentence, 20 words or less for most
+  sentences, active voice, present tense. Keep "the", "a" and "is". Never drop small words to save space.
+- **Show the thing, then name it.** The reader meets the problem and the small numbers before the term. Explain each new term once, in the sentence where it first appears. Then use the same word every time.
+- **Not wordy and not thin.** Every sentence teaches something new. No "in this lesson we will", no repeated summary, no praise of the topic. But never skip the step that a beginner needs.
+- **The story is small.** Two to four lines at the start. It can return in one line later. It never replaces the numbers.
+- **Depth is the point.** Give the reason behind every rule: where the formula comes from, what assumption it needs, when it fails.
+- **Say how sure you are.** A number has a source or a calculation. A claim that can age has a date ("as of December 2026"). If experts disagree, say who says what.
+- **Links.** Cite where the claim is made: ([Vaswani et al., 2017](https://arxiv.org/abs/1706.03762)). Never copy text, figures or tables from a source. Write it in your own words and draw your own diagram.
+
+## Maths
+
+- Block: a fence with the language `math`. Inline: a dollar sign, a code span and a dollar sign, like $`d_k`$. Both hold LaTeX and are drawn by KaTeX.
+- Under each block equation, say it in plain words and say what every symbol is, with its shape.
+- Do not use a `|` character in maths inside a table (use `\mid` or `\lvert`).
+- In diagrams use Unicode (√, Σ, ₖ, →), not LaTeX.
+
+## Code
+
+- A ```` ```python ```` block must run. Blocks on one page run in order and share variables. Use only the standard library, `numpy` and `torch`,
+  no downloads, no GPU, under 30 seconds in total. Set a seed.
+- A ```` ```text ```` block right after a python block is its exact printed output.
+- Code that is only for reading (it needs a server, a key or a big model) uses ```` ```py ````, and the text says that it is a sketch.
+- Light code. No long classes, no deep nesting. Comments say the shape or the reason.
 
 ## Diagrams (every page: topic pages, book sections, deep dives)
 
@@ -51,7 +107,7 @@ Pick the form that fits the idea:
 - **Timeline or sequence**: who sends what to whom, in order.
 - **Memory / state**: what sits where (cache blocks, KV pages, pointers).
 
-Topic pages: 2 to 4. Book sections: 4 to 8 (about one for each main idea). Deep-dive sections: 3 to 6.
+Lessons (`content/pages/`): 4 to 7, each beside the words it explains. Book sections: 4 to 8 (about one for each main idea). Deep-dive sections: 3 to 6.
 
 How to draw (inline SVG, checked by `python tools/check_diagrams.py content`):
 ```html
@@ -73,5 +129,5 @@ How to draw (inline SVG, checked by `python tools/check_diagrams.py content`):
   Prefer tall layouts to wide ones.
 - Ids (markers, gradients) must be unique on the page: prefix them, for example `p20a`, `ch07s3d2a`.
 - Labels in plain words. Every number in a diagram must match the page text.
-- Mermaid (```mermaid) also works on book and deep-dive pages (not topic pages); use it for flowcharts
+- Mermaid (```mermaid) also works on book and deep-dive pages (not lessons); use it for flowcharts
   and sequence diagrams, and keep labels in quotes.

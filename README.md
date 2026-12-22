@@ -9,11 +9,11 @@ It is one curriculum of 12 parts. Each part has sections, and each section holds
 
 | Kind | What it is | Where it lives on the site |
 |---|---|---|
-| Topic | A short page: the idea, a picture, a little code, recall questions. | `learn/NN-<name>.html` |
+| Topic | A full lesson: a small example, the idea, hands-on code, interview questions, and the research paper. | `learn/NN-<name>.html` |
 | Long read | A full chapter-length note on the section's subject. | `notes/<name>.html` |
 | Guide | A complete deep dive into one system, read from its code (first one: vLLM). | `vllm/...` |
 
-Topics also link to their own **deep dives** (`topics/...`): the full study notes behind each short page.
+Topics also link to their own **deep dives** (`topics/...`): the full study notes behind each lesson.
 
 ## The 12 parts
 
@@ -45,7 +45,8 @@ Every part also has a full syllabus page that lists every subtopic.
 ```
 content/
   todos.md            every topic: ID, part, section, task, status (drives the site)
-  pages/NN.md         short topic page for topic NN, in TEMPLATE.md shape
+  pages/NN.md         the lesson for topic NN, in TEMPLATE.md shape
+  progress.json       how far each topic is; TRACKER.md is generated from it
   map.json            topic ID -> its deep-dive folders in topics/
   topics/<folder>/    deep-dive notes (report.md)
   syllabus/NN.md      full syllabus outline for part NN
@@ -58,7 +59,11 @@ tools/
   tree.py             builds content/tree.json from content/ and checks placement.json
   build.py            builds the whole site from the tree
   check_diagrams.py   checks the SVG diagrams in the markdown
-TEMPLATE.md           shape of every short topic page (changes over time)
+  check_lessons.py    checks the shape of a lesson and runs its code
+  tracker.py          updates progress.json and TRACKER.md
+TEMPLATE.md           shape of every lesson (changes over time)
+REVIEW.md             what a reviewer checks before a lesson is merged
+TRACKER.md            one tick box per topic
 DEEPDIVE.md           how to write a guide like the vLLM one
 AGENTS.md             rules for agents that add or update pages
 ```
@@ -82,8 +87,7 @@ This is the default for every page, and `AGENTS.md` requires it.
 ## Add or update pages
 
 1. Read `content/tree.json` to see where the page belongs.
-2. **A topic:** write the deep-dive notes in `content/topics/<NNN-name>/report.md`, add the folder to
-   `content/map.json`, write `content/pages/NN.md` in `TEMPLATE.md` shape, and mark the topic `✅ Done` in `content/todos.md`.
+2. **A topic:** follow "Finishing a topic" in `AGENTS.md`: write the lesson in `TEMPLATE.md` shape, have another agent review it against `REVIEW.md`, merge it, then check it live.
 3. **A long read:** add `content/book/chNN/MM-slug.md` and give it a line in `content/placement.json`.
 4. **A guide:** follow `DEEPDIVE.md`, then give it a line under `"guides"` in `content/placement.json`.
 5. Run `python tools/tree.py content` and `python tools/check_diagrams.py content`, and commit `content/tree.json` with your change.

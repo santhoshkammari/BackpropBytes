@@ -4,7 +4,7 @@ Usage: python tools/build.py content OUT_DIR
 
 Inputs (all under content/):
   todos.md           every topic: | ID | Part | Section | Task | Status |
-  pages/NN.md        short topic page for topic ID NN, in TEMPLATE.md shape
+  pages/NN.md        the lesson for topic ID NN, in TEMPLATE.md shape
   map.json           topic ID -> list of deep-dive folders in topics/
   topics/<folder>/   long deep-dive notes (report.md or report/README.md)
   syllabus/NN.md     full syllabus outline for part NN
@@ -79,10 +79,40 @@ def list_breaks(text):
     return "\n".join(out)
 
 
+# Lesson sections that start closed (the reader taps to open them). Use the exact "## " titles from TEMPLATE.md,
+# for example {"Interview grind", "Paper level"}. Empty = every section is open.
+FOLD_SECTIONS = set()
+
+
+def fold_sections(h):
+    if not FOLD_SECTIONS:
+        return h
+    bits = re.split(r"(?=<h2 )", h)
+    for i, b in enumerate(bits):
+        m = re.match(r"<h2 [^>]*>(.*?)</h2>", b, re.S)
+        if m and html.unescape(re.sub(r"<[^>]+>", "", m.group(1))) in FOLD_SECTIONS:
+            bits[i] = m.group(0) + "<details class='sect'><summary>Open this section</summary>" + b[m.end():] + "</details>"
+    return "".join(bits)
+
+
+def topic_href(m):
+    # [text](topic:228) -> the page of topic 228, or its row on the part page while it is not written yet.
+    # Only used on pages one folder deep (learn/, notes/, topics/).
+    t = by_id.get(int(m.group(1)))
+    if not t:
+        sys.exit("link to unknown topic:%s" % m.group(1))
+    return 'href="../%s"' % (t["url"] or "%s#t%d" % (part_url[t["part"]], t["id"]))
+
+
 def md_html(text):
     text = list_breaks(lift_fences(text)).replace("<details>", '<details markdown="1">')
     h = markdown.markdown(text, extensions=["fenced_code", "tables", "sane_lists", "md_in_html", "toc"],
                           extension_configs={"toc": {"permalink": False}})
+    # Math (drawn in the browser by assets/katex): a ```math fence is a block, $`x`$ is inline.
+    # Both sit in code, so markdown leaves _ * and \\ alone. GitHub shows the same syntax.
+    h = re.sub(r'<pre><code class="language-math">(.*?)</code></pre>', r'<div class="math">\1</div>', h, flags=re.S)
+    h = re.sub(r'\$<code>(.*?)</code>\$', r'<span class="math">\1</span>', h, flags=re.S)
+    h = re.sub(r'href="topic:(\d+)"', topic_href, h)
     # ```mermaid fences -> <pre class="mermaid"> (drawn in the browser by assets/mermaid.min.js)
     return re.sub(r'<pre><code class="language-mermaid">(.*?)</code></pre>', r'<pre class="mermaid">\1</pre>', h, flags=re.S)
 
@@ -94,6 +124,10 @@ MERMAID = ('<script src="{up}assets/mermaid.min.js"></script><script>(function()
            "function bbFitMermaid(){{document.querySelectorAll('pre.mermaid svg').forEach(function(g){{var vb=g.viewBox&&g.viewBox.baseVal;"
            "if(!vb||!vb.width)return;var c=g.parentNode.clientWidth||vb.width,k=Math.max(Math.min(1,c/vb.width),.75);"
            "g.removeAttribute('height');g.style.width=Math.round(vb.width*k)+'px';g.style.height='auto';g.style.maxWidth='none'}})}}</script>")
+
+
+MATH = ('<script src="{up}assets/katex/katex.min.js"></script><script>document.querySelectorAll(".math").forEach(function(m){{'
+        'katex.render(m.textContent,m,{{displayMode:m.tagName==="DIV",throwOnError:false}})}})</script>')
 
 
 def write(rel, content):
@@ -293,6 +327,8 @@ article details[open]>summary::after,details.ans[open]>summary::after{content:"â
 article details[open]>summary{border-bottom:1px solid var(--faint);margin-bottom:10px}
 .pn{display:flex;gap:16px;margin-top:48px}.pn a{flex:1;min-width:0;overflow-wrap:anywhere;border:1px solid var(--faint);border-radius:6px;padding:12px 16px;color:var(--fg);background:var(--band);text-decoration:none;font-size:14px}
 .pn a small{display:block;color:var(--mut);font-size:11px;text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px}.pn a.nx{text-align:right}.pn a:hover{border-color:var(--mark);color:var(--ink)}
+div.math{overflow-x:auto;overflow-y:hidden;padding:6px 0;margin:1.1em 0}span.math{white-space:nowrap}.katex{font-size:1.12em}
+article details.sect{background:none;border:0;padding:0}article details.sect>summary{border:1px solid var(--faint);border-radius:6px;padding:12px 16px}
 .mermaid,pre.mermaid{background:none!important;border:0!important;padding:8px 0!important;margin:1.4em 0;overflow-x:auto;text-align:center}
 .mermaid svg,pre.mermaid svg{max-width:none!important;height:auto}
 article svg,article .dg{max-width:100%}
@@ -483,14 +519,14 @@ def page(title, body, depth, crumbs=None, toc=True, wide=False, home=False):
 <script>(function(){{var t='dark';try{{if(localStorage.getItem('bb-theme')==='light')t='light'}}catch(e){{}}document.documentElement.setAttribute('data-theme',t)}})();</script>
 <link rel="preload" href="{up}assets/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="{up}assets/fonts/instrument-serif-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="{up}style.css?v={V}"><link rel="stylesheet" href="{up}assets/diagrams.css?v={V}"></head>
+<link rel="stylesheet" href="{up}style.css?v={V}"><link rel="stylesheet" href="{up}assets/diagrams.css?v={V}">{f'<link rel="stylesheet" href="{up}assets/katex/katex.min.css">' if 'class="math"' in body else ''}</head>
 <body><a class="skip" href="#main">skip to content</a><header class="top"><div class="in"><button class="menu" id="menu" aria-label="Menu">menu</button>
 <a class="brand" href="{up}index.html">backprop<span>bytes</span></a>
 <span class="tlinks"><a href="{up}index.html#parts">Parts</a><a href="{up}graph.html">Graph</a><a href="{up}library.html">Deep dives</a></span>
 <div class="sbox"><input id="q" placeholder="search 500+ topics  ( / )" aria-label="Search" autocomplete="off"><div class="sres" id="sres"></div></div>
 <button class="theme" id="theme" aria-label="Switch to light theme"><i></i></button></div></header>
 <div class="layout{' notoc' if wide or not toc else ''}"><aside id="side"></aside>{main}{'' if wide or not toc else '<aside id="toc"></aside>'}</div>
-<script src="{up}data.js?v={V}"></script><script src="{up}site.js?v={V}"></script>{MERMAID.format(up=up) if 'class="mermaid"' in body else ''}</body></html>"""
+<script src="{up}data.js?v={V}"></script><script src="{up}site.js?v={V}"></script>{MERMAID.format(up=up) if 'class="mermaid"' in body else ''}{MATH.format(up=up) if 'class="math"' in body else ''}</body></html>"""
 
 
 def pn(prev, nxt, depth):
@@ -527,7 +563,7 @@ for t in done_pages:
     body_md = re.sub(r"^#\s+.+\n", "", t["page"], count=1)
     p, s = t["part"], t["section"]
     b = [f"<h1>{esc(t['task'])}</h1><p class='muted'>Topic {t['id']} Â· {esc(s)}</p>",
-         "<article>" + md_html(body_md) + "</article>"]
+         "<article>" + fold_sections(md_html(body_md)) + "</article>"]
     ds = dives_of.get(t["id"], [])
     if ds:
         b.append("<h2 id='go-deeper'>Go deeper</h2><p class='muted'>Full study notes behind this page.</p><ul class='rows'>")
@@ -590,19 +626,25 @@ for old, new in T["redirects"].items():
 <body><p>This page moved to <a href="{rel}">{esc(new)}</a>.</p></body></html>""")
 
 # ---------------- deep-dive pages ----------------
+def study_log(text):
+    # The lines at the top of a note that log how it was studied say nothing to a reader.
+    head, sep, rest = text.partition("\n## ")
+    return re.sub(r"^\*\*(Status|Started|Finished|Method):\*\*.*\n", "", head, flags=re.M) + sep + rest
+
+
 for dv in dives:
     crumbs = [("Home", "index.html"), (dv["part"], part_url[dv["part"]])]
     head = ""
     if dv["topic"] and by_id[dv["topic"]]["url"]:
         tt = by_id[dv["topic"]]
         crumbs.append((tt["task"], tt["url"]))
-        head = f"<p class='note'>Deep-dive notes for <a href='../{tt['url']}'>{esc(tt['task'])}</a>. Start there for the short version.</p>"
+        head = f"<p class='note'>Deep-dive notes for <a href='../{tt['url']}'>{esc(tt['task'])}</a>. Start there for the lesson.</p>"
     crumbs.append(("Deep dive", None))
     sib = dives_of.get(dv["topic"], []) if dv["topic"] else [x for x in dives if x["part"] == dv["part"] and not x["topic"]]
     j = sib.index(dv)
     prev = (sib[j - 1]["title"], sib[j - 1]["url"]) if j else None
     nxt = (sib[j + 1]["title"], sib[j + 1]["url"]) if j + 1 < len(sib) else None
-    art = re.sub(r'<a href="(?!https?:)[^"]*\.md">(.*?)</a>', r"\1", md_html(dv["text"]))  # source notes are not published
+    art = re.sub(r'<a href="(?!https?:)[^"]*\.md">(.*?)</a>', r"\1", md_html(study_log(dv["text"])))  # source notes are not published
     write(dv["url"], page(dv["title"], head + "<article>" + art + "</article>" + pn(prev, nxt, 1), 1, crumbs))
 
 # ---------------- syllabus pages ----------------
@@ -662,7 +704,7 @@ for g in guides:
     start.append((g["title"].split(":")[0] + " guide", g["url"]))
 home = ["<section class='mast'><div class='l'>",
         "<h1 class='wordmark'>backprop<span>bytes</span></h1>",
-        "<p class='tagline'>AI from zero to hero, one topic at a time. Short pages: the idea, a picture, a little code, recall questions.</p>",
+        "<p class='tagline'>AI from zero to hero, one topic at a time. Each lesson climbs from a small example to interview questions and the research paper.</p>",
         "<div class='start'><b>getting started</b><ol>"
         + "".join(f"<li><span class='k'>{i + 1:02d}</span><a href='{u}'>{esc(n)}</a></li>" for i, (n, u) in enumerate(start))
         + "</ol></div></div>",
@@ -686,7 +728,7 @@ gbody = ("<div class='gwrap'><div class='glegend'><b>Knowledge graph</b><br>Ever
 write("graph.html", page("Knowledge graph", gbody, 0, wide=True))
 
 # ---------------- library ----------------
-lib = ["<h1>Deep dives</h1><p class='muted'>The full study notes behind the short topic pages.</p>"]
+lib = ["<h1>Deep dives</h1><p class='muted'>The full study notes behind the lessons.</p>"]
 for p in parts:
     ds = [d for d in dives if d["part"] == p]
     if not ds:

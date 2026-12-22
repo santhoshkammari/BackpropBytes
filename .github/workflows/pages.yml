@@ -2,6 +2,8 @@ name: Deploy site
 on:
   push:
     branches: [main]
+    # Ticking the tracker does not change the site, so it does not deploy.
+    paths-ignore: [TRACKER.md, content/progress.json]
   workflow_dispatch:
 permissions:
   contents: read
