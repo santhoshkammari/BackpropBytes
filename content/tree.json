@@ -6942,10 +6942,16 @@
        "kind": "topic",
        "id": "t449",
        "title": "Orchestration lineage: cron → Airflow → asset-centric",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/449-orchestration-lineage-cron-airflow-asset-centric.html",
+       "source": "content/pages/449.md",
+       "deep_dives": [
+        {
+         "title": "449 — Orchestration lineage: cron → Airflow → asset-centric",
+         "url": "topics/t449-orchestration-lineage.html",
+         "source": "content/topics/t449-orchestration-lineage/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7723,6 +7729,7 @@
   "notes/ml-security.html",
   "notes/safety-governance.html",
   "notes/responsible-ai-ethics-nice-to-know-responsible-ai-ethics.html",
+  "learn/449-orchestration-lineage-cron-airflow-asset-centric.html",
   "notes/data-infrastructure.html",
   "notes/model-development.html",
   "notes/version-control-with-git.html",
