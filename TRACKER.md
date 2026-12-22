@@ -68,7 +68,7 @@ The 46 topics in parts 01 and 02 that already had a short page are upgraded last
 - [ ] **243** Linear attention and the recurrent revival: linear → RetNet / RWKV → SSMs → hybrids · written 2026-12-22 · reviewed 2026-12-22 (3 rounds) · merged 2026-12-22 [#720](https://github.com/santhoshkammari/BackpropBytes/pull/720) · still to pass: live
 - [ ] **244** Exact but IO-aware: FlashAttention 1 → 2 → 3 → 4 · written 2026-12-22 · reviewed 2026-12-22 (3 rounds) · merged 2026-12-22 [#721](https://github.com/santhoshkammari/BackpropBytes/pull/721) · still to pass: live
 - [ ] **245** KV cache and head sharing: MHA → MQA → GQA → MLA · written 2026-12-22 · reviewed 2026-12-22 (3 rounds) · merged 2026-12-22 [#722](https://github.com/santhoshkammari/BackpropBytes/pull/722) · still to pass: live
-- [ ] **246** Serving: making decode fast · written 2026-12-22 · reviewed 2026-12-22 (3 rounds) · merged 2026-12-22 · still to pass: live
+- [ ] **246** Serving: making decode fast · written 2026-12-22 · reviewed 2026-12-22 (3 rounds) · merged 2026-12-22 [#724](https://github.com/santhoshkammari/BackpropBytes/pull/724) · still to pass: live
 - [ ] **247** Long context · first draft in [#295](https://github.com/santhoshkammari/BackpropBytes/pull/295), [#201](https://github.com/santhoshkammari/BackpropBytes/pull/201)
 - [ ] **248** Recent architecture tweaks (2024–26 papers) · first draft in [#294](https://github.com/santhoshkammari/BackpropBytes/pull/294)
 
