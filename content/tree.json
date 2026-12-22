@@ -4339,9 +4339,9 @@
        "kind": "topic",
        "id": "t244",
        "title": "Exact but IO-aware: FlashAttention 1 → 2 → 3 → 4",
-       "status": "up",
-       "url": null,
-       "source": null,
+       "status": "done",
+       "url": "learn/244-exact-but-io-aware-flashattention-1-2-3-4.html",
+       "source": "content/pages/244.md",
        "deep_dives": []
       },
       {
@@ -7851,6 +7851,7 @@
   "learn/241-the-quadratic-wall.html",
   "learn/242-sparse-attention-lineage-fixed-patterns-lsh-sliding-window-learned-sparse.html",
   "learn/243-linear-attention-and-the-recurrent-revival-linear-retnet-rwkv-ssms-hybrids.html",
+  "learn/244-exact-but-io-aware-flashattention-1-2-3-4.html",
   "notes/state-space-models-mamba.html",
   "notes/interpretability-efficient-architectures.html",
   "notes/sequence-models-attention-nice-to-know-the-transformer-variant-zoo.html",
