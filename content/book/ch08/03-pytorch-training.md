@@ -682,6 +682,8 @@ FSDP goes further. Instead of replicating full model on each GPU, it **shards** 
 
 Tradeoff: DDP is simpler, more mature, and faster for models that fit in GPU memory. FSDP has more communication overhead but unlocks models that otherwise cannot train. If model fits on one GPU, use DDP. If not, use FSDP.
 
+Version note (December 2026): in PyTorch, `FullyShardedDataParallel` class is now called FSDP1, and PyTorch tutorial calls it deprecated. New code should use **FSDP2**: function `torch.distributed.fsdp.fully_shard` (public since PyTorch 2.6). Same idea, but it shards each parameter on its own.
+
 <figure class="dg">
 <svg viewBox="0 0 480 300" role="img" aria-label="Four GPUs. With DDP each GPU holds full params, grads and optimizer state, and gradients are all-reduced. With FSDP each GPU holds only a quarter shard of each, and gathers params when it needs them.">
 <defs><marker id="b0803g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0L10,5L0,10z"/></marker></defs>
