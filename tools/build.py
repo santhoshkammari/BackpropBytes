@@ -10,6 +10,7 @@ Inputs (all under content/):
   syllabus/NN.md     full syllabus outline for part NN
   book/chNN/*.md     long reads, shown under their curriculum section as notes/<slug>.html
   deepdives/<name>/  guides (e.g. vLLM), shown under their section as <name>/...
+  cheatsheets/NN.md  one printable cheat sheet per part, shown as cheatsheets/<part>.html
   placement.json     which section each long read and guide belongs to
 The map of every page (parts > sections > topics, long reads, guides; reading order; redirects)
 comes from tools/tree.py and is written to content/tree.json and to the site as tree.json.
@@ -111,6 +112,7 @@ treemod.dump(T, SRC)  # keep content/tree.json in step with what is built
 topics, by_id, parts, part_slug, part_url = T["topics"], T["by_id"], T["parts"], T["part_slug"], T["part_url"]
 sections_of, sec_url, dives, dives_of, syllabus = T["sections_of"], T["sec_url"], T["dives"], T["dives_of"], T["syllabus"]
 reads, guides, order = T["reads"], T["guides"], T["order"]
+cheatsheets = T["cheatsheets"]
 done_pages = [t for t in topics if t["page"]]
 reads_in = lambda p, s: [r for r in reads if r["part"] == p and r["section"] == s]
 guides_in = lambda p, s: [g for g in guides if g["part"] == p and g["section"] == s]
@@ -136,7 +138,8 @@ for p in parts:
         it += [[g["id"], g["title"], g["url"], "guide", [[x["title"], x["url"]] for x in g["sections"]] + [["Whole guide on one page", g["all_url"]]]]
                for g in guides_in(p, s)]
         secs.append([s, it])
-    nav.append(dict(t=p, u=part_url[p], y=syllabus.get(p, {}).get("url", ""), s=secs))
+    nav.append(dict(t=p, u=part_url[p], y=syllabus.get(p, {}).get("url", ""),
+                    c=cheatsheets[p]["url"] if p in cheatsheets else "", s=secs))
 
 idx = [[t["task"], t["part"] + " › " + t["section"], t["url"] or "%s#t%d" % (part_url[t["part"]], t["id"]),
         "" if t["page"] else "upcoming"] for t in topics]
@@ -145,6 +148,7 @@ for g in guides:
     idx += [[g["title"], g["part"] + " › " + g["section"] + " · guide", g["url"], ""]]
     idx += [[x["title"], g["title"][:40] + " · guide", x["url"], ""] for x in g["sections"]]
 idx += [[dv["title"], dv["part"] + " › deep dive", dv["url"], ""] for dv in dives]
+idx += [[cs["title"], p + " › cheat sheet", cs["url"], ""] for p, cs in cheatsheets.items()]
 
 # graph: root -> parts -> sections -> topics, long reads and guides, plus "next" links inside a section
 gn, gl = [dict(id="root", n="BackpropBytes", g=0, k=0, u="index.html")], []
@@ -330,6 +334,52 @@ article svg,article .dg{max-width:100%}
 .glegend b{display:block;font:400 26px/1.1 var(--serif);color:var(--fg);margin-bottom:6px}
 footer{margin-top:64px;color:var(--mut);font-size:13px;border-top:1px solid var(--faint);padding-top:14px}
 main.home footer{margin:64px var(--gutter) 0}
+/* cheat sheet: a dense recap, two columns, one A4 side per .sheet when printed */
+.cheat{display:grid;gap:26px;margin-top:10px}
+.cheat .sheet{border:1px solid var(--faint);border-radius:8px;background:var(--band);padding:18px 22px 14px;min-width:0}
+.cheat .sheet-h{display:flex;justify-content:space-between;gap:16px;align-items:baseline;border-bottom:2px solid var(--rule);padding-bottom:8px;margin-bottom:4px;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)}
+.cheat .sheet-h b{color:var(--ink);font-weight:500}
+.cheat .sheet-body{column-gap:32px;font-size:13px;line-height:1.55}
+@media (min-width:1100px){.cheat .sheet-body{columns:2}}
+.cheat h2{font:500 12px/1.4 var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--ink);margin:18px 0 6px;break-after:avoid}
+.cheat h2::before{display:none}
+.cheat h2:first-child{margin-top:8px}
+.cheat ul{margin:0 0 10px;padding-left:18px}
+.cheat li{margin:2px 0;max-width:none;break-inside:avoid}
+.cheat p,.cheat li{max-width:none}
+.cheat table{display:table;border-collapse:collapse;font-size:12px;width:100%;margin:6px 0 12px}
+.cheat th,.cheat td{border:1px solid var(--faint);padding:3px 8px;text-align:left}
+.cheat th{background:var(--faint);color:var(--ink);font-weight:500}
+.cheat ol{padding-left:20px;margin:0 0 10px}
+.cheat ol li{margin:3px 0}
+.cheat pre{background:var(--faint);border:1px solid var(--faint);border-radius:5px;padding:8px 10px;overflow-x:auto;font-size:11.5px;line-height:1.45;break-inside:avoid}
+.cheat code{font-size:.9em}
+@media print{
+ @page{size:A4;margin:9mm}
+ :root[data-theme]{--bg:#fff;--fg:#111;--mut:#555;--faint:#ccc;--band:#f6f6f6;--mark:#bbb;--ink:#8a2f10;--ok:#3f5d00;--rule:#b04a1e;--accent:#8a2f10;--on-accent:#fff;color-scheme:light}
+ html,body{background:#fff!important}
+ body{font:400 7.8pt/1.32 var(--mono)}
+ body::before{display:none!important}
+ header.top,#side,#toc,footer,.pn,.crumb,.noprint,.skip{display:none!important}
+ .layout,.layout.notoc{display:block!important;min-height:0}
+ main{padding:0!important;margin:0!important}
+ a{color:inherit;text-decoration:none}
+ .cheat{display:block;margin:0}
+ .cheat .sheet{border:0;border-radius:0;background:none;padding:0;margin:0;break-after:page}
+ .cheat .sheet:last-child{break-after:auto}
+ .cheat .sheet-h{font-size:6.6pt;padding:0 0 2mm;margin:0 0 2mm;border-bottom:.4pt solid var(--rule)}
+ .cheat .sheet-body{columns:2;column-gap:5mm;column-fill:auto;font-size:7.15pt;line-height:1.23}
+ .cheat h2{font-size:7.6pt;margin:1.6mm 0 .7mm;break-after:avoid}
+ .cheat h2:first-child{margin-top:0}
+ .cheat ul{margin:0 0 1.2mm;padding-left:3.2mm}
+ .cheat li{margin:.3mm 0}
+ .cheat ol{margin:0;padding-left:4mm}
+ .cheat pre{background:#f6f6f6;border:.3pt solid #ddd;border-radius:0;padding:1mm 1.5mm;margin:0 0 1.2mm;font-size:6.8pt;line-height:1.3;white-space:pre-wrap;overflow:visible;break-inside:avoid}
+ .cheat table{font-size:6.9pt;margin:0 0 1.5mm;break-inside:avoid}
+ .cheat th,.cheat td{padding:.5mm 1.2mm}
+ .cheat code{font-size:.94em}
+ .cheat .sheet *{max-width:none}
+}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:1ms!important;animation-delay:0ms!important;transition-duration:1ms!important;scroll-behavior:auto!important}}
 """
 
@@ -357,7 +407,7 @@ var side=document.getElementById('side');
 if(side){
  var h='<div class="tools"><a href="'+root+'index.html">Home</a><a href="'+root+'graph.html">Knowledge graph</a><a href="'+root+'library.html">Deep dives</a>'+
   '<label><input type="checkbox" id="donly">Done only</label></div><div class="grp">Curriculum</div>';
- NAV.forEach(function(p){var dn=0,tot=0,cur=abs(p.u)===here||(p.y&&abs(p.y)===here),secs='';
+ NAV.forEach(function(p){var dn=0,tot=0,cur=abs(p.u)===here||(p.y&&abs(p.y)===here)||(p.c&&abs(p.c)===here),secs='';
   p.s.forEach(function(s){var items='',open=false;
    s[1].forEach(function(t){var k=t[3];
     if(k==='guide'){var gc=abs(t[2])===here,gl='';t[4].forEach(function(x){var c=abs(x[1])===here;if(c)gc=true;
@@ -372,7 +422,7 @@ if(side){
     else items+='<li class="up"><span>'+e(t[1])+'</span></li>'});
    secs+='<details class="sec"'+(open?' open':'')+'><summary>'+e(s[0])+'</summary><ul>'+items+'</ul></details>'});
   h+='<details'+(cur?' open':'')+'><summary><span class="pt">'+e(p.t)+'</span><span class="cnt">'+dn+'/'+tot+'</span></summary>'+
-   '<div class="sec"><a class="lk'+(abs(p.u)===here?' cur':'')+'" href="'+root+p.u+'">Overview</a>'+(p.y?'<a class="lk'+(abs(p.y)===here?' cur':'')+'" href="'+root+p.y+'">Full syllabus</a>':'')+'</div>'+secs+'</details>'});
+   '<div class="sec"><a class="lk'+(abs(p.u)===here?' cur':'')+'" href="'+root+p.u+'">Overview</a>'+(p.y?'<a class="lk'+(abs(p.y)===here?' cur':'')+'" href="'+root+p.y+'">Full syllabus</a>':'')+(p.c?'<a class="lk'+(abs(p.c)===here?' cur':'')+'" href="'+root+p.c+'">Cheat sheet</a>':'')+'</div>'+secs+'</details>'});
  side.innerHTML=h;
  var d=document.getElementById('donly');try{d.checked=localStorage.getItem('bb-donly')==='1'}catch(x){}side.classList.toggle('doneonly',d.checked);
  d.addEventListener('change',function(){try{localStorage.setItem('bb-donly',d.checked?'1':'0')}catch(x){}side.classList.toggle('doneonly',d.checked)});
@@ -581,6 +631,23 @@ for g in guides:
         out.append("<article>" + link_refs(h, anchor_href) + "</article><hr>")
     write(g["all_url"], page(g["title"] + ": whole guide", "".join(out), 1, gc + [("Whole guide", None)]))
 
+# ---------------- cheat sheets (content/cheatsheets/NN.md -> cheatsheets/) ----------------
+# One printable recap per part: the markdown is split into A4 sides by <!-- side 2 --> and
+# laid out in two dense columns (see the print CSS above).
+for p, cs in cheatsheets.items():
+    sides = re.split(r"<!--\s*side \d+\s*-->", re.sub(r"^#\s+.+\n", "", cs["text"], count=1))
+    n = len([t for t in topics if t["part"] == p])
+    b = [f"<h1 class='noprint'>{esc(cs['title'])}</h1><p class='muted noprint'>Part cheat sheet for "
+         f"<a href='../{part_url[p]}'>{esc(p)}</a>, built from the part's {n} topics and their long reads. "
+         "Prints on two A4 sides: use Print → Save as PDF, A4, default margins.</p>",
+         "<div class='cheat'>"]
+    for i, side in enumerate(sides, 1):
+        b.append(f"<section class='sheet'><div class='sheet-h'><b>{esc(p)}</b><span>cheat sheet · side {i} of {len(sides)}</span></div>"
+                 f"<div class='sheet-body'>{md_html(side)}</div></section>")
+    b.append("</div>")
+    b.append(pn_for(cs["url"]))
+    write(cs["url"], page(cs["title"], "".join(b), 1, [("Home", "index.html"), (p, part_url[p]), ("Cheat sheet", None)]))
+
 # ---------------- redirects (old URLs keep working) ----------------
 for old, new in T["redirects"].items():
     rel = "../" * old.count("/") + new
@@ -620,6 +687,7 @@ for pi, p in enumerate(parts):
     pct = 100 * dn // max(len(ts), 1)
     b = [f"<h1>{esc(p)}</h1><p class='muted'>{dn} of {len(ts)} topics done"
          + (f" · <a href='../{syllabus[p]['url']}'>full syllabus ({syllabus[p]['count']} subtopics)</a>" if p in syllabus else "")
+         + (f" · <a href='../{cheatsheets[p]['url']}'>one-page cheat sheet (2×A4)</a>" if p in cheatsheets else "")
          + f"</p><div class='bar'><i style='width:{pct}%'></i></div>"]
     for s in sections_of[p]:
         b.append(f"<h2 id='{slug(s)}'>{esc(s)}</h2><ul class='rows'>")

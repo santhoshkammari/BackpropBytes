@@ -12,6 +12,7 @@ It is one curriculum of 12 parts. Each part has sections, and each section holds
 | Topic | A short page: the idea, a picture, a little code, recall questions. | `learn/NN-<name>.html` |
 | Long read | A full chapter-length note on the section's subject. | `notes/<name>.html` |
 | Guide | A complete deep dive into one system, read from its code (first one: vLLM). | `vllm/...` |
+| Cheat sheet | One printable recap per part: formulas, idioms, numbers, gotchas, on two A4 sides. | `cheatsheets/<part>.html` |
 
 Topics also link to their own **deep dives** (`topics/...`): the full study notes behind each short page.
 
@@ -49,6 +50,7 @@ content/
   map.json            topic ID -> its deep-dive folders in topics/
   topics/<folder>/    deep-dive notes (report.md)
   syllabus/NN.md      full syllabus outline for part NN
+  cheatsheets/NN.md   one printable cheat sheet per part
   book/chNN/*.md      long reads
   deepdives/<name>/   guides (vllm/ is the first)
   placement.json      which section each long read and guide belongs to (hand-edited)
