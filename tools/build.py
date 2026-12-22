@@ -109,6 +109,36 @@ def list_breaks(text):
     return "\n".join(out)
 
 
+# What link_names() looks at: code, links and HTML (left alone), a bare address, a bare __name__.
+WORDS = re.compile(r"""(?P<skip>(?P<q>`+)(?!`).+?(?<!`)(?P=q)(?!`)
+    | !?\[(?:[^\[\]`]|`[^`]*`|\[[^\[\]]*\])*\]\((?:[^()\n]|\([^()\n]*\))*\)
+    | <(?P<t>a|summary)\b.*?</(?P=t)> | <[^<>\n]*> )
+  | (?P<url>https?://\w[\w.-]*\.[a-z]{2,}(?=[:/?#]|\b)[^\s<>"`|\\\]…—“”]*)
+  | (?<![\w\\])(?P<name>__[a-zA-Z]\w*?__)(?!\w)""", re.S | re.X)
+
+
+def link_names(text):
+    """Python-Markdown leaves a bare https:// address as plain text and makes __init__ a bold "init".
+    Write the first as <https://...>, which is a link, and the second as code."""
+    def fix(m):
+        if m.group("skip"):
+            return m.group(0)
+        if m.group("name"):
+            return "`%s`" % m.group("name")
+        u = m.group("url")
+        if "..." in u or m.string[m.end():m.end() + 1] == "…" or "://example.com" in u:
+            return u  # not a whole address
+        end = u.rstrip(".,;:!?'*_)")
+        while end.count("(") > end.count(")") and u[len(end):len(end) + 1] == ")":
+            end += ")"  # .../wiki/Kernel_(statistics)
+        return "<%s>%s" % (end, u[len(end):])
+    # Fences (always at the left edge here: see lift_fences) and drawings stay as they are.
+    bits = re.split(r"(^(?:```|~~~).*?^(?:```|~~~)[ ]*$|^<figure.*?</figure>)", text, flags=re.S | re.M)
+    for i in range(0, len(bits), 2):
+        bits[i] = "".join(WORDS.sub(fix, b) for b in re.split(r"(\n\s*\n)", bits[i]))
+    return "".join(bits)
+
+
 # Lesson sections that start closed (the reader taps to open them). Use the exact "## " titles from TEMPLATE.md,
 # for example {"Interview grind", "Paper level"}. Empty = every section is open.
 FOLD_SECTIONS = set()
@@ -135,7 +165,7 @@ def topic_href(m):
 
 
 def md_html(text):
-    text = list_breaks(lift_fences(text)).replace("<details>", '<details markdown="1">')
+    text = link_names(list_breaks(lift_fences(text))).replace("<details>", '<details markdown="1">')
     h = markdown.markdown(text, extensions=["fenced_code", "tables", "sane_lists", "md_in_html", "toc"],
                           extension_configs={"toc": {"permalink": False}})
     # Math (drawn in the browser by assets/katex): a ```math fence is a block, $`x`$ is inline.
