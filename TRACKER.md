@@ -84,7 +84,7 @@ The 46 topics in parts 01 and 02 that already had a short page are upgraded last
 - [ ] **253** DETR lineage: DETR → Deformable DETR → RT-DETR → RF-DETR · written 2026-12-22 · reviewed 2026-12-22 (3 rounds) · merged 2026-12-22 [#732](https://github.com/santhoshkammari/BackpropBytes/pull/732) · still to pass: live
 - [ ] **254** Multimodal: fusion → contrastive → LLM-bridged → any-to-any · written 2026-12-22 · reviewed 2026-12-22 (3 rounds) · merged 2026-12-22 [#734](https://github.com/santhoshkammari/BackpropBytes/pull/734) · still to pass: live
 - [ ] **255** Segmentation foundation models: SAM → SAM 2 → SAM 3 · written 2026-12-22 · reviewed 2026-12-22 (3 rounds) · merged 2026-12-22 [#735](https://github.com/santhoshkammari/BackpropBytes/pull/735) · still to pass: live
-- [ ] **256** Speech and audio · written 2026-12-22 · reviewed 2026-12-22 (3 rounds) · merged 2026-12-22 · still to pass: live
+- [ ] **256** Speech and audio · written 2026-12-22 · reviewed 2026-12-22 (3 rounds) · merged 2026-12-22 [#739](https://github.com/santhoshkammari/BackpropBytes/pull/739) · still to pass: live
 - [ ] **257** Tabular deep learning · written 2026-12-22 · reviewed 2026-12-22 (2 rounds) · merged 2026-12-22 [#733](https://github.com/santhoshkammari/BackpropBytes/pull/733) · still to pass: live
 
 ## 09 Large Language Models
