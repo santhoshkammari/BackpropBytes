@@ -1,4 +1,4 @@
-# 176 — Testing: usign matplotlib and numpy plot the ftpo loss.
+# 176 — Testing: using matplotlib and NumPy to plot the FTPO loss
 
 **Part:** Python & Scientific Computing
 **Status:** done

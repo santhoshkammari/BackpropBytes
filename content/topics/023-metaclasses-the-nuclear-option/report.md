@@ -1,4 +1,4 @@
-# Report — Metaclasses: The Nuclear Option
+# Metaclasses: The Nuclear Option
 
 **Status:** research complete — 20 deep-read notes, 18 sources from live pages + 1 from GitHub.
 

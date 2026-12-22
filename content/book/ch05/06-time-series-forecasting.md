@@ -631,7 +631,7 @@ Prophet shines on business time series with daily data, strong seasonality, holi
 
 > **📍 Looking Ahead**
 >
-> Deep learning approaches to time series — including N-BEATS, Temporal Fusion Transformers, and foundation models like TimesFM — build on neural network architectures covered in Chapters 7–10. Finish those chapters first. Then background exists for why attention mechanisms and sequence models became competitive with classical forecasting methods.
+> Deep learning approaches to time series — including N-BEATS, Temporal Fusion Transformers, and foundation models like TimesFM — build on neural network architectures covered in [Neural Network Basics](neural-network-basics.html), [Recurrent Models](recurrent-models-rnn-lstm-gru.html) and [Self-Attention & the Transformer](self-attention-the-transformer.html). Read those first. Then background exists for why attention mechanisms and sequence models became competitive with classical forecasting methods.
 
 ## Production — Where Time Series Models Go to Die
 

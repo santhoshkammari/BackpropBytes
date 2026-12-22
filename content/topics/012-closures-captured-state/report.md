@@ -1,4 +1,4 @@
-# Report — placeholder
+# placeholder
 
 **Status:** done
 

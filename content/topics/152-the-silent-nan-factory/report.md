@@ -57,7 +57,7 @@ The silent NaN factory: pandas does not have one missing value — it has three 
 
 - "To detect these missing value, use the isna() or notna() methods."
 - "Note: isna() or notna() will also consider None a missing value."
-- "Warning: Equality comparisons between np.nan, NaT, and NA do not act like None: None == None is True; np.nan == np.nan is False; pd.NaT == pd.NaT is False; pd.NA == pd.NA is <NA>."
+- "Warning: Equality comparisons between np.nan, NaT, and NA do not act like None: None == None is True; np.nan == np.nan is False; pd.NaT == pd.NaT is False; pd.NA == pd.NA is `<NA>`."
 - "Therefore, an equality comparison between a DataFrame or Series with one of these missing values does not provide the same information as isna() or notna()."
 
 <figure class="dg">
@@ -115,9 +115,9 @@ The silent NaN factory: pandas does not have one missing value — it has three 
 <figcaption>== cannot find missing values; isna() finds all four kinds.</figcaption>
 </figure>
 
-- NA semantics: "<NA> is a scalar (singleton) used to represent missing values for nullable dtypes. The goal of NA is to provide a 'missing' indicator that can be used consistently across data types (instead of np.nan, None or pd.NaT depending on the data type)."
-- Propagation: `pd.NA + 1` is <NA>; `pd.NA ** 0` is 1; `pd.NA == 1` is <NA>. "In equality and comparison operations, NA also propagates. This deviates from the behaviour of np.nan, where comparisons with np.nan always return False."
-- Kleene logic: `True | pd.NA` is True; `False | pd.NA` is <NA>; `False & pd.NA` is False. "For logical operations, NA follows the rules of the three-valued logic (or Kleene logic, similarly to R, SQL and Julia)."
+- NA semantics: "`<NA>` is a scalar (singleton) used to represent missing values for nullable dtypes. The goal of NA is to provide a 'missing' indicator that can be used consistently across data types (instead of np.nan, None or pd.NaT depending on the data type)."
+- Propagation: `pd.NA + 1` is `<NA>`; `pd.NA ** 0` is 1; `pd.NA == 1` is `<NA>`. "In equality and comparison operations, NA also propagates. This deviates from the behaviour of np.nan, where comparisons with np.nan always return False."
+- Kleene logic: `True | pd.NA` is True; `False | pd.NA` is `<NA>`; `False & pd.NA` is False. "For logical operations, NA follows the rules of the three-valued logic (or Kleene logic, similarly to R, SQL and Julia)."
 
 <figure class="dg">
 <svg viewBox="0 0 480 230" role="img" aria-label="Kleene logic tables for pd.NA. OR: True with anything is True; False or NA is NA; NA or NA is NA. AND: False with anything is False; True and NA is NA; NA and NA is NA.">
@@ -223,4 +223,4 @@ The silent NaN factory: pandas does not have one missing value — it has three 
 ## Source list
 1. `pandas-missing-data.md` — the missing-data guide: the three sentinels, isna(), propagation, Kleene logic, coercion, interpolation
 2. `pandas-gotchas.md` — NaN as the NumPy NA representation, integer NA coercion, "why not like R"
-3. `pandas-whatsnew-3.md` — pandas 3.0 made arithmetic NaN → <NA> so isna() catches everything
+3. `pandas-whatsnew-3.md` — pandas 3.0 made arithmetic NaN → `<NA>` so isna() catches everything

@@ -1018,7 +1018,7 @@ rf = RandomForestClassifier(class_weight="balanced", random_state=42)
 rf.fit(X_train, y_train)
 ```
 
-**Better metrics** avoid accuracy trap. Precision, recall, F1, AUC-ROC each show different part of story. With imbalanced data, these numbers matter. Chapter 4 covers them in depth.
+**Better metrics** avoid accuracy trap. Precision, recall, F1, AUC-ROC each show different part of story. With imbalanced data, these numbers matter. [Evaluation Metrics](evaluation-metrics.html) covers them in depth.
 
 ## Recall
 1. What is the curse of dimensionality (Hughes phenomenon)?

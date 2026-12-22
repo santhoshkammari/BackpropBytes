@@ -1,4 +1,4 @@
-# Report — Python Inclusion: "When the Framework Says So"
+# Python Inclusion: "When the Framework Says So"
 
 **Status:** done
 

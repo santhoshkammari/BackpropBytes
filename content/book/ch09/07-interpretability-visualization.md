@@ -20,7 +20,7 @@ flowchart TD
   I --> J["Trust the model or fix the data"]
 ```
 
-**TL;DR:** CNN makes prediction — but *what did it look at?* Build interpretability from scratch: start with single pixel's gradient, construct saliency maps, discover why they're noisy, fix with SmoothGrad and Integrated Gradients, graduate to Grad-CAM spatial heatmaps. Use occlusion sensitivity as brute-force sanity check, peer inside neurons with feature visualization, test human-defined concepts with TCAV, examine attention maps in Vision Transformers. Running example: debugging skin-lesion classifier that's suspiciously good — because interpretability isn't decoration. It's difference between model that works and model that *cheats*. For model-agnostic methods (SHAP, LIME, counterfactuals), see Chapter 18.
+**TL;DR:** CNN makes prediction — but *what did it look at?* Build interpretability from scratch: start with single pixel's gradient, construct saliency maps, discover why they're noisy, fix with SmoothGrad and Integrated Gradients, graduate to Grad-CAM spatial heatmaps. Use occlusion sensitivity as brute-force sanity check, peer inside neurons with feature visualization, test human-defined concepts with TCAV, examine attention maps in Vision Transformers. Running example: debugging skin-lesion classifier that's suspiciously good — because interpretability isn't decoration. It's difference between model that works and model that *cheats*. For SHAP, a method for any kind of model, see [Model Selection](model-selection.html#explaining-yourself-shap).
 
 Treated interpretability as afterthought for too long. Train model, check accuracy, glance at confusion matrix, move on. Model said "malignant." Score 0.94. Good enough? Then saw Grad-CAM heatmap of one "best" model — hotspot was on ruler in corner of dermoscopy image. Not lesion. Ruler. Model learned rulers appear more often in images dermatologists thought worth measuring — measuring correlates with malignancy. 94% accuracy was a lie.
 
@@ -325,7 +325,7 @@ Why occlusion still matters: when Grad-CAM and occlusion agree — both highligh
 
 #### Cross-Reference
 
-For model-agnostic explanation methods (SHAP, LIME, PDP, counterfactuals), see Chapter 18: DL Interpretability Methods — covers these techniques comprehensively across all model types.
+Model-agnostic methods (SHAP, LIME, PDP, counterfactuals) explain any kind of model, not only CNNs. For SHAP, see [Model Selection](model-selection.html#explaining-yourself-shap).
 
 ## Feature Visualization — What Neurons Dream About
 
@@ -516,7 +516,7 @@ Don't need to implement Grad-CAM from scratch for production. Ecosystem matured 
 
 **pytorch-grad-cam** — laser-focused on CAM variants. Only need Grad-CAM, Grad-CAM++, Score-CAM and relatives? Smaller, faster to start. Handles multi-GPU models, works with CNNs and ViTs.
 
-**SHAP and LIME** — model-agnostic explanation libraries covered in Chapter 18. Both work with image models — SHAP via DeepExplainer and superpixel segmentation, LIME via local perturbation — but scope extends beyond vision.
+**SHAP and LIME** — model-agnostic explanation libraries (SHAP is explained in [Model Selection](model-selection.html#explaining-yourself-shap)). Both work with image models — SHAP via DeepExplainer and superpixel segmentation, LIME via local perturbation — but scope extends beyond vision.
 
 Practical tip: **always run at least two methods on same image before drawing conclusions.** Grad-CAM says "model looking at lesion" but occlusion says "confidence doesn't change when covering lesion" → something wrong. Gradient-based method more likely misleading than brute-force one.
 

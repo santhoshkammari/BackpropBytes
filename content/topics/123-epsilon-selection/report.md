@@ -79,7 +79,7 @@ The epsilon-selection principle for gradient checks: the two-sided finite differ
 **Author:** Alex Hayes
 - "We can compare our implementation of the gradient of L to a finite difference approximation of the gradient. Recall that the gradient of L, nabla_L, in a direction d in R^n at a point x in R^n is defined as d^T nabla_L(x) = lim_{epsilon→0} (L(x + epsilon d) - L(x - epsilon d))/(2 epsilon)."
 - "If we take epsilon to be fixed and small, we can use this formula to approximate the gradient in any direction."
-- "numerical_directional_grad <- function(f, x, d, eps = 1e-8): (f(x + eps*d) - f(x - eps*d))/(2*eps)"
+- `numerical_directional_grad <- function(f, x, d, eps = 1e-8): (f(x + eps*d) - f(x - eps*d))/(2*eps)`
 - "The relative error is small, and we can feel confident that our implementation of the gradient is correct. relative_error(num_grad, ana_grad) [1] 1.003577e-08 -7.984970e-09."
 
 ## The single fact

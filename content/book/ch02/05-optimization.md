@@ -18,7 +18,7 @@ flowchart LR
   H --> I["Newton, L-BFGS, K-FAC"]
 ```
 
-**TL;DR:** This section covers optimization theory. Convex problems have one valley; any downhill path reaches global minimum. Reason linear regression, logistic regression, SVMs stay reliable. Non-convex problems = deep learning wilderness. Constrained optimization adds guardrails with Lagrangians and KKT conditions; duality makes SVMs and kernel methods work. Second-order methods use curvature information (**Hessian**) for faster convergence, but cost kills them at scale. For practical ML optimization algorithms — gradient descent, SGD, momentum, Adam, learning rate schedules — see Chapter 4: ML Optimization.
+**TL;DR:** This section covers optimization theory. Convex problems have one valley; any downhill path reaches global minimum. Reason linear regression, logistic regression, SVMs stay reliable. Non-convex problems = deep learning wilderness. Constrained optimization adds guardrails with Lagrangians and KKT conditions; duality makes SVMs and kernel methods work. Second-order methods use curvature information (**Hessian**) for faster convergence, but cost kills them at scale. For practical ML optimization algorithms — gradient descent, SGD, momentum, Adam, learning rate schedules — see [ML Optimization](ml-optimization.html).
 
 Optimization asks for best answer — lowest loss, tightest fit, widest margin. Every ML model does optimization under hood. Linear regression minimizes squared error. SVMs maximize margin. Neural networks minimize loss over millions of parameters. Math changes; question stays same: where bottom of landscape?
 
@@ -50,7 +50,7 @@ Fundamental tool is **gradient**, written ∇f(x). It is vector pointing in dire
 
 #### 📍 Cross-Reference
 
-Practical ML optimization toolkit — gradient descent, learning rate tuning, momentum, SGD, Adam, AdamW, learning rate schedules, saddle point navigation — lives in Chapter 4: ML Optimization. This section covers math theory: convexity, constrained optimization, duality, second-order methods.
+Practical ML optimization toolkit — gradient descent, learning rate tuning, momentum, SGD, Adam, AdamW, learning rate schedules, saddle point navigation — lives in [ML Optimization](ml-optimization.html). This section covers math theory: convexity, constrained optimization, duality, second-order methods.
 
 ## Convex vs. Non-Convex
 
@@ -353,7 +353,7 @@ We started with simplest picture: blindfolded hiker feeling slope, stepping down
 
 Constrained optimization gave us Lagrangians, KKT conditions, duality, kernel trick that makes SVMs work. Second-order methods showed what is missing (curvature information) and why cost is too high (Hessian is too big).
 
-For practical optimization algorithms that power ML training — gradient descent, momentum, Adam, learning rate schedules, strategies for navigating saddle points — continue to Chapter 4: ML Optimization.
+For practical optimization algorithms that power ML training — gradient descent, momentum, Adam, learning rate schedules, strategies for navigating saddle points — continue to [ML Optimization](ml-optimization.html).
 
 ## Recall
 

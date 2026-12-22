@@ -21,7 +21,7 @@ flowchart TD
 
 Ignored explainability-as-a-governance problem too long. Knew SHAP. Knew LIME. Could make feature importance plots in sleep. Then legal asked if applicant could understand *why* denial happened, regulator asked if model could be proven non-discriminatory, SHAP waterfall chart felt like calculator in courtroom. Technical XAI tools one thing. *Obligation* to explain — to real people, under real laws, with real consequences — different beast. Here dive.
 
-**Explainability for Responsible AI** sits where technical interpretability (Chapter 16, Section 2 covered tools) meets legal, ethical, and social demands around deployed AI systems. Here you stop asking "what did model attend to?" and start asking "can person harmed by decision understand it well enough to challenge it?" GDPR put version of this question into law in 2018. EU AI Act, finalized in 2024, raised stakes hard.
+**Explainability for Responsible AI** sits where technical interpretability ([Interpretability & Visualization](interpretability-visualization.html) covers tools) meets legal, ethical, and social demands around deployed AI systems. Here you stop asking "what did model attend to?" and start asking "can person harmed by decision understand it well enough to challenge it?" GDPR put version of this question into law in 2018. EU AI Act, finalized in 2024, raised stakes hard.
 
 ## A Loan Application and the Question It Raises
 

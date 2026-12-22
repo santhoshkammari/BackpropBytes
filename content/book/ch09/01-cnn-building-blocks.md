@@ -23,7 +23,7 @@ Convolutions feel magic until break. First time model missed large objects, I co
 
 A **convolutional neural network** (CNN) uses convolutional layers to exploit spatial structure in grid-like data, especially images. Yann LeCun introduced core idea in late 1980s with LeNet; CNNs took over after AlexNet crushed ImageNet in 2012. Since then, backbone for image classification, object detection, segmentation, medical imaging, autonomous driving, more.
 
-Before this, know basic neural network flow: forward pass, backpropagation, weight updates. Also need enough Python/PyTorch to read class definition. If shaky, chapters 7 and 8 fix that. If solid, ready. No math degree needed; hardest formula here is four-variable division.
+Before this, know basic neural network flow: forward pass, backpropagation, weight updates. Also need enough Python/PyTorch to read class definition. If shaky, [Neural Network Basics](neural-network-basics.html) and [PyTorch Training](pytorch-training.html) fix that. If solid, ready. No math degree needed; hardest formula here is four-variable division.
 
 ## Why Images Break Fully-Connected Networks
 

@@ -1,4 +1,4 @@
-# Report — Deep research: @property, @classmethod, @staticmethod
+# @property, @classmethod, @staticmethod
 
 **Status:** done — 9 source notes written
 

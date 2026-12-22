@@ -1,4 +1,4 @@
-# Report — 010 Prereq DSA: Arrays & Hash Tables
+# 010 Prereq DSA: Arrays & Hash Tables
 
 **Status:** research complete, notes written
 **Written:** October 23, 2026

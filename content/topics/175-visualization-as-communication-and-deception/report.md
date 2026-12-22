@@ -142,5 +142,5 @@ The leaf that names the double-edged property of every chart in this branch: the
 
 ## Next targets
 
-- Item 176: "Testing: usign matplotlib and numpy plot the ftpo loss." — the last leaf in the plotting branch, plotting the FTPO loss function.
+- Item 176: "Testing: using matplotlib and NumPy to plot the FTPO loss" — the last leaf in the plotting branch, plotting the FTPO loss function.
 - Item 177+: the next chapter of the tree, whatever follows the visualization branch at index 177.

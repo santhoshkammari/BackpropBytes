@@ -41,7 +41,7 @@ Each note is at `notes/<source-name>.md`.
 | Container | Struct | Lookup | Resize rule | Growth |
 |---|---|---|---|---|
 | list | ob_size + ob_item + allocated | O(1) index | over-alloc if realloc needed | `newsize + newsize>>3 + (n<9?3:6)` rounded to 4-byte multiple (~12.5%, pattern 0,4,8,16,24,32,40,52,64,76,88,112...) |
-| dict | ma_keys(dk_indices+dk_entries) + ma_values | O(1) hash lookup | resize when >2/3 of dk_size occupied (USABLE_FRACTION(n) = 2n/3) | next power of 2 ≥ 3×used (doubles when no deletions; in GitHub history: used*4 to 3.2, used*2 in 3.3.0, used*2 + cap/2 in 3.4–3.6, used*3 from 3.13) |
+| dict | ma_keys(dk_indices+dk_entries) + ma_values | O(1) hash lookup | resize when >2/3 of dk_size occupied (USABLE_FRACTION(n) = 2n/3) | next power of 2 ≥ 3×used (doubles when no deletions; in GitHub history: `used*4` to 3.2, `used*2` in 3.3.0, `used*2 + cap/2` in 3.4–3.6, `used*3` from 3.13) |
 | set | PySetObject(fill, used, mask, table, smalltable, finger) | O(1) hash lookup | resize when fill > 2/3 of mask | next power of 2 ≥ used×4 (2× if used>50000) |
 | tuple | ob_size + ob_item (immutable) | O(1) index | never (fixed) | n/a |
 
@@ -76,7 +76,7 @@ Key shared facts (all four):
 ## Verified corrections of the report's older model
 
 - **list growth** is ~12.5% (1.125x + small), NOT 1.5x or 4x. A list of 1000ish elements grows 4, 8, 16, 24, 32, 40, 52, 64, 76, 88...
-- **dict growth** is "next power of 2 ≥ 3×used" (GROWTH_RATE = ma_used*3 in modern CPython), which roughly doubles when no deletions; the dict stays under 2/3 load. Historical: used*4 up to 3.2, used*2 in 3.3.0, used*2 + capacity/2 in 3.4.0–3.6.0. My notes on Laurent Luce quote the 4× rule (3.2-era).
+- **dict growth** is "next power of 2 ≥ 3×used" (`GROWTH_RATE = ma_used*3` in modern CPython), which roughly doubles when no deletions; the dict stays under 2/3 load. Historical: `used*4` up to 3.2, `used*2` in 3.3.0, `used*2 + capacity/2` in 3.4.0–3.6.0. Laurent Luce quotes the 4× rule (3.2-era).
 - **dict entry layout (3.6+)** is two arrays: `indices` (1 byte per slot, up to int64) + `entries` (dense, insertion order). Old single 24-byte-array layout was 3.5 and earlier.
 - **empty dict** at 240 bytes starts with 8 slots (PyDict_MINSIZE=8).
 - **empty tuple** is a static singleton (`tuple_empty`), not tracked by GC.
@@ -123,4 +123,4 @@ Most valuable to least (output-side):
 4. Laurent Luce / Russell Cohen — foundational, but 2011-2017 CPython; formulas still match.
 5. LernerPython — pure numbers, very readable.
 6. KbWen — good summary but AI-assisted; verify claims against source.
-7. Knowledge you have of CPython semantics ([memory] — not checked in this run).
+7. General knowledge of CPython: not checked against a source.
