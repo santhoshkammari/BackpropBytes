@@ -657,7 +657,7 @@ Power of this stuff. Not theoretical. Not premature optimization. Difference bet
 3. Each group of 128 values gets its own scale, so one outlier cannot stretch the grid for millions of values. The cost is one FP16 scale per 128 INT4 values, about 0.125 extra bits, so 4.0 bits becomes about 4.125 effective bits.
 4. GPTQ rounds a weight and then adjusts the remaining unquantized weights to compensate, using the Hessian from a small calibration set. AWQ finds the about 1% salient channels from activations and scales those weights up before quantizing (and activations down), so they get finer resolution.
 5. It divides each activation channel by a smoothing factor s and multiplies the matching weight column by s: (X / s) · (W · s) = X · W. Activation outliers move into the weights, so both quantize cleanly (W8A8).
-6. With B = 0, B·A = 0 at step 0, so the model starts identical to the pre-trained base and training is stable. After training you merge W_merged = W + B·A, so the architecture is unchanged and there is no extra runtime cost.
+6. With B = 0, B·A = 0 at step 0, so the model starts identical to the pre-trained base and training is stable. After training you merge W_merged = W + (α/r) · B·A, so the architecture is unchanged and there is no extra runtime cost.
 7. NF4 (4-bit NormalFloat levels shaped to the bell curve of weights), double quantization (quantizing the per-group scale factors to 8-bit), and paged optimizers (moving optimizer states to CPU RAM when GPU memory fills).
 8. Merging the adapter into the 4-bit base and quantizing again causes double rounding. Instead reload the base in FP16, merge the adapter at full precision, then quantize once for deployment.
 

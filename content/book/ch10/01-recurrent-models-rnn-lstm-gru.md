@@ -240,7 +240,7 @@ Flip side: per-step multiplier > 1 (say 1.1) → `1.1⁵⁰ ≈ 117`. Gradient e
 
 Like game of telephone. One person whispers to next, who whispers to next. After 50 people, original message unrecognizable. Vanilla RNN = playing telephone with gradient signal across time. Longer sequence = worse distortion.
 
-In practice, vanilla RNN with default initialization struggles beyond some tens of steps. In small test (remember first input), it solved 20 steps but only guessed at 80. Root cause: hidden state update is repeated multiplication, so gradients tend to vanish or explode. Middle ground exists but is narrow: with orthogonal initialization (see practical tips below), same small RNN solved 80 steps. Nothing in architecture keeps it there during training.
+In practice, vanilla RNN with default initialization struggles beyond some tens of steps. In a small test (remember the first input, 250 training steps, 5 random starts), it solved 20 steps every time, but 80 steps only once. Root cause: hidden state update is repeated multiplication, so gradients tend to vanish or explode. Middle ground exists but is narrow: with orthogonal initialization (see practical tips below), the same small RNN solved 80 steps in all 5. Nothing in architecture keeps it there during training.
 
 Field lived with this limitation for years. Everyone knew it was a problem. Question: how to fix it.
 
