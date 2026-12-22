@@ -7244,10 +7244,16 @@
        "kind": "topic",
        "id": "t475",
        "title": "Changing the Menu Without Closing the Restaurant",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/475-changing-the-menu-without-closing-the-restaurant.html",
+       "source": "content/pages/475.md",
+       "deep_dives": [
+        {
+         "title": "475 — Changing the Menu Without Closing the Restaurant",
+         "url": "topics/t475-changing-the-menu-rollouts.html",
+         "source": "content/topics/t475-changing-the-menu-rollouts/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7728,6 +7734,7 @@
   "notes/version-control-with-git.html",
   "notes/mlops.html",
   "notes/infrastructure-cloud.html",
+  "learn/475-changing-the-menu-without-closing-the-restaurant.html",
   "notes/deployment-serving.html",
   "notes/monitoring-observability.html",
   "notes/ai-engineering-with-foundation-models.html",
