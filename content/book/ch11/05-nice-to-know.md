@@ -88,7 +88,7 @@ Better way exists. **Multilingual BERT** (mBERT) trained on Wikipedia dumps from
 
 Reason this works without parallel data: shared subword vocabulary. Byte-pair encoding finds common character sequences across all 104 languages. Many languages share roots, borrowed words, numbers, and punctuation. Word "internet" appears in many languages with near-identical spelling. Overlapping tokens act as anchor points, pulling representations toward shared space. Not perfect space. Close enough for transfer.
 
-**XLM-RoBERTa** (XLM-R) pushed further. It trained on CommonCrawl data across 100+ languages, using RoBERTa improvements like dynamic masking, larger batches, and longer training. XLM-R is current cross-lingual workhorse. Pattern is simple: fine-tune on English labeled data, deploy on any supported language. Name: **zero-shot cross-lingual transfer**.
+**XLM-RoBERTa** (XLM-R) pushed further. It trained on CommonCrawl data across 100+ languages, using RoBERTa improvements like dynamic masking, larger batches, and longer training. XLM-R is still common choice when you need small multilingual encoder. Large chat models now handle many languages too, at higher cost. Pattern is simple: fine-tune on English labeled data, deploy on any supported language. Name: **zero-shot cross-lingual transfer**.
 
 <figure class="dg">
 <svg viewBox="0 0 480 304" role="img" aria-label="English labeled data fine-tunes XLM-R. The same model then runs on German, Spanish and Japanese with no labels in those languages. German works well, Spanish works, Japanese is weaker.">
@@ -197,7 +197,7 @@ Training is key move. Take batch of 32,768 image-text pairs scraped from interne
 
 **Flamingo**, from DeepMind, took different route. Instead of two separate encoders, Flamingo injects visual information into frozen language model through cross-attention layers called **Perceiver Resampler** blocks. Feed sequence of images mixed with text — like conversation with screenshots — and model reasons over both together. Flamingo showed strong few-shot multimodal learning: give two "image → description" examples, then generalize to new images without fine-tuning.
 
-Limitation of current multimodal models: compositionality. CLIP understands "a red car" and "a blue house" but struggles with "a blue car in front of a red house." Model learns concept-image associations, but spatial relationships and composed scenes stay hard.
+Limitation of CLIP-style models: compositionality. CLIP understands "a red car" and "a blue house" but struggles with "a blue car in front of a red house." Model learns concept-image associations, but spatial relationships and composed scenes stay hard.
 
 ## Document Understanding: Reading the Layout
 
