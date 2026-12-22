@@ -331,6 +331,38 @@ article svg,article .dg{max-width:100%}
 footer{margin-top:64px;color:var(--mut);font-size:13px;border-top:1px solid var(--faint);padding-top:14px}
 main.home footer{margin:64px var(--gutter) 0}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:1ms!important;animation-delay:0ms!important;transition-duration:1ms!important;scroll-behavior:auto!important}}
+/* cheat sheets: dense reference pages that print on two A4 sides */
+.cheatsheet{font-size:13.5px;line-height:1.55}
+.cheatsheet h2{font:500 12.5px/1.4 var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--ink);margin:22px 0 6px;padding-bottom:4px;border-bottom:1px solid var(--faint);break-after:avoid;page-break-after:avoid}
+.cheatsheet h2::before{display:none}
+.cheatsheet ul,.cheatsheet ol{margin:4px 0 10px;padding-left:18px}
+.cheatsheet li{margin:1px 0}
+.cheatsheet p{margin:4px 0 8px}
+.cheatsheet .sheet{position:relative}
+.cheatsheet .sheet+.sheet{margin-top:32px;padding-top:18px;border-top:1px dashed var(--mark)}
+.cheatsheet .sheet::before{content:"side " attr(data-side);display:block;font-size:10.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);margin-bottom:8px}
+.cheatsheet .src{font-size:12px;color:var(--mut)}
+@media print{
+ @page{size:A4 portrait;margin:10mm}
+ header.top,#side,#toc,footer,.pn,.crumb,.skip,.chips,.sbox,.theme{display:none!important}
+ .layout{display:block!important}
+ main{padding:0!important;margin:0!important;max-width:none!important}
+ body{background:#fff!important;color:#111!important;font-size:9px}
+ body::before{display:none!important}
+ :root{--bg:#fff;--fg:#111;--mut:#444;--faint:#c8c8c8;--band:#f4f4f4;--mark:#aaa;--ink:#000;--rule:#000;--ok:#000}
+ a{color:inherit!important;text-decoration:none!important}
+ h1{font-size:19px;margin:0 0 1mm}
+ .muted{font-size:8px}
+ .cheatsheet{font-size:9px;line-height:1.33}
+ .cheatsheet .sheet{column-count:2;column-gap:6mm;break-after:page;page-break-after:always}
+ .cheatsheet .sheet:last-child{break-after:auto;page-break-after:auto}
+ .cheatsheet .sheet::before{display:none}
+ .cheatsheet h2{font-size:8.1px;margin:2mm 0 .6mm;padding-bottom:.4mm}
+ .cheatsheet ul,.cheatsheet ol{margin:.3mm 0 1.1mm;padding-left:4mm}
+ .cheatsheet li{margin:0;break-inside:avoid}
+ .cheatsheet p{margin:.4mm 0 1mm}
+ .cheatsheet .src{font-size:7.5px}
+}
 """
 
 JS = r"""
@@ -581,6 +613,28 @@ for g in guides:
         out.append("<article>" + link_refs(h, anchor_href) + "</article><hr>")
     write(g["all_url"], page(g["title"] + ": whole guide", "".join(out), 1, gc + [("Whole guide", None)]))
 
+# ---------------- cheat sheets (content/cheatsheets/NN.md -> cheatsheets/<part>.html) ----------------
+cheat_sheets = []
+cheat_dir = os.path.join(SRC, "cheatsheets")
+for f in sorted(os.listdir(cheat_dir)) if os.path.isdir(cheat_dir) else []:
+    m = re.match(r"^(\d{2})\.md$", f)
+    p = next((x for x in parts if x[:2] == m.group(1)), None) if m else None
+    if not p:
+        continue
+    text = open(os.path.join(cheat_dir, f), encoding="utf-8").read()
+    tm = re.search(r"^#\s+(.+)$", text, re.M)
+    title = tm.group(1).strip() if tm else p + " cheat sheet"
+    url = "cheatsheets/%s.html" % part_slug[p]
+    body = md_html(re.sub(r"^#\s+.+\n", "", text, count=1))
+    sides = body.split('<div class="sheet-break"></div>')
+    body = "".join(f"<section class='sheet' data-side='{i}'>{s}</section>" for i, s in enumerate(sides, 1))
+    cheat_sheets.append(dict(part=p, title=title, url=url,
+                             source=os.path.relpath(os.path.join(cheat_dir, f), os.path.dirname(SRC))))
+    write(url, page(title, f"<h1>{esc(title)}</h1><p class='muted'>{esc(p)} · prints on two A4 sides · Ctrl/Cmd+P</p>"
+                    f"<article class='cheatsheet'>{body}</article>", 1,
+                    [("Home", "index.html"), (p, part_url[p]), ("Cheat sheet", None)]))
+idx += [[c["title"], c["part"] + " › cheat sheet", c["url"], ""] for c in cheat_sheets]
+
 # ---------------- redirects (old URLs keep working) ----------------
 for old, new in T["redirects"].items():
     rel = "../" * old.count("/") + new
@@ -621,6 +675,10 @@ for pi, p in enumerate(parts):
     b = [f"<h1>{esc(p)}</h1><p class='muted'>{dn} of {len(ts)} topics done"
          + (f" · <a href='../{syllabus[p]['url']}'>full syllabus ({syllabus[p]['count']} subtopics)</a>" if p in syllabus else "")
          + f"</p><div class='bar'><i style='width:{pct}%'></i></div>"]
+    sheet = next((c for c in cheat_sheets if c["part"] == p), None)
+    if sheet:
+        b.append(f"<p class='chips'><a href='../{sheet['url']}'>one-page cheat sheet ↗</a>"
+                 "<span class='muted'>2 A4 sides: formulas, idioms, numbers, mistakes</span></p>")
     for s in sections_of[p]:
         b.append(f"<h2 id='{slug(s)}'>{esc(s)}</h2><ul class='rows'>")
         for t in [x for x in ts if x["section"] == s]:
