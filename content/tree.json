@@ -7002,10 +7002,16 @@
        "kind": "topic",
        "id": "t454",
        "title": "Model development path",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/454-model-development-path.html",
+       "source": "content/pages/454.md",
+       "deep_dives": [
+        {
+         "title": "454 — Model development path",
+         "url": "topics/t454-model-development-path.html",
+         "source": "content/topics/t454-model-development-path/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7724,6 +7730,7 @@
   "notes/safety-governance.html",
   "notes/responsible-ai-ethics-nice-to-know-responsible-ai-ethics.html",
   "notes/data-infrastructure.html",
+  "learn/454-model-development-path.html",
   "notes/model-development.html",
   "notes/version-control-with-git.html",
   "notes/mlops.html",
