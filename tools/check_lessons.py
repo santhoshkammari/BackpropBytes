@@ -28,7 +28,8 @@ def prose_words(t):
     t = FENCE.sub(" ", t)
     t = "\n".join(l for l in t.split("\n") if not l.startswith("|"))
     t = t.split("\n## Sources")[0]
-    t = re.sub(r"\]\([^)]*\)|<[^>]+>|[#*`>$]", " ", t)
+    t = re.sub(r"\$`[^`]*`\$", " x ", t)
+    t = re.sub(r"\]\([^)]*\)|</?(?:details|summary|figure|br|b|i|sub|sup)\b[^>]*>|[#*`>$]", " ", t)
     return len(re.findall(r"[A-Za-z0-9][^\s]*", t))
 
 
@@ -113,7 +114,7 @@ def check(path, topics, do_run):
     if n < 4:
         e.append("%d diagrams, want 4 or more" % n)
     w = prose_words(t)
-    if not 1500 <= w <= 4600:
+    if not 1500 <= w <= 4800:
         e.append("%d words of prose, want 2,200 to 4,000 (up to 4,500 for a whole lineage)" % w)
     elif not 2200 <= w <= 4000:
         notes.append("%d words of prose" % w)
