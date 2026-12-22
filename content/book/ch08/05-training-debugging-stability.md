@@ -182,21 +182,23 @@ Failure mode tells much:
 
 **Loss stuck at initial value (e.g., 0.693 for binary classification).** Model learns nothing. Common causes: gradients not flowing, maybe detached tensors, wrong dtype, or frozen parameters; optimizer not connected to model parameters; or loss function mismatched with model output format.
 
-**Loss decreases but plateaus well above zero.** Model gets some gradient signal but cannot fit batch. Maybe capacity is too low for 32 examples, though that is uncommon unless architecture is tiny. More often reason is data preprocessing bug — labels shuffled against inputs, or tokenization destroys information.
+**Loss decreases but plateaus well above zero.** Model gets some gradient signal but cannot fit batch. Maybe capacity is too low for 32 examples, though that is uncommon unless architecture is tiny. More often reason is data preprocessing bug — batch not really frozen, so labels change between steps, or tokenization destroys information (two different texts become same tokens but have different labels).
 
 **Loss immediately goes to NaN or infinity.** Numerical instability from first step. Check division by zero in custom layers, `log(0)` in losses, or absurdly high learning rate. NaN debugging comes soon.
 
-**Loss oscillates wildly without converging.** Learning rate is too high for this architecture and data. Try 10x lower. If oscillation stays, likely data-label mismatch — wrong labels or shuffled labels.
+**Loss oscillates wildly without converging.** Learning rate is too high for this architecture and data. Try 10x lower. If oscillation stays, check that batch is really frozen and labels do not change between steps.
+
+**What this test cannot catch.** Labels that are wrong but fixed. Model just memorizes them: on 32 inputs with random labels, this same LSTM reached loss below 0.001 in 60 steps. So test checks model, loss, and optimizer. Check input-label pairs by eye (Step 1 below).
 
 <figure class="dg">
 <svg viewBox="0 0 480 352" role="img" aria-label="Five small loss curves for the single-batch test: healthy falls to near zero; stuck stays at 0.693; plateau stops above zero; NaN shoots up and breaks; oscillating jumps up and down.">
 <text class="h ok" x="20" y="26">Healthy</text><path class="ln" d="M28,38 V94 H232"/><line class="gr dash" x1="28" y1="46" x2="232" y2="46"/><path class="lo" d="M30.0,46.0 L33.2,49.7 L36.5,53.1 L39.8,56.2 L43.0,59.0 L46.2,61.7 L49.5,64.1 L52.8,66.3 L56.0,68.4 L59.2,70.3 L62.5,72.0 L65.8,73.6 L69.0,75.1 L72.2,76.4 L75.5,77.7 L78.8,78.8 L82.0,79.9 L85.2,80.8 L88.5,81.7 L91.8,82.6 L95.0,83.3 L98.2,84.0 L101.5,84.6 L104.8,85.2 L108.0,85.8 L111.2,86.3 L114.5,86.7 L117.8,87.2 L121.0,87.5 L124.2,87.9 L127.5,88.2 L130.8,88.5 L134.0,88.8 L137.2,89.1 L140.5,89.3 L143.8,89.5 L147.0,89.7 L150.2,89.9 L153.5,90.1 L156.8,90.2 L160.0,90.4 L163.2,90.5 L166.5,90.6 L169.8,90.7 L173.0,90.8 L176.2,90.9 L179.5,91.0 L182.8,91.1 L186.0,91.2 L189.2,91.2 L192.5,91.3 L195.8,91.3 L199.0,91.4 L202.2,91.4 L205.5,91.5 L208.8,91.5 L212.0,91.6 L215.2,91.6 L218.5,91.6 L221.8,91.7 L225.0,91.7"/><text class="s ok" x="20" y="112">loss &lt; 0.01 after 500 steps</text>
 <text class="s m" x="232" y="32" text-anchor="end">0.693</text>
 <text class="h wa" x="250" y="26">Stuck at 0.693</text><path class="ln" d="M258,38 V94 H462"/><line class="gr dash" x1="258" y1="46" x2="462" y2="46"/><path class="lw" d="M260.0,46.0 L263.2,46.9 L266.5,47.5 L269.8,47.4 L273.0,46.7 L276.2,45.7 L279.5,44.9 L282.8,44.5 L286.0,44.8 L289.2,45.6 L292.5,46.6 L295.8,47.3 L299.0,47.5 L302.2,47.0 L305.5,46.1 L308.8,45.2 L312.0,44.6 L315.2,44.6 L318.5,45.2 L321.8,46.2 L325.0,47.0 L328.2,47.5 L331.5,47.3 L334.8,46.5 L338.0,45.6 L341.2,44.8 L344.5,44.5 L347.8,44.9 L351.0,45.7 L354.2,46.7 L357.5,47.4 L360.8,47.5 L364.0,46.9 L367.2,46.0 L370.5,45.1 L373.8,44.5 L377.0,44.6 L380.2,45.3 L383.5,46.3 L386.8,47.1 L390.0,47.5 L393.2,47.2 L396.5,46.4 L399.8,45.4 L403.0,44.7 L406.2,44.5 L409.5,45.0 L412.8,45.9 L416.0,46.8 L419.2,47.4 L422.5,47.4 L425.8,46.8 L429.0,45.8 L432.2,44.9 L435.5,44.5 L438.8,44.7 L442.0,45.5 L445.2,46.4 L448.5,47.2 L451.8,47.5 L455.0,47.1"/><text class="s wa" x="250" y="112">no gradient flow, wrong loss</text>
-<text class="h wa" x="20" y="141">Plateau above 0</text><path class="ln" d="M28,153 V209 H232"/><line class="gr dash" x1="28" y1="161" x2="232" y2="161"/><path class="lw" d="M30.0,161.0 L33.2,163.1 L36.5,165.0 L39.8,166.7 L43.0,168.3 L46.2,169.7 L49.5,170.9 L52.8,172.1 L56.0,173.1 L59.2,174.1 L62.5,174.9 L65.8,175.7 L69.0,176.4 L72.2,177.0 L75.5,177.6 L78.8,178.1 L82.0,178.6 L85.2,179.0 L88.5,179.4 L91.8,179.7 L95.0,180.0 L98.2,180.3 L101.5,180.6 L104.8,180.8 L108.0,181.0 L111.2,181.2 L114.5,181.4 L117.8,181.5 L121.0,181.7 L124.2,181.8 L127.5,181.9 L130.8,182.0 L134.0,182.1 L137.2,182.2 L140.5,182.3 L143.8,182.3 L147.0,182.4 L150.2,182.5 L153.5,182.5 L156.8,182.6 L160.0,182.6 L163.2,182.6 L166.5,182.7 L169.8,182.7 L173.0,182.7 L176.2,182.8 L179.5,182.8 L182.8,182.8 L186.0,182.8 L189.2,182.8 L192.5,182.9 L195.8,182.9 L199.0,182.9 L202.2,182.9 L205.5,182.9 L208.8,182.9 L212.0,182.9 L215.2,182.9 L218.5,182.9 L221.8,182.9 L225.0,182.9"/><text class="s wa" x="20" y="227">data or label bug</text>
+<text class="h wa" x="20" y="141">Plateau above 0</text><path class="ln" d="M28,153 V209 H232"/><line class="gr dash" x1="28" y1="161" x2="232" y2="161"/><path class="lw" d="M30.0,161.0 L33.2,163.1 L36.5,165.0 L39.8,166.7 L43.0,168.3 L46.2,169.7 L49.5,170.9 L52.8,172.1 L56.0,173.1 L59.2,174.1 L62.5,174.9 L65.8,175.7 L69.0,176.4 L72.2,177.0 L75.5,177.6 L78.8,178.1 L82.0,178.6 L85.2,179.0 L88.5,179.4 L91.8,179.7 L95.0,180.0 L98.2,180.3 L101.5,180.6 L104.8,180.8 L108.0,181.0 L111.2,181.2 L114.5,181.4 L117.8,181.5 L121.0,181.7 L124.2,181.8 L127.5,181.9 L130.8,182.0 L134.0,182.1 L137.2,182.2 L140.5,182.3 L143.8,182.3 L147.0,182.4 L150.2,182.5 L153.5,182.5 L156.8,182.6 L160.0,182.6 L163.2,182.6 L166.5,182.7 L169.8,182.7 L173.0,182.7 L176.2,182.8 L179.5,182.8 L182.8,182.8 L186.0,182.8 L189.2,182.8 L192.5,182.9 L195.8,182.9 L199.0,182.9 L202.2,182.9 L205.5,182.9 L208.8,182.9 L212.0,182.9 L215.2,182.9 L218.5,182.9 L221.8,182.9 L225.0,182.9"/><text class="s wa" x="20" y="227">labels change, or bad tokens</text>
 <text class="h wa" x="250" y="141">Goes to NaN</text><path class="ln" d="M258,153 V209 H462"/><line class="gr dash" x1="258" y1="161" x2="462" y2="161"/><path class="lw" d="M260.0,161.0 L263.2,161.4 L266.5,161.8 L269.8,162.2 L273.0,162.7 L276.2,163.1 L279.5,163.5 L282.8,163.9 L286.0,164.3 L289.2,164.8 L292.5,165.2 L295.8,165.6 L299.0,166.0 L302.2,166.4 L305.5,166.8 L308.8,167.2 L312.0,167.7 L315.2,168.1 L318.5,168.5 L321.8,168.9 L325.0,169.3 L328.2,169.8 L331.5,170.2 L334.8,170.6 L338.0,171.0 L341.2,168.7 L344.5,166.3 L347.8,164.0 L351.0,161.7 L354.2,159.3 L357.5,157.0 L360.8,154.7 L364.0,152.3 L367.2,150.0 L370.5,147.7 L373.8,145.3"/><text class="s wa" x="250" y="227">log(0), divide by 0, high LR</text>
 <text class="s wa" x="381.75" y="155">NaN</text>
-<text class="h wa" x="20" y="256">Oscillates</text><path class="ln" d="M28,268 V324 H232"/><line class="gr dash" x1="28" y1="276" x2="232" y2="276"/><path class="lw" d="M30.0,278.0 L46.2,302.0 L62.5,278.0 L78.8,302.0 L95.0,278.0 L111.2,302.0 L127.5,278.0 L143.8,302.0 L160.0,278.0 L176.2,302.0 L192.5,278.0 L208.8,302.0 L225.0,278.0"/><text class="s wa" x="20" y="342">LR too high, or bad labels</text>
+<text class="h wa" x="20" y="256">Oscillates</text><path class="ln" d="M28,268 V324 H232"/><line class="gr dash" x1="28" y1="276" x2="232" y2="276"/><path class="lw" d="M30.0,278.0 L46.2,302.0 L62.5,278.0 L78.8,302.0 L95.0,278.0 L111.2,302.0 L127.5,278.0 L143.8,302.0 L160.0,278.0 L176.2,302.0 L192.5,278.0 L208.8,302.0 L225.0,278.0"/><text class="s wa" x="20" y="342">LR too high, or labels change</text>
 <text class="h" x="250" y="256">Rule</text>
 <text class="s" x="250" y="282">Only 'healthy' passes.</text>
 <text class="s" x="250" y="302">Any other shape is a bug:</text>
@@ -207,7 +209,7 @@ Failure mode tells much:
 
 #### 🔥 Hard-Won Lesson
 
-I once wasted two days tuning hyperparameters for non-converging model. Grid search on learning rates, architectures, batch sizes. Nothing worked. Then single-batch overfit test showed loss stuck at 2.303 — exactly -log(1/10) for 10-class classification. Model guessed randomly. Real bug: DataLoader had `shuffle=True` but labels tensor was not shuffled with inputs. Two days lost. Overfit test would have caught it in 30 seconds.
+A typical case: two days go into tuning a model that does not learn. A grid search over learning rates, architectures and batch sizes changes nothing. The loss on validation data stays at 2.303, exactly -log(1/10) for 10 classes, so the model guesses. Then the single-batch overfit test passes at once. So the model, the loss and the optimizer are fine, and the bug must be in the data. It is: the inputs were shuffled, but the labels were not. The overfit test plus one look at input-label pairs finds this in minutes.
 
 ## A Systematic Debugging Flow
 
@@ -239,7 +241,7 @@ for i in range(3):
     # Does the sentiment match the label? You'd be surprised how often it doesn't.
 ```
 
-For our sentiment classifier, this check caught: tokenizer using wrong vocabulary so every word became UNK; padding token not ignored in LSTM, polluting hidden state; labels starting at 1 instead of 0, which makes CrossEntropyLoss throw index error with 2 classes or silently go off by one with 3+ classes; and sequences truncated to 10 tokens when average review had 200.
+For our sentiment classifier, this check caught: tokenizer using wrong vocabulary so every word became UNK; padding token not ignored in LSTM, polluting hidden state; labels starting at 1 instead of 0, which makes CrossEntropyLoss throw an out-of-bounds error when top label equals number of outputs, or silently go off by one when model has a spare output; and sequences truncated to 10 tokens when average review had 200.
 
 ### Step 2: Verify the Expected Initial Loss
 
@@ -255,7 +257,7 @@ Before training, weights are random, so predictions should be roughly uniform ov
 | 1000 (ImageNet) | 6.908 |
 | 30,000 (language model vocab) | 10.31 |
 
-If initial loss is far from this, something is wrong. Much lower? Model has class bias before training — maybe information leak, maybe bad last-layer bias initialization. Much higher? Loss function computes something unexpected. I once saw 47.0 initial loss on 10-class problem. Cause: model output went through softmax before CrossEntropyLoss, which already applies log-softmax internally. Double softmax compressed probabilities and made log-probability far more negative than expected.
+If initial loss is far from this, something is wrong. Much lower? Model has class bias before training — maybe information leak, maybe bad last-layer bias initialization. Much higher? Logits are too large at init (bad weight scale), or loss is scaled wrong, for example `reduction='sum'` instead of mean. Two bugs this check does **not** catch: labels off by one, and double softmax. Predictions at init are near uniform, so any label gives about log(C). Double softmax for 10 classes always gives loss between 1.46 and 2.46, and at init it sits near 2.303 too. Its damage comes later, as floor on loss: Step 5 shows it.
 
 ```python
 # Sanity check: initial loss
@@ -418,6 +420,8 @@ class FixedModel(nn.Module):
 </svg>
 <figcaption>A second softmax squashes the scores, so the true class can never get a high probability and the loss can never get low.</figcaption>
 </figure>
+
+Loss floor is exact. Inputs to second softmax lie in [0, 1], so true class can never get above e/(e + C − 1). That is 0.73 for 2 classes (loss ≥ 0.31) and 0.232 for 10 classes (loss ≥ 1.46).
 
 Sneaky bug. No crash. No NaN. Model still learns, sort of. Maybe stops around 70% accuracy on task that should reach 90%. Easy mistake: blame model size or hyperparameters and waste days. Real problem is wrong loss setup.
 
@@ -1449,7 +1453,7 @@ Debugging deep learning training is not about memorizing every failure mode. It 
 <details><summary>Answers</summary>
 
 1. Train on one fixed batch for 500-1000 steps. Loss should drop near zero (for the 2-class example, below 0.01 after 500 steps) and accuracy should reach 1.0. If not, you have a bug.
-2. `-log(1/10) = log(10) ≈ 2.303`. Much lower means class bias before training (maybe a leak or bad last-layer bias); much higher means the loss computes something unexpected, such as a double softmax.
+2. `-log(1/10) = log(10) ≈ 2.303`. Much lower means class bias before training (maybe a leak or bad last-layer bias); much higher means logits too large at init or a wrongly scaled loss (such as `reduction='sum'`). Double softmax does not show here: it hardly changes the initial loss, but later the loss cannot drop below 1.46 for 10 classes.
 3. `nn.CrossEntropyLoss` already applies log-softmax, so the loss is still valid and gradients still flow; only the landscape is distorted and accuracy drops. Return raw logits from the model.
 4. Any four of: separate Python, NumPy and PyTorch RNGs; CUDA atomic ops; cuDNN benchmark mode and non-deterministic algorithms; DataLoader worker random states; Python hash randomization.
 5. If total norm `||g||` is above `max_norm`, every gradient is scaled by `max_norm / ||g||`; otherwise nothing changes. It uses all parameters together so relative gradient sizes across layers stay the same.

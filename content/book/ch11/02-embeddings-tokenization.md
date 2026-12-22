@@ -627,29 +627,29 @@ Count every adjacent pair across words, weighted by frequency. Pair ("o", "v") a
 # "movies" → m ov i e s _  (×30)
 ```
 
-Recount. Now ("l", "ov"), ("ov", "i"), and ("ov", "e") each appear 90 times. Three-way tie. Break tie alphabetically and merge ("l", "ov").
+Recount. Now ("e", "_") is most frequent pair: it ends "love" (40) and "movie" (60), so 100 times. Merge it.
 
 ```text
-# Merge 2: ("l", "ov") → "lov"
+# Merge 2: ("e", "_") → "e_"
+#
+# "loved"  → l ov e d _     (×50)
+# "love"   → l ov e_        (×40)
+# "movie"  → m ov i e_      (×60)
+# "movies" → m ov i e s _  (×30)
+```
+
+Recount. Now ("l", "ov"), ("m", "ov"), and ("ov", "i") each appear 90 times. Three-way tie. Break tie alphabetically and merge ("l", "ov").
+
+```text
+# Merge 3: ("l", "ov") → "lov"
 #
 # "loved"  → lov e d _     (×50)
-# "love"   → lov e _       (×40)
-# "movie"  → m ov i e _    (×60)
+# "love"   → lov e_        (×40)
+# "movie"  → m ov i e_     (×60)
 # "movies" → m ov i e s _  (×30)
 ```
 
-Now ("lov", "e") appears 90 times. Merge it.
-
-```text
-# Merge 3: ("lov", "e") → "love"
-#
-# "loved"  → love d _      (×50)
-# "love"   → love _        (×40)
-# "movie"  → m ov i e _    (×60)
-# "movies" → m ov i e s _  (×30)
-```
-
-After three merges, "love" is single token. "Loved" becomes "love" + "d" + "\_." Algorithm discovered that "loved" contains "love" from character frequency alone. No linguistics rules. No hand-coded verb tense logic.
+After three merges, "loved" and "love" share token "lov". Next two merges build "mov" and "movi", shared by "movie" and "movies". Algorithm found shared stems from character frequency alone. No linguistics rules. No hand-coded verb tense logic.
 
 Number of merges is hyperparameter that controls vocabulary size. Start with ~256 base characters, add one token per merge. GPT-2 uses about 50,257 tokens. GPT-4 uses around 100,000. LLaMA 3 uses 128,000. More tokens mean shorter sequences but larger embedding table.
 
