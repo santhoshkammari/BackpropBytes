@@ -715,7 +715,7 @@ class TextDataset:
 # Batching, shuffling, multiprocess prefetch — all from two methods.
 ```
 
-`__enter__` **+** `__exit__` — context managers. Every `with torch.no_grad():` or `with open(path) as f:`. `__enter__` sets up resource, `__exit__` tears down — even if exception fires. Anything needing guaranteed cleanup: timers, gradient disabling, DB connections.
+`__enter__` **+** `__exit__` — context managers. Every `with torch.no_grad():` (or `torch.inference_mode()`, the faster option for pure inference) or `with open(path) as f:`. `__enter__` sets up resource, `__exit__` tears down — even if exception fires. Anything needing guaranteed cleanup: timers, gradient disabling, DB connections.
 
 ```python
 import time

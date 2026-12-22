@@ -481,7 +481,7 @@ print(F.gelu(x))
 <figcaption>GELU eases the gate shut: near zero it bends smoothly and lets small negatives through a little.</figcaption>
 </figure>
 
-GELU = default in BERT, GPT, Vision Transformers. Frameworks provide efficient approximation: `nn.GELU()`. Use for transformer architectures.
+GELU = default in BERT, GPT-2, GPT-3, Vision Transformers. In PyTorch: `nn.GELU()` (exact) or `nn.GELU(approximate="tanh")` (faster approximation). Many newer LLMs (Llama 3, Qwen3, Mistral, DeepSeek-V3) use SwiGLU instead.
 
 **SiLU** (also called **Swish**) takes simpler path: `SiLU(x) = x · σ(x)`. Input gates itself through own sigmoid. Shape strikingly similar to GELU — two functions differ by <0.1 across most of range. Discovered via automated architecture search at Google Brain (2017), shows up in EfficientNet and some diffusion model backbones.
 

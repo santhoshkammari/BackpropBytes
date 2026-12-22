@@ -160,7 +160,7 @@ Files sometimes have BOM (Byte Order Mark) — 2–3 byte header signaling encod
 
 ### Why This Matters for ML
 
-UTF-8 appears in three places. First, **reading data**: always open text files with `open(path, encoding='utf-8')` (Python's default is locale-dependent on Windows — silent disaster on cloud servers). Second, **tokenizers**: BPE tokenizers like GPT-2 operate on UTF-8 bytes, not chars. Vocabulary maps byte sequences to token IDs.
+UTF-8 appears in three places. First, **reading data**: always open text files with `open(path, encoding='utf-8')` (before Python 3.15 the default follows the system locale, for example cp1252 on Windows — silent disaster when code moves between machines; Python 3.15, released October 2026, makes UTF-8 the default everywhere, but passing it explicitly is still the safe habit). Second, **tokenizers**: BPE tokenizers like GPT-2 operate on UTF-8 bytes, not chars. Vocabulary maps byte sequences to token IDs.
 
 `"byte_level": true` config = UTF-8 byte level — 256 byte values become base vocabulary. Third, **string length heuristics**: comparing lengths, measuring tokens, slicing context windows — always know whether counting code points or bytes.
 
@@ -1199,7 +1199,7 @@ with eval_mode(model) as m:
 
 `@contextmanager` from `contextlib` turns generator function into context manager. Code before `yield` = `__enter__`, code after `yield` in `finally` = `__exit__`. Closures, dunder methods, generators — all working together.
 
-Another production context manager: `torch.cuda.amp.autocast()` for mixed-precision training. Temporarily changes default dtype to `float16` or `bfloat16` → faster computation on modern GPUs:
+Another production context manager: `torch.amp.autocast('cuda')` for mixed-precision training (the older `torch.cuda.amp.autocast()` is deprecated since PyTorch 2.4). Inside block, ops that are safe in low precision, like matrix multiply, run in `float16` or `bfloat16` → faster computation on modern GPUs:
 
 ```python
 from torch.amp import autocast, GradScaler

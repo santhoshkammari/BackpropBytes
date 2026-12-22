@@ -514,7 +514,7 @@ Extraordinary property. No other uncertainty quantification method offers this k
 
 Catch: conformal prediction says nothing about whether intervals are *tight*. Terrible model gives wide intervals, which is honest. Good model gives narrow ones, which is useful. Conformal prediction guarantees coverage, not informativeness. But where guarantee matters — regulatory compliance, safety-critical systems, clinical trials — airtight coverage promise is valuable.
 
-Conformal prediction has quietly grown since about 2020, with libraries like `MAPIE` making it accessible in Python. Learn it once, start seeing uses everywhere.
+Conformal prediction has quietly grown since about 2020, with libraries like `MAPIE` making it accessible in Python (version 1.0 came in May 2025). Learn it once, start seeing uses everywhere.
 
 ## Recall
 1. How does MC Dropout get an uncertainty estimate, and what is its main cost?

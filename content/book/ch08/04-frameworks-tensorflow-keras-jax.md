@@ -181,7 +181,7 @@ TensorFlow stays relevant despite PyTorch research dominance for one big reason:
 
 **TF Serving** is production model server with automatic batching, model versioning, gRPC/REST endpoints, built-in canary deployments. Export SavedModel, TF Serving handles rest. Companies serving millions of predictions per second — Google, Airbnb, Twitter — often run TF Serving or derivatives.
 
-**TFLite** compiles models for mobile and edge devices. Need model on phone with 2GB RAM and no internet? TFLite is most battle-tested path. It handles quantization (float32 to int8), operator fusion, hardware-specific acceleration (GPU delegates, NNAPI on Android, CoreML on iOS).
+**TFLite** compiles models for mobile and edge devices. (Google now develops it under name **LiteRT**; TFLite packages get only critical fixes.) Need model on phone with 2GB RAM and no internet? TFLite is most battle-tested path. It handles quantization (float32 to int8), operator fusion, hardware-specific acceleration (GPU delegates, NNAPI on Android, CoreML on iOS).
 
 **TensorFlow.js** runs models in browser. **tf.data** pipelines handle datasets too large for memory with prefetching, shuffling, parallel loading. Not flashy. Core plumbing for production ML at scale.
 
@@ -331,7 +331,7 @@ predictions = predict_batch(params, x_batch)  # works on entire batch
 <figcaption>Write the function for one example; vmap runs it on every row of the batch and stacks the outputs.</figcaption>
 </figure>
 
-`jax.pmap` is like `vmap` across devices. Write function for one GPU, `pmap` spreads it across all GPUs or TPUs. Each device handles slice of data. This is how Google trains models on TPU pods with hundreds of accelerators — write single-device logic, let `pmap` handle distribution.
+`jax.pmap` is like `vmap` across devices. Write function for one GPU, `pmap` spreads it across all GPUs or TPUs. Each device handles slice of data. This is how Google trained models on TPU pods with hundreds of accelerators — write single-device logic, let `pmap` handle distribution. Today JAX docs call `pmap` old way and tell you to use `jax.shard_map` instead (checked December 2026): idea is same, but it composes better with other transforms and with programs that run on many hosts.
 
 Real power is composability. These transforms stack. `jax.jit(jax.vmap(jax.grad(loss_fn)))` gives compiled, batched gradient function in one line. You can differentiate vectorized function, compile result, distribute it across devices. Each transform stays independent and composes cleanly because everything is pure function with no hidden state to corrupt.
 
@@ -477,8 +477,8 @@ Convergence is real. PyTorch now has compilation (like TF and JAX). TensorFlow h
 | **Core paradigm** | Imperative, eager-first, OOP. `torch.compile` adds optional graph compilation. | Graph compilation at its core. Eager mode as default UX since TF2. Keras provides declarative high-level API. | Functional, transform-based. Pure functions + composable transforms (grad, jit, vmap, pmap). |
 | **Gradient computation** | `loss.backward()` — gradients accumulate on tensor `.grad` attributes (imperative, stateful) | `tf.GradientTape` context manager records ops, then `tape.gradient()` (imperative with explicit recording) | `jax.grad(fn)` returns a new function (purely functional, no state) |
 | **Compilation** | `torch.compile` (Dynamo + Inductor). Graceful fallback on untraceable code. | `@tf.function` + XLA. AutoGraph converts Python control flow. | `@jax.jit` + XLA. Strict — requires pure functions, no side effects. |
-| **Production deployment** | TorchServe, ONNX export, TorchScript. Improving rapidly. | TF Serving, TFLite (mobile), TF.js (browser), SavedModel. Most mature. | Limited native deployment. Often export to TF SavedModel or ONNX. |
-| **Multi-device** | DistributedDataParallel (DDP), FSDP. Manual setup. | `tf.distribute.Strategy`. Relatively simple API. | `jax.pmap` / `jax.sharding`. First-class, especially on TPUs. |
+| **Production deployment** | ONNX export, `torch.export`. (Checked December 2026: TorchServe is no longer maintained and TorchScript is deprecated.) | TF Serving, TFLite, now LiteRT (mobile), TF.js (browser), SavedModel. Most mature. | Limited native deployment. Often export to TF SavedModel or ONNX. |
+| **Multi-device** | DistributedDataParallel (DDP), FSDP. Manual setup. | `tf.distribute.Strategy`. Relatively simple API. | `jax.sharding` with `jax.jit`, `jax.shard_map`. First-class, especially on TPUs. |
 | **Ecosystem** | HuggingFace, torchvision, torchaudio. Largest open-source model ecosystem. | TF Hub, tf.data, TFX pipeline. Enterprise and mobile ecosystem. | Flax, Equinox, Optax, Orbax. Smaller but concentrated at Google/DeepMind. |
 | **Community (2024)** | ~70% of research papers. Growing in production. | Declining in research, still massive in deployed production. | Small but influential. Used for AlphaFold, Gemini, PaLM. |
 

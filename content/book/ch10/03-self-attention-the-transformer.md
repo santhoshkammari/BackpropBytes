@@ -454,7 +454,7 @@ Works well — often slightly better than sinusoidal when training data plentifu
 
 ### RoPE — Rotary Position Embeddings
 
-**Rotary Position Embeddings (RoPE)**, Su et al. 2021 — what most modern LLMs use: LLaMA, Mistral, Qwen.
+**Rotary Position Embeddings (RoPE)**, Su et al. 2021 — what most modern LLMs use: LLaMA, Mistral, Qwen, Gemma, DeepSeek.
 
 Key insight: instead of *adding* position signal to embedding, RoPE *rotates* query and key vectors by angle depending on position. Dimension pairs treated as 2D coordinates, rotated by pos × θᵢ, where θᵢ varies across dimension pairs.
 
@@ -768,7 +768,7 @@ Key detail: same encoder output fed as keys/values to every decoder block's cros
 
 #### The Three Variants
 
-Original Transformer has both encoder and decoder. Most modern models use only one half. **BERT** = encoder-only (no decoder, no cross-attention, no causal mask). Good for classification, NER, understanding. **GPT** = decoder-only (no encoder, no cross-attention, only causal self-attention). Good for generation. **T5/BART** = full encoder-decoder. Decoder-only dominates since GPT-3 — unifies understanding and generation. "Transformer" in 2024 almost always means decoder-only with causal masking.
+Original Transformer has both encoder and decoder. Most modern models use only one half. **BERT** = encoder-only (no decoder, no cross-attention, no causal mask). Good for classification, NER, understanding. **GPT** = decoder-only (no encoder, no cross-attention, only causal self-attention). Good for generation. **T5/BART** = full encoder-decoder. Decoder-only dominates since GPT-3 — unifies understanding and generation. "Transformer" in 2026 almost always means decoder-only with causal masking. Encoder-only models still do embedding, retrieval and classification work (BERT, ModernBERT).
 
 ## Putting It Together in PyTorch
 

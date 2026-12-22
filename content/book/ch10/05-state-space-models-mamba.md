@@ -332,7 +332,7 @@ Without convolution shortcut, stuck with recurrence: x\_k = Ā\_k · x\_{k-1} + 
 
 Mamba's solution: **hardware-aware parallel scan**. Parallel scan (parallel prefix sum) = well-known algorithm from 1980s — computes cumulative operations like running sums in O(log n) parallel steps instead of O(n) sequential. Mamba adapts this to SSM recurrence.
 
-But knowing algorithm isn't enough. Modern GPUs have memory hierarchy — registers (fastest, tiniest), SRAM on each streaming multiprocessor (fast, small, ~20MB total on A100), and HBM/high-bandwidth memory (large, 40–80GB, much slower). Naive parallel scan bounces data between HBM and SRAM repeatedly, wasting time on memory transfers instead of computation.
+But knowing algorithm isn't enough. Modern GPUs have memory hierarchy — registers (fastest, tiniest), SRAM on each streaming multiprocessor (fast, small, ~20MB total on A100), and HBM/high-bandwidth memory (large, 40–80GB on A100, much slower). Naive parallel scan bounces data between HBM and SRAM repeatedly, wasting time on memory transfers instead of computation.
 
 Tri Dao (co-author of both FlashAttention and Mamba — not coincidence) designed selective scan kernel to keep state in SRAM. Sequence split into chunks fitting in SRAM. Within each chunk, scan runs entirely in fast on-chip memory. Between chunks, only boundary states move to HBM. Computation **fused** — discretization, scan, gating, output projection all happen in one kernel call, minimizing memory round-trips.
 
@@ -402,9 +402,9 @@ Side-by-side comparison. Not declaring winner — honest answer is "depends" —
 
 **In-context learning.** Transformers remarkably good at learning patterns from prompt examples. Ability seems connected to attention's explicit retrieval and comparison. Mamba can do in-context learning too, but results less studied, sometimes less robust. Active research area.
 
-**Ecosystem.** Transformers have years of accumulated engineering wisdom. HuggingFace, vLLM, TensorRT, quantization tools, RLHF pipelines, distributed training recipes — all built around attention. Mamba's ecosystem growing but young. Shipping to production tomorrow? Transformer ecosystem = significant practical advantage.
+**Ecosystem.** Transformers have years of accumulated engineering wisdom. HuggingFace, vLLM, TensorRT, quantization tools, RLHF pipelines, distributed training recipes — all built around attention first. Mamba's ecosystem is younger, but by December 2026 HuggingFace Transformers includes Mamba, Jamba, Falcon-H1, Granite 4 hybrid and Nemotron-H models, and vLLM serves several of them. Shipping to production tomorrow? Transformer ecosystem = significant practical advantage.
 
-**Proven scale.** GPT-4, Claude, Gemini, LLaMA 3 — every frontier model = transformer. Mamba validated convincingly up to ~3B parameters, some results at larger scales. Scaling laws encouraging but not proven at 100B+ where transformers show emergent capabilities.
+**Proven scale.** When Mamba appeared (December 2023), big models were transformers, and Mamba itself was tested up to ~3B parameters. Hybrids are what reached large scale: Jamba 1.5 Large (2024) has 94B active parameters, and NVIDIA Nemotron 3.5 Super (October 2026) is hybrid Mamba-Transformer with 120B total parameters. Same pattern works with linear attention in place of Mamba: Kimi K3 (2026, 2.8T total parameters) uses 69 linear-attention layers and 24 full-attention layers.
 
 Neither architecture dominates every axis. Transformers better at precise retrieval; Mamba better at long-sequence efficiency. Transformers have battle-tested ecosystem; Mamba has more favorable scaling trajectory. Exactly the situation that leads to hybrids — which is what happened.
 
@@ -420,11 +420,13 @@ Practical result: Mamba-2 is 2–8× faster than Mamba-1 on typical workloads, s
 
 Full SSD proof involves structured matrices and semi-separable forms — still working through it. High-level takeaway is profound: **attention and state spaces are not rival paradigms. They're different views of same underlying computation.** Debate isn't "which is better?" but "which implementation faster for this setting?"
 
+Line goes on: **Mamba-3** (March 2026) is designed with inference speed first.
+
 ## Hybrid Architectures
 
 If SSMs and attention are two views of same thing, obvious question: why not use both?
 
-**Jamba** (AI21 Labs, 2024) = clearest answer. 52B parameter model interleaving Mamba layers with transformer layers, wrapped in Mixture of Experts (MoE). ~12B parameters active per token. 256K-token context window.
+**Jamba** (AI21 Labs, 2024) = clearest answer. 52B parameter model interleaving Mamba layers with transformer layers, wrapped in Mixture of Experts (MoE). ~12B parameters active per token. 256K-token context window. Jamba 1.5 (August 2024) added Large version with 94B active parameters.
 
 Architecture: ~1 attention layer for every 7 Mamba layers. Mamba layers handle bulk of sequence processing — compressing information, maintaining running state, heavy lifting of "reading" input. Occasional attention layer = precision instrument — when model needs specific fact buried in context, attention's direct token-to-token path handles retrieval.
 
