@@ -8,7 +8,7 @@ A tick means that the lesson is written to `TEMPLATE.md`, passed a review by a d
 
 | Working order | Part | Topics | Written | Reviewed | Merged | Live |
 |---:|---|---:|---:|---:|---:|---:|
-| 1. LLM core | 06 Sequence Models & Transformers | 38 | 31 | 31 | 31 | 30 |
+| 1. LLM core | 06 Sequence Models & Transformers | 38 | 32 | 32 | 32 | 30 |
 | 2. LLM core | 09 Large Language Models | 47 | 1 | 1 | 1 | 1 |
 | 3. LLM core | 10 Agents | 38 | 1 | 1 | 1 | 1 |
 | 4. Foundations | 03 Mathematical Foundations | 50 | 0 | 0 | 0 | 0 |
@@ -76,7 +76,7 @@ The 46 topics in parts 01 and 02 that already had a short page are upgraded last
 
 - [x] **249** Mixture of Experts lineage: Switch → Mixtral → DeepSeekMoE · written 2026-12-22 · reviewed 2026-12-22 (3 rounds) · merged 2026-12-22 [#727](https://github.com/santhoshkammari/BackpropBytes/pull/727) · live 2026-12-22
 - [ ] **250** Model merging and editing · written 2026-12-22 · reviewed 2026-12-22 (3 rounds) · merged 2026-12-22 [#729](https://github.com/santhoshkammari/BackpropBytes/pull/729) · still to pass: live
-- [ ] **251** Compression and efficiency engineering · first draft in [#299](https://github.com/santhoshkammari/BackpropBytes/pull/299)
+- [ ] **251** Compression and efficiency engineering · written 2026-12-22 · reviewed 2026-12-22 (3 rounds) · merged 2026-12-22 · still to pass: live
 
 ### Transformers Beyond Text
 
