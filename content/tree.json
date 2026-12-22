@@ -7340,10 +7340,16 @@
        "kind": "topic",
        "id": "t484",
        "title": "Retraining Triggers — When to Pull the Lever",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/484-retraining-triggers-when-to-pull-the-lever.html",
+       "source": "content/pages/484.md",
+       "deep_dives": [
+        {
+         "title": "484 — Retraining Triggers: When to Pull the Lever",
+         "url": "topics/t484-retraining-triggers.html",
+         "source": "content/topics/t484-retraining-triggers/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7729,6 +7735,7 @@
   "notes/mlops.html",
   "notes/infrastructure-cloud.html",
   "notes/deployment-serving.html",
+  "learn/484-retraining-triggers-when-to-pull-the-lever.html",
   "notes/monitoring-observability.html",
   "notes/ai-engineering-with-foundation-models.html",
   "notes/ml-system-design.html",
