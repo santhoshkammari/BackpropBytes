@@ -7062,10 +7062,16 @@
        "kind": "topic",
        "id": "t459",
        "title": "Infrastructure as code & DevOps",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/459-infrastructure-as-code-devops.html",
+       "source": "content/pages/459.md",
+       "deep_dives": [
+        {
+         "title": "459 — Infrastructure as code & DevOps",
+         "url": "topics/t459-infrastructure-as-code-devops.html",
+         "source": "content/topics/t459-infrastructure-as-code-devops/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7725,6 +7731,7 @@
   "notes/responsible-ai-ethics-nice-to-know-responsible-ai-ethics.html",
   "notes/data-infrastructure.html",
   "notes/model-development.html",
+  "learn/459-infrastructure-as-code-devops.html",
   "notes/version-control-with-git.html",
   "notes/mlops.html",
   "notes/infrastructure-cloud.html",
