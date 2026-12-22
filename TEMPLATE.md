@@ -5,7 +5,8 @@ The goal: a reader who knows only the linked "you need" topics can start at the 
 use the idea, defend it in a hard interview, and read the original paper with no help.
 
 The old "one phone screen" rule is gone. A lesson is as long as the idea needs and no longer:
-usually 1,800 to 3,200 words of prose (code, diagrams and tables not counted), and up to 4,000 for a topic that covers a whole lineage.
+usually 2,200 to 4,000 words of prose (code, diagrams and tables not counted), and up to 4,500 for a topic that covers a whole lineage.
+The interview and paper parts take about a third of it, so a reader who only wants the idea can stop before them.
 
 `python tools/check_lessons.py content/pages/NN.md` checks the shape. `--run` also runs the code and compares the printed output.
 

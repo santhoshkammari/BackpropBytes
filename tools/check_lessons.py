@@ -2,6 +2,7 @@
 
 Usage: python tools/check_lessons.py [--run] PAGE.md [PAGE.md ...]
        python tools/check_lessons.py --merged      every topic that content/progress.json marks as merged
+       python tools/check_lessons.py --built SITE  the built HTML of those topics: no markdown left as plain text
 Shape rules come from TEMPLATE.md. --run also runs every ```python block (in order, in one process) and compares
 what it prints with the ```text block right after it. ```py blocks are sketches and are not run.
 Exit code 1 if any problem. Lines that start with "note:" do not fail the check.
@@ -112,9 +113,9 @@ def check(path, topics, do_run):
     if n < 4:
         e.append("%d diagrams, want 4 or more" % n)
     w = prose_words(t)
-    if not 1500 <= w <= 5000:
-        e.append("%d words of prose, want 1,800 to 3,200 (4,000 or a little more for a whole lineage)" % w)
-    elif not 1800 <= w <= 4000:
+    if not 1500 <= w <= 4600:
+        e.append("%d words of prose, want 2,200 to 4,000 (up to 4,500 for a whole lineage)" % w)
+    elif not 2200 <= w <= 4000:
         notes.append("%d words of prose" % w)
     for m in re.finditer(r"<details><summary>(.*?)</summary>(..)", t, re.S):
         if m.group(2) != "\n\n":
@@ -150,7 +151,32 @@ def check(path, topics, do_run):
     return e, ["note: %s: %s" % (path, x) for x in notes], (n, w)
 
 
+def check_built(site):
+    p, bad, n = json.load(open(os.path.join(ROOT, "content", "progress.json")))["topics"], [], 0
+    for k, v in p.items():
+        if not v.get("merged"):
+            continue
+        fs = [f for f in os.listdir(os.path.join(site, "learn")) if f.startswith("%02d-" % int(k))]
+        if len(fs) != 1:
+            bad.append("topic %s: %d built pages" % (k, len(fs)))
+            continue
+        n += 1
+        h = open(os.path.join(site, "learn", fs[0]), encoding="utf-8").read()
+        h = h[h.index("<article>"):h.index("</article>")]
+        if h.count("<details") != h.count("</details>") or "<p><details" in h:
+            bad.append("%s: <details> is broken in the HTML" % fs[0])
+        t = re.sub(r"<pre.*?</pre>|<code.*?</code>|<svg.*?</svg>|<(div|span) class=\"math\">.*?</\\1>", " ", h, flags=re.S)
+        t = html.unescape(re.sub(r"<[^>]+>", " ", t))
+        for m in re.finditer(r"```|\*\*|\$`|`\$|\]\(|^\s*#{2,} |^\s*\|.*\|\s*$|topic:\d", t, re.M):
+            bad.append("%s: markdown shows as text: %r" % (fs[0], t[max(0, m.start() - 40):m.end() + 40]))
+    print("\n".join(bad))
+    print("checked %d built lessons, %d problems" % (n, len(bad)))
+    return 1 if bad else 0
+
+
 def main(a):
+    if "--built" in a:
+        return check_built(a[a.index("--built") + 1])
     do_run = "--run" in a
     files = [x for x in a if not x.startswith("--")]
     if "--merged" in a:
