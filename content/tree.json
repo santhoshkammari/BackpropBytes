@@ -7253,10 +7253,16 @@
        "kind": "topic",
        "id": "t476",
        "title": "Serving challenges",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/476-serving-challenges.html",
+       "source": "content/pages/476.md",
+       "deep_dives": [
+        {
+         "title": "Serving challenges",
+         "url": "topics/t476-serving-challenges.html",
+         "source": "content/topics/t476-serving-challenges/report.md"
+        }
+       ]
       },
       {
        "kind": "read",
@@ -7728,6 +7734,7 @@
   "notes/version-control-with-git.html",
   "notes/mlops.html",
   "notes/infrastructure-cloud.html",
+  "learn/476-serving-challenges.html",
   "notes/deployment-serving.html",
   "notes/monitoring-observability.html",
   "notes/ai-engineering-with-foundation-models.html",
