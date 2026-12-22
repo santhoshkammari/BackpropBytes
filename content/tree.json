@@ -7427,10 +7427,16 @@
        "kind": "topic",
        "id": "t492",
        "title": "Prompt Management as Software Engineering",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/492-prompt-management-as-software-engineering.html",
+       "source": "content/pages/492.md",
+       "deep_dives": [
+        {
+         "title": "492 — Prompt Management as Software Engineering",
+         "url": "topics/t492-prompt-management-as-software-engineering.html",
+         "source": "content/topics/t492-prompt-management-as-software-engineering/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7730,6 +7736,7 @@
   "notes/infrastructure-cloud.html",
   "notes/deployment-serving.html",
   "notes/monitoring-observability.html",
+  "learn/492-prompt-management-as-software-engineering.html",
   "notes/ai-engineering-with-foundation-models.html",
   "notes/ml-system-design.html",
   "notes/ml-systems-production-nice-to-know-ml-systems-production.html"
