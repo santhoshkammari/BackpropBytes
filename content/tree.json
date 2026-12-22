@@ -4210,9 +4210,9 @@
        "kind": "topic",
        "id": "t233",
        "title": "Training it stably",
-       "status": "up",
-       "url": null,
-       "source": null,
+       "status": "done",
+       "url": "learn/233-training-it-stably.html",
+       "source": "content/pages/233.md",
        "deep_dives": []
       },
       {
@@ -7839,6 +7839,7 @@
   "learn/230-inside-the-block-residual-stream-norm-ffn.html",
   "learn/231-build-it-yourself.html",
   "learn/232-sizing-it-parameters-flops-memory.html",
+  "learn/233-training-it-stably.html",
   "notes/self-attention-the-transformer.html",
   "learn/240-decoding-strategies.html",
   "notes/bert-gpt-the-two-paradigms.html",
