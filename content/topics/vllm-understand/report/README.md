@@ -55,9 +55,8 @@ role. Part two (section 31) describes
 what data crosses each module boundary. Both parts cite real classes, functions,
 and line numbers from the checkout.
 
-The reader should know that this checkout is a customized fork (DeepSeek / ROCm /
-ITER flavor). It is built on the V1 engine. The generic structure matches
-upstream V1. The model-specific code goes in the models and vendor directories.
+The commit is on the `main` branch of the upstream repo, `vllm-project/vllm`. It
+is not a fork. The model-specific code goes in the models and vendor directories.
 
 ## 2. Version picture: V0, V1, Model Runner V2
 
@@ -76,7 +75,7 @@ of V1, the model runner. The word "V1" and "MRV2" can mean the engine or the
 runner, depending on context. The notes state both uses clearly.
 
 The runner switch is one config flag: `VllmConfig.use_v2_model_runner`
-(`config/vllm.py:703`). The fork defaults MRV2 on, unless Triton is missing or a
+(`config/vllm.py:703`). vLLM turns MRV2 on by default, unless Triton is missing or a
 feature is unsupported. This report explains the switch in section 15.
 
 ## 3. Repo scale
@@ -84,7 +83,7 @@ feature is unsupported. This report explains the switch in section 15.
 The repo is large. The facts below were checked against a clone of it.
 
 - **5120** Python files.
-- **~817K** lines of Python.
+- **~1.05M** lines of Python in the `vllm/` package (2668 of those files).
 - Heaviest packages: `model_executor` (~376K), `v1` (~187K), `models` (~150K),
   `distributed` (~80K), `entrypoints` (~45K).
 
@@ -126,19 +125,20 @@ FRONTEND / API PROCESS
   Renderer (tokenize + multimodal)
   InputProcessor: PromptType -> EngineCoreRequest
   AsyncLLM: admission + per-request glue
+  OutputProcessor: detokenize + build outputs
         |  EngineCoreClient  (ZMQ ROUTER / PULL, msgpack)
         v
-ENGINECORE PROCESS (one per DP wave)
+ENGINECORE PROCESS (one per DP rank)
   EngineCore.step(): the CPU loop
   Scheduler: queue + policy
   KVCacheManager: blocks, ref-count, prefix
         |  EngineCoreRequest <-> SchedulerOutput
         v
 WORKER PROCESS (GPU)
-  GPUWorker: model, device, NCCL, PP
+  Worker: model, device, NCCL, PP
   GPUModelRunner (MRV2): execute_model + sample_tokens
   Attention / MoE / Linear / RoPE / Pooler
-  Sampler, detokenizer
+  Sampler
 ```
 
 Facts about the topology:
@@ -214,8 +214,8 @@ whole batch. (Contracts: serving-engine §4, sampling §5.)
 ## 7. The engine step loop
 
 The heart of the engine is `EngineCore.step()` in
-`vllm/v1/engine/core.py`. It runs on the asyncio loop, but each call is CPU work,
-not I/O. The non-batch path is:
+`vllm/v1/engine/core.py`. It runs in a busy loop in its own process
+(`run_busy_loop`), not on an asyncio loop. The non-batch path, shortened, is:
 
 ```
 EngineCore.step():
@@ -226,15 +226,17 @@ EngineCore.step():
     grammar_output = self.scheduler.get_grammar_bitmask(scheduler_output)
     model_output = future.result()
     if model_output is None:
-        model_output = self.model_executor.sample_tokens(scheduler_output)
+        model_output = self.model_executor.sample_tokens(grammar_output)
     self._process_aborts_queue()
-    self.scheduler.update_from_output(scheduler_output)
+    return self.scheduler.update_from_output(scheduler_output, model_output)
 ```
 
 One call per step. Each call makes one decision (which requests, how many
-tokens) and launches one model run. The model run is async. The result comes
-back on the next loop. The engine never talks to clients. It talks only to the
-scheduler (in) and the worker (out). (Contracts: scheduling §5.)
+tokens) and launches one model run. The launch does not block, so the CPU can
+build the grammar bitmask while the GPU runs. Then the same call waits for the
+result. (`step_with_batch_queue` is the other path. It can schedule the next
+batch before the last one is done.) The engine never talks to clients. It talks
+only to the scheduler (in) and the worker (out). (Contracts: scheduling §5.)
 
 <figure class="dg">
 <svg viewBox="0 0 480 372" role="img" aria-label="One EngineCore.step call, time going down. The CPU schedules, launches execute_model without blocking, builds the grammar bitmask while the GPU runs the forward pass, waits on the result, calls sample_tokens, then processes aborts and updates the scheduler from the output.">
@@ -286,8 +288,11 @@ is the running pass. The second pass is the waiting pass.
 
 **Token budget.** Two budgets gate each step:
 
-- `token_budget = max_num_scheduled_tokens`. This caps tokens in prefill.
-- `input_budget = max_num_batched_tokens`. This caps the total row count.
+- `token_budget = max_num_scheduled_tokens`. This caps the tokens that the
+  scheduler gives out in one step, prefill and decode together.
+- `input_budget = max_num_batched_tokens`. This caps the model input of the step.
+  It also counts the extra slots for draft tokens. The two caps are equal by
+  default.
 
 Per request, the scheduler computes the token need:
 
@@ -390,7 +395,7 @@ time, not at free time.
 token IDs plus multimodal and LoRA keys. So identical prefixes hash to the same
 value. The scheduler then finds the shared blocks and shares them. This is the
 whole mechanism for prefix caching. The hasher is `hash_block_tokens`
-(`kv_cache_utils.py:656`).
+(`kv_cache_utils.py:673`).
 
 <figure class="dg">
 <svg viewBox="0 0 480 330" role="img" aria-label="Requests A and B share a prefix. Each block hash chains over the parent hash and the block's token ids, so both get hashes h0 and h1 for the first two blocks and point to the same physical blocks b0 and b1, which have ref count 2. Block b3 has ref count 0 but keeps its hash; it is evicted only when it is handed out again.">
@@ -554,12 +559,12 @@ The selected backend is an `AttentionBackend` abstract class. It declares:
   supports-DCP, and more.
 - `validate_configuration()` returns reason strings. Empty means valid.
 - `forward_includes_kv_cache_update` is the key flag. It defaults to true.
-  FlashAttention sets it false. FA2 fuses the cache update. So the engine adds a
-  separate `concat_and_cache_*` op.
+  FlashAttention sets it false: its forward does not write the cache. A separate
+  op, `reshape_and_cache_flash`, does that.
 
-The layer then instantiates the impl. The impl calls the ops. The ops are
-Triton kernels. The prefill kernel, the decode kernel, the MLA kernel, and the
-segmented-reduce kernel all live in `vllm/v1/attention/ops/`. (Contracts:
+The layer then instantiates the impl. The impl calls the ops. FlashAttention and
+FlashInfer bring their own CUDA kernels. The Triton kernels for prefill, decode,
+and segmented attention live in `vllm/v1/attention/ops/`. (Contracts:
 model-execution §3.)
 
 **The attention metadata.** The runner consumes base `AttentionMetadata`
@@ -602,11 +607,13 @@ imports it under the alias `GPUModelRunnerV2`. This file **is** Model Runner V2.
 
 ```
 FULL       -> run_fullgraph       (one fixed padded batch)
-PIECEWISE  -> run_pw_graph        (several fixed sub-shapes, no padding)
+PIECEWISE  -> run_pw_graph        (graph pieces between attention calls;
+                                    pads tokens, not requests)
 NONE       -> self.model(...)     (pure eager)
 ```
 
-The mode resolves once, in `initialize_kv_cache`. (Contracts: model-execution §1.)
+The allowed modes resolve once, in `initialize_kv_cache`. Then each step picks
+the captured graph that fits its batch, or `NONE` if no graph fits. (Contracts: model-execution §1.)
 
 <figure class="dg">
 <svg viewBox="0 0 480 304" role="img" aria-label="Three dispatch modes over the same stack of other ops and attention. FULL runs the whole forward as one graph on a padded batch. PIECEWISE runs the ops between attention calls as graph pieces and runs attention eagerly. NONE runs everything eagerly.">
@@ -693,13 +700,12 @@ The core scheduling decision is identical. Only the payload shape changes. Both
 runners go through the same worker and the same contract. (Contracts:
 model-execution §2, inputs §5.)
 
-**Fork note.** This fork is DeepSeek- and ROCm-focused. The default attention and
-MoE backends in the fork diverge from vanilla upstream. Cite the note for a
-specific model, not memory.
+**Backend note.** The default attention and MoE backends depend on the platform
+and the model. Cite the note for a specific model, not memory.
 
 ## 16. The worker
 
-The worker is the thin orchestrating layer. Its class is `GPUWorker`
+The worker is the thin orchestrating layer. Its class is `Worker`
 (`vllm/v1/worker/gpu_worker.py:192`). It owns the model, the device, the
 weights, the memory, and the pipeline-parallel communication. It never touches
 tensors or attention internals.
@@ -715,9 +721,11 @@ tensors or attention internals.
 - `compile_or_warm_up_model` warms up kernels, captures graphs, and freezes GC.
 - `execute_model` (line ~1297) is the hot path. The engine calls it every step.
 
-**Two return shapes are deliberate.** A normal GPU replica returns
-`ModelRunnerOutput`. The last pipeline stage has no downstream consumer. So the
-worker returns `IntermediateTensors` there and returns `None`.
+**What `execute_model` returns.** On an earlier pipeline stage, the runner returns
+`IntermediateTensors`. The worker sends them to the next stage and returns `None`.
+On the last (or only) stage, the MRV2 runner keeps the hidden states and returns
+`None`. The engine then calls `sample_tokens`, and that call returns the
+`ModelRunnerOutput`.
 
 **Pipeline parallel lives in the worker, not the runner.** The runner sees only
 its own layers. The worker injects received intermediate tensors. It issues a
@@ -735,12 +743,13 @@ state so the engine can re-init a worker in place.
 The runner drives the model layers. Each layer has a contract.
 
 **Attention.** Each layer resolves its backend at construction. It calls the impl
-`forward`. The impl calls the ops. The ops are Triton kernels. The dense path is
-FlashAttention. The MLA path uses a long-context attention impl. The segmented
-path splits the key across ranks. The KV store kernel writes to paged cache.
+`forward`. The impl calls the ops. On CUDA the usual dense path is FlashAttention.
+MLA has its own set of backends. The segmented path (ROCm) splits a long prefix
+into parts and works on them in parallel on one GPU. The KV store kernel writes to
+the paged cache.
 
-**MoE.** MoE splits the FFN into experts. The fork renames `GatedTopkE` to
-`RoutedExperts`. The fused forward path is `fused_experts_impl`
+**MoE.** MoE splits the FFN into experts. The class that holds the
+expert weights is `RoutedExperts`. The fused forward path is `fused_experts_impl`
 (`vllm/model_executor/layers/fused_moe/fused_moe.py:1652`). It does: select
 experts, align to block size, run two GEMMs, then sum with the top-k weights. The
 merge folds the expert results into the output. MoE runs on the quant method
@@ -770,7 +779,7 @@ V1 variant. It is hard-coded to the V2 contract.
 
 ## 18. Sampling and logits
 
-The runner turns logits into tokens. Then the engine turns tokens into text.
+The runner turns logits into tokens. Then the frontend turns tokens into text.
 
 **`SamplingParams`** is one msgspec struct per request. It carries the knobs:
 `n`, penalties, temperature, top-p, top-k, min-p, seed, stop strings,
@@ -783,7 +792,9 @@ Only changed fields cross the boundary, because `omit_defaults=True`.
 bias -> penalties -> bad words -> thinking budget -> temperature -> min_p -> top_k/top_p
 ```
 
-Thinking budget runs last, so nothing scales it away. The random draw is a
+Thinking budget runs after the other logits processors, so none of them can
+overwrite the forced end marker. Temperature, min_p, and top_k/top_p come after it.
+The random draw is a
 Gumbel-sample kernel with a seeded Murmur3 hash. Draft and target draws use
 different salts. (Contracts: sampling §1, §2.)
 
@@ -901,7 +912,7 @@ replaces `nn.Linear` with the TP variant, swaps embeddings, and hands blocks to
 the fusers. Attention wires one `Attention` layer per module. The weight name,
 attention layout, and KV geometry are internal to the framework.
 
-**The models package.** `vllm/models/` hosts the fork's custom models:
+**The models package.** `vllm/models/` hosts the newer models:
 DeepSeek V3.2/4, Kimi K3, MiniMax M3, HY V4, Inkling, GLM, Qwen4-Exp, and
 Dots3. Each is a subpackage split by accelerator. One public entry point
 dispatches on the platform.
@@ -958,8 +969,8 @@ detokenizer, and grammar code all consume it uniformly. The loader is
 `cached_tokenizer_from_config`.
 
 **Concrete classes.** `CachedHfTokenizer` is the default. `MistralTokenizer` wraps
-a tokenizer library. `KimiAudioTokenizer` is TikToken based. The fork adds custom
-DeepSeek and Kimi tokenizers that swap their chat template in place.
+a tokenizer library. `KimiAudioTokenizer` is TikToken based. The DeepSeek
+and Kimi tokenizers use their own chat-template code.
 
 **Streaming.** `detokenizer_utils.py` decodes token by token. It returns the new
 tokens, the new text, and two offsets. The offsets defeat the space-add heuristic
@@ -988,7 +999,7 @@ answer is O(delta). It never re-scans the whole sequence. The end detection is a
 hot path. So it is fast.
 
 **Tool parser.** A parser turns a tool-call string into typed tool calls. A
-registry holds 52 names. The parser can be stateless (non-streaming) or stateful
+registry holds 54 names. The parser can be stateless (non-streaming) or stateful
 (streaming, it diffs the partial output). It also exposes a structural tag so the
 backend can enforce the tool envelope.
 
