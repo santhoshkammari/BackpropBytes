@@ -248,7 +248,7 @@ Status: ✅ Done · 🟡 In progress · ⬜ Todo
 | 237 | 06 Sequence Models & Transformers | Pretraining Paradigms: Encoder, Decoder, Encoder-Decoder | Decoder family: GPT-1 → GPT-2 → GPT-3 → GPT-4 | ⬜ Todo |
 | 238 | 06 Sequence Models & Transformers | Pretraining Paradigms: Encoder, Decoder, Encoder-Decoder | Encoder-decoder family: T5 → mT5 / FLAN-T5 → UL2 → T5Gemma | ⬜ Todo |
 | 239 | 06 Sequence Models & Transformers | Pretraining Paradigms: Encoder, Decoder, Encoder-Decoder | Choosing a paradigm | ⬜ Todo |
-| 240 | 06 Sequence Models & Transformers | Pretraining Paradigms: Encoder, Decoder, Encoder-Decoder | Decoding strategies | ⬜ Todo |
+| 240 | 06 Sequence Models & Transformers | Pretraining Paradigms: Encoder, Decoder, Encoder-Decoder | Decoding strategies | ✅ Done |
 | 241 | 06 Sequence Models & Transformers | Efficient Attention and Long Context | The quadratic wall | ⬜ Todo |
 | 242 | 06 Sequence Models & Transformers | Efficient Attention and Long Context | Sparse attention lineage: fixed patterns → LSH → sliding window → learned sparse | ⬜ Todo |
 | 243 | 06 Sequence Models & Transformers | Efficient Attention and Long Context | Linear attention and the recurrent revival: linear → RetNet / RWKV → SSMs → hybrids | ⬜ Todo |
