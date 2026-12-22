@@ -495,7 +495,7 @@ Status: ✅ Done · 🟡 In progress · ⬜ Todo
 | 487 | 12 MLOps | Monitoring, Drift & Observability | The AI Incident Database | ⬜ Todo |
 | 488 | 12 MLOps | Monitoring, Drift & Observability | Chaos Engineering for ML | ⬜ Todo |
 | 489 | 12 MLOps | LLMOps — Engineering with Foundation Models | The Shift from Training to Integration | ⬜ Todo |
-| 490 | 12 MLOps | LLMOps — Engineering with Foundation Models | Your First API Call (Meet AskAcme) | ⬜ Todo |
+| 490 | 12 MLOps | LLMOps — Engineering with Foundation Models | Your First API Call (Meet AskAcme) | ✅ Done |
 | 491 | 12 MLOps | LLMOps — Engineering with Foundation Models | When One Call Isn’t Enough | ⬜ Todo |
 | 492 | 12 MLOps | LLMOps — Engineering with Foundation Models | Prompt Management as Software Engineering | ⬜ Todo |
 | 493 | 12 MLOps | LLMOps — Engineering with Foundation Models | The Evaluation Problem | ⬜ Todo |
