@@ -498,7 +498,7 @@ Status: ✅ Done · 🟡 In progress · ⬜ Todo
 | 490 | 12 MLOps | LLMOps — Engineering with Foundation Models | Your First API Call (Meet AskAcme) | ⬜ Todo |
 | 491 | 12 MLOps | LLMOps — Engineering with Foundation Models | When One Call Isn’t Enough | ⬜ Todo |
 | 492 | 12 MLOps | LLMOps — Engineering with Foundation Models | Prompt Management as Software Engineering | ⬜ Todo |
-| 493 | 12 MLOps | LLMOps — Engineering with Foundation Models | The Evaluation Problem | ⬜ Todo |
+| 493 | 12 MLOps | LLMOps — Engineering with Foundation Models | The Evaluation Problem | ✅ Done |
 | 494 | 12 MLOps | LLMOps — Engineering with Foundation Models | Caching — Because Every Token Costs Money | ⬜ Todo |
 | 495 | 12 MLOps | LLMOps — Engineering with Foundation Models | The Gateway and the Router | ⬜ Todo |
 | 496 | 12 MLOps | LLMOps — Engineering with Foundation Models | Fine-Tuning vs. Prompting vs. RAG | ⬜ Todo |
