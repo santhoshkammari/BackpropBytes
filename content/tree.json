@@ -7103,10 +7103,16 @@
        "kind": "topic",
        "id": "t461",
        "title": "Hardware and GPUs",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/461-hardware-and-gpus.html",
+       "source": "content/pages/461.md",
+       "deep_dives": [
+        {
+         "title": "461 — Hardware and GPUs",
+         "url": "topics/461-hardware-and-gpus.html",
+         "source": "content/topics/461-hardware-and-gpus/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7727,6 +7733,7 @@
   "notes/model-development.html",
   "notes/version-control-with-git.html",
   "notes/mlops.html",
+  "learn/461-hardware-and-gpus.html",
   "notes/infrastructure-cloud.html",
   "notes/deployment-serving.html",
   "notes/monitoring-observability.html",
