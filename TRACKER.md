@@ -8,7 +8,7 @@ A tick means that the lesson is written to `TEMPLATE.md`, passed a review by a d
 
 | Working order | Part | Topics | Written | Reviewed | Merged | Live |
 |---:|---|---:|---:|---:|---:|---:|
-| 1. LLM core | 06 Sequence Models & Transformers | 38 | 13 | 13 | 13 | 11 |
+| 1. LLM core | 06 Sequence Models & Transformers | 38 | 14 | 14 | 14 | 11 |
 | 2. LLM core | 09 Large Language Models | 47 | 1 | 1 | 1 | 1 |
 | 3. LLM core | 10 Agents | 38 | 1 | 1 | 1 | 1 |
 | 4. Foundations | 03 Mathematical Foundations | 50 | 0 | 0 | 0 | 0 |
@@ -48,7 +48,7 @@ The 46 topics in parts 01 and 02 that already had a short page are upgraded last
 - [ ] **229** Positional encoding lineage: sinusoidal → learned → relative → RoPE / ALiBi → partial NoPE · written 2026-12-22 · reviewed 2026-12-22 (4 rounds) · merged 2026-12-22 [#708](https://github.com/santhoshkammari/BackpropBytes/pull/708) · still to pass: live
 - [x] **230** Inside the block: residual stream, norm, FFN · written 2026-12-22 · reviewed 2026-12-22 (3 rounds) · merged 2026-12-22 [#706](https://github.com/santhoshkammari/BackpropBytes/pull/706) · live 2026-12-22
 - [ ] **231** Build it yourself · written 2026-12-22 · reviewed 2026-12-22 (3 rounds) · merged 2026-12-22 [#709](https://github.com/santhoshkammari/BackpropBytes/pull/709) · still to pass: live
-- [ ] **232** Sizing it: parameters, FLOPs, memory · first draft in [#280](https://github.com/santhoshkammari/BackpropBytes/pull/280)
+- [ ] **232** Sizing it: parameters, FLOPs, memory · written 2026-12-22 · reviewed 2026-12-22 (3 rounds) · merged 2026-12-22 · still to pass: live
 - [ ] **233** Training it stably · first draft in [#282](https://github.com/santhoshkammari/BackpropBytes/pull/282)
 
 ### Pretraining Paradigms: Encoder, Decoder, Encoder-Decoder
