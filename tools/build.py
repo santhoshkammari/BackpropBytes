@@ -124,7 +124,7 @@ MERMAID = ('<script src="{up}assets/mermaid.min.js"></script><script>(function()
            # fit wide diagrams to the column, but never shrink below 75% so labels stay readable (wider ones scroll)
            "function bbFitMermaid(){{document.querySelectorAll('pre.mermaid svg').forEach(function(g){{var vb=g.viewBox&&g.viewBox.baseVal;"
            "if(!vb||!vb.width)return;var c=g.parentNode.clientWidth||vb.width,k=Math.max(Math.min(1,c/vb.width),.75);"
-           "g.removeAttribute('height');g.style.width=Math.round(vb.width*k)+'px';g.style.height='auto';g.style.maxWidth='none'}})}}</script>")
+           "g.removeAttribute('height');g.style.width=Math.round(vb.width*k)+'px';g.style.height='auto';g.style.maxWidth='none'}});if(window.bbScroll)bbScroll()}}</script>")
 
 
 MATH = ('<script src="{up}assets/katex/katex.min.js"></script><script>document.querySelectorAll(".math").forEach(function(m){{'
@@ -283,7 +283,13 @@ main.home{max-width:none;padding:0 0 88px}
 @media (max-width:860px){.layout{display:block}.menu{display:block}.tlinks{display:none}.sbox{max-width:none;flex:1}
  #side{position:fixed;left:0;top:60px;width:86vw;max-width:330px;z-index:25;background:var(--bg);transform:translateX(-105%);transition:transform .2s;box-shadow:0 0 40px rgba(0,0,0,.45)}
  body.navopen #side{transform:none}main{padding:20px 16px 72px}}
-@media (max-width:520px){header.top .in{height:54px;gap:12px}.brand{font-size:22px}.theme{flex-basis:30px;width:30px;height:30px}}
+@media (max-width:860px){.sbox input{font-size:16px}} /* under 16px an iPhone zooms the page when you tap the box */
+@media (max-width:520px){header.top .in{height:54px;gap:12px}.brand{font-size:22px}.theme{flex-basis:30px;width:30px;height:30px}
+ /* the search box is narrow here: it takes the place of the name while you type, and the results use the full width */
+ header.top .in:has(.sbox:focus-within) .brand{display:none}
+ .sbox{position:static;min-width:0}.sres{left:var(--gutter);right:var(--gutter);top:50px}#side{top:54px;height:calc(100vh - 54px)}
+ ul.rows .b{white-space:normal;flex:0 0 auto;max-width:45%;overflow-wrap:anywhere}ul.rows li span:not(.n):not(.b){min-width:0;overflow-wrap:anywhere}
+ .pn{flex-direction:column}.pn a.nx{text-align:left}}
 /* type */
 .crumb{font-size:12px;color:var(--mut);margin-bottom:10px;text-transform:lowercase}.crumb a{color:var(--mut)}
 h1{font:400 clamp(36px,4.4vw,58px)/1.05 var(--serif);letter-spacing:-.025em;margin:.1em 0 .35em;overflow-wrap:anywhere}
@@ -336,8 +342,12 @@ article summary::after,details.ans summary::after{content:"+";color:var(--rule);
 article details[open]>summary::after,details.ans[open]>summary::after{content:"−"}
 article details[open]>summary{border-bottom:1px solid var(--faint);margin-bottom:10px}
 .pn{display:flex;gap:16px;margin-top:48px}.pn a{flex:1;min-width:0;overflow-wrap:anywhere;border:1px solid var(--faint);border-radius:6px;padding:12px 16px;color:var(--fg);background:var(--band);text-decoration:none;font-size:14px}
+article summary{overflow-wrap:anywhere}
 .pn a small{display:block;color:var(--mut);font-size:11px;text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px}.pn a.nx{text-align:right}.pn a:hover{border-color:var(--mark);color:var(--ink)}
-div.math{overflow-x:auto;overflow-y:hidden;padding:6px 0;margin:1.1em 0}span.math{white-space:nowrap}.katex{font-size:1.12em}
+div.math{overflow-x:auto;overflow-y:hidden;padding:6px 0;margin:1.1em 0}span.math{white-space:nowrap}
+@media (max-width:860px){span.math{white-space:normal}} /* KaTeX can break a line after = or + */
+span.math.wide{display:inline-block;max-width:100%;overflow-x:auto;overflow-y:hidden;vertical-align:middle} /* set by site.js when one piece is wider than the text */
+.katex{font-size:1.12em}
 article details.sect{background:none;border:0;padding:0}article details.sect>summary{border:1px solid var(--faint);border-radius:6px;padding:12px 16px}
 .mermaid,pre.mermaid{background:none!important;border:0!important;padding:8px 0!important;margin:1.4em 0;overflow-x:auto;text-align:center}
 .mermaid svg,pre.mermaid svg{max-width:none!important;height:auto}
@@ -446,6 +456,13 @@ document.querySelectorAll('article pre>code').forEach(function(c){
   try{ok=document.execCommand('copy')}catch(err){}if(ok)g.removeAllRanges();said(ok?'copied':'selected')}
  b.addEventListener('click',function(){var t=c.textContent.replace(/\n$/,'');
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(function(){said('copied')},byHand);else byHand()})});
+/* ---- wide things scroll in their own box, also with the arrow keys ---- */
+window.bbScroll=function(){
+ document.querySelectorAll('span.math').forEach(function(m){var b=m.closest('p,li,dd,summary,h2,h3,h4,figcaption');
+  if(b&&b.clientWidth)m.classList.toggle('wide',[].some.call(m.querySelectorAll('.base'),function(x){return x.offsetWidth>b.clientWidth}))});
+ document.querySelectorAll('article pre,article table,figure.dg,div.math,span.math.wide').forEach(function(x){
+  if(x.scrollWidth>x.clientWidth+1)x.tabIndex=0;else x.removeAttribute('tabindex')})};
+addEventListener('load',bbScroll);addEventListener('resize',bbScroll);document.addEventListener('toggle',bbScroll,true);
 /* ---- search ---- */
 var q=document.getElementById('q'),box=document.getElementById('sres');
 function run(){var v=q.value.trim().toLowerCase();if(!v){box.style.display='none';return}
