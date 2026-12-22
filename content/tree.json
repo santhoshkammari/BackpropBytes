@@ -7445,10 +7445,16 @@
        "kind": "topic",
        "id": "t494",
        "title": "Caching — Because Every Token Costs Money",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/494-caching-because-every-token-costs-money.html",
+       "source": "content/pages/494.md",
+       "deep_dives": [
+        {
+         "title": "494 — Caching — Because Every Token Costs Money",
+         "url": "topics/t494-caching-every-token-costs-money.html",
+         "source": "content/topics/t494-caching-every-token-costs-money/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7730,6 +7736,7 @@
   "notes/infrastructure-cloud.html",
   "notes/deployment-serving.html",
   "notes/monitoring-observability.html",
+  "learn/494-caching-because-every-token-costs-money.html",
   "notes/ai-engineering-with-foundation-models.html",
   "notes/ml-system-design.html",
   "notes/ml-systems-production-nice-to-know-ml-systems-production.html"
