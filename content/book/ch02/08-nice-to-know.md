@@ -299,7 +299,7 @@ Became practical when GANs arrived. Original GAN minimizes Jensen-Shannon diverg
 
 fp16: halve memory, roughly same accuracy with careful gradient scaling. Industry went further. **INT8 inference**: weights in 8-bit integers — quantization rounds to discrete grid, accuracy loss small with careful calibration. INT8 often faster due to higher hardware throughput than fp16.
 
-More recent: **NF4** (4-bit NormalFloat), introduced with **QLoRA**. NF4 designed for approximately normal weight distributions: places 16 quantization levels non-uniformly, denser near zero where most weights cluster. Better reconstruction than uniform 4-bit. QLoRA: NF4 for frozen base weights, full precision for trainable LoRA adapters — fine-tune 65B models on single consumer GPU. Trend clear: go as low in bit-width as possible without measurable task degradation. NF4 + INT8 are current practical endpoints.
+More recent: **NF4** (4-bit NormalFloat), introduced with **QLoRA**. NF4 designed for approximately normal weight distributions: places 16 quantization levels non-uniformly, denser near zero where most weights cluster. Better reconstruction than uniform 4-bit. QLoRA: NF4 for frozen base weights, full precision for trainable LoRA adapters — fine-tune 65B models on single consumer GPU. Trend clear: go as low in bit-width as possible without measurable task degradation. NF4 + INT8 are common endpoints on consumer GPUs. Datacenter GPUs now have small floating-point formats in hardware: FP8 (E4M3/E5M2) on Hopper, and 4-bit NVFP4 on Blackwell, which NVIDIA used to train its LLM entries in MLPerf Training v5.1 (November 2025).
 
 ### Kahan Summation
 

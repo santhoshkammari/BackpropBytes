@@ -33,3 +33,8 @@ jobs:
         run: python tools/tracker.py check
       - name: Check that no markdown is left as text in the built lessons
         run: python tools/check_lessons.py --built _site
+      - name: Check links, page heads, sitemap, colours and names on the built site
+        run: python tools/check_site.py _site
+      - name: Check that no page scrolls sideways on a 360 px screen
+        run: python tools/check_width.py _site
+        timeout-minutes: 10

@@ -158,7 +158,7 @@ For three-word cooking instructions, fine. 256 dims enough to represent "chop th
 <figcaption>The context vector never grows: a 3-word line fits, but a 200-word recipe must squeeze into the same 256 numbers.</figcaption>
 </figure>
 
-When BLEU scores tanked on long sentences, easy to assume data problem — not enough long training examples. Problem is structural: one vector fundamentally not enough to represent variable-length sequence.
+When BLEU scores tanked on long sentences, easy to assume data problem — not enough long training examples. Attention paper blamed structure instead: one vector of fixed size must represent sequence of any length. Size and training matter too, so this is squeeze, not hard wall.
 
 Analogy: someone reads full page of cooking instructions in Spanish, you recite English version. Only thing you carry = one sticky note of fixed size. Short instructions? Scribble key words, fine. Full page? Quantities, timing, specific technique for julienning vs. dicing — gone.
 
@@ -271,7 +271,7 @@ Step 1: model predicts first word probabilities. "chop" = 0.6, "cook" = 0.3. Kee
 <figcaption>With beam width 2, both first words stay alive; after step 2 only "chop the" (0.48) and "cook the" (0.21) survive.</figcaption>
 </figure>
 
-Beam search dominates when single "right" answer exists (translation). Beam width 4–10 typical. Wider beams = better translations but proportionally more compute, tend to produce repetitive "safe" text.
+Beam search dominates when single "right" answer exists (translation). Beam width 4–10 typical. Wider beam costs proportionally more compute, and it is not always better. [Koehn and Knowles (2017)](https://arxiv.org/pdf/1706.03872) found that quality falls beyond a best width, which was about 4 to 30 by language pair. Main reason: wide beams find translations that are too short. Dividing score by length helps, but does not remove the fall.
 
 For diversity (story generation, dialogue, creative writing) — sampling wins. **Top-k sampling**: pick randomly from k most likely tokens. **Nucleus sampling** (top-p): pick from smallest set whose cumulative probability exceeds threshold p (typically 0.9–0.95). Adapts candidate set dynamically — confident predictions → narrow set, uncertain → wider pool. **Temperature**: sharpens/flattens distribution before sampling. Low (0.2–0.5) = more confident. High (1.0+) = more adventurous.
 
@@ -674,7 +674,7 @@ class Seq2SeqWithAttention(nn.Module):
 
 Difference from vanilla seq2seq concentrated in one line: attention call inside loop. Instead of starting from one compressed vector and hoping, decoder consults full encoder states every step. Difference between memorizing recipe and cooking with recipe open on counter.
 
-On WMT translation benchmarks, this improved BLEU scores dramatically — especially for sentences longer than 20 tokens, exactly where vanilla seq2seq collapsed. Bottleneck gone.
+On WMT translation benchmarks, this improved BLEU scores dramatically — especially for sentences longer than 20 tokens, exactly where vanilla seq2seq got worse. Decoder no longer depends on one fixed vector.
 
 ## From Cross-Attention to Self-Attention
 
@@ -688,7 +688,7 @@ Consider: "The chef seasoned the steak before it was served." What does "it" ref
 
 That's **self-attention**. Each position attends to all positions, including itself. Query, key, value all from same sequence. Scoring — dot product, softmax, weighted sum — exactly same machinery built in this section.
 
-2017: Vaswani et al. published "Attention Is All You Need," built **Transformer** entirely on self-attention, discarding recurrence. Timeline: Sutskever (2014) → encoder-decoder framework. Bahdanau (2015) → eliminated bottleneck with cross-attention. Luong (2015) → simplified scoring to dot product. Vaswani (2017) → "what if attention is all we need?" Each step consequence of one before it.
+2017: Vaswani et al. published "Attention Is All You Need," built **Transformer** entirely on self-attention, discarding recurrence. Timeline: Sutskever (2014) → encoder-decoder framework. Bahdanau (2015) → eased bottleneck with cross-attention. Luong (2015) → simplified scoring to dot product. Vaswani (2017) → "what if attention is all we need?" Each step consequence of one before it.
 
 Building Transformer from scratch in next section. But hardest part — understanding what attention *does* and why it works — that's behind us.
 

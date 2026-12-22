@@ -252,10 +252,10 @@ PSI gives score. **Kolmogorov-Smirnov test** (KS test) gives verdict. Nonparamet
 
 Geometric idea: take both samples, sort, compute **cumulative distribution functions** (CDFs). CDF answers: “what fraction of data falls below this value?” Find point where two CDFs farthest apart. That maximum gap is the KS statistic.
 
-Training CDF climbs steeply 25–35 (most training users). Production CDF climbs steeply 36–65. Around age 35: training CDF at 0.80, production CDF at 0.45. Gap of 0.35 is the KS statistic.
+Use same three age bins as above. Training CDF climbs steeply up to 35, production CDF lags behind. At age 35: training CDF at 0.30 + 0.50 = 0.80, production CDF at 0.10 + 0.40 = 0.50. Gap of 0.30 is the KS statistic.
 
 <figure class="dg">
-<svg viewBox="0 0 480 276" role="img" aria-label="Two cumulative distribution curves over age. At age 35 the training curve is at 0.80 and the production curve at 0.45. The largest vertical gap, 0.35, is the KS statistic.">
+<svg viewBox="0 0 480 276" role="img" aria-label="Two cumulative distribution curves over age. At age 35 the training curve is at 0.80 and the production curve at 0.50. The largest vertical gap, 0.30, is the KS statistic.">
 <text class="h" x="16" y="22">KS statistic: the biggest gap between CDFs</text>
 <line class="gr" x1="60" y1="50" x2="460" y2="50"/>
 <line class="gr" x1="60" y1="135" x2="460" y2="135"/>
@@ -263,13 +263,13 @@ Training CDF climbs steeply 25–35 (most training users). Production CDF climbs
 <text class="s m" x="52" y="54" text-anchor="end">1</text>
 <text class="s m" x="52" y="139" text-anchor="end">0.5</text>
 <text class="s m" x="52" y="224" text-anchor="end">0</text>
-<path class="la" d="M60,220 L114,203 L152,144 L191,84 L229,62 L306,50 L460,50"/>
-<path class="lw" d="M60,220 L114,206 L152,178 L191,144 L229,115 L306,87 L422,50 L460,50"/>
-<path class="ln" d="M191,84 V144"/>
-<path class="ln" d="M186,84 h10 M186,144 h10"/>
-<text class="s ac" x="184" y="80" text-anchor="end">0.80</text>
-<text class="s wa" x="200" y="172">0.45</text>
-<path class="ln dash" d="M195,112 L262,166"/><text class="s" x="264" y="180">gap 0.35 = KS statistic</text>
+<path class="la" d="M60,220 L114,169 L191,84 L422,50 L460,50"/>
+<path class="lw" d="M60,220 L114,203 L191,135 L422,50 L460,50"/>
+<path class="ln" d="M191,84 V135"/>
+<path class="ln" d="M186,84 h10 M186,135 h10"/>
+<text class="s ac" x="184" y="78" text-anchor="end">0.80</text>
+<text class="s wa" x="200" y="158">0.50</text>
+<path class="ln dash" d="M195,112 L262,166"/><text class="s" x="264" y="180">gap 0.30 = KS statistic</text>
 <text class="s ac" x="240" y="46">training</text>
 <text class="s wa" x="370" y="96">production</text>
 <text class="s m" x="75" y="240" text-anchor="middle">20</text>
@@ -279,19 +279,24 @@ Training CDF climbs steeply 25–35 (most training users). Production CDF climbs
 <text class="s m" x="464" y="258" text-anchor="end">age</text>
 <text class="s m" x="16" y="270">share of users below this age</text>
 </svg>
-<figcaption>Both curves climb from 0 to 1; the KS test measures the widest vertical gap between them, here 0.35 at age 35.</figcaption>
+<figcaption>Both curves climb from 0 to 1; the KS test measures the widest vertical gap between them, here 0.30 at age 35.</figcaption>
 </figure>
 
 ```python
 from scipy import stats
 import numpy as np
 
-# Simulate our ShopFlow age distributions
-training_ages = np.random.normal(30, 5, 1000)
-production_ages = np.random.normal(62, 8, 500)
+# Same age bins and counts as the PSI table above
+rng = np.random.default_rng(0)
+training_ages = np.concatenate([
+    rng.uniform(18, 25, 300), rng.uniform(26, 35, 500), rng.uniform(36, 65, 200),
+])
+production_ages = np.concatenate([
+    rng.uniform(18, 25, 50), rng.uniform(26, 35, 200), rng.uniform(36, 65, 250),
+])
 
 ks_statistic, p_value = stats.ks_2samp(training_ages, production_ages)
-# ks_statistic ≈ 0.99, p_value ≈ 0.0 (extremely significant)
+# ks_statistic ≈ 0.30 (largest CDF gap, at age 35), p_value ≈ 0.0
 ```
 
 `stats.ks_2samp` returns two things: `ks_statistic` (maximum CDF gap, 0–1) and `p_value` (“if samples came from same distribution, how likely is gap this large?”). Tiny p-value: drift is real.
@@ -300,7 +305,7 @@ KS test: best for continuous features, no shape assumptions. Blind spot: huge sa
 
 ### KL Divergence — How Much Information Did You Lose?
 
-Information theory approach. **Kullback-Leibler divergence** asks: if I built encoding scheme optimized for distribution P, how many extra bits wasted encoding data from distribution Q?
+Information theory approach. **Kullback-Leibler divergence** asks: if I built encoding scheme optimized for distribution Q, how many extra bits wasted encoding data from distribution P?
 
 Model learned to be efficient recognizing users from training distribution — carved decision boundaries assuming 50% in 26–35 range. When production shifts those proportions, model’s internal “encoding” is wasteful. KL divergence quantifies that waste.
 
@@ -308,7 +313,7 @@ Model learned to be efficient recognizing users from training distribution — c
 import numpy as np
 
 def kl_divergence(p, q):
-    """KL(P || Q): extra bits needed when using Q to encode P."""
+    """KL(P || Q): extra nats needed when using Q to encode P (use log2 for bits)."""
     # Both must be proper probability distributions (sum to 1)
     # Add epsilon to avoid log(0)
     p = np.array(p) + 1e-10
@@ -326,7 +331,7 @@ kl_prod_to_train = kl_divergence(production_props, training_props)
 
 Asymmetry is key: KL(P||Q) ≠ KL(Q||P). “How surprised is training by production” ≠ “how surprised is production by training.” PSI sums KL in both directions — symmetric, doesn’t depend on which distribution is “reference.”
 
-Catch: KL divergence undefined when Q has zero probability where P has nonzero probability (log of infinity). Fix: smooth both distributions with small epsilon, or use **Jensen-Shannon divergence** (average of KL both directions, always finite).
+Catch: KL divergence undefined when Q has zero probability where P has nonzero probability (log of infinity). Fix: smooth both distributions with small epsilon, or use **Jensen-Shannon divergence** (average KL of P and Q to their midpoint M = (P + Q)/2, always finite).
 
 ### When to Use Which
 

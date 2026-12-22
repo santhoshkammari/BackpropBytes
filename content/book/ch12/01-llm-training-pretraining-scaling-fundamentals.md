@@ -28,7 +28,7 @@ Imagine training small language model for recipe website. Want completions like 
 
 For tiny recipe model, maybe scrape three cooking blogs. Get maybe 10,000 sentences. Real LLM uses same answer — scrape web — but at hard-to-grasp scale. Primary source for most open LLMs is **Common Crawl**, nonprofit crawling web monthly since 2008. Each monthly snapshot is tens of terabytes of raw HTML. All of it. News articles, blog posts, forum threads, product listings, cookie consent banners, spam, astonishing number of pages made only of phrase “lorem ipsum.”
 
-Common Crawl alone gives hundreds of trillions of words. Raw web text is flood river: water, driftwood, plastic bags, occasional shopping cart. First look at raw Common Crawl surprised me. Huge amount is garbage. Not edge-case garbage. *Majority* garbage.
+Common Crawl alone holds about 130 trillion tokens ([Villalobos et al., 2024](https://arxiv.org/pdf/2211.04325)). Raw web text is flood river: water, driftwood, plastic bags, occasional shopping cart. First look at raw Common Crawl surprised me. Huge amount is garbage. Not edge-case garbage. *Majority* garbage.
 
 Major open pretraining datasets use different ways to tame flood:
 
@@ -46,7 +46,7 @@ Recipe scrape has duplicates. Lots. Same chocolate chip cookie recipe appeared o
 
 ### Deduplication
 
-Assumed web data mostly unique. Wrong by embarrassing margin. Studies find 30–50% of web-crawled text is near-duplicate content. Not vaguely similar — *near-identical*. Boilerplate footers, syndicated articles, copy-pasted forum posts, scraped mirrors of same sites.
+Assumed cleaned web data mostly free of copies. Wrong. [Lee et al. (2021)](https://arxiv.org/pdf/2107.06499) counted near-duplicate examples in published datasets: 3% in C4 (web text) and almost 14% in RealNews. Not vaguely similar — *near-identical*. Boilerplate footers, syndicated articles, copy-pasted forum posts, scraped mirrors of same sites.
 
 Training on duplicates is worse than wasteful. It makes model *memorize* passages instead of generalizing from them. Same paragraph appears thousand times, model learns to recite it verbatim. Bad for generalization and privacy.
 
@@ -97,7 +97,7 @@ In recipe example, Docs A and B land in same LSH bucket. Their Jaccard similarit
 <figcaption>Only documents that share a bucket get the exact Jaccard check, so near-copies are found without comparing every pair.</figcaption>
 </figure>
 
-At production scale, LLaMA team used exact deduplication at line level (removing identical lines across corpus) plus fuzzy deduplication with MinHash at document level. This alone cut data by roughly one third.
+At production scale, Llama 3 team deduplicated at three levels ([paper, Section 3.1.1](https://arxiv.org/pdf/2407.21783)). URL level: keep newest version of each page. Document level: MinHash across whole dataset. Line level: remove lines that appear more than 6 times in each bucket of 30M documents.
 
 ### Quality Filtering
 
@@ -586,7 +586,7 @@ print(f"≈{n/1e9:.1f}B params, ≈{d/1e9:.0f}B tokens")
 
 Chinchilla changed *how* labs allocate compute. It also exposed looming problem: training data may run out.
 
-A 1-trillion-parameter model, by Chinchilla rule, needs 20 trillion tokens. Entire publicly available internet — Common Crawl, books, code, Wikipedia, everything — is estimated at 5 to 15 trillion tokens of reasonable quality. We are already scraping edges.
+A 1-trillion-parameter model, by Chinchilla rule, needs 20 trillion tokens. How much is there? [Villalobos et al.](https://arxiv.org/pdf/2211.04325) estimate about 510 trillion tokens on indexed web. After removing copies and poor text, and counting some reuse of good text, about 400 trillion remain useful. Their median year for using it all up is 2028, if training sets keep growing at same pace.
 
 This “data wall” drove several responses. Meta’s LLaMA deliberately over-trains: LLaMA-7B trained on 1 trillion tokens, roughly 7× Chinchilla-optimal amount. Reason is pragmatic. Chinchilla optimizes training compute, but inference cost depends on model *size*, not training duration. Smaller model trained longer is cheaper to deploy. When serving millions of users, few extra training weeks pay back many times in cheaper inference.
 
@@ -600,9 +600,9 @@ No one knows right path with certainty. Questions here stay wide open. That is p
 
 Put theory on hardware. Training 7B-parameter model requires multiple GPUs working in lockstep. Training 70B model requires hundreds. Physical infrastructure matters as much as algorithms.
 
-Modern training cluster is built from **nodes**, each with 8 high-end GPUs (typically NVIDIA H100s). Inside node, GPUs communicate through **NVLink**, proprietary interconnect providing up to 900 GB/s bidirectional bandwidth per GPU. Fast enough that GPUs inside node can share data almost like own memory.
+Modern training cluster is built from **nodes**, each with 8 high-end GPUs (typically NVIDIA H100s). Inside node, GPUs communicate through **NVLink**, proprietary interconnect providing up to 900 GB/s bidirectional bandwidth per GPU. That is 450 GB/s in each direction. Still several times slower than GPU's own memory, but far faster than any network.
 
-Between nodes, interconnect is **InfiniBand**, providing 400 Gbps with latencies around 1–2 microseconds. Fast by networking standards, but roughly 18× slower than NVLink. This asymmetry shapes distributed training strategy.
+Between nodes, interconnect is **InfiniBand**, providing 400 Gbps (50 GB/s) in each direction with latencies around 1–2 microseconds. Fast by networking standards, but roughly 9× slower than NVLink in same direction. This asymmetry shapes distributed training strategy.
 
 Intuition: if NVLink were fire hose, InfiniBand would be garden hose. Both move water. Planning changes a lot depending on which hose sits between two GPUs. Newest systems make fire hose reach further: NVIDIA [GB200 NVL72](https://www.nvidia.com/en-us/data-center/gb200-nvl72/) joins 72 GPUs, not 8, with one NVLink network.
 
@@ -809,7 +809,7 @@ Honest truth about data mixing: no one knows optimal proportions with certainty.
 1. The model memorizes passages instead of generalizing (bad for generalization and privacy). MinHash signatures plus Locality-Sensitive Hashing group similar documents; pairs above a Jaccard threshold (about 0.8) are near-duplicates and all but one copy is removed.
 2. The output at position t is the prediction for position t+1, so the loss compares logits at positions 1 to N−1 with actual tokens at positions 2 to N.
 3. For compute-optimal training, scale parameters and data equally: D ≈ 20 × N. Chinchilla (70B params, 1.4T tokens) used the same compute as Gopher (280B params, 300B tokens) and won on nearly every benchmark, and it is cheaper to deploy.
-4. TP splits weight matrices and needs constant GPU-to-GPU communication, so it needs the fastest link: NVLink inside the node (InfiniBand between nodes is about 18× slower).
+4. TP splits weight matrices and needs constant GPU-to-GPU communication, so it needs the fastest link: NVLink inside the node (InfiniBand between nodes is about 9× slower).
 5. Any three of: roll back to a checkpoint about 100 steps before the spike and skip the bad batches; gradient clipping (global norm, threshold about 1.0); BF16 mixed precision; lower peak learning rate or longer warmup; QK-Norm; z-loss; checkpoint averaging.
 
 </details>

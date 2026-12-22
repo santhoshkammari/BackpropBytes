@@ -8,8 +8,8 @@ A tick means that the lesson is written to `TEMPLATE.md`, passed a review by a d
 
 | Working order | Part | Topics | Written | Reviewed | Merged | Live |
 |---:|---|---:|---:|---:|---:|---:|
-| 1. LLM core | 06 Sequence Models & Transformers | 38 | 37 | 37 | 37 | 30 |
-| 2. LLM core | 09 Large Language Models | 47 | 1 | 1 | 1 | 1 |
+| 1. LLM core | 06 Sequence Models & Transformers | 38 | 38 | 38 | 38 | 30 |
+| 2. LLM core | 09 Large Language Models | 47 | 3 | 3 | 3 | 1 |
 | 3. LLM core | 10 Agents | 38 | 1 | 1 | 1 | 1 |
 | 4. Foundations | 03 Mathematical Foundations | 50 | 0 | 0 | 0 | 0 |
 | 5. Foundations | 04 Classical Machine Learning | 54 | 0 | 0 | 0 | 0 |
@@ -84,15 +84,15 @@ The 46 topics in parts 01 and 02 that already had a short page are upgraded last
 - [ ] **253** DETR lineage: DETR → Deformable DETR → RT-DETR → RF-DETR · written 2026-12-22 · reviewed 2026-12-22 (3 rounds) · merged 2026-12-22 [#732](https://github.com/santhoshkammari/BackpropBytes/pull/732) · still to pass: live
 - [ ] **254** Multimodal: fusion → contrastive → LLM-bridged → any-to-any · written 2026-12-22 · reviewed 2026-12-22 (3 rounds) · merged 2026-12-22 [#734](https://github.com/santhoshkammari/BackpropBytes/pull/734) · still to pass: live
 - [ ] **255** Segmentation foundation models: SAM → SAM 2 → SAM 3 · written 2026-12-22 · reviewed 2026-12-22 (3 rounds) · merged 2026-12-22 [#735](https://github.com/santhoshkammari/BackpropBytes/pull/735) · still to pass: live
-- [ ] **256** Speech and audio · first draft in [#303](https://github.com/santhoshkammari/BackpropBytes/pull/303), [#376](https://github.com/santhoshkammari/BackpropBytes/pull/376)
+- [ ] **256** Speech and audio · written 2026-12-22 · reviewed 2026-12-22 (3 rounds) · merged 2026-12-22 [#739](https://github.com/santhoshkammari/BackpropBytes/pull/739) · still to pass: live
 - [ ] **257** Tabular deep learning · written 2026-12-22 · reviewed 2026-12-22 (2 rounds) · merged 2026-12-22 [#733](https://github.com/santhoshkammari/BackpropBytes/pull/733) · still to pass: live
 
 ## 09 Large Language Models
 
 ### Pretraining — Data, Objective & Scaling
 
-- [ ] **322** Orientation — the whole field in one place · first draft in [#157](https://github.com/santhoshkammari/BackpropBytes/pull/157)
-- [ ] **323** Pretraining data · first draft in [#245](https://github.com/santhoshkammari/BackpropBytes/pull/245)
+- [ ] **322** Orientation — the whole field in one place · written 2026-12-22 · reviewed 2026-12-22 (3 rounds) · merged 2026-12-22 [#740](https://github.com/santhoshkammari/BackpropBytes/pull/740) · still to pass: live
+- [ ] **323** Pretraining data · written 2026-12-22 · reviewed 2026-12-22 (3 rounds) · merged 2026-12-22 [#741](https://github.com/santhoshkammari/BackpropBytes/pull/741) · still to pass: live
 - [ ] **324** Tokenizer and objective · first draft in [#248](https://github.com/santhoshkammari/BackpropBytes/pull/248)
 - [ ] **325** Scaling laws lineage · first draft in [#250](https://github.com/santhoshkammari/BackpropBytes/pull/250)
 - [ ] **326** Training at scale · first draft in [#145](https://github.com/santhoshkammari/BackpropBytes/pull/145)

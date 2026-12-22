@@ -411,7 +411,7 @@ HDBSCAN uses these distances to build hierarchy — tree that records how cluste
 Result: no eps to tune, automatic cluster count, graceful handling of varying densities, and confidence scores for every point. Points that HDBSCAN cannot confidently assign get label −1 — it truly says "I don't know" instead of forcing assignment. Back to concert hall analogy: HDBSCAN measures density at orchestra pit and balcony separately, recognizing both as real crowds at different scales.
 
 ```python
-from hdbscan import HDBSCAN
+from sklearn.cluster import HDBSCAN   # scikit-learn 1.3+ (2023); the standalone hdbscan package also works
 import numpy as np
 
 hdb = HDBSCAN(min_cluster_size=15, min_samples=5)

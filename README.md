@@ -39,6 +39,7 @@ Every part also has a full syllabus page that lists every subtopic.
 - **Knowledge graph:** `graph.html` draws the whole curriculum. Click a dot to open it.
 - **Previous / Next** at the bottom of every page follow one reading order through the whole site.
 - **Theme:** dark by default, with a light toggle in the top right.
+- **Found a mistake?** Every page ends with a link that opens a GitHub issue with the page filled in.
 
 ## How the repo is organised
 
@@ -60,6 +61,8 @@ tools/
   build.py            builds the whole site from the tree
   check_diagrams.py   checks the SVG diagrams in the markdown
   check_lessons.py    checks the shape of a lesson and runs its code
+  check_site.py       checks the built site: links, page heads, sitemap, contrast, names
+  check_width.py      opens every built page in Chrome at 360 px and finds sideways scrolling
   tracker.py          updates progress.json and TRACKER.md
 TEMPLATE.md           shape of every lesson (changes over time)
 REVIEW.md             what a reviewer checks before a lesson is merged

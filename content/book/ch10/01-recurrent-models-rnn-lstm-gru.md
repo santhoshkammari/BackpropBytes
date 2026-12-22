@@ -225,8 +225,8 @@ After 50 steps: 0.9⁵⁰ = 0.0052
 <text class="s m" x="250" y="238" text-anchor="middle">25</text>
 <text class="s m" x="440" y="238" text-anchor="middle">50</text>
 <text class="s m" x="250" y="256" text-anchor="middle">steps between early state and loss</text>
-<text class="s" x="450" y="84" text-anchor="end">vanilla RNN learns only</text>
-<text class="s" x="450" y="100" text-anchor="end">about 10–20 steps back</text>
+<text class="s" x="450" y="84" text-anchor="end">vanilla RNN struggles</text>
+<text class="s" x="450" y="100" text-anchor="end">with far-back steps</text>
 <text class="s wa" x="250" y="280" text-anchor="middle">factor 1.1 instead: 1.1⁵⁰ ≈ 117, it explodes</text>
 </svg>
 <figcaption>Multiply 0.9 once per step and the learning signal is almost gone after 50 steps.</figcaption>
@@ -240,7 +240,7 @@ Flip side: per-step multiplier > 1 (say 1.1) → `1.1⁵⁰ ≈ 117`. Gradient e
 
 Like game of telephone. One person whispers to next, who whispers to next. After 50 people, original message unrecognizable. Vanilla RNN = playing telephone with gradient signal across time. Longer sequence = worse distortion.
 
-In practice, vanilla RNNs learn dependencies spanning ~10–20 steps. Beyond that = effective amnesia. Not optimizer or learning rate problem — architectural. Multiplicative hidden state update guarantees gradients either vanish or explode. No stable middle ground.
+In practice, vanilla RNN with default initialization struggles beyond some tens of steps. In a small test (remember the first input, 250 training steps, 5 random starts), it solved 20 steps every time, but 80 steps only once. Root cause: hidden state update is repeated multiplication, so gradients tend to vanish or explode. Middle ground exists but is narrow: with orthogonal initialization (see practical tips below), the same small RNN solved 80 steps in all 5. Nothing in architecture keeps it there during training.
 
 Field lived with this limitation for years. Everyone knew it was a problem. Question: how to fix it.
 

@@ -40,7 +40,12 @@ its topics (`kind: "topic"`), long reads (`kind: "read"`) and guides (`kind: "gu
   is moved to the left edge, and a blank line is added before a list that sits right under a line of text. Still, write
   fences at the left edge and leave a blank line before lists.
 - `404.html` is built for GitHub Pages and uses `<base>` so its links work at any missing address. Do not add `#` links to it.
-- Before pushing, run `python tools/build.py content /tmp/out` and `python tools/check_diagrams.py content`; both must pass.
+- Before pushing, run `python tools/build.py content /tmp/out`, `python tools/check_diagrams.py content` and
+  `python tools/check_site.py /tmp/out` (links, anchors, page heads, contrast, names); all must pass.
+  If you have Chrome, also run `python tools/check_width.py /tmp/out`: no page may scroll sideways at 360 px.
+- Give each call of `page()` its `url` and `source`: the sitemap, the link preview and the "report a mistake" link come from them.
+  The description is taken from the page text (`describe()`); pass `desc` for a page that has no text of its own.
+- The site address is `site` in `tools/tree.py`. Do not write it anywhere else.
 - Maths: ```` ```math ```` fences and inline $`x`$ are drawn by KaTeX, bundled in `assets/katex` (MIT); a page loads it only when it has maths.
 - `[text](topic:NN)` links to a topic by ID. The build fails on an unknown ID.
 
@@ -93,5 +98,6 @@ It is generated. Do not edit it by hand: use `python tools/tracker.py` (run it w
   Check new pages at desktop width (about 1440 px) and phone width (about 400 px) before you push.
 - One theme for every page: editorial serif headings (Instrument Serif), mono body text (IBM Plex Mono), warm dark palette by default with a light toggle, coral rules and labels, orange only for the main button.
 - All of it lives in the `CSS` string in `tools/build.py`. Topic pages, long reads, guides and deep dives all use the same `page()` shell. Do not add page-specific colors; use the CSS variables (`--fg`, `--mut`, `--band`, `--faint`, `--mark`, `--rule`, `--ink`, `--accent`, `--ok`).
+  `--rule` is for lines only: as text it is too pale in the light theme, use `--ink`.
 - Fonts are bundled in `assets/fonts` with their SIL OFL licenses. Do not hotlink fonts.
 - Mermaid diagrams take their colors from `window.BBMERMAID()` in `site.js`.
