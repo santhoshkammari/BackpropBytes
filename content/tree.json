@@ -6915,10 +6915,16 @@
        "kind": "topic",
        "id": "t446",
        "title": "The Running Example: BiteBridge",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/446-the-running-example-bitebridge.html",
+       "source": "content/pages/446.md",
+       "deep_dives": [
+        {
+         "title": "446 — The Running Example: BiteBridge",
+         "url": "topics/446-the-running-example-bitebridge.html",
+         "source": "content/topics/446-the-running-example-bitebridge/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7723,6 +7729,7 @@
   "notes/ml-security.html",
   "notes/safety-governance.html",
   "notes/responsible-ai-ethics-nice-to-know-responsible-ai-ethics.html",
+  "learn/446-the-running-example-bitebridge.html",
   "notes/data-infrastructure.html",
   "notes/model-development.html",
   "notes/version-control-with-git.html",
