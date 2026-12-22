@@ -6854,10 +6854,16 @@
        "kind": "topic",
        "id": "t440",
        "title": "Why Models Rot — The Three Moving Parts",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/440-why-models-rot-the-three-moving-parts.html",
+       "source": "content/pages/440.md",
+       "deep_dives": [
+        {
+         "title": "440 — Why Models Rot: The Three Moving Parts",
+         "url": "topics/t440-why-models-rot.html",
+         "source": "content/topics/t440-why-models-rot/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7723,6 +7729,7 @@
   "notes/ml-security.html",
   "notes/safety-governance.html",
   "notes/responsible-ai-ethics-nice-to-know-responsible-ai-ethics.html",
+  "learn/440-why-models-rot-the-three-moving-parts.html",
   "notes/data-infrastructure.html",
   "notes/model-development.html",
   "notes/version-control-with-git.html",

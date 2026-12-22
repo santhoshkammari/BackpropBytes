@@ -445,7 +445,7 @@ Status: ✅ Done · 🟡 In progress · ⬜ Todo
 | 437 | 11 Retrieval, Search & Generative Models | Applied Domains | Knowledge graphs | ⬜ Todo |
 | 438 | 11 Retrieval, Search & Generative Models | Applied Domains | Neurosymbolic AI | ⬜ Todo |
 | 439 | 12 MLOps | Why MLOps Exists — The Lifecycle and Its Debts | The Notebook on a Laptop | ⬜ Todo |
-| 440 | 12 MLOps | Why MLOps Exists — The Lifecycle and Its Debts | Why Models Rot — The Three Moving Parts | ⬜ Todo |
+| 440 | 12 MLOps | Why MLOps Exists — The Lifecycle and Its Debts | Why Models Rot — The Three Moving Parts | ✅ Done |
 | 441 | 12 MLOps | Why MLOps Exists — The Lifecycle and Its Debts | From Notebook to Pipeline | ⬜ Todo |
 | 442 | 12 MLOps | Why MLOps Exists — The Lifecycle and Its Debts | The Full Lifecycle | ⬜ Todo |
 | 443 | 12 MLOps | Why MLOps Exists — The Lifecycle and Its Debts | MLOps Maturity Levels | ⬜ Todo |
