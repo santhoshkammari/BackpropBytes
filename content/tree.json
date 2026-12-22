@@ -5300,6 +5300,11 @@
    "syllabus": "syllabus/09-large-language-models.html",
    "deep_dives": [
     {
+     "title": "Part 09 Interview Bank: Large Language Models",
+     "url": "topics/interview-09-large-language-models.html",
+     "source": "content/topics/interview-09-large-language-models/report.md"
+    },
+    {
      "title": "vLLM V1 Engine and Model Runner V2 — Deep-Dive Report",
      "url": "topics/vllm-understand.html",
      "source": "content/topics/vllm-understand/report/README.md"
