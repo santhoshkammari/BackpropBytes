@@ -160,7 +160,7 @@ Files sometimes have BOM (Byte Order Mark) — 2–3 byte header signaling encod
 
 ### Why This Matters for ML
 
-UTF-8 appears in three places. First, **reading data**: always open text files with `open(path, encoding='utf-8')` (Python's default is locale-dependent on Windows — silent disaster on cloud servers). Second, **tokenizers**: BPE tokenizers like GPT-2 operate on UTF-8 bytes, not chars. Vocabulary maps byte sequences to token IDs.
+UTF-8 appears in three places. First, **reading data**: always open text files with `open(path, encoding='utf-8')` (before Python 3.15 the default follows the system locale, for example cp1252 on Windows — silent disaster when code moves between machines; Python 3.15, released October 2026, makes UTF-8 the default everywhere, but passing it explicitly is still the safe habit). Second, **tokenizers**: BPE tokenizers like GPT-2 operate on UTF-8 bytes, not chars. Vocabulary maps byte sequences to token IDs.
 
 `"byte_level": true` config = UTF-8 byte level — 256 byte values become base vocabulary. Third, **string length heuristics**: comparing lengths, measuring tokens, slicing context windows — always know whether counting code points or bytes.
 
@@ -342,10 +342,10 @@ Three IEEE 754 special values: `inf` (exponent all 1s, mantissa all 0s), `-inf`,
 ```python
 import torch
 x = torch.tensor(1e38, dtype=torch.float16)
-print(x)  # tensor(inf) — overflowed
+print(x)  # tensor(inf, dtype=torch.float16) — overflowed
 
 y = torch.tensor(1e38, dtype=torch.bfloat16)
-print(y)  # tensor(1.0000e+38) — same range as float32, no overflow
+print(y)  # tensor(9.9692e+37, dtype=torch.bfloat16) — same range as float32, no overflow
 ```
 
 General rule in modern ML: train in `bfloat16` or mixed precision (`float32` master weights, `bfloat16` forward/backward), accumulate gradients in `float32`, quantize to `int8` or `int4` for inference. Optimal recipe changes with each GPU architecture.
@@ -948,7 +948,7 @@ exp2 = ExperimentResult(0.001, 20, 0.91)
 
 print(exp2 > exp1)      # True — __gt__ compares accuracy
 print(sorted([exp1, exp2]))  # [Exp(lr=0.01, epochs=10, acc=0.820), ...]
-print(exp1 + exp2)       # Exp(lr=0.006, epochs=15, acc=0.865)
+print(exp1 + exp2)       # Exp(lr=0.0055, epochs=15, acc=0.865)
 ```
 
 `sorted()` works on custom objects because we defined `__gt__`. Python sort needs only pair comparison — dunders provide that interface.
@@ -1199,7 +1199,7 @@ with eval_mode(model) as m:
 
 `@contextmanager` from `contextlib` turns generator function into context manager. Code before `yield` = `__enter__`, code after `yield` in `finally` = `__exit__`. Closures, dunder methods, generators — all working together.
 
-Another production context manager: `torch.cuda.amp.autocast()` for mixed-precision training. Temporarily changes default dtype to `float16` or `bfloat16` → faster computation on modern GPUs:
+Another production context manager: `torch.amp.autocast('cuda')` for mixed-precision training (the older `torch.cuda.amp.autocast()` is deprecated since PyTorch 2.4). Inside block, ops that are safe in low precision, like matrix multiply, run in `float16` or `bfloat16` → faster computation on modern GPUs:
 
 ```python
 from torch.amp import autocast, GradScaler
