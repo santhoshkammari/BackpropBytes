@@ -181,7 +181,7 @@ The 46 topics in parts 01 and 02 that already had a short page are upgraded last
 
 ### The Agent Loop — Reason, Act, Observe
 
-- [ ] **373** The Perceive-Reason-Act Loop · written 2026-12-22 · reviewed 2026-12-22 (2 rounds) · merged 2026-12-22 · still to pass: live
+- [ ] **373** The Perceive-Reason-Act Loop · written 2026-12-22 · reviewed 2026-12-22 (2 rounds) · merged 2026-12-22 [#695](https://github.com/santhoshkammari/BackpropBytes/pull/695) · still to pass: live
 - [ ] **374** Building from Scratch · first draft in [#111](https://github.com/santhoshkammari/BackpropBytes/pull/111)
 
 ### Memory & Context
