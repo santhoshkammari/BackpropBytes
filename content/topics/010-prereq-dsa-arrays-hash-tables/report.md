@@ -158,14 +158,14 @@ CPython's three fundamental containers — `list` (dynamic array), `dict` (compa
 - Python's cache friendliness comes from contiguous pointer arrays; duplicated objects are not contiguous.
 - Growth factors across languages: CPython 1.125, Java 1.5, Go 1.25–2, Rust 2, CDeque-style 2.
 
-## Questions I still have (open)
+## Open questions
 - CPython 3.13+ where `py_list_resize`'s modern version handles the `+3` tight overallocation: is the formula in Wikipedia still correct?
 - The "100µs/1000 needles" performance numbers in the replication of the FluentPython experiment (current hardware differs; numbers are hardware-dependent, shown as 512µs in the 2022 environment).
 
 ## Readings left off the list (high value, not read here)
-- Ten Thousand Meters' "How Python dictionaries work" (timed out at 60s on webfetch). Worth retrying: it benchmarks dict memory growth.
-- `CPython Objects/dictnotes.txt` — Tim Peters' treatise on dict design; write at some point.
-- A visit to `lib/test/test_dict.py` for pathological-hash tests (e.g. the known 200k-lookup disaster) — good for the CVE/DoS tax angle.
+- Ten Thousand Meters, "How Python dictionaries work": the page did not load. It measures how the memory of a dict grows.
+- `Objects/dictnotes.txt` in CPython, notes on the design of the dict.
+- `Lib/test/test_dict.py` in CPython, for its tests with bad hashes (keys that all collide).
 
 ## Direction for next session
 - `011 functions are objects` — first, or continue `010` report run-through?

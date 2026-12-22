@@ -791,20 +791,22 @@ for old, new in T["redirects"].items():
 # the log out when the page is built, and the note in content/ stays as it is. Honest limits stay, in plain words.
 LOG_LABEL = re.compile(r"^(?:- )?\*\*(?:Status|Started|Finished|Method|Part|Topic|Date|Written|Notes|Notes dir|Language|Sources read deeply)\b"
                        r"[^*\n]*:\*\*.*\n(?:(?!\s*$|\*\*|- |#|<).+\n)*", re.M)
-LOG_SECTION = re.compile(r"next targets|what to (verify|double check) next|next iteration|(\d+\. )?next$|direction for next|goldmines found|final state|"
-                         r"coverage (check|matrix)|subtopic coverage|readings left off|blocked|not found|goal$|.*notes index", re.I)
+LOG_SECTION = re.compile(r"(?:next targets|goldmines found|subtopic coverage(?: matrix)?|coverage (?:check|matrix)|not found(?= \(dead links))(?: \([^()]*\))?|"
+                         r"next iteration if needed|(?:\d+\. )?next|direction for next session|final state|goal|.*notes index", re.I)  # the whole heading
 LOG_RENAME = [  # what a heading says to a reader; every rule that fits is used, in this order
     (r"(.*?) *\([^()]*(?:\bnotes?\b|one-per-source|verified claims|deep-read)[^()]*\)", r"\1"),
     (r"What is (still )?missing|What's Out of Scope \(gaps\)|Gaps / Unresolved|Gaps \(unexplored\)", "Not covered on this page"),
+    (r"What to (verify|double check) next\b.*|Readings left off the list\b.*|Blocked / unresolved", "Not checked for this page"),
     (r"Research log( — sources)?|Sources found this session.*", "Sources"),
     (r"Completed sources|Sources collected", "What was read"),
     (r"Relationship to the lane", "How it fits with the pages around it")]
 LOG_TEXT = [
     (r"<!--.*?-->", ""),
+    (r"^(\*\*URL:\*\*) *(?:https://\.\.\.\S*)? *(?:\(search-verified\))?[ \t]*(?=\(|$)", r"\1 not kept "),  # never filled in
+    (r"^\*\*URL:\*\*.*", lambda m: re.sub(r"(https?://\S*(?:\.\.\.|…)\S*)( \(search-verified\))?", r"\1 (full address not kept)", m.group(0))),
     (r"[ \t]*(\[(checked|√ read)\]|\(search-verified\))", ""), (r", search-verified\)", ")"),
     (r"\**Goldmine score:? [\d.]+/10\.?\**[ \t]*", ""),
     (r"\*\*WEAK:\*\*", "**Weak point of this source:**"),
-    (r"^\*\*URL:\*\* *https://\.\.\.[ \t]*$", ""),  # an address that was never filled in
     (r" — `topics/[^`\n]*/notes/[^`\n]*`", ""),
     (r"\bThis leaf\b", "This page"), (r"\bleaf (?=\(?1\d\d\b)", "page "),
     (r"[ \t]*\bThis report (grew|grows|accumulates)\b[^.\n]*\.", ""),
@@ -831,7 +833,7 @@ def study_log(text):
     keep, hide = [], 0  # hide: level of the section that is left out
     for n, t, b in secs:
         hide = 0 if n <= hide else hide
-        if n > 1 and not hide and LOG_SECTION.match(t):
+        if n > 1 and not hide and LOG_SECTION.fullmatch(t):
             hide = n
         if hide:  # a drawing in it is still worth showing
             b = "\n".join(re.findall(r"<figure \d+>", b))

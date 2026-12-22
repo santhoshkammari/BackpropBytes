@@ -236,9 +236,9 @@ def stable_logsumexp(x):
 
 ## What to verify next
 
-- Run `scipy.special.logsumexp` on the blowup example.
-- Test `logsoftplus(1000)` in PyTorch vs naive.
-- Verify gradient of logsumexp = softmax.
+- `scipy.special.logsumexp` was not run on the example that overflows.
+- `logsoftplus(1000)` in PyTorch was not compared with the naive form.
+- That the gradient of `logsumexp` is the softmax was not checked by running code.
 
 ---
 
