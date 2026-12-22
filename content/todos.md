@@ -476,7 +476,7 @@ Status: ✅ Done · 🟡 In progress · ⬜ Todo
 | 468 | 12 MLOps | Deployment & Serving | When Does the Cooking Happen? — Batch vs. Real-Time vs. Streaming | ⬜ Todo |
 | 469 | 12 MLOps | Deployment & Serving | The Kitchen Equipment — Serving Frameworks | ⬜ Todo |
 | 470 | 12 MLOps | Deployment & Serving | Shrinking the Recipe — Optimization for Production | ⬜ Todo |
-| 471 | 12 MLOps | Deployment & Serving | Packing the Kitchen Into a Box — Containerization | ⬜ Todo |
+| 471 | 12 MLOps | Deployment & Serving | Packing the Kitchen Into a Box — Containerization | ✅ Done |
 | 472 | 12 MLOps | Deployment & Serving | Taking the Kitchen to the Customer — Edge Deployment | ⬜ Todo |
 | 473 | 12 MLOps | Deployment & Serving | Opening More Locations — Scaling and Auto-Scaling | ⬜ Todo |
 | 474 | 12 MLOps | Deployment & Serving | Speed of Service — Latency Optimization | ⬜ Todo |
