@@ -5290,6 +5290,22 @@
        "source": "content/book/ch11/05-nice-to-know.md"
       }
      ]
+    },
+    {
+     "id": "s8_9",
+     "title": "Interview Prep",
+     "url": "parts/08-nlp-applications.html#interview-prep",
+     "nodes": [
+      {
+       "kind": "topic",
+       "id": "t667",
+       "title": "Interview question bank",
+       "status": "done",
+       "url": "learn/667-interview-question-bank.html",
+       "source": "content/pages/667.md",
+       "deep_dives": []
+      }
+     ]
     }
    ]
   },
@@ -7684,6 +7700,7 @@
   "notes/the-nlp-task-landscape.html",
   "notes/text-generation-and-translation.html",
   "notes/natural-language-processing-nice-to-know-natural-language-processing.html",
+  "learn/667-interview-question-bank.html",
   "notes/llm-training-pretraining-scaling-fundamentals.html",
   "notes/llm-families-architecture.html",
   "notes/alignment-safety.html",
