@@ -91,7 +91,7 @@ The 46 topics in parts 01 and 02 that already had a short page are upgraded last
 
 ### Pretraining — Data, Objective & Scaling
 
-- [ ] **322** Orientation — the whole field in one place · written 2026-12-22 · reviewed 2026-12-22 (3 rounds) · merged 2026-12-22 · still to pass: live
+- [ ] **322** Orientation — the whole field in one place · written 2026-12-22 · reviewed 2026-12-22 (3 rounds) · merged 2026-12-22 [#740](https://github.com/santhoshkammari/BackpropBytes/pull/740) · still to pass: live
 - [ ] **323** Pretraining data · first draft in [#245](https://github.com/santhoshkammari/BackpropBytes/pull/245)
 - [ ] **324** Tokenizer and objective · first draft in [#248](https://github.com/santhoshkammari/BackpropBytes/pull/248)
 - [ ] **325** Scaling laws lineage · first draft in [#250](https://github.com/santhoshkammari/BackpropBytes/pull/250)
