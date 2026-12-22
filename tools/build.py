@@ -58,24 +58,53 @@ def lift_fences(text):
     return "\n".join(out)
 
 
-LIST_ITEM = re.compile(r"^ {0,3}([-*+]|\d+[.)]) +\S")
+LIST_ITEM = re.compile(r"^( *)([-*+]|\d+[.)]) +\S")
 
 
 def list_breaks(text):
-    # Python-Markdown needs a blank line before a list. Many notes put "Inputs:" and the list
-    # right under it, which came out as one run-on paragraph. Add that blank line.
-    out, fence, inlist = [], False, False
+    """Python-Markdown needs a blank line before a list and 4 spaces for each level of a nested list. The notes often put
+    "Inputs:" and the list right under it, and indent by 2 or 3 spaces: such a list came out as one run-on paragraph, or
+    lost its levels. Add the blank line and set the indents. Code, drawings and lines without a list stay as they are."""
+    # stack: (indent of the list item, is it numbered). own: the last line belongs to a second paragraph of an item.
+    out, stack, fence, figure, blank, own = [], [], False, False, True, False
     for ln in text.split("\n"):
         if re.match(r"^ *(```|~~~)", ln):
-            fence = not fence
-        elif not fence:
-            if not ln.strip():
-                inlist = False
-            elif LIST_ITEM.match(ln):
-                prev = out[-1] if out else ""
-                if not inlist and prev.strip() and prev[:1] not in " \t|<#>" and not LIST_ITEM.match(prev):
+            fence, stack, own = not fence, [], False
+        elif fence or figure or not ln.strip():
+            figure = figure and "</figure>" not in ln
+        else:
+            n, m = len(ln) - len(ln.lstrip(" ")), LIST_ITEM.match(ln)
+            if m and (stack or n < 4):
+                num = m.group(2)[0].isdigit()
+                while stack and n < stack[-1][0]:
+                    stack.pop()
+                if not stack:  # a new list
+                    split = not blank and out[-1][:1] not in " \t|<#>"
+                elif n < stack[-1][0] + 2:  # the next item of the same list (one space more is a slip)
+                    split = stack.pop()[1] != num or own  # bullets after numbers are a list of their own
+                else:
+                    split = own
+                if split and not blank:
                     out.append("")
-                inlist = True
+                stack.append((n, num))
+                own = False
+                ln = "    " * (len(stack) - 1) + ln[n:]
+            elif stack and n:  # more text of an item
+                while len(stack) > 1 and n <= stack[-1][0]:  # it belongs to the item above the nested list
+                    stack.pop()
+                    if not blank:
+                        out.append("")
+                        blank = True
+                if blank:
+                    own = True
+                if own:  # a paragraph of its own must stand 4 spaces in, code in a list 4 more
+                    ln = "    " * len(stack) + " " * (4 if n >= stack[-1][0] + 6 else 0) + ln[n:]
+                elif len(stack) > 1:
+                    ln = "    " * (len(stack) - 1) + "  " + ln[n:]
+            elif blank or own or ln[0] in "#|<>":
+                stack, own = [], False
+            figure = ln.startswith("<figure") and "</figure>" not in ln
+        blank = not ln.strip()
         out.append(ln)
     return "\n".join(out)
 
