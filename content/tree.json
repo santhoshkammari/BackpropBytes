@@ -4279,9 +4279,9 @@
        "kind": "topic",
        "id": "t239",
        "title": "Choosing a paradigm",
-       "status": "up",
-       "url": null,
-       "source": null,
+       "status": "done",
+       "url": "learn/239-choosing-a-paradigm.html",
+       "source": "content/pages/239.md",
        "deep_dives": []
       },
       {
@@ -7845,6 +7845,7 @@
   "learn/235-encoder-family-bert-roberta-albert-deberta-modernbert.html",
   "learn/236-looking-inside-probing-and-interpretability.html",
   "learn/238-encoder-decoder-family-t5-mt5-flan-t5-ul2-t5gemma.html",
+  "learn/239-choosing-a-paradigm.html",
   "learn/240-decoding-strategies.html",
   "notes/bert-gpt-the-two-paradigms.html",
   "notes/state-space-models-mamba.html",

@@ -8,7 +8,7 @@ A tick means that the lesson is written to `TEMPLATE.md`, passed a review by a d
 
 | Working order | Part | Topics | Written | Reviewed | Merged | Live |
 |---:|---|---:|---:|---:|---:|---:|
-| 1. LLM core | 06 Sequence Models & Transformers | 38 | 19 | 19 | 19 | 18 |
+| 1. LLM core | 06 Sequence Models & Transformers | 38 | 20 | 20 | 20 | 18 |
 | 2. LLM core | 09 Large Language Models | 47 | 1 | 1 | 1 | 1 |
 | 3. LLM core | 10 Agents | 38 | 1 | 1 | 1 | 1 |
 | 4. Foundations | 03 Mathematical Foundations | 50 | 0 | 0 | 0 | 0 |
@@ -58,7 +58,7 @@ The 46 topics in parts 01 and 02 that already had a short page are upgraded last
 - [ ] **236** Looking inside: probing and interpretability · written 2026-12-22 · reviewed 2026-12-22 (3 rounds) · merged 2026-12-22 [#716](https://github.com/santhoshkammari/BackpropBytes/pull/716) · still to pass: live
 - [ ] **237** Decoder family: GPT-1 → GPT-2 → GPT-3 → GPT-4 · first draft in [#281](https://github.com/santhoshkammari/BackpropBytes/pull/281)
 - [x] **238** Encoder-decoder family: T5 → mT5 / FLAN-T5 → UL2 → T5Gemma · written 2026-12-22 · reviewed 2026-12-22 (2 rounds) · merged 2026-12-22 [#714](https://github.com/santhoshkammari/BackpropBytes/pull/714) · live 2026-12-22
-- [ ] **239** Choosing a paradigm · first draft in [#286](https://github.com/santhoshkammari/BackpropBytes/pull/286)
+- [ ] **239** Choosing a paradigm · written 2026-12-22 · reviewed 2026-12-22 (3 rounds) · merged 2026-12-22 · still to pass: live
 - [x] **240** Decoding strategies · written 2026-12-22 · reviewed 2026-12-22 (2 rounds) · merged 2026-12-22 [#707](https://github.com/santhoshkammari/BackpropBytes/pull/707) · live 2026-12-22
 
 ### Efficient Attention and Long Context
