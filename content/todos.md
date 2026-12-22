@@ -263,7 +263,7 @@ Status: ✅ Done · 🟡 In progress · ⬜ Todo
 | 252 | 06 Sequence Models & Transformers | Transformers Beyond Text | Vision Transformer lineage: ViT → DeiT → Swin / PVT / CvT → BEiT → DINOv2 / v3 | ✅ Done |
 | 253 | 06 Sequence Models & Transformers | Transformers Beyond Text | DETR lineage: DETR → Deformable DETR → RT-DETR → RF-DETR | ✅ Done |
 | 254 | 06 Sequence Models & Transformers | Transformers Beyond Text | Multimodal: fusion → contrastive → LLM-bridged → any-to-any | ✅ Done |
-| 255 | 06 Sequence Models & Transformers | Transformers Beyond Text | Segmentation foundation models: SAM → SAM 2 → SAM 3 | ⬜ Todo |
+| 255 | 06 Sequence Models & Transformers | Transformers Beyond Text | Segmentation foundation models: SAM → SAM 2 → SAM 3 | ✅ Done |
 | 256 | 06 Sequence Models & Transformers | Transformers Beyond Text | Speech and audio | ⬜ Todo |
 | 257 | 06 Sequence Models & Transformers | Transformers Beyond Text | Tabular deep learning | ✅ Done |
 | 258 | 07 Computer Vision | Image as Tensor → Convolution → Building Blocks | Why convolution | ⬜ Todo |
