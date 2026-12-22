@@ -4485,9 +4485,9 @@
        "kind": "topic",
        "id": "t256",
        "title": "Speech and audio",
-       "status": "up",
-       "url": null,
-       "source": null,
+       "status": "done",
+       "url": "learn/256-speech-and-audio.html",
+       "source": "content/pages/256.md",
        "deep_dives": []
       },
       {
@@ -7867,6 +7867,7 @@
   "learn/253-detr-lineage-detr-deformable-detr-rt-detr-rf-detr.html",
   "learn/254-multimodal-fusion-contrastive-llm-bridged-any-to-any.html",
   "learn/255-segmentation-foundation-models-sam-sam-2-sam-3.html",
+  "learn/256-speech-and-audio.html",
   "learn/257-tabular-deep-learning.html",
   "notes/cnn-building-blocks.html",
   "notes/architecture-evolution.html",
