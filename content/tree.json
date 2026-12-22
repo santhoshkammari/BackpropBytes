@@ -7367,10 +7367,16 @@
        "kind": "topic",
        "id": "t487",
        "title": "The AI Incident Database",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/487-the-ai-incident-database.html",
+       "source": "content/pages/487.md",
+       "deep_dives": [
+        {
+         "title": "487 — The AI Incident Database",
+         "url": "topics/487-the-ai-incident-database.html",
+         "source": "content/topics/487-the-ai-incident-database/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7729,6 +7735,7 @@
   "notes/mlops.html",
   "notes/infrastructure-cloud.html",
   "notes/deployment-serving.html",
+  "learn/487-the-ai-incident-database.html",
   "notes/monitoring-observability.html",
   "notes/ai-engineering-with-foundation-models.html",
   "notes/ml-system-design.html",
