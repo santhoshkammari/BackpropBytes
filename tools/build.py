@@ -10,11 +10,12 @@ Inputs (all under content/):
   syllabus/NN.md     full syllabus outline for part NN
   book/chNN/*.md     long reads, shown under their curriculum section as notes/<slug>.html
   deepdives/<name>/  guides (e.g. vLLM), shown under their section as <name>/...
+  cheatsheets/NN.md  printable cheat sheet for part NN (two A4 sides, split by <!-- sheet -->)
   placement.json     which section each long read and guide belongs to
 The map of every page (parts > sections > topics, long reads, guides; reading order; redirects)
 comes from tools/tree.py and is written to content/tree.json and to the site as tree.json.
 """
-import html, json, os, re, sys
+import glob, html, json, os, re, sys
 import markdown
 import time
 # Version tag added to our CSS/JS links so browsers fetch new files after each deploy.
@@ -116,6 +117,13 @@ reads_in = lambda p, s: [r for r in reads if r["part"] == p and r["section"] == 
 guides_in = lambda p, s: [g for g in guides if g["part"] == p and g["section"] == s]
 pos = {u: i for i, (_, u) in enumerate(order)}
 
+# Cheat sheets: content/cheatsheets/NN.md is a printable sheet for part NN. It is linked from the part page.
+CHEATS = {}
+for _f in sorted(glob.glob(os.path.join(SRC, "cheatsheets", "*.md"))):
+    _p = next((x for x in parts if x[:2] == os.path.basename(_f)[:2]), None)
+    if _p:
+        CHEATS[_p] = dict(source=_f, url="cheatsheets/%s.html" % part_slug[_p])
+
 
 def prev_next(url):
     i = pos.get(url)
@@ -145,6 +153,7 @@ for g in guides:
     idx += [[g["title"], g["part"] + " › " + g["section"] + " · guide", g["url"], ""]]
     idx += [[x["title"], g["title"][:40] + " · guide", x["url"], ""] for x in g["sections"]]
 idx += [[dv["title"], dv["part"] + " › deep dive", dv["url"], ""] for dv in dives]
+idx += [[p + " cheat sheet", p + " › cheat sheet", c["url"], ""] for p, c in CHEATS.items()]
 
 # graph: root -> parts -> sections -> topics, long reads and guides, plus "next" links inside a section
 gn, gl = [dict(id="root", n="BackpropBytes", g=0, k=0, u="index.html")], []
@@ -331,6 +340,45 @@ article svg,article .dg{max-width:100%}
 footer{margin-top:64px;color:var(--mut);font-size:13px;border-top:1px solid var(--faint);padding-top:14px}
 main.home footer{margin:64px var(--gutter) 0}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:1ms!important;animation-delay:0ms!important;transition-duration:1ms!important;scroll-behavior:auto!important}}
+/* cheat sheet: one printable sheet per A4 side */
+.cheat{font-size:12.5px;line-height:1.5}
+.cheat .sheet{border:1px solid var(--faint);border-radius:6px;background:var(--band);padding:18px 22px 22px;margin:0 0 24px}
+.cheat .sheet>h2{margin:0 0 .5em;font-size:clamp(22px,2.4vw,30px)}
+.cheat .sheet>h2 small{font:400 11px var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--mut);margin-left:10px}
+.cheat .sheet>h2::before{display:none}
+.cheat .cols{columns:2 320px;column-gap:26px}
+.cheat .cols>*{break-inside:avoid-column}
+.cheat h3{margin:1em 0 .25em;font-size:11.5px;color:var(--ink)}
+.cheat p,.cheat li{max-width:none}
+.cheat ul{margin:.2em 0 .7em;padding-left:1.15em}
+.cheat li{margin:.12em 0}
+.cheat pre{font-size:11px;padding:8px 10px;margin:.4em 0 .8em;white-space:pre-wrap} 
+.cheat code{font-size:.94em}
+.cheat table{display:table;width:100%;font-size:11.5px}
+.cheat th,.cheat td{padding:3px 6px}
+.cheat .muted{font-size:12px}
+@media print{
+ @page{size:A4;margin:7mm}
+ html,body{background:#fff!important;color:#111!important}
+ body::before{display:none!important}
+ header.top,#side,#toc,footer,.crumb,.pn,.sheet-note,.skip{display:none!important}
+ .layout{display:block!important}
+ main{padding:0!important;margin:0!important}
+ .cheat{font-size:7.5pt;line-height:1.3;color:#111}
+ .cheat .sheet{border:0;background:none;padding:0;margin:0;break-after:page;page-break-after:always}
+ .cheat .sheet:last-child{break-after:auto;page-break-after:auto}
+ .cheat .sheet>h2{font-size:12pt;border-bottom:1px solid #999;padding-bottom:2mm;margin:0 0 2mm}
+ .cheat .sheet>h2 small{font-size:6.5pt;color:#555}
+ .cheat .cols{columns:2;column-gap:5mm}
+ .cheat .cols>*{break-inside:avoid-column}
+ .cheat h3{font-size:7.6pt;color:#000;margin:1.6mm 0 .6mm}
+ .cheat ul{margin:.2mm 0 1.4mm;padding-left:3mm}
+ .cheat li{margin:.1mm 0}
+ .cheat pre{font-size:6.4pt;line-height:1.25;background:#f3f3f3;border:1px solid #ddd;padding:1mm 1.5mm}
+ .cheat table{font-size:6.8pt}
+ .cheat th,.cheat td{padding:.3mm 1mm}
+ .cheat a{color:#111;text-decoration:none}
+}
 """
 
 JS = r"""
@@ -621,6 +669,9 @@ for pi, p in enumerate(parts):
     b = [f"<h1>{esc(p)}</h1><p class='muted'>{dn} of {len(ts)} topics done"
          + (f" · <a href='../{syllabus[p]['url']}'>full syllabus ({syllabus[p]['count']} subtopics)</a>" if p in syllabus else "")
          + f"</p><div class='bar'><i style='width:{pct}%'></i></div>"]
+    if p in CHEATS:
+        b.append(f"<p class='chips'><a href='../{CHEATS[p]['url']}'>One-page cheat sheet ↗</a>"
+                 "<span class='muted'>the whole part on two A4 sides</span></p>")
     for s in sections_of[p]:
         b.append(f"<h2 id='{slug(s)}'>{esc(s)}</h2><ul class='rows'>")
         for t in [x for x in ts if x["section"] == s]:
@@ -644,6 +695,16 @@ for pi, p in enumerate(parts):
     write(part_url[p], page(p, "".join(b), 1, [("Home", "index.html"), (p, None)]))
     cards.append(f"<a class='card' href='{part_url[p]}'><span class='ix'>part {pi + 1:02d}</span><h3>{esc(re.sub(r'^\d+\s+', '', p))}</h3>"
                  f"<div class='muted'>{dn}/{len(ts)} done · {len(sections_of[p])} sections</div><div class='bar'><i style='width:{pct}%'></i></div></a>")
+
+# ---------------- cheat sheets (content/cheatsheets/NN.md, one A4 side per <!-- sheet -->) ----------------
+for p, c in CHEATS.items():
+    sides = re.split(r"<!--\s*sheet\s*-->", open(c["source"], encoding="utf-8").read())
+    out = ["<p class='muted sheet-note'>Two sides of A4. Print double-sided (flip on the long edge) and keep it next to you.</p>"]
+    for i, side in enumerate(sides, 1):
+        out.append(f"<section class='sheet'><h2>{esc(p)} cheat sheet <small>side {i} of {len(sides)}</small></h2>"
+                   f"<div class='cols'>{md_html(side)}</div></section>")
+    write(c["url"], page(p + " cheat sheet", "<div class='cheat'>" + "".join(out) + "</div>", 1,
+                         [("Home", "index.html"), (p, part_url[p]), ("Cheat sheet", None)]))
 
 # ---------------- home ----------------
 tot, dn = len(topics), sum(t["status"] == "done" for t in topics)
