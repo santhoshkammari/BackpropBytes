@@ -7463,10 +7463,16 @@
        "kind": "topic",
        "id": "t496",
        "title": "Fine-Tuning vs. Prompting vs. RAG",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/496-fine-tuning-vs-prompting-vs-rag.html",
+       "source": "content/pages/496.md",
+       "deep_dives": [
+        {
+         "title": "496 — Fine-Tuning vs. Prompting vs. RAG",
+         "url": "topics/t496-fine-tuning-vs-prompting-vs-rag.html",
+         "source": "content/topics/t496-fine-tuning-vs-prompting-vs-rag/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7730,6 +7736,7 @@
   "notes/infrastructure-cloud.html",
   "notes/deployment-serving.html",
   "notes/monitoring-observability.html",
+  "learn/496-fine-tuning-vs-prompting-vs-rag.html",
   "notes/ai-engineering-with-foundation-models.html",
   "notes/ml-system-design.html",
   "notes/ml-systems-production-nice-to-know-ml-systems-production.html"
