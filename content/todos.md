@@ -493,7 +493,7 @@ Status: ✅ Done · 🟡 In progress · ⬜ Todo
 | 485 | 12 MLOps | Monitoring, Drift & Observability | Debugging Production Models — The Investigation Playbook | ⬜ Todo |
 | 486 | 12 MLOps | Monitoring, Drift & Observability | Choosing Your Tools | ⬜ Todo |
 | 487 | 12 MLOps | Monitoring, Drift & Observability | The AI Incident Database | ⬜ Todo |
-| 488 | 12 MLOps | Monitoring, Drift & Observability | Chaos Engineering for ML | ⬜ Todo |
+| 488 | 12 MLOps | Monitoring, Drift & Observability | Chaos Engineering for ML | ✅ Done |
 | 489 | 12 MLOps | LLMOps — Engineering with Foundation Models | The Shift from Training to Integration | ⬜ Todo |
 | 490 | 12 MLOps | LLMOps — Engineering with Foundation Models | Your First API Call (Meet AskAcme) | ⬜ Todo |
 | 491 | 12 MLOps | LLMOps — Engineering with Foundation Models | When One Call Isn’t Enough | ⬜ Todo |
