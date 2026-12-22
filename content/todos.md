@@ -447,7 +447,7 @@ Status: ✅ Done · 🟡 In progress · ⬜ Todo
 | 439 | 12 MLOps | Why MLOps Exists — The Lifecycle and Its Debts | The Notebook on a Laptop | ⬜ Todo |
 | 440 | 12 MLOps | Why MLOps Exists — The Lifecycle and Its Debts | Why Models Rot — The Three Moving Parts | ⬜ Todo |
 | 441 | 12 MLOps | Why MLOps Exists — The Lifecycle and Its Debts | From Notebook to Pipeline | ⬜ Todo |
-| 442 | 12 MLOps | Why MLOps Exists — The Lifecycle and Its Debts | The Full Lifecycle | ⬜ Todo |
+| 442 | 12 MLOps | Why MLOps Exists — The Lifecycle and Its Debts | The Full Lifecycle | ✅ Done |
 | 443 | 12 MLOps | Why MLOps Exists — The Lifecycle and Its Debts | MLOps Maturity Levels | ⬜ Todo |
 | 444 | 12 MLOps | Why MLOps Exists — The Lifecycle and Its Debts | ML Technical Debt | ⬜ Todo |
 | 445 | 12 MLOps | Why MLOps Exists — The Lifecycle and Its Debts | Reference texts | ⬜ Todo |
