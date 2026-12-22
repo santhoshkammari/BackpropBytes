@@ -7053,10 +7053,16 @@
        "kind": "topic",
        "id": "t458",
        "title": "CI/CD and continuous training",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/458-ci-cd-and-continuous-training.html",
+       "source": "content/pages/458.md",
+       "deep_dives": [
+        {
+         "title": "458 — CI/CD and continuous training",
+         "url": "topics/458-cicd-and-continuous-training.html",
+         "source": "content/topics/458-cicd-and-continuous-training/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7725,6 +7731,7 @@
   "notes/responsible-ai-ethics-nice-to-know-responsible-ai-ethics.html",
   "notes/data-infrastructure.html",
   "notes/model-development.html",
+  "learn/458-ci-cd-and-continuous-training.html",
   "notes/version-control-with-git.html",
   "notes/mlops.html",
   "notes/infrastructure-cloud.html",
