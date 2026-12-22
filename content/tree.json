@@ -4467,18 +4467,18 @@
        "kind": "topic",
        "id": "t254",
        "title": "Multimodal: fusion → contrastive → LLM-bridged → any-to-any",
-       "status": "up",
-       "url": null,
-       "source": null,
+       "status": "done",
+       "url": "learn/254-multimodal-fusion-contrastive-llm-bridged-any-to-any.html",
+       "source": "content/pages/254.md",
        "deep_dives": []
       },
       {
        "kind": "topic",
        "id": "t255",
        "title": "Segmentation foundation models: SAM → SAM 2 → SAM 3",
-       "status": "up",
-       "url": null,
-       "source": null,
+       "status": "done",
+       "url": "learn/255-segmentation-foundation-models-sam-sam-2-sam-3.html",
+       "source": "content/pages/255.md",
        "deep_dives": []
       },
       {
@@ -4494,9 +4494,9 @@
        "kind": "topic",
        "id": "t257",
        "title": "Tabular deep learning",
-       "status": "up",
-       "url": null,
-       "source": null,
+       "status": "done",
+       "url": "learn/257-tabular-deep-learning.html",
+       "source": "content/pages/257.md",
        "deep_dives": []
       }
      ]
@@ -7865,6 +7865,9 @@
   "notes/sequence-models-attention-nice-to-know-the-transformer-variant-zoo.html",
   "learn/252-vision-transformer-lineage-vit-deit-swin-pvt-cvt-beit-dinov2-v3.html",
   "learn/253-detr-lineage-detr-deformable-detr-rt-detr-rf-detr.html",
+  "learn/254-multimodal-fusion-contrastive-llm-bridged-any-to-any.html",
+  "learn/255-segmentation-foundation-models-sam-sam-2-sam-3.html",
+  "learn/257-tabular-deep-learning.html",
   "notes/cnn-building-blocks.html",
   "notes/architecture-evolution.html",
   "notes/transfer-learning.html",
