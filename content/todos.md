@@ -331,7 +331,7 @@ Status: ✅ Done · 🟡 In progress · ⬜ Todo
 | 320 | 08 NLP & Applications | Beyond Plain Text: Speech, Layout, Vision | Document Understanding: Reading the Layout | ⬜ Todo |
 | 321 | 08 NLP & Applications | Beyond Plain Text: Speech, Layout, Vision | Speech-Text Integration: Hearing Words | ⬜ Todo |
 | 322 | 09 Large Language Models | Pretraining — Data, Objective & Scaling | Orientation — the whole field in one place | ✅ Done |
-| 323 | 09 Large Language Models | Pretraining — Data, Objective & Scaling | Pretraining data | ⬜ Todo |
+| 323 | 09 Large Language Models | Pretraining — Data, Objective & Scaling | Pretraining data | ✅ Done |
 | 324 | 09 Large Language Models | Pretraining — Data, Objective & Scaling | Tokenizer and objective | ⬜ Todo |
 | 325 | 09 Large Language Models | Pretraining — Data, Objective & Scaling | Scaling laws lineage | ⬜ Todo |
 | 326 | 09 Large Language Models | Pretraining — Data, Objective & Scaling | Training at scale | ⬜ Todo |
