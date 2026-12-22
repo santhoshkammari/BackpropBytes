@@ -233,6 +233,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
 a{color:inherit;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.22em;transition:color .18s,text-decoration-color .18s}
 a:hover{color:var(--ink);text-decoration-color:var(--rule)}
 .skip{position:absolute;left:-999px;top:8px;z-index:50;background:var(--accent);color:var(--on-accent);padding:6px 12px;border-radius:999px}.skip:focus{left:12px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 /* header */
 header.top{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--faint)}
 header.top .in{height:60px;padding:0 var(--gutter);display:flex;gap:20px;align-items:center}
@@ -317,6 +318,11 @@ ul.rows li>a:hover{background:var(--band);color:var(--ink)}ul.rows li.up>span{co
 article{font-size:15px;line-height:1.7;overflow-wrap:break-word}
 article pre{background:var(--band);border:1px solid var(--faint);border-radius:6px;padding:14px 16px;overflow-x:auto;font-size:13px;line-height:1.5}
 article code{font-family:var(--mono);font-size:.92em}article :not(pre)>code{background:var(--faint);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
+/* copy button (added by site.js). On a touch screen it is always there, so the code starts under it. */
+.codewrap{position:relative;margin:13px 0}.codewrap pre{margin:0}
+.copy{position:absolute;top:7px;right:7px;z-index:1;min-height:26px;padding:0 10px;font:400 12px/1 var(--mono);border:1px solid var(--mut);border-radius:6px;background:var(--bg);color:var(--fg);cursor:pointer;opacity:0;transition:opacity .15s}
+.codewrap:hover .copy,.copy:focus-visible,.copy.on{opacity:1}.copy:hover{color:var(--ink);border-color:var(--ink)}
+@media (hover:none){.copy{opacity:1}.codewrap pre{padding-top:40px}}
 article table{border-collapse:collapse;display:block;overflow-x:auto;font-size:13px}article th,article td{border:1px solid var(--faint);padding:7px 11px;text-align:left}
 article th{background:var(--band);font-weight:500;color:var(--ink);text-transform:uppercase;font-size:11.5px;letter-spacing:.05em}
 article blockquote{border-left:3px solid var(--rule);margin:0;padding:2px 16px;color:var(--mut)}article img{max-width:100%;border-radius:6px}
@@ -427,6 +433,19 @@ if(toc){var hs=[].slice.call(document.querySelectorAll('main h2[id], main h3[id]
  else{toc.innerHTML='<b>On this page</b>'+hs.map(function(x){return '<a class="'+(x.tagName==='H3'?'l3':'')+'" href="#'+x.id+'">'+e(x.textContent)+'</a>'}).join('');
   var ls=toc.querySelectorAll('a');addEventListener('scroll',function(){var k=0;hs.forEach(function(x,i){if(x.getBoundingClientRect().top<120)k=i});
    ls.forEach(function(a,i){a.classList.toggle('on',i===k)})},{passive:true})}}
+/* ---- say a short message to a screen reader ---- */
+var live=document.createElement('div');live.className='vh';live.setAttribute('role','status');document.body.appendChild(live);
+/* ---- copy button on code ---- */
+document.querySelectorAll('article pre>code').forEach(function(c){
+ var p=c.parentNode,w=document.createElement('div'),b=document.createElement('button');
+ w.className='codewrap';b.className='copy';b.type='button';b.textContent='copy';b.setAttribute('aria-label','Copy code');
+ p.parentNode.insertBefore(w,p);w.appendChild(b);w.appendChild(p);
+ function said(t){b.textContent=t;b.classList.add('on');live.textContent=t;setTimeout(function(){b.textContent='copy';b.classList.remove('on');live.textContent=''},1800)}
+ function byHand(){ /* no clipboard access: select the code, so that the reader can still copy it */
+  var g=getSelection(),x=document.createRange(),ok=false;x.selectNodeContents(c);g.removeAllRanges();g.addRange(x);
+  try{ok=document.execCommand('copy')}catch(err){}if(ok)g.removeAllRanges();said(ok?'copied':'selected')}
+ b.addEventListener('click',function(){var t=c.textContent.replace(/\n$/,'');
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(function(){said('copied')},byHand);else byHand()})});
 /* ---- search ---- */
 var q=document.getElementById('q'),box=document.getElementById('sres');
 function run(){var v=q.value.trim().toLowerCase();if(!v){box.style.display='none';return}
