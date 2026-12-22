@@ -7436,10 +7436,16 @@
        "kind": "topic",
        "id": "t493",
        "title": "The Evaluation Problem",
-       "status": "up",
-       "url": null,
-       "source": null,
-       "deep_dives": []
+       "status": "done",
+       "url": "learn/493-the-evaluation-problem.html",
+       "source": "content/pages/493.md",
+       "deep_dives": [
+        {
+         "title": "493 — The Evaluation Problem",
+         "url": "topics/t493-the-evaluation-problem.html",
+         "source": "content/topics/t493-the-evaluation-problem/report.md"
+        }
+       ]
       },
       {
        "kind": "topic",
@@ -7730,6 +7736,7 @@
   "notes/infrastructure-cloud.html",
   "notes/deployment-serving.html",
   "notes/monitoring-observability.html",
+  "learn/493-the-evaluation-problem.html",
   "notes/ai-engineering-with-foundation-models.html",
   "notes/ml-system-design.html",
   "notes/ml-systems-production-nice-to-know-ml-systems-production.html"
