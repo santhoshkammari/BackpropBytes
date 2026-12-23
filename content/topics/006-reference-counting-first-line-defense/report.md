@@ -101,8 +101,8 @@ Reference counting is Python's primary memory management strategy. Every object 
 ### Source 5: PEP 683 — Immortal Objects (official)
 **URL:** https://peps.python.org/pep-0683/
 
-- **Actually makes immutable objects *truly* immutable.** Sets refcount to magic value `_Py_IMMORTAL_REFCNT` (top bits set, e.g. 4294967295 on 64-bit). `Py_INCREF()`/`Py_DECREF()` are no-ops for them.
-- **Immortal in 3.12:** `None`, `True`, `False`, `Ellipsis`, `NotImplemented`; all static types (`PyLong_Type`); small ints (-5 to 257). [checked]
+- **Actually makes immutable objects *truly* immutable.** Sets refcount to magic value `_Py_IMMORTAL_REFCNT` (all 32 low bits set, 4294967295, on 64-bit 3.12 and 3.13). `Py_INCREF()`/`Py_DECREF()` are no-ops for them.
+- **Immortal in 3.12:** `None`, `True`, `False`, `Ellipsis`, `NotImplemented`; all static types (`PyLong_Type`); small ints (-5 to 256). [checked]
 - **Motivation:** Instagram's pre-fork Django servers. Every read of `None`/`True` caused a memory write to the same cache line — invalidating cache on every core. Under free-threading (PEP 703), objects must be truly immutable to be shared without per-interpreter copies. [checked]
 - **Performance:** naive implementation ~2-4% slower; with mitigations performance neutral. [checked]
 - **Skewed refcounts (PEP 703, free-threading):** every object got a second refcount: `ob_ref_local` (owned thread, cheap relaxed atomics) + `ob_ref_shared` (foreign threads, atomic). Because most objects are accessed by only one thread, the hot path is a cheap relaxed read. [checked]

@@ -23,8 +23,8 @@ CPython's str internals: PEP 393 flexible representation (1-byte, 2-byte, 4-byte
 - The internal layout is an implementation detail and is NOT an encoding you can choose.
 - IT NEVER LEAKS INTO FILES.
 - PEP 393 was added in Python 3.3 (2012).
-- Memory overhead: a 1-byte-kind str is 49 bytes for 1 char.
-- `sys.getsizeof('a')` = 49 bytes. The expansion from Python 2 is 6 bytes.
+- Memory overhead: a 1-byte-kind str is 50 bytes for 1 char on 64-bit CPython 3.11 and earlier (42 from 3.12).
+- `sys.getsizeof('a')` = 50 bytes on 64-bit CPython 3.11 and earlier (42 from 3.12). A Python 2.7 `str` 'a' was 38 bytes.
 - [checked]
 
 ### Source 2: CPython unicodeobject C API
@@ -34,7 +34,7 @@ CPython's str internals: PEP 393 flexible representation (1-byte, 2-byte, 4-byte
 - The `utf8` attribute is lazily cached (not computed at creation).
 - The string has a trailing null char.
 - `PyUnicodeObject` has `kind` (1u), `shash` (hash), `length`.
-- In Python 3.11+, `PyUnicodeObject` is replaced by `PyASCIIObject`/`PyCompactUnicodeObject`/`PyUnicodeObject` hierarchy.
+- Since Python 3.3, `PyUnicodeObject` is split into `PyASCIIObject`/`PyCompactUnicodeObject`/`PyUnicodeObject` hierarchy.
 - The 2023 removal of `Py_UNICODE` — the API is now `Py_UCS4` (32-bit code points).
 - [checked]
 
@@ -44,16 +44,16 @@ CPython's str internals: PEP 393 flexible representation (1-byte, 2-byte, 4-byte
 - Reverse-engineered the layout showing actual bytes at runtime.
 - `latin1` kind uses 1 byte per char. UTF-8 is NOT used for O(1) indexing.
 - The 4-byte kind handles astral chars (emoji, non-BMP).
-- `str` in CPython 3.11+ uses a compact layout.
+- `str` in CPython 3.3+ uses a compact layout.
 - **Note:** the actual bytes at runtime show the kind, not UTF-8.
 - [checked]
 
 ### Source 4: Rushter — Python Strings & Memory
 **URL:** https://rushter.com/blog/python-strings-memory/ (search-verified)
 
-- `sys.getsizeof('')` = 49 bytes (C office 0-char string).
+- `sys.getsizeof('')` = 49 bytes on 64-bit CPython 3.11 and earlier (41 from 3.12).
 - `ctypes` can introspect the kind. `ctypes.c_char_p` reads the bytes.
-- 10GB ASCII + 1 emoji = x4 blowup (the 4-byte kind is 2x for BMP).
+- 10GB ASCII + 1 emoji = x4 blowup (the 4-byte kind; one BMP character gives the 2-byte kind, x2).
 - [checked]
 
 <figure class="dg">
@@ -86,9 +86,9 @@ CPython's str internals: PEP 393 flexible representation (1-byte, 2-byte, 4-byte
 ## The Internal Layout
 
 ```
-PyUnicodeObject (CPython 3.11+)
+PyUnicodeObject (CPython 3.3+)
 ├── kind: 1u  (1, 2, or 4 bytes per char)
-├── hash: -(i+h)  (cached or -1)
+├── hash: cached (-1 = not computed yet)
 └── length: n
 
 1-byte kind: Latin-1 (< 0x100)
@@ -121,9 +121,9 @@ PyUnicodeObject (CPython 3.11+)
 
 ## The Math
 
-- `sys.getsizeof('a')` = 49 bytes for C office 0-char string.
+- `sys.getsizeof('a')` = 50 bytes on 64-bit CPython 3.11 and earlier (42 from 3.12).
 - 10GB ASCII + 1 emoji = x4 blowup.
-- Python 2 str → Python 3 str: 6 bytes expansion.
+- 'a' as a Python 2.7 `str` → Python 3 `str`: 38 → 50 bytes (42 from 3.12).
 - The internal layout is an implementation detail. It IS NOT an encoding.
 
 ## The API

@@ -161,8 +161,8 @@ Codecademy — `topics/034-pytorch-dataloader/notes/codecademy-dataloader.md`
 
 ### Key facts confirmed from reading
 1. DataLoader is a layer between Dataset and model, handles batching/shuffling/multiprocessing. [official-docs]
-2. `batch_size` requires `collate_fn` (default is `default_collate`). `drop_last` is applied there. [official-docs]
-3. `num_workers` spins up `num_workers` subprocesses, one per dataset fetch. Gets recreated per iterator unless persistent. [dataloader-source]
+2. `batch_size` requires `collate_fn` (default is `default_collate`). `drop_last` is applied by `BatchSampler` (or by the fetcher for an `IterableDataset`), not by collation. [official-docs]
+3. `num_workers` spins up `num_workers` subprocesses, and each worker loads whole batches. They get recreated per iterator unless persistent. [dataloader-source]
 4. `pin_memory` only helps when data goes to GPU (page-locked memory for DMA). [official-docs]
 5. `prefetch_factor=2` (default) means 2 batches per worker loaded ahead. [official-docs]
 6. Head-of-line blocking: sync collation means one slow sample waits the whole batch. This is the real bottleneck. [minato]

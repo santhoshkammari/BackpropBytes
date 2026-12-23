@@ -13,7 +13,7 @@ Why NumPy is fast: the assembly line. Contiguous memory, no type checks, compile
 
 ## Deep reads
 
-### Source 1: arXiv — Array Programming with NumPy (Walt, Colbert, Varoquaux 2020)
+### Source 1: arXiv — Array Programming with NumPy (Harris et al. 2020)
 **URL:** https://pmc.ncbi.nlm.nih.gov/articles/PMC7759461/ (Nature 585(7825):357–362, 2020-09-16)
 
 - **The NumPy array:** "a data structure that efficiently stores and accesses multidimensional arrays... It consists of a pointer to memory, along with metadata used to interpret the data stored there, notably data type, shape and strides."
@@ -60,7 +60,7 @@ Why NumPy is fast: the assembly line. Contiguous memory, no type checks, compile
 ### Source 7: NumPy Memory Alignment
 **URL:** https://bandit.ai/... (search-verified)
 
-- Memory alignment: data buffers are aligned to cache line boundaries.
+- Memory alignment: data buffers are aligned for the dtype (for float64, addresses that are multiples of 8). They do not have to start on a cache-line boundary.
 - [checked]
 
 ### Source 8: Why NumPy Is Fast (blog)
@@ -138,11 +138,11 @@ NumPy:
 <figcaption>The Python loop pays four interpreter steps per item; NumPy pays one call, then a tight C loop over the buffer (sketch, not to scale).</figcaption>
 </figure>
 
-## The Three Leverage Points
+## The Four Leverage Points
 
 1. **Contiguous storage — cache locality.** A 64-byte cache line can carry 8 doubles, but only 1 value when chasing pointers. Wikipedia: iterating an array of element-size `k` on a cache line of `B` bytes costs `ceil(nk/B)` cache misses — a factor of `B/k` better than random access.
 2. **Compiled C loops.** No per-element type dispatch. `a + 1` is one call, interpreted once in C.
-3. **Vectorization (SIMD).** SSE/AVX2/AVX-512 process 4-8 values at once in one instruction. Only possible with contiguous, same-type data.
+3. **Vectorization (SIMD).** SSE/AVX2/AVX-512 process 2, 4 or 8 doubles at once in one instruction. Only possible with contiguous, same-type data.
 4. **BLAS.** Linear algebra offloaded to tuned libraries (OpenBLAS, MKL).
 
 <figure class="dg">
