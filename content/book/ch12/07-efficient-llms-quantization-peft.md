@@ -43,12 +43,14 @@ For fine-tuning, suitcase gets heavier. Need weights, gradients (same size), and
 
 weights    = 7B × 2 bytes  =  14 GB   (FP16)
 gradients  = 7B × 2 bytes  =  14 GB   (FP16)
-optimizer  = 7B × 8 bytes  =  56 GB   (FP32 master + 2 × FP32 moments)
+optimizer  = 7B × 8 bytes  =  56 GB   (2 × FP32 moments)
                               ─────────
 total                       ≈  84 GB
 
 # For a 70B model:  840 GB.  That’s eleven A100-80GB GPUs,
 # and we haven’t even counted activations yet.
+# Mixed precision also keeps an FP32 master copy of the weights:
+# 4 more bytes per parameter, 28 GB, so 112 GB for the 7B model.
 ```
 
 <figure class="dg">
@@ -62,7 +64,7 @@ total                       ≈  84 GB
 <path class="lw dash" d="M414,50 V104"/><text class="s wa" x="414" y="44" text-anchor="middle">A100: 80</text>
 <text class="s" x="49" y="124" text-anchor="middle">weights</text><text class="s m" x="49" y="140" text-anchor="middle">14</text>
 <text class="s" x="119" y="124" text-anchor="middle">grads</text><text class="s m" x="119" y="140" text-anchor="middle">14</text>
-<text class="s" x="294" y="124" text-anchor="middle">Adam optimizer state</text><text class="s m" x="294" y="140" text-anchor="middle">56 (FP32 master + 2 moments)</text>
+<text class="s" x="294" y="124" text-anchor="middle">Adam optimizer state</text><text class="s m" x="294" y="140" text-anchor="middle">56 (2 FP32 moments)</text>
 <text class="s wa" x="14" y="176">70B: 840 GB = eleven A100s,</text>
 <text class="s wa" x="14" y="194">before any activations</text>
 </svg>
@@ -186,7 +188,7 @@ This = **per-tensor quantization**, worst option. One scale factor for millions 
 
 **Per-group quantization** goes further: chop each row into groups of 128 consecutive values, each group gets own scale factor. 128 values sharing ruler = fine-grained enough for local weight distribution variations. Cost: one FP16 scale per 128 INT4 values — ~0.125 bits overhead per parameter. Theoretical 4.0 bits becomes ~4.125 effective bits.
 
-Group-128 = industry standard for 4-bit LLM quantization. No clean theoretical explanation for why 128 is magic number, but empirically hits sweet spot between quality and overhead. Every major method — GPTQ, AWQ, GGUF k-quant — defaults to it.
+Group-128 = industry standard for 4-bit LLM quantization. No clean theoretical explanation for why 128 is magic number, but empirically hits sweet spot between quality and overhead. GPTQ and AWQ checkpoints commonly use it. GGUF k-quants use smaller blocks: 16 or 32 weights, inside a super-block of 256.
 
 <figure class="dg">
 <svg viewBox="0 0 480 260" role="img" aria-label="Three grids show one weight matrix with one outlier. Per-tensor: one scale, every value shares the outlier's stretched scale. Per-channel: one scale per row, only the outlier's row suffers. Per-group: one scale per 128 values, only the outlier's group suffers.">
@@ -652,7 +654,7 @@ Power of this stuff. Not theoretical. Not premature optimization. Difference bet
 
 <details><summary>Answers</summary>
 
-1. Weights 14 GB (FP16) + gradients 14 GB (FP16) + optimizer 56 GB (FP32 master copy and two FP32 Adam moments, 8 bytes per parameter) is about 84 GB, before activations.
+1. Weights 14 GB (FP16) + gradients 14 GB (FP16) + optimizer 56 GB (two FP32 Adam moments, 8 bytes per parameter) is about 84 GB, before activations. An FP32 master copy of the weights, as in mixed precision, adds 28 GB.
 2. Scale = 1.05 / 7 = 0.15. Divide and round: [2, -5, 0, 7]. Dequantized it becomes [0.30, -0.75, 0.00, 1.05].
 3. Each group of 128 values gets its own scale, so one outlier cannot stretch the grid for millions of values. The cost is one FP16 scale per 128 INT4 values, about 0.125 extra bits, so 4.0 bits becomes about 4.125 effective bits.
 4. GPTQ rounds a weight and then adjusts the remaining unquantized weights to compensate, using the Hessian from a small calibration set. AWQ finds the about 1% salient channels from activations and scales those weights up before quantizing (and activations down), so they get finer resolution.

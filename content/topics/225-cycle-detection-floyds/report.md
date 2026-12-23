@@ -7,7 +7,7 @@
 
 ## What we are looking at
 
-**Floyd's Cycle Detection Algorithm** ("Tortoise and Hare," named after Robert W. Floyd, 1967) is the fast/slow-pointer algorithm that finds, in a linked list, (1) **whether a cycle exists** and (2) **the node where the cycle begins** — in O(n) time and O(1) space, with no extra data structures. It is also applicable to an **array** (LeetCode 287, Find the Duplicate Number) when the array can be read as a hidden linked list. This item is the *focused* deep-dive on cycle detection, sitting under item 224 (Fast and slow pointers, the general pattern); here the "different-speeds" pointers are put to their signature work: **the pointers' meeting is the answer.**
+**Floyd's Cycle Detection Algorithm** ("Tortoise and Hare," named after Robert W. Floyd, whom Donald Knuth credited in 1969; it is not in Floyd's own papers, https://en.wikipedia.org/wiki/Cycle_detection) is the fast/slow-pointer algorithm that finds, in a linked list, (1) **whether a cycle exists** and (2) **the node where the cycle begins** — in O(n) time and O(1) space, with no extra data structures. It is also applicable to an **array** (LeetCode 287, Find the Duplicate Number) when the array can be read as a hidden linked list. This item is the *focused* deep-dive on cycle detection, sitting under item 224 (Fast and slow pointers, the general pattern); here the "different-speeds" pointers are put to their signature work: **the pointers' meeting is the answer.**
 
 ## The two-phase algorithm
 
@@ -154,7 +154,7 @@ while True:
     slow2 = nums[slow2]
     if slow == slow2: return slow   # the duplicate
 ```
-It is the only approach that is O(n) time and O(1) space **without modifying the array** — the reason it is the intended solution (the other six approaches on the page — sorting, hash set, array, negative marking, binary search, bit manipulation — either mutate the array or cost O(n) space or worse).
+It is the only approach that is O(n) time and O(1) space **without modifying the array** — the reason it is the intended solution (the other six approaches on the page — sorting, hash set, array, negative marking, binary search, bit manipulation — either mutate the array, or cost O(n) space, or take longer: binary search is O(n log n) and bit counting makes about 32 passes).
 
 ## Pitfalls (the bugs that sink it)
 
@@ -166,7 +166,7 @@ It is the only approach that is O(n) time and O(1) space **without modifying the
 
 **NeetCode 287 (three, array-specific):**
 1. **Modifying the array** when not allowed (negative marking / in-place sort mutate).
-2. **Off-by-one index mapping** — values are [1,n] but indices are [0,n-1]; value n maps to index n-1.
+2. **Off-by-one index mapping** — `nums` has n+1 slots (indexes 0 to n) and values 1 to n. Floyd uses a value directly as the next index, so value n goes to index n. The marking and counting approaches use value − 1, so there value n maps to index n-1. Do not mix the two.
 3. **Meeting point ≠ duplicate** — the phase-1 meeting is not the duplicate; the duplicate is the phase-2 meeting (the cycle entry).
 
 ## Complexity
@@ -187,7 +187,6 @@ This is the **application** of the fast/slow pattern (item 224) to its canonical
 **Floyd's cycle detection is the two-pointer algorithm where the pointers' *meeting* is the answer: slow 1 step, fast 2 steps from the head; a meeting means a cycle exists, and resetting one pointer to the head and walking both at speed 1 makes them meet at the cycle's start — proven by the distance equation `2(x+y) = x+y+k(y+z)` ⇒ `x = (k-1)(y+z)+z`, where x (head→start) equals z (meeting→start) up to full loops, so both pointers cover the same x steps to the entrance.** The same algorithm runs on an **array** (LeetCode 287) when the array is a hidden linked list (index→value), where the cycle's entry **is the duplicate number**, giving O(n)/O(1) with no mutation. The four classic bugs: checking before moving (false cycle), missing the null check, returning the meeting point as the cycle start (it's inside, not at the entrance), and moving phase-2 pointers at the wrong speed.
 
 ## What is still missing
-- A **node-by-node worked trace** of phase 1 + phase 2 on a specific list (1→2→3→4→2) showing which node each pointer holds at each step and where the phase-2 walk converges. (Lab work.)
 - The **Remove loop** variant (named by cp-algorithms) and the **LeetCode 141 bool** solution as a distinct mini-problem. (Next lane.)
 - The next item: 226 onward.
 

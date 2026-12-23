@@ -12,7 +12,7 @@ Evaluate an arithmetic expression written in **Reverse Polish Notation (RPN)** (
 RPN is "a mathematical notation where operators come after their operands instead of between them" (AlgoMonster: https://algo.monster/liteproblems/150). The key rules:
 - Numbers (operands) are **pushed** onto a stack.
 - When an **operator** is encountered, it operates on the required number of values **from the stack**, and the result is pushed back.
-- For **subtraction and division, the order matters**: `a - b` means the *second-to-last popped* value minus the *last popped* value.
+- For **subtraction and division, the order matters**: `a - b` means the value popped *second* (the left operand) minus the value popped *first* (the top, the right operand).
 - Division **truncates toward zero** (e.g., `8 / -3 = -2`, not -3).
 
 ## Why a stack works (three reasons)
@@ -111,8 +111,8 @@ The **two subtleties** that sink RPN solutions are (a) **operand order** for the
 
 **AlgoMonster** (`["4","13","5","/","+"]` → `4 + (13/5) = 6`):
 - Push 4 → `[4]`; push 13 → `[4,13]`; push 5 → `[4,13,5]`
-- `/`: pop `13` (first), pop `5` (second); `13/5 = 2.6`; `int(2.6) = 2`; push → `[4,2]`
-- `+`: pop `4` (first), pop `2` (second); `4+2 = 6`; push → `[6]`
+- `/`: pop `5` (first, right), pop `13` (second, left); `13/5 = 2.6`; `int(2.6) = 2`; push → `[4,2]`
+- `+`: pop `2` (first), pop `4` (second); `4+2 = 6`; push → `[6]`
 - Return `6`. "This example demonstrates: how operands accumulate; how operators consume exactly two operands from the stack top; how intermediate results become operands; how division truncation works; why the final stack contains exactly one element."
 
 **sharooq** (`["1","2","+","3","*","4","-"]` → 5): Push 1 → `[1]`; push 2 → `[1,2]`; apply `+` → `[3]`; push 3 → `[3,3]`; apply `*` → `[9]`; push 4 → `[9,4]`; apply `-` → `[5]`. Final **5**.
@@ -302,24 +302,24 @@ for t in tokens:
     else:
         b = int(stack.pop()); a = int(stack.pop())
         exp = a + b if t == "+" else a - b if t == "-" else a * b if t == "*" else int(a / b)
-    stack.append(exp)
-return stack[0]
+        stack.append(exp)
+return int(stack[0])       # int() for an input of one number
 ```
-All three do the same work: push numbers, on an operator pop-left-pop-right-apply-push.
+All three do the same work: push numbers, on an operator pop the right operand, pop the left one, apply, push.
 
 ## Complexity
 
-**Time O(n)** — process each token exactly once (AlgoMonster / sharooq / AlgoMap). **Space O(n)** — worst case all tokens are numbers and sit on the stack at once (no operations to shrink it). Brute force doesn't really exist here (there's no "scan for the answer" baseline to beat — RPN is *already* evaluation-ready), but the two things a naive coder gets wrong are the operand order and the truncation, not the asymptotics.
+**Time O(n)** — process each token exactly once (AlgoMonster / sharooq / AlgoMap). **Space O(n)** — worst case all the numbers come first and sit on the stack at once (a valid input of n tokens has (n + 1) / 2 numbers). Brute force doesn't really exist here (there's no "scan for the answer" baseline to beat — RPN is *already* evaluation-ready), but the two things a naive coder gets wrong are the operand order and the truncation, not the asymptotics.
 
 ## Real-world relevance (why this problem exists)
 
-"Since RPN eliminates parentheses and always places the operator after its operands, we can process the expression left to right using a stack." The application framing (AlgoMap): "Evaluating expressions in postfix form is a classic stack-based problem that helps reinforce how expression parsing works. This technique is commonly used in **compiler design, calculator implementations, and parsing tools** where performance and operator precedence are essential." RPN is the notation the classic **shunting-yard** compiler trick (Dijkstra, 1967) *produces* for exactly this reason — no precedence, no parentheses, and a stack evaluates it in one linear pass. It's the notation behind RPN (Reverse Polish / postfix) calculators and the instruction set of stack-based virtual machines (the Java VM, PostScript).
+"Since RPN eliminates parentheses and always places the operator after its operands, we can process the expression left to right using a stack." The application framing (AlgoMap): "Evaluating expressions in postfix form is a classic stack-based problem that helps reinforce how expression parsing works. This technique is commonly used in **compiler design, calculator implementations, and parsing tools** where performance and operator precedence are essential." RPN is the notation the classic **shunting-yard** compiler trick (Dijkstra, 1961) *produces* for exactly this reason — no precedence, no parentheses, and a stack evaluates it in one linear pass. It's the notation behind RPN (Reverse Polish / postfix) calculators and the instruction set of stack-based virtual machines (the Java VM, PostScript).
 
 ## The pitfalls (the bugs that sink submitted solutions)
 
 | # | Bug (source) | Failure | Fix |
 |---|---|---|---|
-| 1 | **Operand order reversed** (AlgoMonster #1, #3) | `["5","2","-"]` → `2-5=-3` instead of `5-2=3` | `op(left, right)` where left = second-to-last popped |
+| 1 | **Operand order reversed** (AlgoMonster #1, #3) | `["5","2","-"]` → `2-5=-3` instead of `5-2=3` | `op(left, right)` where left = the value popped second |
 | 2 | **One-line pop with side effects** (AlgoMonster #3) | `op(pop(), pop())` — arg-eval order gives `op(right, left)` | Pop into named `b` (right) then `a` (left); apply `a op b` |
 | 3 | **Division floor instead of truncation** (AlgoMonster #2, sharooq) | `a // b` rounds to −∞: `-7//3 = -3` (should be `-2`); `-3//2 = -2` (should be `-1`) | `int(a / b)` (truncate toward zero) or `ceil`/`floor` on sign |
 | 4 | **Negative number tokens** (AlgoMonster #4) | `int(token)` works but is unclear / fragile for `"-5"` | Explicit `if token in operators: ... else: push int(token)` |
@@ -327,10 +327,10 @@ All three do the same work: push numbers, on an operator pop-left-pop-right-appl
 
 ## The single fact
 
-**Reverse Polish Notation (postfix) evaluation is the purest stack application: push each number, and on each operator pop the two most recent operands (left = second-to-last, right = top), apply `left op right`, and push the result — because RPN places operators *after* their operands, every operator's operands are already on the top of the stack, and the final answer is the single remaining element. Two subtleties do all the work: (a) operand **order** for the non-commutative `-` and `/` (the left operand is the *second-to-last* popped, so pop into `a`=right then `b`=left and apply `b op a` — or `pop(-2), pop(-1)`), and (b) division **truncates toward zero**, not floors (so `int(a/b)`, never `//`, since `-3//2=-2` but truncation gives `-1`). It runs O(n) time / O(n) space and is the notation behind RPN calculators, the shunting-yard compiler trick, and stack-based VMs — the reason the stack "helps us easily keep track of the values needed for each operation." It's the sibling of 215 (valid parentheses, the *parsing* side of expressions) and 216 (min stack, the *query* side): all three are "a stack that remembers state and answers a query in O(1) or O(n) via its top."**
+**Reverse Polish Notation (postfix) evaluation is the purest stack application: push each number, and on each operator pop the two most recent operands (right = top, left = the one below it), apply `left op right`, and push the result — because RPN places operators *after* their operands, every operator's operands are already on the top of the stack, and the final answer is the single remaining element. Two subtleties do all the work: (a) operand **order** for the non-commutative `-` and `/` (the left operand is the one popped *second*, so pop into `a`=right then `b`=left and apply `b op a` — or `pop(-2), pop(-1)`), and (b) division **truncates toward zero**, not floors (so `int(a/b)`, never `//`, since `-3//2=-2` but truncation gives `-1`). It runs O(n) time / O(n) space and is the notation behind RPN calculators, the shunting-yard compiler trick, and stack-based VMs — the reason the stack "helps us easily keep track of the values needed for each operation." It's the sibling of 215 (valid parentheses, the *parsing* side of expressions) and 216 (min stack, the *query* side): all three are "a stack that remembers state and answers a query in O(1) or O(n) via its top."**
 
 ## What is still missing
-- The **shunting-yard algorithm** (infix → postfix conversion, Dijkstra's 1967 trick) — the *other* direction of the RPN pipeline; named as real-world relevance, not implemented. (Lab / follow-up.)
+- The **shunting-yard algorithm** (infix → postfix conversion, Dijkstra's 1961 trick) — the *other* direction of the RPN pipeline; named as real-world relevance, not implemented. (Lab / follow-up.)
 - **Infix evaluation with a stack** (the general case where you *do* need a stack plus precedence rules) — out of scope; RPN is the stack-friendly form. (Lab work.)
 - A **Java VM / PostScript** concrete example of stack-based evaluation (named in the real-world framing, not coded). (Lab work.)
 - The next item: 218 onward.

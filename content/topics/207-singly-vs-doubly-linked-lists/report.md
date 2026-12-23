@@ -132,11 +132,12 @@ Insertion *after* a node is O(1) (you have the node). Insertion/deletion *before
 
 **Doubly** (from https://en.wikipedia.org/wiki/Doubly_linked_list):
 ```
+// with a dummy node at each end, so node.prev and node.next are never null
 remove(node):                // works from ANY node's address
     node.prev.next  := node.next
     node.next.prev  := node.prev
 insertBefore(node, newNode): // symmetric, O(1), from the node alone
-    newNode.prev  := node
+    newNode.prev  := node.prev
     newNode.next  := node
     node.prev.next := newNode
     node.prev     := newNode
@@ -161,7 +162,7 @@ Insertion and deletion are **O(1) from any node** because the node knows both ne
 **When to pick which:**
 - **Singly** when you only walk forward (most lists, queues-as-linked-lists, persistent/immutable data, tail-sharing, simple recursive algorithms). "Linear singly linked lists also allow **tail-sharing** ... the use of a common final portion of sub-list as the terminal portion of two different lists. ... This is not true with the other variants." (Wikipedia)
 - **Doubly** when you need bidirectional access or O(1) delete/insert *given a node* (OS process/thread lists — "Many modern operating systems use doubly linked lists to maintain references to active processes, threads" — LRU caches, in-place edits where you already hold the node).
-- **Neither / array** when you need random access or small data (characters/bools) — "linked lists allow only sequential access... another disadvantage is the extra storage needed for references, which often makes them impractical for lists of small data items such as characters or Boolean values, because the storage overhead for the links may exceed by a factor of two or more the size of the data." (Wikipedia). The complexity table: linked list insert/delete at a *known* point = Θ(1), but peek/index = Θ(n), excess space Θ(n) — vs. dynamic array O(1) peek, O(1) amortized end-append, O(n) middle insert + O(1) space.
+- **Neither / array** when you need random access or small data (characters/bools) — "linked lists allow only sequential access... another disadvantage is the extra storage needed for references, which often makes them impractical for lists of small data items such as characters or Boolean values, because the storage overhead for the links may exceed by a factor of two or more the size of the data." (Wikipedia). The complexity table: linked list insert/delete at a *known* point = Θ(1), but peek/index = Θ(n), excess space Θ(n) — vs. dynamic array O(1) peek, O(1) amortized end-append, O(n) middle insert, and excess space Θ(n) too (the spare slots).
 
 <figure class="dg">
 <svg viewBox="0 0 460 226" role="img" aria-label="List 1 is X, Y, C, D. List 2 is P, C, D. Both lists share the tail C, D. In a doubly list, C.prev could point to only one of Y or P.">

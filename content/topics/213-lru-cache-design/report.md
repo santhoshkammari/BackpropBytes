@@ -201,7 +201,7 @@ class LRUCache:
 The four core operations (Final Round AI):
 1. **`get(key)`** — hash-map lookup; miss → `-1`; hit → `remove` + `insert` at MRU, return value.
 2. **`put(key, value)`** — if exists, `remove` its node; create new node, `insert` at MRU, store in hash map; if over capacity, remove `left.next` (LRU) from both list and hash map.
-3. **`remove(node)`** — "Update the prev and next pointers of the node's neighbors to bypass the node" (`node.prev.next = node.next; node.next.prev = node.prev`) — four pointer assignments.
+3. **`remove(node)`** — "Update the prev and next pointers of the node's neighbors to bypass the node" (`node.prev.next = node.next; node.next.prev = node.prev`) — two pointer assignments.
 4. **`insert_at_head(node)`** — "The head.next.prev assignment must happen before the head.next assignment, or you lose the reference to the current first node." Order matters.
 
 <figure class="dg">
