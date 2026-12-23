@@ -29,7 +29,7 @@ The BOM (byte order mark) is U+FEFF. It appears at the start of a byte sequence.
 - Its name "BOM" is misleading: it's a "byte order mark" (EOF/BOM marker), not a byte-order hint for UTF-8.
 - **UTF-8:** U+FEFF appears as `EF BB BF` at the beginning of a byte sequence. It's a signature, not an endianness hint.
 - **UTF-16:** FE FF = big-endian, FF FE = little-endian.
-- **UTF-32:** FF FE 00 00 = big-endian, 00 00 FE FF = little-endian.
+- **UTF-32:** 00 00 FE FF = big-endian, FF FE 00 00 = little-endian.
 - A BOM in a UTF-16/UTF-32 stream indicates the byte order.
 - A BOM in a UTF-8 stream is a signature. It has no byte order.
 - Writing the BOM is optional. Overwriting the BOM with "+0" is discouraged (loss of the signature).
@@ -48,7 +48,7 @@ The BOM (byte order mark) is U+FEFF. It appears at the start of a byte sequence.
 **URL:** https://docs.python.org/3/library/codecs.html
 
 - `codecs.BOM_UTF8` = `b'\xef\xbb\xbf'`. `codecs.BOM_UTF16_BE` = `b'\xfe\xff'`. `codecs.BOM_UTF16_LE` = `b'\xff\xfe'`.
-- `utf-8-sig` codec: decodes the BOM if present, encodes the BOM if it's not there.
+- `utf-8-sig` codec: skips the BOM on decode if present, and always writes a BOM on encode.
 - **The "no, there is no BOM in the middle" rule:** A BOM can only appear at the start.
 - `U+FEFF` is a nonspacing character after the first character in a text. It has meaning only as a signature.
 - [checked]
@@ -59,7 +59,7 @@ The BOM (byte order mark) is U+FEFF. It appears at the start of a byte sequence.
 - The BOM is U+FEFF in all encodings.
 - UTF-8 BOM: `EF BB BF`.
 - UTF-16 BOM: `FE FF` (big-endian), `FF FE` (little-endian).
-- UTF-32 BOM: `FF FE 00 00` (big-endian), `00 00 FE FF` (little-endian).
+- UTF-32 BOM: `00 00 FE FF` (big-endian), `FF FE 00 00` (little-endian).
 - BOM is used to identify the endianness of a byte stream.
 - In UTF-8, the BOM is mostly unnecessary. It's a signature, not a byte-order hint.
 - Old Mac and Unicode 1.0 compatibility: some tools wrote U+FEFF as the first character in a file (list style).
@@ -69,8 +69,8 @@ The BOM (byte order mark) is U+FEFF. It appears at the start of a byte sequence.
 **URL:** https://docs.python.org/3/library/codecs.html#codec-drivers
 
 - `utf-8-sig`: reads are decoded skipping the BOM; writes encode the BOM.
-- `utf-16`, `utf-16-be`, `utf-16-le` have natural byte order markers.
-- `utf-32`, `utf-32-be`, `utf-32-le` have natural byte order markers.
+- `utf-16` writes a BOM on encode and reads it on decode. `utf-16-be` and `utf-16-le` fix the byte order, so they do neither.
+- `utf-32`, `utf-32-be` and `utf-32-le` work the same way.
 - The `BOM_UTF8`, `BOM_UTF16`, `BOM_UTF32` constants are the encoded signatures.
 - `utf-8-sig` is used for encoding size (the BOM is 3 extra bytes).
 - **The "sig" codec always adds the BOM on write.**
@@ -105,8 +105,8 @@ The BOM (byte order mark) is U+FEFF. It appears at the start of a byte sequence.
 | UTF-8 | `EF BB BF` | None (signature) |
 | UTF-16 BE | `FE FF` | Big-endian |
 | UTF-16 LE | `FF FE` | Little-endian |
-| UTF-32 BE | `FF FE 00 00` | Big-endian |
-| UTF-32 LE | `00 00 FE FF` | Little-endian |
+| UTF-32 BE | `00 00 FE FF` | Big-endian |
+| UTF-32 LE | `FF FE 00 00` | Little-endian |
 
 ## The Truths
 
@@ -122,7 +122,7 @@ The BOM (byte order mark) is U+FEFF. It appears at the start of a byte sequence.
 - `codecs.BOM_UTF16_BE` → `b'\xfe\xff'`
 - `codecs.BOM_UTF16_LE` → `b'\xff\xfe'`
 - `utf-8-sig` codec: decode skips BOM, encode adds BOM.
-- Reading a file with a BOM: `open('f.txt', 'r', encoding='utf-8-sig')` or `open('f.txt', 'rb', encoding='utf-8')` then check `leading 3 bytes == EF BB BF`.
+- Reading a file with a BOM: `open('f.txt', 'r', encoding='utf-8-sig')` or `open('f.txt', 'rb')` then check `leading 3 bytes == EF BB BF`.
 
 ## Next targets
 

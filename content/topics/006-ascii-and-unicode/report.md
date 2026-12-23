@@ -28,7 +28,7 @@ ASCII: 128 characters (0-127), the American standard for information interchange
 - Unicode is a character encoding standard. It covers 1,112,064 valid code points.
 - Code points range from U+0000 to U+10FFFF.
 - The Unicode Standard defines characters for all modern scripts and historic scripts.
-- UTF-8 is the most common encoding. UTF-16/UTF-32 exist for fixed-width needs.
+- UTF-8 is the most common encoding. UTF-32 is the fixed-width one. UTF-16 is variable-width.
 - The Unicode Consortium maintains the standard.
 - [checked]
 
@@ -47,7 +47,7 @@ ASCII: 128 characters (0-127), the American standard for information interchange
 - A code point is a number. A character is an abstract entity.
 - `chr(0x6D)` → 'm', `ord('m')` → 109.
 - The internal representation is an implementation detail. It never leaks into files.
-- Unicode has near-universal coverage but is not complete — 1.3 million code points remain unassigned.
+- Unicode has near-universal coverage but is not complete — more than 800,000 code points remain unassigned.
 - [checked]
 
 ---
@@ -59,7 +59,7 @@ ASCII: 128 characters (0-127), the American standard for information interchange
 | ASCII | 7-bit, 128 chars | Basic Latin |
 | Unicode | 21-bit, 1,112,064 code points | Universal |
 | UTF-8 | Variable-width, 1-4 bytes | Encoding of Unicode |
-| UTF-16 | Fixed-width, 2 or 4 bytes | Encoding of Unicode |
+| UTF-16 | Variable-width, 2 or 4 bytes | Encoding of Unicode |
 | UTF-32 | Fixed-width, 4 bytes | Encoding of Unicode |
 
 <figure class="dg">
@@ -76,15 +76,15 @@ ASCII: 128 characters (0-127), the American standard for information interchange
 2. Latin-1 (1980s): 8-bit, 256 characters. Added accented letters.
 3. Unicode (1991): 16-bit, 65,536 code points. Universal.
 4. UTF-8 (1992): Variable-width, 1-4 bytes. ASCII-compatible.
-5. Python 3 (2010): `str` = Unicode code points. UTF-8 default.
+5. Python 3 (2008): `str` = Unicode code points. UTF-8 default.
 
 ## The Code Point Math
 
 - ASCII: 0–127 (128 chars)
-- Unicode: 0–1,112,064 (1.1M code points)
-- 17 planes × 65,536 = 1,114,112. Surrogates remove 2,048. Emoji in planes 1-16.
+- Unicode: 0–1,114,111 (1.1M code points)
+- 17 planes × 65,536 = 1,114,112. Surrogates remove 2,048. Most emoji are in plane 1.
 - `chr(0x1F600)` → 😀 (the grinning face emoji)
-- `ord('😀')` → 127,744
+- `ord('😀')` → 128,512
 
 <figure class="dg">
 <svg viewBox="0 0 480 300" role="img" aria-label="Unicode has 17 planes of 65,536 code points. Plane 0 holds ASCII, Latin-1 and the 2,048 surrogates. 17 times 65,536 minus 2,048 gives 1,112,064 valid code points. U+1F600 is in plane 1.">

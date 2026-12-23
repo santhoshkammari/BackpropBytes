@@ -18,10 +18,10 @@ Python 3.10/3.11/3.12/3.13 ship major features that changed how you write Python
 
 - **PEP 695: Type parameter syntax** — New compact `def max[T](args: Iterable[T]) -> T` syntax for generic classes/functions, plus a new `type` statement for type aliases (`type Point = tuple[float, float]`). Introduces "annotation scope" semantics. [checked]
 - **PEP 701: f-strings formalization** — f-strings can now reuse nested quotes, span multiple lines, contain comments and backslashes/unicode escapes. Error messages became more precise (thanks to the PEG parser). [checked]
-- **PEP 684: Per-interpreter GIL** — Sub-interpreters can now have their own GIL, enabling multi-core execution. Only C API available in 3.12; Python API anticipated in 3.13. [checked]
+- **PEP 684: Per-interpreter GIL** — Sub-interpreters can now have their own GIL, enabling multi-core execution. Only C API available in 3.12; the Python API came in 3.14 (PEP 734). [checked]
 - **PEP 669: Low impact monitoring** — New `sys.monitoring` API for profilers/debuggers with near-zero overhead, covering calls, returns, lines, exceptions, jumps. [checked]
 - **PEP 688: Buffer protocol from Python** — `collections.abc.Buffer` ABC; classes implementing `__buffer__()` usable as buffer types. [checked]
-- **PEP 709: Comprehension inlining** — List/dict/set comprehensions no longer create a separate function object. Up to 2x faster. Behavior changes: no separate frame in tracebacks, comprehension locals merge with function locals. [checked]
+- **PEP 709: Comprehension inlining** — List/dict/set comprehensions no longer create a separate function object. Up to 2x faster. Behavior changes: no separate frame in tracebacks, `locals()` inside a comprehension also shows the outer variables. [checked]
 - **Improved error messages** — `Did you mean` suggestions for NameError, ImportError (suggesting available names from module), SyntaxError (e.g. `import x from y` → `from y import x`), and self-attribute suggestions in methods. [checked]
 - **Typing: PEP 692** (TypedDict for `**kwargs`), **PEP 698** (`@typing.override` decorator). [checked]
 - **Removals** — `distutils` removed, `asynchat`/`asyncore`/`imp` removed, many legacy modules deprecated (PEP 594), `wstr` removed from Unicode objects (PEP 623). [checked]
@@ -95,17 +95,17 @@ Python 3.10/3.11/3.12/3.13 ship major features that changed how you write Python
 **URL:** https://docs.python.org/3.13/whatsnew/3.10.html
 
 - **Structural pattern match** — `match/case` statements. [checked]
-- **`X | Y` unions** — Type hints use builtin generics: `list[int]`, `X | Y` for unions. [checked]
-- **PEP 626: Precise line numbers in tracebacks** — Better SyntaxErrors. [checked]
-- **Improved error messages** — `did_you_mean` for function arguments and variables. [checked]
+- **`X | Y` unions** (PEP 604) — `X | Y` for unions in type hints; builtin generics like `list[int]` came earlier, in 3.9 (PEP 585). [checked]
+- **PEP 626: Precise line numbers** — reliable line numbers for debuggers, profilers and coverage tools. [checked]
+- **Improved error messages** — better SyntaxErrors, and `Did you mean` for attribute names and variables. [checked]
 
 ### Source 4: Python 3.13 What's New
 **URL:** https://docs.python.org/3.13/whatsnew/3.13.html
 
 - **PEP 703: free-threaded CPython** — Experimental GIL-disabled mode; executable `python3.13t`, extensions opt in via `Py_mod_gil`, `PYTHON_GIL=0` enables at runtime. [checked]
-- **PEP 744: experimental JIT compiler** — hot Tier 1 bytecode → Tier 2 IR "micro-ops" → optimization passes → copy-and-patch machine code; build with `--enable-experimental-jit`, enable at runtime with `PYTHON_JIT=1`. [checked]
+- **PEP 744: experimental JIT compiler** — hot Tier 1 bytecode → Tier 2 IR "micro-ops" → optimization passes → copy-and-patch machine code; build with `--enable-experimental-jit`, turn it off at runtime with `PYTHON_JIT=0` (a `yes-off` build needs `PYTHON_JIT=1`). [checked]
 - **PEP 667: defined mutation semantics for `locals()`** — optimized scopes return snapshots; `exec()`/`eval()` changes only visible with explicit namespace; debuggers use `FrameType.f_locals` write-through proxy. [checked]
-- **Type-parameter defaults (PEP 696)** — `TypeVar`, `ParamSpec`, `TypeVarTuple` defaults. **`typing.TypeIs` (PEP 702)** — alternative to `TypeGuard`. **`typing.ReadOnly` (PEP 705)** — read-only TypedDict items. [checked]
+- **Type-parameter defaults (PEP 696)** — `TypeVar`, `ParamSpec`, `TypeVarTuple` defaults. **`typing.TypeIs` (PEP 742)** — alternative to `TypeGuard`. **`typing.ReadOnly` (PEP 705)** — read-only TypedDict items. [checked]
 - **`copy.replace()`** — modify immutable objects (namedtuples, dataclasses, `date`/`datetime`, classes with `__replace__`). [checked]
 - **Color in tracebacks and REPL** — `PYTHON_COLORS`/`NO_COLOR`/`FORCE_COLOR` control. [checked]
 - **`dbm.sqlite3`** — new default `dbm` backend. **`__static_attributes__`** — tracks `self.X` attributes (class specialization). **`__firstlineno__`** — first line of class definition. [checked]
@@ -144,9 +144,9 @@ Python 3.10/3.11/3.12/3.13 ship major features that changed how you write Python
 ## The pattern
 
 Every release cycles the same thing: **speed** (C faster, faster startup) + **syntax** (new language features) + **dedup** (removing old API). The 2026-2027 era is defined by:
-1. **3.10** — `match/case`, union types, precise tracebacks
-2. **3.11** — F-strings, exception groups, 10-60% speedup, `tomllib`
-3. **3.12** — Type parameters, f-strings formalized, per-interpreter GIL, comprehensions inlined, comprehension `str` deleted
+1. **3.10** — `match/case`, union types, precise line numbers
+2. **3.11** — Exception groups, fine-grained tracebacks, 10-60% speedup, `tomllib`
+3. **3.12** — Type parameters, f-strings formalized, per-interpreter GIL, comprehensions inlined, legacy `wstr` string field removed
 4. **3.13** — Free-threading (`python3.13t`), JIT, `copy.replace()`
 
 ## What is still missing

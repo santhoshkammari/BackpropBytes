@@ -17,8 +17,8 @@
 **URL:** https://peps.python.org/pep-0557/
 
 - **Motivation:** `__init__` with 5-15 fields, repeated in every model class — the boilerplate reducer.
-- **`@dataclass`** with flags: `eq` (generate `__eq__`/`__ne__`), `order` (`__lt__`, `__le__`, `__gt__`, `__ge__`), `unsafe_hash` (generate `__hash__`), `frozen` (write properties via `__setattr__`), `slots` (`__slots__` emitted).
-- **`__init__` generation:** fields in field order, defaults after non-defaults; `@dataclass` assigns to the instance via `setattr`.
+- **`@dataclass`** with flags: `eq` (generate `__eq__`), `order` (`__lt__`, `__le__`, `__gt__`, `__ge__`), `unsafe_hash` (generate `__hash__`), `frozen` (assigning to a field raises `FrozenInstanceError`), `slots` (`__slots__` emitted).
+- **`__init__` generation:** fields in field order, defaults after non-defaults; the generated `__init__` uses plain `self.x = x` (`object.__setattr__` when `frozen=True`).
 
 <figure class="dg">
 <svg viewBox="0 0 500 250" role="img" aria-label="@dataclass reads the annotated fields x: int and y: int = 0 of class Point and writes __init__(self, x, y=0), a __repr__ giving Point(x=1, y=0), an __eq__ that compares (x, y), and sets __hash__ to None because eq is on and frozen is off.">
@@ -40,13 +40,13 @@
 </figure>
 
 - **`dataclasses.fields()`, `asdict()`, `astuple()`** — introspection utilities.
-- **`@dataclass_transform`** (PEP 681) — the declaration-side hook: declare your class as dataclass-like without `@dataclass`. **Became the protocol used by Django/SQAlchemy/FastAPI** (Pydantic's dataclass_transform machinery).
+- **`@dataclass_transform`** (PEP 681) — the declaration-side hook: declare your class as dataclass-like without `@dataclass`. **Used by attrs, Pydantic (so also by FastAPI models) and SQLAlchemy.**
 - Non-default fields must come before default fields (`field(init=True)`). [checked]
 
 ### Source 2: Python 3.15.1 docs — `dataclasses` (official)
 **URL:** https://docs.python.org/3.15/library/dataclasses.html
 
-- `@dataclass` generates `__init__`, `__repr__`, `__eq__`, `__hash__` (when `eq` is on).
+- `@dataclass` generates `__init__`, `__repr__`, `__eq__`; with `eq` on and `frozen` off it sets `__hash__` to `None` (a hash is written only for `frozen=True` or `unsafe_hash=True`).
 - `field(...)` with `init`, `default`, `default_factory`, `compare`, `hash`, `metadata`.
 - `dataclasses.fields` returns `Field` objects; `asdict`/`astuple` do deep copies (deep copies of nested structs).
 - `@dataclass(slots=True)` — emits `__slots__` so instances don't get a `__dict__`.
@@ -83,7 +83,7 @@
 ### Source 4: Python docs — typing Protocol classes (3.15.1)
 **URL:** https://docs.python.org/3/library/typing.html#typing.Protocol
 
-- Built-in `Supports*` protocols: `SupportsAbs`, `SupportsBytes`, `SupportsClose`, `SupportsFloat`, `SupportsInt`, `SupportsIndex`, `SupportsLen`, `SupportsRound`, `SupportsRevealType`.
+- Built-in `Supports*` protocols: `SupportsAbs`, `SupportsBytes`, `SupportsComplex`, `SupportsFloat`, `SupportsIndex`, `SupportsInt`, `SupportsRound`.
 - `@runtime_checkable` = presence-only check.
 
 <figure class="dg">
@@ -105,21 +105,21 @@
 <figcaption>A runtime-checkable protocol only tests that the names exist, so an int named close still passes.</figcaption>
 </figure>
 
-- Python 3.15: calling `isinstance()`/`issubclass()` on non-runtime_checkable protocols → **TypeError** (deprecated, will be removed in 3.20).
-- Protocol classes can be generic; `Protocol.get_protocol_members()` introspects them. [checked]
+- Python 3.15: `isinstance()`/`issubclass()` on an undecorated protocol that inherits from a `@runtime_checkable` one is deprecated, and will throw a `TypeError` in 3.20. Other undecorated protocols already throw it.
+- Protocol classes can be generic; `typing.get_protocol_members()` introspects them. [checked]
 
 ### Source 5: PEP 681 — Dataclass transforms
 **URL:** https://peps.python.org/pep-0681/
 
-- `@dataclass_transform` — declare on your class/function decorations to say "this class is dataclass-like" — used by **Django models, SQLAlchemy declarative, Pydantic**.
-- Emitted by tooling (mypy/pyright) to synthesize constructors.
+- `@dataclass_transform` — declare on your class/function decorations to say "this class is dataclass-like" — used by **attrs, SQLAlchemy declarative dataclasses, Pydantic**.
+- Read by type checkers (mypy/pyright) to synthesize constructors.
 - Practical statement: **the real protocol usage today is in the data-model machinery (class transforms), while `typing.Protocol` is used for developer-facing API acceptance.** [checked]
 
 ### Source 6: Real Python — Dataclasses guide
 **URL:** https://realpython.com/python-data-classes/
 
-- `@dataclass` generates `__init__`/`__repr__`/`__eq__`/`__hash__`.
-- `@frozen` — immutable instances (write-protected, uses `__setattr__`).
+- `@dataclass` generates `__init__`/`__repr__`/`__eq__`; `__hash__` is `None` by default (written for `frozen=True` or `unsafe_hash=True`).
+- `@dataclass(frozen=True)` — read-only fields (the generated `__setattr__` raises).
 - `@dataclass(slots=True)` — zero `__dict__` (memory + speed), but no dynamic attributes.
 - Comparison: namedtuple (fields by position, no methods), class (full control, all boilerplate). [checked]
 
@@ -141,7 +141,7 @@
 **URL:** https://luke-jv.com/attrs (search-verified)
 
 - `@define/@frozen` attribute in the attrs library; the de facto predecessor to `@dataclass`.
-- `@define` → dynamic `__init__`/`__eq__`, no slots; `@frozen` → immutable.
+- `@define` → generated `__init__`/`__eq__`, with slots by default; `@frozen` → immutable.
 - Comparison to `@dataclass`: attrs predates, `@dataclass` standardized, `@dataclass(slots=True)` bridges the memory gap. [checked]
 
 ### Source 10: Stack Overflow — dataclass vs namedtuple
@@ -182,8 +182,8 @@
 |---------|-----------|---------|
 | `__init__` | field order, defaults after non-defaults | Constructor boilerplate |
 | `__repr__` | `ClassName(a=1, b=2)` | Debugging |
-| `__eq__` | `__eq__` + `__ne__` | Comparison |
-| `__hash__` | `unsafe_hash=True` | Dict/set use |
+| `__eq__` | `__eq__` only (`!=` is derived) | Comparison |
+| `__hash__` | `frozen=True` or `unsafe_hash=True` | Dict/set use |
 | `__slots__` | `slots=True` | Memory |
 | `__post_init__` | user hook | Validation |
 
@@ -209,7 +209,7 @@
 <figcaption>With the default flags the path ends at __hash__ = None; frozen=True or unsafe_hash=True gives a hash.</figcaption>
 </figure>
 
-**Frogue:** `@dataclass_transform` (PEP 681) — declare your own class as dataclass-like; Django/SQAlchemy/FastAPI use **Pydantic's dataclass_transform machinery**, not `typing.Protocol` directly.
+**Frogue:** `@dataclass_transform` (PEP 681) — declare your own class as dataclass-like; attrs, Pydantic and SQLAlchemy each use it on their own classes or decorators.
 
 ### `typing.Protocol` (PEP 544)
 
@@ -223,7 +223,7 @@
 
 ## Notable finding
 
-FastAPI/SQAlchemy/Django don't use `typing.Protocol` in their core: they run on **Pydantic's dataclass-transform machinery (`dataclass_transform` per PEP 681)**, which is how mypy/pyright synthesize their constructors without checker plugins. Protocol usage stays in developer-facing API corners (accepting any object with a shape, `Iterable`-style checks), while dataclass-transform covers the data-model machinery.
+attrs, Pydantic and SQLAlchemy each mark their own classes or decorators with **`dataclass_transform` (PEP 681)**. This is how mypy/pyright synthesize their constructors without checker plugins. FastAPI gets it through its Pydantic models. Protocol usage stays in developer-facing API corners (accepting any object with a shape, `Iterable`-style checks), while dataclass-transform covers the data-model machinery.
 
 ## What is still missing
 

@@ -106,7 +106,7 @@ A `list` in Python is a C array of `PyObject*` pointers with a head-reserved but
 | Append at end | O(1) amortized | Every day |
 | Insert/pop at start | O(n) | `collections.deque` |
 | `l = l + [x]` in a loop | O(n²) copy per step | `+=` / `extend` |
-| `list.insert(k, x)` mid-list | O(n) shift | Use deque for the middle |
+| `list.insert(k, x)` mid-list | O(n) shift | Collect the items and build the list once (a deque is also O(n) in the middle) |
 
 <figure class="dg">
 <svg viewBox="0 0 460 290" role="img" aria-label="insert(0, x) on a list holding a, b, c, d, e moves all five items one slot right before writing x into slot 0. append(x) writes x into the first spare slot and moves nothing.">
@@ -150,7 +150,7 @@ A `list` in Python is a C array of `PyObject*` pointers with a head-reserved but
 <figcaption>Inserting at the front shifts every item one slot right; appending only fills the next spare slot.</figcaption>
 </figure>
 
-The hidden cost is memory: 1.125× amortized over-allocation means ~6.25% average overhead, growing to ~11% worst case. For 100k-element lists that is ~500 bytes/element wasted — the trade that pays for O(1) appends.
+The hidden cost is memory: 1.125× amortized over-allocation means ~6.25% average overhead, growing to ~11% worst case. For 100k-element lists that is ~0.5 bytes/element wasted — the trade that pays for O(1) appends.
 
 ## Source list
 

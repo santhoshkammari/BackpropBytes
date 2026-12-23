@@ -7,7 +7,7 @@
 
 ## What we are looking at
 
-The modern tokenization methods: BPE (Byte-Pair Encoding), WordPiece, Unigram, SentencePiece. They convert text to byte sequences. The pipeline: text → tokens → tokens → numbers. This is where encoding and decoding meet NLP.
+The modern tokenization methods: BPE (Byte-Pair Encoding), WordPiece, Unigram, SentencePiece. They convert text to token ids. The pipeline: text → tokens → ids (numbers). This is where encoding and decoding meet NLP.
 
 ---
 
@@ -17,10 +17,10 @@ The modern tokenization methods: BPE (Byte-Pair Encoding), WordPiece, Unigram, S
 **URL:** https://huggingface.co/docs/transformers/en/tokenizer_summary (search-verified)
 
 - BPE: splits by high-frequency bytes. Byte-level BPE: 256 base vocab.
-- WordPiece: splits by best-first matching. `##`-prefix scheme for subwords.
+- WordPiece: splits by greedy longest-match-first. `##`-prefix scheme for subwords.
 - Unigram: uses a unigram language model for token splitting.
-- SentencePiece: wordPiece-like but on raw text (no preprocessing).
-- **Byte-level BPE:** `s` + `b` = 256 base vocab (from HuggingFace).
+- SentencePiece: applies BPE or Unigram to raw text (no pre-tokenization).
+- **Byte-level BPE:** 256 base vocab, one token per byte (from HuggingFace).
 - The tokenizer output in F: `tokens` → `ModelInputNumbers`.
 - [checked]
 
@@ -31,7 +31,7 @@ The modern tokenization methods: BPE (Byte-Pair Encoding), WordPiece, Unigram, S
 - WordPiece: `##word` tokens.
 - Unigram: statistical splitting.
 - SentencePiece: treats text as one stream.
-- **The "tokenize to bytes" rule:** BPE is bytes-based. This means the tokenizer output is actually byte sequences.
+- **The "tokenize to bytes" rule:** byte-level BPE starts from bytes. The tokenizer output is token ids, and each id stands for a byte sequence.
 - [checked]
 
 ### Source 3: Fast BPE — Byte Level BPE
@@ -126,11 +126,11 @@ The modern tokenization methods: BPE (Byte-Pair Encoding), WordPiece, Unigram, S
 </figure>
 
 ### Source 5: SentencePiece Paper (Trong/D/A)
-**URL:** https://arxiv.org/abs/1808.06631 (search-verified)
+**URL:** https://arxiv.org/abs/1808.06226 (search-verified)
 
-- The paper: "SentencePiece: A simple and language independent sub-word tokenizer and detokenizer."
+- The paper: "SentencePiece: A simple and language independent subword tokenizer and detokenizer for Neural Text Processing."
 - Kudo & Richardson (2018).
-- WordPiece-like but on raw text.
+- Applies BPE or Unigram to raw text (no pre-tokenization).
 - The raw-sentence paper abstract (PDF unreadable; flagged as partial).
 - [checked]
 
@@ -141,9 +141,9 @@ The modern tokenization methods: BPE (Byte-Pair Encoding), WordPiece, Unigram, S
 | Method | Splitting | Prefix | Base vocab |
 |---|---|---|---|
 | BPE | Highest freq first | No | 256 (bytes) |
-| WordPiece | Best-first match | `##` + `##`- | 30K tokens |
+| WordPiece | Longest match first | `##` + `##`- | 30K tokens |
 | Unigram | Statistical | No | 16K–32K tokens |
-| SentencePiece | WordPiece-like | Yes | 30K tokens |
+| SentencePiece | BPE or Unigram | Yes | 30K tokens |
 
 ## The Pipeline
 
@@ -180,8 +180,8 @@ text → decode("utf-8") → str → tokenize() → token_ids → (process) → 
 
 ## The Byte-Level Truth
 
-- BPE is **byte-level**: it operates on bytes, not on characters.
-- The base vocab is 256 (one byte per token).
+- **Byte-level** BPE operates on bytes, not on characters. BPE can also start from characters, as in SentencePiece.
+- The base vocab of byte-level BPE is 256 (one byte per token).
 - The model input is `token_ids`, which are integers.
 - The tokenizer output in F: `tokens` → `ModelInputNumbers`.
 - `allowed_special` safety: never split the special tokens.

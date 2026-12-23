@@ -25,7 +25,7 @@ Asyncio is the single-threaded concurrency model: coroutines, tasks, the event l
 - **Conceptual overview (asyncio-dev.rst):** foundational design: the "async/await" language construct + the event loop. `asyncio` is designed around a single-threaded event loop; coroutines run as soon as scheduled.
 - `asyncio.run()` is the entry point.
 - Each `asyncio` application runs one event loop on one core, many connections.
-- **Loop backpressure / task lifetime** — spans tasks, cancellation, TaskGroup (3.12+ structured concurrency).
+- **Loop backpressure / task lifetime** — spans tasks, cancellation, TaskGroup (3.11+ structured concurrency).
 - **Beyond one core:** "It is also possible to run event loops across multiple cores."
 - [checked]
 
@@ -43,7 +43,7 @@ Asyncio is the single-threaded concurrency model: coroutines, tasks, the event l
 ### Source 3: CPython Docs — `concurrent.futures`
 **URL:** https://docs.python.org/3/library/concurrent.futures.html
 
-- `ThreadPoolExecutor` and `ProcessPoolExecutor` — drop-in replacement API. `executor.map()` returns a lazy generator.
+- `ThreadPoolExecutor` and `ProcessPoolExecutor` — drop-in replacement API. `executor.map()` submits all calls at once and returns an iterator of the results.
 - **Executor = a bridge** between thread/process parallelism and coroutine style.
 - [checked]
 
@@ -121,10 +121,10 @@ Asyncio is the single-threaded concurrency model: coroutines, tasks, the event l
 | `await` | Suspends the coroutine and gives control back to the event loop |
 | Event loop | Single-threaded coordinator; runs `call_soon`, handles I/O |
 | Task | A coroutine scheduled on the loop; `create_task()` |
-| `asyncio.run()` | The entry point — runs the loop until all tasks finish |
+| `asyncio.run()` | The entry point — runs the loop until the main coroutine finishes, then cancels tasks that are still running |
 | `gather()` / `as_completed()` | Run multiple coroutines together, collect results |
 | `Queue` / `Semaphore` / `Lock` | Synchronization primitives for coroutines |
-| `TaskGroup` (3.12) | Structured concurrency; safe task management |
+| `TaskGroup` (3.11) | Structured concurrency; safe task management |
 | One loop → one core | True parallelism requires multiple loops/processes |
 
 <figure class="dg">
@@ -263,7 +263,7 @@ Asyncio is the single-threaded concurrency model: coroutines, tasks, the event l
 
 - Event loop internals (Selector, `select`, epoll)
 - `asyncio.futures` deep dive (await_tasks, awaiting tasks)
-- `TaskGroup` in 3.12+ (structured concurrency)
+- `TaskGroup` in 3.11+ (structured concurrency)
 - The asyncio-free-threading workarounds
 - Comparison: asyncio vs asyncio-threads-vs-processes benchmark numbers
 - `asyncio.create_task` cancellation semantics
