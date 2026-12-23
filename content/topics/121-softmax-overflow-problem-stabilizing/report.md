@@ -7,7 +7,7 @@
 
 ## What we are looking at
 
-The naive softmax pi_i = exp(x_i) / sum_j exp(x_j) collapses when logits are large: exp overflows to inf and the ratio becomes nan. The fix is the exp-normalize shift identity pi_i = exp(x_i - b) / sum_j exp(x_j - b) for any b, and choosing b = max_i x_i so the largest exponentiated value is exp(0) = 1 and overflow is impossible. Underflow is equally fatal — exp(-1000) = 0 in double, and the division by zero gives nan. The shifted sum is bounded between 1 and n, so it overflows and underflows simultaneously. In log-space, log p_i = x_i - logsumexp(x), where logsumexp(x) = b + log sum_j exp(x_j - b) with the same b = max choice. LSE is not only a stability trick; it is a smooth surrogate for max with m <= LSE(x) <= m + log n. The torch implementation: avoid inf/nan by normalizing first. exp-normalize computes probabilities; logsumexp computes log probabilities — each is the gradient of the other. The stable sigmoid is a two-term LSE, so sigmoid(x) = 1/(1+exp(-x)) or exp(x)/(exp(x)+1), choosing the form where the exponent is negative.
+The naive softmax pi_i = exp(x_i) / sum_j exp(x_j) collapses when logits are large: exp overflows to inf and the ratio becomes nan. The fix is the exp-normalize shift identity pi_i = exp(x_i - b) / sum_j exp(x_j - b) for any b, and choosing b = max_i x_i so the largest exponentiated value is exp(0) = 1 and overflow is impossible. Underflow is equally fatal — exp(-1000) = 0 in double, and the division by zero gives nan. The shifted sum is bounded between 1 and n, so it can neither overflow nor underflow to zero. In log-space, log p_i = x_i - logsumexp(x), where logsumexp(x) = b + log sum_j exp(x_j - b) with the same b = max choice. LSE is not only a stability trick; it is a smooth surrogate for max with m <= LSE(x) <= m + log n. The torch implementation: avoid inf/nan by normalizing first. exp-normalize computes probabilities; logsumexp gives the log probabilities — and softmax is the gradient of logsumexp, not the other way round. The stable sigmoid is a two-term LSE, so sigmoid(x) = 1/(1+exp(-x)) or exp(x)/(exp(x)+1), choosing the form where the exponent is negative.
 
 <figure class="dg">
 <svg viewBox="0 0 480 288" role="img" aria-label="Softmax of 1, minus 10, 1000. Naive: exp gives 2.72, 4.5e-5 and inf, the sum is inf, the result is 0, 0, nan. Shifted by the max 1000: inputs minus 999, minus 1010, 0, exp gives 0, 0, 1, sum 1, result 0, 0, 1.">
@@ -109,7 +109,7 @@ The naive softmax pi_i = exp(x_i) / sum_j exp(x_j) collapses when logits are lar
 
 ## The single fact
 
-**The max-shift identity**: b = max_i x_i bounds all exponentiated terms to (0, 1], so softmax/log-softmax never overflows to inf or underflows to zero, and gives a stable LSE at no extra cost.
+**The max-shift identity**: b = max_i x_i bounds all exponentiated terms by 1 and makes one of them exactly 1, so the sum never overflows to inf or falls to zero, and gives a stable LSE at no extra cost.
 
 ## Source list
 

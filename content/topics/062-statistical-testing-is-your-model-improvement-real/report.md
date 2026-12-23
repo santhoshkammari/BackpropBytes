@@ -26,7 +26,7 @@ Statistical testing in ML: p-values, significance, A/B testing, power, chi-squar
 
 - Correcting for multiple hypothesis testing: divide alpha by the number of tests.
 - guards against the family-wise error rate.
-- Conservative: is Geoff's conservative correction deprecated in the pager, the Wilks.
+- Conservative: with many tests it lowers the power to find real effects.
 - [checked]
 
 ### Source 3: Chi-Squared Test
@@ -45,7 +45,7 @@ Statistical testing in ML: p-values, significance, A/B testing, power, chi-squar
 ### Source 5: Hypothesis Testing
 **URL:** https://en.wikipedia.org/wiki/Hypothesis_testing
 
-- P-value definition: under the null hypothesis, the probability of observing a test statistic as extreme as the result.
+- P-value definition: under the null hypothesis, the probability of observing a test statistic at least as extreme as the result.
 - Type I error (false positive), Type II error (false negative).
 - Significance level α (typically 0.05).
 - [checked]
@@ -53,7 +53,7 @@ Statistical testing in ML: p-values, significance, A/B testing, power, chi-squar
 ### Source 6: p-value
 **URL:** https://en.wikipedia.org/wiki/P-value
 
-- The p-value is not the probability that the null is true. It's the probability of the data, given the null.
+- The p-value is not the probability that the null is true. It's the probability, given the null, of a result at least as extreme as the data.
 - The most misinterpreted concept in statistics.
 - [checked]
 
@@ -79,7 +79,7 @@ Statistical testing in ML: p-values, significance, A/B testing, power, chi-squar
 1. **Define the metric:** AUC, accuracy, loss.
 2. **Define the null:** no difference between A and B.
 3. **Determine the test:** two-sample t-test (means), chi-square (counts).
-4. **Compute the p-value:** what's the probability of the observed difference, under H0?
+4. **Compute the p-value:** what's the probability of a difference at least this large, under H0?
 5. **Reject or don't reject:** if p < α (say 0.05), reject H0.
 6. **Report the effect size:** how big is the difference?
 
@@ -117,7 +117,7 @@ Statistical testing in ML: p-values, significance, A/B testing, power, chi-squar
 | Type I (α) | False positive — conclude there is an effect when there isn't |
 | Type II (β) | False negative — miss a real effect |
 | Power | 1 - β |
-| P-value | P(data | H0) — not P(H0 | data) |
+| P-value | P(a result at least this extreme, given H0) — not P(H0, given the data) |
 
 <figure class="dg">
 <svg viewBox="0 0 480 290" role="img" aria-label="Two bell curves: H0 centered at 0 and H1 centered at 2.5. A cut at 1.645. The H0 area right of the cut is alpha = 0.05, a false positive. The H1 area left of the cut is beta about 0.20, a missed effect. The H1 area right of the cut is power about 0.80.">
@@ -146,7 +146,7 @@ Statistical testing in ML: p-values, significance, A/B testing, power, chi-squar
 ## The Pitfall
 
 **"p < 0.05 means 95% confidence"** — WRONG. The p-value is relative to the null, not the truth probability.
-**"Multiple testing"** — 20 tests, 1-null, α = 0.05 → 1 false positive expected. Use Bonferroni: α/k.
+**"Multiple testing"** — 20 tests, every null true, α = 0.05 → 1 false positive expected. Use Bonferroni: α/k.
 **Effect size matters:** a statistically significant difference can be practically nil. If the model gains +0.001% accuracy, it's not a win.
 
 <figure class="dg">

@@ -6,15 +6,15 @@
 **Method:** Hunt goldmines → deep-read like code → point notes → grow report
 
 ## What we are looking at
-Categorical dtypes are the low-cardinality memory trick: codes — 8-bit, 16-bit, or 32-bit ints — point into a categories list of unique values. Memory = length-of-data × cost-of-code + size of categories. So a 2000-item column of two unique strings costs 22000 bytes as object but 2023 as category — nearly 10x. But it is not universal: a 2000-item column of unique "foo%04d" strings costs 30000 as object and 34250 as category — the categorical is bigger. Profiling uses `df.info(memory_usage="deep")`, `df.memory_usage()`, and `df.memory_usage(index=False)`. The + symbol in info() warns that object-dtype cell values are not counted in the base number, because each cell is a reference to a separate Python object (which is why lists inside cells "use far more memory... and no operation on it can use pandas' vectorized code paths" and cannot be a group or merge key). The rule: low cardinality wins, high cardinality loses, and automation of the decision is up to the user.
+Categorical dtypes are the low-cardinality memory trick: codes — 8-bit, 16-bit, or 32-bit ints — point into a categories list of unique values. Memory = length-of-data × cost-of-code + size of categories. So a 2000-item column of two unique strings costs 22000 bytes as plain strings but 2023 as category — about 11x. But it is not universal: a 2000-item column of unique "foo%04d" strings costs 30000 as plain strings and 34250 as category — the categorical is bigger. (The pandas guide calls the plain column "object dtype", but 22000 and 30000 are the bytes of the pyarrow-backed `str` dtype. With real object dtype the guide's deep counts are 104132 → 2155 and 112132 → 34382, so there category wins in both cases, because the unique strings themselves move to the compact `str` dtype.) Profiling uses `df.info(memory_usage="deep")`, `df.memory_usage()`, and `df.memory_usage(index=False)`. The + symbol in info() warns that object-dtype cell values are not counted in the base number, because each cell is a reference to a separate Python object (which is why lists inside cells "use far more memory... and no operation on it can use pandas' vectorized code paths" and cannot be a group or merge key). The rule: low cardinality wins, high cardinality loses, and automation of the decision is up to the user.
 
 ## Deep reads
 
 ### Source 1: https://pandas.pydata.org/docs/user_guide/categorical.html
 **URL:** https://pandas.pydata.org/docs/user_guide/categorical.html
 - "The memory usage of a Categorical is proportional to the number of categories plus the length of the data."
-- Low cardinality: `pd.Series(["foo", "bar"] * 1000)` → object 22000, category 2023.
-- High cardinality: `pd.Series(["foo%04d" % i for i in range(2000)])` → object 30000, category 34250.
+- Low cardinality: `pd.Series(["foo", "bar"] * 1000)` → plain strings 22000, category 2023.
+- High cardinality: `pd.Series(["foo%04d" % i for i in range(2000)])` → plain strings 30000, category 34250.
 - "Internally, the data structure consists of a categories array and an integer array of codes which point to the real value in the categories array."
 
 <figure class="dg">
@@ -155,7 +155,7 @@ Categorical dtypes are the low-cardinality memory trick: codes — 8-bit, 16-bit
 - "Note: New categorical data are not automatically ordered. You must explicitly pass ordered=True."
 
 ## The single fact
-**Codes point at unique values: two unique strings x1000 = 22000 bytes object / 2023 bytes category; 2000 unique "foo%04d" = 30000 / 34250. Low cardinality wins, high cardinality loses.**
+**Codes point at unique values: two unique strings x1000 = 22000 bytes as plain strings / 2023 bytes as category; 2000 unique "foo%04d" = 30000 / 34250. Low cardinality wins, high cardinality loses.**
 
 ## Source list
 1. `categorical.md` — the two numeric byte-count examples, memory proportional to categories + length

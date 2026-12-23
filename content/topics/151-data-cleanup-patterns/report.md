@@ -114,9 +114,9 @@ Data cleanup patterns: the first gate every real pipeline must pass. `fillna` re
 - "Missing values are the silent saboteur of data analysis. A single NaN hiding in a critical column can cause an aggregation to return NaN, a machine learning model to throw an error at training time, or a dashboard chart to render a blank gap where a trend line should be."
 - Detection: `df.isna()`, `df.isna().sum()`, `notna()`/`notnull()`; the isna table covers NaN, None, and NaT.
 - "Basic fillna() with a Scalar Value": `df.fillna(0)`. Caveat: "filling a price column with 0 is misleading -- it suggests the product is free."
-- Full signature: `DataFrame.fillna(value=None, method=None, axis=None, inplace=False, limit=None)`.
+- Full signature in pandas 3: `DataFrame.fillna(value, *, axis=None, inplace=False, limit=None)`. The older `method` argument is gone.
 - "fillna() with a Dictionary: Different Values per Column" — the recommended production pattern, per-column dict of fill values.
-- "Forward Fill (ffill) and Backward Fill (bfill)": "Forward fill carries the last known value forward; backward fill takes the next known value backward." pandas 2.1+ gives `df.ffill()` and `df.bfill()` directly.
+- "Forward Fill (ffill) and Backward Fill (bfill)": "Forward fill carries the last known value forward; backward fill takes the next known value backward." `df.ffill()` and `df.bfill()` do this directly; pandas 3 no longer has `fillna(method=...)`.
 - "Limiting Propagation with limit": "critical for time-series data where you want to fill small gaps but flag longer outages for manual review."
 - "fillna() with Mean, Median, and Mode": mean for symmetric, median for skewed/outliers, mode for categorical.
 - "For machine learning pipelines, consider using sklearn.impute.SimpleImputer which integrates with scikit-learn pipelines."

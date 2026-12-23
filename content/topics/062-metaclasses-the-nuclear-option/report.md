@@ -18,7 +18,7 @@ A metaclass is a class that creates classes, per exactly the same logic that a c
 **Author:** Real Python
 
 - "Everything is an object. Classes are objects as well. As a result, a class must have a type." `type(Foo)` → `<class 'type'>`. "In general, the type of any new-style class is `type`."
-- `Foo()` triggers `Foo.__call__()` — `type.__call__()` invokes `__new__()` and `__init__()`.
+- `Foo()` triggers `type.__call__(Foo)`, which invokes `__new__()` and `__init__()`.
 - Custom metaclass:
   ```python
   class Meta(type):
@@ -99,7 +99,7 @@ A metaclass is a class that creates classes, per exactly the same logic that a c
 
 - "A metaclass is a class that creates classes."
 - The class creation pipeline: `__prepare__` builds the namespace, `__new__` creates the class object from the namespace, `__init__` initializes the class. The class body `exec`s into the namespace *before* the class is passed to a decorator.
-- "A class can't be given a metaclass directly, that's why metaclasses are inherited from base classes." Classes created by metaclass A have metaclass A.
+- A class gets a metaclass directly with `class Foo(metaclass=Meta)`; without that keyword it inherits the metaclass of its base classes. Classes created by metaclass A have metaclass A.
 - Metaclass vs decorator: "a decorator runs on an already-created class, so it does not run when the class is subclassed. A metaclass's hooks run during creation, so every class created by that metaclass gets the modification."
 - "The main use case for metaclasses is to modify a class at creation time... not at instance creation time." Wrapper: "Don't use metaclasses for something a class decorator can do."
 

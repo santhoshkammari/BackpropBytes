@@ -45,7 +45,7 @@ Training-loop stability under mixed precision: FP16 has a narrow dynamic range �
 ### Source 3: Brenndoerfer — Mixed Precision Training: FP16, BF16, and Loss Scaling
 **URL:** https://mbrenndoerfer.com/writing/mixed-precision-training-fp16-bf16-loss-scaling
 **Author:** Marcel Brenndoerfer
-- "The answer to the floating point stability question is that range, not precision, is the most critical property. FP16 has 5 bits of mantissa, FP32 has 23. Any gradient that overflows FP16's range becomes Inf or NaN. The entire training step is then corrupted. The problem is compounded for deep networks: a loss that is 100x too small will underflow to 0. There's no recovery."
+- "The answer to the floating point stability question is that range, not precision, is the most critical property." FP16 has 10 mantissa bits and 5 exponent bits, FP32 has 23 and 8. "Any gradient that overflows FP16's range becomes Inf or NaN. The entire training step is then corrupted. The problem is compounded for deep networks: a loss that is 100x too small will underflow to 0. There's no recovery."
 - "The 8-bit exponent gives BF16 the same numerical range as FP32: values from approximately ±3.4e38. Overflow is essentially impossible in BF16 during normal training, because any gradient that would overflow FP32 would overflow BF16 as well, and training in FP32 would also be broken."
 - "Dynamic loss scaling involves starting with a large S and reducing it if overflow (NaN or Inf gradients) is detected during training, while potentially increasing it if gradients remain stable for a period."
 - "The overall rule is to use BF16 over FP16 when the model has extreme gradient magnitudes."

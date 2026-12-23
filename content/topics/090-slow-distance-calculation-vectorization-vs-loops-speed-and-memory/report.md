@@ -7,7 +7,7 @@
 
 ## What we are looking at
 
-The distance calculation is a clean test case for vectorization: a loop of `np.sqrt(np.sum(np.square(...)))` per edge pays Python overhead on every element (~9.8 ns/element: pointer fetch, type check, dynamic dispatch, box, unbox, iterator step); the array form pays zero interpreter step, contiguous streaming, and SIMD (4–16 floats per instruction via AVX/SSE). The measured payoff is large: 519 ms for a 10,000-edge loop → 668 µs with `np.einsum` (~800x), and 1850 ms for a 5000×3000 nested loop → 8.4 ms with broadcasting (220x). But vectorization is not free in memory: the pairwise diff buffer is 500×800×3 (~10 MB), and pure vectorization can allocate huge temporaries. The resolution for large working sets is the binomial trick — `||x − y||² = ||x||² + ||y||² − 2x·y` — which converts the distance into a BLAS matmul, or a scipy `cdist` that avoids temporaries. And the inverse case: vectorization is *slower* than a loop when 5000×3000 elements spill out of L1 cache into main memory (4 GB/s vs ~6 TB/s), because the whole cache is evicted per iteration. Vectorization is not a speed knob; it is a memory-placement decision.
+The distance calculation is a clean test case for vectorization: a loop of `np.sqrt(np.sum(np.square(...)))` per edge pays Python overhead on every element (~9.8 ns/element: pointer fetch, type check, dynamic dispatch, box, unbox, iterator step); the array form pays zero interpreter step, contiguous streaming, and SIMD (4–16 floats per instruction via AVX/SSE). The measured payoff is large: 519 ms for a 10,000-edge loop → 668 µs with `np.einsum` (~780x), and 1850 ms for a 500×800 nested loop → 8.4 ms with broadcasting (220x). But vectorization is not free in memory: the pairwise diff buffer is 500×800×3 (~10 MB), and pure vectorization can allocate huge temporaries. The resolution for large working sets is the binomial trick — `||x − y||² = ||x||² + ||y||² − 2x·y` — which converts the distance into a BLAS matmul, or a scipy `cdist` that avoids temporaries. And the inverse case: vectorization is *slower* than a loop when a chunk of 500×3000 elements spills out of L1 cache into main memory (4 GB/s vs ~6 TB/s), because the whole cache is evicted per iteration. Vectorization is not a speed knob; it is a memory-placement decision.
 
 <figure class="dg">
 <svg viewBox="0 0 480 300" role="img" aria-label="A row of 3000 doubles is 24,000 bytes and fits in a 32 KiB L1 cache. A chunk of 500 by 3000 doubles is 12 MB, about 366 times the L1 size, so it evicts the cache to RAM. Moving the same 60 GB took 10 ms with small pieces and 13 s with the big chunk.">
@@ -125,14 +125,14 @@ The distance calculation is a clean test case for vectorization: a loop of `np.s
 - Vectorized approach 1: `np.sqrt(((coords[edges[:, 0]] - coords[edges[:, 1]])**2).sum(1)).sum()` → `822 µs per loop`.
 - Vectorized approach 2 (einsum): `s = coords[edges[:, 0]] - coords[edges[:, 1]]; out = np.sqrt(np.einsum('ij,ij->i',s,s)).sum()` → `668 µs per loop`.
 - All approaches verify identical: 6607.8829431403547 vs 6607.8829431403337.
-- Runtime tests: 519 ms vs 822 µs vs 668 µs = about 800x to 700x speedup.
+- Runtime tests: 519 ms vs 822 µs vs 668 µs = about 630x and 780x speedup.
 
 ## The single fact
 
-The pairwise distance loop pays Python overhead per element (~9.8 ns); the array form pays zero interpreter step, streaming, and SIMD — 800x on edges, 220x on a 5000×3000 matrix — but bids memory for intermediates, solvable with the binomial matmul trick or scipy, and wrong-headed when data spills out of L1 cache.
+The pairwise distance loop pays Python overhead per element (~9.8 ns); the array form pays zero interpreter step, streaming, and SIMD — 780x on edges, 220x on a 500×800 matrix — but bids memory for intermediates, solvable with the binomial matmul trick or scipy, and wrong-headed when data spills out of L1 cache.
 
 ## Source list
 
 1. `timesofcloud-vectorize.md` — the three reasons vectorization wins (C loop, contiguous memory, SIMD), 220x pairwise, memory trap
-2. `stackoverflow-cache.md` — the cache inversion: L1 vs main memory, 5000×3000 spill, matmul binomial trick
+2. `stackoverflow-cache.md` — the cache inversion: L1 vs main memory, 500×3000 spill, matmul binomial trick
 3. `stackoverflow-euclidean.md` — the measured example: 519 ms → 668 µs einsum

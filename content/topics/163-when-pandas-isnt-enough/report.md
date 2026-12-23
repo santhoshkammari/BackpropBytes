@@ -7,7 +7,7 @@
 
 ## What we are looking at
 
-The boundary between what pandas can handle well and what stops pandas from being enough: datasets that outgrow a single in-memory NumPy-backed DataFrame, group-bys and joins that take too long, or data that already lives in Parquet/Arrow. Two natural exits, each with a different grace locust: **Polars** (Rust, Arrow-native, lazy/streaming) for Python-native pipelines, **DuckDB** (in-process SQL OLAP, disk spilling) for analytics work. The pandas 3.0 context: pandas 3.0 made Copy-on-Write the default (safe semantics, no more `SettingWithCopyWarning`), but it did not change the performance or memory limits. This leaf crowns the pandas topic — the next steps after `Lineage: pandas internals and beyond` are the worlds outside pandas.
+The boundary between what pandas can handle well and what stops pandas from being enough: datasets that outgrow a single in-memory NumPy-backed DataFrame, group-bys and joins that take too long, or data that already lives in Parquet/Arrow. Two natural exits, each with a different strength: **Polars** (Rust, Arrow-native, lazy/streaming) for Python-native pipelines, **DuckDB** (in-process SQL OLAP, disk spilling) for analytics work. The pandas 3.0 context: pandas 3.0 made Copy-on-Write the default (safe semantics, no more `SettingWithCopyWarning`), but it did not change the performance or memory limits. This leaf crowns the pandas topic — the next steps after `Lineage: pandas internals and beyond` are the worlds outside pandas.
 
 ## Deep reads
 
@@ -68,7 +68,7 @@ The boundary between what pandas can handle well and what stops pandas from bein
 <figcaption>Uvik benchmark, shorter is faster: pandas is the slowest at both group-by and joins.</figcaption>
 </figure>
 
-- **50M rows with a 5.84 GiB memory cap: pandas ran out of memory while loading. Polars finished 9 of 10. DuckDB finished all 10** (32.3s for q1–q9, 16.30s for q10).
+- **50M rows with a 5.84 GiB memory cap: pandas ran out of memory while loading. Polars finished 9 of 10. DuckDB finished all 10** (DuckDB: 15.96s for q1–q9 and 16.30s for q10; Polars: 13.15s for q1–q9, then out of memory on q10).
 
 <figure class="dg">
 <svg viewBox="0 0 440 218" role="img" aria-label="Ten queries on 50 million rows under a 5.84 GiB memory cap: DuckDB finished 10 of 10, Polars 9 of 10, pandas ran out of memory while loading.">
@@ -166,7 +166,7 @@ The boundary between what pandas can handle well and what stops pandas from bein
 
 ## The single fact
 
-**The boundary is literal and measured: pandas' single-threaded, NumPy-backend, in-memory DataFrame OOMs at 50 million rows (5.84 GiB cap) and was the slowest engine on every one of twenty group-by queries and joins, while Polars (5.7x faster on group-by) and DuckDB (out-of-core backbone, fastest on 6/10 group-bys) finish every query; the practical exit is to keep pandas for small/interactive work, and send the slow/multi-GB work to Polars (Rust, Arrow, streaming) or DuckDB (SQL OLAP, disk spill), linked through Arrow's zero-copy interchange.**
+**The boundary is literal and measured: pandas' single-threaded, NumPy-backend, in-memory DataFrame OOMs at 50 million rows (5.84 GiB cap) and was the slowest engine on all 10 group-by queries and in the total of the 5 joins at 10 million rows, while Polars (5.7x faster on group-by) and DuckDB (out-of-core backbone, fastest on 6/10 group-bys) go further: at 50 million rows Polars finishes 9 of 10 queries and DuckDB all 10; the practical exit is to keep pandas for small/interactive work, and send the slow/multi-GB work to Polars (Rust, Arrow, streaming) or DuckDB (SQL OLAP, disk spill), linked through Arrow's zero-copy interchange.**
 
 ## What is still missing
 
