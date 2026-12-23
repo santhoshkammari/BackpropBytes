@@ -183,9 +183,9 @@ sum(0.1,0.1,0.1) = 0.30000000000000004 ≠ 0.3 (double)
 
 ## What to verify next
 
-- Run `0.1 + 0.2 == 0.3` in Python.
-- Test `math.fsum` vs `sum` on the variance formula.
-- Test fp16 underflow in PyTorch.
+- `0.1 + 0.2 == 0.3` was not run in Python.
+- `math.fsum` against `sum` on the variance formula: not run.
+- fp16 underflow was not tried in PyTorch.
 
 ## Next targets
 

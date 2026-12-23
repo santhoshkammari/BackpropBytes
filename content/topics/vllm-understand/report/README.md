@@ -81,8 +81,7 @@ feature is unsupported. This report explains the switch in section 15.
 
 ## 3. Repo scale
 
-The checkout is large. The facts below are checked against the cloned repo
-(`<local checkout>/vllm`).
+The repo is large. The facts below were checked against a clone of it.
 
 - **5120** Python files.
 - **~817K** lines of Python.

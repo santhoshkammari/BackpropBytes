@@ -178,7 +178,7 @@ Catch: adoption. C2PA works only if cameras, editing software, social media plat
 <figcaption>Detection chases each new generator; provenance verifies a signed chain, but one stripping link breaks it.</figcaption>
 </figure>
 
-Regulatory side: EU AI Act requires AI-generated content labeling — transparency obligation starting within one year of entry into force. Several US states passed or proposed deepfake-specific laws, especially around elections and non-consensual intimate imagery. But legislation is not enforcement. Generating deepfake in one jurisdiction and distributing from another remains easy. Hard part: governance outrunning globally distributed, near-zero-cost technology. No one has solved that.
+Regulatory side: EU AI Act requires AI-generated content labeling — these transparency rules apply since 2 August 2026, two years after entry into force. Several US states passed or proposed deepfake-specific laws, especially around elections and non-consensual intimate imagery. But legislation is not enforcement. Generating deepfake in one jurisdiction and distributing from another remains easy. Hard part: governance outrunning globally distributed, near-zero-cost technology. No one has solved that.
 
 ## Algorithmic Accountability
 
@@ -188,7 +188,7 @@ Act classifies AI systems into four risk tiers. **Unacceptable risk** systems �
 
 Enforcement teeth are real. Violations can bring fines up to €35 million or 7% of global annual turnover — whichever is higher. For context, GDPR maximum is 4%. EU is not playing.
 
-Implementation is staggered. Unacceptable-risk bans took effect six months after entry into force. Transparency obligations follow at two years. High-risk system requirements roll out fully by 2026. New European AI Office oversees compliance alongside national regulators in each member state.
+Implementation is staggered. Unacceptable-risk bans took effect six months after entry into force. Transparency obligations follow at two years. High-risk system requirements were planned for 2026, but EU moved them to December 2027 and August 2028 ([timeline](https://artificialintelligenceact.eu/implementation-timeline/)). New European AI Office oversees compliance alongside national regulators in each member state.
 
 Accountability gets tricky fast. Accountability requires that someone explain why decision was made. For logistic regression, straightforward. For 175-billion-parameter language model used to triage medical patients? Interpretability research has not solved that, and Act does not resolve tension between requiring explainability and allowing complex models. It mandates outcome (accountability) without mandating technical mechanism. Wise pragmatism or exploitable gap. Next few years decide.
 

@@ -42,16 +42,21 @@ its topics (`kind: "topic"`), long reads (`kind: "read"`) and guides (`kind: "gu
   Still, write fences at the left edge and leave a blank line before lists.
 - Outside backticks, `2*3 and 4*5` turns into italics and `<NA>` disappears: write `2·3` or use backticks.
 - Deep dives are study notes. `study_log()` in `tools/build.py` leaves the log out of the page: labels (Status, Method, Part), scores,
-  "[checked]", "Next targets", "What to verify next", headings with nothing below them. "What is still missing" is shown as
-  "Not covered on this page". Say there honestly what is weak or not checked.
+  "[checked]", "Next targets", headings with nothing below them. "What is still missing" is shown as "Not covered on this page",
+  "What to verify next" and "Readings left off the list" as "Not checked for this page". Say there honestly, in full sentences,
+  what is weak, not read or not run. An address that ends in "..." gets "(full address not kept)" after it.
 - A page that is not in the sidebar needs `nav=` in its call of `page()`: the address there that it belongs to ("you are here").
 - `404.html` is built for GitHub Pages and uses `<base>` so its links work at any missing address. Do not add `#` links to it.
 - Before pushing, run `python tools/build.py content /tmp/out`, `python tools/check_diagrams.py content`,
-  `python tools/check_text.py /tmp/out` (lists, bare addresses, lost signs, working notes) and
-  `python tools/check_site.py /tmp/out` (links, anchors, page heads, contrast, names); all must pass.
+  `python tools/check_text.py /tmp/out` (lists, bare addresses, lost signs, working notes),
+  `python tools/check_site.py /tmp/out` (links, anchors, page heads, contrast, names) and
+  `node tools/check_search.js /tmp/out` (real searches); all must pass.
   If you have Chrome, also run `python tools/check_width.py /tmp/out`: no page may scroll sideways at 360 px.
 - Give each call of `page()` its `url` and `source`: the sitemap, the link preview and the "report a mistake" link come from them.
   The description is taken from the page text (`describe()`); pass `desc` for a page that has no text of its own.
+- Script files that the build writes: `data.js` (the sidebar, on every page, so keep it small), `graph-data.js` (home and graph page)
+  and `search.js` (every word of every `<article>`, loaded only when the reader opens the search). A new page is searchable when
+  `page()` gets its `url` and `idx` has a row for it.
 - The site address is `site` in `tools/tree.py`. Do not write it anywhere else.
 - Maths: ```` ```math ```` fences and inline $`x`$ are drawn by KaTeX, bundled in `assets/katex` (MIT); a page loads it only when it has maths.
 - `[text](topic:NN)` links to a topic by ID. The build fails on an unknown ID.

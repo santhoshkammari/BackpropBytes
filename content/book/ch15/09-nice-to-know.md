@@ -234,7 +234,7 @@ For most of ML history, regulatory environment was basically "ship whatever you 
 
 **EU AI Act**, formally adopted in 2024, classifies AI systems into four risk tiers. Top tier: **unacceptable risk** — systems banned outright. These include government social scoring, real-time biometric surveillance in public spaces with narrow exceptions, manipulation of vulnerable populations, and some forms of predictive policing. If system lands here, there is no compliance path. Do not build it.
 
-Next tier is **high risk**. Most production ML teams need to care here. High-risk systems include AI used in hiring, credit scoring, education, law enforcement, critical infrastructure, and medical devices. If fraud detection system makes automated decisions about access to financial services, it likely qualifies. High-risk systems face mandatory requirements: formal risk assessments, high-quality training data with documented provenance, human oversight, technical documentation sufficient for third-party audit, and ongoing post-deployment monitoring. Noncompliance can cost up to €15 million or 3% of global revenue, whichever is larger.
+Next tier is **high risk**. Most production ML teams need to care here. High-risk systems include AI used in hiring, credit scoring, education, law enforcement, critical infrastructure, and medical devices. Read exact list, because details matter: model that scores credit is high risk, but [Annex III](https://artificialintelligenceact.eu/annex/3/) leaves out models that only detect financial fraud. High-risk systems face mandatory requirements: formal risk assessments, high-quality training data with documented provenance, human oversight, technical documentation sufficient for third-party audit, and ongoing post-deployment monitoring. Noncompliance can cost up to €15 million or 3% of global revenue, whichever is larger.
 
 Remaining tiers are **limited risk** — transparency duties, like telling users they interact with AI — and **minimal risk** — mostly unregulated, where most research and open-source tools sit.
 
@@ -255,7 +255,7 @@ Remaining tiers are **limited risk** — transparency duties, like telling users
 <text class="s m" x="260" y="124">risk checks, human oversight</text>
 <text class="s" x="280" y="166">limited: say it is AI</text>
 <text class="s ok" x="280" y="206">minimal: mostly free</text>
-<text class="s m" x="16" y="250">A fraud model deciding access to finance is likely high risk.</text>
+<text class="s m" x="16" y="250">Credit scoring is high risk; fraud detection is exempt.</text>
 </svg>
 <figcaption>Rules get stricter toward the top; most production ML that decides about people lands in the high-risk tier.</figcaption>
 </figure>
@@ -264,7 +264,7 @@ Across Atlantic, **FDA** has been building regulatory framework for ML in health
 
 Both frameworks share one thread: they do not regulate technology itself. They regulate *impact* on people. Model can use any architecture it wants. But if it makes decisions about health, freedom, employment, or financial access, you must show it works responsibly, transparently, and with accountability.
 
-Regulatory landscape is still genuinely uncertain. EU AI Act passed, but many provisions will not be enforced until 2025-2027, and interpretive guidance is still being written. FDA approach to continuously learning models is evolving in real time. If you build production ML in regulated domain, part of job is tracking regulations themselves, because target keeps moving.
+Regulatory landscape is still genuinely uncertain. EU AI Act applies in steps ([timeline](https://artificialintelligenceact.eu/implementation-timeline/), checked December 2026): bans since February 2025, general-purpose models since August 2025, most of rest since August 2026, high-risk uses from December 2027 and high-risk products from August 2028. EU already moved these last two dates once, in July 2026. FDA approach to continuously learning models is evolving in real time. If you build production ML in regulated domain, part of job is tracking regulations themselves, because target keeps moving.
 
 ## ML Team Anti-Patterns
 

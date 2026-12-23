@@ -251,6 +251,8 @@ Cooking analogy again. Standard prompting asks chef to hold whole recipe in head
 
 CoT has limits. For simple factual lookups — "What is the capital of France?" — it hurts. Model wastes tokens pretending to reason about known fact. CoT matters when task has multiple steps, intermediate calculations, or conditional logic. If task does not need reasoning, do not force it.
 
+Reasoning models (OpenAI o1 and later, DeepSeek-R1) already think before they answer. OpenAI's guide says that "think step by step" is unnecessary there and can sometimes make results worse ([source](https://developers.openai.com/api/docs/guides/reasoning-best-practices), checked December 2026). Use CoT prompts with models, or settings, that do not reason on their own.
+
 Problem: run same CoT prompt five times with some sampling randomness and you may get three correct answers and two wrong ones. Chain can start wrong — bad assumption in step one — and still reach wrong conclusion confidently. Single path through reasoning space. What if we explore multiple paths?
 
 ## Self-Consistency: Voting Across Reasoning Paths
@@ -459,11 +461,13 @@ This works most of time. Not all time. Model may still add commentary or produce
 
 ```python
 response = client.chat.completions.create(
-    model="gpt-4",
+    model="gpt-6-luna",
     messages=messages,
     response_format={"type": "json_object"}
 )
 ```
+
+(Model names age fast. OpenAI shut down `gpt-4` on 23 October 2026, so old snippets with it now fail. `gpt-6-luna` is its cheapest current model in December 2026.)
 
 JSON is guaranteed syntactically valid. Schema — which fields appear, their types, their values — is still model-controlled.
 
@@ -479,8 +483,8 @@ class SupportTicket(BaseModel):
     urgency: Literal["low", "medium", "high"]
     customer_summary: str
 
-response = client.beta.chat.completions.parse(
-    model="gpt-4",
+response = client.chat.completions.parse(
+    model="gpt-6-luna",
     messages=messages,
     response_format=SupportTicket
 )
@@ -684,6 +688,8 @@ Mental model: in traditional ML, you define model architecture and gradient desc
 ```python
 import dspy
 
+dspy.configure(lm=dspy.LM("openai/gpt-6-luna"))  # model that runs the prompts
+
 class BookstoreClassifier(dspy.Module):
     def __init__(self):
         self.classify = dspy.ChainOfThought("message -> category")
@@ -691,22 +697,24 @@ class BookstoreClassifier(dspy.Module):
     def forward(self, message):
         return self.classify(message=message)
 
-# Define training examples
+# Define training examples; with_inputs says which field is input
 trainset = [
     dspy.Example(message="My order arrived damaged",
-                 category="ORDER_ISSUE"),
+                 category="ORDER_ISSUE").with_inputs("message"),
     dspy.Example(message="Can you recommend a mystery novel?",
-                 category="RECOMMENDATION"),
+                 category="RECOMMENDATION").with_inputs("message"),
     # ... more examples
 ]
 
 # Optimize: DSPy searches for the best prompt configuration
-accuracy_metric = dspy.evaluate.metrics.answer_exact_match
+def accuracy_metric(example, pred, trace=None):
+    return example.category == pred.category
+
 optimizer = dspy.BootstrapFewShot(metric=accuracy_metric)
 optimized = optimizer.compile(BookstoreClassifier(), trainset=trainset)
 ```
 
-Optimizer may discover four examples outperform five you would hand-pick. It may find one instruction phrase boosts accuracy. It may show chain-of-thought helps some categories but hurts others. All automatic, scored against your metric on your data.
+Optimizer may discover four examples outperform five you would hand-pick. Other optimizers, such as MIPROv2 and GEPA, also rewrite instruction itself, and may find one phrase that boosts accuracy. It may show chain-of-thought helps some categories but hurts others. All automatic, scored against your metric on your data.
 
 Interesting shift: prompt engineering moves from craft to optimization problem. Human still defines structure and evaluation criteria. Machine searches best parameters inside that structure. Same labor split as rest of ML — humans define architecture, machines find weights.
 

@@ -156,9 +156,9 @@ Tutorial code: quick scripts. Production code: project layout, testing layers, p
 
 ## What to verify next
 
-- Test `einsum('ii->i')` view semantics.
-- Test `a[:100]` keeps parent alive (memory leak).
-- Test advanced indexing on large arrays (copy cost).
+- That `einsum('ii->i')` gives a view: not run.
+- That `a[:100]` keeps the whole parent array in memory: not run.
+- The cost of the copy when advanced indexing is used on a large array: not measured.
 
 <figure class="dg">
 <svg viewBox="0 0 480 200" role="img" aria-label="Top: small = a[:100] then del a; the small view keeps the whole parent buffer alive. Bottom: small = a[:100].copy() then del a; the parent buffer is freed and small owns only its 100 items.">

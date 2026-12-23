@@ -177,7 +177,7 @@ Every source in this study supports this framing. bfloat16's design decision (ke
 
 ## 10. Interview threads about fp16 in ML
 
-No interview thread was found. The closest sources are:
+The interview threads that were tried could not be opened. The closest sources are:
 - The Google Cloud blog by the TPU engineers (Shibo Wang, Pankaj Kanwar) — a first-person explanation from the people who built the format [S:3].
 - The Intel and Facebook study of bfloat16 training [S:4].
 - The NVIDIA developer page describing how they explain mixed-precision to ML practitioners [S:8].
@@ -246,6 +246,6 @@ NVIDIA states: "Enabling mixed precision involves two steps: porting the model t
 
 ## Gaps (unexplored)
 
-- No interview thread was found.
+- Interview threads: the pages that were tried could not be opened.
 - No numeric worked example of a gradient value that underflows in fp16.
 - No article comparing fine-tuning results on the same model between bfloat16 and FP32.

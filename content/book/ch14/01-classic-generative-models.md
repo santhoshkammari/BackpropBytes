@@ -21,7 +21,7 @@ flowchart TD
 
 Generative models feel like magic: neural networks *create*, not classify. Terms like "latent spaces," "adversarial training," and "evidence lower bound" sound separate. Not separate. Different math attacks on same problem: learn data distribution well enough to sample new data. Next: unpack.
 
-Generative models learn training-data distribution, then sample new examples from it. Idea existed in earlier forms since 1980s. Modern wave started around 2013–2014 with Variational Autoencoders and Generative Adversarial Networks. Then came normalizing flows, energy-based models, and diffusion models. Same problem. Different math angle.
+Generative models learn training-data distribution, then sample new examples from it. Idea existed in earlier forms since 1980s. Modern wave started around 2013–2014 with Variational Autoencoders and Generative Adversarial Networks. Then came normalizing flows, energy-based models, diffusion models, and flow matching (2022), which drives Stable Diffusion 3 and FLUX. Same problem. Different math angle.
 
 ## The compression game
 

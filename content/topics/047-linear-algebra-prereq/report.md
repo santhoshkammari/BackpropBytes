@@ -163,9 +163,9 @@ scalars → vectors → matrices → dot products → matrices → decomposition
 
 ## What to verify next
 
-- Test `np.dot` vs `np.matmul` basics.
-- Run PCA on a 2-D dataset and check it works.
-- Understand `np.linalg.eig` output order.
+- `np.dot` against `np.matmul`: the difference was not run.
+- PCA was not run on a real 2-D dataset.
+- The order in which `np.linalg.eig` gives its results was not checked.
 
 ## Next targets
 
