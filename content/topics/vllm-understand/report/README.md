@@ -583,9 +583,9 @@ imports it under the alias `GPUModelRunnerV2`. This file **is** Model Runner V2.
 **Entry points the worker calls.**
 
 - `execute_model` (line ~1720) is the central forward path. It takes a
-  `SchedulerOutput`. It produces an `ExecuteModelState` and, on the last pipeline
-  stage, logits.
-- `sample_tokens` (line ~2091) is the second half of the step. It samples a token,
+  `SchedulerOutput`. It produces an `ExecuteModelState`, which holds the hidden
+  states on the last pipeline stage. It does not compute logits.
+- `sample_tokens` (line ~2091) is the second half of the step. It computes the logits, samples a token,
   updates logprobs, builds the async output, and — under spec decode — drafts the
   next tokens.
 - `pool` (line ~2290) is the embedding-model counterpart.
@@ -701,7 +701,7 @@ runners go through the same worker and the same contract. (Contracts:
 model-execution §2, inputs §5.)
 
 **Backend note.** The default attention and MoE backends depend on the platform
-and the model. Cite the note for a specific model, not memory.
+and the model.
 
 ## 16. The worker
 

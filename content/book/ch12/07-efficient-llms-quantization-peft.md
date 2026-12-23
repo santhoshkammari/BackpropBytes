@@ -188,7 +188,7 @@ This = **per-tensor quantization**, worst option. One scale factor for millions 
 
 **Per-group quantization** goes further: chop each row into groups of 128 consecutive values, each group gets own scale factor. 128 values sharing ruler = fine-grained enough for local weight distribution variations. Cost: one FP16 scale per 128 INT4 values — ~0.125 bits overhead per parameter. Theoretical 4.0 bits becomes ~4.125 effective bits.
 
-Group-128 = industry standard for 4-bit LLM quantization. No clean theoretical explanation for why 128 is magic number, but empirically hits sweet spot between quality and overhead. Every major method — GPTQ, AWQ, GGUF k-quant — defaults to it.
+Group-128 = industry standard for 4-bit LLM quantization. No clean theoretical explanation for why 128 is magic number, but empirically hits sweet spot between quality and overhead. GPTQ and AWQ checkpoints commonly use it. GGUF k-quants use smaller blocks: 16 or 32 weights, inside a super-block of 256.
 
 <figure class="dg">
 <svg viewBox="0 0 480 260" role="img" aria-label="Three grids show one weight matrix with one outlier. Per-tensor: one scale, every value shares the outlier's stretched scale. Per-channel: one scale per row, only the outlier's row suffers. Per-group: one scale per 128 values, only the outlier's group suffers.">
