@@ -104,4 +104,4 @@ The set of habits that keep a figure from breaking when it leaves the notebook a
 ## Next targets
 
 - Item 175: "Visualization as Communication (and Deception)" (Tufte, misdirection, the ethics of the story)
-- Item 176: "Testing: usign matplotlib and numpy plot the ftpo loss." (the last leaf in the plotting branch — testing the loss function of a model, plotting the FTPO loss)
+- Item 176: "Testing: using matplotlib and NumPy to plot the FTPO loss" (the last leaf in the plotting branch — testing the loss function of a model, plotting the FTPO loss)

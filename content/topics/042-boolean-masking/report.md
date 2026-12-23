@@ -1,4 +1,4 @@
-# 42 — Boolean masking
+# 042 — Boolean masking
 
 **Part:** Python & Scientific Computing
 **Status:** studying
@@ -190,5 +190,4 @@ Boolean masking (NumPy's "Boolean Array Indexing") is the practice of passing a 
 
 ## What to verify next
 
-- Run the examples above (534 ns / 2.18 µs citation) locally with timeit to confirm on this box.
-- Check `tree.json` — this topic has no entry yet; the learner will add it after the report is complete.
+- The timings 534 ns and 2.18 µs come from the Stack Overflow answer. They were not measured again for this page.

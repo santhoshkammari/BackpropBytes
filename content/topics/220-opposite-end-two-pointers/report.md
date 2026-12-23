@@ -120,7 +120,7 @@ def twoSum(nums, target):
 
 | Problem (LeetCode) | Move rule | Key insight |
 |---|---|---|
-| Two Sum II — sorted (167) | sum<target → `left++`; sum>target → `right--` | sortedness ⇒ move eliminates a cone of pairs |
+| Two Sum II — sorted (167) | `sum < target` → `left++`; `sum > target` → `right--` | sortedness ⇒ move eliminates a cone of pairs |
 | Valid Palindrome (125) | both pointers inward, compare chars | palindrome = symmetry from both ends |
 | Container With Most Water (11) | always move the **shorter** side | moving the taller side can't increase the area (width shrinks, height capped by the short side) |
 | 3Sum (15) | sort, then nested opposite-ends for `target = -nums[i]` | sort + two-pointer reduces 3Sum to O(n²) |

@@ -188,7 +188,7 @@
          "source": "content/topics/009-data-structures-whats-actually-happening-inside-the-four-containers/report.md"
         },
         {
-         "title": "Report — 010 Prereq DSA: Arrays & Hash Tables",
+         "title": "010 Prereq DSA: Arrays & Hash Tables",
          "url": "topics/010-prereq-dsa-arrays-hash-tables.html",
          "source": "content/topics/010-prereq-dsa-arrays-hash-tables/report.md"
         },
@@ -403,7 +403,7 @@
          "source": "content/topics/016-the-contract-why-interfaces-matter/report.md"
         },
         {
-         "title": "Report — Python Inclusion: \"When the Framework Says So\"",
+         "title": "Inheritance: When the Framework Says So",
          "url": "topics/017-inheritance-when-the-framework-says-so.html",
          "source": "content/topics/017-inheritance-when-the-framework-says-so/report.md"
         },
@@ -428,7 +428,7 @@
        "source": "content/pages/13.md",
        "deep_dives": [
         {
-         "title": "Report — Deep research: @property, @classmethod, @staticmethod",
+         "title": "@property, @classmethod, @staticmethod",
          "url": "topics/020-at-property-classmethod-staticmethod.html",
          "source": "content/topics/020-at-property-classmethod-staticmethod/report.md"
         },
@@ -438,12 +438,12 @@
          "source": "content/topics/021-descriptors-the-machinery-behind-property/report.md"
         },
         {
-         "title": "Report — `__slots__` and Memory Cost of Python Objects",
+         "title": "__slots__ and Memory Cost of Python Objects",
          "url": "topics/022-slots-and-memory-cost.html",
          "source": "content/topics/022-slots-and-memory-cost/report.md"
         },
         {
-         "title": "Report — Metaclasses: The Nuclear Option",
+         "title": "Metaclasses: The Nuclear Option",
          "url": "topics/023-metaclasses-the-nuclear-option.html",
          "source": "content/topics/023-metaclasses-the-nuclear-option/report.md"
         },
@@ -538,7 +538,7 @@
        "source": "content/pages/15.md",
        "deep_dives": [
         {
-         "title": "Report — Concurrency vs Parallelism in Python",
+         "title": "Concurrency vs Parallelism in Python",
          "url": "topics/028-concurrency-vs-parallelism.html",
          "source": "content/topics/028-Concurrency-vs-parallelism/report.md"
         },
@@ -588,7 +588,7 @@
        "source": "content/pages/17.md",
        "deep_dives": [
         {
-         "title": "Research Report — Threading, Multiprocessing, and Picking the Right Tool",
+         "title": "031 — Threading, Multiprocessing, and Picking the Right Tool",
          "url": "topics/031-threading-multiprocessing-and-picking-the-right-tool.html",
          "source": "content/topics/031-Threading-Multiprocessing-and-Picking-the-Right-Tool/report.md"
         },
@@ -795,7 +795,7 @@
          "source": "content/topics/041-integer-array-indexing/report.md"
         },
         {
-         "title": "42 — Boolean masking",
+         "title": "042 — Boolean masking",
          "url": "topics/042-boolean-masking.html",
          "source": "content/topics/042-boolean-masking/report.md"
         },
@@ -935,7 +935,7 @@
          "source": "content/topics/051-gradient-checking/report.md"
         },
         {
-         "title": "052 — Training loop stability (report)",
+         "title": "052 — Training loop stability",
          "url": "topics/052-training-loop-stability.html",
          "source": "content/topics/052-training-loop-stability/report.md"
         },
@@ -1030,7 +1030,7 @@
          "source": "content/topics/054-solving-systems-without-inverting-matrices/report.md"
         },
         {
-         "title": "When Matrices Get Too Big — Full Report",
+         "title": "055 — When Matrices Get Too Big",
          "url": "topics/055-when-matrices-get-too-big.html",
          "source": "content/topics/055-when-matrices-get-too-big/report.md"
         },
@@ -1090,7 +1090,7 @@
          "source": "content/topics/142-signal-processing-the-toolbox-and-where-scipy-stops/report.md"
         },
         {
-         "title": "143 — ↪ *prereq: 03 Math › Optimization, Probability & Statistics*",
+         "title": "143 — scipy.optimize: the optimization, probability and statistics behind it",
          "url": "topics/143-prereq-optimization-probability-statistics.html",
          "source": "content/topics/143-prereq-optimization-probability-statistics/report.md"
         }
@@ -1353,9 +1353,9 @@
          "source": "content/topics/175-visualization-as-communication-and-deception/report.md"
         },
         {
-         "title": "176 — Testing: usign matplotlib and numpy plot the ftpo loss.",
-         "url": "topics/176-testing-usign-matplotlib-and-numpy-plot-the-ftpo-loss.html",
-         "source": "content/topics/176-testing-usign-matplotlib-and-numpy-plot-the-ftpo-loss/report.md"
+         "title": "176 — Testing: using matplotlib and NumPy to plot the FTPO loss",
+         "url": "topics/176-testing-using-matplotlib-and-numpy-to-plot-the-ftpo-loss.html",
+         "source": "content/topics/176-testing-using-matplotlib-and-numpy-to-plot-the-ftpo-loss/report.md"
         }
        ]
       },
@@ -7943,6 +7943,7 @@
   "notes/ml-systems-production-nice-to-know-ml-systems-production.html"
  ],
  "redirects": {
+  "topics/176-testing-usign-matplotlib-and-numpy-plot-the-ftpo-loss.html": "topics/176-testing-using-matplotlib-and-numpy-to-plot-the-ftpo-loss.html",
   "book/ch01-01-python-basics.html": "notes/python-basics.html",
   "book/ch01-02-object-oriented-programming.html": "notes/object-oriented-programming.html",
   "book/ch01-03-numpy.html": "notes/numpy.html",

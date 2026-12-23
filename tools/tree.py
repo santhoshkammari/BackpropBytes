@@ -26,9 +26,15 @@ def slug(s):
     return re.sub(r"[^a-zA-Z0-9]+", "-", s).strip("-").lower() or "x"
 
 
+# Pages that got a new address: old URL -> new URL. (Long reads that came from the old "book" are added in load().)
+MOVED = {"topics/176-testing-usign-matplotlib-and-numpy-plot-the-ftpo-loss.html":
+         "topics/176-testing-using-matplotlib-and-numpy-to-plot-the-ftpo-loss.html"}
+
+
 def _title(text, fallback):
+    # Titles go into the sidebar, the search and the browser tab as plain text, so `code` marks go out.
     m = re.search(r"^#\s+(.+)$", text, re.M)
-    return m.group(1).strip() if m else fallback
+    return m.group(1).replace("`", "").strip() if m else fallback
 
 
 def load(SRC):
@@ -173,7 +179,7 @@ def load(SRC):
                     order += [(x["title"], x["url"]) for x in g["sections"]]
 
     # ---------- redirects ----------
-    redirects = {r["old_url"]: r["url"] for r in reads}
+    redirects = {**MOVED, **{r["old_url"]: r["url"] for r in reads}}
     for ch in chap_short:
         rs = [r for r in reads if r["chapter"] == ch]
         if rs:

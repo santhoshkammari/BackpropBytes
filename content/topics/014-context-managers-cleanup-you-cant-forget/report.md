@@ -186,7 +186,6 @@ with cm as target:
 
 ## What is still missing
 
-- None of the source gaps from "Next targets" remain — all are covered by the 18 source notes.
 - Full `Python/generated_cases.c.h` optimizer output (only the planning layer of `compile.c` was read).
 
 ## Final state

@@ -22,7 +22,7 @@ Most people treat optimizer like dropdown menu: pick Adam, set `lr=1e-3`, move o
 
 Plan: start with simplest picture — loss function as terrain — then walk from vanilla SGD to modern AdamW + cosine + warmup recipe behind transformers and LLMs. Running example: tiny image classifier sorting cats, dogs, and birds. Start with toy 2-parameter model so landscape becomes visible. Scale up when intuition is solid.
 
-**Before we start:** section assumes you already know what gradient is and how backpropagation computes it. If shaky, Chapter 2 (Calculus) and backpropagation section earlier in this book cover it. We won’t re-derive chain rule here.
+**Before we start:** section assumes you already know what gradient is and how backpropagation computes it. If shaky, [Calculus](calculus.html) and [Backpropagation](backpropagation.html) cover it. We won’t re-derive chain rule here.
 
 Walk landscape.
 

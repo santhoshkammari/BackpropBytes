@@ -18,7 +18,7 @@ its topics (`kind: "topic"`), long reads (`kind: "read"`) and guides (`kind: "gu
   with your change. `tools/build.py` regenerates it too, so the site and the file never disagree.
 - The sidebar, search, knowledge graph, part pages and Previous/Next are all built from this tree.
   There is no separate "book" or "extra" navigation any more.
-- If you move a page, add its old URL to the redirects (tools/tree.py) so old links keep working.
+- If you move a page, add its old URL to `MOVED` in `tools/tree.py` so old links keep working.
 
 ## Layout
 - `content/todos.md`: every topic (ID, part, section, task, status). Status here drives the site.
@@ -37,10 +37,18 @@ its topics (`kind: "topic"`), long reads (`kind: "read"`) and guides (`kind: "gu
 - `content/tree.json`: generated, see above.
 - Mermaid is bundled in `assets/mermaid.min.js` (MIT); a page loads it only when it has a ```mermaid block.
 - Markdown quirks the build fixes for you (`lift_fences`, `list_breaks` in `tools/build.py`): a ``` fence indented under a list item
-  is moved to the left edge, and a blank line is added before a list that sits right under a line of text. Still, write
-  fences at the left edge and leave a blank line before lists.
+  is moved to the left edge, a blank line is added before a list that sits right under a line of text, and a nested list
+  gets the 4 spaces for each level that Python-Markdown needs. `link_names` makes a bare `https://...` a link and `__init__` code.
+  Still, write fences at the left edge and leave a blank line before lists.
+- Outside backticks, `2*3 and 4*5` turns into italics and `<NA>` disappears: write `2·3` or use backticks.
+- Deep dives are study notes. `study_log()` in `tools/build.py` leaves the log out of the page: labels (Status, Method, Part), scores,
+  "[checked]", "Next targets", headings with nothing below them. "What is still missing" is shown as "Not covered on this page",
+  "What to verify next" and "Readings left off the list" as "Not checked for this page". Say there honestly, in full sentences,
+  what is weak, not read or not run. An address that ends in "..." gets "(full address not kept)" after it.
+- A page that is not in the sidebar needs `nav=` in its call of `page()`: the address there that it belongs to ("you are here").
 - `404.html` is built for GitHub Pages and uses `<base>` so its links work at any missing address. Do not add `#` links to it.
 - Before pushing, run `python tools/build.py content /tmp/out`, `python tools/check_diagrams.py content`,
+  `python tools/check_text.py /tmp/out` (lists, bare addresses, lost signs, working notes),
   `python tools/check_site.py /tmp/out` (links, anchors, page heads, contrast, names) and
   `node tools/check_search.js /tmp/out` (real searches); all must pass.
   If you have Chrome, also run `python tools/check_width.py /tmp/out`: no page may scroll sideways at 360 px.

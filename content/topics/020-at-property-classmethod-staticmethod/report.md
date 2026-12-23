@@ -1,4 +1,4 @@
-# Report — Deep research: @property, @classmethod, @staticmethod
+# @property, @classmethod, @staticmethod
 
 **Status:** done — 9 source notes written
 
@@ -77,7 +77,7 @@ Deep-dive `@property`, `@classmethod`, `@staticmethod` through practitioner sour
 <figcaption>Only a type with a set slot is a data descriptor; that one slot decides who wins against the instance __dict__.</figcaption>
 </figure>
 
-### What is confirmed vs not checked
+### What was checked in the source
 - [checked] property C implementation: `property_descr_get` (brings `fget(obj)`), `property_descr_set` (brings `fset(obj, value)`/`fdel(obj)`–`del`), 4 members, `__set_name__` (lines 1680-2104 of descrobject.c)
 - [checked] staticmethod C implementation: identity descriptor (lines 1793-1798, funcobject.c)
 - [checked] classmethod C implementation: class binding (lines ~1650-1735, funcobject.c)
@@ -119,10 +119,7 @@ Deep-dive `@property`, `@classmethod`, `@staticmethod` through practitioner sour
 - [checked] datetime classmethods in stdlib docs
 - [checked] weekday.works interview answers Q16/Q29/Q42
 - [checked] Real Python property tutorial
-- [unchecked] Stack Overflow threads (HTTP 403 on direct fetch — all three URLs fail)
-
-### Stack Overflow — blocked
-All three Stack Overflow URLs (136097, 17330160, 12179271) return HTTP 403. Cannot read these pages directly.
+- Not read: three Stack Overflow questions (136097, 17330160, 12179271).
 
 ## Next iteration if needed
 Run through each note and add conversational examples; add Stack Overflow content if fetchable via browser; cross-check against `Objects/typeobject.c` for `__set_name__` call site.

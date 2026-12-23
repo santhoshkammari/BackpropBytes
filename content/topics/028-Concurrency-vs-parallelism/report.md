@@ -1,4 +1,4 @@
-# Report — Concurrency vs Parallelism in Python
+# Concurrency vs Parallelism in Python
 
 **Status:** done
 **Topic:** `Python & Scientific Computing > Concurrency — GIL, Processes, Async, Free-Threading > Concurrency vs parallelism`

@@ -1,4 +1,4 @@
-# 176 — Testing: usign matplotlib and numpy plot the ftpo loss.
+# 176 — Testing: using matplotlib and NumPy to plot the FTPO loss
 
 **Part:** Python & Scientific Computing
 **Status:** done
@@ -220,7 +220,7 @@ compute the loss, record it, plot it. The branch closes on this test: every char
 
 - The actual run of the plot (this report is source-backed, not a code-execution record): a full test would execute `python` to compute the FTPO loss over N iterations and render the PNG; the apparatus for that is confirmed by PyImageSearch, and the formula is confirmed by the paper.
 - The FTPO loss figure in Appendix J of the arxiv paper was not fully retrieved; the paper's plotted figure of the loss surface is referenced but its exact geometry is not.
-- A runnable comparison plot of FTPO vs DPO loss curves over training epochs (the paper shows results; the code in the repo trains and logs them, but the comparison illustration belongs to the repo's outputs, not to my three sources).
+- A runnable comparison plot of FTPO vs DPO loss curves over training epochs (the paper shows results; the code in the repo trains and logs them, but the comparison illustration belongs to the repo's outputs, not to the three sources used here).
 
 ## Next targets
 

@@ -145,7 +145,7 @@ Why every matplotlib plot you ever wrote that "went somewhere you didn't expect"
 
 ## What is still missing
 
-- The full taxonomy of failure modes (blank figure, wrong figure, fence-post case) with stack-overflow answers: the pattern appears on Stack Overflow as a class of bug but is not covered by my three sources.
+- The full taxonomy of failure modes (blank figure, wrong figure, fence-post case) with stack-overflow answers: the pattern appears on Stack Overflow as a class of bug but is not covered by the three sources used here.
 - The `fiber`/`#of_figures` memory limits and `matplotlib.use(...)` default backend interplay.
 - Whether `plt.close('all')` also breaks `plt.switch_backends()` in interactive backends.
 - Jupyter `%matplotlib` magic variants (`%matplotlib inline` vs `%matplotlib widget`) and how the current figure is handled in the front-end loop.

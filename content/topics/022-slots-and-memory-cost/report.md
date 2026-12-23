@@ -1,4 +1,4 @@
-# Report — `__slots__` and Memory Cost of Python Objects
+# `__slots__` and Memory Cost of Python Objects
 
 **Status:** research done. 21 notes across 7 files; all 13 topics covered.
 

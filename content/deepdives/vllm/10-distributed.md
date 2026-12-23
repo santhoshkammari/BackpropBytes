@@ -180,7 +180,7 @@ With `tp=2`, `pp=2`, `dp=1`, `pcp=1`: `all_ranks[0, 0, pp, 0, tp] = pp * 2 + tp`
 
 - TP groups: `[0, 1]` and `[2, 3]`.
 - PP groups: `[0, 2]` and `[1, 3]`.
-- If the model is MoE, the EP group (dp*pcp*tp = 2): `[0, 1]` and `[2, 3]`.
+- If the model is MoE, the EP group (`dp*pcp*tp` = 2): `[0, 1]` and `[2, 3]`.
 
 ```mermaid
 flowchart LR

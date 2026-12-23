@@ -58,26 +58,85 @@ def lift_fences(text):
     return "\n".join(out)
 
 
-LIST_ITEM = re.compile(r"^ {0,3}([-*+]|\d+[.)]) +\S")
+LIST_ITEM = re.compile(r"^( *)([-*+]|\d+[.)]) +\S")
 
 
 def list_breaks(text):
-    # Python-Markdown needs a blank line before a list. Many notes put "Inputs:" and the list
-    # right under it, which came out as one run-on paragraph. Add that blank line.
-    out, fence, inlist = [], False, False
+    """Python-Markdown needs a blank line before a list and 4 spaces for each level of a nested list. The notes often put
+    "Inputs:" and the list right under it, and indent by 2 or 3 spaces: such a list came out as one run-on paragraph, or
+    lost its levels. Add the blank line and set the indents. Code, drawings and lines without a list stay as they are."""
+    # stack: (indent of the list item, is it numbered). own: the last line belongs to a second paragraph of an item.
+    out, stack, fence, figure, blank, own = [], [], False, False, True, False
     for ln in text.split("\n"):
         if re.match(r"^ *(```|~~~)", ln):
-            fence = not fence
-        elif not fence:
-            if not ln.strip():
-                inlist = False
-            elif LIST_ITEM.match(ln):
-                prev = out[-1] if out else ""
-                if not inlist and prev.strip() and prev[:1] not in " \t|<#>" and not LIST_ITEM.match(prev):
+            fence, stack, own = not fence, [], False
+        elif fence or figure or not ln.strip():
+            figure = figure and "</figure>" not in ln
+        else:
+            n, m = len(ln) - len(ln.lstrip(" ")), LIST_ITEM.match(ln)
+            if m and (stack or n < 4):
+                num = m.group(2)[0].isdigit()
+                while stack and n < stack[-1][0]:
+                    stack.pop()
+                if not stack:  # a new list
+                    split = not blank and out[-1][:1] not in " \t|<#>"
+                elif n < stack[-1][0] + 2:  # the next item of the same list (one space more is a slip)
+                    split = stack.pop()[1] != num or own  # bullets after numbers are a list of their own
+                else:
+                    split = own
+                if split and not blank:
                     out.append("")
-                inlist = True
+                stack.append((n, num))
+                own = False
+                ln = "    " * (len(stack) - 1) + ln[n:]
+            elif stack and n:  # more text of an item
+                while len(stack) > 1 and n <= stack[-1][0]:  # it belongs to the item above the nested list
+                    stack.pop()
+                    if not blank:
+                        out.append("")
+                        blank = True
+                if blank:
+                    own = True
+                if own:  # a paragraph of its own must stand 4 spaces in, code in a list 4 more
+                    ln = "    " * len(stack) + " " * (4 if n >= stack[-1][0] + 6 else 0) + ln[n:]
+                elif len(stack) > 1:
+                    ln = "    " * (len(stack) - 1) + "  " + ln[n:]
+            elif blank or own or ln[0] in "#|<>":
+                stack, own = [], False
+            figure = ln.startswith("<figure") and "</figure>" not in ln
+        blank = not ln.strip()
         out.append(ln)
     return "\n".join(out)
+
+
+# What link_names() looks at: code, links and HTML (left alone), a bare address, a bare __name__.
+WORDS = re.compile(r"""(?P<skip>(?P<q>`+)(?!`).+?(?<!`)(?P=q)(?!`)
+    | !?\[(?:[^\[\]`]|`[^`]*`|\[[^\[\]]*\])*\]\((?:[^()\n]|\([^()\n]*\))*\)
+    | <(?P<t>a|summary)\b.*?</(?P=t)> | <[^<>\n]*> )
+  | (?P<url>https?://\w[\w.-]*\.[a-z]{2,}(?=[:/?#]|\b)[^\s<>"`|\\\]…—“”]*)
+  | (?<![\w\\])(?P<name>__[a-zA-Z]\w*?__)(?!\w)""", re.S | re.X)
+
+
+def link_names(text):
+    """Python-Markdown leaves a bare https:// address as plain text and makes __init__ a bold "init".
+    Write the first as <https://...>, which is a link, and the second as code."""
+    def fix(m):
+        if m.group("skip"):
+            return m.group(0)
+        if m.group("name"):
+            return "`%s`" % m.group("name")
+        u = m.group("url")
+        if "..." in u or m.string[m.end():m.end() + 1] == "…" or "://example.com" in u:
+            return u  # not a whole address
+        end = u.rstrip(".,;:!?'*_)")
+        while end.count("(") > end.count(")") and u[len(end):len(end) + 1] == ")":
+            end += ")"  # .../wiki/Kernel_(statistics)
+        return "<%s>%s" % (end, u[len(end):])
+    # Fences (always at the left edge here: see lift_fences) and drawings stay as they are.
+    bits = re.split(r"(^(?:```|~~~).*?^(?:```|~~~)[ ]*$|^<figure.*?</figure>)", text, flags=re.S | re.M)
+    for i in range(0, len(bits), 2):
+        bits[i] = "".join(WORDS.sub(fix, b) for b in re.split(r"(\n\s*\n)", bits[i]))
+    return "".join(bits)
 
 
 # Lesson sections that start closed (the reader taps to open them). Use the exact "## " titles from TEMPLATE.md,
@@ -106,7 +165,7 @@ def topic_href(m):
 
 
 def md_html(text):
-    text = list_breaks(lift_fences(text)).replace("<details>", '<details markdown="1">')
+    text = link_names(list_breaks(lift_fences(text))).replace("<details>", '<details markdown="1">')
     h = markdown.markdown(text, extensions=["fenced_code", "tables", "sane_lists", "md_in_html", "toc"],
                           extension_configs={"toc": {"permalink": False}})
     # Math (drawn in the browser by assets/katex): a ```math fence is a block, $`x`$ is inline.
@@ -415,7 +474,8 @@ window.BBMERMAID=function(){var d=th()==='dark';return {startOnLoad:false,securi
  secondaryColor:d?'#1a1e24':'#e3dbc9',tertiaryColor:d?'#13161c':'#ece4d4',lineColor:d?'#928374':'#665c54',textColor:d?'#ebdbb2':'#282828',
  mainBkg:d?'#13161c':'#ded5c2',nodeBorder:d?'#2c323c':'#bdae93',clusterBkg:d?'#101318':'#ece4d4',clusterBorder:d?'#2c323c':'#bdae93',
  edgeLabelBackground:d?'#0c0e12':'#f4eee2',actorBkg:d?'#13161c':'#ded5c2',actorBorder:'#f87f4a',noteBkgColor:d?'#1a1e24':'#e3dbc9',noteTextColor:d?'#ebdbb2':'#282828'}}};
-var here=location.pathname.replace(/\/index\.html$/,'/');
+/* a page that is not in the sidebar (a deep dive) names the place it belongs to */
+var at=document.documentElement.getAttribute('data-nav'),here=at?abs(at):location.pathname.replace(/\/index\.html$/,'/');
 function abs(u){var a=document.createElement('a');a.href=root+u;return a.pathname.replace(/\/index\.html$/,'/')}
 function e(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;')}
 /* ---- sidebar ---- */
@@ -441,7 +501,7 @@ if(side){
  side.innerHTML=h;
  var d=document.getElementById('donly');try{d.checked=localStorage.getItem('bb-donly')==='1'}catch(x){}side.classList.toggle('doneonly',d.checked);
  d.addEventListener('change',function(){try{localStorage.setItem('bb-donly',d.checked?'1':'0')}catch(x){}side.classList.toggle('doneonly',d.checked)});
- var c=side.querySelector('.cur');if(c)c.scrollIntoView({block:'center'});
+ var c=side.querySelector('.cur');if(c){if(at)c.setAttribute('aria-current','true');c.scrollIntoView({block:'center'})}
  var m=document.getElementById('menu'),isOpen=function(){return document.body.classList.contains('navopen')};
  var nav=function(o){document.body.classList.toggle('navopen',o);m.setAttribute('aria-expanded',o)};
  m.addEventListener('click',function(){nav(!isOpen())});
@@ -725,9 +785,10 @@ def report_link(title, url, source):
     return f'<a class="report" href="{esc(REPO + "/issues/new?" + urlencode({k: v for k, v in q.items() if v}, quote_via=quote))}">report a mistake on this page</a>'
 
 
-def page(title, body, depth, crumbs=None, toc=True, wide=False, home=False, url=None, desc=None, source=""):
+def page(title, body, depth, crumbs=None, toc=True, wide=False, home=False, url=None, desc=None, source="", nav=None):
     # url: the address of the page from the site root. A page without one (404) stays out of the sitemap.
     # source: the file in the repo that holds its text (for the "report a mistake" link).
+    # nav: for a page that is not in the sidebar, the address there that it belongs to (the "you are here" mark).
     up = "../" * depth
     desc = desc or describe(title, body)
     meta = f'<meta name="description" content="{esc(desc)}">\n' + (head_meta("BackpropBytes" if home else title, desc, url, home) if url else "")
@@ -741,7 +802,7 @@ def page(title, body, depth, crumbs=None, toc=True, wide=False, home=False, url=
         bodies[url] = body
     main = f'<main id="main" style="max-width:none;padding:0">{body}</main>' if wide else \
         f'<main id="main"{cls}>{cr}{body}<footer>backpropbytes · ai from zero to hero, one topic at a time.<br>{report_link(title, url, source)} (on GitHub)</footer></main>'
-    return f"""<!doctype html><html lang="en" data-root="{up}"><head><meta charset="utf-8">
+    return f"""<!doctype html><html lang="en" data-root="{up}"{f' data-nav="{esc(nav)}"' if nav else ""}><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230c0e12'/%3E%3Ctext x='16' y='22' font-family='monospace' font-size='15' text-anchor='middle' fill='%23f87f4a'%3Ebb%3C/text%3E%3C/svg%3E">
 <title>{"BackpropBytes · AI from zero to hero" if home else esc(title) + " · BackpropBytes"}</title>
@@ -856,10 +917,69 @@ for old, new in T["redirects"].items():
 <body><p>This page moved to <a href="{rel}">{esc(new)}</a>.</p></body></html>""")
 
 # ---------------- deep-dive pages ----------------
+# A deep dive is the author's own study note. The text is for the reader, the log around it is not: study_log() takes
+# the log out when the page is built, and the note in content/ stays as it is. Honest limits stay, in plain words.
+LOG_LABEL = re.compile(r"^(?:- )?\*\*(?:Status|Started|Finished|Method|Part|Topic|Date|Written|Notes|Notes dir|Language|Sources read deeply)\b"
+                       r"[^*\n]*:\*\*.*\n(?:(?!\s*$|\*\*|- |#|<).+\n)*", re.M)
+LOG_SECTION = re.compile(r"(?:next targets|goldmines found|subtopic coverage(?: matrix)?|coverage (?:check|matrix)|not found(?= \(dead links))(?: \([^()]*\))?|"
+                         r"next iteration if needed|(?:\d+\. )?next|direction for next session|final state|goal|.*notes index", re.I)  # the whole heading
+LOG_RENAME = [  # what a heading says to a reader; every rule that fits is used, in this order
+    (r"(.*?) *\([^()]*(?:\bnotes?\b|one-per-source|verified claims|deep-read)[^()]*\)", r"\1"),
+    (r"What is (still )?missing|What's Out of Scope \(gaps\)|Gaps / Unresolved|Gaps \(unexplored\)", "Not covered on this page"),
+    (r"What to (verify|double check) next\b.*|Readings left off the list\b.*|Blocked / unresolved", "Not checked for this page"),
+    (r"Research log( — sources)?|Sources found this session.*", "Sources"),
+    (r"Completed sources|Sources collected", "What was read"),
+    (r"Relationship to the lane", "How it fits with the pages around it")]
+LOG_TEXT = [
+    (r"<!--.*?-->", ""),
+    (r"^(\*\*URL:\*\*) *(?:https://\.\.\.\S*)? *(?:\(search-verified\))?[ \t]*(?=\(|$)", r"\1 not kept "),  # never filled in
+    (r"^\*\*URL:\*\*.*", lambda m: re.sub(r"(https?://\S*(?:\.\.\.|…)\S*)( \(search-verified\))?", r"\1 (full address not kept)", m.group(0))),
+    (r"[ \t]*(\[(checked|√ read)\]|\(search-verified\))", ""), (r", search-verified\)", ")"),
+    (r"\**Goldmine score:? [\d.]+/10\.?\**[ \t]*", ""),
+    (r"\*\*WEAK:\*\*", "**Weak point of this source:**"),
+    (r" — `topics/[^`\n]*/notes/[^`\n]*`", ""),
+    (r"\bThis leaf\b", "This page"), (r"\bleaf (?=\(?1\d\d\b)", "page "),
+    (r"[ \t]*\bThis report (grew|grows|accumulates)\b[^.\n]*\.", ""),
+    # in "Not covered on this page": which note comes next, and who would do the work
+    (r"^- (The next (SQL )?(item|group|node)\b|The \w+ group is next\b).*$", ""),
+    (r"[ \t]*(\((lab\b|next lane|cross-reference, not)[^()\n]*(\([^()\n]*\)[^()\n]*)*\)|(,| —| —[^—\n]* is) lab work(, not report text)?)(?=[.\s]|$)", ""),
+    (r"^- *$\n?", "")]
+
+
 def study_log(text):
-    # The lines at the top of a note that log how it was studied say nothing to a reader.
+    figure = {}  # drawings hold SVG text: keep them out of the way
+
+    def away(m):
+        figure[len(figure)] = m.group(0)
+        return "<figure %d>" % (len(figure) - 1)
+    text = re.sub(r"<figure.*?</figure>|^(```|~~~).*?^\1", away, text, flags=re.S | re.M)
     head, sep, rest = text.partition("\n## ")
-    return re.sub(r"^\*\*(Status|Started|Finished|Method):\*\*.*\n", "", head, flags=re.M) + sep + rest
+    text = LOG_LABEL.sub("", head) + sep + rest
+    for a, b in LOG_TEXT:
+        text = re.sub(a, b, text, flags=re.S | re.M | re.I if a.startswith("<") else re.M | re.I)
+    # The page in pieces: [heading level, heading, text below it]
+    bits = re.split(r"^(#{1,6}) +(.+)$", text, flags=re.M)
+    secs = [[len(h), t.strip(), b] for h, t, b in zip(bits[1::3], bits[2::3], bits[3::3])]
+    keep, hide = [], 0  # hide: level of the section that is left out
+    for n, t, b in secs:
+        hide = 0 if n <= hide else hide
+        if n > 1 and not hide and LOG_SECTION.fullmatch(t):
+            hide = n
+        if hide:  # a drawing in it is still worth showing
+            b = "\n".join(re.findall(r"<figure \d+>", b))
+            if b and keep:
+                keep[-1][2] += "\n" + b + "\n"
+            continue
+        for a, new in LOG_RENAME:
+            t = re.sub(r"^(?:%s)$" % a, new, t)
+        keep.append([n, t, b])
+    for i in range(len(keep) - 1, 0, -1):  # from the end: a heading with nothing below it goes
+        n, t, b = keep[i]
+        if not re.sub(r"^---+$", "", b, flags=re.M).strip() and (i + 1 == len(keep) or keep[i + 1][0] <= n):
+            del keep[i]
+    text = bits[0] + "".join("%s %s\n%s" % ("#" * n, t, b if b.startswith("\n") else "\n" + b) for n, t, b in keep)
+    text = re.sub(r"(^---+$\s*)+(?=^---+$|^#|\Z)", "", text, flags=re.M)  # a line above a heading or at the end
+    return re.sub(r"<figure (\d+)>", lambda m: figure[int(m.group(1))], text)
 
 
 for dv in dives:
@@ -875,7 +995,8 @@ for dv in dives:
     prev = (sib[j - 1]["title"], sib[j - 1]["url"]) if j else None
     nxt = (sib[j + 1]["title"], sib[j + 1]["url"]) if j + 1 < len(sib) else None
     art = re.sub(r'<a href="(?!https?:)[^"]*\.md">(.*?)</a>', r"\1", md_html(study_log(dv["text"])))  # source notes are not published
-    write(dv["url"], page(dv["title"], head + "<article>" + art + "</article>" + pn(prev, nxt, 1), 1, crumbs, url=dv["url"], source=dv["source"]))
+    write(dv["url"], page(dv["title"], head + "<article>" + art + "</article>" + pn(prev, nxt, 1), 1, crumbs, url=dv["url"], source=dv["source"],
+                          nav=by_id[dv["topic"]]["url"] if dv["topic"] and by_id[dv["topic"]]["url"] else part_url[dv["part"]]))
 
 # ---------------- syllabus pages ----------------
 plain_part = lambda p: re.sub(r"^\d+\s+", "", p)  # "05 Deep Learning" -> "Deep Learning"

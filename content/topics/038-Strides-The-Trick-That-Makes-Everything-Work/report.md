@@ -107,7 +107,7 @@ element_address = data_pointer + offset
 
 Example: `arr = np.array([[1,2,3],[11,12,13]])` (uint8, C order):
 - shape = (2, 3), strides = (3, 1)
-- `arr[1, 2]` → offset = 1*3 + 2*1 = 5 → data + 5.
+- `arr[1, 2]` → offset = 1·3 + 2·1 = 5 → data + 5.
 
 <figure class="dg">
 <svg viewBox="0 0 480 208" role="img" aria-label="The uint8 array [[1,2,3],[11,12,13]] in C order is six bytes 1, 2, 3, 11, 12, 13. Element [1,2] sits at offset 1 times 3 plus 2 times 1, which is 5, and holds 13.">
@@ -151,7 +151,7 @@ Example: `arr = np.array([[1,2,3],[11,12,13]])` (uint8, C order):
 </figure>
 
 Example: F order → strides = (1, 3).
-- `arr[1, 2]` → offset = 1*1 + 2*3 = 7 → data + 7.
+- `arr[1, 2]` → offset = 1·1 + 2·3 = 7 → data + 7.
 
 ## The Trick (why it matters)
 

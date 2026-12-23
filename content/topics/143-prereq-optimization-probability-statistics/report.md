@@ -1,10 +1,9 @@
-# 143 — ↪ *prereq: 03 Math › Optimization, Probability & Statistics*
+# 143 — scipy.optimize: the optimization, probability and statistics behind it
 
 **Part:** Python & Scientific Computing
 **Status:** done
 **Started:** 2026-10-24
 **Method:** Hunt goldmines → deep-read like code → point notes → grow report
-**Cross-ref type:** This item is a tree cross-reference (↪) inside the SciPy chapter. It links SciPy's `scipy.optimize` module to the math prereq from Part 03 Math on optimization, probability & statistics.
 
 ## What we are looking at
 This item is a SciPy node that cross-references the mathematical optimization prereq. `scipy.optimize` is where the math prereq gets implemented in code: local minimization of multivariate scalar functions via `minimize` (Nelder-Mead simplex, BFGS, Newton-CG, trust-ncg, trust-krylov, trust-exact, SLSQP, trust-constr), global optimizers (basinhopping, differential evolution, shgo, dual annealing, direct, brute), least-squares minimization via `least_squares`, root finding via `root_scalar`/`root`, and linear programming / MILP via `linprog`/`milp` with the simplex and highs algorithms. The math prereq itself is: convexity (a local minimum of a convex function is also a global minimum), smooth vs non-smooth problems, conditioning and preconditioning (ill-conditioned quadratic functions make gradient methods oscillate across valleys), gradient descent and conjugate gradient methods, Newton methods that use the Hessian (second differential), and quasi-Newton methods (BFGS updating the Hessian approximation on the fly, L-BFGS for very high dimensions where the full Hessian is too costly). In code, the guiding rule is: prefer BFGS or L-BFGS when you have no gradient, and BFGS or Newton-CG when you can compute the gradient; prefer Newton-CG or TCG if you can compute the Hessian; use Nelder-Mead or Powell when the function is noisy or gradient-less; use `least_squares` for non-linear least squares and `linprog` for linear programming. This node documents that map from math to code.

@@ -174,7 +174,7 @@ Codecademy — `topics/034-pytorch-dataloader/notes/codecademy-dataloader.md`
 - How `torchvision.datasets` (ImageFolder etc.) wrap the Dataset class.
 - DataLoader source: `torch/utils/data/_utils/worker.py` internals (never read).
 - The DAG/`torch.utils.data.datapipes` system (alternative to Dataset/Dataloader).
-- Test/method: no code run in this session.
+- No code was run for this page.
 
 ### Where to look next
 - `docs.pytorch.org/tutorials/beginner/basics/data_tutorial.html` — real custom dataset example.
