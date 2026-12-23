@@ -136,7 +136,7 @@ Why a GPU is not a fast CPU: it's a massive-parallelism factory. Thousands of sm
 **URL:** https://ar5iv.labs.arxiv.org/html/1803.04014
 
 - A Tensor Core performs one matrix-multiply-and-accumulate on a 4x4 matrix per clock cycle.
-- V100: 640 Tensor Cores, 125 TFLOPS mixed precision. Measured peak 83 TFLOPS (74% theoretical).
+- V100: 640 Tensor Cores, 125 TFLOPS mixed precision. Measured peak 83 TFLOPS (74% of the 112.7 TFLOPS peak of the card in that test).
 - Three programming interfaces: WMMA, CUTLASS, cuBLAS.
 - [checked]
 
@@ -149,7 +149,7 @@ GPU → multiple SMs → each SM has:
    - CUDA cores (up to 100+ per SM)
    - shared memory (~100KB)
    - 32-thread warps
-   - 32 registers per thread (in a warp)
+   - 64K registers for all its threads: 32 per thread at 2048 threads, at most 255 per thread
 
 Top GPU:
    - grid → blocks → warps → threads
@@ -285,7 +285,7 @@ Top GPU:
 import torch
 print(torch.cuda.is_available())  # True
 x = torch.randn(1000, 1000).to('cuda')
-print(x.device)  # cpu or cuda
+print(x.device)  # cuda:0
 ```
 
 ## Next targets

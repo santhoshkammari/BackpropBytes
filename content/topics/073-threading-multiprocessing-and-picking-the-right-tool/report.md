@@ -84,7 +84,7 @@ Every Python concurrency mechanism trades off along one axis — how much memory
 <figcaption>Process switches cost the most and coroutine switches the least; for CPU work two processes beat two threads.</figcaption>
 </figure>
 
-- "Fork (default on Linux): The child process is an exact copy of the parent at the moment of the fork call. All memory is copied (lazily, via copy-on-write)... Problem with fork: CUDA is not fork-safe."
+- Fork (the default on Linux up to Python 3.13; since 3.14 the default is forkserver): "The child process is an exact copy of the parent at the moment of the fork call. All memory is copied (lazily, via copy-on-write)... Problem with fork: CUDA is not fork-safe."
 - "spawn (default on macOS and Windows, recommended for PyTorch): A fresh Python interpreter is started... No state is inherited. Safe for CUDA, OpenSSL, and any library that uses background threads."
 - "The rule that covers 90% of cases: multiprocessing for CPU-bound work, asyncio for high-concurrency I/O, threading for simple low-concurrency I/O."
 - Quick reference: LLM API endpoints → asyncio + aiohttp + Semaphore; image preprocessing → multiprocessing.Pool with spawn; simple parallel file download → ThreadPoolExecutor.

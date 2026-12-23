@@ -20,7 +20,7 @@ The exponent bias is 15. E_min = -14, E_max = 15. The range is ±65,504 (the max
 - The unit in the last place (ULP) at 1.0 is 2^-10 = 0.00097656.
 - Precision is log10(2^11) ≈ 3.311 decimal digits `[S:1]`.
 
-The smallest number larger than one is 1.00097656; the closest value to π is 3.140625 `[S:1]`. Values above 65,520 round to infinity [S:1].
+The smallest number larger than one is 1.00097656; the closest value to π is 3.140625 `[S:1]`. Values of 65,520 and above round to infinity [S:1].
 
 <figure class="dg">
 <svg viewBox="0 0 480 244" role="img" aria-label="float16 values on a log scale: below 2 to the minus 24 they become zero, from 5.96e-8 to 6.10e-5 they are subnormal, from 6.10e-5 to 65504 they are normal, above that they become infinity. Near 1.0 the next value is 1.00097656.">
@@ -55,7 +55,7 @@ The smallest number larger than one is 1.00097656; the closest value to π is 3.
 <figcaption>Each step on the scale is ×2: normal numbers span 6.10e-5 to 65504, smaller ones lose bits or become 0, and near 1.0 the gap is 2⁻¹⁰.</figcaption>
 </figure>
 
-The format was standardized in IEEE 754-2019, was first implemented in silicon by NVIDIA/Microsoft in the GeForce FX (2002), and got CPU support via the F16C extension in 2012 [S:1].
+The format was standardized in IEEE 754-2008, was first implemented in silicon by NVIDIA/Microsoft in the GeForce FX (2002), and got CPU support via the F16C extension in 2012 [S:1].
 
 **What it's weak on:** No training guidance. No description of underflow in gradients or loss scaling. No comparison to bfloat16 (that's a separate Wikipedia article) [S:1].
 
@@ -120,9 +120,7 @@ The workflow:
 
 `autocast` implicitly casts the optimal dtype in fp16 for varying ops and casts the op's outcome back to fp32 on sequential data, which results in faster network runs and memory footprint [S:6]. PyTorch applies the same approach for FP32/FP16-precision pairs [S:6].
 
-"Torch.autocast allows NAS search to vary over input and matmul precisions,” — from Tensorboard'21, this suggests a link to mixed-precision accelerators over the standard docker. (This quotation was not found on the PyTorch torch.amp page, source 7.)
-
-## 5. fp16 range: 65504 max, epsilon 6.1e-5
+## 5. fp16 range: 65504 max, epsilon 9.77e-4
 
 Confirmed from the IEEE 754 binary16 spec [S:1]:
 - Maximum finite value: **65504**.
@@ -181,7 +179,7 @@ Every source in this study supports this framing. bfloat16's design decision (ke
 
 The interview threads that were tried could not be opened. The closest sources are:
 - The Google Cloud blog by the TPU engineers (Shibo Wang, Pankaj Kanwar) — a first-person explanation from the people who built the format [S:3].
-- The Intel pronouncement giving high performance in their chip [S:4].
+- The Intel and Facebook study of bfloat16 training [S:4].
 - The NVIDIA developer page describing how they explain mixed-precision to ML practitioners [S:8].
 - The PyTorch ones' introduction [S:7].
 
@@ -236,7 +234,7 @@ NVIDIA states: "Enabling mixed precision involves two steps: porting the model t
 | 1 | Wikipedia - Half-precision | `wikipedia-half-precision-fp16.md` | FP16: 1s/5e/10m, range ±65504, min normal 6.10e-5 | No training advice |
 | 2 | Wikipedia - bfloat16 | `wikipedia-bfloat16.md` | bfloat16: 1s/8e/7m, same range as FP32 | No training dynamics |
 | 3 | Google Cloud Blog (Wang, Kanwar) | `google-cloud-bfloat16-docs.md` | Why bfloat16: exponent sensitivity, loss scaling not needed | TPU-focused |
-| 4 | arXiv 1905.12322 (Intel/Google) | `arxiv-1905-12322-bfloat16-study.md` | bfloat16 = FP32 accuracy, no hyperap tuning | Abstract only |
+| 4 | arXiv 1905.12322 (Intel/Facebook) | `arxiv-1905-12322-bfloat16-study.md` | bfloat16 = FP32 accuracy, no hyperap tuning | Abstract only |
 | 5 | arXiv 1710.03740 (Micikevicius) | `arxiv-1710-03740-mixed-precision-training.md` | Loss scaling; 2x memory reduction | Abstract only |
 | 6 | PyTorch AMP recipe | `pytorch-amp-recipe.md` | autocast + GradScaler workflow | No bit-level details |
 | 7 | PyTorch torch.amp API | `pytorch-amp-api.md` | Underflow flush-to-zero; init_scale 65536 | API reference |

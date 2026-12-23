@@ -7,7 +7,7 @@
 
 ## What we are looking at
 
-When a shape error strikes, the first step is to print `a.shape`, `b.shape`, and the operation, then align shapes from the right and decide the intended alignment. The three fix primitives are `[:, None]` or `np.expand_dims` to add an axis, `squeeze(axis=...)` to remove a size-1 axis (never bare `squeeze`, which can drop what you meant to keep), and `transpose`/`moveaxis` to fix swapped axes. A missing `keepdims=True` on a row-wise reduction returns a shape that can't broadcast back — the matching shape is the signature of that omission. The symptom patterns are diagnostic: the right-aligned mismatch `ValueError: operands could not be broadcast together with shapes (3,4) (4,3)` labels the axis conflict in the last position; a result of shape `(4,3)` where `(3,4)` was expected means an operand was transposed earlier; `v.T` returns an unchanged `(3,)` — the 1-D vector trap, one axis, no swap to do; `reshape` gave a legal array with wrong content meaning — an axis-order problem, use `transpose` not `reshape`; reduced the feature axis instead of the token axis — name the axis before calling `mean`; `code works with x[0] but breaks on real batches` — dropped the batch axis during indexing; and the advanced-indexing rule: mixed basic and advanced indexing broadcasts the advanced indices and puts their shape at the front of the result. The test props: use `np.arange(24).reshape(2,3,4)` (every element unique) and a one-assertion check to capture transforms. Label shape as meaning — printing `.shape` before the failing line is the habit.
+When a shape error strikes, the first step is to print `a.shape`, `b.shape`, and the operation, then align shapes from the right and decide the intended alignment. The three fix primitives are `[:, None]` or `np.expand_dims` to add an axis, `squeeze(axis=...)` to remove a size-1 axis (never bare `squeeze`, which can drop what you meant to keep), and `transpose`/`moveaxis` to fix swapped axes. A missing `keepdims=True` on a row-wise reduction returns a shape that can't broadcast back — the matching shape is the signature of that omission. The symptom patterns are diagnostic: the right-aligned mismatch `ValueError: operands could not be broadcast together with shapes (3,4) (4,3)` labels the axis conflict in the last position; a result of shape `(4,3)` where `(3,4)` was expected means an operand was transposed earlier; `v.T` returns an unchanged `(3,)` — the 1-D vector trap, one axis, no swap to do; `reshape` gave a legal array with wrong content meaning — an axis-order problem, use `transpose` not `reshape`; reduced the feature axis instead of the token axis — name the axis before calling `mean`; `code works with x[0] but breaks on real batches` — dropped the batch axis during indexing; and the advanced-indexing rule: mixed basic and advanced indexing broadcasts the advanced indices, and puts their shape at the front of the result when a slice separates them (when they are side by side, it stays in their place). The test props: use `np.arange(24).reshape(2,3,4)` (every element unique) and a one-assertion check to capture transforms. Label shape as meaning — printing `.shape` before the failing line is the habit.
 
 ## Deep reads
 
@@ -28,7 +28,7 @@ When a shape error strikes, the first step is to print `a.shape`, `b.shape`, and
 **Author:** HowToCodePage
 
 - "The message `operands could not be broadcast together with shapes (3,4) (4,3)` is a complete diagnosis if you read it the right way: NumPy aligns shapes from the right and finds `4` against `3` in the last position. Fix the shape, not the operator."
-- "```a = np.ones((3, 4)); b = np.ones((4, 3)); a + b        # ValueError: shapes (3,4) and (4,3) are not aligned```"
+- "```a = np.ones((3, 4)); b = np.ones((4, 3)); a + b        # ValueError: operands could not be broadcast together with shapes (3,4) (4,3)```"
 - "```a + np.ones((3,))        # fails: compare 4 with 3``` ... `v = np.ones(3); a + v[:, None]           # (3,1) broadcasts against (3,4): rows`"
 
 <figure class="dg">
@@ -203,7 +203,7 @@ When a shape error strikes, the first step is to print `a.shape`, `b.shape`, and
 <figcaption>A direct reshape gives each head one whole token; reshape then transpose gives each head its own feature slice of every token.</figcaption>
 </figure>
 
-- "When both basic and advanced indexing are used, NumPy groups all advanced indices, broadcasts them together, and places their resulting shape at the front of the result. ... This is critical when working with high-dimensional array manipulations."
+- "When both basic and advanced indexing are used, NumPy groups all advanced indices, broadcasts them together, and places their resulting shape at the front of the result." That holds when a slice separates the advanced indices: with `x` of shape (5,6,7), `x[[0,1], :, [0,1]]` is (2,6), but `x[:, [0,1], [0,1]]` is (5,2).
 - "This is worth doing because the failure mode — correct shape, permuted contents — produces no error and often no obviously wrong output, just results that are subtly worse than they should be."
 
 ## The single fact

@@ -61,10 +61,10 @@ Python has no `interface` keyword, no `implements` clause. But contracts still e
 ### Source 2: Python Docs — `typing` Protocol classes (3.15.1)
 **URL:** https://docs.python.org/3/library/typing.html#typing.Protocol
 
-- Default protocols from the typing module: `SupportsAbs`, `SupportsBytes`, `SupportsClose`, `SupportsFloat`, `SupportsInt`, `SupportsIndex`, `SupportsLen`, `SupportsRound`, `SupportsRevealType`.
+- Default protocols from the typing module: `SupportsAbs`, `SupportsBytes`, `SupportsComplex`, `SupportsFloat`, `SupportsIndex`, `SupportsInt`, `SupportsRound`.
 - `@runtime_checkable`: checks only presence of required methods/attributes, not their type signatures.
-- **Python 3.13+ intension functions:** `Protocol.get_protocol_members()`, `is_protocol()`, `is_typeddict()`.
-- **Deprecated since 3.15:** calling `isinstance()`/`issubclass()` on protocol classes that were not explicitly decorated `@runtime_checkable` — this will throw a `TypeError` in Python 3.20. [checked]
+- **Introspection functions:** `typing.get_protocol_members()` and `is_protocol()` (3.13+), `is_typeddict()` (3.10+).
+- **Deprecated since 3.15:** calling `isinstance()`/`issubclass()` on protocol classes that inherit from a runtime-checkable protocol but are not decorated `@runtime_checkable` themselves. This will throw a `TypeError` in Python 3.20. [checked]
 
 <figure class="dg">
 <svg viewBox="0 0 480 250" role="img" aria-label="isinstance against a runtime_checkable Closer protocol: a class with close() gives True, a class with close(self, a, b, c) also gives True, a class with close = 5 also gives True, and a class with no close gives False. Without the decorator, isinstance raises TypeError.">

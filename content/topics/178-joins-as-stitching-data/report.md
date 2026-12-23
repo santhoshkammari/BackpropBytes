@@ -7,7 +7,7 @@
 
 ## What we are looking at
 
-The very first connection the SQL user makes is a join. Before any join there are separate tables - one thing per entity, linked only by their keys. The join clause is the operation that put them back together. Wikipedia defines it the cleanest way: "A **join** clause in the Structured Query Language (SQL) combines [columns] from one or more [tables] into a new table", and then in discussion terms: "Informally, a join stitches two tables and puts on the same row records with matching fields." That word "stitch" is the whole lesson. The pieces are the join source itself, the join type (inner, left, right, full, cross, self) which decided which table's rows survive, and the join condition which decides which rows match. freeCodeCamp describes the join as the operation that "allow[s] us to reconstruct our separated database tables back into the relationships that power our applications" - "A **join** is an operation that combines two rows together into one row." TutorialGateway puts the statement of result first: "The most important feature of SQL Server is Joins... Without Joins, there is no concept of data normalization because we have to store the entire data in one table." The story is this: a relational database stores facts split across tables. A query needs one row to have both facts. The join stiches them back into one row, using a join condition on a common key. The types decide whether unmatched rows show themselves as NULL, and the condition decides which rows stitch at all. Self joins stitch a table into itself. Multiple joins chain the stitching. The node below this one covers the join algorithms the planner picks to actually run those joins.
+The very first connection the SQL user makes is a join. Before any join there are separate tables - one thing per entity, linked only by their keys. The join clause is the operation that puts them back together. Wikipedia defines it the cleanest way: "A **join** clause in the Structured Query Language (SQL) combines [columns] from one or more [tables] into a new table", and then in discussion terms: "Informally, a join stitches two tables and puts on the same row records with matching fields." That word "stitch" is the whole lesson. The pieces are the join source itself, the join type (inner, left, right, full, cross, self) which decides which table's rows survive, and the join condition which decides which rows match. freeCodeCamp describes the join as the operation that "allow[s] us to reconstruct our separated database tables back into the relationships that power our applications" - "A **join** is an operation that combines two rows together into one row." TutorialGateway puts the statement of result first: "The most important feature of SQL Server is Joins... Without Joins, there is no concept of data normalization because we have to store the entire data in one table." The story is this: a relational database stores facts split across tables. A query needs one row to have both facts. The join stitches them back into one row, using a join condition on a common key. The types decide whether unmatched rows show themselves as NULL, and the condition decides which rows stitch at all. Self joins stitch a table into itself. Multiple joins chain the stitching. The node below this one covers the join algorithms the planner picks to actually run those joins.
 
 <figure class="dg">
 <svg viewBox="0 0 420 370" role="img" aria-label="Employee has 6 rows and Department has 4 rows. Lines join rows with the same DepartmentID. Williams has NULL and Marketing, 35, has no employee, so neither has a line. The inner join result has 5 rows: Rafferty Sales, Jones Engineering, Heisenberg Engineering, Robinson Clerical, Smith Clerical.">
@@ -102,7 +102,7 @@ The very first connection the SQL user makes is a join. Before any join there ar
 - "Actual SQL implementations normally use other approaches, such as hash joins or sort-merge joins, since computing the Cartesian product is slower."
 - "Three fundamental algorithms for performing a binary join operation exist: nested loop join, sort-merge join and hash join."
 - Self-join section: "A self-join is joining a table to itself..."
-- Tuple order: "join functions commutatively and associatively" - join order does not change the result, but it changes the cost.
+- Join order: "inner joins operate both commutatively and associatively" - so the order of inner joins does not change the result, but it changes the cost. This is not true for outer joins: swap the two tables of a `LEFT JOIN` and other rows survive.
 
 ### Source 2: freeCodeCamp — SQL Joins Tutorial
 **URL:** https://www.freecodecamp.org/news/sql-joins-tutorial/
@@ -110,7 +110,7 @@ The very first connection the SQL user makes is a join. Before any join there ar
 - "A **join** is an operation that combines two rows together into one row."
 - "`INNER JOIN` only returns rows where the join condition is true."
 - "`LEFT JOIN` returns all records from the 'left' table. Rows from the 'right' table that don't match the join condition are returned as NULL."
-- "`FULL OUTER JOIN` ... returns both the matched rows and the like rows from each table separately."
+- `FULL OUTER JOIN` returns the matched rows, and then the remaining rows from each table, with NULL where the other table has no match.
 - "Multiple joins in a row... it's actually quite simple."
 - "There's really only two types of joins you need to understand for 99.9% of the use cases you'll come across: `INNER JOIN` and `LEFT JOIN`!"
 - "`A left join returns all records from the left hand side table and conditional data from the right hand side`. I only ever use LEFT JOIN and I never use RIGHT JOIN."
@@ -205,7 +205,7 @@ The very first connection the SQL user makes is a join. Before any join there ar
 
 ## The single fact
 
-**A join is the stitching operation of SQL: it takes two tables, runs them against a join condition, and puts the matching records on the same row - usually combining rows from a parent table and a child table that were separated by the join key, and the choose of INNER JOIN or LEFT JOIN decides whether unmatched rows vanish or show up with NULL.**
+**A join is the stitching operation of SQL: it takes two tables, runs them against a join condition, and puts the matching records on the same row - usually combining rows from a parent table and a child table that were separated by the join key, and the choice of INNER JOIN or LEFT JOIN decides whether unmatched rows vanish or show up with NULL.**
 
 ## What is still missing
 

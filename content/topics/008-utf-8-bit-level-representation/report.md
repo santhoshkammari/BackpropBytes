@@ -23,7 +23,7 @@ UTF-8 encodes 1–4 code units per code point, using a prefix structure. The fir
 - `1110xxxx 10xxxxxx 10xxxxxx` for 3-byte (U+0800–U+FFFF).
 - `11110xxx 10xxxxxx 10xxxxxx 10xxxxxx` for 4-byte (U+10000–U+10FFFF).
 - The bits of the character number are distributed from the lowest-order to the highest-order octet.
-- A UTF-8 string is a sequence of UTF8-char. Croatian ABNF syntax is recursive.
+- A UTF-8 string is a sequence of UTF8-char. The RFC gives an ABNF grammar for it.
 - Overlong sequences are an error (security risk: `C0 80` → `U+0000`).
 - [checked]
 
@@ -90,9 +90,9 @@ UTF-8 encodes 1–4 code units per code point, using a prefix structure. The fir
 
 ## The Decoding Algorithm
 
-1. Read the first byte. Count the leading 1s to get the number of octets (`N`).
+1. Read the first byte. Count the leading 1s to get the number of octets (`N`). No leading 1 means one octet.
 2. Initialize a binary number with all bits 0.
-3. Distribute the `x` bits from each octet: first octet's first `N` bits, then each continuation byte's 6 bits.
+3. Distribute the `x` bits from each octet: first octet's bits after the prefix, then each continuation byte's 6 bits.
 4. The result is the character number (code point).
 5. Protect against overlong sequences and surrogates.
 
@@ -125,9 +125,9 @@ This means: a dropped byte on a network can be skipped, and the stream continues
 ## The Memory Math
 
 - 1 ASCII char = 1 byte. `len("abc")` → 3 for str, 3 for bytes.
-- `len("é")` → 1 for str, 2 for bytes (110, 10110001).
-- `len("😀")` → 1 for str, 4 for bytes (11110, 10000001, 10000000, 10000000).
-- Sorting UTF-8 bytes = sorting UTF-16 code points (in most cases).
+- `len("é")` → 1 for str, 2 for bytes (11000011, 10101001).
+- `len("😀")` → 1 for str, 4 for bytes (11110000, 10011111, 10011000, 10000000).
+- Sorting UTF-8 bytes gives the same order as sorting code points. UTF-16 code units do not always do this: U+10000 sorts before U+FFFF.
 
 <figure class="dg">
 <svg viewBox="0 0 480 250" role="img" aria-label="U+1F600 as 21 bits splits into groups 000, 011111, 011000, 000000. With prefixes 11110 and 10 they become F0 9F 98 80.">

@@ -47,12 +47,12 @@ The log-sum-exp trick: computing `log(exp(a) + exp(b))` in a numerically stable 
 <figcaption>After the shift the biggest term is exactly 1, so the sum can never overflow and the max is added back at the end.</figcaption>
 </figure>
 
-- `log1p` refinement: `m + log1p(sum(exp(a - m) - 1))` when all terms are in the negative half — avoids loss of significance when the sum is small.
-- `b` parameter: weighted sum, `log(sum(b * exp(a)))`. JAX and SciPy both conclude `log1p` inside `logsumexp` is not the right improvement.
+- `log1p` refinement: `m + log1p(s)`, where `s` is the sum of `exp(a - m)` over all terms except the maximum — avoids loss of significance when `s` is small.
+- `b` parameter: weighted sum, `log(sum(b * exp(a)))`. SciPy uses `log1p` this way (seen in 1.16); JAX uses a plain `log`.
 - [checked]
 
-### Source 2: Blasingaine, Blanchard, Higham, Higham (2020) — "A general log-sum-exp trick"
-**URL:** https://doi.org/10.1093/j ERA/... (IMA Journal, 2020)
+### Source 2: Blanchard, Higham, Higham (2020) — "Accurately computing the log-sum-exp and softmax functions"
+**URL:** https://arxiv.org/abs/1909.03469 (preprint; IMA Journal of Numerical Analysis, 2020)
 
 - The definitive source: proves shifting by the max does NOT reduce accuracy.
 - Division-free softmax can be *worse* than the shifted one.
@@ -179,7 +179,7 @@ The log-sum-exp trick: computing `log(exp(a) + exp(b))` in a numerically stable 
 
 ```python
 def naive_logsumexp(x):
-    return log(sum(exp(x)))  # overflows at x=1000 (float32) / x=709 (float64)
+    return log(sum(exp(x)))  # overflows above x=88.7 (float32) / x=709.8 (float64)
 
 def stable_logsumexp(x):
     m = max(x)
@@ -189,12 +189,12 @@ def stable_logsumexp(x):
 
 ## Why It Matters
 
-1. **`log(sum(exp(x)))` overflows** when `x = 1000` (float32) or `x = 709` (float64).
+1. **`log(sum(exp(x)))` overflows** when `x` is above about 88.7 (float32) or 709.8 (float64).
 2. **Underflow** when `x = -1000`: `exp(-1000) = 0`.
 3. **The shift is rigorous**: shifting by the max does not reduce accuracy (Blanchard-Higham 2020).
 4. **Every softmax** in deep learning is a log-sum-exp application. Cross-entropy is `logsumexp` + `-logit`.
 5. **Frameworks implement it**: PyTorch `log_softmax`, JAX `logsumexp`, SciPy `logsumexp`.
-6. **Gradient identity**: the gradient of `logsumexp` is the **softmax**. The softmax Jacobian is `I - ss^T`.
+6. **Gradient identity**: the gradient of `logsumexp` is the **softmax**. The softmax Jacobian is `diag(s) - ss^T`.
 
 <figure class="dg">
 <svg viewBox="0 0 480 350" role="img" aria-label="Worked example with logits z = (1, 2, 3). logsumexp(z) = 3.408. log_softmax = z minus LSE = (-2.41, -1.41, -0.41). Cross-entropy for true class 3 = LSE minus z3 = 0.408. The gradient of LSE with respect to z is softmax(z) = (0.090, 0.245, 0.665), which sums to 1.">
@@ -231,13 +231,13 @@ def stable_logsumexp(x):
 
 - naive `logsumexp(20, 30, 40)` vs `logsumexp(x)`: identical results.
 - naive `logsumexp(1000)` → `inf`.
-- Stable `logsumexp(1000)` → `1000` (exact, since `exp(1000)` dominates everything).
-- float32 threshold: `x = 88` (overflow at 1000, fine at 88), `x = 12` (overflow at 89, fine at 88).
+- Stable `logsumexp(1000)` → `1000` (exact, since the shifted sum is `exp(0) = 1`).
+- float32 threshold: fine at `x = 88`, overflow at `x = 89`. float16 threshold: fine at `x = 11`, overflow at `x = 12`.
 
 ## What to verify next
 
 - `scipy.special.logsumexp` was not run on the example that overflows.
-- `logsoftplus(1000)` in PyTorch was not compared with the naive form.
+- `softplus(1000)` in PyTorch was not compared with the naive form.
 - That the gradient of `logsumexp` is the softmax was not checked by running code.
 
 ---

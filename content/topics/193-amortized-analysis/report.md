@@ -84,7 +84,7 @@ The tool is the **amortized cost** — "an artificial cost" assigned to an opera
 <figcaption>Real costs spike now and then, but a flat $2 per increment always covers them: the leftover credit (one per 1-bit) pays for the next spike.</figcaption>
 </figure>
 
-Two canonical worked examples make it click. **Dynamic array push**: the occasional O(n) resize copies all elements, but the resizes form a geometric series, so "the average time per push operation is O(1)." **Two-list FIFO queue**: an individual dequeue can take O(n) (emptying the output list), and a naive worst case over n operations gives O(n²), "not a very accurate characterization"; but each element is pushed at most twice and popped at most once, so the accounting method charges $2 to each element — "the cost of each enqueue is 3 and of each dequeue is 1," both amortized O(1). The binary-counter example (Cornell) is the third: n increments naively bound by O(n log n) because the worst increment flips O(log n) bits, but an accounting scheme "costing $2 per increment" banks enough to pay for every bit-flip, giving amortized O(1) per increment and O(n) total. The method was "formally introduced by Robert Tarjan in his 1985 paper Amortized Computational Complexity," and it now applies "ubiquitously" to data structures like the dynamic array (item 198) and union-find.
+Two canonical worked examples make it click. **Dynamic array push**: the occasional O(n) resize copies all elements, but the resizes form a geometric series, so "the average time per push operation is O(1)." **Two-list FIFO queue**: an individual dequeue can take O(n) (moving the whole input list to the output list), and a naive worst case over n operations gives O(n²), "not a very accurate characterization"; but each element is pushed at most twice and popped at most twice, so the accounting method saves $2 on each element when it is stored — "the cost of each enqueue is 3 and of each dequeue is 1," both amortized O(1). The binary-counter example (Cornell) is the third: n increments naively bound by O(n log n) because the worst increment flips O(log n) bits, but an accounting scheme "costing $2 per increment" banks enough to pay for every bit-flip, giving amortized O(1) per increment and O(n) total. The method was "formally introduced by Robert Tarjan in his 1985 paper Amortized Computational Complexity," and it now applies "ubiquitously" to data structures like the dynamic array (item 198) and union-find.
 
 <figure class="dg">
 <svg viewBox="0 0 460 324" role="img" aria-label="Four steps of a queue built from two lists. Enqueue 1, 2, 3 pushes onto in. The first dequeue finds out empty, moves 3, 2, 1 from in to out, then pops 1. Enqueue 4 goes onto in. The next dequeue pops 2 from out with no move.">
@@ -157,7 +157,7 @@ Two canonical worked examples make it click. **Dynamic array push**: the occasio
 - Binary counter: "a sequence of increments of the [counter]... When the result of the increment operation is n, the number of bits that change is at most 1+floor(lg n)."
 - Accounting: "simple scheme, costing $2 per increment, is to use up the $1 to flip each 1-bit... This shows that the amortized cost of the increment is 2, and the overall time is O(n) for n increments."
 - Queue: "A conventional worst case analysis would establish that dequeue takes O(n)... O(n^2) is not a very accurate characterization."
-- "an element enqueued and never dequeued then it is pushed at most twice and popped at most once. Thus the cost of each enqueue is 3 and of each dequeue is 1."
+- Each element is "pushed at most twice and popped at most twice" (popped at most once if it is never dequeued). "Thus the cost of each enqueue is 3 and of each dequeue is 1."
 
 <figure class="dg">
 <svg viewBox="0 0 380 352" role="img" aria-label="Table of a 4-bit counter from 0 to 8. Each row shows the bits with the flipped bits highlighted, the number of flips (1, 2, 1, 3, 1, 2, 1, 4) and the bank in dollars, equal to the number of 1 bits. Totals: 15 flips for 16 dollars paid.">
@@ -279,12 +279,12 @@ Two canonical worked examples make it click. **Dynamic array push**: the occasio
 
 ## The single fact
 
-**Amortized analysis spreads the cost of a long sequence of operations so that each operation is charged an amortized cost (upper bounded by the accounting method's banked credit), yielding the true per-operation cost — O(1) for dynamic-array push and two-list queue enqueue/dequeue — where the per-operation worst-case is O(n); it is a worst-case analysis of the *sequence*, not the individual operation, and it differs from average-case analysis because it assumes nothing about the data distribution.**
+**Amortized analysis spreads the cost of a long sequence of operations so that each operation is charged an amortized cost, chosen so that the banked credit never goes below zero; the total charge is then an upper bound on the total true cost — O(1) per operation for dynamic-array push and two-list queue enqueue/dequeue — where the per-operation worst-case is O(n); it is a worst-case analysis of the *sequence*, not the individual operation, and it differs from average-case analysis because it assumes nothing about the data distribution.**
 
 ## What is still missing
 
 - The potential-method worked example in full (the accounting method carries the worked examples here; CLRS §17.2–17.3 is the reference).
-- Union-find and skip-list amortized bounds (the other canonical Tarjan uses).
+- Union-find and splay-tree amortized bounds (the other canonical Tarjan uses).
 - The connection to the dynamic-array amortized append (item 198) is the natural next application.
 - The next item: recursion, call stack, iterative vs recursive.
 

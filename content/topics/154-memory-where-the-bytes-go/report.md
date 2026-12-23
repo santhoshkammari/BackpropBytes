@@ -6,7 +6,7 @@
 **Method:** Hunt goldmines → deep-read like code → point notes → grow report
 
 ## What we are looking at
-Where memory lives inside a DataFrame, and how to measure it honestly. `info()` shows the total, including the index, with a display option `display.memory_usage` (default on). The reporter is `memory_usage()`, which returns a Series of per-column byte counts, and `df.memory_usage(index=False)` excludes the index. The + symbol in `info()` means "the true usage could be higher" because pandas does not count values in `dtype=object` columns. `memory_usage="deep"` counts the object values. Where the bytes really go is the underlying array (`.array`, always an ExtensionArray) or `to_numpy()` (always a NumPy array, possibly a copy for extension dtypes). If the DataFrame is homogeneous, the ndarray can be modified in place, and the changes reflect back; heterogeneous frames cannot. Categorical columns prove the numbers: a 2000-item string column costs 22000 bytes as object, 30000 as object with unique values, or 34250 as category (high cardinality is not a win).
+Where memory lives inside a DataFrame, and how to measure it honestly. `info()` shows the total, including the index, with a display option `display.memory_usage` (default on). The reporter is `memory_usage()`, which returns a Series of per-column byte counts, and `df.memory_usage(index=False)` excludes the index. The + symbol in `info()` means "the true usage could be higher" because pandas does not count values in `dtype=object` columns. `memory_usage="deep"` counts the object values. Where the bytes really go is the underlying array (`.array`, always an ExtensionArray) or `to_numpy()` (always a NumPy array, possibly a copy for extension dtypes). If the DataFrame is homogeneous, `to_numpy()` is a view on the same memory, but in pandas 3 that view is read-only; heterogeneous frames give a copy with one common dtype. Categorical columns prove the numbers. In the user guide's example, a 2000-item string column costs 22000 bytes with 2 unique values and 30000 with 2000 unique values; as category it costs 2023 and 34250 bytes (high cardinality is not a win). Those are bytes of the pandas 3 pyarrow-backed `str` dtype: 8 bytes of offset per row plus the letters. With `object` dtype each row is a full Python string, so the user guide's deep counts are 104132 → 2155 and 112132 → 34382 bytes.
 
 ## Deep reads
 
@@ -72,7 +72,7 @@ Where memory lives inside a DataFrame, and how to measure it honestly. `info()` 
 - "To get the actual data inside a Index or Series, use the .array property. array will always be an ExtensionArray."
 - "If you know you need a NumPy array, use to_numpy() or numpy.asarray()."
 - "When the Series or Index is backed by an ExtensionArray, to_numpy() may involve copying data and coercing values."
-- "When your DataFrame contains homogeneous data, the ndarray can actually be modified in-place, and the changes will be reflected in the data structure. For heterogeneous data (e.g. some of the DataFrame's columns are not all the same dtype), this will not be the case."
+- "When your DataFrame contains homogeneous data, the ndarray can actually be modified in-place, and the changes will be reflected in the data structure. For heterogeneous data (e.g. some of the DataFrame's columns are not all the same dtype), this will not be the case." In pandas 3 the write itself raises `ValueError: assignment destination is read-only`.
 - "DataFrame.values ... When your DataFrame contains a mixture of data types, DataFrame.values may involve copying data and coercing values to a common dtype, a relatively expensive operation. DataFrame.to_numpy(), being a method, makes it clearer that the returned NumPy array may not be a view on the same data in the DataFrame."
 - Warning: "Series.values may return a NumPy array or the extension array."
 
@@ -123,8 +123,8 @@ Where memory lives inside a DataFrame, and how to measure it honestly. `info()` 
 ### Source 3: https://pandas.pydata.org/docs/user_guide/categorical.html
 **URL:** https://pandas.pydata.org/docs/user_guide/categorical.html
 - "The memory usage of a Categorical is proportional to the number of categories plus the length of the data."
-- Low cardinality: `s = pd.Series(["foo", "bar"] * 1000)` → "object dtype: s.nbytes" → 22000; "category dtype: s.astype('category').nbytes" → 2023. 22000 → 2023 bytes.
-- High cardinality: `s = pd.Series(["foo%04d" % i for i in range(2000)])` → "object dtype: s.nbytes" → 30000; "category dtype: s.astype('category').nbytes" → 34250. 30000 → 34250, the categorical is bigger.
+- Low cardinality: `s = pd.Series(["foo", "bar"] * 1000)` → "object dtype: s.nbytes" → 22000 (really the `str` dtype; true object dtype gives 104132 with `memory_usage(deep=True)`); "category dtype: s.astype('category').nbytes" → 2023. 22000 → 2023 bytes.
+- High cardinality: `s = pd.Series(["foo%04d" % i for i in range(2000)])` → "object dtype: s.nbytes" → 30000 (again the `str` dtype; true object dtype gives 112132, deep); "category dtype: s.astype('category').nbytes" → 34250. 30000 → 34250, the categorical is bigger.
 - "All values of categorical data are either in categories or np.nan. Order is defined by the order of categories, not lexical order of the values."
 
 <figure class="dg">

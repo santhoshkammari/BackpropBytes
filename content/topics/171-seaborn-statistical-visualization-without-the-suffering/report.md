@@ -43,7 +43,7 @@ The library that lets you draw with the Ames house-price example without writing
 - "Behind the scenes, seaborn uses matplotlib to draw its plots."
 - Feature areas: relational plots, distribution plots, categorical plots, regression plots, multi-plot grids, figure theming, color palettes.
 - Statistical estimation: "When statistical values are estimated, seaborn will use bootstrapping to compute confidence intervals and draw error bars representing the uncertainty of the estimate." `lmplot` adds a linear regression model and uncertainty.
-- Distributional representations: "Classic techniques like histograms and computationally-intensive approaches like kernel density estimation" (`displot`); ECM ("do not depend on bin sizes or bandwidth choice").
+- Distributional representations: "Classic techniques like histograms and computationally-intensive approaches like kernel density estimation" (`displot`); ECDF ("do not depend on bin sizes or bandwidth choice").
 - Plots for categorical data: "swarm" (adjusts points so they don't overlap), violin (KDE of sampled distribution), bar (mean + confidence interval).
 - Joint views: `jointplot` (single relationship + marginals) and `pairplot` (all pairwise relationships).
 - Relationship to matplotlib: "While you can be productive using only seaborn functions, full customization of your graphics will require some knowledge of matplotlib's concepts and API."

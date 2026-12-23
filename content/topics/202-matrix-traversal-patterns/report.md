@@ -263,7 +263,7 @@ An **O(1)-space walk** version simulates the walk instead: keep an `up` flag; wh
 | Diagonals by r + c | O(R × C) | O(min(R, C)) per diagonal |
 | Zigzag walk | O(R × C) | O(1) |
 
-"You cannot beat O(R × C) when every cell must be visited" — the lower bound is the output itself (every cell printed once). The iterative spiral is O(1) extra space; the recursive decrease-and-conquer version is O(max(m, n)) extra space (the recursion depth equals the number of rings); the walker spiral is O(R × C) (the `seen` grid); the diagonals-by-r+c version keeps O(min(R, C)) per diagonal.
+"You cannot beat O(R × C) when every cell must be visited" — the lower bound is the output itself (every cell printed once). The iterative spiral is O(1) extra space; the recursive decrease-and-conquer version is O(min(m, n)) extra space (the recursion depth equals the number of rings, which is half of the shorter side, rounded up); the walker spiral is O(R × C) (the `seen` grid); the diagonals-by-r+c version keeps O(min(R, C)) per diagonal.
 
 ## Common mistakes (where the bugs actually live)
 
@@ -291,9 +291,9 @@ The pattern family is the *precondition* for the next step: "Once you can traver
 
 ## What is still missing
 
-- A **hand-drawn step-through** of the spiral on the 3×4 matrix showing the four boundaries *after each ring* (top/bottom/left/right values after each of the 3 rings) — the dry-run the article references; reproduce on paper. (Lab work.)
+- A **hand-drawn step-through** of the spiral on the 3×4 matrix showing the four boundaries *after each ring* (top/bottom/left/right values after each of the 2 rings) — the dry-run the article references; reproduce on paper. (Lab work.)
 - **The 2D↔1D index math stated explicitly** (row-major `flat = row × cols + col` and its inverse) — the foundational conversion that every pattern implicitly uses; the sources encode it in code rather than stating it. (Lab work.)
-- The **reverse-spiral** modification (takeUfollow-up question 3) and **recursion useful? (question 4)** — the two follow-up questions takeUforward poses but the fetch does not answer; the EnjoyAlgorithms recursive variant partially covers the second. (Lab work.)
+- The **reverse-spiral** modification (takeUforward's follow-up question 3) and **is recursion useful? (question 4)** — the two follow-up questions takeUforward poses but the fetch does not answer; the EnjoyAlgorithms recursive variant partially covers the second. (Lab work.)
 - A **BFS/DFS grid-walk** (traversing a grid *with purpose*, e.g. flood fill / unique paths) — the "traversing with a purpose" next-step the article points to, which is a path problem, not a fixed-order pattern. (Lab / follow-up item.)
 - The next item: 203 "Hash maps and hash sets."
 

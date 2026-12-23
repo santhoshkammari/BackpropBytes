@@ -7,7 +7,7 @@
 
 ## What we are looking at
 
-The number line is not continuous: the representable numbers are spaced by ULPs that grow logarithmically with magnitude. The gap between 1 and the next representable number is epsilon_mach = β^(1-p); for binary double precision that is 2^{-52} ≈ 2.22×10^{-16}. Rounding to nearest bounds the relative error by half the gap — the critical convention distinction between the full-gap and the half-gap definitions. The gap is not constant: around 1.0 float32 next is +1.0000001, around 10,000,000 next is +8 — so relative precision is constant, absolute precision is not, and you cannot measure tiny changes in large values. Near zero ULPs are tiny, far from zero ULPs become huge. The edge cases: subnormals have fewer significant digits than normals, so rounding near zero is not exact; the underflow level (UFL) is the smallest normal number. IEEE-754 offers four rounding modes: round-to-nearest-even (the preferred default), round-toward-zero, round-up, round-down. The consequence: 1 + 1e-8 == 1 in float32 because the difference is invisible under the local ULP. Conclusion: the number line has holes everywhere, and the hole size varies with magnitude.
+The number line is not continuous: the representable numbers are spaced by ULPs that grow in step with the magnitude (they double at each power of 2). The gap between 1 and the next representable number is epsilon_mach = β^(1-p); for binary double precision that is 2^{-52} ≈ 2.22×10^{-16}. Rounding to nearest bounds the relative error by half the gap — the critical convention distinction between the full-gap and the half-gap definitions. The gap is not constant: around 1.0 the next float32 is 1.0000001, around 10,000,000 the gap is 1, around 100,000,000 it is 8 — so relative precision is constant, absolute precision is not, and you cannot measure tiny changes in large values. Near zero ULPs are tiny, far from zero ULPs become huge. The edge cases: subnormals have fewer significant digits than normals, so rounding near zero is not exact; the underflow level (UFL) is the smallest normal number. IEEE-754 offers four rounding modes: round-to-nearest-even (the preferred default), round-toward-zero, round-up, round-down. The consequence: 1 + 1e-8 == 1 in float32 because the difference is invisible under the local ULP. Conclusion: the number line has holes everywhere, and the hole size varies with magnitude.
 
 <figure class="dg">
 <svg viewBox="0 0 460 200" role="img" aria-label="A toy float with 2 fraction bits has 4 numbers in each range from 1 to 2, 2 to 4 and 4 to 8. The gap doubles from 0.25 to 0.5 to 1, but gap divided by value stays the same.">
@@ -66,7 +66,7 @@ The number line is not continuous: the representable numbers are spaced by ULPs 
 **Author:** Sho Shimoda
 - "In floating-point arithmetic, not every number you write is a number the machine can store. Between any two representable values, there is a gap—sometimes tiny, sometimes enormous."
 - "A ULP (Unit in the Last Place) is the distance between two adjacent representable floating-point numbers. For a given value x, 1 ULP(x) = spacing between x and the next representable number."
-- "Floating-point numbers are logarithmically spaced—the larger the value, the more widely spaced the representable numbers. For example, around 1.0 (float32): 1.0000000, 1.0000001 (next representable number). Around 10,000,000: 10000000, 10000008 (next representable number)."
+- "Floating-point numbers are logarithmically spaced—the larger the value, the more widely spaced the representable numbers. For example, around 1.0 (float32): 1.0000000, 1.0000001 (next representable number). Around 10,000,000: 10000000, 10000001 (next representable number)." (The source prints 10000008, but a gap of 8 starts only at 2^26 ≈ 67,000,000.)
 - "You cannot measure tiny changes in large values. Relative precision stays constant; absolute precision does not."
 - "Near zero, ULPs are tiny. Far away from zero, ULPs become huge."
 - "This is how gradient updates vanish. It's how optimizers stall."
@@ -91,13 +91,13 @@ The number line is not continuous: the representable numbers are spaced by ULPs 
 **URL:** https://courses.grainger.illinois.edu/cs357/fa2019/references/ref-1-fp
 **Author:** CS 357, University of Illinois
 - "Not all real numbers can be stored exactly as floating point numbers. These numbers are rounded to a nearby floating point number, resulting in roundoff-error."
-- "IEEE-754 doesn't specify exactly how to round floating point numbers, but there are several different options: round to the next nearest floating point number (preferred), round towards zero, round up, round down."
+- Rounding: IEEE-754 specifies round to nearest with ties to even as the default; the other modes are round towards zero, round up and round down.
 - "A normal number is defined as a floating-point number with a 1 at the start of the significand. Thus, the smallest normal number in double precision is 1.000... · 2^{-1022}. The smallest representable normal number is called the underflow level, or UFL."
 - "These numbers are known as subnormal, and are stored with all zeros in the exponent. Technically, zero is also a subnormal number. It is important to note that subnormal numbers do not have as many significant digits as normal numbers."
 
 ## The single fact
 
-The number line has holes: ULPs grow logarithmically, 1 ULP near 1.0 float32 is +1e-7 while near 10,000,000 it is +8.
+The number line has holes: ULPs grow with the number, 1 ULP near 1.0 in float32 is about 1.2e-7 while near 10,000,000 it is 1.
 
 ## Source list
 

@@ -158,14 +158,14 @@ A window function runs a calculation across rows related to the current row, ins
 **URL:** https://www.sqlservercentral.com/articles/sql-window-functions-series-rank-and-dense_rank
 - "SQL window functions, also known as OLAP (Online Analytical Processing) functions, are a subset of SQL functions that operate over a set (or 'window') of rows related to the current row within the result set. Unlike aggregate functions, which return a single value for a group of rows, window functions return a single value for each row from the underlying query."
 - Popular list: RANK(), DENSE_RANK(), LAG(), LEAD(), ROW_NUMBER(), FIRST_VALUE(), LAST_VALUE(), NTILE().
-- Pitfalls: "Forgetting the ORDER BY clause in the OVER() partition... ranking order becomes unpredictable."
+- Pitfalls: "Forgetting the ORDER BY clause in the OVER() partition... ranking order becomes unpredictable." Without `ORDER BY`, all rows are peers: PostgreSQL and SQLite give rank 1 to every row, and SQL Server does not accept the query.
 - Performance: "Consider filtering your data first with a subquery or a CTE (Common Table Expression) to reduce the dataset size before applying window functions."
 
 ### Source 3: SQLServerCentral — LAG() and LEAD()
 **URL:** https://www.sqlservercentral.com/articles/sql-window-functions-series-lag-and-lead
 - "LAG() and LEAD() are window functions designed to provide a means to fetch data from rows in a relative position to the current row, within a result set."
 - Syntax: `LAG(expression [, offset [, default]]) OVER ([PARTITION BY ...] [ORDER BY ...])`.
-- Window frame pitfall: "By default, the window frame for these functions is between the first row and the current row. If this is not intended, it can skew results... Define your window frame explicitly using the `ROWS BETWEEN` clause."
+- Window frame: `LAG()` and `LEAD()` do not use the window frame: they count rows inside the partition, and SQL Server does not accept a frame clause for them (the article says that they have a default frame, which is not correct). The frame matters for aggregates and for `first_value`, `last_value` and `nth_value`. With `ORDER BY`, the default frame goes from the start of the partition to the last peer of the current row, so tied rows are all included; write `ROWS BETWEEN` to count single rows.
 - COALESCE for NULL from adjacent rows; performance advice to break down into CTEs with multiple window functions.
 
 <figure class="dg">
@@ -221,7 +221,7 @@ A window function runs a calculation across rows related to the current row, ins
 ## What is still missing
 
 - Physical execution of window functions in the query plan: sort-merge vs window aggregates.
-- The window frame and its explicit `ROWS BETWEEN` in detail, beyond the LAG/LEAD warning.
+- The window frame in detail (`ROWS`, `RANGE`, `GROUPS`, `EXCLUDE`), beyond the note above.
 - `OVER` with `GROUP BY` window functions in OLAP/MDX.
 - The next item: ROW_NUMBER for deduplication, where the row numbering is applied to a duplicate key.
 

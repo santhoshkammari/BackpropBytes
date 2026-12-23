@@ -143,10 +143,10 @@ The first leaf of the SQL-for-ML chapter is the oldest shape in data: the table.
 ## What is still missing
 
 - The SQL schema details: primary keys, foreign keys, normalization, and constraints are not in the three sources above — the CREATE TABLE statement defines the first shapes, but the full key vocabulary belongs to a later leaf.
-- A worked SQLite example with joins is not in the notebook; the sqlite3 tutorial on the Python docs page covers joins but is not quoted here, only the CREATE TABLE construction is.
+- A worked SQLite example with joins is not here; the sqlite3 tutorial on the Python docs page works on one table and has no join.
 - A comparison of pandas' DataFrame as a relational table is a claim this report makes by inference — the exact DataFrame-vs-table comparison is in a later leaf.
 
 ## Next targets
 
 - Item 178: "Joins as stitching data" (the SQL join mechanics)
-- Item 179: "Aggregates and grouping" (SQL GROUP BY, the aggregates) — whatever follows this node in the ledger
+- Item 179: "Join algorithms, subqueries vs joins, self-joins" (how the engine runs a join, and what else can do the same work)

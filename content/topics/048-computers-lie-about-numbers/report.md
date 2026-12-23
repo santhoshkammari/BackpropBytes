@@ -22,7 +22,7 @@ Computers lie about numbers: floating point, catastrophic cancellation, precisio
 - **Backward error analysis (Wilkinson):** an algorithm is backward stable if the computed value is the exact answer of a slightly-perturbed (≈ machine epsilon) input. This is the operational definition of numerical stability.
 - **exp(x) − 1 near 0** is the classic catastrophic cancellation example; C compensates with `expm1(x)`.
 - **0.1 + 0.2 − 0.3** = ~5.551×10⁻¹⁷ in double instead of 0.
-- **Single-pass variance:** `sum_of_squares − N·mean²` where both terms are ~10²¹ → loses all 53 digits → can return a NEGATIVE variance.
+- **Single-pass variance:** `sum_of_squares − N·mean²` where both terms are ~10²¹ → loses all 53 bits → can return a NEGATIVE variance.
 - **"Fast math" compilers ignore NaN and reassociate; they are a precision hazard by design.**
 - [checked]
 
@@ -53,7 +53,7 @@ Computers lie about numbers: floating point, catastrophic cancellation, precisio
 **URL:** https://jvns.ca/blog/2023/01/13/examples-of-floating-point-problems/
 
 - FP is standardized (IEEE 754): `0.1 + 0.2` always gives `0.30000000000000004`, deterministic.
-- **Odometer example:** `0.01` added 100,000,000 times → expected 10000.000000 km, got 262.144012 km. At 262144.0 the gap between consecutive float32s is 0.03125. Double fixes the count (9999.999825).
+- **Odometer example:** `0.01` m added 1,000,000,000 times → expected 10000.000000 km, got 262.144012 km. At 262144.0 the gap between consecutive float32s is 0.03125. Double fixes the count (9999.999825 km).
 - **Tweet IDs:** `1612850010110005250` prints as `1612850010110005200` — 50 less. Python integers don't have this problem.
 - **Bad variance formula (single pass):** sum of squares ~10²¹. Subtraction of near-equal values → NEGATIVE variance (-138.9). Real variance 0.00029959.
 - **Kerbal Space Program ship explosion** when it moved far from origin — coordinate precision exceeded float.
@@ -82,7 +82,7 @@ Computers lie about numbers: floating point, catastrophic cancellation, precisio
 ### Source 4: Bruce Bush — The Perils of Floating Point (1996)
 **URL:** https://www.cybermask-web-studio.com/... (search-verified)
 
-- 8,388,607 floats between 1 and 2 vs 8191 between 1023 and 1024.
+- 8,388,607 floats between 1 and 2 vs 16,383 between 1023 and 1024 (float32).
 - `1000.2 − 1000.0 == 0.200012` → safe eps comparison.
 - [checked]
 
@@ -102,7 +102,7 @@ Computers lie about numbers: floating point, catastrophic cancellation, precisio
 ### Source 7: NumPy scalars and dtypes
 **URL:** https://numpy.org/doc/stable/reference/... (search-verified)
 
-- float16→0.099975586, float32→0.099975586, float64→0.100000000000000006.
+- `0.1` stored as float16→0.099975586, float32→0.100000001490116, float64→0.100000000000000006.
 - int32 overflow 100^9→−1486618624.
 - [checked]
 
@@ -160,13 +160,13 @@ sum(0.1,0.1,0.1) = 0.30000000000000004 ≠ 0.3 (double)
 ## The Two Failure Modes
 
 1. **Loss of significance:** subtracting near-equal values. `exp(x)−1`, single-pass variance.
-2. **Overflow/underflow:** `0.01 × 100M times` in float32 → 262 instead of 10000.
+2. **Overflow/underflow:** `0.01` m added a billion times in float32 → 262 km instead of 10,000 km. The sum stops growing, although no value overflows.
 
 ## The Three Fixes
 
 1. **Better algorithms:** pairwise summation, compensated summation, `math.fsum`, `expm1`.
 2. **Higher precision:** float64 instead of float32.
-3. **Exact arithmetic:** `fsum` computes with 53-bit precision internally.
+3. **Exact arithmetic:** `fsum` keeps the lost low bits in extra partial sums and rounds only once, at the end.
 
 ## ML-Relevant Traps
 

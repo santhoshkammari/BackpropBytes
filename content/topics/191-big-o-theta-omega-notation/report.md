@@ -7,7 +7,7 @@
 
 ## What we are looking at
 
-Three asymptotic notations describe how an algorithm's running time (or memory) grows as the input grows. The letter in each notation is the key: **O** (for German *Ordnung*, "order") is an **upper bound**, **Omega** is a **lower bound**, and **Theta** is a **tight** bound (both at once). All three come from the Bachmann–Landau family, proposed by Paul Bachmann in 1894 and extended by Edmund Landau in 1909. The shared rule is the same: we drop constants and lower-order terms because they matter far less than the dominant growth term when n is large — "the difference between n and 2n is nothing compared to the difference between n and n²." Formally, `f = O(g)` means `|f(x)| ≤ c·|g(x)|` for some constant `c`; `f = Ω(g)` means `|f(x)| ≥ c·|g(x)|` for some constant `c`; `f = Θ(g)` means both — equivalently, the ratio `f/g` is bounded between two constants. Wikipedia's crisp summary: "While all three statements are true, progressively more information is contained in each." In practice, Big O is the default tool (upper bounds are easy to prove and are all a user needs to know a solution is "fast enough"), Big Omega is a lower bound (harder, says the algorithm is at least this slow), and Big Theta is the tight answer (at both bounds). The worked simplification on the Theta page — `3n² + 4n + 5` simplifies to `Θ(n²)` because the n² term dominates and constants/lower-order terms are omitted — is the everyday mechanic you use when reading or writing a complexity claim.
+Three asymptotic notations describe how an algorithm's running time (or memory) grows as the input grows. The letter in each notation is the key: **O** (for German *Ordnung*, "order") is an **upper bound**, **Omega** is a **lower bound**, and **Theta** is a **tight** bound (both at once). All three come from the Bachmann–Landau family, proposed by Paul Bachmann in 1894 and extended by Edmund Landau in 1909. The shared rule is the same: we drop constants and lower-order terms because they matter far less than the dominant growth term when n is large — "the difference between n and 2n is nothing compared to the difference between n and n²." Formally, `f = O(g)` means `|f(x)| ≤ c·|g(x)|` for some constant `c` and every large enough `x`; `f = Ω(g)` means `|f(x)| ≥ c·|g(x)|` for some constant `c > 0` and every large enough `x`; `f = Θ(g)` means both — equivalently, the ratio `f/g` is bounded between two constants. For one function, some true statements say more than others: `3n² + 4n + 5` is `O(n³)`, it is `O(n²)`, and it is `Θ(n²)`. Wikipedia says of such a list (a loose O, a tight O, a Θ): "While all three statements are true, progressively more information is contained in each." In practice, Big O is the default tool (upper bounds are easy to prove and are all a user needs to know a solution is "fast enough"), Big Omega is a lower bound (harder, says the algorithm is at least this slow), and Big Theta is the tight answer (at both bounds). The worked simplification on the Theta page — `3n² + 4n + 5` simplifies to `Θ(n²)` because the n² term dominates and constants/lower-order terms are omitted — is the everyday mechanic you use when reading or writing a complexity claim.
 
 <figure class="dg">
 <svg viewBox="0 0 480 246" role="img" aria-label="Three small plots. Big O: past n0 the curve f stays under c times g. Big Omega: past n0 f stays over c times g. Big Theta: past n0 f stays between c times g and C times g.">
@@ -63,7 +63,7 @@ Three asymptotic notations describe how an algorithm's running time (or memory) 
 - "The number [c] is called the implied constant because it is normally not specified."
 - "In most applications, one chooses the function g appearing within the argument of the big O to be as simple a form as possible, omitting constant factors and lower order terms."
 - "Bachmann proposed the notation in 1894 and Landau extended it in 1909."
-- "While all three statements are true, progressively more information is contained in each."
+- About a loose O, a tight O and a Θ for the same function: "While all three statements are true, progressively more information is contained in each."
 
 <figure class="dg">
 <svg viewBox="0 0 440 268" role="img" aria-label="Bars for n equal 10, 100 and 1000. The 3n squared part is 87.0, 98.7 and 99.9 percent of f(n) equal 3n squared plus 4n plus 5; the 4n plus 5 part shrinks to a sliver.">
@@ -140,7 +140,7 @@ Three asymptotic notations describe how an algorithm's running time (or memory) 
 
 ## The single fact
 
-**Big O = upper bound, Big Omega = lower bound, Big Theta = tight (two-sided) bound; all three drop constants and lower-order terms, and "while all three statements are true, progressively more information is contained in each" (O ⊂ Θ ⊂ Ω in information content).**
+**Big O = upper bound, Big Omega = lower bound, Big Theta = tight (two-sided) bound; all three drop constants and lower-order terms, and Θ says the most, because `f = Θ(g)` is true only when `f = O(g)` and `f = Ω(g)` are both true.**
 
 ## What is still missing
 
