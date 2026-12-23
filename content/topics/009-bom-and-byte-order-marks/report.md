@@ -48,7 +48,7 @@ The BOM (byte order mark) is U+FEFF. It appears at the start of a byte sequence.
 **URL:** https://docs.python.org/3/library/codecs.html
 
 - `codecs.BOM_UTF8` = `b'\xef\xbb\xbf'`. `codecs.BOM_UTF16_BE` = `b'\xfe\xff'`. `codecs.BOM_UTF16_LE` = `b'\xff\xfe'`.
-- `utf-8-sig` codec: decodes the BOM if present, encodes the BOM if it's not there.
+- `utf-8-sig` codec: skips the BOM on decode if present, and always writes a BOM on encode.
 - **The "no, there is no BOM in the middle" rule:** A BOM can only appear at the start.
 - `U+FEFF` is a nonspacing character after the first character in a text. It has meaning only as a signature.
 - [checked]
@@ -69,8 +69,8 @@ The BOM (byte order mark) is U+FEFF. It appears at the start of a byte sequence.
 **URL:** https://docs.python.org/3/library/codecs.html#codec-drivers
 
 - `utf-8-sig`: reads are decoded skipping the BOM; writes encode the BOM.
-- `utf-16`, `utf-16-be`, `utf-16-le` have natural byte order markers.
-- `utf-32`, `utf-32-be`, `utf-32-le` have natural byte order markers.
+- `utf-16` writes a BOM on encode and reads it on decode. `utf-16-be` and `utf-16-le` fix the byte order, so they do neither.
+- `utf-32`, `utf-32-be` and `utf-32-le` work the same way.
 - The `BOM_UTF8`, `BOM_UTF16`, `BOM_UTF32` constants are the encoded signatures.
 - `utf-8-sig` is used for encoding size (the BOM is 3 extra bytes).
 - **The "sig" codec always adds the BOM on write.**
@@ -122,7 +122,7 @@ The BOM (byte order mark) is U+FEFF. It appears at the start of a byte sequence.
 - `codecs.BOM_UTF16_BE` → `b'\xfe\xff'`
 - `codecs.BOM_UTF16_LE` → `b'\xff\xfe'`
 - `utf-8-sig` codec: decode skips BOM, encode adds BOM.
-- Reading a file with a BOM: `open('f.txt', 'r', encoding='utf-8-sig')` or `open('f.txt', 'rb', encoding='utf-8')` then check `leading 3 bytes == EF BB BF`.
+- Reading a file with a BOM: `open('f.txt', 'r', encoding='utf-8-sig')` or `open('f.txt', 'rb')` then check `leading 3 bytes == EF BB BF`.
 
 ## Next targets
 

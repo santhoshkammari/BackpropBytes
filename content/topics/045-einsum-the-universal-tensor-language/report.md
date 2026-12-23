@@ -17,8 +17,8 @@ einsum: Einstein summation in NumPy. A single language for matrix product, trans
 **URL:** https://numpy.org/doc/stable/reference/generated/numpy.einsum.html
 
 - **Einstein summation:** "einstein summation is a convenient way to write complex tensor operations in a compact form."
-- **Implicit mode:** inputs assigned letters in alphabetical order (e.g. `ij,jh->ih` for matmul).
-- **Explicit mode:** you specify the output labels (e.g. `ik,jk->ij` for dot / trace).
+- **Implicit mode:** no `->`. Repeated labels are summed and the free labels come out in alphabetical order (e.g. `ij,jk` for matmul).
+- **Explicit mode:** you specify the output labels after `->` (e.g. `ij,jk->ik` for matmul, `ii->` for trace).
 - **Ellipsis (`...`):** broadcast over unspecified dims.
 - **Alphabetical output ordering:** "if the output is not specified, the output is sorted in ascending order to be the same as the alphabet."
 - **View semantics:** `einsum('ii->i', a)` returns a view (return_view=True). But repeated indices in the operand mean non-contiguous output — not a simple view.
@@ -118,8 +118,8 @@ dimension size 1 = broadcast
 
 Examples:
 - `ij,jh->ih` — matrix product
-- `ii->i` — trace / diagonal (view)
-- `ijk,ikj->ijk` — transpose
+- `ii->i` — diagonal (view); `ii->` — trace
+- `ijk->ikj` — transpose of the last two axes
 - `ij,ij->` — inner product
 - `ij->` — sum
 
@@ -160,7 +160,7 @@ Examples:
 3. 0.010s matmul vs 0.106s einsum on 200×200 — einsum has overhead.
 4. `vdot` = conjugated dot; einsum = plain.
 5. Ellipsis broadcast differs between NumPy and PyTorch.
-6. Output order is alphabetical.
+6. Without `->`, the output order is alphabetical.
 
 <figure class="dg">
 <svg viewBox="0 0 480 216" role="img" aria-label="a is a 3 by 3 float64 array holding 0 to 8. einsum ii to i picks items 0, 4 and 8 from the same buffer, a step of 4 items or 32 bytes, so the result is a writeable view.">

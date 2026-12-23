@@ -137,7 +137,7 @@ The real question is never "does this operation make a view?" — it is "can the
 9. **[stackoverflow 47181092 — Views vs copy by slicing](notes/10-stackoverflow-views-vs-copy-by-slicing.md)** — two interactive chains: `a[0:3:2, :][:, [0, 2]] = 100` works, `a[:, [0, 2]][0:3:2, :] = 0` does not — proven in two steps (b = a[...]; b[:] = 100; a unchanged → copy was created). Maltimore: "the accepted answer by John Zwinck is false" — a column slice *can* be a view with non-trivial stride (contiguous in-memory stride: rows are; columns are scattered). The precise rule: "Whether a view or a copy is created is determined by whether the indexing can be represented as a slice." Weak: Stack Overflow snippets only (403).
 10. **[stackoverflow 79255394 — Mixed advanced+slicing](notes/13-stackoverflow-mixed-advanced-slice-indexing.md)** — `y = x[:2, [0, 2]]` is a copy, but **`y.base is not None`** — because NumPy reorders advanced indices first, transposes back, and the transpose creates an intermediate object. `np.shares_memory(x, y)` is False. Examples: `x[:, [1],[1],[1]].base` non-None; `x[1, :, [1], :]` is None (integer index treated as advanced, non-consecutive).
 11. **[numpy issue 26321](notes/17-numpy-issue-26321-mixed-advanced-basic.md)** — the ambiguity is real at core dev level. richardj-smallstep: "y is not a copy of data but view because it has non-None y.base." Community member found it: NumPy's `mapping.c` "puts all advanced indices first and transposes them back" — the transpose creates a new array whose base is the transposed copy. **seberg (core dev)**: "No, a copy was made (check with np.may_share_memory). What is returned is simply a view into that copy." Plans to fix docs: "I don't think we should add too much there (since it might be more confusing than helpful)."
-12. **[stackoverflow 36787025 — `a += a.T`](notes/14-stackoverflow-plus-equals-transpose-aliasing.md)** — **THE aliasing story**: `a += a.T` produces a non-symmetric matrix because the in-place operator writes into `a`'s buffer while `a.T` reads from it ("the in-place operator will change the values as it goes, and then those changed values will be used where you were actually intending for the original value to be used"). Small arrays (≤90x90) work (cache line); ≥91x91 breaks (blocking loops). Fix: `a = a + a.T` or `a += np.array(a.T)`.
+12. **[stackoverflow 36787025 — `a += a.T`](notes/14-stackoverflow-plus-equals-transpose-aliasing.md)** — **THE aliasing story**: `a += a.T` produced a non-symmetric matrix before NumPy 1.13, because the in-place operator writes into `a`'s buffer while `a.T` reads from it ("the in-place operator will change the values as it goes, and then those changed values will be used where you were actually intending for the original value to be used"). Small arrays (≤90x90) happened to work (cache line); ≥91x91 broke (blocking loops). Since NumPy 1.13.0, overlapping inputs are detected and buffered, so `a += a.T` is guaranteed to equal `a[...] = a + a.T` and is symmetric at every size. `a = a + a.T` or `a += np.array(a.T)` remain explicit alternatives.
 
 ### Teaching books (best explanations of *why*)
 
@@ -226,7 +226,8 @@ The real question is never "does this operation make a view?" — it is "can the
 | `flatten()` | No | always a copy |
 | `ravel()` | *Maybe* | only if contiguous |
 | `astype()` | No | new values |
-| `+`, `+=` arithmetic | No | ufunc returns new array |
+| `a + b` arithmetic | No | ufunc returns new array |
+| `a += b` | No object | writes into `a`'s own buffer |
 | `copy()` | No | explicit copy |
 | `= a[a>5]` (fancy, lvalue) | No object | in-place `__setitem__` |
 
@@ -274,7 +275,7 @@ The real question is never "does this operation make a view?" — it is "can the
 </figure>
 
 ### The Ugly
-- **`a += a.T`**: a non-symmetric result; the in-place operator writes into `a` while `a.T` reads it (SO 36787025 + numpy issue 6119).
+- **`a += a.T`**: symmetric since NumPy 1.13 (the overlap is detected and buffered); before that it could be non-symmetric, because the in-place operator writes into `a` while `a.T` reads it (SO 36787025 + numpy issue 6119, fixed per the 1.13.0 release notes).
 - **`a = a + 100` vs `a += 100`**: the former rebinding the name to a new array; the latter writes into the shared buffer and changes every view.
 - **Mixed advanced indexing**: `y.base is not None` on a copy — the `base` attribute is not the ultimate test; `np.shares_memory()` is (numpy core dev seberg).
 - **`c = a[[0, 2]]`**: `c.base` is None — you copy without realizing it.
@@ -290,8 +291,8 @@ The real question is never "does this operation make a view?" — it is "can the
 ## What is still missing
 
 - `np.shares_memory()` source semantics for overlapping memory ranges (address-level proof).
-- The `UPDATEIFCOPY` flag (removed in NumPy 2.x).
-- A code run reproducing the three stories: `a += a.T` asymmetry, `a.T.reshape` copy, memory leak with `del a`.
+- The `UPDATEIFCOPY` flag (removed in NumPy 1.23).
+- A code run reproducing the three stories: `a += a.T` overlap handling (symmetric since 1.13, asymmetric before), `a.T.reshape` copy, memory leak with `del a`.
 - Benchmark comparison of `ravel` vs `flatten` on non-contiguous data.
 
 ## Next targets

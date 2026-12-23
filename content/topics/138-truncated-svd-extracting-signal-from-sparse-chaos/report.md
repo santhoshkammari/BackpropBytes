@@ -7,7 +7,7 @@
 
 ## What we are looking at
 
-Truncated SVD is the estimator that computes the best low-rank approximation of a matrix: sklearn's TruncatedSVD works on sparse or dense input, and unlike PCA it does not center the data (which keeps it sparse-able and avoids blowing up the memory). There are two solver paths for the truncated SVD: "randomized" (Halko 2009, controlled by n_iter and n_oversamples — sparse matrices with a slowly decaying spectrum need more iterations and oversamples) and "arpack" (ARPACK's augmented Lanczos bidiagonalization in scipy.sparse.linalg.svds, the partial SVD of a sparse matrix, which never builds the transposed matrix and accepts a LinearOperator for matrix-free computation). In text TF-IDF spaces this is known as latent semantic analysis (LSA). At scale, the two main solvers share the same linear-algebra building blocks and GPU kernels: randomized SVD and the blocked Lanczos variant. Experiments on sparse matrices from real-world applications and synthetic dense test matrices show a performance advantage of the block Lanczos algorithm when targeting the same approximation accuracy. The tradeoff: randomized SVD is the lazy general-purpose one; ARPACK block Lanczos is the more accurate one for sparse matrices.
+Truncated SVD is the estimator that computes the best low-rank approximation of a matrix: sklearn's TruncatedSVD works on sparse or dense input, and unlike PCA it does not center the data (which keeps it sparse-able and avoids blowing up the memory). There are two solver paths for the truncated SVD: "randomized" (Halko 2009, controlled by n_iter and n_oversamples — sparse matrices with a slowly decaying spectrum need more iterations and oversamples) and "arpack" (ARPACK's implicitly restarted Lanczos eigensolver, run on X^T X or X X^T by scipy.sparse.linalg.svds, the partial SVD of a sparse matrix, which never builds the transposed matrix and accepts a LinearOperator for matrix-free computation). In text TF-IDF spaces this is known as latent semantic analysis (LSA). At scale, the two main solvers share the same linear-algebra building blocks and GPU kernels: randomized SVD and the blocked Lanczos variant. Experiments on sparse matrices from real-world applications and synthetic dense test matrices show a performance advantage of the block Lanczos algorithm when targeting the same approximation accuracy. The tradeoff: randomized SVD is the lazy general-purpose one; ARPACK is the more accurate one for sparse matrices.
 
 <figure class="dg">
 <svg viewBox="0 0 420 172" role="img" aria-label="The sparse matrix X of shape n by d is approximated by U of shape n by k, Sigma of shape k by k and V transposed of shape k by d. The transform X times V equals U times Sigma and has shape n by k.">
@@ -196,10 +196,10 @@ Truncated SVD is the estimator that computes the best low-rank approximation of 
 
 ## The single fact
 
-**Truncated SVD finds the signal in a sparse matrix via two solver paths — the lazy randomized SVD (Halko 2009) and the accurate ARPACK augmented Lanczos bidiagonalization — and at GPU scale block Lanczos beats randomized SVD for the same accuracy.**
+**Truncated SVD finds the signal in a sparse matrix via two solver paths — the lazy randomized SVD (Halko 2009) and the accurate ARPACK Lanczos eigensolver on X^T X — and at GPU scale block Lanczos beats randomized SVD for the same accuracy.**
 
 ## Source list
 
 1. `sklearn-truncated-svd.md` — estimator API, randomized vs arpack, n_iter/n_oversamples, LSA use case
-2. `scipy-svds.md` — partial SVD of sparse matrix, ARPACK augmented Lanczos bidiagonalization, matrix-free LinearOperator
+2. `scipy-svds.md` — partial SVD of sparse matrix, ARPACK, matrix-free LinearOperator
 3. `osti-truncated-svd.md` — GPU-side truncated SVD comparison: randomized SVD vs blocked Lanczos

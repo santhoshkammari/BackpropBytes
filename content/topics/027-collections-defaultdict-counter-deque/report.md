@@ -7,7 +7,7 @@
 
 ## What we are looking at
 
-`collections` is a thin Python wrapper around the C module `_collections`, plus pure-Python `OrderedDict` and `Counter` (both dict subclasses). The real story: `deque` is a doubly-linked list of 64-pointer blocks (O(1) at both ends), `defaultdict` is a dict subclass with a `default_factory` and a `__missing__` that inserts, and `Counter` is a dict subclass with counts that return 0 for missing keys *without* inserting them.
+`collections` is a thin Python wrapper around the C module `_collections`, plus pure-Python `Counter`; `OrderedDict` comes from C (both are dict subclasses). The real story: `deque` is a doubly-linked list of 64-pointer blocks (O(1) at both ends), `defaultdict` is a dict subclass with a `default_factory` and a `__missing__` that inserts, and `Counter` is a dict subclass with counts that return 0 for missing keys *without* inserting them.
 
 ---
 
@@ -71,7 +71,7 @@
 **URL:** https://github.com/python/cpython/blob/main/Lib/collections/__init__.py
 
 - The `collections` module exposes ChainMap, Counter, OrderedDict, UserDict, UserList, UserString, defaultdict, deque, namedtuple.
-- `deque = _collections.deque` — C implementation. `Counter` and `OrderedDict` are defined in pure Python and are subclasses of `dict`.
+- `deque = _collections.deque` and `OrderedDict = _collections.OrderedDict` (with a pure-Python fallback) — C implementations. `Counter` is defined in pure Python and is a subclass of `dict`.
 - `deque` implements `MutableSequence` via `collections.abc.MutableSequence.register(deque)`.
 - `defaultdict` is a C subclass exposed directly (`from _collections import defaultdict`).
 - `namedtuple` creates a new tuple subclass with named fields via the `collections.namedtuple` machinery.
@@ -155,7 +155,7 @@
 **URL:** https://data-flair.training/blogs/python-collections-module
 
 - `Counter`, `defaultdict`, `OrderedDict` are all subclasses of `dict`.
-- `deque` offers O(1) append/pop compared to a list's O(n) for the same operation.
+- `deque` offers O(1) append/pop at both ends, compared to a list's O(n) for insert/pop at the front (list append/pop at the end are O(1) amortized).
 - `namedtuple` creates a tuple subclass with named fields.
 
 ## The distinguishing facts
@@ -170,7 +170,7 @@
 ## Source list
 
 1. `collections-module-c.md` — CPython `_collectionsmodule.c`: deque block structure, defaultdict __missing__, Counter
-2. `cpython-collections-init-source.md` — `Lib/collections/__init__.py`: Counter/OrderedDict are pure-Python dict subclasses
+2. `cpython-collections-init-source.md` — `Lib/collections/__init__.py`: Counter is a pure-Python dict subclass; OrderedDict is imported from the C `_collections`
 3. `python-docs-collections.md` — Official docs: Counter missing key = 0, not inserted
 4. `dutc-collections-fancy.md` — Counter arithmetic, deque maxlen, defaultdict(int)
 5. `dataflair-collections-module.md` — Counter/defaultdict/OrderedDict are dict subclasses

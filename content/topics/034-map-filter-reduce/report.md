@@ -140,7 +140,7 @@
 
 ## The lazy iterator fact
 
-`map()` and `filter()` return **generators**. `map_obj` can be iterated once and only once. `list(map_obj)` materializes it. `list(map_obj2)` — if `map_obj` is the same object, you get `[]`. This is the most important distinction from a list comprehension.
+`map()` and `filter()` return **iterators** (map and filter objects, not generators). `map_obj` can be iterated once and only once. `list(map_obj)` materializes it. `list(map_obj2)` — if `map_obj` is the same object, you get `[]`. This is the most important distinction from a list comprehension.
 
 <figure class="dg">
 <svg viewBox="0 0 480 245" role="img" aria-label="A lazy chain: list(m) asks map for an item, map asks filter, filter asks the list 1, 2, 3, 4. Filter keeps 2 and 4, map squares them to 4 and 16, and list builds [4, 16]. Calling list(m) a second time gives an empty list because m is used up.">

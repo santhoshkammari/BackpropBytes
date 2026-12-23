@@ -7,7 +7,7 @@
 
 ## What we are looking at
 
-Starting with the 3.13 release, CPython supports a build of Python called free threading where the global interpreter lock (GIL) is disabled (`--disable-gil` in the build configuration). Free-threaded execution allows for full utilization of the available processing power by running threads in parallel on multi-core hardware — the one feature threading has never had on CPython. The measured impact is straightforward on an 8-core/16-thread workstation: pure-Python hashing with ThreadPoolExecutor took 12.5s at 4, 8, and 16 workers on 3.13 (GIL) — zero speedup, exactly as expected, because under the GIL CPU-bound pure-Python serializes onto one core — versus 3.7s, 2.1s, and 2.0s on 3.13t (no-GIL), a near-linear 4x speedup that saturates at the 8 physical cores. The tradeoff is real: single-threaded 6% slower (12.8s vs 13.6s, the 5-10% regression documented in PEP 703), and a threaded benchmark on macOS went from 17.14s with the GIL to 8.19s without it (corrected later to 4.01s vs 1.38s). Free-threaded builds also re-enable the GIL at runtime when an extension module is not marked free-thread safe.
+Starting with the 3.13 release, CPython supports a build of Python called free threading where the global interpreter lock (GIL) is disabled (`--disable-gil` in the build configuration). Free-threaded execution allows for full utilization of the available processing power by running threads in parallel on multi-core hardware — the one feature threading has never had on CPython. The measured impact is straightforward on an 8-core/16-thread workstation: pure-Python hashing with ThreadPoolExecutor took 12.5s at 4, 8, and 16 workers on 3.13 (GIL) — zero speedup, exactly as expected, because under the GIL CPU-bound pure-Python serializes onto one core — versus 3.7s, 2.1s, and 2.0s on 3.13t (no-GIL), a 3.4x speedup at 4 threads and 6x at 8, where it saturates at the physical cores. The tradeoff is real: single-threaded 6% slower (12.8s vs 13.6s, the 5-10% regression documented in PEP 703), and a threaded benchmark on macOS went from 17.14s with the GIL to 8.19s without it (corrected later to 4.01s vs 1.38s). Free-threaded builds also re-enable the GIL at runtime when an extension module is not marked free-thread safe.
 
 ---
 
@@ -55,7 +55,7 @@ Starting with the 3.13 release, CPython supports a build of Python called free t
   | 8 | 12.6s | 2.1s |
   | 16 | 12.7s | 2.0s |
 - "First, adding threads on the GIL build does nothing, exactly as expected: CPU-bound pure-Python under the GIL serializes onto one core; extra threads just add context-switch overhead."
-- "Second, no-GIL hits near-linear 4x speedup at 4 threads. Saturates at 8 because that's the physical core count."
+- "Second, no-GIL hits near-linear 4x speedup at 4 threads. Saturates at 8 because that's the physical core count." (From the table: 12.5s → 3.7s is 3.4x against the GIL build, 13.6s → 3.7s is 3.7x against its own single thread.)
 - "Third, single-threaded is 6% slower (12.8s vs 13.6s), aligned with the 5-10% regression PEP 703 documents. If your production code is mostly single-threaded batch work, switching makes you slower."
 
 <figure class="dg">

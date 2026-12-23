@@ -88,7 +88,7 @@ Linear algebra prerequisites for machine learning: vectors, matrices, dot produc
 | Matrices | 2-D grid | `A = [[a, b], [c, d]]` |
 | Dot product | vector inner | `u · v` |
 | Matrix product | composition | `AB` |
-| Eigen-decom | square roots | `AV = ΛV` |
+| Eigen-decom | stretch directions | `AV = VΛ` |
 | SVD | factorization | `A = UΣVᵀ` |
 | PCA | dimensionality reduction | eigendecomposition of covariance |
 

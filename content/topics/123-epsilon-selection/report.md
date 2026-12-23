@@ -7,7 +7,7 @@
 
 ## What we are looking at
 
-The epsilon-selection principle for gradient checks: the two-sided finite difference d^T nabla f(x) ≈ (f(x + eps d) - f(x - eps d))/(2 eps) approximates the true gradient, and the truncation error decreases as h goes to zero but the roundoff error increases because the numerator approaches zero and subtractive cancellation destroys the digits. The total error is bounded by truncation plus roundoff: ||f'(x) - tilde delta(h)|| <= ||tau_f(h)|| + ||f(x)|| eps_mach h^{-1}. The two error terms balance when ||f(x)|| eps_mach h^{-1} ≈ C h, i.e., h ≈ K sqrt(eps_mach). For a finite-difference method of order m, the optimal spacing is h_opt ≈ eps_mach^{1/(m+1)} and the optimum total error is roughly eps_mach^{m/(m+1)}. For the common first-order formula, at most half the available machine digits can be recovered. The protocol: use two-sided differences, test multiple inputs, use random directions, compare via relative error (skipping zeros) and Pearson correlation, and record diagnostics. A working value in double precision is eps = 1e-8.
+The epsilon-selection principle for gradient checks: the two-sided finite difference d^T nabla f(x) ≈ (f(x + eps d) - f(x - eps d))/(2 eps) approximates the true gradient, and the truncation error decreases as h goes to zero but the roundoff error increases because the numerator approaches zero and subtractive cancellation destroys the digits. The total error is bounded by truncation plus roundoff: ||f'(x) - tilde delta(h)|| <= ||tau_f(h)|| + ||f(x)|| eps_mach h^{-1}. The two error terms balance when ||f(x)|| eps_mach h^{-1} ≈ C h^m. For the one-sided formula (m = 1) this gives h ≈ K sqrt(eps_mach); for the two-sided formula (m = 2) it gives h ≈ K eps_mach^{1/3}. For a finite-difference method of order m, the optimal spacing is h_opt ≈ eps_mach^{1/(m+1)} and the optimum total error is roughly eps_mach^{m/(m+1)}. For the common first-order formula, at most half the available machine digits can be recovered. The protocol: use two-sided differences, test multiple inputs, use random directions, compare via relative error (skipping zeros) and Pearson correlation, and record diagnostics. A common value in double precision is eps = 1e-8, which is near the best for the one-sided formula; the two-sided formula does better near 6e-6 (for exp at 1 the error falls from 7e-9 to about 2e-11).
 
 <figure class="dg">
 <svg viewBox="0 0 460 312" role="img" aria-label="The two-sided difference uses the chord through f at x minus h and x plus h, whose slope is close to the tangent at x. With f equal exp, x equal 1 and h equal 1e-8, f of x plus h is 2.718281855641863 and f of x minus h is 2.718281801276227: the first 8 digits are the same and cancel.">
@@ -84,7 +84,7 @@ The epsilon-selection principle for gradient checks: the two-sided finite differ
 
 ## The single fact
 
-**Epsilon is a balance**: truncation error O(h^m) decreases with h, roundoff error O(eps_mach/h) increases; the optimum for a first-order check is h_opt ≈ sqrt(eps_mach), and 1e-8 is the practical value in double precision.
+**Epsilon is a balance**: truncation error O(h^m) decreases with h, roundoff error O(eps_mach/h) increases; the optimum is h ≈ sqrt(eps_mach) ≈ 1e-8 for the one-sided formula and h ≈ eps_mach^{1/3} ≈ 6e-6 for the two-sided one.
 
 ## Source list
 

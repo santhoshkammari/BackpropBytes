@@ -20,14 +20,14 @@ Context managers are the "cleanup you can't forget" protocol. They make `try/fin
 - **If an unhandled exception occurs in the block, it is reraised inside the generator at the point where the yield occurred.** So `try/except/finally` in the generator trap errors or ensure cleanup.
 - `@contextmanager` uses `ContextDecorator`, so created context managers can be used as decorators too.
 - `contextlib.closing(thing)` — context manager that calls `thing.close()` on exit.
-- `contextlib.suppress(*exceptions)` — suppresses specified exceptions; re-enters with the same `with` block.
+- `contextlib.suppress(*exceptions)` — suppresses the specified exceptions and resumes execution after the `with` block (reentrant).
 - `contextlib.nullcontext(enter_result=None)` — returns a no-op context manager.
-- `contextlib.ExitStack` — programmatically combines multiple context managers; callbacks registered in reverse order of registration.
+- `contextlib.ExitStack` — programmatically combines multiple context managers; callbacks run in reverse order of registration.
 - `contextlib.redirect_stdout/stderr` — redirect I/O streams.
 - `contextlib.chdir` — change working directory (reentrant, non-parallel-safe).
 - `ContextDecorator` — base class enabling context managers to be used as decorators.
 - `AbstractContextManager` / `AbstractAsyncContextManager` — ABCs.
-- **Single use / reusable / reentrant:** `@contextmanager` CMs are single use (second `with` on the same instance → `RuntimeError: generator didn't yield`). `redirect_stdout` is reentrant. `ExitStack` is reusable but not reentrant.
+- **Single use / reusable / reentrant:** `@contextmanager` CMs are single use (a second `with` on the same instance fails: the docs show `RuntimeError: generator didn't yield`, CPython 3.11 to 3.13 gives `AttributeError`). `redirect_stdout` is reentrant. `ExitStack` is reusable but not reentrant.
 - PEP 343 reference: "The 'with' statement" — the specification, background, and examples. [checked]
 
 ### Source 2: CPython source — `Lib/contextlib.py` (2026)
@@ -38,12 +38,12 @@ Context managers are the "cleanup you can't forget" protocol. They make `try/fin
 - `_GeneratorContextManager.__enter__` — fast way to return `next(self.gen)`; raises `RuntimeError("generator didn't yield")`.
 - `_GeneratorContextManager.__exit__(typ, value, traceback)`:
   - If `typ is None`: `next(self.gen)` — must hit `StopIteration`; else `RuntimeError("generator didn't stop")`.
-  - If `value is None`: don't suppress; return `False`.
+  - If `value is None`: it makes the exception with `typ()` first.
   - If exception: `throw()` on the generator at the yield point with the exception. If the generator raises a different exception than the one passed, it is `not` suppressed (`return exc is not value`).
   - `finally: self.gen.close()`.
 - `_lookup_special(cm, '__enter__', sentinel)` — the `with` statement looks up `__enter__` on the **type** of the object (matching the protocol), not on the object itself.
 - `ExitStack.__enter__` returns `self`. `push()`, `callback()`, `pop_all()`, `close()` — the reverse-order callback stack.
-- `suppress()` — `__enter__` returns `None`, `__exit__` returns `exc_type in self._exceptions`.
+- `suppress()` — `__enter__` returns `None`, `__exit__` returns `True` when `issubclass(exc_type, self._exceptions)` (unsuppressed group members are re-raised).
 - `redirect_stdout(new_target)` — saves `sys.stdout`, sets `sys.stdout` to new target, restores on exit.
 - `chdir(path)` — `os.chdir(path)`, restores old directory. [checked]
 
@@ -53,12 +53,12 @@ Context managers are the "cleanup you can't forget" protocol. They make `try/fin
 - Semantics: `with req` → `enter = type(req).__enter__(req)` → `result = enter(...)`, `body(...)`, `exit = type(req).__exit__(req)` → `exit(exc_type, exc_value, exc_traceback)`.
 - If `exit` returns a false value, the exception propagates.
 - The `with` statement "allows objects to pre- and post-act on statements in a manner that would be difficult on the Python level."
-- Introduced via "generator-based context managers" (PEP 342 made generators reusable, PEP 343 made the `with` statement). [checked]
+- Introduced via "generator-based context managers" (PEP 342 gave generators `send`, `throw` and `close`, PEP 343 made the `with` statement). [checked]
 
 ### Source 4: CPython `Python/compile.c` — `with` statement compilation
 **URL:** https://github.com/python/cpython/blob/main/Python/compile.c
 
-- `with` statement → `with` opcode with exception table: `WITH_EXCEPT_START`, `WITH_EXCEPT_CONTINUE`, `WITH_EXCEPT_END`.
+- `with` statement → `SETUP_WITH` pseudo-op (a `try` block with an exception table); `WITH_EXCEPT_START` is the opcode that calls `__exit__(type, value, tb)`.
 - The compiler emits: `enter`, `try: body`, `except: exit`, `finally: exit`.
 - `with` blocks are implemented via exception blocks and contextual fallback (`EXC_TYPE`, `EXC_VALUE`, `EXC_TRACEBACK` pushed/popped on the stack). [checked]
 

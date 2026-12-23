@@ -42,16 +42,16 @@ CPython doesn't just use malloc. It has a sophisticated memory allocator with mu
 ### Source 3: Zpoint CPython Internals — Arena, Blocks, and Pools (official-ish internals)
 **URL:** https://zpoint.github.io/CPython-Internals/Data/memory.html (search-verified)
 
-- **Arenas:** The largest unit. 256 KiB on 64-bit. Allocated via `mmap`.
-- **Pools:** 576-byte each, contained in one arena. There are 64 pools per arena.
-- **Blocks:** The smallest unit. Size = 8 to 512 bytes. Each pool has 72 blocks of the same size.
+- **Arenas:** The largest unit. 1 MiB on 64-bit since Python 3.10 (256 KiB before). Allocated via `mmap`.
+- **Pools:** 16 KiB each since 3.10 (4 KiB before), contained in one arena. There are 64 pools per arena.
+- **Blocks:** The smallest unit. Size = 16 to 512 bytes, in steps of 16. All blocks of one pool have the same size: 1,021 blocks of 16 bytes, or 31 blocks of 512 bytes.
 - **The arena is shared between all small objects.** A new block is allocated from a pool's free list. When the pool is full, a new pool is allocated from the arena. [checked]
-- **The architecture is used for objects less than 512 bytes.** Objects larger than 512 bytes are allocated via `malloc`. [checked]
+- **The architecture is used for objects of up to 512 bytes.** Objects larger than 512 bytes are allocated via `malloc`. [checked]
 
 ### Source 4: C API — Memory Management
 **URL:** https://docs.python.org/3.13/c-api/memplan.html (search-verified)
 
-- **The C API exposes 3 alignment classes:** `PYMEM_DOMAIN_RAW`, `PYMEM_DOMAIN_OBJ`, and `PYMEM_DOMAIN_MEM`.
+- **The C API exposes 3 allocation domains:** `PYMEM_DOMAIN_RAW`, `PYMEM_DOMAIN_OBJ`, and `PYMEM_DOMAIN_MEM`.
 - **Recommended:** `PyMem_RawMalloc()` for raw memory, `PyObject_Malloc()` for Python objects. [checked]
 
 ### Source 5: CPython Internals — Memory Management (backend)
@@ -68,7 +68,7 @@ CPython doesn't just use malloc. It has a sophisticated memory allocator with mu
 - **Arena allocation:** uses `mmap(NULL, size, PROT_READ|PROT_WRITE, MAP_PRIVATE|MAP_ANONYMOUS, -1, 0)` on Linux, with huge pages (`MAP_HUGETLB` and `MADV_HUGEPAGE`). [checked]
 - **The hot path (`pymalloc_alloc`):**
   ```c
-  uint size = (uint)(nbytes - 1) >> ALIGNMENT_SHIFT;  /* ALIGNMENT_SHIFT == 3 */
+  uint size = (uint)(nbytes - 1) >> ALIGNMENT_SHIFT;  /* ALIGNMENT_SHIFT == 4 */
   poolp pool = usedpools[size + size];
   if (LIKELY(pool != pool->nextpool)) {
       ++pool->ref.count;
@@ -103,7 +103,7 @@ CPython doesn't just use malloc. It has a sophisticated memory allocator with mu
 <figcaption>Small requests take the highlighted fast path: one array lookup and one pointer pop; only big requests reach the system malloc.</figcaption>
 </figure>
 
-- **Free path:** link `p` back onto the pool's free list (`*(pymem_block *)p = pool->freeblock; pool->freeblock = p`), decrement `ref.count`. If the pool is empty → `insert_to_freepool` → if all pools of the arena are free → free the whole 256 KB arena back to the OS. [checked]
+- **Free path:** link `p` back onto the pool's free list (`*(pymem_block *)p = pool->freeblock; pool->freeblock = p`), decrement `ref.count`. If the pool is empty → `insert_to_freepool` → if all pools of the arena are free → free the whole 1 MiB arena back to the OS. [checked]
 
 <figure class="dg">
 <svg viewBox="0 0 480 366" role="img" aria-label="A pool's free blocks form a linked list. Start: freeblock points to block 2, then block 5. Malloc pops block 2, so freeblock points to 5. Freeing block 0 pushes it on the front: freeblock points to 0, then 5.">
@@ -135,12 +135,12 @@ CPython doesn't just use malloc. It has a sophisticated memory allocator with mu
 
 | Unit | Size | Count | Total |
 |------|------|-------|-------|
-| Arena | 256 KiB | 1 | 256 KiB |
-| Pool | 576 bytes | 64 per arena | 36 KiB |
-| Block | 8-512 bytes | 72 per pool | per usage |
+| Arena | 1 MiB | 1 | 1 MiB |
+| Pool | 16 KiB | 64 per arena | 1 MiB |
+| Block | 16-512 bytes | 31 to 1,021 per pool | up to 16 KiB |
 
-- **Objects < 512 bytes → pymalloc** (arenas → pools → blocks → free lists).
-- **Objects ≥ 512 bytes → `PyObject_Malloc` → falls back to `PyMem_RawMalloc` (system malloc).**
+- **Objects ≤ 512 bytes → pymalloc** (arenas → pools → blocks → free lists).
+- **Objects > 512 bytes → `PyObject_Malloc` → falls back to `PyMem_RawMalloc` (system malloc).**
 - **Free-threaded builds → all three domains → mimalloc.**
 
 ## What is still missing

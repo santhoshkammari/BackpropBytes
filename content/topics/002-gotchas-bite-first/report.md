@@ -213,8 +213,8 @@ Python's simplicity hides real traps. Even experienced developers get bitten by 
 
 ### Source: satwikkansal/wtfpython — README
 **URL:** https://github.com/satwikkansal/wtfpython
-- **~5.5k GitHub stars, the single largest curated collection of surprising Python snippets.** [checked]
-- **Hash collisions:** `some_dict[5.5] = 'Ruby'; some_dict[5.0] = 'JavaScript'; some_dict[5] = 'Python'` → `some_dict[5.0]` returns 'Python'. hash(5.5) == hash(5.0) == hash(5) (in CPython 3.x), so they collide in one bucket; the last-wins dict insertion overwrites. [checked]
+- **~37k GitHub stars (2026), the single largest curated collection of surprising Python snippets.** [checked]
+- **Equal numbers are one key:** `some_dict[5.5] = 'Ruby'; some_dict[5.0] = 'JavaScript'; some_dict[5] = 'Python'` → `some_dict[5.0]` returns 'Python'. hash(5.0) == hash(5) (in CPython 3.x) and 5.0 == 5, so both are the same key and the last insert overwrites the value. This is not a hash collision. 5.5 has another hash and stays its own key. [checked]
 - **Generator with mutated sequence:** `[1, 8, 15]` generator `g = (x for x in array if array.count(x) > 0); array = [2, 8, 22]` → `list(g)` gives `[8]`. Because the `in` clause is evaluated at declaration. [checked]
 - **Deleting a list item while iterating over it** shifts indices — elements get skipped. [checked]
 - **WEAK:** Ping-pong-fast entries, no real-world story context. [checked]
@@ -246,7 +246,7 @@ Every gotcha follows the same body: "what you wrote" vs "what you expected" vs "
 3. **`is` vs `==`** — identity vs value. Interning is an implementation detail, not a guarantee.
 4. **Copy vs deepcopy** — nested objects still shared.
 5. **Class vs instance attributes** — mutable class attributes are shared state.
-6. **Hash collisions** — `hash(5.0) == hash(5.5)` in Python 3.x.
+6. **Equal numbers are one dict key** — `5.0 == 5` and `hash(5.0) == hash(5)`, so the second insert overwrites the first.
 7. **Generator evaluation** — the iterable's mutation at declaration vs call time.
 8. **Late binding** — the underlying mechanism that makes #2 happen and #1 connected.
 

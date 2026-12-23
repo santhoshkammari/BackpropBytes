@@ -6,7 +6,7 @@
 **Method:** Hunt goldmines → deep-read like code → point notes → grow report
 
 ## What we are looking at
-Finding neighbors fast: scipy.spatial.cKDTree is the kd-tree for quick nearest-neighbor lookup. It builds a binary search structure over d-dimensional points and then finds the k nearest neighbors of any point, along with all points within a radius (`query_ball_point`) and all pairs of points between two trees (`query_ball_tree`) within a maximum distance. During construction, the axis and splitting point are chosen by the sliding midpoint rule, which ensures that the cells do not all become long and thin. There are two main spatial trees: KDTree recursively partitions d-dimensional data with hyperplanes (works for Euclidean distances), while BallTree relies on the triangle inequality and works with any metric (cosine, edit distance, etc.). SciPy's cKDTree is the C++ backend; sklearn's KDTree is pure Python; BallTree is available in both. The performance choice matters: benchmarks show cKDTree is fast for the k nearest neighbors but BallTree wins where the KDTree's assumptions don't hold, and the performance depends on the data set more than the algorithm. The tuning knobs: leaf_size (build/query tradeoff, 15–16 default) and k (number of neighbors). In practice: cKDTree for Euclidean nearest neighbor work, BallTree when you need a non-Euclidean metric.
+Finding neighbors fast: scipy.spatial.cKDTree is the kd-tree for quick nearest-neighbor lookup. It builds a binary search structure over d-dimensional points and then finds the k nearest neighbors of any point, along with all points within a radius (`query_ball_point`) and all pairs of points between two trees (`query_ball_tree`) within a maximum distance. During construction, the axis and splitting point are chosen by the sliding midpoint rule, which ensures that the cells do not all become long and thin. There are two main spatial trees: KDTree recursively partitions d-dimensional data with hyperplanes (works for Euclidean and the other Minkowski distances), while BallTree relies on the triangle inequality and works with more true metrics (haversine, Hamming, Mahalanobis, your own function). Cosine distance is not a true metric, so BallTree does not take it. SciPy's cKDTree is written in C++, and since SciPy 1.6 KDTree is functionally the same; sklearn's KDTree and BallTree are written in Cython; SciPy has no BallTree. The performance choice matters: benchmarks show cKDTree is fast for the k nearest neighbors but BallTree wins where the KDTree's assumptions don't hold, and the performance depends on the data set more than the algorithm. The tuning knobs: leaf_size (build/query tradeoff, 16 by default in cKDTree; in sklearn 40 in the tree classes and 30 in NearestNeighbors) and k (number of neighbors). In practice: cKDTree for Euclidean nearest neighbor work, BallTree when you need a metric that the kd-tree does not have.
 
 <figure class="dg">
 <svg viewBox="0 0 480 234" role="img" aria-label="Six points A to F in a square. The first cut is the line x = 5; each half is then cut at y = 5. The tree asks x less than 5, then y less than 5, and its four leaves hold B; A and C; D and F; and E.">
@@ -125,11 +125,11 @@ Finding neighbors fast: scipy.spatial.cKDTree is the kd-tree for quick nearest-n
 ### Source 2: https://scikit-learn.org/stable/modules/neighbors.html — NearestNeighbors: KDTree, BallTree, metrics
 **URL:** https://scikit-learn.org/stable/modules/neighbors.html
 - "A kd-tree, or k-dimensional tree is a data structure that can speed up nearest neighbor queries considerably. They work by recursively partitioning d-dimensional data using hyperplanes."
-- "scipy.spatial provides both KDTree (native Python) and cKDTree (C++). Note that these are for computing Euclidean nearest neighbors."
+- scipy.spatial provides both KDTree and cKDTree. Since SciPy 1.6 the two are functionally the same; before that, KDTree was native Python.
 - "If you want to do nearest neighbor queries using a metric other than Euclidean, you can use a ball tree. Scikit learn has an implementation in sklearn.neighbors.BallTree."
 - "The list of built-in metrics you can use with BallTree are listed under sklearn.neighbors.DistanceMetric."
 - "With this setup, a single distance calculation between a test point and the centroid is sufficient to determine a lower and upper bound on the distance to all points within the node. Because of the spherical geometry of the ball tree nodes, it can out-perform a KD-tree in high dimensions, though the actual performance is highly dependent on the structure of the training data."
-- "The KDTree will work with the metric 'euclidean' (default), and the BallTree works with any scipy.spatial.distance metric."
+- "The KDTree will work with the metric 'euclidean' (default), and the BallTree" takes the longer list in `BallTree.valid_metrics`, which does not contain cosine.
 - Example: `from sklearn.neighbors import KDTree... Tree = KDTree(X, leaf_size=30, metric='euclidean')... tree.query(X, k=2, return_distance=False)`."
 
 <figure class="dg">
@@ -172,9 +172,9 @@ Finding neighbors fast: scipy.spatial.cKDTree is the kd-tree for quick nearest-n
 - "leaf_size: leaf_size not in kwargs: kwargs['leaf_size'] = 15; if 'k' not in kwargs: kwargs['k'] = 5" (build vs query tradeoff).
 
 ## The single fact
-**Spatial search useskd-tree or ball-tree to make neighbor queries tractable: KDTree hyperplanes for Euclidean distance, BallTree any-metric via triangle inequality, cKDTree for cheap NumPy-scale queries, and leaf_size/k as the tuning knobs.**
+**Spatial search uses a kd-tree or a ball tree to make neighbor queries tractable: KDTree hyperplanes for Minkowski distances, BallTree for more true metrics via the triangle inequality, cKDTree for cheap NumPy-scale queries, and leaf_size/k as the tuning knobs.**
 
 ## Source list
 1. `scipy-ckdtree.md` — kd-tree for quick nearest-neighbor lookup, sliding midpoint, query semantics
-2. `sklearn-neighbors.md` — KDTree (Euclidean) vs BallTree (any metric)
+2. `sklearn-neighbors.md` — KDTree (Minkowski metrics) vs BallTree (more true metrics)
 3. `vanderplas-benchmark.md` — cKDTree vs KDTree vs BallTree, leaf_size, k, data sets

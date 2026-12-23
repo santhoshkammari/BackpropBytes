@@ -16,7 +16,7 @@ Sparse matrices: when most entries are zero, store only the nonzero ones. CSR (C
 ### Source 1: SciPy Sparse Linear Algebra
 **URL:** https://docs.scipy.org/doc/scipy/reference/sparse.linalg.html
 
-- `spsolve(A, b)` — solve sparse linear system, uses UMFPACK by default.
+- `spsolve(A, b)` — solve sparse linear system, uses SuperLU; UMFPACK only when `scikits.umfpack` is installed.
 - `spsolve_triangular(A, b)` — solve assuming A is triangular.
 - `factorized(A)` — returns a function for solving Ax=b with A pre-factorized.
 - [checked]
@@ -54,9 +54,9 @@ Sparse matrices: when most entries are zero, store only the nonzero ones. CSR (C
 |---|---|---|
 | CSR | Compressed Sparse Row | Row ops, matvec |
 | CSC | Compressed Sparse Column | Column ops |
-| COO | Coordinates (i, j, value) | Construction, editing |
+| COO | Coordinates (i, j, value) | Construction |
 | LIL | List of lists | Incremental building |
-| DOK | Dict of dicts | Lookup checking |
+| DOK | Dict with (row, col) keys | Lookup checking |
 | BSR | Block sparse | Block-structured |
 | DIA | Diagonal | Diagonal only |
 
@@ -190,8 +190,8 @@ Sparse matrices: when most entries are zero, store only the nonzero ones. CSR (C
 
 ## When Sparse Beats Dense
 
-- 100,000 × 100,000 → 40 GB for dense; ~40 MB for sparse if nnz = 1e7.
-- Factor of 1000x memory savings for sparsity 1e-5.
+- 100,000 × 100,000 → 40 GB for dense; ~80 MB for sparse if nnz = 1e7 (density 1e-3).
+- Factor of 500x memory savings at density 1e-3.
 - Embeddings in recommender systems: user-item matrix is ~99.99% zero.
 - Sparse KG embedding: knowledge graph edges are sparse.
 
@@ -303,8 +303,8 @@ Sparse matrices: when most entries are zero, store only the nonzero ones. CSR (C
 
 ## Memory Metric
 
-- CSR: `row_ptr` (n+1), `col_it` (nz), `data` (nz) → 3n + 2*nz ints.
-- COO: `row`, `col`, `data` → 3nz ints.
+- CSR: `row_ptr` (n+1), `col_it` (nz), `data` (nz) → n + 1 + 2·nz numbers.
+- COO: `row`, `col`, `data` → 3·nz numbers.
 
 ## Next targets
 

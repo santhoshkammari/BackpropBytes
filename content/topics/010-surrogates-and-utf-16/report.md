@@ -17,12 +17,12 @@ Surrogate pairs: 20 bits split into high (D800–DBFF) and low (DC00–DFFF) ran
 **URL:** https://unicode.org/faq/utf_bom.html
 
 - Surrogates: the ranges D800–DBFF (high) and DC00–DFFF (low) are reserved for UTF-16 surrogate pairs.
-- A code point U > 0x10000 is encoded as a surrogate pair:
+- A code point U ≥ 0x10000 is encoded as a surrogate pair:
   - `high = D800 + ((U - 0x10000) >> 10)`
   - `low = DC00 + ((U - 0x10000) & 0x3FF)`
 - Decoding: `U = 0x10000 + ((high - 0xD800) << 10) + (low - 0xDC00)`.
 - Surrogates are not characters. They are an encoding artifact.
-- Noncharacters: U+FFFE, U+FFFF, U+1FFFE, etc. Can appear in text but are not encoded in UTF-8.
+- Noncharacters: U+FFFE, U+FFFF, U+1FFFE, etc. They are meant for internal use, but UTF-8 can encode them.
 - **Surrogate code points are illegal in UTF-8.**
 - [checked]
 
@@ -43,7 +43,7 @@ Surrogate pairs: 20 bits split into high (D800–DBFF) and low (DC00–DFFF) ran
 - 1-byte (Latin-1), 2-byte (BMP), 4-byte (astral) "kinds".
 - The kind is chosen based on the code point range. Latin-1: all code points < 0x100. BMP: all < 0x10000.
 - All-character strings are stored compactly with the smallest kind that works.
-- `sys.getsizeof('a')` = 49 bytes. The expansion from Python 2 is 6 bytes.
+- `sys.getsizeof('a')` = 50 bytes on 64-bit CPython 3.11 and earlier (42 from 3.12). A Python 2.7 `str` 'a' was 38 bytes.
 --Python can represent **unpaired surrogates** (U+D800–U+DFFF). This is the PEP 383 `surrogateescape` behavior for file names.
 - [checked]
 
@@ -54,7 +54,7 @@ Surrogate pairs: 20 bits split into high (D800–DBFF) and low (DC00–DFFF) ran
 - This allows round-tripping: encode back with surrogateescape → the original bytes.
 - Used for file names (os.fsencode/os.fsdecode) and path conversions.
 - Unpaired surrogates are illegal in UTF-8. This is why `surrogateescape` exists — it's a private escape hatch.
-- The `USV` (unpaired surrogate) characters are U+DC80–U+DCFF.
+- The unpaired surrogates that it uses are U+DC80–U+DCFF.
 - [checked]
 
 ---
@@ -101,7 +101,7 @@ Round-trip:
 | 0xD800–0xDBFF | High surrogate |
 | 0xDC00–0xDFFF | Low surrogate |
 | 0xE000–0xFFFF | After [2] |
-| 0x10000+ | Astral planes (3 code units in UTF-16) |
+| 0x10000+ | Astral planes (2 code units in UTF-16) |
 
 <figure class="dg">
 <svg viewBox="0 0 480 300" role="img" aria-label="The BMP from U+0000 to U+FFFF holds a high surrogate block D800 to DBFF and a low block DC00 to DFFF. 1024 highs times 1024 lows give 1,048,576 pairs, exactly the code points U+10000 to U+10FFFF.">

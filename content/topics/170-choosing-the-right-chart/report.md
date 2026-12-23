@@ -51,7 +51,7 @@ How to pick the chart, which is the skill that turns this entire plotting chapte
 - Bar chart: "illustrate one string and one numeric variable are easy for us to visually read because they use alignment and length."
 - Scatterplot: "useful for showing precise, data dense visualizations, correlations, and clusters between two numeric variables" but "large data sets do not work well because dots cover each other up."
 - Pie chart: "best used with one string and one numeric variable. They show a part-to-whole relationship" but "Area is difficult for the eye to read."
-- Citation: Cleveland, William S., and Robert McGill. 1985. "Graphical perception and graphical methods for analyzing scientific data." *Science* 299(4716):828-833.
+- Citation: Cleveland, William S., and Robert McGill. 1985. "Graphical perception and graphical methods for analyzing scientific data." *Science* 229(4716):828-833.
 
 <figure class="dg">
 <svg viewBox="0 0 460 290" role="img" aria-label="Cleveland and McGill ranking of encodings from easiest to hardest to read: 1 position on a common scale, where bar charts sit; 2 position on a non-aligned scale; 3 length; 4 angle and slope, used by pie charts; 5 area, also used by pie charts; 6 volume, density and color saturation; 7 color hue.">

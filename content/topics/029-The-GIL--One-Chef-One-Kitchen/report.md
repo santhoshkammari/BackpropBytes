@@ -13,7 +13,7 @@ The GIL: a mutex that allows only one thread to execute Python bytecode at a tim
 
 ## Deep reads
 
-### Source 1: PEP 703 — Making the GIL Optional in CPython (official, Sam Gross / Apple)
+### Source 1: PEP 703 — Making the GIL Optional in CPython (official, Sam Gross)
 **URL:** https://peps.python.org/pep-0703/
 
 - The core changes:
@@ -24,7 +24,7 @@ The GIL: a mutex that allows only one thread to execute Python bytecode at a tim
   5. **Container thread safety.** Per-object locks (a mutex byte in each list/dict/set object).
   6. **mimalloc** replaces pymalloc (thread-safe, small-object allocator).
 - Performance: 6% overhead on Intel Skylake / 5% on AMD Zen 3 for single-threaded; 8% / 7% for multi-threaded.
-- Without the GIL, `list.extend()` is no longer atomic, `list.remove(x)` can remove the wrong object. C extensions must be aware of concurrent access. [checked]
+- Even with the GIL, `list.extend(iterable)` may not be atomic, and `list.remove(x)` can remove the wrong object if other Python code runs in the middle. Without the GIL, per-object locks protect most container operations. C extensions must be aware of concurrent access. [checked]
 
 <figure class="dg">
 <svg viewBox="0 0 480 300" role="img" aria-label="Free-threaded object header with ob_tid, ob_mutex, ob_ref_local, ob_ref_shared and ob_type. The owning thread T1 adds to ob_ref_local with a plain add; another thread T2 adds to ob_ref_shared with an atomic add. Immortal objects set ob_ref_local to UINT32_MAX so refcount changes are skipped.">
@@ -55,7 +55,7 @@ The GIL: a mutex that allows only one thread to execute Python bytecode at a tim
 - The original constraints: new implementations must not decrease single-threaded performance or I/O-bound multi-threaded performance.
 - History and why removal failed 3x. [checked]
 
-### Source 3: Beazley — Understanding the GIL (PyCon talk, 2013)
+### Source 3: Beazley — Understanding the GIL (PyCon talk, 2010)
 **URL:** https://www.cppcon.org/... (search-verified)
 
 - The classic talk: GIL mechanics, the "two young chefs" analogy. [checked]
@@ -158,14 +158,14 @@ The GIL: a mutex that allows only one thread to execute Python bytecode at a tim
 |---------|--------|
 | Definition | Mutex: only one thread executes Python bytecode at a time |
 | Why it exists | Reference counting needs protection from race conditions; C extension compatibility |
-| Mechanics | `PyEval_AcquireThread`/`PyEval_ReleaseThread` around every bytecode op |
+| Mechanics | A thread holds the GIL while it runs bytecode; a waiting thread requests a drop after the switch interval (`sys.setswitchinterval`, 5 ms default), and the holder also releases it on blocking I/O |
 | Cache physics | `Py_INCREF` on shared object bounces cache line between cores (~40–100+ cycles) |
 | I/O-bound | GIL released during `socket.recv()`, `file.read()`, `time.sleep()`, C extensions |
 | CPU-bound | Bottleneck — 1 core, plus acquire/release overhead |
 | Atomicity | `list.append`, `dict[key]=value` are single bytecodes; `counter += 1` is not |
 | 3.13 | `--disable-gil` build: PEP 703 (biased refcount, immortal, mimalloc, per-object locks) |
 | Cost | ~6% single-threaded overhead; atomic ops via `ob_ref_local`/`ob_ref_shared` |
-| Without GIL | C extensions must be order-atomic-safe; `list.extend()` not atomic |
+| Without GIL | C extensions need their own locking; per-object locks protect built-in containers |
 
 <figure class="dg">
 <svg viewBox="0 0 480 290" role="img" aria-label="counter += 1 is three steps: LOAD, ADD, STORE. Thread 1 loads 0, then the GIL switches to thread 2, which loads 0, adds 1 and stores 1. Thread 1 resumes, adds 1 to its old 0 and stores 1. Two increments ran but counter is 1, not 2.">

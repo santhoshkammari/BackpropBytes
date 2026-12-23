@@ -7,7 +7,7 @@
 
 ## What we are looking at
 
-Operator overloading teaches objects new tricks: `a + b` triggers `a.__add__(b)`, `a == b` triggers `a.__eq__(b)`, `a in b` triggers `a.__contains__(b)`. Every operator has two dunders — a left-hand and a right-hand one (e.g. `__add__` and `__radd__`) — and `NotImplemented` is the signal that delegates to the reflected method. The rule for teaching: return `NotImplemented` when the operand type isn't supported (never raise `TypeError` — that short-circuits the protocol).
+Operator overloading teaches objects new tricks: `a + b` triggers `a.__add__(b)`, `a == b` triggers `a.__eq__(b)`, `a in b` triggers `b.__contains__(a)`. Every operator has two dunders — a left-hand and a right-hand one (e.g. `__add__` and `__radd__`) — and `NotImplemented` is the signal that delegates to the reflected method. The rule for teaching: return `NotImplemented` when the operand type isn't supported (never raise `TypeError` — that short-circuits the protocol).
 
 ---
 
@@ -142,7 +142,7 @@ Operator overloading teaches objects new tricks: `a + b` triggers `a.__add__(b)`
 
 ## The single fact
 
-Operator overloading is the dunder behind the symbol: `a + b` is `a.__add__(b)`, `a == b` is `a.__eq__(b)`. Every operator has two dunders — left and reflected — and the `NotImplemented` return valeur delegates to the reflected method. When teaching objects new tricks, return `NotImplemented` rather than raising `TypeError`, and use operators on types where they already carry meaning (numeric, container) — otherwise `store.merge(other)` is clearer.
+Operator overloading is the dunder behind the symbol: `a + b` is `a.__add__(b)`, `a == b` is `a.__eq__(b)`. Every operator has two dunders — left and reflected — and the `NotImplemented` return value delegates to the reflected method. When teaching objects new tricks, return `NotImplemented` rather than raising `TypeError`, and use operators on types where they already carry meaning (numeric, container) — otherwise `store.merge(other)` is clearer.
 
 ## Source list
 

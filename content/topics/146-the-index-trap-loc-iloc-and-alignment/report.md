@@ -202,7 +202,7 @@ The index trap lives in the label-vs-position distinction: `.loc` is label-based
 </figure>
 
 - "pandas follows the NumPy convention of raising an error when you try to convert something to a `bool`: `if pd.Series([False, True, False]):` raises ValueError: 'The truth value of a Series is ambiguous'."
-- "Use `any()`, `all()` or `empty()`" to choose explicitly.
+- Use `any()`, `all()` or `.empty` to choose explicitly (`.empty` is a property, without parentheses).
 
 ### Source 3: https://pandas.pydata.org/docs/user_guide/dsintro.html — Intro to data structures
 **URL:** https://pandas.pydata.org/docs/user_guide/dsintro.html

@@ -74,7 +74,7 @@ A coroutine is an object representing a computation that can be paused and resum
 
 ### Source 3: PEP 492 — coroutines with async and await syntax
 **URL:** https://peps.python.org/pep-0492/
-**Author:** Python core (Victor Stinner, Yury Selivanov)
+**Author:** Yury Selivanov
 
 - "It is proposed to make coroutines a proper standalone concept in Python, and introduce new supporting syntax. The ultimate goal is to help establish a common, easily approachable, mental model of asynchronous programming in Python."
 - "This PEP assumes that the asynchronous tasks are scheduled and coordinated by an Event Loop similar to that of stdlib module `asyncio.events.AbstractEventLoop`."
