@@ -100,7 +100,7 @@ The 46 topics in parts 01 and 02 that already had a short page are upgraded last
 
 ### Architecture & Model Families
 
-- [ ] **328** The converged decoder block · written 2026-12-23 · reviewed 2026-12-23 (1 round) · merged 2026-12-23 · still to pass: live
+- [ ] **328** The converged decoder block · written 2026-12-23 · reviewed 2026-12-23 (1 round) · merged 2026-12-23 [#750](https://github.com/santhoshkammari/BackpropBytes/pull/750) · still to pass: live
 - [x] **329** Family lineages · written 2026-12-22 · reviewed 2026-12-22 (3 rounds) · merged 2026-12-22 [#748](https://github.com/santhoshkammari/BackpropBytes/pull/748) · live 2026-12-23
 - [x] **330** Landscape and choosing a model · written 2026-12-22 · reviewed 2026-12-22 (3 rounds) · merged 2026-12-22 [#749](https://github.com/santhoshkammari/BackpropBytes/pull/749) · live 2026-12-23
 - [ ] **331** Small language models · first draft in [#128](https://github.com/santhoshkammari/BackpropBytes/pull/128)
