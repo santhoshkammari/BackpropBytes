@@ -336,7 +336,7 @@ Status: ✅ Done · 🟡 In progress · ⬜ Todo
 | 325 | 09 Large Language Models | Pretraining — Data, Objective & Scaling | Scaling laws lineage | ✅ Done |
 | 326 | 09 Large Language Models | Pretraining — Data, Objective & Scaling | Training at scale | ✅ Done |
 | 327 | 09 Large Language Models | Pretraining — Data, Objective & Scaling | Build one from scratch | ✅ Done |
-| 328 | 09 Large Language Models | Architecture & Model Families | The converged decoder block | ⬜ Todo |
+| 328 | 09 Large Language Models | Architecture & Model Families | The converged decoder block | ✅ Done |
 | 329 | 09 Large Language Models | Architecture & Model Families | Family lineages | ✅ Done |
 | 330 | 09 Large Language Models | Architecture & Model Families | Landscape and choosing a model | ✅ Done |
 | 331 | 09 Large Language Models | Architecture & Model Families | Small language models | ⬜ Todo |
