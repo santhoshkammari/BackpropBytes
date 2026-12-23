@@ -187,7 +187,7 @@ Growing is easy; shrinking is where the subtle bug hides. If the array shrinks b
 The textbook says "double it," but real Python does not double. The CPython source (`Objects/listobject.c`, `py_list_resize`) over-allocates by the formula:
 
 ```
-new_allocated = (newsize + (newsize >> 3) + 6) & ~3   # +1/8, rounded down to a multiple of 4
+new_allocated = (newsize + (newsize >> 3) + 6) & ~3   # +1/8 and +6, rounded down to a multiple of 4
 ```
 
 `newsize >> 3` is `newsize // 8`, so the growth factor is **~1.125**, not 2.0. The code comments literally spell out the growth pattern: **"0, 4, 8, 16, 24, 32, 40, 52, 64, 76, ..."** — a ~1.125× growth with alignment padding, not a pure doubling. And the *reason* is documented in a comment: "The over-allocation is mild, but is enough to give linear-time amortized behavior over a long sequence of appends()." The shrinking side has hysteresis: `list_resize` keeps the memory while the new size is at least half of the capacity, and calls `realloc()` for a smaller array only below that, which avoids the grow/shrink thrash. (The 3.14 and 3.15 sources also never shrink a list with a capacity of 32 or less.) The fast path (append into existing slack) is "a few instructions"; only the slow path (no slack) reallocates. This is the theory (geometric series) and the method (amortized analysis) made concrete.
@@ -259,7 +259,7 @@ new_allocated = (newsize + (newsize >> 3) + 6) & ~3   # +1/8, rounded down to a 
 - Comment: "The over-allocation is mild, but is enough to give linear-time amortized behavior over a long sequence of appends()."
 - Comment: "The growth pattern is: 0, 4, 8, 16, 24, 32, 40, 52, 64, 76, ..."
 - Hysteresis: "If the newsize falls lower than half the allocated size, then proceed with the realloc() to shrink the list."
-- A big jump in size, such as a long `extend()`, gets no extra room: "Do not overallocate if the new size is closer to overallocated size than to the old size."
+- A big jump in size, such as a long `extend()`, gets almost no extra room: "Do not overallocate if the new size is closer to overallocated size than to the old size."
 - Fast path: "Always inlining list_resize() makes the fast path a few instructions."
 
 ## The single fact

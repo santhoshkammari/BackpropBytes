@@ -29,7 +29,7 @@ The BOM (byte order mark) is U+FEFF. It appears at the start of a byte sequence.
 - Its name "BOM" is misleading: it's a "byte order mark" (EOF/BOM marker), not a byte-order hint for UTF-8.
 - **UTF-8:** U+FEFF appears as `EF BB BF` at the beginning of a byte sequence. It's a signature, not an endianness hint.
 - **UTF-16:** FE FF = big-endian, FF FE = little-endian.
-- **UTF-32:** FF FE 00 00 = big-endian, 00 00 FE FF = little-endian.
+- **UTF-32:** 00 00 FE FF = big-endian, FF FE 00 00 = little-endian.
 - A BOM in a UTF-16/UTF-32 stream indicates the byte order.
 - A BOM in a UTF-8 stream is a signature. It has no byte order.
 - Writing the BOM is optional. Overwriting the BOM with "+0" is discouraged (loss of the signature).
@@ -59,7 +59,7 @@ The BOM (byte order mark) is U+FEFF. It appears at the start of a byte sequence.
 - The BOM is U+FEFF in all encodings.
 - UTF-8 BOM: `EF BB BF`.
 - UTF-16 BOM: `FE FF` (big-endian), `FF FE` (little-endian).
-- UTF-32 BOM: `FF FE 00 00` (big-endian), `00 00 FE FF` (little-endian).
+- UTF-32 BOM: `00 00 FE FF` (big-endian), `FF FE 00 00` (little-endian).
 - BOM is used to identify the endianness of a byte stream.
 - In UTF-8, the BOM is mostly unnecessary. It's a signature, not a byte-order hint.
 - Old Mac and Unicode 1.0 compatibility: some tools wrote U+FEFF as the first character in a file (list style).
@@ -105,8 +105,8 @@ The BOM (byte order mark) is U+FEFF. It appears at the start of a byte sequence.
 | UTF-8 | `EF BB BF` | None (signature) |
 | UTF-16 BE | `FE FF` | Big-endian |
 | UTF-16 LE | `FF FE` | Little-endian |
-| UTF-32 BE | `FF FE 00 00` | Big-endian |
-| UTF-32 LE | `00 00 FE FF` | Little-endian |
+| UTF-32 BE | `00 00 FE FF` | Big-endian |
+| UTF-32 LE | `FF FE 00 00` | Little-endian |
 
 ## The Truths
 

@@ -133,7 +133,7 @@ A window function that assigns ranks or walks a sequence of rows is the tool for
 
 ## The single fact
 
-**`RANK()` skips ranks on ties and `DENSE_RANK()` does not; `LAG()` and `LEAD()` fetch the value of the previous or next row in a partition by offset; running totals and moving averages are aggregate functions (SUM/AVG) called with `OVER` and an explicit `ROWS BETWEEN` window frame.**
+**`RANK()` skips ranks on ties and `DENSE_RANK()` does not; `LAG()` and `LEAD()` fetch the value of the previous or next row in a partition by offset; running totals and moving averages are aggregate functions (SUM/AVG) called with `OVER`, and with `ROWS BETWEEN` when the default frame is not what you want.**
 
 <figure class="dg">
 <svg viewBox="0 0 470 290" role="img" aria-label="Five days of sales 100, 120, 90, 150, 110. Running SUM is 100, 220, 310, 460, 570. The 3-row moving AVG is 100, 110, 103.33, 120, 116.67. For day 4 the SUM frame covers rows 1 to 4 and the AVG frame covers rows 2 to 4.">
