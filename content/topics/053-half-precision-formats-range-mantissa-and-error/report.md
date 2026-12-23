@@ -179,7 +179,7 @@ Every source in this study supports this framing. bfloat16's design decision (ke
 
 No interview thread was found. The closest sources are:
 - The Google Cloud blog by the TPU engineers (Shibo Wang, Pankaj Kanwar) — a first-person explanation from the people who built the format [S:3].
-- The Intel and Google study of bfloat16 training [S:4].
+- The Intel and Facebook study of bfloat16 training [S:4].
 - The NVIDIA developer page describing how they explain mixed-precision to ML practitioners [S:8].
 - The PyTorch ones' introduction [S:7].
 
@@ -234,7 +234,7 @@ NVIDIA states: "Enabling mixed precision involves two steps: porting the model t
 | 1 | Wikipedia - Half-precision | `wikipedia-half-precision-fp16.md` | FP16: 1s/5e/10m, range ±65504, min normal 6.10e-5 | No training advice |
 | 2 | Wikipedia - bfloat16 | `wikipedia-bfloat16.md` | bfloat16: 1s/8e/7m, same range as FP32 | No training dynamics |
 | 3 | Google Cloud Blog (Wang, Kanwar) | `google-cloud-bfloat16-docs.md` | Why bfloat16: exponent sensitivity, loss scaling not needed | TPU-focused |
-| 4 | arXiv 1905.12322 (Intel/Google) | `arxiv-1905-12322-bfloat16-study.md` | bfloat16 = FP32 accuracy, no hyperap tuning | Abstract only |
+| 4 | arXiv 1905.12322 (Intel/Facebook) | `arxiv-1905-12322-bfloat16-study.md` | bfloat16 = FP32 accuracy, no hyperap tuning | Abstract only |
 | 5 | arXiv 1710.03740 (Micikevicius) | `arxiv-1710-03740-mixed-precision-training.md` | Loss scaling; 2x memory reduction | Abstract only |
 | 6 | PyTorch AMP recipe | `pytorch-amp-recipe.md` | autocast + GradScaler workflow | No bit-level details |
 | 7 | PyTorch torch.amp API | `pytorch-amp-api.md` | Underflow flush-to-zero; init_scale 65536 | API reference |

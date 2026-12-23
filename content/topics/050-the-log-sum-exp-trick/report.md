@@ -48,7 +48,7 @@ The log-sum-exp trick: computing `log(exp(a) + exp(b))` in a numerically stable 
 </figure>
 
 - `log1p` refinement: `m + log1p(s)`, where `s` is the sum of `exp(a - m)` over all terms except the maximum — avoids loss of significance when `s` is small.
-- `b` parameter: weighted sum, `log(sum(b * exp(a)))`. JAX and SciPy both conclude `log1p` inside `logsumexp` is not the right improvement.
+- `b` parameter: weighted sum, `log(sum(b * exp(a)))`. SciPy uses `log1p` this way (seen in 1.16); JAX uses a plain `log`.
 - [checked]
 
 ### Source 2: Blanchard, Higham, Higham (2020) — "Accurately computing the log-sum-exp and softmax functions"
