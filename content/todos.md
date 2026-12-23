@@ -264,7 +264,7 @@ Status: ✅ Done · 🟡 In progress · ⬜ Todo
 | 253 | 06 Sequence Models & Transformers | Transformers Beyond Text | DETR lineage: DETR → Deformable DETR → RT-DETR → RF-DETR | ✅ Done |
 | 254 | 06 Sequence Models & Transformers | Transformers Beyond Text | Multimodal: fusion → contrastive → LLM-bridged → any-to-any | ✅ Done |
 | 255 | 06 Sequence Models & Transformers | Transformers Beyond Text | Segmentation foundation models: SAM → SAM 2 → SAM 3 | ✅ Done |
-| 256 | 06 Sequence Models & Transformers | Transformers Beyond Text | Speech and audio | ⬜ Todo |
+| 256 | 06 Sequence Models & Transformers | Transformers Beyond Text | Speech and audio | ✅ Done |
 | 257 | 06 Sequence Models & Transformers | Transformers Beyond Text | Tabular deep learning | ✅ Done |
 | 258 | 07 Computer Vision | Image as Tensor → Convolution → Building Blocks | Why convolution | ⬜ Todo |
 | 259 | 07 Computer Vision | Image as Tensor → Convolution → Building Blocks | Shape arithmetic | ⬜ Todo |
@@ -330,15 +330,15 @@ Status: ✅ Done · 🟡 In progress · ⬜ Todo
 | 319 | 08 NLP & Applications | Beyond Plain Text: Speech, Layout, Vision | Multimodal NLP: Where Text Meets Vision | ⬜ Todo |
 | 320 | 08 NLP & Applications | Beyond Plain Text: Speech, Layout, Vision | Document Understanding: Reading the Layout | ⬜ Todo |
 | 321 | 08 NLP & Applications | Beyond Plain Text: Speech, Layout, Vision | Speech-Text Integration: Hearing Words | ⬜ Todo |
-| 322 | 09 Large Language Models | Pretraining — Data, Objective & Scaling | Orientation — the whole field in one place | ⬜ Todo |
-| 323 | 09 Large Language Models | Pretraining — Data, Objective & Scaling | Pretraining data | ⬜ Todo |
-| 324 | 09 Large Language Models | Pretraining — Data, Objective & Scaling | Tokenizer and objective | ⬜ Todo |
-| 325 | 09 Large Language Models | Pretraining — Data, Objective & Scaling | Scaling laws lineage | ⬜ Todo |
-| 326 | 09 Large Language Models | Pretraining — Data, Objective & Scaling | Training at scale | ⬜ Todo |
-| 327 | 09 Large Language Models | Pretraining — Data, Objective & Scaling | Build one from scratch | ⬜ Todo |
-| 328 | 09 Large Language Models | Architecture & Model Families | The converged decoder block | ⬜ Todo |
-| 329 | 09 Large Language Models | Architecture & Model Families | Family lineages | ⬜ Todo |
-| 330 | 09 Large Language Models | Architecture & Model Families | Landscape and choosing a model | ⬜ Todo |
+| 322 | 09 Large Language Models | Pretraining — Data, Objective & Scaling | Orientation — the whole field in one place | ✅ Done |
+| 323 | 09 Large Language Models | Pretraining — Data, Objective & Scaling | Pretraining data | ✅ Done |
+| 324 | 09 Large Language Models | Pretraining — Data, Objective & Scaling | Tokenizer and objective | ✅ Done |
+| 325 | 09 Large Language Models | Pretraining — Data, Objective & Scaling | Scaling laws lineage | ✅ Done |
+| 326 | 09 Large Language Models | Pretraining — Data, Objective & Scaling | Training at scale | ✅ Done |
+| 327 | 09 Large Language Models | Pretraining — Data, Objective & Scaling | Build one from scratch | ✅ Done |
+| 328 | 09 Large Language Models | Architecture & Model Families | The converged decoder block | ✅ Done |
+| 329 | 09 Large Language Models | Architecture & Model Families | Family lineages | ✅ Done |
+| 330 | 09 Large Language Models | Architecture & Model Families | Landscape and choosing a model | ✅ Done |
 | 331 | 09 Large Language Models | Architecture & Model Families | Small language models | ⬜ Todo |
 | 332 | 09 Large Language Models | Embeddings — LLMs as Representation Models | Static → contextual → sentence embeddings | ⬜ Todo |
 | 333 | 09 Large Language Models | Embeddings — LLMs as Representation Models | Training embedding models | ⬜ Todo |

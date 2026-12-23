@@ -327,7 +327,7 @@ Concrete numbers. Training GPT-3 consumed about 1,300 megawatt-hours of electric
 
 GPT-4 numbers are not officially published, but estimates based on likely cluster size place training energy between 5,000 and 10,000 megawatt-hours, with carbon footprint of 2,500 to 5,000 metric tons. That is single training run. Major labs usually do dozens of experimental runs before final one.
 
-Surprising part: training is one-time cost. Inference is forever. Within months of deployment, total energy serving ChatGPT queries to millions of users exceeded energy spent training model. Single ChatGPT query uses roughly 10x energy of Google search. Multiply by hundreds of millions of queries per day, numbers get sobering.
+Surprising part: training is one-time cost. Inference is forever. Within months of deployment, total energy serving ChatGPT queries to millions of users exceeded energy spent training model. Older claim says single ChatGPT query uses 10x energy of Google search (about 3 Wh). [Epoch AI](https://epoch.ai/gradient-updates/how-much-energy-does-chatgpt-use) recomputed it in February 2025: about 0.3 Wh for typical short GPT-4o query, ten times less. Very long prompts cost much more. Total still grows: data centres of all kinds used about 415 TWh in 2024, 1.5% of world electricity, and [IEA](https://www.iea.org/reports/energy-and-ai/executive-summary) projects about 945 TWh by 2030.
 
 <figure class="dg">
 <svg viewBox="0 0 480 262" role="img" aria-label="Training energy: GPT-3 about 1,300 megawatt-hours, about 120 US homes for a year; GPT-4 estimated 5,000 to 10,000. Training carbon: GPT-3 about 550 tons of CO2; GPT-4 estimated 2,500 to 5,000 tons. One ChatGPT query uses about 10 times the energy of a Google search.">
@@ -377,7 +377,7 @@ Tension is real. “Models learn like humans” sounds right at high level but w
 
 One confident prediction: case outcomes will reshape field. If courts rule training on copyrighted data requires licensing, cost of building LLMs rises sharply, and advantage shifts toward companies with licensing deals or owned content. If courts rule fair use applies, current approach continues, and content creators must find other ways to capture value.
 
-International layer adds complexity. EU has provisions explicitly allowing text and data mining for research. Japan has been permissive about using copyrighted data for AI training. US, where most of these models are built, is still deciding. Answer may differ by jurisdiction — messy fit for global technology.
+International layer adds complexity. EU has provisions explicitly allowing text and data mining for research. Japan has been permissive about using copyrighted data for AI training. US, where most of these models are built, is still deciding. First rulings point different ways. In June 2025 one judge ruled that Anthropic's training on purchased books was fair use, but keeping library of pirated books was not; [$1.5 billion settlement](https://www.jurist.org/news/2026/07/judge-approves-record-1-5-billion-settlement-involving-anthropic/) over those books got final approval in July 2026. In September 2026 [appeals court](https://www.akingump.com/en/insights/ai-law-and-regulation-tracker/third-circuit-finds-ai-training-use-of-westlaw-headnotes-is-not-fair-use-thomson-reuters-enterprise-centre-gmbh-v-ross-intelligence-inc) ruled that training legal search tool on Westlaw headnotes was not fair use, and noted that tool was not generative AI. New York Times case is still open. Answer may differ by jurisdiction — messy fit for global technology.
 
 ## Compute Governance — Controlling the Hardware That Controls the Future
 
@@ -387,10 +387,10 @@ If bitter lesson is right — scale matters most — then whoever controls hardw
 
 US has led with export controls restricting sale of advanced AI chips — especially Nvidia’s A100 and H100 — to China and other countries of concern. Logic is straightforward: if frontier AI capabilities need frontier hardware, restricting hardware is one of few real chokepoints. Unlike software or algorithms, which copy and spread easily, physical chips must be manufactured in specific facilities — mainly TSMC in Taiwan — and shipped through traceable supply chains.
 
-In October 2023, Biden administration issued executive order requiring companies to notify government before starting training runs above certain compute threshold (roughly 10²⁶ floating-point operations, enough to train GPT-4-class model). EU’s AI Act imposes obligations on providers of “general-purpose AI models” above similar thresholds, including mandatory risk assessments and incident reporting.
+In October 2023, Biden administration issued executive order requiring companies to report training runs above certain compute threshold (10²⁶ operations). Order was revoked in January 2025, so this duty is gone. EU’s AI Act uses lower threshold, 10²⁵ operations: [general-purpose models above it](https://artificialintelligenceact.eu/article/51/) count as “systemic risk” and need risk assessments and incident reporting. These duties apply since August 2025.
 
 <figure class="dg">
-<svg viewBox="0 0 480 318" role="img" aria-label="The compute supply chain from top to bottom: chip fabs, mainly TSMC in Taiwan; advanced chips like A100 and H100, which can be counted; export controls, a chokepoint; cloud and data centers with know-your-customer checks, where purchases are tracked; training runs above about 10 to the 26 FLOPs, which must be reported.">
+<svg viewBox="0 0 480 318" role="img" aria-label="The compute supply chain from top to bottom: chip fabs, mainly TSMC in Taiwan; advanced chips like A100 and H100, which can be counted; export controls, a chokepoint; cloud and data centers with know-your-customer checks, where purchases are tracked; training runs above a compute threshold, 10 to the 25 FLOPs in the EU, which must be reported.">
 <defs><marker id="b1212h" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker></defs>
 <rect class="bx" x="100" y="14" width="280" height="44" rx="6"/>
 <text x="240" y="31.8" text-anchor="middle">chip fabs</text>
@@ -413,8 +413,8 @@ In October 2023, Biden administration issued executive order requiring companies
 <text class="s ok" x="388" y="227">tracked</text>
 <path class="ln" d="M240,244 V260" marker-end="url(#b1212h)"/>
 <rect class="bxa" x="100" y="262" width="280" height="44" rx="6"/>
-<text x="240" y="279.8" text-anchor="middle">training run &gt; ~10²⁶ FLOP</text>
-<text class="s m" x="240" y="297.3" text-anchor="middle">notify the government</text>
+<text x="240" y="279.8" text-anchor="middle">training run &gt; 10²⁵ FLOP</text>
+<text class="s m" x="240" y="297.3" text-anchor="middle">EU: notify Commission</text>
 <text class="s ok" x="388" y="289">reported</text>
 </svg>
 <figcaption>Each step of the hardware chain is physical and countable, so rules can act on it.</figcaption>

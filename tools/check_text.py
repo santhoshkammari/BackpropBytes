@@ -9,7 +9,8 @@ On every page that has an <article> (lessons, long reads, guides, deep dives, sy
 - every address in the text is a link
 - the outline of each part keeps the levels it has in content/syllabus/
 - on deep dives: no working notes of the author (scores, "[checked]", Method and Status lines), no heading
-  with nothing below it, and a "you are here" place that the sidebar has
+  with nothing below it, and a "you are here" place that the sidebar has; what the note says was not read, run or
+  covered is on the page, and an address that is cut says so
 """
 import glob, html, json, os, re, sys
 
@@ -17,7 +18,9 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TAGS = set("""a abbr b blockquote br code dd del details div dl dt em figcaption figure h1 h2 h3 h4 h5 h6 hr i img
 kbd li mark ol p pre s small span strong sub summary sup table tbody td th thead tr u ul""".split())
 LOG = re.compile(r"\[checked\]|\[√ read\]|search-verified|goldmine score|(?-i:WEAK:)|thrown into the arena|^(Status|Started|Finished|Method|Part|Notes dir):"
-                 r"|\(lab work|\bnot report text|^the next (item|group|node)\b|\bmy (three|other) sources", re.I | re.M)
+                 r"|\(lab work|\bnot report text|^the next (item|group|node)\b|\bmy (three|other) sources|<local checkout>", re.I | re.M)
+LIMIT = {"Not checked for this page": r"what to (verify|double check) next|readings left off|blocked / unresolved",
+         "Not covered on this page": r"what is (still )?missing"}  # what the page says for such a heading in the note
 HIDE = re.compile(r"<(pre|code|svg|script|style)\b.*?</\1>|<(div|span) class=\"math\">.*?</\2>|<!--.*?-->", re.S)
 
 
@@ -44,6 +47,8 @@ def problems(rel, page, places):
         for m in re.finditer(r"<h([1-6])\b[^>]*>(.*?)</h\1>\s*(?=<h([1-6])\b|<hr[ /]*>|\Z)", art, re.S):
             if not m.group(3) or m.group(3) <= m.group(1):
                 out.append("a heading with nothing below it: %s" % html.unescape(re.sub(r"<[^>]+>", "", m.group(2))))
+        out += ["a cut address without '(full address not kept)': %s" % x[:70] for x in re.findall(
+            r"URL:</strong>[^\n]*?(https?://[^\s<]*(?:\.\.\.|…)[^\s<]*(?! \(full address not kept\))(?![^\s<]).{0,30})", h)]
         here = re.search(r'<html[^>]* data-nav="([^"]*)"', page)
         if not here or here.group(1) not in places:
             out.append("data-nav does not name a place in the sidebar: %s" % (here and here.group(1)))
@@ -67,11 +72,24 @@ def levels(site):
     return out
 
 
+def limits(site):
+    """The honest limits in a deep-dive note are on its page."""
+    out = []
+    for f in glob.glob(os.path.join(ROOT, "content", "topics", "*", "report.md")):
+        rel = "topics/%s.html" % os.path.basename(os.path.dirname(f))
+        note = re.sub(r"^(```|~~~).*?^\1", "", open(f, encoding="utf-8").read(), flags=re.S | re.M)
+        if os.path.exists(os.path.join(site, rel)):
+            page = open(os.path.join(site, rel), encoding="utf-8").read()
+            out += ["%s: the note has limits, the page has no heading '%s'" % (rel, new) for new, old in LIMIT.items()
+                    if re.search(r"^#{2,6} +(%s)" % old, note, re.M | re.I) and new + "<" not in page]
+    return out
+
+
 def main(site):
     data = open(os.path.join(site, "data.js"), encoding="utf-8").read()
     nav = json.JSONDecoder().raw_decode(data, data.index("var NAV=") + 8)[0]
     places = {p["u"] for p in nav} | {it[2] for p in nav for _, items in p["s"] for it in items if it[2]}
-    n, bad = 0, levels(site)
+    n, bad = 0, levels(site) + limits(site)
     for d, _, fs in os.walk(site):
         for f in sorted(fs):
             if f.endswith(".html"):

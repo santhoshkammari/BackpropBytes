@@ -43,7 +43,7 @@ Now messy part. Actual text of Article 22 does not say "right to explanation." P
 
 What is not debatable: practical reality. If you deploy automated decision system in EU that affects lives — loan approvals, hiring decisions, insurance pricing — you need explanation of what happened and why. Question is not whether explanation needed. Question: what kind, for whom, and how good.
 
-**EU AI Act**, finalized in 2024, pushed bar higher. It classifies AI systems by risk tier. Systems used in credit scoring, hiring, criminal justice, and healthcare are "high-risk" and face strict transparency requirements under Article 13: they must be designed so deployers can "reasonably understand system's functioning." Technical documentation mandatory. Penalties for non-compliance run up to €15 million or 3% of global annual turnover. Not typo. Three percent.
+**EU AI Act**, finalized in 2024, pushed bar higher. It classifies AI systems by risk tier. Systems used in credit scoring, hiring, criminal justice, and healthcare are "high-risk" and face strict transparency requirements under Article 13: they must be transparent enough that deployers can understand system's output and use it properly. Technical documentation mandatory. Penalties for non-compliance run up to €15 million or 3% of global annual turnover. Not typo. Three percent. These high-risk duties apply from December 2027 for uses like credit scoring and hiring ([timeline](https://artificialintelligenceact.eu/implementation-timeline/)).
 
 Think building code for house. GDPR is foundation — says you need walls and roof (basic transparency). AI Act is inspection checklist — wall thickness, fire exits, load-bearing requirements. Skip inspection, penalty can bankrupt you.
 
@@ -183,7 +183,7 @@ Second layer is **external audit** — independent third party examines system. 
 
 Third layer is **regulatory audit** — government authority examines system for compliance with specific laws. Under EU AI Act, high-risk AI systems face conformity assessments before they can be placed on market. Organization must maintain technical documentation, logging, and incident reports that auditors can access.
 
-**NIST AI Risk Management Framework** (AI RMF), released in 2023, gives structured approach: identify risks, measure them, mitigate them, document everything. It is not prescriptive about specific techniques — it is meta-framework telling you what questions to ask and what evidence to produce. **ISO/IEC 42001:2023** goes further, providing certifiable management system standard for organizations using AI.
+**NIST AI Risk Management Framework** (AI RMF), released in 2023, gives structured approach: identify risks, measure them, mitigate them, document everything. It is not prescriptive about specific techniques — it is meta-framework telling you what questions to ask and what evidence to produce. [Draft of version 2.0](https://www.nist.gov/itl/ai-risk-management-framework) came out in December 2026. **ISO/IEC 42001:2023** goes further, providing certifiable management system standard for organizations using AI.
 
 **Algorithmic Impact Assessments** (AIAs) flip audit timeline. Instead of auditing *after* deployment, AIA evaluates likely societal impacts *before* deployment. What populations will be affected? What harms might happen? What mitigation measures exist? Canada's government has required AIAs for federal automated decision systems since 2019 — one of earliest mandated pre-deployment assessment frameworks in world.
 

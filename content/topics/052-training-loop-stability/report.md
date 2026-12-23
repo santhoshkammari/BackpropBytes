@@ -249,7 +249,7 @@ Backpropagation composes per-layer Jacobian matrices. The gradient reaching laye
 ## 4. Not covered on this page
 
 - Data normalization and distribution shift: only touched here.
-- The proof that clipping is safe for smooth loss functions (the Lipschitz bound): it needs a research paper. This page only names the claim.
+- The proof that clipping is safe for smooth loss functions (the Lipschitz bound): it needs a research paper.
 - No experiment was run for this page. The mechanisms and the learning-rate advice come from the sources and were not tested here.
 
 ## 5. Sources list (full)

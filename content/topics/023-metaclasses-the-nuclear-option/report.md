@@ -6,7 +6,7 @@
 
 ## What we are looking at
 
-Metaclasses: what they are, how `type` wears two hats, how real libraries use (and eventually move away from) them, and what interviewers expect.
+Metaclasses: what they are, how `type` wears two hats, and how real libraries use (and eventually move away from) them.
 
 ## Research log
 
@@ -156,11 +156,8 @@ Metaclasses: what they are, how `type` wears two hats, how real libraries use (a
 
 ## Blocked / unresolved
 
-- **Stack Overflow threads** (`isinstance`/`issubclass` custom metaclass answers, interview-style questions, metaclass conflicts) — all returned HTTP 403 on direct fetch. Three candidate threads identified (SO 1840421, SO 6760685, SO 100003, SO 3626615) but not deep-read.
-- **Beazley PyCon 2013 video** (https://www.youtube.com/watch?v=sPiWg5jSoZI) — visual/verbal explanation of metaclass chains. Not transcribed. The slides form in jfreeman.md and dabeaz.md are textual proxies.
-- **One SO answer on the exact difference between metaclass `__new__` and `__init__`** — only available via search snippet.
-
-## Recommendation
-
-- The 13th subtopic (interview threads / community Q&A) is the only true gap. The remaining 12 are well-covered by 20 notes.
-- A follow-up pass on SO threads via a mirror (e.g., textise dot iitty or the Reddit mirroring of SO) would close the gap on `isinstance`/`issubclass` metaclass nuances.
+- **Stack Overflow threads** on `isinstance` and `issubclass` with a custom metaclass, on metaclass conflicts and on interview questions: they could not be opened. The exact difference between `__new__` and `__init__` of a metaclass was seen only in a search result.
+- **David Beazley's PyCon 2013 video** (https://www.youtube.com/watch?v=sPiWg5jSoZI): not watched. The written sources above stand in for it.
+- **Interview questions:** no source was found, so this page cannot say what interviewers ask.
+- **`isinstance` and `issubclass`:** covered only through `ABCMeta`.
+- **The order of metaclasses in multiple inheritance (the diamond):** covered only for the conflict error.

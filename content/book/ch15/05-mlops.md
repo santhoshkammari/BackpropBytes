@@ -224,7 +224,7 @@ jobs:
       - run: |
           python evaluate.py \
             --candidate outputs/model_latest/ \
-            --champion models:/fraud-detector/Production \
+            --champion models:/fraud-detector@champion \
             --min-f1 0.82 \
             --max-latency-p99-ms 100 \
             --check-slices region,device_type
@@ -437,13 +437,13 @@ def training_pipeline(data_version: str, config_path: str):
 
     evaluate = evaluate_op(
         candidate=train.outputs["model"],
-        champion="models:/fraud-detector/Production",
+        champion="models:/fraud-detector@champion",  # MLflow alias
         min_f1=0.82,
     )
 
     # Only register if evaluation passes
-    with dsl.Condition(evaluate.outputs["passed"] == "true"):
-        register_op(model=train.outputs["model"], stage="staging")
+    with dsl.If(evaluate.outputs["passed"] == "true"):
+        register_op(model=train.outputs["model"], alias="staging")
 ```
 
 FraudShield pragmatic path: start with GitHub Actions. Past 5 models → Prefect or Dagster. 20+ models + GPU scheduling + multi-team isolation + on-prem → Kubeflow or managed platform. Don't buy fanciest orchestrator before outgrowing simplest.
@@ -500,7 +500,7 @@ ML infra more heterogeneous than typical app infra. Need GPU machines for traini
 
 FraudShield processing transactions for bank. Compliance team wants answers: which model approved disputed transaction? What data was it trained on? Who approved it for production? When last retrained? Can we reproduce decision?
 
-Not abstract. In regulated industries — finance, healthcare, insurance, hiring — legal requirements. EU AI Act (2024): high-risk AI systems need documented risk assessments, audit trails, human oversight, conformity assessments *before* deployment. Article 12 mandates automatic event logging — legal mandate for logging good MLOps already demands.
+Not abstract. In regulated industries — finance, healthcare, insurance, hiring — legal requirements. EU AI Act (in force since August 2024; high-risk duties apply [from December 2027](https://artificialintelligenceact.eu/implementation-timeline/)): high-risk AI systems need documented risk assessments, audit trails, human oversight, conformity assessments *before* deployment. Article 12 mandates automatic event logging — legal mandate for logging good MLOps already demands.
 
 **Model governance**: practices making these questions answerable. Built on everything so far — experiment tracking answers 'what data and config produced this model', model registry answers 'who approved it and when', CI/CD answers 'what tests did it pass'.
 

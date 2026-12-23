@@ -107,11 +107,9 @@ Key shared facts (all four):
 
 ## What to double check next (the gaps)
 
-1. **CPython InternalDocs** (the report's source 3/4/5 files — `dict_object.md`, `set_object.md`, `list_object.md` in `InternalDocs/`). I did NOT read these; they are official docs and likely cover `PyDict` more authoritatively. Fetch `raw.githubusercontent.com/python/cpython/main/InternalDocs/dict_object.md` and `set_object.md` and `list_object.md` and write notes from them.
-2. **`PyDict_NewPresize`** — dict literal initializer path used by `{}` and `dict(**kwargs)`.
-3. **`PyListObject.ob_item == NULL` for empty lists** — modern source says `op->ob_item = NULL` when size <= 0; the "empty list = no malloc" is confirmed by `listobject-c-resize.md`.
-4. **frozen set hash** — xor of shuffled hashes (verified in setobject.c notes, worth reading the section once more).
-5. **CPython docs on `PyGamma`/`_PyDict_Merge`** for `dict` update internals.
+- `Objects/dictnotes.txt` in CPython (notes on how the dict was tuned): not read.
+- **`PyDict_NewPresize`**, the path that builds a dict of a known size: not covered.
+- **How `dict.update` works inside** (`_PyDict_Merge`): not covered.
 
 ## Source quality judgment
 

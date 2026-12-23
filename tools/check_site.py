@@ -6,7 +6,9 @@ Usage: python tools/check_site.py _site
 - no page loads a script, style, font or picture from another site
 - every page has one title, one h1, a description, link preview tags and a filled "report a mistake" link
 - sitemap.xml lists exactly the published pages
-- text and focus colours have enough contrast in both themes (WCAG 2.2: 4.5 to 1 for text, 3 to 1 for the focus ring)
+- text and focus colours have enough contrast in both themes (WCAG 2.2: 4.5 to 1 for text, 3 to 1 for the focus ring and the dots of the graph)
+- each part says how many lessons and long reads it has; the sidebar puts pages to read before upcoming topics
+- "Latest" on the home page is a lesson with the newest merge date in content/progress.json
 - no id is used twice, no link sits inside a <summary> or an <svg>, every input, button and nav has a name
 """
 import json, os, re, sys
@@ -102,6 +104,9 @@ def contrast(css):
                 k = (hi + .05) / (lo + .05)
                 if k < 4.5:
                     out.append("style.css: %s theme: --%s on --%s has contrast %.2f, want 4.5" % (name, fg, bg, k))
+        hi, lo = sorted((light(t.get("dot", t["bg"])), light(t["bg"])), reverse=True)
+        if (hi + .05) / (lo + .05) < 3:
+            out.append("style.css: %s theme: the grey dots of the graph (--dot) have contrast %.2f, want 3" % (name, (hi + .05) / (lo + .05)))
     ring = re.search(r":focus-visible\{outline:2px solid var\(--(\w+)\)", css)
     if not ring or ring.group(1) not in ("fg", "ink"):  # both are checked above
         out.append("style.css: the focus ring must use --ink or --fg")
@@ -113,16 +118,48 @@ def contrast(css):
 
 
 def data_links(site):
-    """The addresses that the sidebar, the search and the graph open (data.js)."""
-    text, out = open(os.path.join(site, "data.js"), encoding="utf-8").read(), []
-    get = lambda name: json.JSONDecoder().raw_decode(text, text.index("var %s=" % name) + len(name) + 5)[0]
-    for p in get("NAV"):
+    """The addresses that the sidebar, the search and the graph open."""
+    out = []
+
+    def get(file, name):
+        text = open(os.path.join(site, file), encoding="utf-8").read()
+        return json.JSONDecoder().raw_decode(text, text.index("var %s=" % name) + len(name) + 5)[0]
+    for p in get("data.js", "NAV"):
         out += [p["u"], p["y"]]
         for _, items in p["s"]:
             for it in items:
                 out += [it[2]] + [x[1] for x in (it[4] if len(it) > 4 else [])]
-    out += [x[2] for x in get("IDX")] + [n["u"] for n in get("GRAPH")["nodes"]]
+    out += [x[2] for x in get("search.js", "BBI")["rows"]] + [n["u"] for n in get("graph-data.js", "GRAPH")["nodes"]]
     return sorted({u for u in out if u})
+
+
+def progress(site):
+    """What the site says about its own progress: the numbers of each part, the order in the sidebar, the latest lesson."""
+    bad, read = [], lambda f: open(os.path.join(site, f), encoding="utf-8").read()
+    home, tree = read("index.html"), json.loads(read("tree.json"))
+    cards, nav = re.findall(r"<a class='card' href='([^']*)'>(.*?)</a>", home, re.S), json.JSONDecoder().raw_decode(read("data.js")[8:])[0]
+    newest, dates = "", json.load(open(os.path.join(ROOT, "content", "progress.json"), encoding="utf-8"))["topics"]
+    latest = re.search(r"<a href='([^']*)'>Latest: ", home)
+    for p in tree["parts"]:
+        nodes = [n for s in p["sections"] for n in s["nodes"]]
+        topics, reads = [n for n in nodes if n["kind"] == "topic"], [n for n in nodes if n["kind"] == "read"]
+        want = "%d of %d lessons written" % (sum(n["status"] == "done" for n in topics), len(topics))
+        want += " · %d long read" % len(reads) if reads else ""
+        for where, text in ((p["url"], read(p["url"])), ("index.html, card " + p["title"], dict(cards).get(p["url"], ""))):
+            if want not in text:
+                bad.append("%s: does not say %r" % (where, want))
+        for n in topics:
+            date = dates.get(n["id"][1:], {}).get("merged") or ""
+            newest = max(newest, date if n["url"] else "")
+            if latest and n["url"] == latest.group(1):
+                shown = date
+    if not latest or shown != newest:
+        bad.append("index.html: \"Latest\" is not a lesson that was merged on %s" % newest)
+    for p in nav:
+        for title, items in p["s"]:
+            if any(b[2] and not a[2] for a, b in zip(items, items[1:])):
+                bad.append("sidebar: %s: an upcoming topic stands before a page to read" % title)
+    return bad
 
 
 def main(site):
@@ -189,7 +226,7 @@ def main(site):
                 bad.append("%s: the form %s has no field for %s" % (rel, q["template"][0], sorted(set(q) - {"template", "title"} - have)))
     for u in data_links(site):
         n += 1
-        link("data.js", u)
+        link("sidebar, search or graph", u)
 
     listed = re.findall(r"<loc>(.*?)</loc>", open(os.path.join(site, "sitemap.xml"), encoding="utf-8").read())
     want = {root + ("" if r == "index.html" else r) for r, p in pages.items() if not p.redirect and r != "404.html"}
@@ -197,6 +234,7 @@ def main(site):
     bad += ["sitemap.xml: %s is not a page, or is listed twice" % u for u in sorted((Counter(listed) - Counter(want)))]
     if root + "sitemap.xml" not in open(os.path.join(site, "robots.txt"), encoding="utf-8").read():
         bad.append("robots.txt does not name the sitemap")
+    bad += progress(site)
     bad += contrast(open(os.path.join(site, "style.css"), encoding="utf-8").read())
 
     print("\n".join(bad))

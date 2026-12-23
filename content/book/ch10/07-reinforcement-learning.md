@@ -1101,7 +1101,7 @@ def ppo_training_loop(env_fn, agent, total_steps=100_000, rollout_len=2048):
 
 ## RLHF — Reinforcement Learning from Human Feedback
 
-Why RL matters now. RLHF is how ChatGPT, Claude, and other LLMs align with human preferences. At core: PPO applied to language generation.
+Why RL matters now. RLHF is how ChatGPT, Claude, and other LLMs align with human preferences. At core: PPO applied to language generation. Newer methods keep goal but change optimizer: see DPO and GRPO at end of this section.
 
 ### The Three-Stage Pipeline
 
@@ -1182,7 +1182,9 @@ def rlhf_step(policy_model, ref_model, reward_model, prompts,
 
 **The KL penalty is critical.** Without KL, policy quickly learns to exploit reward model — generates adversarial gibberish that scores high but is meaningless. This is **reward hacking**. KL term anchors policy near SFT model, preventing collapse. Tuning kl\_coef: one of most important RLHF decisions.
 
-**DPO** (Direct Preference Optimization) skips reward model, optimizes preferences directly. Reformulates RLHF objective so optimal policy expressed in closed form — turns RL problem into supervised learning on preference pairs. Simpler and increasingly popular, though PPO-based RLHF remains established approach.
+**DPO** (Direct Preference Optimization) skips reward model, optimizes preferences directly. Reformulates RLHF objective so optimal policy expressed in closed form — turns RL problem into supervised learning on preference pairs. Simpler than PPO and widely used.
+
+**GRPO** (Group Relative Policy Optimization, [DeepSeekMath, 2024](https://arxiv.org/pdf/2402.03300)) keeps RL but removes critic. For each prompt, sample group of answers and score them. Subtract group average, divide by group standard deviation: that is advantage. Critic is often as big as policy, so dropping it saves much memory. Works well when program can check answer, as in math and code. DeepSeek-R1 was trained this way.
 
 ## Model-Based Reinforcement Learning
 
@@ -1239,6 +1241,7 @@ Map of major algorithms:
 | REINFORCE | Policy gradient | On-policy | Both | Monte Carlo policy gradient |
 | A2C/A3C | Actor-critic | On-policy | Both | TD-based advantage + policy gradient |
 | PPO | Actor-critic | On-policy | Both | Clipped surrogate objective |
+| GRPO | Policy gradient | On-policy | Discrete (tokens) | No critic: compare answers inside group |
 | SAC | Actor-critic | Off-policy | Continuous | Maximum entropy framework |
 | TD3 | Actor-critic | Off-policy | Continuous | Twin critics + delayed updates |
 | MuZero | Model-based | Off-policy | Discrete | Learned model + MCTS planning |

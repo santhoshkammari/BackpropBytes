@@ -604,7 +604,7 @@ Modern training cluster is built from **nodes**, each with 8 high-end GPUs (typi
 
 Between nodes, interconnect is **InfiniBand**, providing 400 Gbps (50 GB/s) in each direction with latencies around 1–2 microseconds. Fast by networking standards, but roughly 9× slower than NVLink in same direction. This asymmetry shapes distributed training strategy.
 
-Intuition: if NVLink were fire hose, InfiniBand would be garden hose. Both move water. Planning changes a lot depending on which hose sits between two GPUs.
+Intuition: if NVLink were fire hose, InfiniBand would be garden hose. Both move water. Planning changes a lot depending on which hose sits between two GPUs. Newest systems make fire hose reach further: NVIDIA [GB200 NVL72](https://www.nvidia.com/en-us/data-center/gb200-nvl72/) joins 72 GPUs, not 8, with one NVLink network.
 
 Distributed training uses three kinds of parallelism, layered by bandwidth need:
 

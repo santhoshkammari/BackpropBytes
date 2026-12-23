@@ -98,7 +98,7 @@ Inside `.git/objects/`, Git stores everything as four object types: **blobs**, *
 
 Run `git add train.py`. Git compresses file contents and stores blob object. Blob is pure content—it does not know own filename, directory, or project context. Only bytes.
 
-Git hashes content with **SHA-1**. Cryptographic hash function. Any input in, consistent 40-character hexadecimal string out. Hash becomes blob's address in object store. You can verify this:
+Git hashes content with **SHA-1**. Cryptographic hash function. Any input in, consistent 40-character hexadecimal string out. Hash becomes blob's address in object store. (SHA-1 is weak against attackers today, so Git can also make SHA-256 repository: `git init --object-format=sha256`. SHA-1 is still default, and two kinds [cannot work together yet](https://git-scm.com/docs/git-init), checked December 2026.) You can verify this:
 
 ```bash
 echo "print('hello')" | git hash-object --stdin
