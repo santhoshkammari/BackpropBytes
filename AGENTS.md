@@ -21,7 +21,7 @@ its topics (`kind: "topic"`), long reads (`kind: "read"`) and guides (`kind: "gu
 - If you move a page, add its old URL to `MOVED` in `tools/tree.py` so old links keep working.
 
 ## Researching a topic
-`PLAN.md` says how agents search the whole internet for one concept and condense it into one lesson. The task lists are in `tasks/`.
+`PLAN.md` says how agents search the whole internet for one concept and condense it into one lesson.
 
 ## Layout
 - `content/todos.md`: every topic (ID, part, section, task, status). Status here drives the site.

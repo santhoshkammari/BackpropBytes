@@ -209,8 +209,7 @@ The names, waves and counts in this example show the method. They are not result
 `python tools/tracker.py next 20` prints the next topics in working order. Skip 328, which is finished except for its tick,
 and 331 to 340, which have newer work that is not in this repository yet. **Start with 341.**
 
-The task lists in [tasks/](tasks/) stay as they are. They say **what** the site needs. This plan says **how** to research one concept.
-Many of those tasks have an open pull request with a first draft. Use that draft in step 1 as a list of leads, never as proof.
+Many topics have an open pull request with a first draft; [docs/TRACKER.md](docs/TRACKER.md) links to it. Use that draft in step 1 as a list of leads, never as proof.
 
 ## Prompt to paste into a local agent
 

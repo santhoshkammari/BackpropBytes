@@ -3,7 +3,7 @@ on:
   push:
     branches: [main]
     # These files are not on the site, so a change to them does not deploy it.
-    paths-ignore: [docs/**, tasks/**, tests/**, "*.md", content/progress.json]
+    paths-ignore: [docs/**, tests/**, "*.md", content/progress.json]
   workflow_dispatch:
 permissions:
   contents: read
