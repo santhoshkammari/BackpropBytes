@@ -1,7 +1,7 @@
-"""The lesson tracker: content/progress.json (data) and TRACKER.md (tick boxes, generated).
+"""The lesson tracker: content/progress.json (data) and docs/TRACKER.md (tick boxes, generated).
 
-Usage: python tools/tracker.py render              write TRACKER.md again
-       python tools/tracker.py check               fail if TRACKER.md, progress.json and todos.md disagree
+Usage: python tools/tracker.py render              write docs/TRACKER.md again
+       python tools/tracker.py check               fail if docs/TRACKER.md, progress.json and todos.md disagree
        python tools/tracker.py next [N]            the next N topics without a tick, in working order
        python tools/tracker.py set ID KEY=VALUE..  keys: draft written reviewed rounds pr merged live note
        python tools/tracker.py live ID [ID ...]    seen live today: this gives the tick
@@ -10,7 +10,7 @@ A topic goes: draft (a pull request with an older draft) > written > reviewed > 
 import json, os, sys, datetime
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-DATA, OUT = os.path.join(ROOT, "content", "progress.json"), os.path.join(ROOT, "TRACKER.md")
+DATA, OUT = os.path.join(ROOT, "content", "progress.json"), os.path.join(ROOT, "docs", "TRACKER.md")
 REPO = "https://github.com/santhoshkammari/BackpropBytes/pull/"
 WAVES = [("LLM core", ["06", "09", "10"]), ("Foundations", ["03", "04", "05"]), ("Applied", ["07", "08", "11"]), ("Engineering", ["02", "12", "01"])]
 
@@ -107,7 +107,7 @@ def problems(d, ts):
         if page and not t["done"]:
             e.append("topic %d has a page but is not Done in todos.md" % i)
     if not os.path.isfile(OUT) or open(OUT, encoding="utf-8").read() != render(ts):
-        e.append("TRACKER.md is out of date: run python tools/tracker.py render")
+        e.append("docs/TRACKER.md is out of date: run python tools/tracker.py render")
     return e
 
 

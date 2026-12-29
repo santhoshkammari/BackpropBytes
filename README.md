@@ -44,33 +44,45 @@ Every part also has a full syllabus page that lists every subtopic.
 ## How the repo is organised
 
 ```
-content/
-  todos.md            every topic: ID, part, section, task, status (drives the site)
-  pages/NN.md         the lesson for topic NN, in TEMPLATE.md shape
-  progress.json       how far each topic is; TRACKER.md is generated from it
-  map.json            topic ID -> its deep-dive folders in topics/
-  topics/<folder>/    deep-dive notes (report.md)
-  syllabus/NN.md      full syllabus outline for part NN
-  book/chNN/*.md      long reads
-  deepdives/<name>/   guides (vllm/ is the first)
-  placement.json      which section each long read and guide belongs to (hand-edited)
-  tree.json           the mapping tree: generated, never edited by hand
-assets/               fonts (SIL OFL), diagram styles, Mermaid and the graph library (MIT)
-tools/
-  tree.py             builds content/tree.json from content/ and checks placement.json
-  build.py            builds the whole site from the tree
-  check_diagrams.py   checks the SVG diagrams in the markdown
-  check_lessons.py    checks the shape of a lesson and runs its code
-  check_text.py       checks the text of the built pages: lists, bare addresses, lost signs, working notes
-  check_site.py       checks the built site: links, page heads, sitemap, contrast, names
-  check_search.js     searches the built site for real words (needs only Node)
-  check_width.py      opens every built page in Chrome at 360 px and finds sideways scrolling
-  tracker.py          updates progress.json and TRACKER.md
-TEMPLATE.md           shape of every lesson (changes over time)
-REVIEW.md             what a reviewer checks before a lesson is merged
-TRACKER.md            one tick box per topic
-DEEPDIVE.md           how to write a guide like the vLLM one
-AGENTS.md             rules for agents that add or update pages
+content/     everything that you read on the site, in markdown
+assets/      fonts (SIL OFL), diagram styles, KaTeX, Mermaid and the graph library (MIT)
+theme/       the look (style.css) and the browser scripts of the site
+tools/       the commands: build, mapping tree, tracker and checks
+tests/       tests of the build code
+docs/        how to write and review: template, review list, guide recipe, tracker
+tasks/       task lists for agents
+PLAN.md      how agents research one concept on the whole internet and condense it
+AGENTS.md    rules for agents that add or update pages
+CONTRIBUTING.md   how to help, for people
+```
+
+Inside `content/`:
+
+```
+todos.md            every topic: ID, part, section, task, status (drives the site)
+pages/NN.md         the lesson for topic NN, in docs/TEMPLATE.md shape
+progress.json       how far each topic is; docs/TRACKER.md is generated from it
+map.json            topic ID -> its deep-dive folders in topics/
+topics/<folder>/    deep-dive notes (report.md)
+syllabus/NN.md      full syllabus outline for part NN
+book/chNN/*.md      long reads
+deepdives/<name>/   guides (vllm/ is the first)
+placement.json      which section each long read and guide belongs to (hand-edited)
+tree.json           the mapping tree: generated, never edited by hand
+```
+
+Inside `tools/`:
+
+```
+build.py            builds the whole site; its code is in builder/, one file for each job
+tree.py             builds content/tree.json from content/ and checks placement.json
+tracker.py          updates progress.json and docs/TRACKER.md
+check_diagrams.py   checks the SVG diagrams in the markdown
+check_lessons.py    checks the shape of a lesson and runs its code
+check_text.py       checks the text of the built pages: lists, bare addresses, lost signs, working notes
+check_site.py       checks the built site: links, page heads, sitemap, contrast, names
+check_search.js     searches the built site for real words (needs only Node)
+check_width.py      opens every built page in Chrome at 360 px and finds sideways scrolling
 ```
 
 ## The mapping tree
@@ -92,12 +104,12 @@ This is the default for every page, and `AGENTS.md` requires it.
 ## Add or update pages
 
 1. Read `content/tree.json` to see where the page belongs.
-2. **A topic:** follow "Finishing a topic" in `AGENTS.md`: write the lesson in `TEMPLATE.md` shape, have another agent review it against `REVIEW.md`, merge it, then check it live.
+2. **A topic:** follow "Finishing a topic" in `AGENTS.md`: write the lesson in `docs/TEMPLATE.md` shape, have another agent review it against `docs/REVIEW.md`, merge it, then check it live.
 3. **A long read:** add `content/book/chNN/MM-slug.md` and give it a line in `content/placement.json`.
-4. **A guide:** follow `DEEPDIVE.md`, then give it a line under `"guides"` in `content/placement.json`.
+4. **A guide:** follow `docs/DEEPDIVE.md`, then give it a line under `"guides"` in `content/placement.json`.
 5. Run `python tools/tree.py content` and `python tools/check_diagrams.py content`, and commit `content/tree.json` with your change.
 
-When `TEMPLATE.md` changes, agents follow `AGENTS.md` to bring every topic page to the new shape.
+When `docs/TEMPLATE.md` changes, agents follow `AGENTS.md` to bring every topic page to the new shape.
 
 ## Build and deploy
 
@@ -108,9 +120,11 @@ so browsers load the new files after each deploy.
 Preview locally:
 
 ```
-pip install markdown
-python tools/build.py content _site
-python -m http.server -d _site 8000
+make setup    # once: installs the one Python package that the build needs
+make serve    # builds the site and serves it
+make check    # every check that a pull request must pass
 ```
+
+Without `make`: `pip install -r requirements.txt`, `python tools/build.py content _site`, `python -m http.server -d _site 8000`.
 
 Then open http://localhost:8000/.

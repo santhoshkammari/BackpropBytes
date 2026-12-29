@@ -3,7 +3,7 @@
 Usage: python tools/check_lessons.py [--run] PAGE.md [PAGE.md ...]
        python tools/check_lessons.py --merged      every topic that content/progress.json marks as merged
        python tools/check_lessons.py --built SITE  the built HTML of those topics: no markdown left as plain text
-Shape rules come from TEMPLATE.md. --run also runs every ```python block (in order, in one process) and compares
+Shape rules come from docs/TEMPLATE.md. --run also runs every ```python block (in order, in one process) and compares
 what it prints with the ```text block right after it. ```py blocks are sketches and are not run.
 Exit code 1 if any problem. Lines that start with "note:" do not fail the check.
 """
