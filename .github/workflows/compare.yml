@@ -1,0 +1,24 @@
+name: Compare builds
+on:
+  push:
+    branches: [check-same-site]
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {path: new}
+      - uses: actions/checkout@v4
+        with: {path: old, ref: 42e6fbd809006d106b3290c79cf13aad54026cec}
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install markdown
+      - run: |
+          (cd old && env GITHUB_SHA=samesame python tools/build.py content ../a)
+          (cd new && env GITHUB_SHA=samesame python tools/build.py content ../b)
+          echo "files before: $(find a -type f | wc -l), after: $(find b -type f | wc -l)"
+          echo "pages before: $(find a -name '*.html' | wc -l), after: $(find b -name '*.html' | wc -l)"
+          diff -rq a b || true
+          diff -r a b | cut -c1-300 || true
