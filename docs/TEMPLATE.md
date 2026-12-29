@@ -66,7 +66,7 @@ The answer, in full sentences.
 ```
 
 - Topic title links use `topic:NN`. The build turns it into the lesson, or into its place on the part page while it is not written.
-- Sections named in `FOLD_SECTIONS` (top of `tools/build.py`) start closed on the site. It is empty now: everything is open.
+- Sections named in `FOLD_SECTIONS` (in `tools/builder/text.py`) start closed on the site. It is empty now: everything is open.
 - Everything a syllabus line names must be taught, not only named. If a subtopic belongs to a neighbour lesson, say it in one line and link to it.
 
 ## How to write

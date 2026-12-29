@@ -2,7 +2,7 @@
 
 ## What this repo is
 A GitHub Pages site (https://santhoshkammari.github.io/BackpropBytes/). Source is markdown in `content/`.
-`tools/build.py` turns it into HTML. Every push to `main` rebuilds and redeploys the site (`.github/workflows/pages.yml`).
+`tools/build.py` turns it into HTML (the code is in `tools/builder/`, the styles and browser scripts are in `theme/`). Every push to `main` rebuilds and redeploys the site (`.github/workflows/pages.yml`).
 
 ## Read the mapping tree first (every agent, every time)
 `content/tree.json` is the one map of the whole site: part > section > pages. Each section holds
@@ -20,12 +20,15 @@ its topics (`kind: "topic"`), long reads (`kind: "read"`) and guides (`kind: "gu
   There is no separate "book" or "extra" navigation any more.
 - If you move a page, add its old URL to `MOVED` in `tools/tree.py` so old links keep working.
 
+## Researching a topic
+`PLAN.md` says how agents search the whole internet for one concept and condense it into one lesson. The task lists are in `tasks/`.
+
 ## Layout
 - `content/todos.md`: every topic (ID, part, section, task, status). Status here drives the site.
-- `content/pages/NN.md`: the lesson for topic ID NN, in `TEMPLATE.md` shape. Only done topics have one.
-- `content/progress.json`: how far each topic is (written, reviewed, merged, live). `TRACKER.md` is generated from it, see "The tracker".
+- `content/pages/NN.md`: the lesson for topic ID NN, in `docs/TEMPLATE.md` shape. Only done topics have one.
+- `content/progress.json`: how far each topic is (written, reviewed, merged, live). `docs/TRACKER.md` is generated from it, see "The tracker".
 - `content/map.json`: topic ID -> deep-dive folders in `content/topics/` (the "Go deeper" links).
-- `content/topics/<folder>/report.md`: long deep-dive notes. Source material; do not reshape them. Diagrams may be inserted (see TEMPLATE.md, 2 to 6 per note) as long as no existing line changes.
+- `content/topics/<folder>/report.md`: long deep-dive notes. Source material; do not reshape them. Diagrams may be inserted (see docs/TEMPLATE.md, 2 to 6 per note) as long as no existing line changes.
 - `content/syllabus/NN.md`: full syllabus outline for part NN (every subtopic).
 - `content/book/chNN/MM-slug.md`: long reads (the text of the owner's own "Zero to Hero AI" study book).
   They are part of the curriculum now: each one sits under one curriculum section (see `content/placement.json`)
@@ -36,18 +39,18 @@ its topics (`kind: "topic"`), long reads (`kind: "read"`) and guides (`kind: "gu
   `"guides": {"<name>": "<part number> | <start of section title>"}`. The section text must match the start of exactly one section in that part.
 - `content/tree.json`: generated, see above.
 - Mermaid is bundled in `assets/mermaid.min.js` (MIT); a page loads it only when it has a ```mermaid block.
-- Markdown quirks the build fixes for you (`lift_fences`, `list_breaks` in `tools/build.py`): a ``` fence indented under a list item
+- Markdown quirks the build fixes for you (`lift_fences`, `list_breaks` in `tools/builder/text.py`): a ``` fence indented under a list item
   is moved to the left edge, a blank line is added before a list that sits right under a line of text, and a nested list
   gets the 4 spaces for each level that Python-Markdown needs. `link_names` makes a bare `https://...` a link and `__init__` code.
   Still, write fences at the left edge and leave a blank line before lists.
 - Outside backticks, `2*3 and 4*5` turns into italics and `<NA>` disappears: write `2·3` or use backticks.
-- Deep dives are study notes. `study_log()` in `tools/build.py` leaves the log out of the page: labels (Status, Method, Part), scores,
+- Deep dives are study notes. `study_log()` in `tools/builder/notes.py` leaves the log out of the page: labels (Status, Method, Part), scores,
   "[checked]", "Next targets", headings with nothing below them. "What is still missing" is shown as "Not covered on this page",
   "What to verify next" and "Readings left off the list" as "Not checked for this page". Say there honestly, in full sentences,
   what is weak, not read or not run. An address that ends in "..." gets "(full address not kept)" after it.
 - A page that is not in the sidebar needs `nav=` in its call of `page()`: the address there that it belongs to ("you are here").
 - `404.html` is built for GitHub Pages and uses `<base>` so its links work at any missing address. Do not add `#` links to it.
-- Before pushing, run `python tools/build.py content /tmp/out`, `python tools/check_diagrams.py content`,
+- Before pushing, run `make check`. It runs the tests in `tests/`, `python tools/build.py content /tmp/out`, `python tools/check_diagrams.py content`,
   `python tools/check_text.py /tmp/out` (lists, bare addresses, lost signs, working notes),
   `python tools/check_site.py /tmp/out` (links, anchors, page heads, contrast, names) and
   `node tools/check_search.js /tmp/out` (real searches); all must pass.
@@ -62,28 +65,28 @@ its topics (`kind: "topic"`), long reads (`kind: "read"`) and guides (`kind: "gu
 - `[text](topic:NN)` links to a topic by ID. The build fails on an unknown ID.
 
 ## Finishing a topic
-Work through `TRACKER.md` from the first topic without a tick.
-1. **Write.** One agent writes `content/pages/NN.md` in `TEMPLATE.md` shape, from primary sources. Drafts and notes are leads to check, never proof.
+Work through `docs/TRACKER.md` from the first topic without a tick.
+1. **Write.** One agent writes `content/pages/NN.md` in `docs/TEMPLATE.md` shape, from primary sources. Drafts and notes are leads to check, never proof.
    If the topic has notes in `content/topics/<NNN-name>/report.md`, correct them too, and add the folder to `content/map.json`.
-2. **Review.** A different agent, which did not write the page, checks it against `REVIEW.md`. It opens the sources, runs the code and redoes the maths.
+2. **Review.** A different agent, which did not write the page, checks it against `docs/REVIEW.md`. It opens the sources, runs the code and redoes the maths.
    The page goes back to be fixed until every gate passes. No page is merged on the writer's word.
 3. **Merge.** Mark the topic `✅ Done` in `content/todos.md`, regenerate the tree, open one pull request for the topic. Merge it when the checks are green.
 4. **Live.** After the deploy, open the live page. Then record it: `python tools/tracker.py live NN`.
 
 ## The tracker
-`TRACKER.md` has one tick box for each topic. A tick means: written, reviewed, merged and seen live in the current template.
+`docs/TRACKER.md` has one tick box for each topic. A tick means: written, reviewed, merged and seen live in the current template.
 It is generated. Do not edit it by hand: use `python tools/tracker.py` (run it with no arguments for help), which updates `content/progress.json`.
 `content/todos.md` still decides what the site shows; `python tools/tracker.py check` fails if the two disagree.
 
 ## The page template
-`TEMPLATE.md` is the shape of every lesson. It can change over time. When it does:
+`docs/TEMPLATE.md` is the shape of every lesson. It can change over time. When it does:
 1. Bring each `content/pages/NN.md` to the new template. Keep the facts, and check each one again before you keep it.
 2. If a part has no content yet, write it from primary sources. Do not make up facts and do not leave a TODO on a live page.
 3. Keep the `# title` line exactly as the task name in `content/todos.md`.
 4. Run `python tools/check_lessons.py content/pages/NN.md --run`, then the build and the diagram check, then follow "Finishing a topic".
 
 ## Diagrams
-- Every page carries several diagrams. Rules, forms and the SVG classes are in `TEMPLATE.md` ("Diagrams").
+- Every page carries several diagrams. Rules, forms and the SVG classes are in `docs/TEMPLATE.md` ("Diagrams").
 - Styles live in `assets/diagrams.css` (theme variables only). Never put colors in an SVG.
 - Run `python tools/check_diagrams.py content` before you commit; it must report 0 problems.
 
@@ -94,22 +97,22 @@ It is generated. Do not edit it by hand: use `python tools/tracker.py` (run it w
 
 ## Repo deep dives
 - Full architecture guides of code repos live in `content/deepdives/<name>/NN-*.md` (first one: vLLM).
-- Follow `DEEPDIVE.md` for a new one: one writer agent per subsystem, sections stitched whole (never summarized).
+- Follow `docs/DEEPDIVE.md` for a new one: one writer agent per subsystem, sections stitched whole (never summarized).
 - `tools/build.py` builds them; give each new guide a line under `"guides"` in `content/placement.json`.
 
 ## Look and feel (required on every page)
 - **Every page uses the Reflect theme and the full-width layout. This is the default; do not opt out.**
-  Build every page through `page()` in `tools/build.py`. Do not hand-write HTML pages or a second page shell.
+  Build every page through `page()` in `tools/builder/layout.py`. Do not hand-write HTML pages or a second page shell.
 - Full width means: the content column fills all the space between the sidebar and the "On this page" column
   (which disappears when a page has fewer than two headings). Text lines stop at `--measure` (118ch) so they stay readable;
   code and tables use the whole width. Do not add `max-width` caps on `main` or `article`.
 - Diagrams are never stretched to fill the column. Hand-drawn SVGs get their size from their viewBox width
-  (`size_svgs()` in `tools/build.py` sets 1.1 x viewBox width, centred, so their text is about body size); they shrink to fit
+  (`size_svgs()` in `tools/builder/layout.py` sets 1.1 x viewBox width, centred, so their text is about body size); they shrink to fit
   but not below 75%, then scroll sideways. Do not put `width` or `style` on an `<svg>` yourself.
 - Mermaid diagrams draw at their natural size (`useMaxWidth:false`), shrink to fit down to 75%, and wide ones scroll sideways.
   Check new pages at desktop width (about 1440 px) and phone width (about 400 px) before you push.
 - One theme for every page: editorial serif headings (Instrument Serif), mono body text (IBM Plex Mono), warm dark palette by default with a light toggle, coral rules and labels, orange only for the main button.
-- All of it lives in the `CSS` string in `tools/build.py`. Topic pages, long reads, guides and deep dives all use the same `page()` shell. Do not add page-specific colors; use the CSS variables (`--fg`, `--mut`, `--band`, `--faint`, `--mark`, `--rule`, `--ink`, `--accent`, `--ok`).
+- All of it lives in `theme/style.css`. Topic pages, long reads, guides and deep dives all use the same `page()` shell. Do not add page-specific colors; use the CSS variables (`--fg`, `--mut`, `--band`, `--faint`, `--mark`, `--rule`, `--ink`, `--accent`, `--ok`).
   `--rule` is for lines only: as text it is too pale in the light theme, use `--ink`.
 - Fonts are bundled in `assets/fonts` with their SIL OFL licenses. Do not hotlink fonts.
 - Mermaid diagrams take their colors from `window.BBMERMAID()` in `site.js`.

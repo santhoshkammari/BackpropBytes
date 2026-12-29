@@ -1,7 +1,7 @@
 """The BackpropBytes mapping tree: one map of every page on the site.
 
 Usage: python tools/tree.py content        writes content/tree.json and checks placement.json
-       (tools/build.py imports load() from here, so the site and tree.json never disagree)
+       (tools/builder/site.py uses load() from here, so the site and tree.json never disagree)
 
 Shape of content/tree.json:
   parts[]      {id, title, url, syllabus, deep_dives[], sections[]}
