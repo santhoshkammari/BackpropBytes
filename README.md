@@ -50,7 +50,6 @@ theme/       the look (style.css) and the browser scripts of the site
 tools/       the commands: build, mapping tree, tracker and checks
 tests/       tests of the build code
 docs/        how to write and review: template, review list, guide recipe, tracker
-tasks/       task lists for agents
 PLAN.md      how agents research one concept on the whole internet and condense it
 AGENTS.md    rules for agents that add or update pages
 CONTRIBUTING.md   how to help, for people
