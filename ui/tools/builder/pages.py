@@ -1,9 +1,9 @@
 """The pages of the site, one function for each kind. build.py calls them in the order of this file."""
-import json, os, re
+import re
 
 from tree import slug
 
-from .layout import crumbs_for, esc, page, pn, pn_for, report_link, section_box, short
+from .layout import crumbs_for, esc, page, pn, pn_for, report_link, short
 from .notes import study_log
 from .text import fold_sections, md_html
 
@@ -13,8 +13,8 @@ def plain_part(p):
     return re.sub(r"^\d+\s+", "", p)
 
 
-def count(n, what):
-    return "%d %s%s" % (n, what, "" if n == 1 else "s")
+# The names of the parts on the front page, in order.
+TILES = ["Python", "Algorithms", "Maths", "Classical ML", "Deep learning", "Transformers", "Vision", "NLP", "LLMs", "Agents", "Search and RAG", "MLOps"]
 
 
 def lessons(site):
@@ -22,14 +22,13 @@ def lessons(site):
     for t in site.done_pages:
         body_md = re.sub(r"^#\s+.+\n", "", t["page"], count=1)
         p, s = t["part"], t["section"]
-        b = [f"<h1>{esc(t['task'])}</h1><p class='muted'>Topic {t['id']} · {esc(s)}</p>",
+        b = [f"<h1>{esc(t['task'])}</h1>",
              "<article>" + fold_sections(md_html(site, body_md)) + "</article>"]
         ds = site.dives_of.get(t["id"], [])
         if ds:
             b.append("<h2 id='go-deeper'>Go deeper</h2><p class='muted'>Full study notes behind this page.</p><ul class='rows'>")
             b += [f"<li><a href='../{d['url']}'>{esc(d['title'])}</a></li>" for d in ds]
             b.append("</ul>")
-        b.append(section_box(site, p, s, t["url"]))
         b.append(pn_for(site, t["url"]))
         site.write(t["url"], page(site, t["task"], "".join(b), 1, crumbs_for(site, p, s), url=t["url"], source="content/pages/%02d.md" % t["id"]))
 
@@ -39,8 +38,7 @@ def long_reads(site):
     for r in site.reads:
         p, s = r["part"], r["section"]
         body = re.sub(r"^#\s+.+\n", "", r["text"], count=1)
-        b = [f"<h1>{esc(r['title'])}</h1><p class='muted'>Long read · {esc(p)} › {esc(s)}</p>",
-             "<article>" + md_html(site, body) + "</article>", section_box(site, p, s, r["url"]), pn_for(site, r["url"])]
+        b = [f"<h1>{esc(r['title'])}</h1>", "<article>" + md_html(site, body) + "</article>", pn_for(site, r["url"])]
         site.write(r["url"], page(site, r["title"], "".join(b), 1, crumbs_for(site, p, s), url=r["url"], source=r["source"]))
 
 
@@ -62,11 +60,10 @@ def guides(site):
         anchor_href = lambda n: ("#s" + n) if n in by_num else None
         gc = crumbs_for(site, p, s, (g["title"], g["url"]))
         rows = "".join(f"<li><a href='{x['slug']}.html'><span class='n'>{x['num']}</span><span>{esc(x['title'])}</span></a></li>" for x in g["sections"])
-        body = (f"<p class='muted'>Guide · {esc(p)} › {esc(s)}</p>"
-                + "<article>" + link_refs(md_html(site, g["overview"]["text"]), page_href) + "</article>"
+        body = ("<article>" + link_refs(md_html(site, g["overview"]["text"]), page_href) + "</article>"
                 + "<h2 id='sections'>All sections</h2><ul class='rows'>" + rows
                 + "<li><a href='all.html'><span class='n'>all</span><span>The whole guide on one page</span></a></li></ul>"
-                + section_box(site, p, s, g["url"]) + pn_for(site, g["url"]))
+                + pn_for(site, g["url"]))
         site.write(g["url"], page(site, g["title"], body, 1, crumbs_for(site, p, s), url=g["url"], source=g["overview"]["source"]))
         for x in g["sections"]:
             art = link_refs(md_html(site, x["text"]), page_href)
@@ -119,7 +116,7 @@ def syllabuses(site):
     """content/syllabus/NN.md -> syllabus/"""
     for p, sy in site.syllabus.items():
         site.write(sy["url"], page(site, p + " · Full syllabus", "<p class='note'>The full outline for this part, every subtopic. "
-                              f"The <a href='../{site.part_url[p]}'>overview</a> shows which topics are done.</p>"
+                              f"The lessons are in the <a href='../{site.part_url[p]}'>overview</a>.</p>"
                               "<article class='syl'>" + md_html(site, sy["text"]) + "</article>", 1,
                               [("Home", "index.html"), (p, site.part_url[p]), ("Full syllabus", None)], url=sy["url"],
                               source="content/syllabus/%s.md" % p[:2],
@@ -127,31 +124,25 @@ def syllabuses(site):
 
 
 def parts(site):
-    """content/todos.md -> parts/. Returns the cards of the parts for the home page."""
-    cards = []
+    """content/todos.md -> parts/"""
     for pi, p in enumerate(site.parts):
         ts = [t for t in site.topics if t["part"] == p]
-        dn = sum(t["status"] == "done" for t in ts)
-        pct = 100 * dn // max(len(ts), 1)
-        more = "".join(" · " + count(len(x), what) for x, what in (([r for r in site.reads if r["part"] == p], "long read"),
-                                                                   ([g for g in site.guides if g["part"] == p], "guide")) if x)
-        b = [f"<h1>{esc(p)}</h1><p class='muted'>{dn} of {len(ts)} lessons written{more}"
-             + (f" · <a href='../{site.syllabus[p]['url']}'>full syllabus ({site.syllabus[p]['count']} subtopics)</a>" if p in site.syllabus else "")
-             + f"</p><div class='bar'><i style='width:{pct}%'></i></div>"]
+        b = [f"<h1>{esc(p)}</h1>"]
+        if p in site.syllabus:
+            b.append(f"<p class='muted'><a href='../{site.syllabus[p]['url']}'>full syllabus</a></p>")
         for s in site.sections_of[p]:
             b.append(f"<h2 id='{slug(s)}'>{esc(s)}</h2><ul class='rows'>")
 
             def topic_row(t):
-                lab = {"done": "Done", "wip": "In progress", "up": "Upcoming"}[t["status"]]
-                inner = f"<span class='n'>{t['id']}</span><span>{esc(t['task'])}</span><span class='b {t['status']}'>{lab}</span>"
+                inner = f"<span class='n'>{t['id']}</span><span>{esc(t['task'])}</span>"
                 return (f"<li id='t{t['id']}'><a href='../{t['url']}'>{inner}</a></li>" if t["url"]
                         else f"<li id='t{t['id']}' class='up'><span>{inner}</span></li>")
 
-            b += [topic_row(t) for t in site.topics_in(p, s, True)]  # first what the reader can open, then what is upcoming
+            b += [topic_row(t) for t in site.topics_in(p, s, True)]  # first what the reader can open, then the topics with no page yet
             for r in site.reads_in(p, s):
-                b.append(f"<li id='{r['id']}'><a href='../{r['url']}'><span class='n'>read</span><span>{esc(r['title'])}</span><span class='b'>Long read</span></a></li>")
+                b.append(f"<li id='{r['id']}'><a href='../{r['url']}'><span class='n'>read</span><span>{esc(r['title'])}</span></a></li>")
             for g in site.guides_in(p, s):
-                b.append(f"<li id='{g['id']}'><a href='../{g['url']}'><span class='n'>guide</span><span>{esc(g['title'])}</span><span class='b wip'>{len(g['sections'])} sections</span></a></li>")
+                b.append(f"<li id='{g['id']}'><a href='../{g['url']}'><span class='n'>guide</span><span>{esc(g['title'])}</span></a></li>")
             b += [topic_row(t) for t in site.topics_in(p, s, False)]
             b.append("</ul>")
         ex = [d for d in site.dives if d["part"] == p and not d["topic"]]
@@ -164,60 +155,23 @@ def parts(site):
         b.append(pn(prev, nxt, 1))
         site.write(site.part_url[p], page(site, p, "".join(b), 1, [("Home", "index.html"), (p, None)], url=site.part_url[p], source="content/todos.md",
                                 desc=short(f"{plain_part(p)}: {len(ts)} topics in {len(site.sections_of[p])} sections. " + "; ".join(site.sections_of[p]))))
-        cards.append(f"<a class='card' href='{site.part_url[p]}'><span class='ix'>part {pi + 1:02d}</span><h3>{esc(plain_part(p))}</h3>"
-                     f"<div class='muted'>{dn} of {len(ts)} lessons written{more}</div><div class='bar'><i style='width:{pct}%'></i></div></a>")
-    return cards
 
 
-def home(site, cards):
-    """index.html. `cards`: what parts() returned."""
-    tot, dn = len(site.topics), sum(t["status"] == "done" for t in site.topics)
-    # "Latest" is the lesson that was merged last (content/progress.json). On one day, the highest pull request is the newest;
-    # a lesson that is merged but has no number yet is newer still.
-    progress = json.load(open(os.path.join(site.src, "progress.json"), encoding="utf-8"))["topics"]
-
-    def merged_at(t):
-        step = progress.get(str(t["id"]), {})
-        return (step["merged"], step.get("pr") or 10 ** 9, t["id"]) if step.get("merged") else ("", 0, t["id"])
-
-    latest = max(site.done_pages, key=merged_at, default=None)
-    nxt_up = next((t for t in site.topics if t["status"] != "done"), None)
-    subs = sum(s["count"] for s in site.syllabus.values())
-    nx_link = f"{site.part_url[nxt_up['part']]}#t{nxt_up['id']}" if nxt_up else None
-    start = []
-    if site.done_pages:
-        start.append(("Start at topic 1", site.done_pages[0]["url"]))
-        start.append(("Latest: " + latest["task"], latest["url"]))
-    if nxt_up:
-        start.append(("Up next: " + nxt_up["task"], nx_link))
-    start.append(("The knowledge graph", "graph.html"))
-    for g in site.guides:
-        start.append((g["title"].split(":")[0] + " guide", g["url"]))
-    out = ["<section class='mast'><div class='l'>",
-            "<h1 class='wordmark'>backprop<span>bytes</span></h1>",
-            "<p class='tagline'>AI from zero to hero, one topic at a time. Each lesson climbs from a small example to interview questions and the research paper.</p>",
-            "<div class='start'><b>getting started</b><ol>"
-            + "".join(f"<li><span class='k'>{i + 1:02d}</span><a href='{u}'>{esc(n)}</a></li>" for i, (n, u) in enumerate(start))
-            + "</ol></div></div>",
-            f"<div class='win'><div class='tb'><i></i><i></i><i></i><span>curriculum — {tot} topics · {len(site.parts)} parts</span></div>"
-            "<div class='cv'><canvas id='bg' aria-hidden='true'></canvas><a class='cap' href='graph.html'>fig. 00 — the curriculum as a graph ↗</a></div></div>",
-            "</section><hr class='coral'>",
-            f"<div class='band'><span><b>{len(site.parts)}</b>parts</span><span><b>{tot}</b>topics</span><span><b>{dn}</b>lessons written</span>"
-            f"<span><b>{len(site.reads)}</b>long reads</span><span><b>{len(site.dives)}</b>deep dives</span>" + (f"<span><b>{subs:,}</b>subtopics</span>" if subs else "")
-            + "<div class='bar'><i style='width:%d%%'></i></div></div>" % (100 * dn // max(tot, 1))]
-    if site.done_pages:
-        out.append(f"<div class='chips' style='margin:18px var(--gutter) 0'><a class='pri' href='{site.done_pages[0]['url']}'>start learning</a>"
-                    "<a href='graph.html'>open the graph ↗</a></div>")
-    out.append("<section class='hsec' id='parts'><p class='lab'>01 / parts</p><div><h2>Twelve parts, <em>from Python to production.</em></h2>"
-                f"<div class='grid'>{''.join(cards)}</div></div></section><script src='graph-data.js?v={site.version}'></script>")
-    site.write("index.html", page(site, "Home", "".join(out), 0, toc=False, home=True, url="index.html",
-                             desc=f"Learn AI from zero to hero, one topic at a time: {tot} topics in {len(site.parts)} parts, from Python to LLMs, agents "
-                                  "and MLOps. Each lesson climbs from a small example to the research paper."))
+def home(site):
+    """index.html: one screen that does not scroll on a laptop. The graph is drawn by site.js."""
+    tiles = "".join(f"<a href='{site.part_url[p]}'><small>{p[:2]}</small>{name}</a>" for p, name in zip(site.parts, TILES, strict=True))
+    body = ("<section class='mast'><div><h1>AI from zero to hero, one topic at a time.</h1>"
+            f"<a class='btn' href='{site.done_pages[0]['url']}'>Start learning</a></div>"
+            "<a class='fig' href='graph.html' aria-label='Open the knowledge graph'><canvas id='bg' aria-hidden='true'></canvas></a></section>"
+            f"<nav class='tiles' id='parts' aria-label='Parts'>{tiles}</nav><script src='graph-data.js?v={site.version}'></script>")
+    site.write("index.html", page(site, "Home", body, 0, toc=False, home=True, url="index.html",
+                             desc=f"Learn AI from zero to hero, one topic at a time: {len(site.topics)} topics in {len(site.parts)} parts, from Python to LLMs, "
+                                  "agents and MLOps. Each lesson climbs from a small example to the research paper."))
 
 
 def graph_page(site):
     """graph.html"""
-    gbody = ("<div class='gwrap'><div class='glegend'><h1>Knowledge graph</h1>Every part, section and page. Coloured dots are pages to read, grey dots are upcoming. "
+    gbody = ("<div class='gwrap'><div class='glegend'><h1>Knowledge graph</h1>Every part, section and page. A grey dot has no page yet. "
              "Scroll to zoom, drag to move, click a dot to open it.<br>" + report_link("Knowledge graph", "graph.html", "ui/tools/build.py") + "</div><div id='graph' role='img' aria-label='The curriculum as a graph. The curriculum list beside it holds the same pages as links.'></div></div>"
              f"<script src='graph-data.js?v={site.version}'></script><script src='assets/force-graph.min.js'></script><script src='graph.js?v={site.version}'></script>")
     site.write("graph.html", page(site, "Knowledge graph", gbody, 0, wide=True, url="graph.html",

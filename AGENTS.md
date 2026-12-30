@@ -103,6 +103,10 @@ It is generated. Do not edit it by hand: use `python ui/tools/tracker.py` (run i
 ## Look and feel (required on every page)
 - **Every page uses the Reflect theme and the full-width layout. This is the default; do not opt out.**
   Build every page through `page()` in `ui/tools/builder/layout.py`. Do not hand-write HTML pages or a second page shell.
+- **The site is a reference for everyone, like Wikipedia. It tracks nothing.** No done marks, counts of lessons, progress bars, "latest", "up next"
+  or "continue" on any page. A topic with no page yet is plain text in the lists. Progress is for agents: `content/progress.json` and `ui/docs/TRACKER.md`.
+- The front page fits one laptop screen without scrolling: a headline, one start button, the graph and the 12 parts (short names: `TILES` in `pages.py`).
+- The top bar holds only the name, the search and the theme switch. The sidebar shows only the part of the open page.
 - Full width means: the content column fills all the space between the sidebar and the "On this page" column
   (which disappears when a page has fewer than two headings). Text lines stop at `--measure` (118ch) so they stay readable;
   code and tables use the whole width. Do not add `max-width` caps on `main` or `article`.

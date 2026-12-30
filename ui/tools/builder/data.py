@@ -2,13 +2,13 @@
 
 
 def sidebar(site):
-    # NAV: parts -> sections -> items: first what the reader can open, in the order of Previous / Next, then the upcoming topics. Item: [id, title, url, kind] with kind done|wip|up (topics), read, or
+    # NAV: parts -> sections -> items: first what the reader can open, in the order of Previous / Next, then the topics with no page yet. Item: [id, title, url, kind] with kind topic, read, or
     # guide (then a 5th field lists the guide's pages as [title, url]).
     nav = []
     for p in site.parts:
         secs = []
         for s in site.sections_of[p]:
-            row = lambda t: [t["id"], t["task"], t["url"] or "", t["status"]]
+            row = lambda t: [t["id"], t["task"], t["url"] or "", "topic"]
             it = [row(t) for t in site.topics_in(p, s, True)]
             it += [[r["id"], r["title"], r["url"], "read"] for r in site.reads_in(p, s)]
             it += [[g["id"], g["title"], g["url"], "guide", [[x["title"], x["url"]] for x in g["sections"]] + [["Whole guide on one page", g["all_url"]]]]

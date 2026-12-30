@@ -18,29 +18,17 @@ window.BBMERMAID=function(){var d=th()==='dark';return {startOnLoad:false,securi
 var at=document.documentElement.getAttribute('data-nav'),here=at?abs(at):location.pathname.replace(/\/index\.html$/,'/');
 function abs(u){var a=document.createElement('a');a.href=root+u;return a.pathname.replace(/\/index\.html$/,'/')}
 function e(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;')}
-/* ---- sidebar ---- */
+/* ---- sidebar: the part that this page is in; on a page outside the parts, the list of parts ---- */
 var side=document.getElementById('side');
 if(side){
- var h='<div class="tools"><a href="'+root+'index.html">Home</a><a href="'+root+'graph.html">Knowledge graph</a><a href="'+root+'library.html">Deep dives</a>'+
-  '<label><input type="checkbox" id="donly">Done only</label></div><div class="grp">Curriculum</div>';
- NAV.forEach(function(p){var tot=0,cur=abs(p.u)===here||(p.y&&abs(p.y)===here),secs='';
-  p.s.forEach(function(s){var items='',open=false,n=0; /* n: pages to read in this section */
-   s[1].forEach(function(t){var k=t[3];if(t[2])n+=k==='guide'?t[4].length:1; /* the overview counts, "whole guide" does not */
-    if(k==='guide'){var gc=abs(t[2])===here,gl='';t[4].forEach(function(x){var c=abs(x[1])===here;if(c)gc=true;
-      gl+='<li><a href="'+root+x[1]+'"'+(c?' class="cur" aria-current="page"':'')+'>'+e(x[0])+'</a></li>'});
-     if(gc){open=true;cur=true}
-     items+='<li class="gd"><details'+(gc?' open':'')+'><summary><i class="kd">guide</i><span class="gt">'+e(t[1])+'</span></summary><ul><li><a href="'+root+t[2]+'"'+(abs(t[2])===here?' class="cur" aria-current="page"':'')+'>Overview</a></li>'+gl+'</ul></details></li>';return}
-    if(k==='read'){var rc=abs(t[2])===here;if(rc){open=true;cur=true}
-     items+='<li class="rd"><a href="'+root+t[2]+'"'+(rc?' class="cur" aria-current="page"':'')+'><i class="kd">read</i> '+e(t[1])+'</a></li>';return}
-    if(t[2]){var c=abs(t[2])===here;if(c){open=true;cur=true}
-     items+='<li><a href="'+root+t[2]+'"'+(c?' class="cur" aria-current="page"':'')+'><i class="dot"></i>'+e(t[1])+'</a></li>'}
-    else items+='<li class="up"><span>'+e(t[1])+'</span></li>'});
-   tot+=n;secs+='<details class="sec'+(n?'':' none')+'"'+(open?' open':'')+'><summary><span>'+e(s[0])+'</span> <span class="cnt">'+(n||'soon')+'</span></summary><ul>'+items+'</ul></details>'});
-  h+='<details'+(cur?' open':'')+'><summary><span class="pt">'+e(p.t)+'</span> <span class="cnt">'+tot+(tot===1?' page':' pages')+'</span></summary>'+
-   '<div class="sec"><a class="lk'+(abs(p.u)===here?' cur" aria-current="page':'')+'" href="'+root+p.u+'">Overview</a>'+(p.y?'<a class="lk'+(abs(p.y)===here?' cur" aria-current="page':'')+'" href="'+root+p.y+'">Full syllabus</a>':'')+'</div>'+secs+'</details>'});
- side.innerHTML=h;
- var d=document.getElementById('donly');try{d.checked=localStorage.getItem('bb-donly')==='1'}catch(x){}side.classList.toggle('doneonly',d.checked);
- d.addEventListener('change',function(){try{localStorage.setItem('bb-donly',d.checked?'1':'0')}catch(x){}side.classList.toggle('doneonly',d.checked)});
+ var link=function(u,t,c){return '<a href="'+root+u+'" class="'+(c||'')+(abs(u)===here?' cur" aria-current="page':'')+'">'+e(t)+'</a>'};
+ var has=function(t){return t[2]&&abs(t[2])===here||(t[4]||[]).some(function(x){return abs(x[1])===here})};
+ var part=NAV.filter(function(p){return abs(p.u)===here||p.y&&abs(p.y)===here||p.s.some(function(s){return s[1].some(has)})})[0];
+ side.innerHTML=!part?NAV.map(function(p){return link(p.u,p.t,'lk')}).join(''):
+  link('index.html#parts','← all parts','lk back')+link(part.u,part.t,'lk pt')+(part.y?link(part.y,'Full syllabus','lk'):'')+
+  part.s.map(function(s){return '<details'+(s[1].some(has)?' open':'')+'><summary>'+e(s[0])+'</summary><ul>'+s[1].map(function(t){
+   return '<li>'+(t[4]?'<details'+(has(t)?' open':'')+'><summary>'+e(t[1])+'</summary><ul>'+[['Overview',t[2]]].concat(t[4]).map(function(x){return '<li>'+link(x[1],x[0])+'</li>'}).join('')+'</ul></details>':
+    t[2]?link(t[2],t[1]):'<span>'+e(t[1])+'</span>')+'</li>'}).join('')+'</ul></details>'}).join('');
  var c=side.querySelector('.cur');if(c){if(at)c.setAttribute('aria-current','true');c.scrollIntoView({block:'center'})}
  var m=document.getElementById('menu'),isOpen=function(){return document.body.classList.contains('navopen')};
  var nav=function(o){document.body.classList.toggle('navopen',o);m.setAttribute('aria-expanded',o)};
@@ -85,18 +73,18 @@ function say(t){box.innerHTML='<p>'+t+'</p>';box.style.display='block';live.text
 function run(){if(!q.value.trim()){box.style.display='none';live.textContent='';return}
  if(!window.bbFind){say('Loading the search…');return load()}
  var f=bbFind(q.value),n=f.rows.length;if(!n)return say('No match');
- box.innerHTML=f.rows.map(function(x){return '<a href="'+root+x[2]+'"'+(x[3]?'':' class="up"')+'>'+e(x[0])+'<small>'+e(x[1])+(x[3]?x[4]?' · in the text':'':' · upcoming')+'</small></a>'}).join('')+
+ box.innerHTML=f.rows.map(function(x){return '<a href="'+root+x[2]+'"'+(x[3]?'':' class="up"')+'>'+e(x[0])+'<small>'+e(x[1])+(x[4]?' · in the text':'')+'</small></a>'}).join('')+
   (f.total>n?'<p>'+(f.total-n)+' more. Add a word to narrow the list.</p>':'');
  box.scrollTop=0;box.style.display='block';live.textContent=f.total+(f.total===1?' result':' results')}
 if(q){q.addEventListener('input',run);q.addEventListener('focus',function(){load();run()});
  q.addEventListener('keydown',function(ev){if(ev.key==='Enter'){var a=box.querySelector('a[href]');if(a)location.href=a.href}});
  document.addEventListener('click',function(ev){if(!ev.target.closest('.sbox'))box.style.display='none'});
  document.addEventListener('keydown',function(ev){if(ev.key==='/'&&document.activeElement!==q){ev.preventDefault();q.focus()}if(ev.key==='Escape'){box.style.display='none';q.blur()}})}
-/* ---- hero background graph ---- */
+/* ---- the graph on the front page ---- */
 var cv=document.getElementById('bg');
 var cx0=cv&&cv.getContext&&cv.getContext('2d');
 if(cx0&&window.GRAPH){var cx=cx0,W,H,dpr=window.devicePixelRatio||1,P=[],L=[];
- var nodes=GRAPH.nodes.filter(function(n){return n.k<3||n.d});var ix={};nodes.forEach(function(n,i){ix[n.id]=i});
+ var nodes=GRAPH.nodes.filter(function(n){return n.k<3});var ix={};nodes.forEach(function(n,i){ix[n.id]=i});
  GRAPH.links.forEach(function(l){if(l[0] in ix&&l[1] in ix)L.push([ix[l[0]],ix[l[1]]])});
  var K=1;function size(){W=cv.clientWidth;H=cv.clientHeight;K=Math.min(1,Math.sqrt(W*H)/520);cv.width=W*dpr;cv.height=H*dpr;cx.setTransform(dpr,0,0,dpr,0,0)}size();addEventListener('resize',function(){var w=W||1,h=H||1;size();P.forEach(function(p){p.x*=W/w;p.y*=H/h});if(still)step()});
  nodes.forEach(function(n,i){P.push({x:Math.random()*W,y:Math.random()*H,vx:0,vy:0,k:n.k,g:n.g})});
@@ -109,7 +97,7 @@ if(cx0&&window.GRAPH){var cx=cx0,W,H,dpr=window.devicePixelRatio||1,P=[],L=[];
   P.forEach(function(p,i){p.vx*=.82;p.vy*=.82;p.x+=p.vx+Math.sin(t/90+i)*.08;p.y+=p.vy+Math.cos(t/110+i)*.08;p.x=Math.max(10,Math.min(W-10,p.x));p.y=Math.max(10,Math.min(H-10,p.y))});
   cx.clearRect(0,0,W,H);cx.strokeStyle=fgc;cx.globalAlpha=.16;cx.lineWidth=1;cx.beginPath();
   L.forEach(function(l){var a=P[l[0]],b=P[l[1]];cx.moveTo(a.x,a.y);cx.lineTo(b.x,b.y)});cx.stroke();
-  P.forEach(function(p){cx.globalAlpha=p.k<2?.95:.7;cx.fillStyle=p.k<2?col:fgc;cx.beginPath();cx.arc(p.x,p.y,p.k===0?5:p.k===1?3.6:p.k===2?2.2:1.7,0,7);cx.fill()});cx.globalAlpha=1;
+  P.forEach(function(p){cx.globalAlpha=p.k<2?.95:.7;cx.fillStyle=p.k<2?col:fgc;cx.beginPath();cx.arc(p.x,p.y,[7,5,3][p.k],0,7);cx.fill()});cx.globalAlpha=1;
   if(t>=240)still=true; /* about 4 seconds, then the picture stands still */
   if(!still)requestAnimationFrame(step)}
  var still=matchMedia('(prefers-reduced-motion: reduce)').matches;if(still){for(var s=0;s<300;s++)step()}else step()}

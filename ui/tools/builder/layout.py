@@ -90,7 +90,7 @@ def page(site, title, body, depth, crumbs=None, toc=True, wide=False, home=False
     desc = desc or describe(title, body)
     meta = f'<meta name="description" content="{esc(desc)}">\n' + (head_meta(site, "BackpropBytes" if home else title, desc, url, home) if url else "")
     body = size_svgs(body)
-    cls = ' class="home"' if home else ""
+    kind = " home" if home else " notoc" if wide or not toc else ""
     cr = ""
     if crumbs:
         cr = '<div class="crumb">' + " › ".join(
@@ -98,7 +98,7 @@ def page(site, title, body, depth, crumbs=None, toc=True, wide=False, home=False
     if url:
         site.bodies[url] = body
     main = f'<main id="main" style="max-width:none;padding:0">{body}</main>' if wide else \
-        f'<main id="main"{cls}>{cr}{body}<footer>backpropbytes · ai from zero to hero, one topic at a time.<br>{report_link(title, url, source)} (on GitHub)</footer></main>'
+        f'<main id="main">{cr}{body}<footer>{report_link(title, url, source)} (on GitHub)</footer></main>'
     return f"""<!doctype html><html lang="en" data-root="{up}"{f' data-nav="{esc(nav)}"' if nav else ""}><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230c0e12'/%3E%3Ctext x='16' y='22' font-family='monospace' font-size='15' text-anchor='middle' fill='%23f87f4a'%3Ebb%3C/text%3E%3C/svg%3E">
@@ -107,12 +107,11 @@ def page(site, title, body, depth, crumbs=None, toc=True, wide=False, home=False
 <link rel="preload" href="{up}assets/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="{up}assets/fonts/instrument-serif-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{up}style.css?v={site.version}"><link rel="stylesheet" href="{up}assets/diagrams.css?v={site.version}">{f'<link rel="stylesheet" href="{up}assets/katex/katex.min.css">' if 'class="math"' in body else ''}</head>
-<body><a class="skip" href="#main">skip to content</a><header class="top"><div class="in"><button class="menu" id="menu" aria-controls="side" aria-expanded="false">menu</button>
+<body><a class="skip" href="#main">skip to content</a><header class="top"><div class="in">{'' if home else '<button class="menu" id="menu" aria-controls="side" aria-expanded="false">menu</button>'}
 <a class="brand" href="{up}index.html">backprop<span>bytes</span></a>
-<span class="tlinks"><a href="{up}index.html#parts">Parts</a><a href="{up}graph.html">Graph</a><a href="{up}library.html">Deep dives</a></span>
-<div class="sbox"><input id="q" maxlength="200" placeholder="search 500+ topics  ( / )" aria-label="Search" autocomplete="off"><div class="sres" id="sres"></div></div>
+<div class="sbox"><input id="q" maxlength="200" placeholder="search" aria-label="Search" autocomplete="off"><div class="sres" id="sres"></div></div>
 <button class="theme" id="theme" aria-label="Switch to light theme"><i></i></button></div></header>
-<div class="layout{' notoc' if wide or not toc else ''}"><nav id="side" aria-label="Curriculum"></nav>{main}{'' if wide or not toc else '<nav id="toc" aria-label="On this page"></nav>'}</div>
+<div class="layout{kind}">{'' if home else '<nav id="side" aria-label="Curriculum"></nav>'}{main}{'' if kind else '<nav id="toc" aria-label="On this page"></nav>'}</div>
 <script src="{up}data.js?v={site.version}"></script><script src="{up}site.js?v={site.version}"></script>{MERMAID.format(up=up) if 'class="mermaid"' in body else ''}{MATH.format(up=up) if 'class="math"' in body else ''}</body></html>"""
 
 
@@ -125,19 +124,6 @@ def pn(prev, nxt, depth):
 
 def crumbs_for(site, p, s, *more):
     return [("Home", "index.html"), (p, site.part_url[p]), (s, site.sec_url(p, s))] + list(more)
-
-
-def section_box(site, p, s, here, depth=1):
-    """'In this section' list on topic, long-read and guide pages: the other pages that sit beside this one."""
-    up = "../" * depth
-    rows = [(t["task"], t["url"], "topic") for t in site.topics if t["part"] == p and t["section"] == s and t["url"]]
-    rows += [(r["title"], r["url"], "long read") for r in site.reads_in(p, s)]
-    rows += [(g["title"], g["url"], "guide") for g in site.guides_in(p, s)]
-    rows = [r for r in rows if r[1] != here]
-    if not rows:
-        return ""
-    li = "".join(f"<li><a href='{up}{u}'><span>{esc(n)}</span><span class='b up'>{k}</span></a></li>" for n, u, k in rows)
-    return f"<section class='inset'><h2 id='in-this-section'>In this section</h2><ul class='rows'>{li}</ul></section>"
 
 
 def pn_for(site, url, depth=1):

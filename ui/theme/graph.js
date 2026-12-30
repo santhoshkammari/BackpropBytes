@@ -19,7 +19,7 @@ var calm=matchMedia('(prefers-reduced-motion: reduce)').matches; /* then work ou
 var G=ForceGraph()(el).warmupTicks(calm?300:0).cooldownTicks(calm?0:Infinity).cooldownTime(5000).graphData(data).backgroundColor('rgba(0,0,0,0)')
  .nodeRelSize(3).nodeVal(function(n){return [14,7,3,1][n.k]})
  .nodeColor(function(n){var d=dark(),pal=d?PD:PL,c=pal[(n.g||0)%pal.length];return n.k===3&&!n.d?css.dot:c})
- .nodeLabel(function(n){return n.n+(n.k===3?(n.r?' · '+n.r:n.d?'':' · upcoming'):'')})
+ .nodeLabel(function(n){return n.n+(n.k===3?(n.r?' · '+n.r:''):'')})
  .linkColor(function(l){var d=dark();return l.seq?(d?'rgba(235,219,178,.06)':'rgba(40,40,40,.07)'):(d?'rgba(248,127,74,.20)':'rgba(157,60,19,.20)')})
  .onNodeClick(function(n){location.href=root+n.u})
  .onRenderFramePost(names);
