@@ -46,7 +46,7 @@ header.top .in{height:60px;padding:0 var(--gutter);display:flex;gap:20px;align-i
 #side ul{list-style:none;margin:0 0 4px 14px;padding:0;border-left:1px solid var(--faint)}
 #side li a,#side li span,#side a.lk{display:block;padding:3px 8px 3px 10px;border-radius:4px;color:var(--fg);font-size:12.5px;line-height:1.45;text-decoration:none}
 #side li span{color:var(--mut)}#side li a:hover,#side a.lk:hover{background:var(--band);color:var(--ink)}
-#side a.lk{padding:5px 8px}#side .back{color:var(--mut)}#side .pt{font:400 21px/1.15 var(--serif);margin-top:8px}
+#side a.lk{padding:5px 8px}#side a.back{color:var(--mut)}#side a.pt{font:400 21px/1.15 var(--serif);margin-top:8px}
 #side .cur{background:var(--accbg)!important;color:var(--ink)!important;box-shadow:inset 2px 0 0 var(--rule)}
 main{padding:28px clamp(18px,3vw,52px) 88px;min-width:0;width:100%}
 #toc{position:sticky;top:60px;height:calc(100vh - 60px);overflow:auto;padding:30px 16px;font-size:12px}
@@ -80,8 +80,8 @@ hr{border:0;height:1px;background:var(--faint);margin:40px 0}
 /* lists */
 ul.rows{list-style:none;padding:0;margin:0;border-top:1px solid var(--faint)}ul.rows li{border-bottom:1px solid var(--faint);max-width:none}
 ul.rows li>a,ul.rows li>span{display:flex;gap:12px;align-items:baseline;padding:10px 4px;color:var(--fg);text-decoration:none;font-size:14px}
-ul.rows li>a:hover{background:var(--band);color:var(--ink)}ul.rows li.up>span{color:var(--mut)}
-.n{color:var(--ink);font-variant-numeric:tabular-nums;min-width:2.4em;font-size:12px}
+ul.rows li>a:hover{background:var(--band);color:var(--ink)}.n{color:var(--ink);font-variant-numeric:tabular-nums;min-width:2.4em;font-size:12px}
+ul.rows li.up>span,ul.rows li.up .n{color:var(--mut)}
 .b{font-size:10px;padding:2px 7px;border-radius:2px;background:var(--faint);white-space:nowrap;margin-left:auto;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)}
 .btn{display:inline-flex;align-items:center;gap:.5em;font:500 16px/1 var(--mono);padding:14px 24px 15px;border-radius:999px;border:1px solid var(--accent);background:var(--accent);color:var(--on-accent);text-decoration:none;transition:background-color .2s,color .2s,border-color .2s}
 .btn:hover{background:var(--fg);border-color:var(--fg);color:var(--bg)}
@@ -119,10 +119,10 @@ article details.sect{background:none;border:0;padding:0}article details.sect>sum
 .mermaid svg,pre.mermaid svg{max-width:none!important;height:auto}
 article svg,article .dg{max-width:100%}
 /* home: one screen. The graph takes the height that the headline and the tiles leave. */
-.layout.home{display:block}
-.home main{display:flex;flex-direction:column;height:calc(100vh - 61px);min-height:480px;padding:0 var(--gutter) 14px}
+.layout.home{display:block;min-height:0}
+.home main{display:flex;flex-direction:column;height:calc(100vh - 62px);min-height:480px;padding:0 var(--gutter) 14px}
 .mast{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,3vw,48px);align-items:center}
-.mast h1{font-size:clamp(40px,min(5vw,10vh),84px);margin:0 0 .5em;max-width:11em}
+.mast h1{font-size:clamp(40px,min(5vw,10vh),84px);margin:0 0 .5em;text-wrap:balance}
 .fig{display:block;height:100%;min-height:0}.fig canvas{display:block;width:100%;height:100%}
 .tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .tiles a{border:1px solid var(--faint);border-radius:8px;padding:clamp(5px,1vh,12px) 14px;background:var(--band);font:400 21px/1.2 var(--serif);text-decoration:none;transition:border-color .2s}
