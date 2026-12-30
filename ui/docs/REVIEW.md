@@ -10,7 +10,7 @@ what is wrong, the proof (a link opened in this review, or a calculation that wa
    Search results and memory are not proof. List each checked claim with its source. A claim with no source is cut or fixed.
 2. **Maths.** Redo every worked example with code. Check every formula: symbols, shapes, signs, and the limits (0, 1, very large).
    Check that the plain-words line under an equation says the same thing as the equation.
-3. **Code.** `python tools/check_lessons.py PAGE --run` passes. The code does what the text says. The task answers are run too.
+3. **Code.** `python ui/tools/check_lessons.py PAGE --run` passes. The code does what the text says. The task answers are run too.
 4. **Diagrams.** Render each one and look at it. Numbers, arrows and shapes agree with the text. Nothing is cut off, overlaps, or needs colour to be understood. `check_diagrams.py` passes.
 5. **Beginner.** A reader who knows only the "You need" topics can follow every step. Every term is explained where it first appears. No step is skipped.
 6. **Coverage.** Every subtopic in the syllabus for this topic is taught. List them one by one with the heading that teaches each.

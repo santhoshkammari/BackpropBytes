@@ -1,5 +1,5 @@
 {
- "_about": "Where each long read (book section) and each guide sits in the 12-part curriculum. Value: \"<part number> | <start of the section title>\". tools/tree.py reads this and writes content/tree.json. Edit this file to move a long read or a guide.",
+ "_about": "Where each long read (book section) and each guide sits in the 12-part curriculum. Value: \"<part number> | <start of the section title>\". ui/tools/tree.py reads this and writes content/tree.json. Edit this file to move a long read or a guide.",
  "reads": {
   "ch01/01-python-basics": "01 | Language Core",
   "ch01/02-object-oriented-programming": "01 | Classes, OOP",

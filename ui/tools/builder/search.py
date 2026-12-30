@@ -1,10 +1,10 @@
-"""The search index: every word of every <article>, packed small. theme/search.js reads it in the browser."""
+"""The search index: every word of every <article>, packed small. ui/theme/search.js reads it in the browser."""
 import html, re, unicodedata
 
 
 def words(text):
     """The words of a text for the search, and the words with a hyphen again as one word: "k-means" -> [k, means], [kmeans].
-    theme/search.js splits what the reader types in the same way."""
+    ui/theme/search.js splits what the reader types in the same way."""
     text = re.sub("[\u0300-\u036f]", "", unicodedata.normalize("NFKD", text.lower()))
     single, joined = [], []
     for run in re.findall("[a-z0-9]+(?:[-\u2010-\u2013'\u2019][a-z0-9]+)*", text):

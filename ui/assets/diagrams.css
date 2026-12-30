@@ -1,4 +1,4 @@
-/* Diagram styles for hand-drawn inline SVG (see docs/TEMPLATE.md "Diagrams").
+/* Diagram styles for hand-drawn inline SVG (see ui/docs/TEMPLATE.md "Diagrams").
    Colors come only from the site theme variables, so light/dark and new themes apply.
    Each var() has a fallback in case a theme renames a variable. */
 :root{--dg-warn:#fb4934;--dg-warnbg:rgba(251,73,52,.10)}

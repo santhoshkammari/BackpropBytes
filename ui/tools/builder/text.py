@@ -114,7 +114,7 @@ def link_names(text):
     return "".join(bits)
 
 
-# Lesson sections that start closed (the reader taps to open them). Use the exact "## " titles from docs/TEMPLATE.md,
+# Lesson sections that start closed (the reader taps to open them). Use the exact "## " titles from ui/docs/TEMPLATE.md,
 # for example {"Interview grind", "Paper level"}. Empty = every section is open.
 FOLD_SECTIONS = set()
 

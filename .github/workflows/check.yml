@@ -14,33 +14,33 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install -r requirements.txt
+      - run: pip install -r ui/requirements.txt
       - name: Test the build code
-        run: python -m unittest discover tests
+        run: python -m unittest discover ui/tests
       - name: Regenerate the mapping tree
-        run: python tools/tree.py content
+        run: python ui/tools/tree.py content
       - name: Fail if content/tree.json is out of date
         run: |
           if ! git diff --exit-code -- content/tree.json; then
-            echo "::error::content/tree.json is out of date. Run 'python tools/tree.py content' and commit the result."
+            echo "::error::content/tree.json is out of date. Run 'python ui/tools/tree.py content' and commit the result."
             exit 1
           fi
       - name: Build the site
-        run: python tools/build.py content _site
+        run: python ui/tools/build.py content _site
       - name: Check diagrams
-        run: python tools/check_diagrams.py content
+        run: python ui/tools/check_diagrams.py content
       - name: Check the shape of merged lessons
-        run: python tools/check_lessons.py --merged
+        run: python ui/tools/check_lessons.py --merged
       - name: Check that the tracker agrees with the site
-        run: python tools/tracker.py check
+        run: python ui/tools/tracker.py check
       - name: Check that no markdown is left as text in the built lessons
-        run: python tools/check_lessons.py --built _site
+        run: python ui/tools/check_lessons.py --built _site
       - name: Check that lists, addresses and names came out as written, and that no working notes are shown
-        run: python tools/check_text.py _site
+        run: python ui/tools/check_text.py _site
       - name: Check links, page heads, sitemap, colours and names on the built site
-        run: python tools/check_site.py _site
+        run: python ui/tools/check_site.py _site
       - name: Check that the search finds real words
-        run: node tools/check_search.js _site
+        run: node ui/tools/check_search.js _site
       - name: Check that no page scrolls sideways on a 360 px screen
-        run: python tools/check_width.py _site
+        run: python ui/tools/check_width.py _site
         timeout-minutes: 10

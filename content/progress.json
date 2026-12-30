@@ -1,5 +1,5 @@
 {
- "_about": "How far each lesson is. Written by tools/tracker.py; TRACKER.md is generated from it. draft = pull requests that hold an older draft.",
+ "_about": "How far each lesson is. Written by ui/tools/tracker.py; TRACKER.md is generated from it. draft = pull requests that hold an older draft.",
  "topics": {
   "47": {
    "draft": [

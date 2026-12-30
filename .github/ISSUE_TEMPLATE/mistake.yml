@@ -1,5 +1,5 @@
-# Every page of the site links here and fills in "page" and "source" (report_link() in tools/builder/layout.py).
-# If you rename a field id, tools/check_site.py fails until layout.py follows.
+# Every page of the site links here and fills in "page" and "source" (report_link() in ui/tools/builder/layout.py).
+# If you rename a field id, ui/tools/check_site.py fails until layout.py follows.
 name: Mistake on a page
 description: Something on the site is wrong, out of date, broken or hard to follow.
 title: "Mistake: "

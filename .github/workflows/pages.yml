@@ -3,7 +3,7 @@ on:
   push:
     branches: [main]
     # These files are not on the site, so a change to them does not deploy it.
-    paths-ignore: [docs/**, tests/**, "*.md", content/progress.json]
+    paths-ignore: [ui/docs/**, ui/tests/**, "*.md", .github/CONTRIBUTING.md, content/progress.json]
   workflow_dispatch:
 permissions:
   contents: read
@@ -20,8 +20,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install -r requirements.txt
-      - run: python tools/build.py content _site
+      - run: pip install -r ui/requirements.txt
+      - run: python ui/tools/build.py content _site
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site

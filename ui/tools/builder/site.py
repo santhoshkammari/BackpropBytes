@@ -21,7 +21,7 @@ class Site:
         self.version = version  # added to our CSS and JS links, so that browsers fetch the new files after each deploy
         loaded = tree.load(src)
         # topics, by_id, parts, part_slug, part_url, sections_of, sec_url, dives, dives_of, syllabus,
-        # reads, guides, order, redirects and tree: see load() in tools/tree.py
+        # reads, guides, order, redirects and tree: see load() in ui/tools/tree.py
         self.__dict__.update(loaded)
         tree.dump(loaded, src)  # keep content/tree.json in step with what is built
         self.address = self.tree["site"]
@@ -63,6 +63,4 @@ class Site:
         self.write("search.js", "var BBI=%s;" % pack(index) + theme("search.js"))  # loaded when the reader starts to search
         self.write("tree.json", json.dumps(self.tree, ensure_ascii=False, indent=1))
         self.write(".nojekyll", "")
-        assets = os.path.join(os.path.dirname(os.path.abspath(self.src)), "assets")
-        if os.path.isdir(assets):
-            shutil.copytree(assets, os.path.join(self.out, "assets"), dirs_exist_ok=True)
+        shutil.copytree(os.path.join(ROOT, "assets"), os.path.join(self.out, "assets"), dirs_exist_ok=True)

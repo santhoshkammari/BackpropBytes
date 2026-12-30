@@ -17,10 +17,10 @@ content/deepdives/<name>/
   NN-source-tree.md   the full source tree, one line per important folder/file, with → §NN pointers
 ```
 
-`tools/build.py` makes:
+`ui/tools/build.py` makes:
 `<name>/index.html` (overview + section list), one page per section with prev/next, and `<name>/all.html` (every section on one page).
 Place the guide in the curriculum: add `"<name>": "<part number> | <start of section title>"` under `"guides"` in
-`content/placement.json`, then run `python tools/tree.py content`. The sidebar, search, graph and prev/next pick it up from `content/tree.json`.
+`content/placement.json`, then run `python ui/tools/tree.py content`. The sidebar, search, graph and prev/next pick it up from `content/tree.json`.
 
 ## Steps
 
@@ -33,7 +33,7 @@ Place the guide in the curriculum: add `"<name>": "<part number> | <start of sec
 7. **Check the diagrams with the real Mermaid parser** (`mermaid.parse` in Node with jsdom). Fix any block that fails. Do not trust a regex lint.
 8. **Write the overview yourself** from the finished sections: it must agree with them. Put the surprising facts in it, each with its § pointer.
 9. **Stitch.** Copy the files into `content/deepdives/<name>/` unchanged. Add its line to `content/placement.json`. Build locally:
-   `python tools/build.py content _site`.
+   `python ui/tools/build.py content _site`.
 10. **Publish.** Pull/rebase right before pushing (other agents work here too). Push to `main`, wait for the deploy, and open the live pages to check that diagrams draw.
 
 ## The shared writer brief

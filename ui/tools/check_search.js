@@ -1,12 +1,12 @@
 // Search the built site for real words and check what a reader gets.
 //
-// Usage: node tools/check_search.js _site
+// Usage: node ui/tools/check_search.js _site
 //
 // - the page that teaches a word is among the first ten (WANT: if you rename such a page, change its line)
 // - a word inside a page is enough; pages to read come before upcoming lessons; "lora" does not start with "Exploration"
 // - data.js, which every page loads, holds only the sidebar, and no page loads the index before the reader searches
 const fs = require("fs"), path = require("path"), vm = require("vm"), zlib = require("zlib");
-if (process.argv.length !== 3) { console.error("Usage: node tools/check_search.js _site"); process.exit(2); }
+if (process.argv.length !== 3) { console.error("Usage: node ui/tools/check_search.js _site"); process.exit(2); }
 const site = process.argv[2], bad = [];
 const read = f => fs.readFileSync(path.join(site, f), "utf8");
 const win = {};

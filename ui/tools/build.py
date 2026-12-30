@@ -1,10 +1,10 @@
 """Build the BackpropBytes static site.
 
-Usage: python tools/build.py content OUT_DIR
+Usage: python ui/tools/build.py content OUT_DIR
 
 Inputs (all under content/):
   todos.md           every topic: | ID | Part | Section | Task | Status |
-  pages/NN.md        the lesson for topic ID NN, in docs/TEMPLATE.md shape
+  pages/NN.md        the lesson for topic ID NN, in ui/docs/TEMPLATE.md shape
   map.json           topic ID -> list of deep-dive folders in topics/
   topics/<folder>/   long deep-dive notes (report.md or report/README.md)
   syllabus/NN.md     full syllabus outline for part NN
@@ -12,8 +12,8 @@ Inputs (all under content/):
   deepdives/<name>/  guides (e.g. vLLM), shown under their section as <name>/...
   placement.json     which section each long read and guide belongs to
 The map of every page (parts > sections > topics, long reads, guides; reading order; redirects)
-comes from tools/tree.py and is written to content/tree.json and to the site as tree.json.
-The work is done in tools/builder/, the styles and browser scripts are in theme/.
+comes from ui/tools/tree.py and is written to content/tree.json and to the site as tree.json.
+The work is done in ui/tools/builder/, the styles and browser scripts are in ui/theme/.
 """
 import json, os, sys, time
 
