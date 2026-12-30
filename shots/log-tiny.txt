@@ -1,2 +1,0 @@
-tiny dark home [941, 740, 360, 360]
-tiny light home [941, 740, 360, 360]

@@ -1,2 +1,0 @@
-big dark home [947, 945, 1920, 1920]
-big light home [947, 945, 1920, 1920]

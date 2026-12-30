@@ -1,2 +1,0 @@
-tablet dark home [1102, 1100, 820, 820]
-tablet light home [1102, 1100, 820, 820]
