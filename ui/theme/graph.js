@@ -27,7 +27,7 @@ var G=ForceGraph()(el).warmupTicks(calm?300:0).cooldownTicks(calm?0:Infinity).co
 var big=data.nodes.slice().sort(function(a,b){return a.k-b.k});
 function names(ctx,s){var used=[],small=el.clientWidth<500?.8:1;ctx.textAlign='center';ctx.lineJoin='round';ctx.lineWidth=4/s;ctx.strokeStyle=css.bg;ctx.fillStyle=css.fg;
  big.forEach(function(n){if(n.x===undefined||n.k===2&&s<2.2||n.k===3&&s<4)return;
-  var f=[20*small,15*small,11,10][n.k]/s,t=n.n.length>34?n.n.slice(0,32)+'…':n.n,gap=[11,8,5,3][n.k]+3/s; /* the size of the dot, and 3 px */
+  var f=[20*small,18*small,11,10][n.k]/s,t=n.n.length>34?n.n.slice(0,32)+'…':n.n,gap=[11,8,5,3][n.k]+3/s; /* the size of the dot, and 3 px */
   ctx.font=f+(n.k<2?'px "Instrument Serif", Georgia, serif':'px "IBM Plex Mono", ui-monospace, monospace');
   var w=ctx.measureText(t).width/2;
   [n.y+gap+f,n.y-gap].some(function(y){
@@ -36,8 +36,10 @@ function names(ctx,s){var used=[],small=el.clientWidth<500?.8:1;ctx.textAlign='c
  ctx.globalAlpha=1}
 /* dots push only what is near: a push over the whole picture would spread it until the dots are too small to see */
 G.d3Force('charge').strength(function(n){return [-60,-60,-26,-12][n.k]}).distanceMax(120);G.d3Force('link').distance(function(l){return STEP[l.source.k]||18});
-function fit(){G.width(el.clientWidth).height(el.clientHeight)}fit();addEventListener('resize',fit);
+function fit(){G.width(el.clientWidth).height(el.clientHeight)}new ResizeObserver(fit).observe(el);
 document.addEventListener('bb-theme',function(){cols();G.nodeColor(G.nodeColor()).linkColor(G.linkColor())});
-setTimeout(function(){G.zoomToFit(calm?0:600,40)},1800);
+/* on the front page a finger scrolls the page, not the graph */
+if(el.closest('.fig')&&matchMedia('(pointer:coarse)').matches)G.enableZoomInteraction(false).enablePanInteraction(false).enableNodeDrag(false);
+[80,1800].forEach(function(t){setTimeout(function(){G.zoomToFit(t&&!calm?600:0,20)},t)});
 }
 if(typeof GRAPH!=='undefined')bbGraphStart();else document.addEventListener('DOMContentLoaded',bbGraphStart);

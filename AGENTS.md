@@ -4,6 +4,30 @@
 A GitHub Pages site (https://santhoshkammari.github.io/BackpropBytes/). Source is markdown in `content/`.
 `ui/tools/build.py` turns it into HTML (the code is in `ui/tools/builder/`, the styles and browser scripts are in `ui/theme/`). Every push to `main` rebuilds and redeploys the site (`.github/workflows/pages.yml`).
 
+## The owner's rules (read them first, they win over everything below)
+These are settled. Do not ask about them again and do not change them unless the owner says so.
+1. **It is a Wikipedia of all of AI, from start to end, for everybody.** It tracks nothing: no done marks, counts, progress, "continue" or "up next".
+   A topic with no page yet is fine. It is plain text in the lists, and an agent fills it later.
+2. **Left sidebar plus content, and nothing else.** The content uses the full width of the screen that is left. No right sidebar, no "On this page" column, no width cap.
+3. **The front page is one laptop screen without scrolling:** a headline, one start button, the real knowledge graph (every part, section and page,
+   with the names of the parts showing; a click on a dot opens it) and one tile for each part.
+4. **Every part has a home page that calms and motivates.** See "The home page of a part".
+5. **Simple first.** Nothing on a page may scare a reader or distract from the text. Easy words, short sentences, no hype.
+6. **The repo root stays clean.** What people read is in `content/`, everything else is in `ui/`. Do not add files or folders to the root.
+7. **Do not delete content.** Move it or improve it.
+8. **Little code.** The owner reviews every line. Remove before you add, reuse what is there, and add no framework.
+
+## The home page of a part
+It works like the abstract of a research paper: after one screen the reader has the whole idea, knows why it is worth the time, and feels able to start.
+The text is `content/parts/NN.md`. The build puts the part name above it, and a start button and the closed lists of topics below it. In this order:
+1. **The idea**, two or three sentences with no heading. A person who has never heard of the subject understands every word.
+2. **One picture** of the whole concept, drawn by the rules in "Diagrams". Show how the pieces work together, not a list of the sections. At most 480 wide and 410 high.
+3. `## Why it matters`: a real reason to learn this and where the reader meets it. Honest and interesting, 40 to 70 words.
+4. `## Goal`: one sentence. What the reader can do at the end that they cannot do now.
+5. `## Outcomes`: "After this part you can:" and four short lines that start with a verb.
+
+No topic counts, no lists of terms, no formulas, no "advanced" or "prerequisites". A new part needs this file too: the build stops without it.
+
 ## Read the mapping tree first (every agent, every time)
 `content/tree.json` is the one map of the whole site: part > section > pages. Each section holds
 its topics (`kind: "topic"`), long reads (`kind: "read"`) and guides (`kind: "guide"`), each with
@@ -25,6 +49,7 @@ its topics (`kind: "topic"`), long reads (`kind: "read"`) and guides (`kind: "gu
 
 ## Layout
 - `content/todos.md`: every topic (ID, part, section, task, status). Status here drives the site.
+- `content/parts/NN.md`: the overview on the home page of part NN, see "The home page of a part".
 - `content/pages/NN.md`: the lesson for topic ID NN, in `ui/docs/TEMPLATE.md` shape. Only done topics have one.
 - `content/progress.json`: how far each topic is (written, reviewed, merged, live). `ui/docs/TRACKER.md` is generated from it, see "The tracker".
 - `content/map.json`: topic ID -> deep-dive folders in `content/topics/` (the "Go deeper" links).
@@ -52,7 +77,7 @@ its topics (`kind: "topic"`), long reads (`kind: "read"`) and guides (`kind: "gu
 - `404.html` is built for GitHub Pages and uses `<base>` so its links work at any missing address. Do not add `#` links to it.
 - Before pushing, run `make check`. It runs the tests in `ui/tests/`, `python ui/tools/build.py content /tmp/out`, `python ui/tools/check_diagrams.py content`,
   `python ui/tools/check_text.py /tmp/out` (lists, bare addresses, lost signs, working notes),
-  `python ui/tools/check_site.py /tmp/out` (links, anchors, page heads, contrast, names) and
+  `python ui/tools/check_site.py /tmp/out` (links, anchors, page heads, contrast, names, no right sidebar, an overview for every part) and
   `node ui/tools/check_search.js /tmp/out` (real searches); all must pass.
   If you have Chrome, also run `python ui/tools/check_width.py /tmp/out`: no page may scroll sideways at 360 px.
 - Give each call of `page()` its `url` and `source`: the sitemap, the link preview and the "report a mistake" link come from them.
@@ -103,13 +128,10 @@ It is generated. Do not edit it by hand: use `python ui/tools/tracker.py` (run i
 ## Look and feel (required on every page)
 - **Every page uses the Reflect theme and the full-width layout. This is the default; do not opt out.**
   Build every page through `page()` in `ui/tools/builder/layout.py`. Do not hand-write HTML pages or a second page shell.
-- **The site is a reference for everyone, like Wikipedia. It tracks nothing.** No done marks, counts of lessons, progress bars, "latest", "up next"
-  or "continue" on any page. A topic with no page yet is plain text in the lists. Progress is for agents: `content/progress.json` and `ui/docs/TRACKER.md`.
-- The front page fits one laptop screen without scrolling: a headline, one start button, the graph and the 12 parts (short names: `TILES` in `pages.py`).
+- Progress is for agents, never on a page: `content/progress.json` and `ui/docs/TRACKER.md`.
+- The short names of the parts, on the front page and in the graph, are `TILES` in `ui/tools/builder/data.py`. The graph is `ui/theme/graph.js` on both pages.
 - The top bar holds only the name, the search and the theme switch. The sidebar shows only the part of the open page.
-- Full width means: the content column fills all the space between the sidebar and the "On this page" column
-  (which disappears when a page has fewer than two headings). Text lines stop at `--measure` (118ch) so they stay readable;
-  code and tables use the whole width. Do not add `max-width` caps on `main` or `article`.
+- Full width means: text, code and tables fill all the space to the right of the sidebar. Do not add `max-width` caps on `main`, `article` or text.
 - Diagrams are never stretched to fill the column. Hand-drawn SVGs get their size from their viewBox width
   (`size_svgs()` in `ui/tools/builder/layout.py` sets 1.1 x viewBox width, centred, so their text is about body size); they shrink to fit
   but not below 75%, then scroll sideways. Do not put `width` or `style` on an `<svg>` yourself.

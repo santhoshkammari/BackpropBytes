@@ -30,11 +30,12 @@ Topics also link to their own **deep dives** (`topics/...`): the full study note
 11. Retrieval, Search & Generative Models
 12. MLOps
 
-Every part also has a full syllabus page that lists every subtopic.
+Every part has a home page: why it matters, the goal, the outcomes and one picture of the whole idea, then its topics.
+It also has a full syllabus page that lists every subtopic.
 
 ## Find your way around
 
-- **Front page:** one screen with a start button, the graph and the 12 parts.
+- **Front page:** one screen with a start button, the knowledge graph and the 12 parts.
 - **Sidebar:** the part you are in, with its sections, topics, long reads and guides. A topic with no page yet is plain text.
 - **Search:** press `/` anywhere and type. It looks in titles and in the text of every lesson, long read, guide page and deep dive.
 - **Knowledge graph:** `graph.html` draws the whole curriculum. Click a dot to open it.
@@ -68,6 +69,7 @@ Inside `content/`:
 
 ```
 todos.md            every topic: ID, part, section, task, status (drives the site)
+parts/NN.md         the overview on the home page of part NN
 pages/NN.md         the lesson for topic NN, in ui/docs/TEMPLATE.md shape
 progress.json       how far each topic is; ui/docs/TRACKER.md is generated from it
 map.json            topic ID -> its deep-dive folders in topics/
@@ -105,8 +107,8 @@ To move a long read or a guide, change its line in `content/placement.json` and 
 ## Look and feel
 
 Every page uses the Reflect theme (Instrument Serif headings, IBM Plex Mono text, warm dark palette with
-a light toggle, coral rules) and the full-width layout: content fills the space beside the sidebar,
-text lines stay at a readable length, and code, tables and diagrams use the full width.
+a light toggle, coral rules) and the full-width layout: a sidebar on the left, and content that fills the rest of the screen.
+There is no right sidebar.
 This is the default for every page, and `AGENTS.md` requires it.
 
 ## Add or update pages
