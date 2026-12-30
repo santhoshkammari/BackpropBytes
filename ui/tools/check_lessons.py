@@ -1,15 +1,15 @@
 """Check the shape of lesson pages, and run their code.
 
-Usage: python tools/check_lessons.py [--run] PAGE.md [PAGE.md ...]
-       python tools/check_lessons.py --merged      every topic that content/progress.json marks as merged
-       python tools/check_lessons.py --built SITE  the built HTML of those topics: no markdown left as plain text
-Shape rules come from docs/TEMPLATE.md. --run also runs every ```python block (in order, in one process) and compares
+Usage: python ui/tools/check_lessons.py [--run] PAGE.md [PAGE.md ...]
+       python ui/tools/check_lessons.py --merged      every topic that content/progress.json marks as merged
+       python ui/tools/check_lessons.py --built SITE  the built HTML of those topics: no markdown left as plain text
+Shape rules come from ui/docs/TEMPLATE.md. --run also runs every ```python block (in order, in one process) and compares
 what it prints with the ```text block right after it. ```py blocks are sketches and are not run.
 Exit code 1 if any problem. Lines that start with "note:" do not fail the check.
 """
 import html, json, os, re, subprocess, sys, tempfile
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 ORDER = ["Start here", "The core idea", None, "Hands-on", "In practice", "Interview grind", "Paper level", "Remember", "Sources"]
 FENCE = re.compile(r"^```([\w+-]*)[^\n]*\n(.*?)^```[ \t]*$", re.S | re.M)
 

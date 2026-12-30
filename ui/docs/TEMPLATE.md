@@ -8,7 +8,7 @@ The old "one phone screen" rule is gone. A lesson is as long as the idea needs a
 usually 2,200 to 4,000 words of prose (code, diagrams and tables not counted), and up to 4,500 for a topic that covers a whole lineage.
 The interview and paper parts take about a third of it, so a reader who only wants the idea can stop before them.
 
-`python tools/check_lessons.py content/pages/NN.md` checks the shape. `--run` also runs the code and compares the printed output.
+`python ui/tools/check_lessons.py content/pages/NN.md` checks the shape. `--run` also runs the code and compares the printed output.
 
 ## The shape
 
@@ -66,7 +66,7 @@ The answer, in full sentences.
 ```
 
 - Topic title links use `topic:NN`. The build turns it into the lesson, or into its place on the part page while it is not written.
-- Sections named in `FOLD_SECTIONS` (in `tools/builder/text.py`) start closed on the site. It is empty now: everything is open.
+- Sections named in `FOLD_SECTIONS` (in `ui/tools/builder/text.py`) start closed on the site. It is empty now: everything is open.
 - Everything a syllabus line names must be taught, not only named. If a subtopic belongs to a neighbour lesson, say it in one line and link to it.
 
 ## How to write
@@ -110,7 +110,7 @@ Pick the form that fits the idea:
 
 Lessons (`content/pages/`): 4 to 7, each beside the words it explains. Book sections: 4 to 8 (about one for each main idea). Deep-dive sections: 3 to 6.
 
-How to draw (inline SVG, checked by `python tools/check_diagrams.py content`):
+How to draw (inline SVG, checked by `python ui/tools/check_diagrams.py content`):
 ```html
 <figure class="dg">
 <svg viewBox="0 0 480 240" role="img" aria-label="What the picture shows, in one sentence.">
@@ -122,7 +122,7 @@ How to draw (inline SVG, checked by `python tools/check_diagrams.py content`):
 </figure>
 ```
 - The block starts at the start of a line, with a blank line before and after, and **no blank line inside**.
-- No colors in the SVG. Use the classes in `assets/diagrams.css` so the site theme and dark mode apply:
+- No colors in the SVG. Use the classes in `ui/assets/diagrams.css` so the site theme and dark mode apply:
   boxes `bx` (plain) `bxa` (accent) `bxo` (good) `bxw` (warning); fills `fa fo fw fm fb`;
   lines `ln la lo lw gr` (+ `dash`); arrow heads `ah aha aho ahw`;
   text classes `s` (small) `l` (large) `h` (heading) `m` (muted) `ac ok wa` (colors) `mono`.

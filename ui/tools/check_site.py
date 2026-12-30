@@ -1,6 +1,6 @@
 """Check the built site: links, page heads, sitemap, the mistake link, colours, names.
 
-Usage: python tools/check_site.py _site
+Usage: python ui/tools/check_site.py _site
 
 - every internal link and anchor points at something that exists (pages, search, sidebar, graph, redirects)
 - no page loads a script, style, font or picture from another site
@@ -16,7 +16,7 @@ from collections import Counter
 from html.parser import HTMLParser
 from urllib.parse import parse_qs, unquote, urlsplit
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 VOID = set("area base br col embed hr img input link meta source track wbr".split())
 LOADS = {("script", "src"), ("img", "src"), ("iframe", "src"), ("source", "src"), ("video", "src"), ("audio", "src")}
 

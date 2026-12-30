@@ -1,12 +1,12 @@
 """Check hand-drawn SVG diagrams in markdown pages.
 
-Usage: python tools/check_diagrams.py FILE_OR_DIR [...]
+Usage: python ui/tools/check_diagrams.py FILE_OR_DIR [...]
 Each diagram is a block like:
     <figure class="dg"><svg viewBox="0 0 W H" role="img" aria-label="...">...</svg>
     <figcaption>Plain words.</figcaption></figure>
 Rules checked: well-formed XML, viewBox width <= 600, role/aria-label, figcaption,
 no blank line inside the block (markdown would break it), no hard-coded colors
-(use the classes in assets/diagrams.css), no <style>/<script>/event attributes,
+(use the classes in ui/assets/diagrams.css), no <style>/<script>/event attributes,
 unique ids per page, every url(#id) resolves, font-size >= 11.
 Exit code 1 if any problem.
 """

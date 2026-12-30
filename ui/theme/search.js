@@ -1,5 +1,5 @@
 
-/* bbFind(text): the pages for what the reader typed, best first. BBI is made by search_index() in tools/builder/search.py. */
+/* bbFind(text): the pages for what the reader typed, best first. BBI is made by search_index() in ui/tools/builder/search.py. */
 (function(){
 var W=BBI.words.split(' '),AT=BBI.at.split(' '),R,STOP=Object.create(null);BBI.stop.forEach(function(w){STOP[w]=1});
 function runs(s){return s.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').match(/[a-z0-9]+(?:[-\u2010-\u2013'\u2019][a-z0-9]+)*/g)||[]}

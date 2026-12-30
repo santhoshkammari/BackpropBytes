@@ -1,6 +1,6 @@
 """Check that the text of the built pages came out as it was written.
 
-Usage: python tools/check_text.py _site
+Usage: python ui/tools/check_text.py _site
 
 On every page that has an <article> (lessons, long reads, guides, deep dives, syllabus):
 - no list has fallen apart into a paragraph with loose hyphens or numbers
@@ -14,7 +14,7 @@ On every page that has an <article> (lessons, long reads, guides, deep dives, sy
 """
 import glob, html, json, os, re, sys
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 TAGS = set("""a abbr b blockquote br code dd del details div dl dt em figcaption figure h1 h2 h3 h4 h5 h6 hr i img
 kbd li mark ol p pre s small span strong sub summary sup table tbody td th thead tr u ul""".split())
 LOG = re.compile(r"\[checked\]|\[√ read\]|search-verified|goldmine score|(?-i:WEAK:)|thrown into the arena|^(Status|Started|Finished|Method|Part|Notes dir):"

@@ -1,4 +1,4 @@
-"""The site builder. tools/build.py is the command; this package does the work.
+"""The site builder. ui/tools/build.py is the command; this package does the work.
 
   site.py     what is on the site: loads the tree, answers questions about it, writes files
   text.py     markdown -> HTML, with repairs for lists, fences, addresses, maths and topic links
@@ -7,5 +7,5 @@
   pages.py    the pages, one function for each kind
   data.py     the data for the sidebar, the search and the graph
   search.py   the index of every word
-The look and the browser scripts are plain files in theme/.
+The look and the browser scripts are plain files in ui/theme/.
 """

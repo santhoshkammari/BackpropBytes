@@ -1,6 +1,6 @@
 """Open every built page in Chrome at phone width and fail if a page scrolls sideways.
 
-Usage: python tools/check_width.py _site [WIDTH]      (WIDTH in px, default 360)
+Usage: python ui/tools/check_width.py _site [WIDTH]      (WIDTH in px, default 360)
 
 Needs only Chrome or Chromium (GitHub's Ubuntu runners have it; set CHROME for another place).
 It serves the site on this machine, loads each page in a frame of that width, waits until fonts, maths

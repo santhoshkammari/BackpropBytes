@@ -164,9 +164,9 @@ Condense by **choosing and joining claims, never by a summary of a summary**. Ea
 
 ### 10. Lesson
 Follow "Finishing a topic" in [AGENTS.md](AGENTS.md):
-1. Write `content/pages/NN.md` in the shape of [docs/TEMPLATE.md](docs/TEMPLATE.md), from the packet. Leave the claim ids out of the page and put the links in.
+1. Write `content/pages/NN.md` in the shape of [ui/docs/TEMPLATE.md](ui/docs/TEMPLATE.md), from the packet. Leave the claim ids out of the page and put the links in.
 2. Put the longer notes in `content/topics/tNNN-<name>/report.md` and add the folder to `content/map.json`.
-3. Another agent reviews it with [docs/REVIEW.md](docs/REVIEW.md) until every gate passes.
+3. Another agent reviews it with [ui/docs/REVIEW.md](ui/docs/REVIEW.md) until every gate passes.
 4. Run `make check`. Open one pull request for the topic, with the claims and their links in its description. If you cannot open one, save the change as a patch file beside the packet.
 5. **No agent merges its own lesson.** The owner, or a reviewer that the owner chose, merges it.
 
@@ -206,10 +206,10 @@ The names, waves and counts in this example show the method. They are not result
 
 ## Which concept is next
 
-`python tools/tracker.py next 20` prints the next topics in working order. Skip 328, which is finished except for its tick,
+`python ui/tools/tracker.py next 20` prints the next topics in working order. Skip 328, which is finished except for its tick,
 and 331 to 340, which have newer work that is not in this repository yet. **Start with 341.**
 
-Many topics have an open pull request with a first draft; [docs/TRACKER.md](docs/TRACKER.md) links to it. Use that draft in step 1 as a list of leads, never as proof.
+Many topics have an open pull request with a first draft; [ui/docs/TRACKER.md](ui/docs/TRACKER.md) links to it. Use that draft in step 1 as a list of leads, never as proof.
 
 ## Prompt to paste into a local agent
 

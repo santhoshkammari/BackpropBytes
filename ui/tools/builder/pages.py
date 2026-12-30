@@ -218,7 +218,7 @@ def home(site, cards):
 def graph_page(site):
     """graph.html"""
     gbody = ("<div class='gwrap'><div class='glegend'><h1>Knowledge graph</h1>Every part, section and page. Coloured dots are pages to read, grey dots are upcoming. "
-             "Scroll to zoom, drag to move, click a dot to open it.<br>" + report_link("Knowledge graph", "graph.html", "tools/build.py") + "</div><div id='graph' role='img' aria-label='The curriculum as a graph. The curriculum list beside it holds the same pages as links.'></div></div>"
+             "Scroll to zoom, drag to move, click a dot to open it.<br>" + report_link("Knowledge graph", "graph.html", "ui/tools/build.py") + "</div><div id='graph' role='img' aria-label='The curriculum as a graph. The curriculum list beside it holds the same pages as links.'></div></div>"
              f"<script src='graph-data.js?v={site.version}'></script><script src='assets/force-graph.min.js'></script><script src='graph.js?v={site.version}'></script>")
     site.write("graph.html", page(site, "Knowledge graph", gbody, 0, wide=True, url="graph.html",
                              desc="The whole BackpropBytes curriculum as one graph: every part, section and topic, and how they connect. Click a dot to open it."))
