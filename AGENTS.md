@@ -12,9 +12,33 @@ These are settled. Do not ask about them again and do not change them unless the
 3. **The front page is one laptop screen without scrolling:** a headline, one start button, the real knowledge graph (every part, section and page,
    with the names of the parts showing; a click on a dot opens it) and one tile for each part.
 4. **Every part has a home page that calms and motivates.** See "The home page of a part".
-5. **Simple first.** Nothing on a page may scare a reader or distract from the text. Easy words, short sentences, no hype.
-6. **The repo root stays clean.** What people read is in `content/`, everything else is in `ui/`. Do not add files or folders to the root.
-7. **Do not delete content.** Move it or improve it.
+5. **Every topic and every long read has four tabs: Concept, Technical, Hands-on, Interview.** Always these four, in this order, also when a tab is still empty.
+   See "The four tabs".
+6. **Simple first.** Nothing on a page may scare a reader or distract from the text. Easy words, short sentences, no hype.
+7. **The repo root stays clean.** What people read is in `content/`, everything else is in `ui/`. Do not add files or folders to the root.
+8. **Do not delete content.** Move it or improve it.
+
+## The four tabs
+A topic is one page with one address. Under its title the reader picks a tab:
+
+| Tab | What the reader gets | File |
+|---|---|---|
+| **Concept** | Everything about the idea: the problem, small numbers, pictures, the formula, why it works, when to use it. | `content/pages/NN.md` |
+| **Technical** | Code and everything technical: build it from scratch, cost, real systems, what goes wrong, the papers. | `content/pages/NN.technical.md` |
+| **Hands-on** | Simple examples, and a lot of them. Then small tasks with closed answers. | `content/pages/NN.hands-on.md` |
+| **Interview** | Interview-level questions with full answers, traps, trade-offs, the 30-second answer. | `content/pages/NN.interview.md` |
+
+- A long read works the same way: `content/book/chNN/MM-slug.md` is its Concept tab, `MM-slug.technical.md` and so on stand beside it.
+- **To fill a tab, add its file.** Nothing else changes: no list, no `tree.json`, no code. To see what is missing: `python ui/tools/tracker.py tabs 20`.
+- A tab with no file shows "Not written yet." Do not add empty files, counts or "coming soon".
+- One fact has one home. The other tabs link to it with `[Concept](#tab-concept)`, `[Technical](#tab-technical)`, `[Hands-on](#tab-hands-on)` or `[Interview](#tab-interview)`.
+- Everything that was on the site before the tabs is in Concept. Many of those lessons still hold code, tasks and interview questions there.
+  Leave them, unless you write the other tabs of that topic: then move them as "Move, then add" in `PLAN.md` says.
+- What goes in each tab, heading by heading: `ui/docs/TEMPLATE.md`.
+- Guides, deep dives, the syllabus and the home pages of the parts have no tabs.
+- The code is `tabs()` in `ui/tools/builder/pages.py` and `reveal()` in `ui/theme/site.js`. The names are `TABS` in `ui/tools/tree.py`.
+  An address such as `...html#tab-technical` opens a tab, and `...html#some-heading` opens the tab that holds the heading.
+  Heading ids are unique on the page: if Concept has `#sources`, the one in Technical is `#sources_1`.
 
 ## The home page of a part
 It works like the abstract of a research paper: after one screen the reader has the whole idea, knows why it is worth the time, and feels able to start.
@@ -44,12 +68,12 @@ its topics (`kind: "topic"`), long reads (`kind: "read"`) and guides (`kind: "gu
 - If you move a page, add its old URL to `MOVED` in `ui/tools/tree.py` so old links keep working.
 
 ## Researching a topic
-`PLAN.md` says how agents search the whole internet for one concept and condense it into one lesson.
+`PLAN.md` says how agents pick the next topic or missing tab, search the whole internet for one concept and condense it into the four tabs.
 
 ## Layout
 - `content/todos.md`: every topic (ID, part, section, task, status). Status here drives the site.
 - `content/parts/NN.md`: the overview on the home page of part NN, see "The home page of a part".
-- `content/pages/NN.md`: the lesson for topic ID NN, in `ui/docs/TEMPLATE.md` shape. Only done topics have one.
+- `content/pages/NN.md`: the Concept tab of topic ID NN, in `ui/docs/TEMPLATE.md` shape. Only done topics have one. The other tabs are the files beside it, see "The four tabs".
 - `content/progress.json`: how far each topic is (written, reviewed, merged, live). `ui/docs/TRACKER.md` is generated from it, see "The tracker".
 - `content/map.json`: topic ID -> deep-dive folders in `content/topics/` (the "Go deeper" links).
 - `content/topics/<folder>/report.md`: long deep-dive notes. Source material; do not reshape them. Diagrams may be inserted (see ui/docs/TEMPLATE.md, 2 to 6 per note) as long as no existing line changes.
@@ -76,7 +100,7 @@ its topics (`kind: "topic"`), long reads (`kind: "read"`) and guides (`kind: "gu
 - `404.html` is built for GitHub Pages and uses `<base>` so its links work at any missing address. Do not add `#` links to it.
 - Before pushing, run `make check`. It runs the tests in `ui/tests/`, `python ui/tools/build.py content /tmp/out`, `python ui/tools/check_diagrams.py content`,
   `python ui/tools/check_text.py /tmp/out` (lists, bare addresses, lost signs, working notes),
-  `python ui/tools/check_site.py /tmp/out` (links, anchors, page heads, contrast, names, no right sidebar, an overview for every part) and
+  `python ui/tools/check_site.py /tmp/out` (links, anchors, page heads, contrast, names, four tabs on every topic and long read, no right sidebar, an overview for every part) and
   `node ui/tools/check_search.js /tmp/out` (real searches); all must pass.
   If you have Chrome, also run `python ui/tools/check_width.py /tmp/out`: no page may scroll sideways at 360 px.
 - Give each call of `page()` its `url` and `source`: the sitemap, the link preview and the "report a mistake" link come from them.
@@ -89,28 +113,30 @@ its topics (`kind: "topic"`), long reads (`kind: "read"`) and guides (`kind: "gu
 - `[text](topic:NN)` links to a topic by ID. The build fails on an unknown ID.
 
 ## Finishing a topic
-Work through `ui/docs/TRACKER.md` from the first topic without a tick.
-1. **Write.** One agent writes `content/pages/NN.md` in `ui/docs/TEMPLATE.md` shape, from primary sources. Drafts and notes are leads to check, never proof.
+`PLAN.md` says which topic or tab is next. A new topic gets all four tabs, Concept first. A topic that is on the site gets the tabs that it misses.
+1. **Write.** One agent writes the files of the tabs in `ui/docs/TEMPLATE.md` shape, from primary sources. Drafts and notes are leads to check, never proof.
    If the topic has notes in `content/topics/<NNN-name>/report.md`, correct them too, and add the folder to `content/map.json`.
-2. **Review.** A different agent, which did not write the page, checks it against `ui/docs/REVIEW.md`. It opens the sources, runs the code and redoes the maths.
-   The page goes back to be fixed until every gate passes. No page is merged on the writer's word.
-3. **Merge.** Mark the topic `✅ Done` in `content/todos.md`, regenerate the tree, open one pull request for the topic. Merge it when the checks are green.
-4. **Live.** After the deploy, open the live page. Then record it: `python ui/tools/tracker.py live NN`.
+2. **Review.** A different agent, which did not write them, checks each new or changed tab against `ui/docs/REVIEW.md`. It opens the sources, runs the code and redoes the maths.
+   A tab goes back to be fixed until every gate passes. No tab is merged on the writer's word.
+3. **Merge.** For a new topic, mark it `✅ Done` in `content/todos.md` and regenerate the tree. For tabs of a topic that is on the site, only their files change.
+   Open one pull request for the topic. No agent merges its own lesson: the owner, or a reviewer that the owner chose, merges it when the checks are green.
+4. **Live.** After the deploy, open every tab on the live page. For a new topic, record it: `python ui/tools/tracker.py live NN`.
 
 ## The tracker
-`ui/docs/TRACKER.md` has one tick box for each topic. A tick means: written, reviewed, merged and seen live in the current template.
+`ui/docs/TRACKER.md` has one tick box for each topic. A tick means that its Concept tab is written, reviewed, merged and seen live.
+The other three tabs need no record: their file is there or not (`python ui/tools/tracker.py tabs`).
 It is generated. Do not edit it by hand: use `python ui/tools/tracker.py` (run it with no arguments for help), which updates `content/progress.json`.
 `content/todos.md` still decides what the site shows; `python ui/tools/tracker.py check` fails if the two disagree.
 
 ## The page template
-`ui/docs/TEMPLATE.md` is the shape of every lesson. It can change over time. When it does:
-1. Bring each `content/pages/NN.md` to the new template. Keep the facts, and check each one again before you keep it.
+`ui/docs/TEMPLATE.md` is the shape of every tab. It can change over time. When it does:
+1. Bring each file in `content/pages/` to the new template. Keep the facts, and check each one again before you keep it.
 2. If a part has no content yet, write it from primary sources. Do not make up facts and do not leave a TODO on a live page.
 3. Keep the `# title` line exactly as the task name in `content/todos.md`.
-4. Run `python ui/tools/check_lessons.py content/pages/NN.md --run`, then the build and the diagram check, then follow "Finishing a topic".
+4. Run `python ui/tools/check_lessons.py --run` on each file, then the build and the diagram check, then follow "Finishing a topic".
 
 ## Diagrams
-- Every page carries several diagrams. Rules, forms and the SVG classes are in `ui/docs/TEMPLATE.md` ("Diagrams").
+- Every Concept tab carries several diagrams, the other tabs where a picture helps. Rules, forms and the SVG classes are in `ui/docs/TEMPLATE.md` ("Diagrams").
 - Styles live in `ui/assets/diagrams.css` (theme variables only). Never put colors in an SVG.
 - Run `python ui/tools/check_diagrams.py content` before you commit; it must report 0 problems.
 

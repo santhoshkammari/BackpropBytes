@@ -9,8 +9,8 @@ It is one curriculum of 12 parts. Each part has sections, and each section holds
 
 | Kind | What it is | Where it lives on the site |
 |---|---|---|
-| Topic | A full lesson: a small example, the idea, hands-on code, interview questions, and the research paper. | `learn/NN-<name>.html` |
-| Long read | A full chapter-length note on the section's subject. | `notes/<name>.html` |
+| Topic | One concept in four tabs: Concept, Technical, Hands-on, Interview. | `learn/NN-<name>.html` |
+| Long read | A full chapter-length note on the section's subject, with the same four tabs. | `notes/<name>.html` |
 | Guide | A complete deep dive into one system, read from its code (first one: vLLM). | `vllm/...` |
 
 Topics also link to their own **deep dives** (`topics/...`): the full study notes behind each lesson.
@@ -37,6 +37,8 @@ It also has a full syllabus page that lists every subtopic.
 
 - **Front page:** one screen with a start button, the knowledge graph and the 12 parts.
 - **Sidebar:** the part you are in, with its sections, topics, long reads and guides. A topic with no page yet is plain text.
+- **Four tabs** on every topic and long read: **Concept** (the idea), **Technical** (code, cost, real systems, papers), **Hands-on** (many simple examples)
+  and **Interview** (questions with answers). A tab that nobody has written yet says so.
 - **Search:** press `/` anywhere and type. It looks in titles and in the text of every lesson, long read, guide page and deep dive.
 - **Knowledge graph:** `graph.html` draws the whole curriculum. Click a dot to open it.
 - **Previous / Next** at the bottom of every page follow one reading order through the whole site.
@@ -48,7 +50,7 @@ It also has a full syllabus page that lists every subtopic.
 ```
 content/     everything that you read on the site, in markdown
 ui/          everything that turns it into the site
-PLAN.md      how agents research one concept on the whole internet and condense it
+PLAN.md      how agents research one concept on the whole internet and write its four tabs
 AGENTS.md    rules for agents that add or update pages
 Makefile     the commands: make setup, serve, check
 ```
@@ -70,12 +72,13 @@ Inside `content/`:
 ```
 todos.md            every topic: ID, part, section, task, status (drives the site)
 parts/NN.md         the overview on the home page of part NN
-pages/NN.md         the lesson for topic NN, in ui/docs/TEMPLATE.md shape
+pages/NN.md         the Concept tab of topic NN, in ui/docs/TEMPLATE.md shape
+pages/NN.<tab>.md   its other tabs: NN.technical.md, NN.hands-on.md, NN.interview.md
 progress.json       how far each topic is; ui/docs/TRACKER.md is generated from it
 map.json            topic ID -> its deep-dive folders in topics/
 topics/<folder>/    deep-dive notes (report.md)
 syllabus/NN.md      full syllabus outline for part NN
-book/chNN/*.md      long reads
+book/chNN/*.md      long reads, with their other tabs in the same way
 deepdives/<name>/   guides (vllm/ is the first)
 placement.json      which section each long read and guide belongs to (hand-edited)
 tree.json           the mapping tree: generated, never edited by hand
@@ -90,7 +93,7 @@ tracker.py          updates progress.json and ui/docs/TRACKER.md
 check_diagrams.py   checks the SVG diagrams in the markdown
 check_lessons.py    checks the shape of a lesson and runs its code
 check_text.py       checks the text of the built pages: lists, bare addresses, lost signs, working notes
-check_site.py       checks the built site: links, page heads, sitemap, contrast, names
+check_site.py       checks the built site: links, tabs, page heads, sitemap, contrast, names
 check_search.js     searches the built site for real words (needs only Node)
 check_width.py      opens every built page in Chrome at 360 px and finds sideways scrolling
 ```
@@ -114,7 +117,8 @@ This is the default for every page, and `AGENTS.md` requires it.
 ## Add or update pages
 
 1. Read `content/tree.json` to see where the page belongs.
-2. **A topic:** follow "Finishing a topic" in `AGENTS.md`: write the lesson in `ui/docs/TEMPLATE.md` shape, have another agent review it against `ui/docs/REVIEW.md`, merge it, then check it live.
+2. **A topic:** follow "Finishing a topic" in `AGENTS.md`: write its tabs in `ui/docs/TEMPLATE.md` shape, have another agent review them against `ui/docs/REVIEW.md`, merge, then check them live.
+   To fill an empty tab, add its file beside the Concept file. `python ui/tools/tracker.py tabs` lists the pages that miss one.
 3. **A long read:** add `content/book/chNN/MM-slug.md` and give it a line in `content/placement.json`.
 4. **A guide:** follow `ui/docs/DEEPDIVE.md`, then give it a line under `"guides"` in `content/placement.json`.
 5. Run `python ui/tools/tree.py content` and `python ui/tools/check_diagrams.py content`, and commit `content/tree.json` with your change.

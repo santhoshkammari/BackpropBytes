@@ -1,4 +1,5 @@
 import json, os, sys, tempfile, unittest
+from types import SimpleNamespace
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
@@ -6,6 +7,7 @@ sys.path.insert(0, os.path.join(ROOT, "tools"))
 import tree
 from builder.layout import short, size_svgs
 from builder.notes import study_log
+from builder.pages import tabs
 from builder.search import search_index, words
 from builder.site import THEME
 from builder.text import lift_fences, link_names, list_breaks
@@ -59,6 +61,19 @@ class Layout(unittest.TestCase):
 
     def test_the_theme_files_are_there(self):
         self.assertEqual({"style.css", "site.js", "graph.js", "search.js"} - set(os.listdir(THEME)), set())
+
+
+class Tabs(unittest.TestCase):
+    def test_a_written_tab_an_empty_tab_and_no_id_twice(self):
+        with tempfile.TemporaryDirectory() as d:
+            os.makedirs(os.path.join(d, "content", "pages"))
+            with open(os.path.join(d, "content", "pages", "01.technical.md"), "w", encoding="utf-8") as f:
+                f.write("# Title\n\n## Sources\n\nText.\n")
+            h = tabs(SimpleNamespace(src=os.path.join(d, "content"), by_id={}), "content/pages/01.md", '<article><h2 id="sources">Sources</h2></article>')
+        self.assertEqual(h.count("<section class='tab'"), 4)
+        self.assertEqual(h.count("Not written yet."), 2)
+        self.assertIn('<h2 id="sources_1">Sources</h2>\n<p>Text.</p>', h)
+        self.assertNotIn("Title", h)
 
 
 class Tree(unittest.TestCase):
