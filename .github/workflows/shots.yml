@@ -3,7 +3,7 @@ on:
   push:
     branches: [one-screen-home-shots]
 permissions:
-  contents: read
+  contents: write
 jobs:
   shots:
     runs-on: ubuntu-latest
@@ -14,8 +14,7 @@ jobs:
           python-version: "3.12"
       - run: pip install -r ui/requirements.txt playwright
       - run: python ui/tools/build.py content _site
-      - run: python tmp/shots.py
-      - uses: actions/upload-artifact@v4
-        with:
-          name: shots
-          path: shots
+      - run: for s in small laptop big short tablet phone tiny; do python tmp/shots.py $s & done; wait; cat shots/log-*
+      - run: |
+          git config user.name shots && git config user.email shots@localhost
+          git add -f shots && git commit -qm "Temporary: pictures" && git push
