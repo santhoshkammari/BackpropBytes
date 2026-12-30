@@ -222,7 +222,7 @@ def not_found(site):
     """404.html: GitHub Pages serves it at any missing address, so every link is pinned to the site root with <base>."""
     base = re.sub(r"^https?://[^/]+", "", site.address) or "/"
     nf = page(site, "Page not found", "<h1>Page not found</h1><p class='muted'>This address is not on the site. It may have moved when the "
-              "curriculum was reorganised.</p><p>Try the search box at the top, or go to the <a href='index.html'>home page</a>, the "
+              "curriculum was reorganised.</p><p>Try the search box in the sidebar, or go to the <a href='index.html'>home page</a>, the "
               "<a href='index.html#parts'>twelve parts</a> or the <a href='library.html'>deep dives</a>.</p>",
               0, [("Home", "index.html"), ("Not found", None)])
     nf = nf.replace('<a class="skip" href="#main">skip to content</a>', "")  # "#main" would point at the home page under <base>
