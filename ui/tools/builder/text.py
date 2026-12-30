@@ -2,6 +2,7 @@
 import html, re, sys
 
 import markdown
+from markdown.extensions.toc import slugify, unique
 
 
 def lift_fences(text):
@@ -139,11 +140,12 @@ def topic_href(site, m):
     return 'href="../%s"' % (t["url"] or "%s#t%d" % (site.part_url[t["part"]], t["id"]))
 
 
-def md_html(site, text):
-    """Markdown -> HTML, with the clean-up above, maths, topic links and Mermaid drawings."""
+def md_html(site, text, taken=()):
+    """Markdown -> HTML, with the clean-up above, maths, topic links and Mermaid drawings. taken: ids that the page has already."""
+    taken = set(taken)
     text = link_names(list_breaks(lift_fences(text))).replace("<details>", '<details markdown="1">')
     h = markdown.markdown(text, extensions=["fenced_code", "tables", "sane_lists", "md_in_html", "toc"],
-                          extension_configs={"toc": {"permalink": False}})
+                          extension_configs={"toc": {"permalink": False, "slugify": lambda s, sep: unique(slugify(s, sep), taken)}})
     # Math (drawn in the browser by assets/katex): a ```math fence is a block, $`x`$ is inline.
     # Both sit in code, so markdown leaves _ * and \\ alone. GitHub shows the same syntax.
     h = re.sub(r'<pre><code class="language-math">(.*?)</code></pre>', r'<div class="math">\1</div>', h, flags=re.S)

@@ -1,7 +1,7 @@
 """The pages of the site, one function for each kind. build.py calls them in the order of this file."""
 import os, re
 
-from tree import slug
+from tree import TABS, slug, tab_file
 
 from .data import TILES
 from .layout import crumbs_for, esc, page, pn, pn_for, report_link
@@ -14,20 +14,37 @@ def plain_part(p):
     return re.sub(r"^\d+\s+", "", p)
 
 
+def tabs(site, source, concept):
+    """The four tabs of a topic or a long read. `concept` is the HTML of the first one, the others are read from the files beside `source`.
+    The address says which tab is open (#tab-technical); without JavaScript all four stand below each other."""
+    links, out = "", ""
+    for tab in TABS:
+        i, f = "tab-" + tab.lower(), os.path.join(os.path.dirname(site.src), tab_file(source, tab))
+        links += f"<a href='#{i}'{'' if out else ' aria-current=true'}>{tab}</a>"
+        if not out:
+            body = concept
+        elif os.path.isfile(f):
+            with open(f, encoding="utf-8") as text:  # a heading id that an earlier tab has gets a number: no id twice on a page
+                body = "<article>" + md_html(site, re.sub(r"^#\s+.+\n", "", text.read(), count=1), re.findall(r'\bid=["\']([^"\']+)', out)) + "</article>"
+        else:
+            body = "<p class='muted'>Not written yet.</p>"
+        out += f"<section class='tab' id='{i}' aria-label='{tab}'>" + (f"<noscript><h2>{tab}</h2></noscript>" if out else "") + body + "</section>"
+    return f"<nav class='tabs' aria-label='Tabs of this topic'>{links}</nav>{out}"
+
+
 def lessons(site):
     """content/pages/NN.md -> learn/"""
     for t in site.done_pages:
         body_md = re.sub(r"^#\s+.+\n", "", t["page"], count=1)
         p, s = t["part"], t["section"]
-        b = [f"<h1>{esc(t['task'])}</h1>",
-             "<article>" + fold_sections(md_html(site, body_md)) + "</article>"]
+        source, b = "content/pages/%02d.md" % t["id"], ["<article>" + fold_sections(md_html(site, body_md)) + "</article>"]
         ds = site.dives_of.get(t["id"], [])
         if ds:
             b.append("<h2 id='go-deeper'>Go deeper</h2><p class='muted'>Full study notes behind this page.</p><ul class='rows'>")
             b += [f"<li><a href='../{d['url']}'>{esc(d['title'])}</a></li>" for d in ds]
             b.append("</ul>")
-        b.append(pn_for(site, t["url"]))
-        site.write(t["url"], page(site, t["task"], "".join(b), 1, crumbs_for(site, p, s), url=t["url"], source="content/pages/%02d.md" % t["id"]))
+        body = f"<h1>{esc(t['task'])}</h1>" + tabs(site, source, "".join(b)) + pn_for(site, t["url"])
+        site.write(t["url"], page(site, t["task"], body, 1, crumbs_for(site, p, s), url=t["url"], source=source))
 
 
 def long_reads(site):
@@ -35,8 +52,8 @@ def long_reads(site):
     for r in site.reads:
         p, s = r["part"], r["section"]
         body = re.sub(r"^#\s+.+\n", "", r["text"], count=1)
-        b = [f"<h1>{esc(r['title'])}</h1>", "<article>" + md_html(site, body) + "</article>", pn_for(site, r["url"])]
-        site.write(r["url"], page(site, r["title"], "".join(b), 1, crumbs_for(site, p, s), url=r["url"], source=r["source"]))
+        body = f"<h1>{esc(r['title'])}</h1>" + tabs(site, r["source"], "<article>" + md_html(site, body) + "</article>") + pn_for(site, r["url"])
+        site.write(r["url"], page(site, r["title"], body, 1, crumbs_for(site, p, s), url=r["url"], source=r["source"]))
 
 
 def link_refs(h, href):

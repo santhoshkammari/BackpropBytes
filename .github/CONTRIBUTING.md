@@ -8,7 +8,8 @@
 3. Run `make setup` once, then `make check`.
 4. Open a pull request that says what was wrong and how you know.
 
-**You want to write a lesson.** Take a topic without a tick from [ui/docs/TRACKER.md](../ui/docs/TRACKER.md). Follow [ui/docs/TEMPLATE.md](../ui/docs/TEMPLATE.md).
+**You want to write.** Every topic has four tabs: Concept, Technical, Hands-on and Interview. Fill an empty one: `python ui/tools/tracker.py tabs` lists them.
+Or take a topic without a tick from [ui/docs/TRACKER.md](../ui/docs/TRACKER.md). Follow [ui/docs/TEMPLATE.md](../ui/docs/TEMPLATE.md).
 Somebody else reviews it with [ui/docs/REVIEW.md](../ui/docs/REVIEW.md) before it is merged.
 
 **You want to change the site itself.** The look is in `ui/theme/`. The build code is in `ui/tools/builder/`, one file for each job, with tests in `ui/tests/`.

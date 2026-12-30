@@ -8,13 +8,15 @@ Usage: python ui/tools/check_site.py _site
 - sitemap.xml lists exactly the published pages
 - text and focus colours have enough contrast in both themes (WCAG 2.2: 4.5 to 1 for text, 3 to 1 for the focus ring and the dots of the graph)
 - the front page links every part and shows the graph; the sidebar puts pages to read before topics with no page yet
-- nothing stands to the right of the text; the home page of each part has its overview: a picture, why, goal, outcomes
+- every topic and long read has its four tabs; nothing stands to the right of the text; the home page of each part has its overview: a picture, why, goal, outcomes
 - no id is used twice, no link sits inside a <summary> or an <svg>, every input, button and nav has a name
 """
 import json, os, re, sys
 from collections import Counter
 from html.parser import HTMLParser
 from urllib.parse import parse_qs, unquote, urlsplit
+
+from tree import TABS
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 VOID = set("area base br col embed hr img input link meta source track wbr".split())
@@ -142,6 +144,8 @@ def order(site):
     for p in nav:
         body = read(p["u"])
         bad += ["%s: no %s in its overview" % (p["u"], x) for x in ('<figure class="dg">', 'id="why-it-matters"', 'id="goal"', 'id="outcomes"') if x not in body]
+    bad += ["%s: the tabs are not %s" % (it[2], ", ".join(TABS)) for p in nav for _, items in p["s"] for it in items
+            if it[2] and it[3] != "guide" and re.findall(r"<section class='tab' id='tab-([\w-]+)'", read(it[2])) != [x.lower() for x in TABS]]
     return bad + ["sidebar: %s: a topic with no page stands before a page to read" % title for p in nav for title, items in p["s"]
                   if any(b[2] and not a[2] for a, b in zip(items, items[1:]))]
 

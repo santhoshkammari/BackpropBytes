@@ -29,16 +29,20 @@ if(side){
   part.s.map(function(s){return '<details'+(s[1].some(has)?' open':'')+'><summary>'+e(s[0])+'</summary><ul>'+s[1].map(function(t){
    return '<li>'+(t[4]?'<details'+(has(t)?' open':'')+'><summary>'+e(t[1])+'</summary><ul>'+[['Overview',t[2]]].concat(t[4]).map(function(x){return '<li>'+link(x[1],x[0])+'</li>'}).join('')+'</ul></details>':
     t[2]?link(t[2],t[1]):'<span>'+e(t[1])+'</span>')+'</li>'}).join('')+'</ul></details>'}).join('');
- var c=side.querySelector('.cur');if(c){if(at)c.setAttribute('aria-current','true');c.scrollIntoView({block:'center'})}
+ var c=side.querySelector('.cur');if(c){if(at)c.setAttribute('aria-current','true');side.scrollTop=c.offsetTop-side.clientHeight/2}
  var m=document.getElementById('menu'),isOpen=function(){return document.body.classList.contains('navopen')};
  var nav=function(o){document.body.classList.toggle('navopen',o);m.setAttribute('aria-expanded',o)};
  m.addEventListener('click',function(){nav(!isOpen())});
  document.addEventListener('keydown',function(ev){if(ev.key==='Escape'&&isOpen()){nav(false);m.focus()}});
  side.addEventListener('click',function(ev){if(ev.target.closest('a'))nav(false)});
 }
-/* ---- an address that ends in #place opens the closed list that the place is in ---- */
-function reveal(){var t=document.querySelector(':target'),d=t&&t.closest('details');if(d){d.open=true;t.scrollIntoView()}}
-addEventListener('load',reveal);addEventListener('hashchange',reveal);
+/* ---- an address that ends in #place opens the tab and the closed list that the place is in; with no place, the first tab ---- */
+var tabs=document.querySelectorAll('.tab');
+function reveal(ev){var t=document.getElementById(location.hash.slice(1)),d=t&&t.closest('details'),on=t?t.closest('.tab'):tabs[0];
+ if(on)tabs.forEach(function(x){x.classList.toggle('off',x!==on);var a=document.querySelector('.tabs a[href="#'+x.id+'"]');
+  if(x===on)a.setAttribute('aria-current','true');else a.removeAttribute('aria-current')});
+ if(d)d.open=true;if(t&&(d||ev&&on))t.scrollIntoView()}
+reveal();addEventListener('popstate',reveal);
 /* ---- say a short message to a screen reader ---- */
 var live=document.createElement('div');live.className='vh';live.setAttribute('role','status');document.body.appendChild(live);
 /* ---- copy button on code ---- */

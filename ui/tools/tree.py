@@ -22,6 +22,15 @@ Inputs (all under content/):
 import glob, html, json, os, re, sys
 
 
+# The four tabs of every topic and long read. X.md is the Concept tab, and the others are the files beside it:
+# X.technical.md, X.hands-on.md and X.interview.md. A tab with no file yet says so on the page.
+TABS = ["Concept", "Technical", "Hands-on", "Interview"]
+
+
+def tab_file(source, tab):
+    return source if tab == "Concept" else "%s.%s.md" % (source[:-3], tab.lower())
+
+
 def slug(s):
     return re.sub(r"[^a-zA-Z0-9]+", "-", s).strip("-").lower() or "x"
 
@@ -124,6 +133,8 @@ def load(SRC):
         chap_short[ch] = re.sub(r"^Chapter\s+\d+:\s*", "", full)
         for f in sorted(glob.glob(os.path.join(d, "[0-9][0-9]-*.md"))):
             stem = os.path.basename(f)[:-3]
+            if "." in stem:
+                continue  # another tab of the same long read
             key = "%s/%s" % (ch, stem)
             where = pl["reads"].get(key)
             if not where:

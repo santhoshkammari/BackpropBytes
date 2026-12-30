@@ -79,6 +79,12 @@ ul.rows li.up>span,ul.rows li.up .n{color:var(--mut)}
 .btn{display:inline-flex;align-items:center;gap:.5em;font:500 16px/1 var(--mono);padding:14px 24px 15px;border-radius:999px;border:1px solid var(--accent);background:var(--accent);color:var(--on-accent);text-decoration:none;transition:background-color .2s,color .2s,border-color .2s}
 .btn:hover{background:var(--fg);border-color:var(--fg);color:var(--bg)}
 .note{border:1px solid var(--faint);border-left:3px solid var(--rule);border-radius:6px;padding:12px 16px;background:var(--band);font-size:13px}
+/* the four tabs of a topic. A closed tab keeps its width, so that its diagrams and maths are drawn at the right size. */
+.tabs{display:flex;border-bottom:1px solid var(--mark);margin:22px 0 0}
+.tabs a{padding:10px 20px;margin-bottom:-1px;border-bottom:3px solid transparent;color:var(--mut);text-decoration:none}
+.tabs a:hover{color:var(--ink)}.tabs a[aria-current]{color:var(--fg);border-color:var(--rule)}
+.tab{display:flow-root;scroll-margin-top:100vh}.tab>.muted{margin:32px 0}.tab.off{visibility:hidden;height:0;overflow:hidden}
+@media (max-width:520px){.tabs a{flex:auto;padding:10px 0;text-align:center;font-size:13px}}
 /* article */
 article{font-size:15px;line-height:1.7;overflow-wrap:break-word}
 article pre{background:var(--band);border:1px solid var(--faint);border-radius:6px;padding:14px 16px;overflow-x:auto;font-size:13px;line-height:1.5}
