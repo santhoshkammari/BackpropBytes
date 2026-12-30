@@ -15,7 +15,6 @@ These are settled. Do not ask about them again and do not change them unless the
 5. **Simple first.** Nothing on a page may scare a reader or distract from the text. Easy words, short sentences, no hype.
 6. **The repo root stays clean.** What people read is in `content/`, everything else is in `ui/`. Do not add files or folders to the root.
 7. **Do not delete content.** Move it or improve it.
-8. **Little code.** The owner reviews every line. Remove before you add, reuse what is there, and add no framework.
 
 ## The home page of a part
 It works like the abstract of a research paper: after one screen the reader has the whole idea, knows why it is worth the time, and feels able to start.
