@@ -109,7 +109,7 @@ def page(site, title, body, depth, crumbs=None, toc=True, wide=False, home=False
 <link rel="stylesheet" href="{up}style.css?v={site.version}"><link rel="stylesheet" href="{up}assets/diagrams.css?v={site.version}">{f'<link rel="stylesheet" href="{up}assets/katex/katex.min.css">' if 'class="math"' in body else ''}</head>
 <body><a class="skip" href="#main">skip to content</a><header class="top"><div class="in">{'' if home else '<button class="menu" id="menu" aria-controls="side" aria-expanded="false">menu</button>'}
 <a class="brand" href="{up}index.html">backprop<span>bytes</span></a>
-<div class="sbox"><input id="q" maxlength="200" placeholder="search  ( / )" aria-label="Search" autocomplete="off"><div class="sres" id="sres"></div></div>
+<div class="sbox"><input id="q" maxlength="200" placeholder="search" aria-label="Search" autocomplete="off"><div class="sres" id="sres"></div></div>
 <button class="theme" id="theme" aria-label="Switch to light theme"><i></i></button></div></header>
 <div class="layout{kind}">{'' if home else '<nav id="side" aria-label="Curriculum"></nav>'}{main}{'' if kind else '<nav id="toc" aria-label="On this page"></nav>'}</div>
 <script src="{up}data.js?v={site.version}"></script><script src="{up}site.js?v={site.version}"></script>{MERMAID.format(up=up) if 'class="mermaid"' in body else ''}{MATH.format(up=up) if 'class="math"' in body else ''}</body></html>"""
