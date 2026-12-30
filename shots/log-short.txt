@@ -1,0 +1,2 @@
+short dark home [585, 585, 1280, 1280]
+short light home [585, 585, 1280, 1280]

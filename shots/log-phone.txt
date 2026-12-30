@@ -1,0 +1,6 @@
+phone dark home [954, 844, 390, 390]
+phone dark lesson [3760, 844, 390, 390]
+phone dark part [3587, 844, 390, 390]
+phone dark empty [3758, 844, 390, 390]
+phone dark missing [844, 844, 390, 390]
+phone light home [954, 844, 390, 390]

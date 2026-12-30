@@ -1,0 +1,6 @@
+small dark home [633, 633, 1366, 1366]
+small dark lesson [3744, 633, 1366, 1366]
+small dark part [3704, 633, 1366, 1366]
+small dark empty [3725, 633, 1366, 1366]
+small dark missing [635, 633, 1366, 1366]
+small light home [633, 633, 1366, 1366]
