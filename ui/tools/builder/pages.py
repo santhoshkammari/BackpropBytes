@@ -1,9 +1,10 @@
 """The pages of the site, one function for each kind. build.py calls them in the order of this file."""
-import re
+import os, re
 
 from tree import slug
 
-from .layout import crumbs_for, esc, page, pn, pn_for, report_link, short
+from .data import TILES
+from .layout import crumbs_for, esc, page, pn, pn_for, report_link
 from .notes import study_log
 from .text import fold_sections, md_html
 
@@ -11,10 +12,6 @@ from .text import fold_sections, md_html
 def plain_part(p):
     # "05 Deep Learning" -> "Deep Learning"
     return re.sub(r"^\d+\s+", "", p)
-
-
-# The names of the parts on the front page, in order.
-TILES = ["Python", "Algorithms", "Maths", "Classical ML", "Deep learning", "Transformers", "Vision", "NLP", "LLMs", "Agents", "Search and RAG", "MLOps"]
 
 
 def lessons(site):
@@ -73,7 +70,7 @@ def guides(site):
         for x in [g["overview"]] + g["sections"]:
             h = md_html(site, x["text"])
             h = re.sub(r"<(/?)h([1-5])", lambda m: f"<{m.group(1)}h{int(m.group(2)) + 1}", h)
-            h = re.sub(r'<h([3-6]) id="[^"]*"', r"<h\1", h)  # keep only section titles in the toc
+            h = re.sub(r'<h([3-6]) id="[^"]*"', r"<h\1", h)  # only the section titles keep an id: no id twice on a page
             h = re.sub(r'<h2 id="[^"]*"', f'<h2 id="s{x["num"]}"', h, count=1)
             out.append("<article>" + link_refs(h, anchor_href) + "</article><hr>")
         site.write(g["all_url"], page(site, g["title"] + ": whole guide", "".join(out), 1, gc + [("Whole guide", None)], url=g["all_url"], source=g["source"],
@@ -124,14 +121,19 @@ def syllabuses(site):
 
 
 def parts(site):
-    """content/todos.md -> parts/"""
+    """content/parts/NN.md, then the sections of content/todos.md as closed lists -> parts/"""
     for pi, p in enumerate(site.parts):
-        ts = [t for t in site.topics if t["part"] == p]
-        b = [f"<h1>{esc(p)}</h1>"]
+        source = f"parts/{p[:2]}.md"
+        with open(os.path.join(site.src, source), encoding="utf-8") as f:
+            b = [f"<h1>{esc(p)}</h1><article class='part'>{md_html(site, f.read())}</article>"]
+        first = next((x["url"] for s in site.sections_of[p] for x in site.topics_in(p, s, True) + site.reads_in(p, s) + site.guides_in(p, s)), None)
+        if first:
+            b.append(f"<a class='btn' href='../{first}'>Start reading</a>")
+        b.append("<h2 id='topics'>Topics</h2>")
         if p in site.syllabus:
-            b.append(f"<p class='muted'><a href='../{site.syllabus[p]['url']}'>full syllabus</a></p>")
+            b.append(f"<p class='muted'>Open a section to see what is in it. <a href='../{site.syllabus[p]['url']}'>Full syllabus</a></p>")
         for s in site.sections_of[p]:
-            b.append(f"<h2 id='{slug(s)}'>{esc(s)}</h2><ul class='rows'>")
+            b.append(f"<details class='sec' id='{slug(s)}'><summary>{esc(s)}</summary><ul class='rows'>")
 
             def topic_row(t):
                 inner = f"<span class='n'>{t['id']}</span><span>{esc(t['task'])}</span>"
@@ -144,27 +146,32 @@ def parts(site):
             for g in site.guides_in(p, s):
                 b.append(f"<li id='{g['id']}'><a href='../{g['url']}'><span class='n'>guide</span><span>{esc(g['title'])}</span></a></li>")
             b += [topic_row(t) for t in site.topics_in(p, s, False)]
-            b.append("</ul>")
+            b.append("</ul></details>")
         ex = [d for d in site.dives if d["part"] == p and not d["topic"]]
         if ex:
-            b.append("<h2 id='deep-dives'>Deep dives</h2><ul class='rows'>")
+            b.append("<details class='sec' id='deep-dives'><summary>Deep dives</summary><ul class='rows'>")
             b += [f"<li><a href='../{d['url']}'>{esc(d['title'])}</a></li>" for d in ex]
-            b.append("</ul>")
+            b.append("</ul></details>")
         prev = (site.parts[pi - 1], site.part_url[site.parts[pi - 1]]) if pi else None
         nxt = (site.parts[pi + 1], site.part_url[site.parts[pi + 1]]) if pi + 1 < len(site.parts) else None
         b.append(pn(prev, nxt, 1))
-        site.write(site.part_url[p], page(site, p, "".join(b), 1, [("Home", "index.html"), (p, None)], url=site.part_url[p], source="content/todos.md",
-                                desc=short(f"{plain_part(p)}: {len(ts)} topics in {len(site.sections_of[p])} sections. " + "; ".join(site.sections_of[p]))))
+        site.write(site.part_url[p], page(site, p, "".join(b), 1, [("Home", "index.html"), (p, None)], url=site.part_url[p], source="content/" + source))
+
+
+def graph(site):
+    """The knowledge graph, drawn by ui/theme/graph.js: on the front page and on graph.html."""
+    return ("<div id='graph' role='img' aria-label='The curriculum as a graph. The lists of the parts hold the same pages as links.'></div>"
+            f"<script src='graph-data.js?v={site.version}'></script><script src='assets/force-graph.min.js'></script><script src='graph.js?v={site.version}'></script>")
 
 
 def home(site):
-    """index.html: one screen that does not scroll on a laptop. The graph is drawn by site.js."""
+    """index.html: one screen that does not scroll on a laptop. The graph is the one of graph.html."""
     tiles = "".join(f"<a href='{site.part_url[p]}'><small>{p[:2]}</small>{name}</a>" for p, name in zip(site.parts, TILES, strict=True))
     body = ("<section class='mast'><div><h1>AI from zero to hero, one topic at a time.</h1>"
             f"<a class='btn' href='{site.done_pages[0]['url']}'>Start learning</a></div>"
-            "<a class='fig' href='graph.html' aria-label='Open the knowledge graph'><canvas id='bg' aria-hidden='true'></canvas></a></section>"
-            f"<nav class='tiles' id='parts' aria-label='Parts'>{tiles}</nav><script src='graph-data.js?v={site.version}'></script>")
-    site.write("index.html", page(site, "Home", body, 0, toc=False, home=True, url="index.html",
+            f"<div class='fig'>{graph(site)}<p>click a dot to open it · <a href='graph.html'>full graph</a></p></div></section>"
+            f"<nav class='tiles' id='parts' aria-label='Parts'>{tiles}</nav>")
+    site.write("index.html", page(site, "Home", body, 0, home=True, url="index.html",
                              desc=f"Learn AI from zero to hero, one topic at a time: {len(site.topics)} topics in {len(site.parts)} parts, from Python to LLMs, "
                                   "agents and MLOps. Each lesson climbs from a small example to the research paper."))
 
@@ -172,8 +179,7 @@ def home(site):
 def graph_page(site):
     """graph.html"""
     gbody = ("<div class='gwrap'><div class='glegend'><h1>Knowledge graph</h1>Every part, section and page. A grey dot has no page yet. "
-             "Scroll to zoom, drag to move, click a dot to open it.<br>" + report_link("Knowledge graph", "graph.html", "ui/tools/build.py") + "</div><div id='graph' role='img' aria-label='The curriculum as a graph. The curriculum list beside it holds the same pages as links.'></div></div>"
-             f"<script src='graph-data.js?v={site.version}'></script><script src='assets/force-graph.min.js'></script><script src='graph.js?v={site.version}'></script>")
+             "Scroll to zoom, drag to move, click a dot to open it.<br>" + report_link("Knowledge graph", "graph.html", "ui/tools/build.py") + "</div>" + graph(site) + "</div>")
     site.write("graph.html", page(site, "Knowledge graph", gbody, 0, wide=True, url="graph.html",
                              desc="The whole BackpropBytes curriculum as one graph: every part, section and topic, and how they connect. Click a dot to open it."))
 
@@ -201,7 +207,7 @@ def not_found(site):
     nf = page(site, "Page not found", "<h1>Page not found</h1><p class='muted'>This address is not on the site. It may have moved when the "
               "curriculum was reorganised.</p><p>Try the search box at the top, or go to the <a href='index.html'>home page</a>, the "
               "<a href='index.html#parts'>twelve parts</a> or the <a href='library.html'>deep dives</a>.</p>",
-              0, [("Home", "index.html"), ("Not found", None)], toc=False)
+              0, [("Home", "index.html"), ("Not found", None)])
     nf = nf.replace('<a class="skip" href="#main">skip to content</a>', "")  # "#main" would point at the home page under <base>
     site.write("404.html", nf.replace('<meta charset="utf-8">', f'<meta charset="utf-8"><base href="{base}"><meta name="robots" content="noindex">', 1))
 

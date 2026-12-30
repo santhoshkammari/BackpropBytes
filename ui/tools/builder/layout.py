@@ -81,7 +81,7 @@ def report_link(title, url, source):
     return f'<a class="report" href="{esc(REPO + "/issues/new?" + urlencode({k: v for k, v in q.items() if v}, quote_via=quote))}">report a mistake on this page</a>'
 
 
-def page(site, title, body, depth, crumbs=None, toc=True, wide=False, home=False, url=None, desc=None, source="", nav=None):
+def page(site, title, body, depth, crumbs=None, wide=False, home=False, url=None, desc=None, source="", nav=None):
     """The one page shell: every page of the site is built here."""
     # url: the address of the page from the site root. A page without one (404) stays out of the sitemap.
     # source: the file in the repo that holds its text (for the "report a mistake" link).
@@ -90,7 +90,6 @@ def page(site, title, body, depth, crumbs=None, toc=True, wide=False, home=False
     desc = desc or describe(title, body)
     meta = f'<meta name="description" content="{esc(desc)}">\n' + (head_meta(site, "BackpropBytes" if home else title, desc, url, home) if url else "")
     body = size_svgs(body)
-    kind = " home" if home else " notoc" if wide or not toc else ""
     cr = ""
     if crumbs:
         cr = '<div class="crumb">' + " › ".join(
@@ -111,7 +110,7 @@ def page(site, title, body, depth, crumbs=None, toc=True, wide=False, home=False
 <a class="brand" href="{up}index.html">backprop<span>bytes</span></a>
 <div class="sbox"><input id="q" maxlength="200" placeholder="search" aria-label="Search" autocomplete="off"><div class="sres" id="sres"></div></div>
 <button class="theme" id="theme" aria-label="Switch to light theme"><i></i></button></div></header>
-<div class="layout{kind}">{'' if home else '<nav id="side" aria-label="Curriculum"></nav>'}{main}{'' if kind else '<nav id="toc" aria-label="On this page"></nav>'}</div>
+<div class="layout{' home' if home else ''}">{'' if home else '<nav id="side" aria-label="Curriculum"></nav>'}{main}</div>
 <script src="{up}data.js?v={site.version}"></script><script src="{up}site.js?v={site.version}"></script>{MERMAID.format(up=up) if 'class="mermaid"' in body else ''}{MATH.format(up=up) if 'class="math"' in body else ''}</body></html>"""
 
 

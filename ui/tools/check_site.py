@@ -7,7 +7,8 @@ Usage: python ui/tools/check_site.py _site
 - every page has one title, one h1, a description, link preview tags and a filled "report a mistake" link
 - sitemap.xml lists exactly the published pages
 - text and focus colours have enough contrast in both themes (WCAG 2.2: 4.5 to 1 for text, 3 to 1 for the focus ring and the dots of the graph)
-- the front page links every part; the sidebar puts pages to read before topics with no page yet
+- the front page links every part and shows the graph; the sidebar puts pages to read before topics with no page yet
+- nothing stands to the right of the text; the home page of each part has its overview: a picture, why, goal, outcomes
 - no id is used twice, no link sits inside a <summary> or an <svg>, every input, button and nav has a name
 """
 import json, os, re, sys
@@ -133,10 +134,14 @@ def data_links(site):
 
 
 def order(site):
-    """The front page links every part, and the sidebar puts pages to read first."""
+    """The front page links every part and shows the graph, each part has its overview, and the sidebar puts pages to read first."""
     read = lambda f: open(os.path.join(site, f), encoding="utf-8").read()
     home, nav = read("index.html"), json.JSONDecoder().raw_decode(read("data.js")[8:])[0]
     bad = ["index.html: no link to %s" % p["u"] for p in nav if "href='%s'" % p["u"] not in home]
+    bad += [] if "graph.js" in home else ["index.html: the knowledge graph is not on it"]
+    for p in nav:
+        body = read(p["u"])
+        bad += ["%s: no %s in its overview" % (p["u"], x) for x in ('<figure class="dg">', 'id="why-it-matters"', 'id="goal"', 'id="outcomes"') if x not in body]
     return bad + ["sidebar: %s: a topic with no page stands before a page to read" % title for p in nav for title, items in p["s"]
                   if any(b[2] and not a[2] for a, b in zip(items, items[1:]))]
 
@@ -147,7 +152,10 @@ def main(site):
         for f in fs:
             if f.endswith(".html"):
                 rel = os.path.relpath(os.path.join(d, f), site).replace(os.sep, "/")
-                pages[rel] = Page(open(os.path.join(d, f), encoding="utf-8").read())
+                text = open(os.path.join(d, f), encoding="utf-8").read()
+                pages[rel] = Page(text)
+                if not pages[rel].redirect and "</main></div>" not in text:
+                    bad.append("%s: something stands after the text: no right sidebar" % rel)
     root = json.load(open(os.path.join(site, "tree.json"), encoding="utf-8"))["site"]
     prefix = urlsplit(root).path
 

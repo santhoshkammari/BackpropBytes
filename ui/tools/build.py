@@ -4,6 +4,7 @@ Usage: python ui/tools/build.py content OUT_DIR
 
 Inputs (all under content/):
   todos.md           every topic: | ID | Part | Section | Task | Status |
+  parts/NN.md        the overview on the home page of part NN
   pages/NN.md        the lesson for topic ID NN, in ui/docs/TEMPLATE.md shape
   map.json           topic ID -> list of deep-dive folders in topics/
   topics/<folder>/   long deep-dive notes (report.md or report/README.md)

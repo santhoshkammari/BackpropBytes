@@ -1,5 +1,8 @@
 """The data that the browser loads: the sidebar (data.js), the rows of the search (search.js) and the graph (graph-data.js)."""
 
+# The short names of the parts, in order: on the front page and in the graph.
+TILES = ["Python", "Algorithms", "Maths", "Classical ML", "Deep learning", "Transformers", "Vision", "NLP", "LLMs", "Agents", "Search and RAG", "MLOps"]
+
 
 def sidebar(site):
     # NAV: parts -> sections -> items: first what the reader can open, in the order of Previous / Next, then the topics with no page yet. Item: [id, title, url, kind] with kind topic, read, or
@@ -36,7 +39,7 @@ def graph(site):
     # graph: root -> parts -> sections -> topics, long reads and guides, plus "next" links inside a section
     gn, gl = [dict(id="root", n="BackpropBytes", g=0, k=0, u="index.html")], []
     for pi, p in enumerate(site.parts, 1):
-        gn.append(dict(id="p%d" % pi, n=p, g=pi, k=1, u=site.part_url[p]))
+        gn.append(dict(id="p%d" % pi, n=p[:3] + TILES[pi - 1], g=pi, k=1, u=site.part_url[p]))
         gl.append(["root", "p%d" % pi])
         for si, s in enumerate(site.sections_of[p]):
             sid = "s%d_%d" % (pi, si)
