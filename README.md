@@ -34,7 +34,8 @@ Every part also has a full syllabus page that lists every subtopic.
 
 ## Find your way around
 
-- **Sidebar:** every part, section, topic, long read and guide, in reading order. "Done only" hides topics that are not written yet.
+- **Front page:** one screen with a start button, the graph and the 12 parts.
+- **Sidebar:** the part you are in, with its sections, topics, long reads and guides. A topic with no page yet is plain text.
 - **Search:** press `/` anywhere and type. It looks in titles and in the text of every lesson, long read, guide page and deep dive.
 - **Knowledge graph:** `graph.html` draws the whole curriculum. Click a dot to open it.
 - **Previous / Next** at the bottom of every page follow one reading order through the whole site.
