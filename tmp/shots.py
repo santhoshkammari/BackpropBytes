@@ -2,6 +2,7 @@ import functools, http.server, os, sys, threading
 from playwright.sync_api import sync_playwright
 class H(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a): pass
+    def translate_path(self, path): return super().translate_path(path.replace("/BackpropBytes", "", 1))
 srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(H, directory="_site"))
 threading.Thread(target=srv.serve_forever, daemon=True).start()
 os.makedirs("shots", exist_ok=True)
@@ -18,8 +19,8 @@ with sync_playwright() as p:
             pg = c.new_page()
             pg.on("pageerror", lambda e: print(size, theme, pg.url, "ERROR", e, file=log))
             for name, url in PAGES.items():
-                if name != "home" and (size not in ("small", "laptop", "phone") or theme == "light" and size != "laptop"): continue
-                pg.goto("http://127.0.0.1:%d/" % srv.server_port + url); pg.wait_for_timeout(5500 if name == "home" else 3500 if name == "graph" else 700)
+                if name not in ("home", "part", "empty", "missing", "lesson") or name != "home" and (size not in ("small", "laptop", "phone") or theme == "light" and size != "laptop"): continue
+                pg.goto("http://127.0.0.1:%d/BackpropBytes/" % srv.server_port + url); pg.wait_for_timeout(5500 if name == "home" else 3500 if name == "graph" else 700)
                 m = pg.evaluate("[document.documentElement.scrollHeight,innerHeight,document.documentElement.scrollWidth,innerWidth]")
                 print(size, theme, name, m, file=log)
                 pg.screenshot(path=f"shots/{name}-{size}-{theme}.png")
