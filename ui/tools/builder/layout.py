@@ -98,14 +98,14 @@ def page(site, title, body, depth, crumbs=None, wide=False, home=False, url=None
         site.bodies[url] = body
     main = f'<main id="main" style="max-width:none;padding:0">{body}</main>' if wide else \
         f'<main id="main">{cr}{body}<footer>{report_link(title, url, source)} (on GitHub)</footer></main>'
-    # There is no top bar: the name, the search box and the theme button stand at the top of the
-    # sidebar. The home page has no sidebar, so it gets a compact row of its own at the top.
+    # There is no top bar and no search or name on the home page: the name, the search box and the
+    # theme button stand at the top of the sidebar on every other page.
     sbox = ('<div class="sbox"><input id="q" maxlength="200" placeholder="search" aria-label="Search" autocomplete="off">'
             '<div class="sres" id="sres"></div></div>')
     theme = '<button class="theme" id="theme" aria-label="Switch to light theme"><i></i></button>'
     brand = f'<a class="brand" href="{up}index.html">backprop<span>bytes</span></a>'
     if home:
-        side, top = "", f'<div class="toprow">{sbox}{theme}</div>'
+        side, top = "", ""
     else:
         # The mobile menu button sits above the sidebar content, at the top of the content column
         # on small screens (the sidebar itself is a closed drawer there), so there is no 404 dead end.

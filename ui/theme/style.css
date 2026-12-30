@@ -126,8 +126,6 @@ article svg,article .dg{max-width:100%}
 /* home: one screen. The graph takes the height that the headline and the tiles leave. */
 .layout.home{display:block;min-height:0}
 .home main{display:flex;flex-direction:column;height:100vh;min-height:480px;padding:0 var(--gutter) 14px}
-.toprow{display:flex;align-items:center;gap:14px;padding:14px var(--gutter) 0}
-.toprow .sbox{flex:1;min-width:0}
 .mast{flex:1;min-height:0;display:grid;grid-template:minmax(0,1fr)/minmax(0,2fr) minmax(0,3fr);gap:clamp(20px,3vw,48px);align-items:center}
 .mast h1{font-size:clamp(40px,min(4.4vw,10vh),84px);margin:0 0 .5em;text-wrap:balance}
 .fig{position:relative;height:100%;min-height:0}.fig #graph{height:calc(100% - 18px)}.fig canvas{touch-action:pan-y!important}.fig p{position:absolute;right:0;bottom:0;margin:0;font-size:11px;color:var(--mut)}
