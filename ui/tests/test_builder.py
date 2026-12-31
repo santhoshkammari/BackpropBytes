@@ -8,7 +8,6 @@ import tree
 from builder.layout import short, size_svgs
 from builder.notes import study_log
 from builder.pages import tabs
-from builder.search import search_index, words
 from builder.site import THEME
 from builder.text import lift_fences, link_names, list_breaks
 
@@ -42,14 +41,7 @@ class Notes(unittest.TestCase):
             self.assertNotIn(gone, page)
 
 
-class Search(unittest.TestCase):
-    def test_words(self):
-        self.assertEqual(words("K-means, café"), (["k", "means", "cafe"], ["kmeans"]))
 
-    def test_only_words_of_the_article_are_in_the_index(self):
-        rows = [["One", "", "a.html", 4], ["Two", "", "b.html", 4]]
-        index = search_index(rows, {"a.html": "<nav>menu</nav><article>softmax</article>", "b.html": "<article>softmax loss</article>"})
-        self.assertEqual(index["words"], "loss softmax")
 
 
 class Layout(unittest.TestCase):
@@ -60,7 +52,7 @@ class Layout(unittest.TestCase):
         self.assertLessEqual(len(short("word " * 100)), 180)
 
     def test_the_theme_files_are_there(self):
-        self.assertEqual({"style.css", "site.js", "graph.js", "search.js"} - set(os.listdir(THEME)), set())
+        self.assertEqual({"style.css", "site.js", "graph.js"} - set(os.listdir(THEME)), set())
 
 
 class Tabs(unittest.TestCase):

@@ -37,7 +37,7 @@ function names(ctx,s){var used=[],small=el.clientWidth<500?.8:1;ctx.textAlign='c
 /* dots push only what is near: a push over the whole picture would spread it until the dots are too small to see */
 G.d3Force('charge').strength(function(n){return [-60,-60,-26,-12][n.k]}).distanceMax(120);G.d3Force('link').distance(function(l){return STEP[l.source.k]||18});
 function fit(){G.width(el.clientWidth).height(el.clientHeight)}new ResizeObserver(fit).observe(el);
-document.addEventListener('bb-theme',function(){cols();G.nodeColor(G.nodeColor()).linkColor(G.linkColor())});
+
 /* on the front page a finger scrolls the page, not the graph */
 if(el.closest('.fig')&&matchMedia('(pointer:coarse)').matches)G.enableZoomInteraction(false).enablePanInteraction(false).enableNodeDrag(false);
 [80,1800].forEach(function(t){setTimeout(function(){G.zoomToFit(t&&!calm?600:0,20)},t)});

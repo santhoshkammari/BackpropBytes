@@ -1,4 +1,4 @@
-"""The data that the browser loads: the sidebar (data.js), the rows of the search (search.js) and the graph (graph-data.js)."""
+"""The data that the browser loads: the sidebar (data.js) and the graph (graph-data.js)."""
 
 # The short names of the parts, in order: on the front page and in the graph.
 TILES = ["Python", "Algorithms", "Maths", "Classical ML", "Deep learning", "Transformers", "Vision", "NLP", "LLMs", "Agents", "Search and RAG", "MLOps"]
@@ -20,19 +20,6 @@ def sidebar(site):
             secs.append([s, it])
         nav.append(dict(t=p, u=site.part_url[p], y=site.syllabus.get(p, {}).get("url", ""), s=secs))
     return nav
-
-
-def search_rows(site):
-    # Rows of the search: [title, where it sits, url, kind] with kind 0 upcoming, 1 deep dive, 2 guide page, 3 long read, 4 lesson.
-    # On the site they live in search.js with the words of each page (see search.py).
-    idx = [[t["task"], t["part"] + " › " + t["section"], t["url"] or "%s#t%d" % (site.part_url[t["part"]], t["id"]), 4 if t["page"] else 0]
-           for t in site.topics]
-    idx += [[r["title"], r["part"] + " › " + r["section"] + " · long read", r["url"], 3] for r in site.reads]
-    for g in site.guides:
-        idx += [[g["title"], g["part"] + " › " + g["section"] + " · guide", g["url"], 2]]
-        idx += [[x["title"], g["title"].split(":")[0] + " · guide", x["url"], 2] for x in g["sections"]]
-    idx += [[dv["title"], dv["part"] + " › deep dive", dv["url"], 1] for dv in site.dives]
-    return idx
 
 
 def graph(site):

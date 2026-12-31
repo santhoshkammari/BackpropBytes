@@ -63,7 +63,7 @@ its topics (`kind: "topic"`), long reads (`kind: "read"`) and guides (`kind: "gu
 - After any change, run `python ui/tools/tree.py content` (it checks that every long read and guide has a
   place and that each place matches exactly one section) and commit the updated `content/tree.json`
   with your change. `ui/tools/build.py` regenerates it too, so the site and the file never disagree.
-- The sidebar, search, knowledge graph, part pages and Previous/Next are all built from this tree.
+- The sidebar, knowledge graph, part pages and Previous/Next are all built from this tree.
   There is no separate "book" or "extra" navigation any more.
 - If you move a page, add its old URL to `MOVED` in `ui/tools/tree.py` so old links keep working.
 
@@ -100,14 +100,11 @@ its topics (`kind: "topic"`), long reads (`kind: "read"`) and guides (`kind: "gu
 - `404.html` is built for GitHub Pages and uses `<base>` so its links work at any missing address. Do not add `#` links to it.
 - Before pushing, run `make check`. It runs the tests in `ui/tests/`, `python ui/tools/build.py content /tmp/out`, `python ui/tools/check_diagrams.py content`,
   `python ui/tools/check_text.py /tmp/out` (lists, bare addresses, lost signs, working notes),
-  `python ui/tools/check_site.py /tmp/out` (links, anchors, page heads, contrast, names, four tabs on every topic and long read, no right sidebar, an overview for every part) and
-  `node ui/tools/check_search.js /tmp/out` (real searches); all must pass.
+  `python ui/tools/check_site.py /tmp/out` (links, anchors, page heads, contrast, names, four tabs on every topic and long read, no right sidebar, an overview for every part); all must pass.
   If you have Chrome, also run `python ui/tools/check_width.py /tmp/out`: no page may scroll sideways at 360 px.
 - Give each call of `page()` its `url` and `source`: the sitemap, the link preview and the "report a mistake" link come from them.
   The description is taken from the page text (`describe()`); pass `desc` for a page that has no text of its own.
-- Script files that the build writes: `data.js` (the sidebar, on every page, so keep it small), `graph-data.js` (home and graph page)
-  and `search.js` (every word of every `<article>`, loaded only when the reader opens the search). A new page is searchable when
-  `page()` gets its `url` and `idx` has a row for it.
+- Script files that the build writes: `data.js` (the sidebar, on every page, so keep it small) and `graph-data.js` (home and graph page).
 - The site address is `site` in `ui/tools/tree.py`. Do not write it anywhere else.
 - Maths: ```` ```math ```` fences and inline $`x`$ are drawn by KaTeX, bundled in `ui/assets/katex` (MIT); a page loads it only when it has maths.
 - `[text](topic:NN)` links to a topic by ID. The build fails on an unknown ID.
@@ -155,14 +152,15 @@ It is generated. Do not edit it by hand: use `python ui/tools/tracker.py` (run i
   Build every page through `page()` in `ui/tools/builder/layout.py`. Do not hand-write HTML pages or a second page shell.
 - Progress is for agents, never on a page: `content/progress.json` and `ui/docs/TRACKER.md`.
 - The short names of the parts, on the front page and in the graph, are `TILES` in `ui/tools/builder/data.py`. The graph is `ui/theme/graph.js` on both pages.
-- The top bar holds only the name, the search and the theme switch. The sidebar shows only the part of the open page.
+- There is no top bar: the sidebar head holds only the name (the logo), the sidebar shows only the part of the open page,
+  and the site has no search bar and no theme toggle (it is dark for everyone).
 - Full width means: text, code and tables fill all the space to the right of the sidebar. Do not add `max-width` caps on `main`, `article` or text.
 - Diagrams are never stretched to fill the column. Hand-drawn SVGs get their size from their viewBox width
   (`size_svgs()` in `ui/tools/builder/layout.py` sets 1.1 x viewBox width, centred, so their text is about body size); they shrink to fit
   but not below 75%, then scroll sideways. Do not put `width` or `style` on an `<svg>` yourself.
 - Mermaid diagrams draw at their natural size (`useMaxWidth:false`), shrink to fit down to 75%, and wide ones scroll sideways.
   Check new pages at desktop width (about 1440 px) and phone width (about 400 px) before you push.
-- One theme for every page: editorial serif headings (Instrument Serif), mono body text (IBM Plex Mono), warm dark palette by default with a light toggle, coral rules and labels, orange only for the main button.
+- One theme for every page: editorial serif headings (Instrument Serif), mono body text (IBM Plex Mono), warm dark palette, coral rules and labels, orange only for the main button.
 - All of it lives in `ui/theme/style.css`. Topic pages, long reads, guides and deep dives all use the same `page()` shell. Do not add page-specific colors; use the CSS variables (`--fg`, `--mut`, `--band`, `--faint`, `--mark`, `--rule`, `--ink`, `--accent`, `--ok`).
   `--rule` is for lines only: as text it is too pale in the light theme, use `--ink`.
 - Fonts are bundled in `ui/assets/fonts` with their SIL OFL licenses. Do not hotlink fonts.

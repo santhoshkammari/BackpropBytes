@@ -1,4 +1,4 @@
-"""The page shell that every page shares: head, sidebar (name, search, curriculum), footer, and the boxes around the text."""
+"""The page shell that every page shares: head, sidebar (name, curriculum), footer, and the boxes around the text."""
 import html, re
 from urllib.parse import quote, urlencode
 
@@ -50,7 +50,7 @@ def short(text):
 
 
 def describe(title, body):
-    """The page in one or two sentences, for search results and link previews: what a lesson teaches,
+    """The page in one or two sentences, for link previews: what a lesson teaches,
     else the first paragraph of the text that is not a note about the page itself."""
     art = body[body.find("<article"):] if "<article" in body else body
     m = re.search(r"<strong>After this lesson you can:?</strong>:?(.*?)</(?:p|ul)>(?:\s*<ul>(.*?)</ul>)?", art, re.S)
@@ -94,15 +94,10 @@ def page(site, title, body, depth, crumbs=None, wide=False, home=False, url=None
     if crumbs:
         cr = '<div class="crumb">' + " › ".join(
             '<a href="%s%s">%s</a>' % (up, u, esc(n)) if u else esc(n) for n, u in crumbs) + "</div>"
-    if url:
-        site.bodies[url] = body
     main = f'<main id="main" style="max-width:none;padding:0">{body}</main>' if wide else \
         f'<main id="main">{cr}{body}<footer>{report_link(title, url, source)} (on GitHub)</footer></main>'
-    # There is no top bar and no search or name on the home page: the name, the search box and the
-    # theme button stand at the top of the sidebar on every other page.
-    sbox = ('<div class="sbox"><input id="q" maxlength="200" placeholder="search" aria-label="Search" autocomplete="off">'
-            '<div class="sres" id="sres"></div></div>')
-    theme = '<button class="theme" id="theme" aria-label="Switch to light theme"><i></i></button>'
+    # There is no top bar: the sidebar head holds only the name (the logo), and the site has no
+    # search bar and no theme toggle; it is dark for everyone.
     brand = f'<a class="brand" href="{up}index.html">backprop<span>bytes</span></a>'
     if home:
         side, top = "", ""
@@ -110,14 +105,13 @@ def page(site, title, body, depth, crumbs=None, wide=False, home=False, url=None
         # The mobile menu button sits above the sidebar content, at the top of the content column
         # on small screens (the sidebar itself is a closed drawer there), so there is no 404 dead end.
         menu = '<button class="menu float" id="menu" aria-controls="side" aria-expanded="false" aria-label="Open menu">menu</button>'
-        side = (f'<aside class="sidecol"><div class="sidehead">{brand}{theme}</div>'
-                f'<div class="side-search">{sbox}</div><nav id="side" aria-label="Curriculum"></nav></aside>')
+        side = f'<aside class="sidecol"><div class="sidehead">{brand}</div><nav id="side" aria-label="Curriculum"></nav></aside>'
         top = f'<div class="topbar">{menu}</div>'
     return f"""<!doctype html><html lang="en" data-root="{up}"{f' data-nav="{esc(nav)}"' if nav else ""}><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230c0e12'/%3E%3Ctext x='16' y='22' font-family='monospace' font-size='15' text-anchor='middle' fill='%23f87f4a'%3Ebb%3C/text%3E%3C/svg%3E">
 <title>{"BackpropBytes · AI from zero to hero" if home else esc(title) + " · BackpropBytes"}</title>
-{meta}<script>(function(){{var t='dark';try{{if(localStorage.getItem('bb-theme')==='light')t='light'}}catch(e){{}}document.documentElement.setAttribute('data-theme',t)}})();</script>
+{meta}
 <link rel="preload" href="{up}assets/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="{up}assets/fonts/instrument-serif-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{up}style.css?v={site.version}"><link rel="stylesheet" href="{up}assets/diagrams.css?v={site.version}">{f'<link rel="stylesheet" href="{up}assets/katex/katex.min.css">' if 'class="math"' in body else ''}</head>

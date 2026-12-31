@@ -20,7 +20,6 @@ check: test site  ## everything that a pull request must pass, except the phone-
 	python ui/tools/check_lessons.py --built _site
 	python ui/tools/check_text.py _site
 	python ui/tools/check_site.py _site
-	node ui/tools/check_search.js _site
 
 width: site       ## no page may scroll sideways on a phone (needs Chrome)
 	python ui/tools/check_width.py _site

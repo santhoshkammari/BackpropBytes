@@ -20,7 +20,7 @@ content/deepdives/<name>/
 `ui/tools/build.py` makes:
 `<name>/index.html` (overview + section list), one page per section with prev/next, and `<name>/all.html` (every section on one page).
 Place the guide in the curriculum: add `"<name>": "<part number> | <start of section title>"` under `"guides"` in
-`content/placement.json`, then run `python ui/tools/tree.py content`. The sidebar, search, graph and prev/next pick it up from `content/tree.json`.
+`content/placement.json`, then run `python ui/tools/tree.py content`. The sidebar, graph and prev/next pick it up from `content/tree.json`.
 
 ## Steps
 

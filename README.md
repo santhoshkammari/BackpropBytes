@@ -94,7 +94,6 @@ check_diagrams.py   checks the SVG diagrams in the markdown
 check_lessons.py    checks the shape of a lesson and runs its code
 check_text.py       checks the text of the built pages: lists, bare addresses, lost signs, working notes
 check_site.py       checks the built site: links, tabs, page heads, sitemap, contrast, names
-check_search.js     searches the built site for real words (needs only Node)
 check_width.py      opens every built page in Chrome at 360 px and finds sideways scrolling
 ```
 
@@ -103,7 +102,7 @@ check_width.py      opens every built page in Chrome at 360 px and finds sideway
 `content/tree.json` is the single source of truth for where every page sits:
 part > section > topics, long reads and guides. Each entry has an `id`, `title`, `url`, `source`
 file and, for topics, a `status`. The file also holds the reading order and the redirects from old URLs.
-The sidebar, search, graph, part pages and Previous / Next are all generated from it.
+The sidebar, graph, part pages and Previous / Next are all generated from it.
 
 To move a long read or a guide, change its line in `content/placement.json` and run `python ui/tools/tree.py content`.
 

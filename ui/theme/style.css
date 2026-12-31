@@ -23,23 +23,12 @@ a{color:inherit;text-decoration:underline;text-decoration-thickness:1px;text-und
 a:hover{color:var(--ink);text-decoration-color:var(--rule)}
 .skip{position:absolute;left:-999px;top:8px;z-index:50;background:var(--accent);color:var(--on-accent);padding:6px 12px;border-radius:999px}.skip:focus{left:12px}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-/* sidebar head: the name, the theme button and the search box stand here; there is no top bar */
+/* sidebar head: only the name stands here; there is no top bar, no search box and no theme toggle */
 .sidecol{border-right:1px solid var(--faint)}
 .sidehead{display:flex;gap:12px;align-items:center;padding:18px 14px 10px}
-.sidehead .theme{margin-left:auto}
-.side-search{padding:0 14px 12px}
 .brand{font:400 28px/1 var(--serif);letter-spacing:-.02em;color:var(--fg);white-space:nowrap;text-decoration:none}.brand span{color:var(--ink);font-style:italic}.brand:hover{color:var(--fg)}
 .menu{display:none;background:none;border:1px solid var(--mark);color:var(--fg);border-radius:6px;padding:4px 10px;font:inherit;cursor:pointer}
 .topbar{display:none}
-.sbox{position:relative;width:100%}
-.sbox input{width:100%;padding:8px 14px;border:1px solid var(--mut);border-radius:999px;background:var(--band);color:var(--fg);font:400 13px var(--mono)}
-.sbox input::placeholder{color:var(--mut)}
-.sres{position:absolute;right:0;left:0;top:44px;background:var(--bg);border:1px solid var(--mark);border-radius:8px;max-height:65vh;overflow:auto;display:none;box-shadow:0 12px 36px rgba(0,0,0,.45);z-index:40}
-.sres a{display:block;padding:9px 14px;border-bottom:1px solid var(--faint);color:var(--fg);text-decoration:none;font-size:13px}.sres a:hover{background:var(--band);color:var(--ink)}
-.sres a small{display:block;color:var(--mut);font-size:11.5px}.sres a.up,.sres p{color:var(--mut)}.sres p{margin:0;padding:9px 14px;font-size:13px}
-.theme{flex:0 0 34px;width:34px;height:34px;border-radius:50%;border:1px solid var(--fg);background:none;cursor:pointer;display:grid;place-items:center;padding:0}
-.theme i{width:14px;height:14px;border-radius:50%;border:1px solid var(--fg);background:linear-gradient(90deg,var(--fg) 50%,transparent 50%);transition:transform .5s cubic-bezier(.6,0,.2,1)}
-:root[data-theme="dark"] .theme i{transform:rotate(180deg)}
 /* layout */
 .layout{display:grid;grid-template-columns:290px minmax(0,1fr);min-height:100vh}
 #side{height:100vh;overflow:auto;padding:4px 10px 48px 14px;font-size:13px}
@@ -54,11 +43,9 @@ a:hover{color:var(--ink);text-decoration-color:var(--rule)}
 main{padding:28px clamp(18px,3vw,52px) 88px;min-width:0;width:100%}
 @media (max-width:1150px){.layout{grid-template-columns:270px minmax(0,1fr)}}
 @media (max-width:860px){.layout{display:block}.menu{display:block}.topbar{display:block}
- .sbox{max-width:none;flex:1}
  #side{position:fixed;left:0;top:0;height:100vh;width:86vw;max-width:330px;z-index:25;background:var(--bg);padding-top:16px;transform:translateX(-105%);visibility:hidden;transition:transform .2s,visibility .2s;box-shadow:0 0 40px rgba(0,0,0,.45)}
  body.navopen #side{transform:none;visibility:visible}main{padding:20px 16px 72px}}
-@media (max-width:860px){.sbox input{font-size:16px}} /* under 16px an iPhone zooms the page when you tap the box */
-@media (max-width:520px){.brand{font-size:22px}.theme{flex-basis:30px;width:30px;height:30px}
+@media (max-width:520px){.brand{font-size:22px}
  ul.rows .b{white-space:normal;flex:0 0 auto;max-width:45%;overflow-wrap:anywhere}ul.rows li span:not(.n):not(.b){min-width:0;overflow-wrap:anywhere}
  nav.pn{flex-direction:column}nav.pn a.nx{text-align:left}}
 /* type */

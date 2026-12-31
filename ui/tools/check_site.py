@@ -2,7 +2,7 @@
 
 Usage: python ui/tools/check_site.py _site
 
-- every internal link and anchor points at something that exists (pages, search, sidebar, graph, redirects)
+- every internal link and anchor points at something that exists (pages, sidebar, graph, redirects)
 - no page loads a script, style, font or picture from another site
 - every page has one title, one h1, a description, link preview tags and a filled "report a mistake" link
 - sitemap.xml lists exactly the published pages
@@ -120,7 +120,7 @@ def contrast(css):
 
 
 def data_links(site):
-    """The addresses that the sidebar, the search and the graph open."""
+    """The addresses that the sidebar and the graph open."""
     out = []
 
     def get(file, name):
@@ -131,7 +131,7 @@ def data_links(site):
         for _, items in p["s"]:
             for it in items:
                 out += [it[2]] + [x[1] for x in (it[4] if len(it) > 4 else [])]
-    out += [x[2] for x in get("search.js", "BBI")["rows"]] + [n["u"] for n in get("graph-data.js", "GRAPH")["nodes"]]
+    out += [n["u"] for n in get("graph-data.js", "GRAPH")["nodes"]]
     return sorted({u for u in out if u})
 
 
@@ -217,7 +217,7 @@ def main(site):
                 bad.append("%s: the form %s has no field for %s" % (rel, q["template"][0], sorted(set(q) - {"template", "title"} - have)))
     for u in data_links(site):
         n += 1
-        link("sidebar, search or graph", u)
+        link("sidebar or graph", u)
 
     listed = re.findall(r"<loc>(.*?)</loc>", open(os.path.join(site, "sitemap.xml"), encoding="utf-8").read())
     want = {root + ("" if r == "index.html" else r) for r, p in pages.items() if not p.redirect and r != "404.html"}

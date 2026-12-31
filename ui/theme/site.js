@@ -1,14 +1,9 @@
 
 (function(){
 var root=document.documentElement.getAttribute('data-root')||'';
-/* ---- theme ---- */
-function th(){return document.documentElement.getAttribute('data-theme')==='light'?'light':'dark'}
-var tb=document.getElementById('theme');
-function lab(){if(tb)tb.setAttribute('aria-label',th()==='dark'?'Switch to light theme':'Switch to dark theme')}lab();
-if(tb)tb.addEventListener('click',function(){var n=th()==='dark'?'light':'dark';document.documentElement.setAttribute('data-theme',n);
- try{localStorage.setItem('bb-theme',n)}catch(e){}lab();document.dispatchEvent(new CustomEvent('bb-theme',{detail:n}));
- if(document.querySelector('.mermaid,pre.mermaid'))location.reload()});
-window.BBMERMAID=function(){var d=th()==='dark';return {startOnLoad:false,securityLevel:'strict',theme:'base',flowchart:{useMaxWidth:false,htmlLabels:true},sequence:{useMaxWidth:false},class:{useMaxWidth:false},state:{useMaxWidth:false},er:{useMaxWidth:false},gantt:{useMaxWidth:false},journey:{useMaxWidth:false},mindmap:{useMaxWidth:false},timeline:{useMaxWidth:false},
+/* ---- theme: the site is dark for everyone, there is no toggle ---- */
+function th(){return 'dark'}
+window.BBMERMAID=function(){var d=true;return {startOnLoad:false,securityLevel:'strict',theme:'base',flowchart:{useMaxWidth:false,htmlLabels:true},sequence:{useMaxWidth:false},class:{useMaxWidth:false},state:{useMaxWidth:false},er:{useMaxWidth:false},gantt:{useMaxWidth:false},journey:{useMaxWidth:false},mindmap:{useMaxWidth:false},timeline:{useMaxWidth:false},
  themeVariables:{fontFamily:'"IBM Plex Mono",ui-monospace,monospace',fontSize:'13px',darkMode:d,background:d?'#0c0e12':'#f4eee2',
  primaryColor:d?'#13161c':'#ded5c2',primaryTextColor:d?'#ebdbb2':'#282828',primaryBorderColor:d?'#2c323c':'#bdae93',
  secondaryColor:d?'#1a1e24':'#e3dbc9',tertiaryColor:d?'#13161c':'#ece4d4',lineColor:d?'#928374':'#665c54',textColor:d?'#ebdbb2':'#282828',
@@ -63,21 +58,4 @@ window.bbScroll=function(){
  document.querySelectorAll('article pre,article table,figure.dg,div.math,span.math.wide').forEach(function(x){
   if(x.scrollWidth>x.clientWidth+1)x.tabIndex=0;else x.removeAttribute('tabindex')})};
 addEventListener('load',bbScroll);addEventListener('resize',bbScroll);document.addEventListener('toggle',bbScroll,true);
-/* ---- search: search.js (the words of every page and bbFind) is loaded when the reader opens the search box ---- */
-var q=document.getElementById('q'),box=document.getElementById('sres'),asked=false;
-function load(){if(asked)return;asked=true;var s=document.createElement('script');s.src=root+'search.js?v=BUILD';
- s.onload=function(){if(box.style.display==='block')run()};
- s.onerror=function(){asked=false;s.remove();if(q.value.trim())say('The search did not load. Type again to retry.')};
- document.head.appendChild(s)}
-function say(t){box.innerHTML='<p>'+t+'</p>';box.style.display='block';live.textContent=t}
-function run(){if(!q.value.trim()){box.style.display='none';live.textContent='';return}
- if(!window.bbFind){say('Loading the search…');return load()}
- var f=bbFind(q.value),n=f.rows.length;if(!n)return say('No match');
- box.innerHTML=f.rows.map(function(x){return '<a href="'+root+x[2]+'"'+(x[3]?'':' class="up"')+'>'+e(x[0])+'<small>'+e(x[1])+(x[4]?' · in the text':'')+'</small></a>'}).join('')+
-  (f.total>n?'<p>'+(f.total-n)+' more. Add a word to narrow the list.</p>':'');
- box.scrollTop=0;box.style.display='block';live.textContent=f.total+(f.total===1?' result':' results')}
-if(q){q.addEventListener('input',run);q.addEventListener('focus',function(){load();run()});
- q.addEventListener('keydown',function(ev){if(ev.key==='Enter'){var a=box.querySelector('a[href]');if(a)location.href=a.href}});
- document.addEventListener('click',function(ev){if(!ev.target.closest('.sbox'))box.style.display='none'});
- document.addEventListener('keydown',function(ev){if(ev.key==='/'&&document.activeElement!==q){ev.preventDefault();q.focus()}if(ev.key==='Escape'){box.style.display='none';q.blur()}})}
 })();
