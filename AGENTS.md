@@ -1,7 +1,7 @@
 # Rules for agents working on BackpropBytes
 
 ## What this repo is
-A GitHub Pages site (https://santhoshkammari.github.io/BackpropBytes/). Source is markdown in `content/`.
+A GitHub Pages site (https://santhoshkammari.github.io/backprop-bytes/). Source is markdown in `content/`.
 `ui/tools/build.py` turns it into HTML (the code is in `ui/tools/builder/`, the styles and browser scripts are in `ui/theme/`). Every push to `main` rebuilds and redeploys the site (`.github/workflows/pages.yml`).
 
 ## The owner's rules (read them first, they win over everything below)

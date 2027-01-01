@@ -2,7 +2,7 @@
 
 **AI from zero to hero, one topic at a time.**
 
-Live site: **https://santhoshkammari.github.io/BackpropBytes/**
+Live site: **https://santhoshkammari.github.io/backprop-bytes/**
 
 BackpropBytes is a free study site that goes from Python internals to LLMs, agents and MLOps.
 It is one curriculum of 12 parts. Each part has sections, and each section holds three kinds of page:

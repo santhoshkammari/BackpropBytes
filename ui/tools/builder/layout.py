@@ -2,7 +2,7 @@
 import html, re
 from urllib.parse import quote, urlencode
 
-REPO = "https://github.com/santhoshkammari/BackpropBytes"
+REPO = "https://github.com/santhoshkammari/backprop-bytes"
 esc = html.escape
 
 MERMAID = ('<script src="{up}assets/mermaid.min.js"></script><script>(function(){{if(!window.mermaid)return;'

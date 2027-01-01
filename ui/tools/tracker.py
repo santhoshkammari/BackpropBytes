@@ -15,7 +15,7 @@ from tree import TABS, tab_file
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 DATA, OUT = os.path.join(ROOT, "content", "progress.json"), os.path.join(ROOT, "ui", "docs", "TRACKER.md")
-REPO = "https://github.com/santhoshkammari/BackpropBytes/pull/"
+REPO = "https://github.com/santhoshkammari/backprop-bytes/pull/"
 WAVES = [("LLM core", ["06", "09", "10"]), ("Foundations", ["03", "04", "05"]), ("Applied", ["07", "08", "11"]), ("Engineering", ["02", "12", "01"])]
 
 
