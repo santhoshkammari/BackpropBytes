@@ -16,6 +16,8 @@ def look(url):
         with urllib.request.urlopen(urllib.request.Request(ask, headers={"User-Agent": "Mozilla/5.0"}), timeout=40) as r:
             return ("video", json.load(r)["title"]) if video else ("moved", r.url) if r.url.rstrip("/") != ask.rstrip("/") else ("ok", "")
     except urllib.error.HTTPError as e:
+        if video and e.code == 401:
+            return "video", "(it is there, but its owner hides the title from scripts)"
         return "dead" if e.code in (400, 404, 410) else "by hand", e.code
     except Exception as e:
         return "by hand", e
