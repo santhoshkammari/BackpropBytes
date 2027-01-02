@@ -10,6 +10,7 @@ Inputs (all under content/):
   map.json           topic ID -> list of deep-dive folders in topics/
   topics/<folder>/   long deep-dive notes (report.md or report/README.md)
   syllabus/NN.md     full syllabus outline for part NN
+  experts/NN.md      the best free course or book for every topic of part NN
   book/chNN/*.md     long reads, shown under their curriculum section as notes/<slug>.html
   deepdives/<name>/  guides (e.g. vLLM), shown under their section as <name>/...
   placement.json     which section each long read and guide belongs to
@@ -31,6 +32,7 @@ def main(src, out):
     pages.redirects(site)
     pages.deep_dives(site)
     pages.syllabuses(site)
+    pages.experts(site)
     pages.parts(site)
     pages.home(site)
     pages.graph_page(site)

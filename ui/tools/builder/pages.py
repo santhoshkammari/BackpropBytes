@@ -1,5 +1,5 @@
 """The pages of the site, one function for each kind. build.py calls them in the order of this file."""
-import os, re
+import os, re, sys
 
 from tree import TABS, slug, tab_file
 
@@ -137,6 +137,29 @@ def syllabuses(site):
                               desc=f"Every subtopic of {plain_part(p)}, in order: the full outline of this part of the BackpropBytes curriculum."))
 
 
+def experts(site):
+    """content/experts/NN.md -> experts/: the best free course or book for every topic, and a first page with the main course of each part"""
+    rows = []
+    for p in site.parts:
+        source = "experts/%s.md" % p[:2]
+        with open(os.path.join(site.src, source), encoding="utf-8") as f:
+            text = f.read()
+        want = ["# " + p]
+        for s in site.sections_of[p]:
+            want += ["## " + s] + ["- **%s**:" % t["task"] for t in site.topics if t["part"] == p and t["section"] == s]
+        have = re.findall(r"^(?:##? .+|- \*\*.+?\*\*:)", text, re.M)
+        if have != want:  # the same sections and topics as todos.md, in the same order
+            sys.exit("content/%s does not match todos.md: %s" % (source, [x for x in want + have if (x in want) != (x in have)] or "the order differs"))
+        art = md_html(site, text.partition("\n")[2]).replace("</strong>: ", "</strong>")
+        course = re.search(r"<a .*?</a>", art).group(0)
+        rows.append(f"<li><strong><a href='../{site.expert_url[p]}'>{esc(p)}</a></strong>Main course: {course}</li>")
+        site.write(site.expert_url[p], page(site, "Experts: " + plain_part(p), f"<h1>Experts: {esc(plain_part(p))}</h1><article class='experts'>{art}</article>", 1,
+                                            [("Home", "index.html"), (p, site.part_url[p]), ("Experts", None)], url=site.expert_url[p], source="content/" + source))
+    site.write("experts/index.html", page(site, "Experts", "<h1>Experts</h1><article class='experts'><p>For every topic on this site: one free course, book or talk by people who know it "
+                                          f"well, and the exact place in it to open. Pick a part, find your topic, open one link.</p><ul>{''.join(rows)}</ul></article>", 1,
+                                          [("Home", "index.html"), ("Experts", None)], url="experts/index.html", source="content/experts/01.md"))
+
+
 def parts(site):
     """content/parts/NN.md, then the sections of content/todos.md as closed lists -> parts/"""
     for pi, p in enumerate(site.parts):
@@ -149,6 +172,7 @@ def parts(site):
         b.append("<h2 id='topics'>Topics</h2>")
         if p in site.syllabus:
             b.append(f"<p class='muted'>Open a section to see what is in it. <a href='../{site.syllabus[p]['url']}'>Full syllabus</a></p>")
+        b.append(f"<p><a href='../{site.expert_url[p]}'>Experts</a>: the best free course or book for each topic of this part.</p>")
         for s in site.sections_of[p]:
             b.append(f"<details class='sec' id='{slug(s)}'><summary>{esc(s)}</summary><ul class='rows'>")
 

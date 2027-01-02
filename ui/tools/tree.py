@@ -110,6 +110,8 @@ def load(SRC):
             n = re.search(r"^(\d+) topics", txt, re.M)
             syllabus[p] = dict(text=txt, count=int(n.group(1)) if n else 0, url="syllabus/%s.html" % part_slug[p])
 
+    expert_url = {p: "experts/%s.html" % part_slug[p] for p in parts}
+
     # ---------- placement ----------
     pl = json.load(open(os.path.join(SRC, "placement.json"), encoding="utf-8"))
 
@@ -219,7 +221,7 @@ def load(SRC):
                            + [dict(title="The whole guide on one page", url=g["all_url"])])
                       for g in guides if g["part"] == p and g["section"] == s]
             secs.append(dict(id="s%d_%d" % (pi, si), title=s, url=sec_url(p, s), nodes=nodes))
-        tree_parts.append(dict(id="p%d" % pi, title=p, url=part_url[p], syllabus=syllabus.get(p, {}).get("url"),
+        tree_parts.append(dict(id="p%d" % pi, title=p, url=part_url[p], syllabus=syllabus.get(p, {}).get("url"), experts=expert_url[p],
                                deep_dives=[dict(title=d["title"], url=d["url"], source=d["source"])
                                            for d in dives if d["part"] == p and not d["topic"]],
                                sections=secs))
@@ -230,7 +232,7 @@ def load(SRC):
             "parts": tree_parts, "order": [u for _, u in order], "redirects": redirects}
 
     return dict(topics=topics, by_id=by_id, parts=parts, part_slug=part_slug, part_url=part_url,
-                sections_of=sections_of, sec_url=sec_url, dives=dives, dives_of=dives_of, syllabus=syllabus,
+                sections_of=sections_of, sec_url=sec_url, dives=dives, dives_of=dives_of, syllabus=syllabus, expert_url=expert_url,
                 reads=reads, guides=guides, order=order, redirects=redirects, tree=tree)
 
 

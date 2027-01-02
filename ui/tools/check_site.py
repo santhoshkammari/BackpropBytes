@@ -127,7 +127,7 @@ def data_links(site):
         text = open(os.path.join(site, file), encoding="utf-8").read()
         return json.JSONDecoder().raw_decode(text, text.index("var %s=" % name) + len(name) + 5)[0]
     for p in get("data.js", "NAV"):
-        out += [p["u"], p["y"]]
+        out += [p["u"], p["y"], p["x"]]
         for _, items in p["s"]:
             for it in items:
                 out += [it[2]] + [x[1] for x in (it[4] if len(it) > 4 else [])]

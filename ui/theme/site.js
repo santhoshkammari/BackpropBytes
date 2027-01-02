@@ -18,9 +18,9 @@ var side=document.getElementById('side');
 if(side){
  var link=function(u,t,c){return '<a href="'+root+u+'" class="'+(c||'')+(abs(u)===here?' cur" aria-current="page':'')+'">'+e(t)+'</a>'};
  var has=function(t){return t[2]&&abs(t[2])===here||(t[4]||[]).some(function(x){return abs(x[1])===here})};
- var part=NAV.filter(function(p){return abs(p.u)===here||p.y&&abs(p.y)===here||p.s.some(function(s){return s[1].some(has)})})[0];
- side.innerHTML=!part?NAV.map(function(p){return link(p.u,p.t,'lk')}).join(''):
-  link('index.html#parts','← all parts','lk back')+link(part.u,part.t,'lk pt')+(part.y?link(part.y,'Full syllabus','lk'):'')+
+ var part=NAV.filter(function(p){return abs(p.u)===here||p.y&&abs(p.y)===here||abs(p.x)===here||p.s.some(function(s){return s[1].some(has)})})[0];
+ side.innerHTML=!part?NAV.map(function(p){return link(p.u,p.t,'lk')}).join('')+link('experts/index.html','Experts','lk'):
+  link('index.html#parts','← all parts','lk back')+link(part.u,part.t,'lk pt')+(part.y?link(part.y,'Full syllabus','lk'):'')+link(part.x,'Experts','lk')+
   part.s.map(function(s){return '<details'+(s[1].some(has)?' open':'')+'><summary>'+e(s[0])+'</summary><ul>'+s[1].map(function(t){
    return '<li>'+(t[4]?'<details'+(has(t)?' open':'')+'><summary>'+e(t[1])+'</summary><ul>'+[['Overview',t[2]]].concat(t[4]).map(function(x){return '<li>'+link(x[1],x[0])+'</li>'}).join('')+'</ul></details>':
     t[2]?link(t[2],t[1]):'<span>'+e(t[1])+'</span>')+'</li>'}).join('')+'</ul></details>'}).join('');

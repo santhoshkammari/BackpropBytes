@@ -85,6 +85,7 @@ article code{font-family:var(--mono);font-size:.92em}article :not(pre)>code{back
 article table{border-collapse:collapse;display:block;overflow-x:auto;font-size:13px}article th,article td{border:1px solid var(--faint);padding:7px 11px;text-align:left}
 article th{background:var(--band);font-weight:500;color:var(--ink);text-transform:uppercase;font-size:11.5px;letter-spacing:.05em}
 article blockquote{border-left:3px solid var(--rule);margin:0;padding:2px 16px;color:var(--mut)}article img{max-width:100%;border-radius:6px}
+article.experts ul{list-style:none;padding:0;margin:0}article.experts li{border-bottom:1px solid var(--faint);padding:14px 0}article.experts li>strong{display:block;font-weight:500;color:var(--ink);margin-bottom:2px}
 article.syl ul{padding-left:20px}article.syl li{margin:2px 0}
 article details,details.ans{background:var(--band);border:1px solid var(--faint);border-radius:6px;padding:0 18px;margin:12px 0}
 article details[open],details.ans[open]{border-color:var(--mark);padding-bottom:12px}
