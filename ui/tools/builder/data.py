@@ -18,7 +18,7 @@ def sidebar(site):
                    for g in site.guides_in(p, s)]
             it += [row(t) for t in site.topics_in(p, s, False)]
             secs.append([s, it])
-        nav.append(dict(t=p, u=site.part_url[p], y=site.syllabus.get(p, {}).get("url", ""), s=secs))
+        nav.append(dict(t=p, u=site.part_url[p], y=site.syllabus.get(p, {}).get("url", ""), x=site.expert_url[p], s=secs))
     return nav
 
 

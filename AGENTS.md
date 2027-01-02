@@ -51,6 +51,18 @@ The text is `content/parts/NN.md`. The build puts the part name above it, and a 
 
 No topic counts, no lists of terms, no formulas, no "advanced" or "prerequisites". A new part needs this file too: the build stops without it.
 
+## The experts list
+`content/experts/NN.md` names, for every topic of part NN, one free course, book or talk by people who know it well, and the exact place in it to open.
+It is built to `experts/`, and the sidebar and the home page of each part link to it. The reader wants wisdom, not a pile of links:
+- **One pick for each topic**, on one line: `- **Exact topic title**: Watch [Lecture 17: Python Classes](address), MIT 6.100L. Why this one.`
+  Start with Watch, Read, Do or Use. Name the lecture, chapter or section, who made it, and why in one or two plain sentences. If it leaves out a big piece, say so.
+  A second link only if the reader needs it first.
+- **Free, with no account.** No paid or "audit" courses, no pirated books, no link lists, no anonymous tutorials.
+- **Open the page before you link it**, and read there that the lecture or chapter exists and covers the topic. Never write an address from memory.
+- The sections and titles are those of `content/todos.md`, in the same order. The build stops when they differ: a new or renamed topic needs its line here too.
+- The first link of the file is the main course of the part. The first page of the list shows it.
+- A different agent checks each new pick. `python ui/tools/check_links.py` finds dead addresses (GitHub runs it on a pull request that changes the list).
+
 ## Read the mapping tree first (every agent, every time)
 `content/tree.json` is the one map of the whole site: part > section > pages. Each section holds
 its topics (`kind: "topic"`), long reads (`kind: "read"`) and guides (`kind: "guide"`), each with
@@ -78,6 +90,7 @@ its topics (`kind: "topic"`), long reads (`kind: "read"`) and guides (`kind: "gu
 - `content/map.json`: topic ID -> deep-dive folders in `content/topics/` (the "Go deeper" links).
 - `content/topics/<folder>/report.md`: long deep-dive notes. Source material; do not reshape them. Diagrams may be inserted (see ui/docs/TEMPLATE.md, 2 to 6 per note) as long as no existing line changes.
 - `content/syllabus/NN.md`: full syllabus outline for part NN (every subtopic).
+- `content/experts/NN.md`: the best free course or book for every topic of part NN, see "The experts list".
 - `content/book/chNN/MM-slug.md`: long reads (the text of the owner's own "Zero to Hero AI" study book).
   They are part of the curriculum now: each one sits under one curriculum section (see `content/placement.json`)
   and is built to `notes/<slug>.html`. Old `book/...` URLs redirect there. Shape: Idea, Picture (Mermaid), full notes, Recall, Related.

@@ -31,7 +31,7 @@ Topics also link to their own **deep dives** (`topics/...`): the full study note
 12. MLOps
 
 Every part has a home page: why it matters, the goal, the outcomes and one picture of the whole idea, then its topics.
-It also has a full syllabus page that lists every subtopic.
+It also has a full syllabus page that lists every subtopic, and an **experts** page: one free course, book or talk for each topic, with the exact lecture or chapter to open.
 
 ## Find your way around
 
@@ -78,6 +78,7 @@ progress.json       how far each topic is; ui/docs/TRACKER.md is generated from 
 map.json            topic ID -> its deep-dive folders in topics/
 topics/<folder>/    deep-dive notes (report.md)
 syllabus/NN.md      full syllabus outline for part NN
+experts/NN.md       the best free course or book for every topic of part NN
 book/chNN/*.md      long reads, with their other tabs in the same way
 deepdives/<name>/   guides (vllm/ is the first)
 placement.json      which section each long read and guide belongs to (hand-edited)
@@ -94,6 +95,7 @@ check_diagrams.py   checks the SVG diagrams in the markdown
 check_lessons.py    checks the shape of a lesson and runs its code
 check_text.py       checks the text of the built pages: lists, bare addresses, lost signs, working notes
 check_site.py       checks the built site: links, tabs, page heads, sitemap, contrast, names
+check_links.py      opens every address of the experts list and names the dead ones
 check_width.py      opens every built page in Chrome at 360 px and finds sideways scrolling
 ```
 

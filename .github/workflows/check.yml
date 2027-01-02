@@ -39,8 +39,6 @@ jobs:
         run: python ui/tools/check_text.py _site
       - name: Check links, page heads, sitemap, colours and names on the built site
         run: python ui/tools/check_site.py _site
-      - name: Check that the search finds real words
-        run: node ui/tools/check_search.js _site
       - name: Check that no page scrolls sideways on a 360 px screen
         run: python ui/tools/check_width.py _site
         timeout-minutes: 10

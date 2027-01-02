@@ -1,0 +1,14 @@
+name: Links of the experts list
+on:
+  pull_request:
+    paths: [content/experts/**, ui/tools/check_links.py]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  links:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 ui/tools/check_links.py
+        timeout-minutes: 15
